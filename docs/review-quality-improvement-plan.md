@@ -72,3 +72,19 @@ provider tests alone.
 
 These items remain open; implementing the earlier steps is not evidence that
 all review-quality issues have been solved.
+
+## Follow-up batch authorized 2026-10-19
+
+The owner asked to implement the remaining sequence, testing and pushing each
+step before starting the next. Historical failed runs stay unchanged.
+
+| Step | Work | Acceptance before its push |
+| --- | --- | --- |
+| 5 | Configurable request budgeting, complete diff/rules preservation, bounded context selection, exact rendered-evidence coverage, and clear local oversized-request failures. | No source/reference accepted from omitted context; multibyte input, oversized mandatory input and all provider paths covered; recovery reviews distinguished from fresh validation. |
+| 6 | Improve async rejection/position reasoning and supported-input reasoning; verify remediation against the contract without keyword suppression. | Paired rejection/order and malformed-input controls; focused provider/evidence tests; preserve valid findings and fail explicitly on malformed answers. |
+| 7 | Check suggested fixes against required behavior, including index position, snapshot prices, literal search and mandatory cleanup. | Unsafe remedies have explicit counterexamples; guidance remains general, without hidden fixture IDs or automatic customer-code execution. |
+| 8 | Freeze the final implementation and evaluation plan; run the full 97-case domain set and new PR-derived cases. | Keep first attempts and failures, source-adjudicate every returned finding, report successful-control coverage, preserve provider usage/unknown costs, and disclose incomplete runs or unmet targets. Human validation remains separate. |
+
+Live evaluations continue the existing Groq setup. Pacing is based on observed
+allowances, not blind retries; upstream failures are retained. No deployment or
+provider-account purchase is included.
