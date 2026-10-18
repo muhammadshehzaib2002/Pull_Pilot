@@ -1,0 +1,33 @@
+{
+  "frozenAt": "2026-10-18T22:23:21.120Z",
+  "candidateCommit": "e698bb8",
+  "baselineCommit": "46f3e7e",
+  "implementationSha256": "a460bc3d42af6be127f3ba4d277ce78e31941d46010ff38f6ad9228a23ae7594",
+  "corpusSha256": "7b0329209aee6c3e9686470387fb1634699394be4b634bcd3761196d1b59023b",
+  "repetitions": 1,
+  "promptChangesAllowed": false,
+  "selectionAmendment": "No substitutions after freezing these two locally unused PRs. Prior p-map #88/#91, p-limit #108 and ky #867/#880 cases remain development material.",
+  "requestProfile": {
+    "GROK_MAX_PROMPT_BYTES": 16000,
+    "model": "openai/gpt-oss-120b"
+  },
+  "contextDifference": "Candidate-only fresh evaluation; exact source excerpts and unchanged public API declarations supplied. No baseline or isolated prompt-causality claim.",
+  "inputs": [
+    {
+      "caseId": "confirm-sindresorhus-p-map-40-bug",
+      "inputSha256": "11ef6e19bccc9205f22d43fb4cc258e5e41a18123e698cfc1866e06e1995a9d2"
+    },
+    {
+      "caseId": "confirm-sindresorhus-p-map-40-clean",
+      "inputSha256": "90d0e2aa54ae4d0dffb49d33fb85c8c1c2f4361f3049e6a32f60b6044551a5af"
+    },
+    {
+      "caseId": "confirm-sindresorhus-p-retry-82-bug",
+      "inputSha256": "53cc12e82a58417bede34f961521b5e6ec457f8db4e57bf3e5591830e523a14b"
+    },
+    {
+      "caseId": "confirm-sindresorhus-p-retry-82-clean",
+      "inputSha256": "2517144481ba713cc442ae35ae62a0e256b1316c98ec797b1161034545f64d38"
+    }
+  ]
+}

@@ -1,0 +1,556 @@
+{
+  "schemaVersion": 1,
+  "frozenAt": "2026-10-18T22:23:46.953Z",
+  "candidateCommit": "e698bb8c36c64510c72545666a7e2bc0f6d6fa01",
+  "implementationSha256": "a460bc3d42af6be127f3ba4d277ce78e31941d46010ff38f6ad9228a23ae7594",
+  "lockfileSha256": "a99bcb278f1b0f4ab42be2ea01dadf11f554af7685044f73722a78432a56aba8",
+  "provider": "GROQ",
+  "adapter": "GROK",
+  "model": "openai/gpt-oss-120b",
+  "requestProfile": {
+    "GROK_MAX_PROMPT_BYTES": 16000
+  },
+  "repetitions": 1,
+  "scope": "First attempts only. Domain baseline cached with original failures/dates. Fresh PRs selected before model output. Source audit is not independent human validation. Numeric quota pacing; stop after three consecutive upstream failures or exhausted daily allowance; never replace a failure with a retry.",
+  "phases": {
+    "fresh": {
+      "corpus": "benchmarks/holdouts/quality-followup-20261019/corpus.json",
+      "plannedCases": [
+        "confirm-sindresorhus-p-map-40-bug",
+        "confirm-sindresorhus-p-map-40-clean",
+        "confirm-sindresorhus-p-retry-82-bug",
+        "confirm-sindresorhus-p-retry-82-clean"
+      ],
+      "corpusSha256": "7b0329209aee6c3e9686470387fb1634699394be4b634bcd3761196d1b59023b",
+      "inputs": [
+        {
+          "caseId": "confirm-sindresorhus-p-map-40-bug",
+          "inputSha256": "11ef6e19bccc9205f22d43fb4cc258e5e41a18123e698cfc1866e06e1995a9d2"
+        },
+        {
+          "caseId": "confirm-sindresorhus-p-map-40-clean",
+          "inputSha256": "90d0e2aa54ae4d0dffb49d33fb85c8c1c2f4361f3049e6a32f60b6044551a5af"
+        },
+        {
+          "caseId": "confirm-sindresorhus-p-retry-82-bug",
+          "inputSha256": "53cc12e82a58417bede34f961521b5e6ec457f8db4e57bf3e5591830e523a14b"
+        },
+        {
+          "caseId": "confirm-sindresorhus-p-retry-82-clean",
+          "inputSha256": "2517144481ba713cc442ae35ae62a0e256b1316c98ec797b1161034545f64d38"
+        }
+      ]
+    },
+    "async": {
+      "corpus": "benchmarks/corpora/quality-followup-async-20261019.json",
+      "plannedCases": [
+        "holdout-sindresorhus-p-map-88-bug",
+        "holdout-sindresorhus-p-map-88-clean"
+      ],
+      "corpusSha256": "11222cbe5c1a6a0ef5dc0734b6e86f756b3d91d32445a2ebfdfe779e6af96733",
+      "inputs": [
+        {
+          "caseId": "holdout-sindresorhus-p-map-88-bug",
+          "inputSha256": "e508f75af538bc46cd4e0601f49c7f264ba43dd8a209c8312531909cf7564ea7"
+        },
+        {
+          "caseId": "holdout-sindresorhus-p-map-88-clean",
+          "inputSha256": "0882ccf8eacbc7eb16ab9ec1b70cc888b5d6fc0e52dd929dbc827a239c713f14"
+        }
+      ]
+    },
+    "domain": {
+      "corpus": "benchmarks/corpus.json",
+      "plannedCases": [
+        "seed-payments-client-amount-bug",
+        "seed-payments-client-amount-clean",
+        "seed-payments-retry-idempotency-bug",
+        "seed-payments-signature-bypass-bug",
+        "seed-payments-signature-bypass-clean",
+        "seed-payments-declined-as-paid-bug",
+        "seed-payments-partial-refund-limit-bug",
+        "seed-payments-partial-refund-limit-clean",
+        "seed-payments-currency-mismatch-bug",
+        "seed-payments-currency-mismatch-clean",
+        "seed-payments-out-of-order-webhook-bug",
+        "seed-payments-zero-decimal-currency-bug",
+        "seed-payments-zero-decimal-currency-clean",
+        "seed-payments-webhook-replay-bug",
+        "seed-payments-webhook-replay-clean",
+        "seed-payments-negative-refund-bug",
+        "seed-payments-negative-refund-clean",
+        "seed-orders-negative-quantity-bug",
+        "seed-orders-negative-quantity-clean",
+        "seed-orders-cancel-owner-bug",
+        "seed-orders-cancel-owner-clean",
+        "seed-products-variant-stock-bug",
+        "seed-products-variant-stock-clean",
+        "seed-products-variant-price-bug",
+        "seed-products-variant-price-clean",
+        "seed-database-tenant-update-bug",
+        "seed-database-tenant-update-clean",
+        "seed-database-rollback-boundary-bug",
+        "seed-database-rollback-boundary-clean",
+        "seed-test-cases-unawaited-payment-bug",
+        "seed-test-cases-unawaited-payment-clean",
+        "seed-test-cases-unawaited-rejection-assertion-bug",
+        "seed-test-cases-unawaited-rejection-assertion-clean",
+        "seed-orders-ship-cancelled-bug",
+        "seed-orders-ship-cancelled-clean",
+        "seed-orders-double-restock-bug",
+        "seed-orders-double-restock-clean",
+        "seed-products-zero-price-update-bug",
+        "seed-products-zero-price-update-clean",
+        "seed-products-stale-cache-bug",
+        "seed-products-stale-cache-clean",
+        "seed-database-foreign-key-enforcement-bug",
+        "seed-database-foreign-key-enforcement-clean",
+        "seed-database-lost-update-bug",
+        "seed-database-lost-update-clean",
+        "seed-test-cases-swallowed-assertion-bug",
+        "seed-test-cases-swallowed-assertion-clean",
+        "seed-test-cases-truthiness-money-bug",
+        "seed-test-cases-truthiness-money-clean",
+        "seed-orders-price-snapshot-bug",
+        "seed-orders-price-snapshot-clean",
+        "seed-orders-discount-floor-bug",
+        "seed-orders-discount-floor-clean",
+        "seed-products-soft-delete-filter-bug",
+        "seed-products-soft-delete-filter-clean",
+        "seed-products-draft-publication-bug",
+        "seed-products-draft-publication-clean",
+        "seed-database-null-predicate-bug",
+        "seed-database-null-predicate-clean",
+        "seed-database-unscoped-delete-bug",
+        "seed-database-unscoped-delete-clean",
+        "seed-test-cases-tautological-expectation-bug",
+        "seed-test-cases-tautological-expectation-clean",
+        "seed-test-cases-mock-system-under-test-bug",
+        "seed-test-cases-mock-system-under-test-clean",
+        "seed-orders-digital-shipping-bug",
+        "seed-orders-digital-shipping-clean",
+        "seed-orders-create-retry-bug",
+        "seed-orders-create-retry-clean",
+        "seed-products-literal-search-bug",
+        "seed-products-literal-search-clean",
+        "seed-products-free-price-filter-bug",
+        "seed-products-free-price-filter-clean",
+        "seed-database-cursor-tie-bug",
+        "seed-database-cursor-tie-clean",
+        "seed-database-case-insensitive-uniqueness-bug",
+        "seed-database-case-insensitive-uniqueness-clean",
+        "seed-test-cases-missing-assertion-bug",
+        "seed-test-cases-missing-assertion-clean",
+        "seed-test-cases-boundary-coverage-removed-bug",
+        "seed-test-cases-boundary-coverage-removed-clean",
+        "seed-orders-shipping-per-line-bug",
+        "seed-orders-shipping-per-line-clean",
+        "seed-orders-partial-fulfillment-bug",
+        "seed-orders-partial-fulfillment-clean",
+        "seed-products-empty-stock-bug",
+        "seed-products-empty-stock-clean",
+        "seed-products-tenant-sku-bug",
+        "seed-products-tenant-sku-clean",
+        "seed-database-sql-parameter-binding-bug",
+        "seed-database-sql-parameter-binding-clean",
+        "seed-database-cascade-delete-bug",
+        "seed-database-cascade-delete-clean",
+        "seed-test-cases-skipped-regression-bug",
+        "seed-test-cases-skipped-regression-clean",
+        "seed-test-cases-shared-state-bug",
+        "seed-test-cases-shared-state-clean"
+      ],
+      "corpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+      "inputs": [
+        {
+          "caseId": "seed-payments-client-amount-bug",
+          "inputSha256": "57d13cdb9b06618cb3b9384edd4fa322989f6731ea1d8b1df36dac99019bcd84"
+        },
+        {
+          "caseId": "seed-payments-client-amount-clean",
+          "inputSha256": "260e17526f6dab35bb68803972515bd9feae79654c3e595a30f2fd1fe3de3cee"
+        },
+        {
+          "caseId": "seed-payments-retry-idempotency-bug",
+          "inputSha256": "fa204f905636fe02f98f019e74681991c0b63b2a2e9f5c696b585e50d4837438"
+        },
+        {
+          "caseId": "seed-payments-signature-bypass-bug",
+          "inputSha256": "7bc868fd1b9e9a28c6a2bc7bca0ff985475f677175f1d92d400a20eb044595d8"
+        },
+        {
+          "caseId": "seed-payments-signature-bypass-clean",
+          "inputSha256": "12afedbf92779d8ab01bd7ee50bc3e38ebd6e17a5cc9737eff3759d84926fc2f"
+        },
+        {
+          "caseId": "seed-payments-declined-as-paid-bug",
+          "inputSha256": "f1ea6a7f66765b0606206e5ded8bb5375436c4122d799f496f8861c03683f12f"
+        },
+        {
+          "caseId": "seed-payments-partial-refund-limit-bug",
+          "inputSha256": "4f25e4ff6c371b87eb636e5786be2767e223259cdf3d0fc45428f82d2a8923fe"
+        },
+        {
+          "caseId": "seed-payments-partial-refund-limit-clean",
+          "inputSha256": "c6039a30f4a1173b83199419a64766381d195075b95f7348068b31b98139dc33"
+        },
+        {
+          "caseId": "seed-payments-currency-mismatch-bug",
+          "inputSha256": "c73f1037e2817511988b79a97efa1d375e1052ae05b8fdaff6362866da50952d"
+        },
+        {
+          "caseId": "seed-payments-currency-mismatch-clean",
+          "inputSha256": "f77a9d3a0f024fff09e6917b4c546d9880118084579dd51738ca3c7867abd66e"
+        },
+        {
+          "caseId": "seed-payments-out-of-order-webhook-bug",
+          "inputSha256": "dc569f4e0f5c363ee2bdddee4eee05afc7785f6e9320cd7eee9037c88679074e"
+        },
+        {
+          "caseId": "seed-payments-zero-decimal-currency-bug",
+          "inputSha256": "4c1b6b17f7fced658faaec4e4c0f5db417872e13dffc473d62f9509b486f22c7"
+        },
+        {
+          "caseId": "seed-payments-zero-decimal-currency-clean",
+          "inputSha256": "ecdce365330308cfadc3906c1d40327d36889ed513c6cb0741af6897258f4918"
+        },
+        {
+          "caseId": "seed-payments-webhook-replay-bug",
+          "inputSha256": "11bcedd70c6090e5c5179df7f896525bc1dca55e2305b12cf4f704655da781a6"
+        },
+        {
+          "caseId": "seed-payments-webhook-replay-clean",
+          "inputSha256": "ea7c2dfbd1435c4d809083964ae30b446525a6ee028726ed42c97c0363ef9e4d"
+        },
+        {
+          "caseId": "seed-payments-negative-refund-bug",
+          "inputSha256": "eb88074f338a4b911bda13ad3afa787f73c87e6560e85ab9ed5903c4facefa21"
+        },
+        {
+          "caseId": "seed-payments-negative-refund-clean",
+          "inputSha256": "c28fe284cf0e6da7ae93f2fff51af2633d0922fdb941a8bfc188870095f38f5e"
+        },
+        {
+          "caseId": "seed-orders-negative-quantity-bug",
+          "inputSha256": "742709380be0a3366210cd3f8a490796f90fbbcc903f6da031453d35d700f8dd"
+        },
+        {
+          "caseId": "seed-orders-negative-quantity-clean",
+          "inputSha256": "d734585432a7d40a46995310ac996553e960d321f155c7fe253c5f4b486336e6"
+        },
+        {
+          "caseId": "seed-orders-cancel-owner-bug",
+          "inputSha256": "18aebc8ff954d39ce9369624db84858afc25fc73199531086c6c9e7b4dcd685f"
+        },
+        {
+          "caseId": "seed-orders-cancel-owner-clean",
+          "inputSha256": "c469b4c61ba513a7afbabe1db7a79e7d79c4945e51f326fb5af5207b5188c33b"
+        },
+        {
+          "caseId": "seed-products-variant-stock-bug",
+          "inputSha256": "04e9d3fccacca104481af9932ad0972e88d947751cbf1a824023a04a6a919ac7"
+        },
+        {
+          "caseId": "seed-products-variant-stock-clean",
+          "inputSha256": "151767c3aeebd498031dd36765a6169d7abc513353d18d1926cd8189605a26bf"
+        },
+        {
+          "caseId": "seed-products-variant-price-bug",
+          "inputSha256": "bcb44a9ae15ed2bd6aa3f5ca4b97885afd657a9e695def9195c6e659cfe5df15"
+        },
+        {
+          "caseId": "seed-products-variant-price-clean",
+          "inputSha256": "55eee9db3f62cc5af70e92be7c512335aab81288d93e8ccc358e7e88c3cf68ac"
+        },
+        {
+          "caseId": "seed-database-tenant-update-bug",
+          "inputSha256": "23cfe3365d99c7cb0550fd95a3e4e15dc6f05e3e4f011d453892d7c967612575"
+        },
+        {
+          "caseId": "seed-database-tenant-update-clean",
+          "inputSha256": "42fa111e2eeaf74b625ac92ac2c2ed126d0c307a495b9c41b10965ce51e930be"
+        },
+        {
+          "caseId": "seed-database-rollback-boundary-bug",
+          "inputSha256": "a64db90f03cc4fc8ccf86480a4cd38502be818a0099f4342ed8613200d4c8cbb"
+        },
+        {
+          "caseId": "seed-database-rollback-boundary-clean",
+          "inputSha256": "b1730d8816f87501289f21f694052a014dabf1024b6bf8e57843381223d51cd6"
+        },
+        {
+          "caseId": "seed-test-cases-unawaited-payment-bug",
+          "inputSha256": "eea18188092c5b9a84d737ecdbdb9996149a0813fe19e83ed7bc3e9ce8320656"
+        },
+        {
+          "caseId": "seed-test-cases-unawaited-payment-clean",
+          "inputSha256": "e04b089ba482969f62db262db4c2ac38fc49e4bc9e4a9591bd620bcec4535f93"
+        },
+        {
+          "caseId": "seed-test-cases-unawaited-rejection-assertion-bug",
+          "inputSha256": "26f7d25c5d801efc81a313f03044da0a25d11a77f1745a845e76f6ac9ff329d7"
+        },
+        {
+          "caseId": "seed-test-cases-unawaited-rejection-assertion-clean",
+          "inputSha256": "fbdedd765b29d47d56f131452b88a06656b74f7ee8500872138e31320fde5f44"
+        },
+        {
+          "caseId": "seed-orders-ship-cancelled-bug",
+          "inputSha256": "ddb565e039caf333e3dfb39f0327b62cf2acc8f61cc0032ca797e0f3f21ef46e"
+        },
+        {
+          "caseId": "seed-orders-ship-cancelled-clean",
+          "inputSha256": "37ad4549f5260564e0c251db21d36218bd4226d705e803180943564c8d1630f2"
+        },
+        {
+          "caseId": "seed-orders-double-restock-bug",
+          "inputSha256": "4daf6abd19bf325642a38de90d849e84baeaceb5f0cf877e7db5c80827a46b06"
+        },
+        {
+          "caseId": "seed-orders-double-restock-clean",
+          "inputSha256": "2e80423660ca8f70cbeb565ce709dc6f434d29ce9a6ccb4dd975072d9e4bdf79"
+        },
+        {
+          "caseId": "seed-products-zero-price-update-bug",
+          "inputSha256": "a677798b6075e7c94199c2ac57ff1f0e28260107d66d159d4ce2ae56e2fa108b"
+        },
+        {
+          "caseId": "seed-products-zero-price-update-clean",
+          "inputSha256": "e50b492c712e057ff977e534fd51b9824c509539875327b26d932fc5f21bfe02"
+        },
+        {
+          "caseId": "seed-products-stale-cache-bug",
+          "inputSha256": "6ffb25f439ab758bc6bfb7ab680ec11132cdfebc7930eb88b5111192bb7180c1"
+        },
+        {
+          "caseId": "seed-products-stale-cache-clean",
+          "inputSha256": "8184f87d5a6870d3cc0c9edadbb6980e5beb7f52caddaef6ccc66c4632da13d5"
+        },
+        {
+          "caseId": "seed-database-foreign-key-enforcement-bug",
+          "inputSha256": "495c1f8c5efd187a05ef80f55daf5062cea24397730e94d45b2de0ed0fe8cb31"
+        },
+        {
+          "caseId": "seed-database-foreign-key-enforcement-clean",
+          "inputSha256": "79387b7240f2176b4a41a77acf406eba016d96731b2d689acd6d15683b7f6447"
+        },
+        {
+          "caseId": "seed-database-lost-update-bug",
+          "inputSha256": "15279ae2c06b706e1707f0ff172fe0e02cb8a9cf9b0f87d569259a4378689234"
+        },
+        {
+          "caseId": "seed-database-lost-update-clean",
+          "inputSha256": "c4accd65d188863648ac9667080ccd511ab200968de6bb30f9620b0a73dab963"
+        },
+        {
+          "caseId": "seed-test-cases-swallowed-assertion-bug",
+          "inputSha256": "f8ded05f88271a9f0a4d2fd0cfb189c63a3bcbdc112f9d9be85f64840fbe383d"
+        },
+        {
+          "caseId": "seed-test-cases-swallowed-assertion-clean",
+          "inputSha256": "0ac4f105d41998d33de63a3300d5603ddfb145812625274966c72e0cb0b98e08"
+        },
+        {
+          "caseId": "seed-test-cases-truthiness-money-bug",
+          "inputSha256": "50a7179b6865bd39dcb4df4f717a89f65243dbdf45d31a1d8954ac7fe1c70d4a"
+        },
+        {
+          "caseId": "seed-test-cases-truthiness-money-clean",
+          "inputSha256": "704f331ba3ee919079b5c741515bcd79f7ced16a56abe849fcb9a8ca28be3c66"
+        },
+        {
+          "caseId": "seed-orders-price-snapshot-bug",
+          "inputSha256": "6ca37361a14da190b54bc17442d6900d3f905278bd10a6fbe637ea2a131b9ee3"
+        },
+        {
+          "caseId": "seed-orders-price-snapshot-clean",
+          "inputSha256": "73b3aab53c01793ae0c97fe7f74ceb44f14e2c9a10548860449168d5681f85bf"
+        },
+        {
+          "caseId": "seed-orders-discount-floor-bug",
+          "inputSha256": "35a40e6f2f6f7a7cd397ff9154e84a81ab16cb29ff13d1c0a784d3b9048c7a25"
+        },
+        {
+          "caseId": "seed-orders-discount-floor-clean",
+          "inputSha256": "f42435aaffe2af2f514e772277973c28716b22edccc4fa3f6fb1be82e3fca54a"
+        },
+        {
+          "caseId": "seed-products-soft-delete-filter-bug",
+          "inputSha256": "65defb48c33db566a178c797332e1345f6296a4f9a81a414f53e6f93352d7b66"
+        },
+        {
+          "caseId": "seed-products-soft-delete-filter-clean",
+          "inputSha256": "a9e70e696ea4bbfeb8e8fc27ccf00d8c70f4e8abf6dcbed79eb63194ab3d500c"
+        },
+        {
+          "caseId": "seed-products-draft-publication-bug",
+          "inputSha256": "bc5b9de1ed75789b967db453422facad305d92a61af1d9e8490cbe19b151511b"
+        },
+        {
+          "caseId": "seed-products-draft-publication-clean",
+          "inputSha256": "709edf401d99edd42fc894a8f50df4875d2a25012a705e275a0c8f5e39928a7b"
+        },
+        {
+          "caseId": "seed-database-null-predicate-bug",
+          "inputSha256": "c913639c5cb773651621d3fe6438575ed0588e88b91bf6411ef6ab7ba43c904c"
+        },
+        {
+          "caseId": "seed-database-null-predicate-clean",
+          "inputSha256": "8edbfc58384f431ddf80b5c1de0ada11f66bc6e08a549ad33373fedf8f3f5ee1"
+        },
+        {
+          "caseId": "seed-database-unscoped-delete-bug",
+          "inputSha256": "31cc26e9fc8dfab7b0c5365ced73f083760853a095c916618935d204848a4cda"
+        },
+        {
+          "caseId": "seed-database-unscoped-delete-clean",
+          "inputSha256": "e6dbab9855cc0b5b9c6ccec44cd65129851d19c7c7029bdc1fa2a27882038702"
+        },
+        {
+          "caseId": "seed-test-cases-tautological-expectation-bug",
+          "inputSha256": "49a24eb8f1ab664f4b7230b11088e5f50e44f84bfbcffaef9b2c6cb8499ef92f"
+        },
+        {
+          "caseId": "seed-test-cases-tautological-expectation-clean",
+          "inputSha256": "ba7fce53b8d676d61928c8d24d3764af77b00886f853bc272c9ac98564c5efee"
+        },
+        {
+          "caseId": "seed-test-cases-mock-system-under-test-bug",
+          "inputSha256": "62f8a7222f9b9ae67aa9d676d335dbbf30ddf965e5dd9a9ccb2caf8030eec6b0"
+        },
+        {
+          "caseId": "seed-test-cases-mock-system-under-test-clean",
+          "inputSha256": "68e6830560e4ed46c2a5f3658bebe5b55aaacf79019c7ebd208f86b59993992e"
+        },
+        {
+          "caseId": "seed-orders-digital-shipping-bug",
+          "inputSha256": "d262aaf2374696994e751a322de017a5f688d9238d8b2bfd99e39209bc511eb4"
+        },
+        {
+          "caseId": "seed-orders-digital-shipping-clean",
+          "inputSha256": "e62f0b48384f7ba34b4e231f54d6c8b5a0f93e52b4d50e3134a992cad0f44293"
+        },
+        {
+          "caseId": "seed-orders-create-retry-bug",
+          "inputSha256": "b01cbca838c2694fda27c68dac147790401908973f4dd7020cf5f9fa55c93a86"
+        },
+        {
+          "caseId": "seed-orders-create-retry-clean",
+          "inputSha256": "18efe01f029bed389bf2a535b3879936160e92991855f88031097f7d50454457"
+        },
+        {
+          "caseId": "seed-products-literal-search-bug",
+          "inputSha256": "09e54b6ab05ccc4a90bc580ea3f7e12eb55b11902c389862bd335835a08e28ba"
+        },
+        {
+          "caseId": "seed-products-literal-search-clean",
+          "inputSha256": "1a3a4ee276c7bba63203008d8f57dc7274d51b70ae7c7cc9e273397a0feba630"
+        },
+        {
+          "caseId": "seed-products-free-price-filter-bug",
+          "inputSha256": "a63892ae15e33a2a7db349f2c0de55f14ef277e7c67a624bb153933098f6c4a5"
+        },
+        {
+          "caseId": "seed-products-free-price-filter-clean",
+          "inputSha256": "7f727bbe6cf5554f640196abf94cf7ec330a2ac631a94aad355f4fe823da939a"
+        },
+        {
+          "caseId": "seed-database-cursor-tie-bug",
+          "inputSha256": "495813ba0d26717e97feefd5a9c3ee5140cd51f6ab30904064cf081dc22cc565"
+        },
+        {
+          "caseId": "seed-database-cursor-tie-clean",
+          "inputSha256": "568e2acd6b32e8e2a2df21ceb33708c3cda4b1299cc96a5acddc2005026884c0"
+        },
+        {
+          "caseId": "seed-database-case-insensitive-uniqueness-bug",
+          "inputSha256": "9a233d6fb74300872acd34ca2f37d4f41fa793cabf1a007baa5bccda6f943204"
+        },
+        {
+          "caseId": "seed-database-case-insensitive-uniqueness-clean",
+          "inputSha256": "fae4ff2433eb2f60f32c02a33f0c498c361eaf1d10d654ddea53eb300b196f1c"
+        },
+        {
+          "caseId": "seed-test-cases-missing-assertion-bug",
+          "inputSha256": "97534c2847c4814bbcf44bd65f89fb3b1929525be2bf37e5fa7049e0163b64b1"
+        },
+        {
+          "caseId": "seed-test-cases-missing-assertion-clean",
+          "inputSha256": "cdb5a686468cbc820656db037e960565eade0b2fe9d3072614cd191b93f34699"
+        },
+        {
+          "caseId": "seed-test-cases-boundary-coverage-removed-bug",
+          "inputSha256": "d071257d64e4ea8ec70723599df2fa7f48fb893fdd5a817af2909ce19be06a0b"
+        },
+        {
+          "caseId": "seed-test-cases-boundary-coverage-removed-clean",
+          "inputSha256": "b5a58b542518350a75caf585caf27d245efc80bce18360a79013f4e83b8d2310"
+        },
+        {
+          "caseId": "seed-orders-shipping-per-line-bug",
+          "inputSha256": "c6bd13f37b2cbcd1bfe882b3b7ec2e3713d085f3b462b4070c6c87ce75a064b9"
+        },
+        {
+          "caseId": "seed-orders-shipping-per-line-clean",
+          "inputSha256": "bd54fb45699b6319adfccbd83c020a20f613e027e8b5a37da438a04c94f3466f"
+        },
+        {
+          "caseId": "seed-orders-partial-fulfillment-bug",
+          "inputSha256": "71c657d255fb91e9b131e3f07d8d1b430f1b0e40c56591b967551da83a484d5e"
+        },
+        {
+          "caseId": "seed-orders-partial-fulfillment-clean",
+          "inputSha256": "ac0220082d572cc28fad310c0669ed7abb0e58bedf5641e6c964c7f559b7855b"
+        },
+        {
+          "caseId": "seed-products-empty-stock-bug",
+          "inputSha256": "c5bf836b4ed379042c97d1c318ce8f1b583dae338e8b0d26f744d0b2581dcff4"
+        },
+        {
+          "caseId": "seed-products-empty-stock-clean",
+          "inputSha256": "fcc33b7cc4021aeb28412cbc5b66ae81c8e8d44fc937c91453039936ded0d4c8"
+        },
+        {
+          "caseId": "seed-products-tenant-sku-bug",
+          "inputSha256": "6c1804e7dbae94f3c9d9a22f99498cf94c6fde2a92cd7088bc6cab161ccfe9be"
+        },
+        {
+          "caseId": "seed-products-tenant-sku-clean",
+          "inputSha256": "1d0a68e5b08034adc7886d9ee189c96675aeef53f6d2e71c90d2f230cdd208d3"
+        },
+        {
+          "caseId": "seed-database-sql-parameter-binding-bug",
+          "inputSha256": "07aa4f4701e4b454b07ebe1025dd3dbca0a1471f35f342701af7ea859c5ecff7"
+        },
+        {
+          "caseId": "seed-database-sql-parameter-binding-clean",
+          "inputSha256": "cce0aa8fd8d5201e8ab738edc55b5cf1afef405019dfaad38c806e5bb52cf160"
+        },
+        {
+          "caseId": "seed-database-cascade-delete-bug",
+          "inputSha256": "758abe073209886b7f7d287261c32aee3c987e873da4fd6151e9ed804bc710c4"
+        },
+        {
+          "caseId": "seed-database-cascade-delete-clean",
+          "inputSha256": "8e42fa622c61f5d548f61d6e59c788a27ea0250945e127c03cec36d31e578aa9"
+        },
+        {
+          "caseId": "seed-test-cases-skipped-regression-bug",
+          "inputSha256": "5856e5be72c3958c0a42de2d51b3e19f7224f8a5734464158f1bfc966e3cdfe1"
+        },
+        {
+          "caseId": "seed-test-cases-skipped-regression-clean",
+          "inputSha256": "5a1fd220324253c362545c1d3123cc955419c4b90ed6b3df1c8434def09260ac"
+        },
+        {
+          "caseId": "seed-test-cases-shared-state-bug",
+          "inputSha256": "ca864a24f736eb25c88b2f18c50d25b063fdd9bf241c512e79e9dfed570b684c"
+        },
+        {
+          "caseId": "seed-test-cases-shared-state-clean",
+          "inputSha256": "497aea54e42a603b9b1b0f0d841ae7d4ee2c9af71b87e42ae0229f988778eb85"
+        }
+      ]
+    }
+  }
+}
