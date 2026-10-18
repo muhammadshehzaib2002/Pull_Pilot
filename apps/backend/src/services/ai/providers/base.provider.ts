@@ -22,6 +22,7 @@ import { extractReviewFindings } from '../review-response';
 import type { UsageObserver } from '../usage';
 import { REVIEW_EVIDENCE_RULES } from '../review-evidence';
 import { validateReviewEvidence } from '../review-evidence-validation';
+import { REVIEW_REASONING_CHECKS } from '../review-reasoning';
 
 export type { AiSuggestion };
 export { normalizeSuggestions } from '../finding-taxonomy';
@@ -161,6 +162,8 @@ export abstract class BaseAiProvider {
       Use the evidence checks below to decide whether a finding is justified.
 
       ${REVIEW_EVIDENCE_RULES}
+
+      ${REVIEW_REASONING_CHECKS}
 
       OUTPUT FORMAT RULES:
       You MUST output STRICT, RAW JSON only. Do not output markdown formatting (like \`\`\`json).

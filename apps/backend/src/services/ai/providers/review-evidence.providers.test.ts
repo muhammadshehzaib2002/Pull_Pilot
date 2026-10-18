@@ -10,6 +10,7 @@ import { ClaudeProvider } from './claude.provider';
 import { GrokProvider } from './grok.provider';
 import { GeminiProvider } from './gemini.provider';
 import { REVIEW_EVIDENCE_RULES } from '../review-evidence';
+import { REVIEW_REASONING_CHECKS } from '../review-reasoning';
 
 const providers = { OpenAI: OpenAiProvider, Claude: ClaudeProvider, Grok: GrokProvider, Gemini: GeminiProvider };
 type ProviderName = keyof typeof providers;
@@ -67,6 +68,7 @@ describe.each(Object.keys(providers) as ProviderName[])('%s evidence policy', na
     expect(output).toEqual([]);
     const { system, user } = prompts(name);
     expect(system).toContain(REVIEW_EVIDENCE_RULES);
+    expect(system).toContain(REVIEW_REASONING_CHECKS);
     expect(system).toContain('Never return a top-level array');
     expect(system).toContain('Return { "schemaVersion": 2, "findings": [] } when no findings exist');
     expect(system).toContain('Explicit rules may require style or coverage findings');

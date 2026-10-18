@@ -1,0 +1,38 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+
+// Authored language-semantics controls. These do not measure model accuracy.
+async function inputs(run) {
+  let release;
+  const first = new Promise(resolve => { release = resolve; });
+  const result = run([first, Promise.resolve('second')]);
+  await new Promise(resolve => setImmediate(resolve));
+  release('first');
+  return result;
+}
+test('callback-provided indexes remain positional despite out-of-order settlement', async () => {
+  const result = await inputs(values => Promise.all(values.map(async (value, index) => [await value, index])));
+  assert.deepEqual(result, [['first', 0], ['second', 1]]);
+});
+test('an increment after await is correct in a genuinely sequential loop', async () => {
+  const result = await inputs(async values => {
+    let index = 0;
+    const output = [];
+    for (const value of values) output.push([await value, index++]);
+    return output;
+  });
+  assert.deepEqual(result, [['first', 0], ['second', 1]]);
+});
+test('Promise.all result ordering does not repair a shared counter incremented after await', async () => {
+  const result = await inputs(values => {
+    let index = 0;
+    return Promise.all(values.map(async value => [await value, index++]));
+  });
+  assert.deepEqual(result, [['first', 1], ['second', 0]]);
+});
+test('ordinary coercion controls do not imply Symbol and RegExp arguments are safe', () => {
+  assert.equal('null undefined 12 true'.includes(null), true);
+  assert.equal('null undefined 12 true'.includes(undefined), true);
+  assert.throws(() => 'product'.includes(Symbol('query')), TypeError);
+  assert.throws(() => 'product'.includes(/query/), TypeError);
+});
