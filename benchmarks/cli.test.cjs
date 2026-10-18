@@ -10,6 +10,29 @@ const corpus = require('./corpus.json');
 const cli = path.join(__dirname, 'run.cjs');
 const item = corpus.cases[0];
 
+test('explicit case lists preserve paid-run scope and reject duplicate or unknown cases before execution', () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'pullpilot-case-list-'));
+  try {
+    const list = path.join(temp, 'cases.json');
+    const ids = [corpus.cases[0].id, corpus.cases[3].id];
+    fs.writeFileSync(list, JSON.stringify(ids));
+    const output = path.join(temp, 'export');
+    const valid = spawnSync(process.execPath, [cli, '--mode', 'export', '--cases', list, '--out', output], { encoding: 'utf8' });
+    assert.equal(valid.status, 0, valid.stderr);
+    const mapping = JSON.parse(fs.readFileSync(path.join(output, 'mapping.private.json'), 'utf8'));
+    assert.deepEqual(mapping.mapping.map(row => row.caseId).sort(), ids.sort());
+    for (const [index, invalid] of [[item.id, item.id], ['not-a-case'], null, false, 0, '', []].entries()) {
+      fs.writeFileSync(list, JSON.stringify(invalid));
+      const result = spawnSync(process.execPath, [cli, '--mode', 'export', '--cases', list, '--out', path.join(temp, String(index))], { encoding: 'utf8' });
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /unique known case IDs/);
+    }
+  } finally {
+    assert.equal(path.dirname(path.resolve(temp)), path.resolve(os.tmpdir()));
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
+});
+
 test('failure limit checkpoints the failed attempt and retains the unattempted plan', () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'pullpilot-stop-check-'));
   try {

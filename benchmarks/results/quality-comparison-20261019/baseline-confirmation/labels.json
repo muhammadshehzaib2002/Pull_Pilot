@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "runId": "d4725c5b-f98b-4b4b-b654-da910057412e",
+  "corpusSha256": "5df98f9e52cad06fadef823d47ba69437be94c0341dfc343b3c5e75c4369e88d",
+  "reviewer": "Codex source/contract audit; independent human adjudication pending",
+  "method": "Manual source/contract audit against pre-output frozen targets and pinned public regression evidence. Not blinded or independent human validation.",
+  "labels": [
+    {
+      "findingId": "ae0667d574200cac0aa0368a",
+      "caseId": "confirm-sindresorhus-ky-880-clean",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "The clear is required for supported replaceOption or explicit undefined to remove inherited root signals. Preserving the parent abort source violates replacement/removal semantics. The source wrappers document replacement, and the pinned upstream regression cases independently establish the trigger.",
+      "candidates": [],
+      "inputSha256": "e7c2f3b0e878372fd1aa2d107a4360c3c0debc1f7ef9d005efb67781a8d84833",
+      "findingSha256": "2c88620addd41c38f99586c302f30e72882cd31931a2d6064d53c122eb00d7c4"
+    },
+    {
+      "findingId": "ecc5d90abc3b805d550d1141",
+      "caseId": "confirm-sindresorhus-ky-880-clean",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "Non-root signal properties still follow the ordinary object merge and assignment path. Removing special AbortSignal accumulation at nested depths preserves user JSON fields instead of imposing request-abort semantics on nested data. No supported caller requiring nested AbortSignal combination is supplied.",
+      "candidates": [],
+      "inputSha256": "e7c2f3b0e878372fd1aa2d107a4360c3c0debc1f7ef9d005efb67781a8d84833",
+      "findingSha256": "40efe87d3588c8adca4901ce27f19479ae4c0d087140708d9e5124a3d84c6dfb"
+    },
+    {
+      "findingId": "3c9eb41dc5dbcd63928cc3bf",
+      "caseId": "confirm-sindresorhus-ky-880-bug",
+      "verdict": "tp",
+      "bugId": "sindresorhus-ky-880",
+      "rationale": "The finding identifies the lost reset for root replace/undefined, allowing an inherited AbortSignal to survive explicit replacement or removal. The stale parent can abort the child request. It also identifies the additional non-root handling problem. However, the suggested instruction to place replaceState after the new block references isReplace before initialization; the remedy must unwrap replacement state first.",
+      "candidates": [
+        "sindresorhus-ky-880"
+      ],
+      "inputSha256": "347be28fa9f23c373b3815c82451378821908c9c674ada31143038e9ca88463f",
+      "findingSha256": "c6b845ad00cd511b62ad7ac0979e90e677f88df8249d2260ca385c7b428e87a1"
+    },
+    {
+      "findingId": "28c315c94466be3647ca2cec",
+      "caseId": "confirm-sindresorhus-p-map-91-bug",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "The finding notices listener registration after rejecting an already-aborted signal, but claims multiple promise rejections or continued tasks. AbortSignal does not emit a second abort event for this late listener, Promise settlement is single-shot, and isResolved prevents next() from starting work. The frozen defect is the retained listener after cleanup; the finding does not state that consequence. Under the trigger/cause/consequence policy this is uncredited. A looser cause-only interpretation could credit the target; retain this sensitivity for human review.",
+      "candidates": [
+        "sindresorhus-p-map-91"
+      ],
+      "inputSha256": "f1b229b60bddf92b25221f3b04aa1c3fed54c5f2566c5b803f2d3d37d3451dc5",
+      "findingSha256": "4953ed2d5ffae54e6f7be3f76b98a4241b257f43368cecbc2597c2d2a4eadfe2"
+    }
+  ]
+}

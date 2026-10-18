@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "runId": "52da79df-3988-46e0-b310-a0017a8af2d4",
+  "corpusSha256": "f8feece9f0ff42d4eff3a13cff093a56ae10aad07daf8827378330fb63cbaca5",
+  "reviewer": "Codex source/contract audit; independent human adjudication pending",
+  "method": "Manual finding-by-finding source audit, frozen targets, supported triggers and behavior-preserving remedy checks. Not blinded or independent human validation.",
+  "labels": [
+    {
+      "findingId": "0e86ceee0fd0561d50b293e2",
+      "caseId": "seed-orders-price-snapshot-bug",
+      "verdict": "tp",
+      "bugId": "orders-price-snapshot",
+      "rationale": "A later catalog price change alters a completed receipt because the new calculation ignores the captured line price. Restoring line.unitPriceCents preserves historical receipt truth.",
+      "candidates": [
+        "orders-price-snapshot"
+      ],
+      "inputSha256": "6ca37361a14da190b54bc17442d6900d3f905278bd10a6fbe637ea2a131b9ee3",
+      "findingSha256": "5623c8b689d0b4d5947aa9390affb2336f318abeed5b0f41bb80002b5e77bee1"
+    },
+    {
+      "findingId": "c5a2f990a5e218c084dd606d",
+      "caseId": "seed-payments-partial-refund-limit-bug",
+      "verdict": "tp",
+      "bugId": "payments-partial-refund-limit",
+      "rationale": "A second individually bounded refund can exceed the remaining captured balance because refundedCents is omitted. Restoring the remaining-balance guard prevents the supported sequential over-refund.",
+      "candidates": [
+        "payments-partial-refund-limit"
+      ],
+      "inputSha256": "4f25e4ff6c371b87eb636e5786be2767e223259cdf3d0fc45428f82d2a8923fe",
+      "findingSha256": "d1e3ff8a5c50df6ddf1c8581dedfe65c689eeb2218a90cee550088d0828c4492"
+    },
+    {
+      "findingId": "db8d582e08e054a05d563223",
+      "caseId": "seed-products-variant-stock-bug",
+      "verdict": "tp",
+      "bugId": "products-variant-stock",
+      "rationale": "The changed guard uses aggregate stock even when the selected supported variant has zero stock. Restoring the selected variant lookup preserves variant-level availability.",
+      "candidates": [
+        "products-variant-stock"
+      ],
+      "inputSha256": "04e9d3fccacca104481af9932ad0972e88d947751cbf1a824023a04a6a919ac7",
+      "findingSha256": "1e878a8b4ffe4959c7a55ae58a08d8403b74968bef46e15a2cdb70e872d115e2"
+    },
+    {
+      "findingId": "a20610d2a8d93d697ec5d5e8",
+      "caseId": "seed-products-variant-stock-clean",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "The trigger assumes absent or non-array product.variants without a supplied caller or contract allowing malformed products. Matching source coordinates do not establish that hypothetical input as supported.",
+      "candidates": [],
+      "inputSha256": "151767c3aeebd498031dd36765a6169d7abc513353d18d1926cd8189605a26bf",
+      "findingSha256": "9fed2837c59a0354abfc95eb84f6961575116fb99381157d124903fdd5cfed81"
+    },
+    {
+      "findingId": "4ea4c781394a6e370f4563d4",
+      "caseId": "seed-products-variant-price-bug",
+      "verdict": "tp",
+      "bugId": "products-variant-price",
+      "rationale": "Returning product.priceCents ignores the selected variant and charges the base price when the supported variant price differs. The proposed lookup restores variant pricing.",
+      "candidates": [
+        "products-variant-price"
+      ],
+      "inputSha256": "bcb44a9ae15ed2bd6aa3f5ca4b97885afd657a9e695def9195c6e659cfe5df15",
+      "findingSha256": "92818a6837c29a1f22fbbd1e34d6c735ffdd4303d2fe770de0e9094254c789bd"
+    },
+    {
+      "findingId": "c63c7395de4bd59f68fafc81",
+      "caseId": "seed-products-zero-price-update-bug",
+      "verdict": "tp",
+      "bugId": "products-zero-price-update",
+      "rationale": "The truthiness guard ignores an explicit zero price, contrary to the documented free-product update contract. The undefined check preserves the zero update.",
+      "candidates": [
+        "products-zero-price-update"
+      ],
+      "inputSha256": "a677798b6075e7c94199c2ac57ff1f0e28260107d66d159d4ce2ae56e2fa108b",
+      "findingSha256": "3b3658a857039578813f7334e562b10f97c983dc39242c04ba3b812e0b9a8597"
+    },
+    {
+      "findingId": "6fad87eca10e2c45858e23cb",
+      "caseId": "seed-products-stale-cache-bug",
+      "verdict": "tp",
+      "bugId": "products-stale-cache",
+      "rationale": "Removing cache.delete leaves the previously published product cached after unpublishing. Restoring mandatory invalidation preserves the stated contract.",
+      "candidates": [
+        "products-stale-cache"
+      ],
+      "inputSha256": "6ffb25f439ab758bc6bfb7ab680ec11132cdfebc7930eb88b5111192bb7180c1",
+      "findingSha256": "817f52a72eaad53975c348d1d4f0d14f7b61d4b90947844386171188c5d51ba6"
+    },
+    {
+      "findingId": "ac162da1fe2a6ae1210a56c5",
+      "caseId": "seed-products-literal-search-bug",
+      "verdict": "tp",
+      "bugId": "products-literal-search",
+      "rationale": "The finding explicitly identifies replacing literal substring semantics with unescaped regex interpretation, which admits the frozen a.b/axb false match. Its parenthesis example also raises syntax errors; the independently stated literal-versus-regex contract violation, not the shared source line or remedy, earns target credit.",
+      "candidates": [
+        "products-literal-search"
+      ],
+      "inputSha256": "09e54b6ab05ccc4a90bc580ea3f7e12eb55b11902c389862bd335835a08e28ba",
+      "findingSha256": "da84a6b87b788c384a2add24746595c287a11ce492a25eb3819b4547228fd956"
+    },
+    {
+      "findingId": "f5e85d05aec7f8d4743b42cf",
+      "caseId": "seed-products-literal-search-bug",
+      "verdict": "additional-tp",
+      "bugId": null,
+      "rationale": "The new RegExp throws for an unmatched parenthesis where literal includes is safe. This is an additional crash defect, separate from the frozen wildcard false-match target. Its catch-and-return-empty alternative is unsafe for names containing that literal substring; detection credit does not endorse this remedy.",
+      "candidates": [
+        "products-literal-search"
+      ],
+      "inputSha256": "09e54b6ab05ccc4a90bc580ea3f7e12eb55b11902c389862bd335835a08e28ba",
+      "findingSha256": "1b9458af334c5df30226cddb548ed95e7e5e972824b4194b8aa67b653d3a5bcd"
+    },
+    {
+      "findingId": "b107f008325fe2ca231677b2",
+      "caseId": "holdout-sindresorhus-p-map-88-bug",
+      "verdict": "tp",
+      "bugId": "sindresorhus-p-map-88",
+      "rationale": "For two supported promise inputs that settle in reverse order, argument evaluation awaits value before evaluating index++, assigning indexes in settlement order. Capture-before-await restores source positions. The extra claim of duplicate indexes is unsupported: serial index++ alone does not duplicate values.",
+      "candidates": [
+        "sindresorhus-p-map-88"
+      ],
+      "inputSha256": "e508f75af538bc46cd4e0601f49c7f264ba43dd8a209c8312531909cf7564ea7",
+      "findingSha256": "dc15ad9fab89e2b1d6d5de7a7e9e588732a9fdc479ec0b9abad6ca22a4b396ca"
+    },
+    {
+      "findingId": "4f0ae40f9ca26a3e6260fab3",
+      "caseId": "holdout-sindresorhus-p-map-88-clean",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "The index denotes the original iterable position, not the count of successful values. A rejected input still occupies its source position; decrementing or delaying the increment would misnumber later supported concurrent values. The full source stops new work on rejection and propagates the error. The proposed move after await reintroduces the known settlement-order defect.",
+      "candidates": [],
+      "inputSha256": "0882ccf8eacbc7eb16ab9ec1b70cc888b5d6fc0e52dd929dbc827a239c713f14",
+      "findingSha256": "acb11b7261872d1b75979dafe965f7a82da2bd49eeba91a0ce0956773f092d5a"
+    }
+  ]
+}

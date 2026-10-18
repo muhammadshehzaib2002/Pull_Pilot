@@ -1,0 +1,29 @@
+{
+  "frozenAt": "2026-10-18T21:27:34.785Z",
+  "candidateCommit": "dcd4a76",
+  "baselineCommit": "46f3e7e",
+  "implementationSha256": "0ec9a06f487c48f00bf653248d742d8fe05a59a1d55925fc3cea22b2a7837b0e",
+  "corpusSha256": "5df98f9e52cad06fadef823d47ba69437be94c0341dfc343b3c5e75c4369e88d",
+  "repetitions": 1,
+  "promptChangesAllowed": false,
+  "selectionAmendment": "p-limit #109 was screened out before any confirmation review: it also changes its public API contract. Ky #880 replaces it. The original selection and this amendment remain recorded; no selection was based on confirmation model output.",
+  "contextDifference": "Same serialized inputs, including source excerpts. The baseline formatter ignores the new changedSource field. This measures the combined pipeline change, not isolated prompt causality.",
+  "inputs": [
+    {
+      "caseId": "confirm-sindresorhus-p-map-91-bug",
+      "inputSha256": "f1b229b60bddf92b25221f3b04aa1c3fed54c5f2566c5b803f2d3d37d3451dc5"
+    },
+    {
+      "caseId": "confirm-sindresorhus-p-map-91-clean",
+      "inputSha256": "a20e5756565b4ee4757c1ee0c83b465ff82a75249807f89f078ff6a6ea919e74"
+    },
+    {
+      "caseId": "confirm-sindresorhus-ky-880-bug",
+      "inputSha256": "347be28fa9f23c373b3815c82451378821908c9c674ada31143038e9ca88463f"
+    },
+    {
+      "caseId": "confirm-sindresorhus-ky-880-clean",
+      "inputSha256": "e7c2f3b0e878372fd1aa2d107a4360c3c0debc1f7ef9d005efb67781a8d84833"
+    }
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "id": "d4725c5b-f98b-4b4b-b654-da910057412e",
+  "mode": "live",
+  "startedAt": "2026-10-18T21:47:57.920Z",
+  "corpusSha256": "5df98f9e52cad06fadef823d47ba69437be94c0341dfc343b3c5e75c4369e88d",
+  "gitCommit": "46f3e7e686d9577b8325ed566c9b6d1d22c9d423",
+  "implementationSha256": "44cc04a47e6707e66aa031641d0d888ff64ac69d8ebf9000b256041fcd8f9d7c",
+  "lockfileSha256": "65c23eb53d73fbdbe434b764e6a38d3e62ecd81ac567cd63ae7bad69d54001d1",
+  "runtime": "v22.20.0",
+  "seed": "pullpilot-v1",
+  "repetitions": 1,
+  "timingScope": "review-core",
+  "provider": "GROQ",
+  "scope": "Diff filtering, frozen supplied context, provider analyzeCode (live only), built-in offline scanners, anchoring, severity filtering, deduplication, risk. Excludes context discovery, repository rules, test-gap calls, queue/API/GitHub delivery.",
+  "config": {
+    "timeoutMs": 60000,
+    "maxFailures": 1,
+    "osv": false,
+    "semgrep": false,
+    "minSeverity": "low"
+  },
+  "pricing": null,
+  "pacingMs": 65000,
+  "plannedCases": [
+    "confirm-sindresorhus-ky-880-clean",
+    "confirm-sindresorhus-ky-880-bug",
+    "confirm-sindresorhus-p-map-91-clean",
+    "confirm-sindresorhus-p-map-91-bug"
+  ],
+  "results": [
+    {
+      "caseId": "confirm-sindresorhus-ky-880-clean",
+      "repetition": 1,
+      "inputSha256": "e7c2f3b0e878372fd1aa2d107a4360c3c0debc1f7ef9d005efb67781a8d84833",
+      "status": "ok",
+      "durationMs": 4756.748100000001,
+      "aiDurationMs": 4588.741099999999,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 3219,
+          "outputTokens": 1636,
+          "cachedInputTokens": 512,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "source/utils/merge.ts",
+          "lineNumber": 229,
+          "issue": "When merging multiple source objects, a later source that has a root‑level `signal` property set to undefined (or a replace flag) clears the `signals` array, discarding signals collected from earlier sources. Previously the utility retained earlier signals unless explicitly overwritten. This regression can cause the final merged options to miss abort signals, leading to operations that should be cancellable never being aborted.",
+          "suggestion": "Reset the `signals` array only when the later source actually provides a new AbortSignal (i.e., `value instanceof AbortSignal`). Alternatively, keep the original behaviour of not clearing earlier signals when `value` is undefined, or move the reset logic to the point where a new signal is pushed. Example fix:\n```ts\nif (isRootSignal && isReplace) {\n  signals.length = 0;\n}\nif (isRootSignal && value instanceof AbortSignal) {\n  signals.push(value);\n  continue;\n}\n```",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_50e767c7acf2a6c6e0cba5eade02157c"
+        },
+        {
+          "filePath": "source/utils/merge.ts",
+          "lineNumber": 0,
+          "issue": "The refactor removed the generic handling of `signal` properties for non‑root objects. Nested objects that contain a `signal` field are no longer merged, so callers that rely on deep‑merging of signals inside configuration objects will lose those signals after the merge.",
+          "suggestion": "Re‑introduce the original check for `key === 'signal' && value instanceof AbortSignal` outside the `isRoot` guard, or explicitly document that only root‑level signals are supported and update callers accordingly.",
+          "agentType": "BUG",
+          "priority": "MEDIUM"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 2,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "confirm-sindresorhus-ky-880-bug",
+      "repetition": 1,
+      "inputSha256": "347be28fa9f23c373b3815c82451378821908c9c674ada31143038e9ca88463f",
+      "status": "ok",
+      "durationMs": 3700.7514999999985,
+      "aiDurationMs": 3382.513599999991,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 3169,
+          "outputTokens": 1296,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "source/utils/merge.ts",
+          "lineNumber": 224,
+          "issue": "The new condition merges any property named `signal` regardless of depth, whereas the original logic applied only at the root. This can cause AbortSignal objects from nested objects to be incorrectly added to the merged `signals` array and later combined, leading to unexpected cancellation behavior. The previous reset of `signals` on root replace/undefined is also lost, so stale signals may persist.",
+          "suggestion": "Restore the original root‑only check and reset logic. For example:\n```ts\nconst isRootSignal = isRoot && key === 'signal';\nif (isRootSignal && (isReplace || value === undefined)) {\n  signals.length = 0;\n}\nif (isRootSignal && value instanceof globalThis.AbortSignal) {\n  signals.push(value);\n  continue;\n}\n```\nPlace the replaceState handling after this block as in the original version.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_bcb4fcb303f1212bbdeee5c6c80d0fa7"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "confirm-sindresorhus-p-map-91-clean",
+      "repetition": 1,
+      "inputSha256": "a20e5756565b4ee4757c1ee0c83b465ff82a75249807f89f078ff6a6ea919e74",
+      "status": "ok",
+      "durationMs": 1707.0984000000171,
+      "aiDurationMs": 1425.724499999982,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2248,
+          "outputTokens": 537,
+          "cachedInputTokens": 512,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "confirm-sindresorhus-p-map-91-bug",
+      "repetition": 1,
+      "inputSha256": "f1b229b60bddf92b25221f3b04aa1c3fed54c5f2566c5b803f2d3d37d3451dc5",
+      "status": "ok",
+      "durationMs": 1774.0462999999872,
+      "aiDurationMs": 1567.6483000000007,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2228,
+          "outputTokens": 530,
+          "cachedInputTokens": 512,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "index.js",
+          "lineNumber": 55,
+          "issue": "When signal is already aborted, the code calls reject(signal.reason) but no longer returns, so execution continues adding an abort listener and may later call reject again or start processing tasks, leading to multiple promise rejections or unwanted work after cancellation.",
+          "suggestion": "Add an early return after reject(signal.reason) to stop further execution, e.g.,\n```js\nif (signal.aborted) {\n  reject(signal.reason);\n  return; // stop processing after abort\n}\n```",
+          "agentType": "BUG",
+          "priority": "HIGH"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    }
+  ],
+  "snapshotCompiler": "6.0.3",
+  "adapter": "GROK",
+  "finishedAt": "2026-10-18T21:51:25.389Z"
+}

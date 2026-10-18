@@ -14,7 +14,7 @@ function args(argv) {
     if (!/^--[a-z-]+$/.test(argv[i]) || !argv[i + 1] || argv[i + 1].startsWith('--') || result[argv[i].slice(2)] !== undefined) throw new Error('Expected unique --option value pairs');
     result[argv[i].slice(2)] = argv[i + 1];
   }
-  const allowed = new Set(['mode', 'out', 'provider', 'limit', 'repetitions', 'timeout-ms', 'max-failures', 'family', 'domain', 'corpus', 'case', 'rates', 'run', 'labels', 'input', 'seed', 'left', 'right']);
+  const allowed = new Set(['mode', 'out', 'provider', 'limit', 'repetitions', 'timeout-ms', 'max-failures', 'family', 'domain', 'corpus', 'case', 'cases', 'rates', 'run', 'labels', 'input', 'seed', 'left', 'right', 'snapshot', 'delay-ms']);
   for (const key of Object.keys(result)) if (!allowed.has(key)) throw new Error(`Unknown option: ${key}`);
   return result;
 }
@@ -28,7 +28,8 @@ function inputFor(item) {
   return { diff: item.diff, customRules: [], context: { files: [
     { path: 'docs/review-contract.md', content: item.contract, reasons: ['Documented behavior supplied equally to all reviewers'], hops: 0 },
     ...item.context.map(f => ({ ...f, reasons: ['Frozen related file'], hops: 1 })),
-  ], droppedPaths: [], treeTruncated: false, incomplete: false } };
+  ], droppedPaths: [], treeTruncated: false, incomplete: false,
+    ...(item.changedSource ? { changedSource: item.changedSource, changedSourceIncomplete: true } : {}) } };
 }
 function implementationHash() {
   const base = path.join(root, 'apps/backend/src');
@@ -88,7 +89,9 @@ async function main() {
     console.log(JSON.stringify(report.overall));
     return;
   }
-  let selected = corpus.cases.filter(c => (!opts.family || c.family === opts.family) && (!opts.domain || c.domain === opts.domain) && (!opts.case || c.id === opts.case));
+  const caseList = opts.cases ? read(opts.cases) : null;
+  if (opts.cases && (!Array.isArray(caseList) || !caseList.length || new Set(caseList).size !== caseList.length || caseList.some(id => !corpus.cases.some(c => c.id === id)))) throw new Error('Case list must contain unique known case IDs');
+  let selected = corpus.cases.filter(c => (!opts.family || c.family === opts.family) && (!opts.domain || c.domain === opts.domain) && (!opts.case || c.id === opts.case) && (!caseList || caseList.includes(c.id)));
   if (!selected.length) throw new Error('No matching cases');
   // Stable blind ordering; no conversational state is shared across cases.
   const seed = opts.seed || 'pullpilot-v1';
@@ -97,6 +100,7 @@ async function main() {
   const repetitions = integer(opts.repetitions, 1, 10);
   const maxFailures = integer(opts['max-failures'], selected.length * repetitions, corpus.cases.length * 10);
   const timeoutMs = integer(opts['timeout-ms'], 90_000, 600_000);
+  const delayMs = integer(opts['delay-ms'], 0, 300000);
   const dir = path.resolve(opts.out || path.join(root, '.benchmark-runs', `${mode}-${Date.now()}`));
   fs.mkdirSync(dir, { recursive: true });
   if (mode === 'export') {
@@ -133,6 +137,7 @@ async function main() {
     runtime: process.version, seed, repetitions, timingScope: 'review-core', provider: opts.provider || null,
     scope: 'Diff filtering, frozen supplied context, provider analyzeCode (live only), built-in offline scanners, anchoring, severity filtering, deduplication, risk. Excludes context discovery, repository rules, test-gap calls, queue/API/GitHub delivery.',
     config: { timeoutMs, maxFailures, osv: false, semgrep: false, minSeverity: 'low' }, pricing: rates,
+    pacingMs: delayMs,
     plannedCases: selected.map(c => c.id), results: [] };
   let imported = null;
   if (mode === 'import') {
@@ -148,8 +153,12 @@ async function main() {
   if (mode !== 'import') {
     // Load model configuration before modules which snapshot process.env.
     if (mode === 'live') require('dotenv').config({ path: path.join(root, '.env.benchmark'), quiet: true });
-    ensureBuilt();
-    const backend = file => require(path.join(root, 'apps/backend/dist', file));
+    const snapshot = opts.snapshot ? require('./backend-snapshot.cjs').validateSnapshot(opts.snapshot) : null;
+    if (!snapshot) ensureBuilt();
+    else Object.assign(run, { gitCommit: snapshot.manifest.gitCommit,
+      implementationSha256: snapshot.manifest.implementationSha256, lockfileSha256: snapshot.manifest.lockfileSha256,
+      snapshotCompiler: snapshot.manifest.compilerVersion });
+    const backend = file => require(path.join(snapshot?.base || path.join(root, 'apps/backend/dist'), file));
     ({ runSecurityProbes } = backend('services/security/run-probes.js'));
     ({ deduplicate } = backend('services/ai/finding-dedup.service.js'));
     ({ bindFindingAnchors } = backend('services/ai/review-anchors.js'));
@@ -173,6 +182,11 @@ async function main() {
   let failures = 0;
   reviewLoop: for (let repetition = 1; repetition <= repetitions; repetition++) {
     for (const item of selected) {
+      if (provider && run.results.length && delayMs) {
+        console.log(`Pacing next review for ${delayMs}ms; no automatic request replay.`);
+        let left = delayMs;
+        while (left > 0) { const slice = Math.min(left, 30000); await new Promise(resolve => setTimeout(resolve, slice)); left -= slice; }
+      }
       const input = inputFor(item);
       const start = performance.now();
       const result = { caseId: item.id, repetition, inputSha256: sha(input), status: 'ok', durationMs: 0,

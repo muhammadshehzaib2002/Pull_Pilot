@@ -23,3 +23,18 @@ test('capturing an index after awaiting a value follows settlement order instead
   assert.deepEqual(await scenario(false), [['a', 1], ['b', 0]]);
   assert.deepEqual(await scenario(true), [['a', 0], ['b', 1]]);
 });
+
+test('registering after abort does not replay abort and cleanup before registration leaves the listener retained', () => {
+  const { getEventListeners } = require('node:events');
+  const controller = new AbortController();
+  controller.abort();
+  let calls = 0;
+  const listener = () => { calls++; };
+  controller.signal.removeEventListener('abort', listener); // Earlier cleanup.
+  controller.signal.addEventListener('abort', listener, { once: true });
+  controller.abort();
+  assert.equal(calls, 0);
+  assert.equal(getEventListeners(controller.signal, 'abort').length, 1);
+  controller.signal.removeEventListener('abort', listener);
+  assert.equal(getEventListeners(controller.signal, 'abort').length, 0);
+});

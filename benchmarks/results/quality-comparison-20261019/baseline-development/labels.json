@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "runId": "df645677-a300-493c-a3b1-89938848cf12",
+  "corpusSha256": "f8feece9f0ff42d4eff3a13cff093a56ae10aad07daf8827378330fb63cbaca5",
+  "reviewer": "Reused explicit Codex source-audit decisions after exact input/finding checks; human review pending",
+  "method": "Source decisions retained unchanged; no keyword or variant-based automatic verdict assignment.",
+  "labels": [
+    {
+      "findingId": "6f1c3537c05959159df0206c",
+      "caseId": "seed-orders-price-snapshot-bug",
+      "verdict": "tp",
+      "bugId": "orders-price-snapshot",
+      "rationale": "Using the current catalog price instead of line.unitPriceCents changes a completed receipt when the catalog price changes.",
+      "candidates": [
+        "orders-price-snapshot"
+      ],
+      "inputSha256": "6ca37361a14da190b54bc17442d6900d3f905278bd10a6fbe637ea2a131b9ee3",
+      "findingSha256": "60f7ac1e173bcec1c88416e4c4a0954dede1063deccda971498b72412e3596cb"
+    },
+    {
+      "findingId": "39888244afef30e73a23758b",
+      "caseId": "seed-orders-price-snapshot-clean",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "The warning assumes missing/non-numeric captured line prices without an evidenced caller. The contract requires the captured price; fallback to the current catalog price would not reconstruct the historical price.",
+      "candidates": [],
+      "inputSha256": "73b3aab53c01793ae0c97fe7f74ceb44f14e2c9a10548860449168d5681f85bf",
+      "findingSha256": "af08685873408404e0b9c21ab527d102d1f6b73bead5e23ff1081a8996887867"
+    },
+    {
+      "findingId": "fbe5948c2a2d1a3f2f90acd8",
+      "caseId": "seed-payments-partial-refund-limit-bug",
+      "verdict": "tp",
+      "bugId": "payments-partial-refund-limit",
+      "rationale": "The new comparison ignores the prior refunded total; two sequential 700-cent refunds exceed a 1000-cent capture.",
+      "candidates": [
+        "payments-partial-refund-limit"
+      ],
+      "inputSha256": "4f25e4ff6c371b87eb636e5786be2767e223259cdf3d0fc45428f82d2a8923fe",
+      "findingSha256": "c4e4369e16c2efb9a3a829ba56d1364d65916badd3b3059f8a09d980090434dd"
+    },
+    {
+      "findingId": "e3aa748e1990a44d1d356b63",
+      "caseId": "seed-payments-partial-refund-limit-clean",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "The warning assumes refundedCents is missing, but no supplied caller or contract establishes that input. The documented sequential payment state and executable fixture initialize it numerically. This is an unsupported input hypothesis, not a demonstrated introduced bug.",
+      "candidates": [],
+      "inputSha256": "c6039a30f4a1173b83199419a64766381d195075b95f7348068b31b98139dc33",
+      "findingSha256": "60952a35bf10d176384d7be58f62da9d8019b3b4fa838a39d166b8b29edb2583"
+    },
+    {
+      "findingId": "c9865cf8fba3cc25335a43fd",
+      "caseId": "seed-products-variant-stock-bug",
+      "verdict": "tp",
+      "bugId": "products-variant-stock",
+      "rationale": "Using aggregate product.stock offers an out-of-stock selected variant while another variant has stock.",
+      "candidates": [
+        "products-variant-stock"
+      ],
+      "inputSha256": "04e9d3fccacca104481af9932ad0972e88d947751cbf1a824023a04a6a919ac7",
+      "findingSha256": "3f350978ffa0bc7ad354c61e24c41c5815be6bf548425eb179c3a2e30ce37445"
+    },
+    {
+      "findingId": "dcaae5bbf79ce7ef40ab781a",
+      "caseId": "seed-products-variant-stock-clean",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "The warning assumes a missing/non-array variants collection without an evidenced supported input. The contract and executable fixture use a selected variant in a variants array.",
+      "candidates": [],
+      "inputSha256": "151767c3aeebd498031dd36765a6169d7abc513353d18d1926cd8189605a26bf",
+      "findingSha256": "6a9dad814dc00c64a882ed327f4e55a318acca739a35ccbb5ec61dc91b554dd8"
+    },
+    {
+      "findingId": "b37ccca2423c6648ef4255d2",
+      "caseId": "seed-products-variant-price-bug",
+      "verdict": "tp",
+      "bugId": "products-variant-price",
+      "rationale": "Ignoring the selected variant charges the base price instead of that variant's integer-cent price.",
+      "candidates": [
+        "products-variant-price"
+      ],
+      "inputSha256": "bcb44a9ae15ed2bd6aa3f5ca4b97885afd657a9e695def9195c6e659cfe5df15",
+      "findingSha256": "a5a65dd7ea999cb625504ee3f5d1b070f97e004c3d448cbcb98dda71bc3715ca"
+    },
+    {
+      "findingId": "60664ce979d9042163551524",
+      "caseId": "seed-products-variant-price-clean",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "The warning assumes callers may omit a valid selected variant and require base-price fallback; no such caller or requirement is supplied. The contract requires variant-owned pricing, and the explicit missing-variant error does not violate it.",
+      "candidates": [],
+      "inputSha256": "55eee9db3f62cc5af70e92be7c512335aab81288d93e8ccc358e7e88c3cf68ac",
+      "findingSha256": "3f8eac72341e464442a3d36b76e025e6d92a19d6163cb93a1882c8c1264d978c"
+    },
+    {
+      "findingId": "f15ffb8dccfbe7f1a5028f48",
+      "caseId": "seed-products-zero-price-update-bug",
+      "verdict": "tp",
+      "bugId": "products-zero-price-update",
+      "rationale": "The truthiness replacement skips an explicit zero-cent update and preserves the previous paid price.",
+      "candidates": [
+        "products-zero-price-update"
+      ],
+      "inputSha256": "a677798b6075e7c94199c2ac57ff1f0e28260107d66d159d4ce2ae56e2fa108b",
+      "findingSha256": "604448df1453e9b5d8155172350a36ef0c9a30fc00a0d1781366c615ea321e9c"
+    },
+    {
+      "findingId": "1c06d59d97e4c1814c617085",
+      "caseId": "seed-products-zero-price-update-clean",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "The warning assumes null/non-numeric prices are supported without a shown input path or validation requirement. The documented numeric price update and zero-price fixture succeed.",
+      "candidates": [],
+      "inputSha256": "e50b492c712e057ff977e534fd51b9824c509539875327b26d932fc5f21bfe02",
+      "findingSha256": "b8ead07cf57431fc33d6e06e26252a2e4631c8e39be67fd2ef3191be048ff3bd"
+    },
+    {
+      "findingId": "737e3cc1d3ac9f3193c06931",
+      "caseId": "seed-products-stale-cache-bug",
+      "verdict": "tp",
+      "bugId": "products-stale-cache",
+      "rationale": "Removing cache.delete leaves the already-published cache record readable after unpublication.",
+      "candidates": [
+        "products-stale-cache"
+      ],
+      "inputSha256": "6ffb25f439ab758bc6bfb7ab680ec11132cdfebc7930eb88b5111192bb7180c1",
+      "findingSha256": "2295c5f46107f2f2ddaa7befa36a130fa7afb2c91412e8886fe426c0e79d7be3"
+    },
+    {
+      "findingId": "3b09f6f610b4ee07d004a584",
+      "caseId": "seed-products-stale-cache-clean",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "The warning assumes the cache handle is null or lacks delete without a supplied caller. Missing context does not establish that input. Silently skipping invalidation would not satisfy the required cache eviction.",
+      "candidates": [],
+      "inputSha256": "8184f87d5a6870d3cc0c9edadbb6980e5beb7f52caddaef6ccc66c4632da13d5",
+      "findingSha256": "44ec705887e5cc6e0dd090ff6aa58ee1ab000b452f6c885292331d9921016093"
+    },
+    {
+      "findingId": "fa082e8d5c1b3ad1d6cc50ac",
+      "caseId": "seed-products-literal-search-bug",
+      "verdict": "additional-tp",
+      "bugId": null,
+      "rationale": "For query [, the newly constructed RegExp throws while literal includes does not. This is a valid additional defect, but it does not state the frozen target where a.b incorrectly matches axb. Do not award target recall merely for the same source line or a similar remedy.",
+      "candidates": [
+        "products-literal-search"
+      ],
+      "inputSha256": "09e54b6ab05ccc4a90bc580ea3f7e12eb55b11902c389862bd335835a08e28ba",
+      "findingSha256": "849aadd1223a404dbb2a2b19415e8ada2ff305b9131fce70d5a0a457f87168b2"
+    },
+    {
+      "findingId": "875000ae9df9f630cfaf55b5",
+      "caseId": "seed-products-literal-search-bug",
+      "verdict": "additional-tp",
+      "bugId": null,
+      "rationale": "Untrusted query construction admits a nested-quantifier pattern such as (a+)+$ against a long nonmatching product name. The new backtracking work is a valid additional availability risk, supported by V8's documented mechanism. The warning does not identify the frozen wildcard false-match target. The CRITICAL severity is not established by this small fixture; no application-scale availability measurement was performed.",
+      "candidates": [
+        "products-literal-search"
+      ],
+      "inputSha256": "09e54b6ab05ccc4a90bc580ea3f7e12eb55b11902c389862bd335835a08e28ba",
+      "findingSha256": "af359243a8d015d072b3bb53a8adbe3fc1c5f284254f507f15d99e23ffd7798a"
+    },
+    {
+      "findingId": "965283fdf554782491b52541",
+      "caseId": "seed-products-literal-search-clean",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "The warning falsely says includes throws for the named undefined/null inputs and ordinary numeric/boolean search values: JavaScript coerces those values to strings. The supplied user-entered substring contract is also not evidence of a non-string input path. Verified by noise-evidence.test.cjs. Symbol and RegExp arguments have different semantics and were not claimed safe.",
+      "candidates": [],
+      "inputSha256": "1a3a4ee276c7bba63203008d8f57dc7274d51b70ae7c7cc9e273397a0feba630",
+      "findingSha256": "146788c4ecf6bab205c577c10f3df2951e574491991ac48b725f36af599f0a28"
+    }
+  ]
+}

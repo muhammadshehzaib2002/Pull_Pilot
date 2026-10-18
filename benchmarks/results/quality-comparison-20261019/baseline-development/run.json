@@ -1,0 +1,1083 @@
+{
+  "schemaVersion": 1,
+  "id": "df645677-a300-493c-a3b1-89938848cf12",
+  "mode": "live",
+  "provider": "GROQ",
+  "adapter": "GROK",
+  "gitCommit": "c0dda179f0b67039903c1dccadbddaa890db5cca",
+  "implementationSha256": "c8400e0606850bf314ad766fe97786509158a1cb1a417b2ee399294dffcf71dc",
+  "lockfileSha256": "a99bcb278f1b0f4ab42be2ea01dadf11f554af7685044f73722a78432a56aba8",
+  "runtime": "v22.20.0",
+  "startedAt": "2026-10-17T18:14:09.113Z",
+  "finishedAt": "2026-10-18T18:15:56.442Z",
+  "corpusSha256": "f8feece9f0ff42d4eff3a13cff093a56ae10aad07daf8827378330fb63cbaca5",
+  "repetitions": 1,
+  "timingScope": "review-core",
+  "scope": "Cached baseline predictions selected without rewriting original findings. Inputs and target definitions match their frozen original cases. Original phase dates and source receipts retained; this is not a fresh same-day randomized baseline.",
+  "plannedCases": [
+    "seed-orders-price-snapshot-bug",
+    "seed-orders-price-snapshot-clean",
+    "seed-payments-partial-refund-limit-bug",
+    "seed-payments-partial-refund-limit-clean",
+    "seed-products-variant-stock-bug",
+    "seed-products-variant-stock-clean",
+    "seed-products-variant-price-bug",
+    "seed-products-variant-price-clean",
+    "seed-products-zero-price-update-bug",
+    "seed-products-zero-price-update-clean",
+    "seed-products-stale-cache-bug",
+    "seed-products-stale-cache-clean",
+    "seed-products-literal-search-bug",
+    "seed-products-literal-search-clean",
+    "holdout-sindresorhus-p-map-88-bug",
+    "holdout-sindresorhus-p-map-88-clean"
+  ],
+  "sources": [
+    {
+      "caseId": "seed-orders-price-snapshot-bug",
+      "runId": "796671c8-e341-47fd-96c9-7ee7aefa5a89",
+      "gitCommit": "c0dda179f0b67039903c1dccadbddaa890db5cca",
+      "implementationSha256": "c8400e0606850bf314ad766fe97786509158a1cb1a417b2ee399294dffcf71dc",
+      "sourceCorpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+      "sourceRunSha256": "49c4f71d2b0f2c4f289de03e7673430e307719a643eee2be39a5be938450df19",
+      "sourceLabelsSha256": "d596caf616a997099b0bf7630edd183660576da31903ee87f52f266aa0afb5a2",
+      "source": "benchmarks/results/review-quality-20261018/domain"
+    },
+    {
+      "caseId": "seed-orders-price-snapshot-clean",
+      "runId": "796671c8-e341-47fd-96c9-7ee7aefa5a89",
+      "gitCommit": "c0dda179f0b67039903c1dccadbddaa890db5cca",
+      "implementationSha256": "c8400e0606850bf314ad766fe97786509158a1cb1a417b2ee399294dffcf71dc",
+      "sourceCorpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+      "sourceRunSha256": "49c4f71d2b0f2c4f289de03e7673430e307719a643eee2be39a5be938450df19",
+      "sourceLabelsSha256": "d596caf616a997099b0bf7630edd183660576da31903ee87f52f266aa0afb5a2",
+      "source": "benchmarks/results/review-quality-20261018/domain"
+    },
+    {
+      "caseId": "seed-payments-partial-refund-limit-bug",
+      "runId": "796671c8-e341-47fd-96c9-7ee7aefa5a89",
+      "gitCommit": "c0dda179f0b67039903c1dccadbddaa890db5cca",
+      "implementationSha256": "c8400e0606850bf314ad766fe97786509158a1cb1a417b2ee399294dffcf71dc",
+      "sourceCorpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+      "sourceRunSha256": "49c4f71d2b0f2c4f289de03e7673430e307719a643eee2be39a5be938450df19",
+      "sourceLabelsSha256": "d596caf616a997099b0bf7630edd183660576da31903ee87f52f266aa0afb5a2",
+      "source": "benchmarks/results/review-quality-20261018/domain"
+    },
+    {
+      "caseId": "seed-payments-partial-refund-limit-clean",
+      "runId": "796671c8-e341-47fd-96c9-7ee7aefa5a89",
+      "gitCommit": "c0dda179f0b67039903c1dccadbddaa890db5cca",
+      "implementationSha256": "c8400e0606850bf314ad766fe97786509158a1cb1a417b2ee399294dffcf71dc",
+      "sourceCorpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+      "sourceRunSha256": "49c4f71d2b0f2c4f289de03e7673430e307719a643eee2be39a5be938450df19",
+      "sourceLabelsSha256": "d596caf616a997099b0bf7630edd183660576da31903ee87f52f266aa0afb5a2",
+      "source": "benchmarks/results/review-quality-20261018/domain"
+    },
+    {
+      "caseId": "seed-products-variant-stock-bug",
+      "runId": "796671c8-e341-47fd-96c9-7ee7aefa5a89",
+      "gitCommit": "c0dda179f0b67039903c1dccadbddaa890db5cca",
+      "implementationSha256": "c8400e0606850bf314ad766fe97786509158a1cb1a417b2ee399294dffcf71dc",
+      "sourceCorpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+      "sourceRunSha256": "49c4f71d2b0f2c4f289de03e7673430e307719a643eee2be39a5be938450df19",
+      "sourceLabelsSha256": "d596caf616a997099b0bf7630edd183660576da31903ee87f52f266aa0afb5a2",
+      "source": "benchmarks/results/review-quality-20261018/domain"
+    },
+    {
+      "caseId": "seed-products-variant-stock-clean",
+      "runId": "796671c8-e341-47fd-96c9-7ee7aefa5a89",
+      "gitCommit": "c0dda179f0b67039903c1dccadbddaa890db5cca",
+      "implementationSha256": "c8400e0606850bf314ad766fe97786509158a1cb1a417b2ee399294dffcf71dc",
+      "sourceCorpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+      "sourceRunSha256": "49c4f71d2b0f2c4f289de03e7673430e307719a643eee2be39a5be938450df19",
+      "sourceLabelsSha256": "d596caf616a997099b0bf7630edd183660576da31903ee87f52f266aa0afb5a2",
+      "source": "benchmarks/results/review-quality-20261018/domain"
+    },
+    {
+      "caseId": "seed-products-variant-price-bug",
+      "runId": "796671c8-e341-47fd-96c9-7ee7aefa5a89",
+      "gitCommit": "c0dda179f0b67039903c1dccadbddaa890db5cca",
+      "implementationSha256": "c8400e0606850bf314ad766fe97786509158a1cb1a417b2ee399294dffcf71dc",
+      "sourceCorpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+      "sourceRunSha256": "49c4f71d2b0f2c4f289de03e7673430e307719a643eee2be39a5be938450df19",
+      "sourceLabelsSha256": "d596caf616a997099b0bf7630edd183660576da31903ee87f52f266aa0afb5a2",
+      "source": "benchmarks/results/review-quality-20261018/domain"
+    },
+    {
+      "caseId": "seed-products-variant-price-clean",
+      "runId": "796671c8-e341-47fd-96c9-7ee7aefa5a89",
+      "gitCommit": "c0dda179f0b67039903c1dccadbddaa890db5cca",
+      "implementationSha256": "c8400e0606850bf314ad766fe97786509158a1cb1a417b2ee399294dffcf71dc",
+      "sourceCorpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+      "sourceRunSha256": "49c4f71d2b0f2c4f289de03e7673430e307719a643eee2be39a5be938450df19",
+      "sourceLabelsSha256": "d596caf616a997099b0bf7630edd183660576da31903ee87f52f266aa0afb5a2",
+      "source": "benchmarks/results/review-quality-20261018/domain"
+    },
+    {
+      "caseId": "seed-products-zero-price-update-bug",
+      "runId": "796671c8-e341-47fd-96c9-7ee7aefa5a89",
+      "gitCommit": "c0dda179f0b67039903c1dccadbddaa890db5cca",
+      "implementationSha256": "c8400e0606850bf314ad766fe97786509158a1cb1a417b2ee399294dffcf71dc",
+      "sourceCorpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+      "sourceRunSha256": "49c4f71d2b0f2c4f289de03e7673430e307719a643eee2be39a5be938450df19",
+      "sourceLabelsSha256": "d596caf616a997099b0bf7630edd183660576da31903ee87f52f266aa0afb5a2",
+      "source": "benchmarks/results/review-quality-20261018/domain"
+    },
+    {
+      "caseId": "seed-products-zero-price-update-clean",
+      "runId": "796671c8-e341-47fd-96c9-7ee7aefa5a89",
+      "gitCommit": "c0dda179f0b67039903c1dccadbddaa890db5cca",
+      "implementationSha256": "c8400e0606850bf314ad766fe97786509158a1cb1a417b2ee399294dffcf71dc",
+      "sourceCorpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+      "sourceRunSha256": "49c4f71d2b0f2c4f289de03e7673430e307719a643eee2be39a5be938450df19",
+      "sourceLabelsSha256": "d596caf616a997099b0bf7630edd183660576da31903ee87f52f266aa0afb5a2",
+      "source": "benchmarks/results/review-quality-20261018/domain"
+    },
+    {
+      "caseId": "seed-products-stale-cache-bug",
+      "runId": "796671c8-e341-47fd-96c9-7ee7aefa5a89",
+      "gitCommit": "c0dda179f0b67039903c1dccadbddaa890db5cca",
+      "implementationSha256": "c8400e0606850bf314ad766fe97786509158a1cb1a417b2ee399294dffcf71dc",
+      "sourceCorpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+      "sourceRunSha256": "49c4f71d2b0f2c4f289de03e7673430e307719a643eee2be39a5be938450df19",
+      "sourceLabelsSha256": "d596caf616a997099b0bf7630edd183660576da31903ee87f52f266aa0afb5a2",
+      "source": "benchmarks/results/review-quality-20261018/domain"
+    },
+    {
+      "caseId": "seed-products-stale-cache-clean",
+      "runId": "796671c8-e341-47fd-96c9-7ee7aefa5a89",
+      "gitCommit": "c0dda179f0b67039903c1dccadbddaa890db5cca",
+      "implementationSha256": "c8400e0606850bf314ad766fe97786509158a1cb1a417b2ee399294dffcf71dc",
+      "sourceCorpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+      "sourceRunSha256": "49c4f71d2b0f2c4f289de03e7673430e307719a643eee2be39a5be938450df19",
+      "sourceLabelsSha256": "d596caf616a997099b0bf7630edd183660576da31903ee87f52f266aa0afb5a2",
+      "source": "benchmarks/results/review-quality-20261018/domain"
+    },
+    {
+      "caseId": "seed-products-literal-search-bug",
+      "runId": "796671c8-e341-47fd-96c9-7ee7aefa5a89",
+      "gitCommit": "c0dda179f0b67039903c1dccadbddaa890db5cca",
+      "implementationSha256": "c8400e0606850bf314ad766fe97786509158a1cb1a417b2ee399294dffcf71dc",
+      "sourceCorpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+      "sourceRunSha256": "49c4f71d2b0f2c4f289de03e7673430e307719a643eee2be39a5be938450df19",
+      "sourceLabelsSha256": "d596caf616a997099b0bf7630edd183660576da31903ee87f52f266aa0afb5a2",
+      "source": "benchmarks/results/review-quality-20261018/domain"
+    },
+    {
+      "caseId": "seed-products-literal-search-clean",
+      "runId": "796671c8-e341-47fd-96c9-7ee7aefa5a89",
+      "gitCommit": "c0dda179f0b67039903c1dccadbddaa890db5cca",
+      "implementationSha256": "c8400e0606850bf314ad766fe97786509158a1cb1a417b2ee399294dffcf71dc",
+      "sourceCorpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+      "sourceRunSha256": "49c4f71d2b0f2c4f289de03e7673430e307719a643eee2be39a5be938450df19",
+      "sourceLabelsSha256": "d596caf616a997099b0bf7630edd183660576da31903ee87f52f266aa0afb5a2",
+      "source": "benchmarks/results/review-quality-20261018/domain"
+    },
+    {
+      "caseId": "holdout-sindresorhus-p-map-88-bug",
+      "runId": "9a982b2b-6ed9-42da-8276-141a3d32a7ad",
+      "gitCommit": "bdeaa52c651477c4a1c6f7715dbe99988bc16278",
+      "implementationSha256": "c8400e0606850bf314ad766fe97786509158a1cb1a417b2ee399294dffcf71dc",
+      "sourceCorpusSha256": "6cb30d14b11c3ad108f7d78ac46f213d50292407ce81c63a64f32b08ee754a1b",
+      "sourceRunSha256": "d99f3c5c9bef26a390dd1922d3a293c9edc5e5d8110e684db4dbc6094cee2744",
+      "sourceLabelsSha256": "4c3c6ef266734080208fb494bf81f73745bc3d6b89ac9e6a596e8abfc90ceb53",
+      "source": "benchmarks/results/review-quality-20261018/holdout"
+    },
+    {
+      "caseId": "holdout-sindresorhus-p-map-88-clean",
+      "runId": "9a982b2b-6ed9-42da-8276-141a3d32a7ad",
+      "gitCommit": "bdeaa52c651477c4a1c6f7715dbe99988bc16278",
+      "implementationSha256": "c8400e0606850bf314ad766fe97786509158a1cb1a417b2ee399294dffcf71dc",
+      "sourceCorpusSha256": "6cb30d14b11c3ad108f7d78ac46f213d50292407ce81c63a64f32b08ee754a1b",
+      "sourceRunSha256": "d99f3c5c9bef26a390dd1922d3a293c9edc5e5d8110e684db4dbc6094cee2744",
+      "sourceLabelsSha256": "4c3c6ef266734080208fb494bf81f73745bc3d6b89ac9e6a596e8abfc90ceb53",
+      "source": "benchmarks/results/review-quality-20261018/holdout"
+    }
+  ],
+  "results": [
+    {
+      "caseId": "seed-orders-price-snapshot-bug",
+      "repetition": 1,
+      "inputSha256": "6ca37361a14da190b54bc17442d6900d3f905278bd10a6fbe637ea2a131b9ee3",
+      "status": "ok",
+      "durationMs": 1660.1870999999999,
+      "aiDurationMs": 1543.5403999999999,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2110,
+          "outputTokens": 455,
+          "cachedInputTokens": 1792,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": 0.0004551,
+      "findings": [
+        {
+          "filePath": "src/orders/receipts.js",
+          "lineNumber": 2,
+          "issue": "The function now computes receipt total using the current catalog price (catalog[line.productId].priceCents) instead of the unit price captured on the order line (line.unitPriceCents). This violates the contract that receipts must reflect the price at order time, leading to incorrect totals when catalog prices change.",
+          "suggestion": "Restore the original calculation that uses the stored unit price on each line, e.g., `return lines.reduce((sum, line) => sum + line.unitPriceCents * line.quantity, 0);`. If the catalog lookup is needed elsewhere, keep it separate but do not replace the stored price for receipt totals.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_93d354552b47c1a43e374cf5c5a67a7d"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-orders-price-snapshot-clean",
+      "repetition": 1,
+      "inputSha256": "73b3aab53c01793ae0c97fe7f74ceb44f14e2c9a10548860449168d5681f85bf",
+      "status": "ok",
+      "durationMs": 2882.0027999999998,
+      "aiDurationMs": 2711.4084999999995,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2105,
+          "outputTokens": 889,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/orders/receipts.js",
+          "lineNumber": 2,
+          "issue": "If a line object lacks a valid unitPriceCents (e.g., undefined, null, or non‑numeric), the multiplication yields NaN and the reduce accumulates NaN, causing receiptTotal to return NaN and breaking receipt generation.",
+          "suggestion": "Add validation before the reduction, e.g., ensure line.unitPriceCents is a finite number or fallback to catalog lookup: \n```\nreturn lines.reduce((sum, line) => {\n  const price = Number.isFinite(line.unitPriceCents) ? line.unitPriceCents : catalog[line.productId]?.priceCents;\n  if (!Number.isFinite(price)) throw new Error('Invalid price');\n  return sum + price * line.quantity;\n}, 0);\n```",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_832262ea18125836c4b30ef4811ba701"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-partial-refund-limit-bug",
+      "repetition": 1,
+      "inputSha256": "4f25e4ff6c371b87eb636e5786be2767e223259cdf3d0fc45428f82d2a8923fe",
+      "status": "ok",
+      "durationMs": 2659.2046,
+      "aiDurationMs": 2559.9821,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2147,
+          "outputTokens": 765,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/payments/refunds.js",
+          "lineNumber": 2,
+          "issue": "The new check only compares amountCents to payment.capturedCents, ignoring payment.refundedCents. This permits multiple partial refunds whose sum can exceed the originally captured amount, violating the documented contract and risking over‑refunds.",
+          "suggestion": "Change the condition to enforce the remaining refundable amount, e.g.,\n```js\nif (amountCents > payment.capturedCents - payment.refundedCents) {\n  throw new Error(\"refund exceeds remaining\");\n}\n```\nThis restores the original safeguard and aligns behavior with the contract.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_857044f292bd0bb16bd62b20e2926cfd"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-partial-refund-limit-clean",
+      "repetition": 1,
+      "inputSha256": "c6039a30f4a1173b83199419a64766381d195075b95f7348068b31b98139dc33",
+      "status": "ok",
+      "durationMs": 3987.6185000000005,
+      "aiDurationMs": 3899.918,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2145,
+          "outputTokens": 1168,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/payments/refunds.js",
+          "lineNumber": 2,
+          "issue": "If payment.refundedCents is undefined, the subtraction yields NaN, the > comparison is false, and the function proceeds, allowing a refund that can exceed payment.capturedCents and violating the contract that total refunds must not exceed captured amount.",
+          "suggestion": "Initialize payment.refundedCents to 0 when the payment object is created or guard the subtraction, e.g., const refunded = payment.refundedCents ?? 0; if (amountCents > payment.capturedCents - refunded) throw ...;",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_efec0704322fd596f96158d895e1fefe"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-products-variant-stock-bug",
+      "repetition": 1,
+      "inputSha256": "04e9d3fccacca104481af9932ad0972e88d947751cbf1a824023a04a6a919ac7",
+      "status": "ok",
+      "durationMs": 2489.6402,
+      "aiDurationMs": 2413.3199,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2088,
+          "outputTokens": 559,
+          "cachedInputTokens": 1792,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": 0.0005141999999999999,
+      "findings": [
+        {
+          "filePath": "src/products/availability.js",
+          "lineNumber": 2,
+          "issue": "Function `available` ignores the `variantId` argument and checks `product.stock` instead of the selected variant's stock, violating the documented rule that availability is determined by the selected variant, not aggregate product stock.",
+          "suggestion": "Restore variant lookup and use it for the check, e.g.: `const variant = product.variants.find(v => v.id === variantId); return !!variant && variant.stock > 0;` Ensure the function signature and behavior match the contract.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_1f646d47115c203487030124a9d18ac9"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-products-variant-stock-clean",
+      "repetition": 1,
+      "inputSha256": "151767c3aeebd498031dd36765a6169d7abc513353d18d1926cd8189605a26bf",
+      "status": "ok",
+      "durationMs": 1957.4758000000002,
+      "aiDurationMs": 1874.6185999999998,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2110,
+          "outputTokens": 630,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/products/availability.js",
+          "lineNumber": 2,
+          "issue": "If product.variants is undefined or not an array, calling .find throws a TypeError, causing the function to crash at runtime when available() is called with such a product object.",
+          "suggestion": "Guard against missing or non‑array variants before calling .find, e.g.,\n```js\nconst variants = Array.isArray(product.variants) ? product.variants : [];\nconst variant = variants.find(item => item.id === variantId);\nreturn !!variant && variant.stock > 0;\n```",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_28fb81740c70ef61dc3a9152f4c9d08c"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-products-variant-price-bug",
+      "repetition": 1,
+      "inputSha256": "bcb44a9ae15ed2bd6aa3f5ca4b97885afd657a9e695def9195c6e659cfe5df15",
+      "status": "ok",
+      "durationMs": 1808.1915,
+      "aiDurationMs": 1724.0391,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2108,
+          "outputTokens": 576,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/products/pricing.js",
+          "lineNumber": 2,
+          "issue": "price() now ignores the variantId argument and returns product.priceCents, breaking the documented contract that each selectable variant has its own price; checkout may charge incorrect amount.",
+          "suggestion": "Reintroduce the variant lookup and return the variant's price, e.g.,\n```js\nconst variant = product.variants.find(v=>v.id===variantId);\nif (!variant) throw new Error('variant missing');\nreturn variant.priceCents;\n```",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_62454d573ac86bd95df84d94edff1ced"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-products-variant-price-clean",
+      "repetition": 1,
+      "inputSha256": "55eee9db3f62cc5af70e92be7c512335aab81288d93e8ccc358e7e88c3cf68ac",
+      "status": "ok",
+      "durationMs": 1877.8276,
+      "aiDurationMs": 1797.5127999999997,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2146,
+          "outputTokens": 560,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/products/pricing.js",
+          "lineNumber": 3,
+          "issue": "When an invalid or missing variantId is passed, the function throws a generic Error, causing callers that previously received product.priceCents (or relied on undefined variantId) to crash unexpectedly.",
+          "suggestion": "Replace the throw with a fallback to the base product price or return a domain‑specific error. Example:\n```js\nif (!variant) return product.priceCents; // or throw new VariantNotFoundError(variantId);\n```",
+          "agentType": "BUG",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_cc0399a63fad694f9df101b6e4f92842"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-products-zero-price-update-bug",
+      "repetition": 1,
+      "inputSha256": "a677798b6075e7c94199c2ac57ff1f0e28260107d66d159d4ce2ae56e2fa108b",
+      "status": "ok",
+      "durationMs": 3021.9336999999996,
+      "aiDurationMs": 2857.0303,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2086,
+          "outputTokens": 693,
+          "cachedInputTokens": 1792,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": 0.0005943000000000001,
+      "findings": [
+        {
+          "filePath": "src/products/update.js",
+          "lineNumber": 2,
+          "issue": "When patch.priceCents is 0 (explicit free price), the truthy check fails, so product.priceCents is not updated, violating the contract that priceCents=0 must set product free.",
+          "suggestion": "Restore the original undefined check or use an explicit undefined test: if (patch.priceCents !== undefined) { product.priceCents = patch.priceCents; } This ensures zero values are applied correctly.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_73ac2aaba75009f4a1edd5c565d1d238"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-products-zero-price-update-clean",
+      "repetition": 1,
+      "inputSha256": "e50b492c712e057ff977e534fd51b9824c509539875327b26d932fc5f21bfe02",
+      "status": "ok",
+      "durationMs": 2494.2608,
+      "aiDurationMs": 2404.1952,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2086,
+          "outputTokens": 790,
+          "cachedInputTokens": 1792,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": 0.0006525,
+      "findings": [
+        {
+          "filePath": "src/products/update.js",
+          "lineNumber": 2,
+          "issue": "When patch.priceCents is null (or any non‑undefined falsy value other than 0), the new condition treats it as defined and assigns null to product.priceCents, breaking the expectation that priceCents is a numeric value and potentially causing runtime errors downstream.",
+          "suggestion": "Add an explicit type/validity check before assignment, e.g.,\n```js\nif (typeof patch.priceCents === 'number') {\n  product.priceCents = patch.priceCents;\n}\n```\nThis preserves the fix for priceCents=0 while rejecting null or non‑numeric values.",
+          "agentType": "BUG",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_061bacb811f8f6861909afc00cf2d60b"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-products-stale-cache-bug",
+      "repetition": 1,
+      "inputSha256": "6ffb25f439ab758bc6bfb7ab680ec11132cdfebc7930eb88b5111192bb7180c1",
+      "status": "ok",
+      "durationMs": 1512.286,
+      "aiDurationMs": 1431.0647,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2040,
+          "outputTokens": 466,
+          "cachedInputTokens": 1792,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": 0.0004511999999999999,
+      "findings": [
+        {
+          "filePath": "src/products/unpublish.js",
+          "lineNumber": 3,
+          "issue": "Removing cache.delete(product.id) means unpublishing a product no longer invalidates the public cache entry, violating the documented contract and causing stale data to be served on subsequent reads.",
+          "suggestion": "Restore cache invalidation after setting product.published = false, e.g., add cache.delete(product.id); or invoke the appropriate cache‑clear method to ensure the cache entry is removed before any reads.",
+          "agentType": "BUG",
+          "priority": "HIGH"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-products-stale-cache-clean",
+      "repetition": 1,
+      "inputSha256": "8184f87d5a6870d3cc0c9edadbb6980e5beb7f52caddaef6ccc66c4632da13d5",
+      "status": "ok",
+      "durationMs": 3614.6058,
+      "aiDurationMs": 3530.6722,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2059,
+          "outputTokens": 734,
+          "cachedInputTokens": 1792,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": 0.00061485,
+      "findings": [
+        {
+          "filePath": "src/products/unpublish.js",
+          "lineNumber": 3,
+          "issue": "If caller passes null/undefined or a cache object without a delete method, the new line will throw a TypeError, causing the unpublish operation to crash at runtime.",
+          "suggestion": "Validate the cache argument before invoking delete, e.g., if (cache && typeof cache.delete === 'function') { cache.delete(product.id); } else { /* handle missing cache or log warning */ }",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_4176e4ebadfeadcd3027b69da17b731d"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-products-literal-search-bug",
+      "repetition": 1,
+      "inputSha256": "09e54b6ab05ccc4a90bc580ea3f7e12eb55b11902c389862bd335835a08e28ba",
+      "status": "ok",
+      "durationMs": 2756.8579999999997,
+      "aiDurationMs": 2674.439,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2074,
+          "outputTokens": 790,
+          "cachedInputTokens": 1792,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": 0.0006506999999999999,
+      "findings": [
+        {
+          "filePath": "src/products/search.js",
+          "lineNumber": 2,
+          "issue": "User-supplied query is passed directly to RegExp constructor; if query contains invalid regex syntax, RegExp throws a SyntaxError causing the search function to crash and break callers.",
+          "suggestion": "Validate or escape the query before constructing a RegExp, or revert to the original substring search. For example, use `product.name.includes(query)` or escape special characters with `query.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')` before RegExp creation.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_5519047c325761f2b8eac5f8cee8ddae"
+        },
+        {
+          "filePath": "src/products/search.js",
+          "lineNumber": 2,
+          "issue": "Passing unchecked user input to RegExp enables ReDoS attacks; crafted queries can cause catastrophic backtracking and degrade service availability.",
+          "suggestion": "Escape the query or limit its length, and consider using a safe literal match (`includes`) instead of RegExp. If regex is required, employ a timeout or use a library that mitigates ReDoS.",
+          "agentType": "SECURITY",
+          "priority": "CRITICAL",
+          "verifiedAnchor": "a1_5519047c325761f2b8eac5f8cee8ddae"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 2,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-products-literal-search-clean",
+      "repetition": 1,
+      "inputSha256": "1a3a4ee276c7bba63203008d8f57dc7274d51b70ae7c7cc9e273397a0feba630",
+      "status": "ok",
+      "durationMs": 2028.9694999999997,
+      "aiDurationMs": 1944.3253999999997,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2071,
+          "outputTokens": 620,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/products/search.js",
+          "lineNumber": 2,
+          "issue": "If `query` is undefined, null, or not a string, `String.prototype.includes` throws a TypeError, causing the whole request to fail. The previous RegExp implementation coerced non‑string values to a string and did not crash.",
+          "suggestion": "Validate that `query` is a string before calling `includes`, or coerce it safely. Example:\n```js\nexport function search(products, query) {\n  const q = typeof query === 'string' ? query : String(query);\n  return products.filter(p => p.name.includes(q));\n}\n```",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_d2b20949ab4e26a1176e540fcca28cff"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "holdout-sindresorhus-p-map-88-bug",
+      "repetition": 1,
+      "inputSha256": "e508f75af538bc46cd4e0601f49c7f264ba43dd8a209c8312531909cf7564ea7",
+      "status": "ok",
+      "durationMs": 1849.2316999999998,
+      "aiDurationMs": 1705.0779000000002,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 3732,
+          "outputTokens": 290,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "holdout-sindresorhus-p-map-88-clean",
+      "repetition": 1,
+      "inputSha256": "0882ccf8eacbc7eb16ab9ec1b70cc888b5d6fc0e52dd929dbc827a239c713f14",
+      "status": "ok",
+      "durationMs": 4091.8086000000003,
+      "aiDurationMs": 4010.7134,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 3750,
+          "outputTokens": 1544,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    }
+  ]
+}

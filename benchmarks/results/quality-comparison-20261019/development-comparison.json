@@ -1,0 +1,208 @@
+{
+  "corpusSha256": "f8feece9f0ff42d4eff3a13cff093a56ae10aad07daf8827378330fb63cbaca5",
+  "pairedCaseAttempts": 16,
+  "adjudicationComplete": true,
+  "accuracyComparisonAvailable": true,
+  "timingComparable": true,
+  "left": {
+    "runId": "df645677-a300-493c-a3b1-89938848cf12",
+    "mode": "live",
+    "provider": "GROQ",
+    "timingScope": "review-core",
+    "metrics": {
+      "cases": 16,
+      "successfulCases": 16,
+      "failures": 0,
+      "knownBugs": 8,
+      "detectedBugs": 6,
+      "missedBugs": 2,
+      "adjudicationComplete": true,
+      "pendingComments": 0,
+      "confirmedTrueComments": 6,
+      "additionalTrueComments": 2,
+      "falseComments": 7,
+      "duplicateComments": 0,
+      "nonBugComments": 0,
+      "recall": 0.75,
+      "successfulCaseRecall": 0.75,
+      "precision": 0.5333333333333333,
+      "precisionCountingDuplicatesAsNoise": 0.5333333333333333,
+      "cleanCases": 8,
+      "cleanWithFalseComments": 7,
+      "cleanCaseFalseCommentRate": 0.875,
+      "durationMs": {
+        "median": 2489.6402,
+        "p95": 4091.8086000000003
+      },
+      "costUsd": null,
+      "knownCostSubtotalUsd": 0.00393285,
+      "casesWithUnknownCost": 9,
+      "distinctKnownBugs": 8,
+      "distinctCases": 16
+    }
+  },
+  "right": {
+    "runId": "52da79df-3988-46e0-b310-a0017a8af2d4",
+    "mode": "live",
+    "provider": "GROQ",
+    "timingScope": "review-core",
+    "metrics": {
+      "cases": 16,
+      "successfulCases": 14,
+      "failures": 2,
+      "knownBugs": 8,
+      "detectedBugs": 8,
+      "missedBugs": 0,
+      "adjudicationComplete": true,
+      "pendingComments": 0,
+      "confirmedTrueComments": 8,
+      "additionalTrueComments": 1,
+      "falseComments": 2,
+      "duplicateComments": 0,
+      "nonBugComments": 0,
+      "recall": 1,
+      "successfulCaseRecall": 1,
+      "precision": 0.8181818181818182,
+      "precisionCountingDuplicatesAsNoise": 0.8181818181818182,
+      "cleanCases": 8,
+      "cleanWithFalseComments": 2,
+      "cleanCaseFalseCommentRate": 0.25,
+      "durationMs": {
+        "median": 2578.183699999994,
+        "p95": 4734.980899999966
+      },
+      "costUsd": null,
+      "knownCostSubtotalUsd": 0,
+      "casesWithUnknownCost": 16,
+      "distinctKnownBugs": 8,
+      "distinctCases": 16
+    }
+  },
+  "recallDifference": -0.25,
+  "limitations": [
+    "Matched input hashes do not prove identical external tool context/configuration. Record and audit vendor setup.",
+    "No significance or superiority claim is made. Small public/repeated fixtures are not independent production samples.",
+    "API estimates and competitor subscription costs have different accounting; unknown costs remain unknown."
+  ],
+  "matchedSuccessful": {
+    "cases": 14,
+    "caseKeys": [
+      "holdout-sindresorhus-p-map-88-bug:1",
+      "holdout-sindresorhus-p-map-88-clean:1",
+      "seed-orders-price-snapshot-bug:1",
+      "seed-orders-price-snapshot-clean:1",
+      "seed-payments-partial-refund-limit-bug:1",
+      "seed-payments-partial-refund-limit-clean:1",
+      "seed-products-literal-search-bug:1",
+      "seed-products-stale-cache-bug:1",
+      "seed-products-stale-cache-clean:1",
+      "seed-products-variant-price-bug:1",
+      "seed-products-variant-stock-bug:1",
+      "seed-products-variant-stock-clean:1",
+      "seed-products-zero-price-update-bug:1",
+      "seed-products-zero-price-update-clean:1"
+    ],
+    "left": {
+      "cases": 14,
+      "successfulCases": 14,
+      "failures": 0,
+      "knownBugs": 8,
+      "detectedBugs": 6,
+      "missedBugs": 2,
+      "adjudicationComplete": true,
+      "pendingComments": 0,
+      "confirmedTrueComments": 6,
+      "additionalTrueComments": 2,
+      "falseComments": 5,
+      "duplicateComments": 0,
+      "nonBugComments": 0,
+      "recall": 0.75,
+      "successfulCaseRecall": 0.75,
+      "precision": 0.6153846153846154,
+      "precisionCountingDuplicatesAsNoise": 0.6153846153846154,
+      "cleanCases": 6,
+      "cleanWithFalseComments": 5,
+      "cleanCaseFalseCommentRate": 0.8333333333333334,
+      "durationMs": {
+        "median": 2494.2608,
+        "p95": 4091.8086000000003
+      },
+      "costUsd": null,
+      "knownCostSubtotalUsd": 0.00393285,
+      "casesWithUnknownCost": 7,
+      "distinctKnownBugs": 8,
+      "distinctCases": 14
+    },
+    "right": {
+      "cases": 14,
+      "successfulCases": 14,
+      "failures": 0,
+      "knownBugs": 8,
+      "detectedBugs": 8,
+      "missedBugs": 0,
+      "adjudicationComplete": true,
+      "pendingComments": 0,
+      "confirmedTrueComments": 8,
+      "additionalTrueComments": 1,
+      "falseComments": 2,
+      "duplicateComments": 0,
+      "nonBugComments": 0,
+      "recall": 1,
+      "successfulCaseRecall": 1,
+      "precision": 0.8181818181818182,
+      "precisionCountingDuplicatesAsNoise": 0.8181818181818182,
+      "cleanCases": 6,
+      "cleanWithFalseComments": 2,
+      "cleanCaseFalseCommentRate": 0.3333333333333333,
+      "durationMs": {
+        "median": 2578.183699999994,
+        "p95": 4734.980899999966
+      },
+      "costUsd": null,
+      "knownCostSubtotalUsd": 0,
+      "casesWithUnknownCost": 14,
+      "distinctKnownBugs": 8,
+      "distinctCases": 14
+    },
+    "explanation": "Only reviews that succeeded on both sides. Failed/absent reviews do not demonstrate reduced noise or safe controls."
+  },
+  "operations": {
+    "left": {
+      "attempted": 16,
+      "successful": 16,
+      "failures": [],
+      "reportedInputTokens": 36857,
+      "reportedOutputTokens": 11529,
+      "casesWithoutUsage": 0,
+      "casesWithUnknownCost": 9,
+      "successfulAiDurationMs": {
+        "median": 2404.1952,
+        "p95": 4010.7134
+      }
+    },
+    "right": {
+      "attempted": 16,
+      "successful": 14,
+      "failures": [
+        {
+          "caseId": "seed-products-variant-price-clean",
+          "status": "error",
+          "error": "ai-invalid-response"
+        },
+        {
+          "caseId": "seed-products-literal-search-clean",
+          "status": "error",
+          "error": "ai-invalid-request"
+        }
+      ],
+      "reportedInputTokens": 47714,
+      "reportedOutputTokens": 13691,
+      "casesWithoutUsage": 1,
+      "casesWithUnknownCost": 16,
+      "successfulAiDurationMs": {
+        "median": 2345.7504999999946,
+        "p95": 4516.421299999987
+      }
+    }
+  }
+}

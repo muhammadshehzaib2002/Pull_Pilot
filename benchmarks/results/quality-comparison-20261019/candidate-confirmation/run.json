@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "id": "2d3ef662-00f9-40cb-ae80-e47c749811f0",
+  "mode": "live",
+  "startedAt": "2026-10-18T21:52:30.618Z",
+  "finishedAt": "2026-10-18T21:56:53.507Z",
+  "reconstructedAt": "2026-10-18T21:58:01.998Z",
+  "corpusSha256": "5df98f9e52cad06fadef823d47ba69437be94c0341dfc343b3c5e75c4369e88d",
+  "provider": "GROQ",
+  "adapter": "GROK",
+  "implementationSha256": "0ec9a06f487c48f00bf653248d742d8fe05a59a1d55925fc3cea22b2a7837b0e",
+  "lockfileSha256": "a99bcb278f1b0f4ab42be2ea01dadf11f554af7685044f73722a78432a56aba8",
+  "gitCommit": "dcd4a762e3155a6d59f036d4241824f5a9f008a1",
+  "runtime": "v22.20.0",
+  "timingScope": "review-core",
+  "config": {
+    "timeoutMs": 60000,
+    "maxFailures": 1,
+    "osv": false,
+    "semgrep": false,
+    "minSeverity": "low"
+  },
+  "pricing": null,
+  "repetitions": 1,
+  "seed": "recovered-original-plan",
+  "scope": "Recovered first attempts from the original saved plan. Later attempts are retained separately and never replace first-attempt failures. Diff filtering, frozen supplied context, provider analyzeCode (live only), built-in offline scanners, anchoring, severity filtering, deduplication, risk. Excludes context discovery, repository rules, test-gap calls, queue/API/GitHub delivery.",
+  "plannedCases": [
+    "confirm-sindresorhus-p-map-91-bug",
+    "confirm-sindresorhus-p-map-91-clean",
+    "confirm-sindresorhus-ky-880-bug",
+    "confirm-sindresorhus-ky-880-clean"
+  ],
+  "results": [
+    {
+      "caseId": "confirm-sindresorhus-p-map-91-bug",
+      "repetition": 1,
+      "inputSha256": "f1b229b60bddf92b25221f3b04aa1c3fed54c5f2566c5b803f2d3d37d3451dc5",
+      "status": "error",
+      "durationMs": 544.5326,
+      "aiDurationMs": 423.69870000000003,
+      "usage": [],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "error": "ai-invalid-request"
+    },
+    {
+      "caseId": "confirm-sindresorhus-p-map-91-clean",
+      "repetition": 1,
+      "inputSha256": "a20e5756565b4ee4757c1ee0c83b465ff82a75249807f89f078ff6a6ea919e74",
+      "status": "error",
+      "durationMs": 462.5336,
+      "aiDurationMs": 311.2931,
+      "usage": [],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "error": "ai-invalid-request"
+    },
+    {
+      "caseId": "confirm-sindresorhus-ky-880-bug",
+      "repetition": 1,
+      "inputSha256": "347be28fa9f23c373b3815c82451378821908c9c674ada31143038e9ca88463f",
+      "status": "error",
+      "durationMs": 346.03880000000004,
+      "aiDurationMs": 252.09089999999998,
+      "usage": [],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "error": "ai-invalid-request"
+    },
+    {
+      "caseId": "confirm-sindresorhus-ky-880-clean",
+      "repetition": 1,
+      "inputSha256": "e7c2f3b0e878372fd1aa2d107a4360c3c0debc1f7ef9d005efb67781a8d84833",
+      "status": "error",
+      "durationMs": 371.44870000000003,
+      "aiDurationMs": 242.16539999999998,
+      "usage": [],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "error": "ai-invalid-request"
+    }
+  ],
+  "sources": [
+    {
+      "source": ".benchmark-runs/quality-comparison-20261019/confirmation-candidate-parts/initial/run.json",
+      "runId": "896b076b-a0e6-452a-9366-a83f7e6353a3",
+      "sourceSha256": "c49b8da52525428882dd5fedeac4ec78a4cd97de6ed3bdaa37310347c5f46215",
+      "startedAt": "2026-10-18T21:52:30.618Z",
+      "finishedAt": "2026-10-18T21:52:31.348Z",
+      "caseId": "confirm-sindresorhus-ky-880-clean",
+      "status": "error",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-comparison-20261019/confirmation-candidate-parts/remaining-0/run.json",
+      "runId": "3e7ddedf-836f-4b6b-ab60-cd4dbb888ff9",
+      "sourceSha256": "e158e49db5ca3d7987f9fd276c30a818064a0a6a7e78dea99d547d39d47be108",
+      "startedAt": "2026-10-18T21:54:40.851Z",
+      "finishedAt": "2026-10-18T21:54:41.610Z",
+      "caseId": "confirm-sindresorhus-p-map-91-clean",
+      "status": "error",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-comparison-20261019/confirmation-candidate-parts/remaining-1/run.json",
+      "runId": "5e1efa4e-cabc-41cf-952d-38baf0657ba1",
+      "sourceSha256": "0e6d6109fe865d2b45d392c9ec220fd11de7359b1b376eebf18de5fc7bdafb9c",
+      "startedAt": "2026-10-18T21:55:46.817Z",
+      "finishedAt": "2026-10-18T21:55:47.704Z",
+      "caseId": "confirm-sindresorhus-p-map-91-bug",
+      "status": "error",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-comparison-20261019/confirmation-candidate-parts/remaining-2/run.json",
+      "runId": "aa220b9f-96a3-4e52-954e-b6e00794c053",
+      "sourceSha256": "f34111a01a2ef42938e9815c1890619d224a5efbca77305281011d04c4c38117",
+      "startedAt": "2026-10-18T21:56:52.924Z",
+      "finishedAt": "2026-10-18T21:56:53.507Z",
+      "caseId": "confirm-sindresorhus-ky-880-bug",
+      "status": "error",
+      "selectedFirstAttempt": true
+    }
+  ]
+}

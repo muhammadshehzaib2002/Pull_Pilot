@@ -36,3 +36,15 @@ test('ordinary coercion controls do not imply Symbol and RegExp arguments are sa
   assert.throws(() => 'product'.includes(Symbol('query')), TypeError);
   assert.throws(() => 'product'.includes(/query/), TypeError);
 });
+
+test('a rejected input still occupies its original position for concurrent mapper indexes', async () => {
+  let index = 0;
+  const values = [Promise.reject(new Error('input failed')), Promise.resolve('second')];
+  const observed = await Promise.all(values.map(async value => {
+    const currentIndex = index++;
+    try { return [await value, currentIndex]; }
+    catch { return ['rejected', currentIndex]; }
+  }));
+  assert.deepEqual(observed, [['rejected', 0], ['second', 1]]);
+  // A gap among successful callbacks is correct: indexes denote source slots.
+});

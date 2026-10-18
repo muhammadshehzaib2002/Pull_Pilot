@@ -1,0 +1,204 @@
+{
+  "corpusSha256": "5df98f9e52cad06fadef823d47ba69437be94c0341dfc343b3c5e75c4369e88d",
+  "pairedCaseAttempts": 4,
+  "adjudicationComplete": true,
+  "accuracyComparisonAvailable": false,
+  "timingComparable": true,
+  "left": {
+    "runId": "d4725c5b-f98b-4b4b-b654-da910057412e",
+    "mode": "live",
+    "provider": "GROQ",
+    "timingScope": "review-core",
+    "metrics": {
+      "cases": 4,
+      "successfulCases": 4,
+      "failures": 0,
+      "knownBugs": 2,
+      "detectedBugs": 1,
+      "missedBugs": 1,
+      "adjudicationComplete": true,
+      "pendingComments": 0,
+      "confirmedTrueComments": 1,
+      "additionalTrueComments": 0,
+      "falseComments": 3,
+      "duplicateComments": 0,
+      "nonBugComments": 0,
+      "recall": 0.5,
+      "successfulCaseRecall": 0.5,
+      "precision": 0.25,
+      "precisionCountingDuplicatesAsNoise": 0.25,
+      "cleanCases": 2,
+      "cleanWithFalseComments": 1,
+      "cleanCaseFalseCommentRate": 0.5,
+      "durationMs": {
+        "median": 1774.0462999999872,
+        "p95": 4756.748100000001
+      },
+      "costUsd": null,
+      "knownCostSubtotalUsd": 0,
+      "casesWithUnknownCost": 4,
+      "distinctKnownBugs": 2,
+      "distinctCases": 4
+    }
+  },
+  "right": {
+    "runId": "2d3ef662-00f9-40cb-ae80-e47c749811f0",
+    "mode": "live",
+    "provider": "GROQ",
+    "timingScope": "review-core",
+    "metrics": {
+      "cases": 4,
+      "successfulCases": 0,
+      "failures": 4,
+      "knownBugs": 2,
+      "detectedBugs": 0,
+      "missedBugs": 2,
+      "adjudicationComplete": true,
+      "pendingComments": 0,
+      "confirmedTrueComments": 0,
+      "additionalTrueComments": 0,
+      "falseComments": 0,
+      "duplicateComments": 0,
+      "nonBugComments": 0,
+      "recall": 0,
+      "successfulCaseRecall": null,
+      "precision": null,
+      "precisionCountingDuplicatesAsNoise": null,
+      "cleanCases": 2,
+      "cleanWithFalseComments": 0,
+      "cleanCaseFalseCommentRate": 0,
+      "durationMs": {
+        "median": null,
+        "p95": null
+      },
+      "costUsd": null,
+      "knownCostSubtotalUsd": 0,
+      "casesWithUnknownCost": 4,
+      "distinctKnownBugs": 2,
+      "distinctCases": 4
+    }
+  },
+  "recallDifference": 0.5,
+  "limitations": [
+    "Matched input hashes do not prove identical external tool context/configuration. Record and audit vendor setup.",
+    "No significance or superiority claim is made. Small public/repeated fixtures are not independent production samples.",
+    "API estimates and competitor subscription costs have different accounting; unknown costs remain unknown.",
+    "No reviews succeeded on both sides; model accuracy and noise cannot be compared. Failure-inclusive recall describes operational non-delivery."
+  ],
+  "matchedSuccessful": {
+    "cases": 0,
+    "caseKeys": [],
+    "left": {
+      "cases": 0,
+      "successfulCases": 0,
+      "failures": 0,
+      "knownBugs": 0,
+      "detectedBugs": 0,
+      "missedBugs": 0,
+      "adjudicationComplete": true,
+      "pendingComments": 0,
+      "confirmedTrueComments": 0,
+      "additionalTrueComments": 0,
+      "falseComments": 0,
+      "duplicateComments": 0,
+      "nonBugComments": 0,
+      "recall": null,
+      "successfulCaseRecall": null,
+      "precision": null,
+      "precisionCountingDuplicatesAsNoise": null,
+      "cleanCases": 0,
+      "cleanWithFalseComments": 0,
+      "cleanCaseFalseCommentRate": null,
+      "durationMs": {
+        "median": null,
+        "p95": null
+      },
+      "costUsd": 0,
+      "knownCostSubtotalUsd": 0,
+      "casesWithUnknownCost": 0,
+      "distinctKnownBugs": 0,
+      "distinctCases": 0
+    },
+    "right": {
+      "cases": 0,
+      "successfulCases": 0,
+      "failures": 0,
+      "knownBugs": 0,
+      "detectedBugs": 0,
+      "missedBugs": 0,
+      "adjudicationComplete": true,
+      "pendingComments": 0,
+      "confirmedTrueComments": 0,
+      "additionalTrueComments": 0,
+      "falseComments": 0,
+      "duplicateComments": 0,
+      "nonBugComments": 0,
+      "recall": null,
+      "successfulCaseRecall": null,
+      "precision": null,
+      "precisionCountingDuplicatesAsNoise": null,
+      "cleanCases": 0,
+      "cleanWithFalseComments": 0,
+      "cleanCaseFalseCommentRate": null,
+      "durationMs": {
+        "median": null,
+        "p95": null
+      },
+      "costUsd": 0,
+      "knownCostSubtotalUsd": 0,
+      "casesWithUnknownCost": 0,
+      "distinctKnownBugs": 0,
+      "distinctCases": 0
+    },
+    "explanation": "Only reviews that succeeded on both sides. Failed/absent reviews do not demonstrate reduced noise or safe controls."
+  },
+  "operations": {
+    "left": {
+      "attempted": 4,
+      "successful": 4,
+      "failures": [],
+      "reportedInputTokens": 10864,
+      "reportedOutputTokens": 3999,
+      "casesWithoutUsage": 0,
+      "casesWithUnknownCost": 4,
+      "successfulAiDurationMs": {
+        "median": 1567.6483000000007,
+        "p95": 4588.741099999999
+      }
+    },
+    "right": {
+      "attempted": 4,
+      "successful": 0,
+      "failures": [
+        {
+          "caseId": "confirm-sindresorhus-p-map-91-bug",
+          "status": "error",
+          "error": "ai-invalid-request"
+        },
+        {
+          "caseId": "confirm-sindresorhus-p-map-91-clean",
+          "status": "error",
+          "error": "ai-invalid-request"
+        },
+        {
+          "caseId": "confirm-sindresorhus-ky-880-bug",
+          "status": "error",
+          "error": "ai-invalid-request"
+        },
+        {
+          "caseId": "confirm-sindresorhus-ky-880-clean",
+          "status": "error",
+          "error": "ai-invalid-request"
+        }
+      ],
+      "reportedInputTokens": 0,
+      "reportedOutputTokens": 0,
+      "casesWithoutUsage": 4,
+      "casesWithUnknownCost": 4,
+      "successfulAiDurationMs": {
+        "median": null,
+        "p95": null
+      }
+    }
+  }
+}

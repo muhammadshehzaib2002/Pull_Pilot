@@ -273,6 +273,46 @@ Different timing scopes are marked noncomparable. CodeRabbit subscription costs
 are not equated with marginal model API costs. Absent vendor results provide no
 evidence of a competitive advantage.
 
+## Sequential quality comparison (2026-10-19)
+
+The implementation plan is in
+[`docs/review-quality-improvement-plan.md`](../docs/review-quality-improvement-plan.md).
+See the [comparison and limitations](../docs/review-quality-comparison-20261019.md)
+for the audited results and remaining work.
+The 16-case development panel is frozen in
+`corpora/quality-development-20261019.json`; its baseline reuses the original
+saved attempts with their dates and source receipts. It deliberately selects
+known weaknesses and is not a rerun of the complete 97-case domain evaluation.
+The separate two-PR confirmation set, its source snapshots, input hashes and
+pre-output selection amendment are in `holdouts/quality-confirmation-20261019/`.
+Do not tune prompts after inspecting confirmation predictions.
+
+Paid runs can be paced with `--delay-ms 65000`. A `--cases path/to/ids.json`
+file selects a JSON array of unique case IDs, allowing unattempted cases to
+continue without replaying earlier failures. Keep every original run and use
+`evaluation.cjs recover` with the original plan; a failure is not a clean result.
+Neither option automatically retries requests. Provider limits may require
+stopping; record unattempted cases explicitly.
+
+Recompute the failure-aware comparison without model calls:
+
+```powershell
+node benchmarks/quality-comparison.cjs benchmarks/corpora/quality-development-20261019.json benchmarks/results/quality-comparison-20261019/baseline-development benchmarks/results/quality-comparison-20261019/candidate-development .benchmark-runs/development-comparison.json
+```
+
+To evaluate committed backend code without changing the checkout:
+
+```powershell
+node benchmarks/backend-snapshot.cjs 46f3e7e .benchmark-runs/baseline-backend-46f3e7e
+node benchmarks/run.cjs --mode live --provider GROK --snapshot .benchmark-runs/baseline-backend-46f3e7e --corpus benchmarks/holdouts/quality-confirmation-20261019/corpus.json --delay-ms 65000 --max-failures 1 --out .benchmark-runs/baseline-confirmation
+```
+
+This uses the installed TypeScript compiler and dependencies. The helper checks
+the committed lock against the workspace lock and hashes compiled files; it
+does not install dependencies or reproduce a production deployment build.
+Reuse the established provider configuration privately. Normal benchmark tests
+do not load credentials, call models, or execute downloaded upstream code.
+
 ## Update the corpus deliberately
 
 `npm run benchmark:corpus` rebuilds diffs from local source snapshots using Git.

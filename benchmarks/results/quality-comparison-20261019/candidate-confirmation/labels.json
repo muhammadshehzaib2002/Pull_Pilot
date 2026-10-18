@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "runId": "2d3ef662-00f9-40cb-ae80-e47c749811f0",
+  "corpusSha256": "5df98f9e52cad06fadef823d47ba69437be94c0341dfc343b3c5e75c4369e88d",
+  "reviewer": "Codex source/contract audit; independent human adjudication pending",
+  "method": "Manual source/contract audit against pre-output frozen targets and pinned public regression evidence. Not blinded or independent human validation.",
+  "labels": []
+}

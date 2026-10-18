@@ -1,0 +1,85 @@
+{
+  "frozenAt": "2026-10-18T21:25:08.385Z",
+  "baselineCommit": "46f3e7e",
+  "candidateCommit": "dcd4a76",
+  "implementationSha256": "0ec9a06f487c48f00bf653248d742d8fe05a59a1d55925fc3cea22b2a7837b0e",
+  "corpusSha256": "f8feece9f0ff42d4eff3a13cff093a56ae10aad07daf8827378330fb63cbaca5",
+  "developmentRepetitions": 1,
+  "scope": "Single-pass development comparison, cached baseline retained with original dates/model usage and source receipts. Not an independent replicated estimate of prompt causality. New PRs are separate.",
+  "freshPrSelection": [
+    {
+      "repository": "sindresorhus/p-map",
+      "pullNumber": 91
+    },
+    {
+      "repository": "sindresorhus/p-limit",
+      "pullNumber": 109
+    }
+  ],
+  "inputs": [
+    {
+      "caseId": "seed-orders-price-snapshot-bug",
+      "inputSha256": "6ca37361a14da190b54bc17442d6900d3f905278bd10a6fbe637ea2a131b9ee3"
+    },
+    {
+      "caseId": "seed-orders-price-snapshot-clean",
+      "inputSha256": "73b3aab53c01793ae0c97fe7f74ceb44f14e2c9a10548860449168d5681f85bf"
+    },
+    {
+      "caseId": "seed-payments-partial-refund-limit-bug",
+      "inputSha256": "4f25e4ff6c371b87eb636e5786be2767e223259cdf3d0fc45428f82d2a8923fe"
+    },
+    {
+      "caseId": "seed-payments-partial-refund-limit-clean",
+      "inputSha256": "c6039a30f4a1173b83199419a64766381d195075b95f7348068b31b98139dc33"
+    },
+    {
+      "caseId": "seed-products-variant-stock-bug",
+      "inputSha256": "04e9d3fccacca104481af9932ad0972e88d947751cbf1a824023a04a6a919ac7"
+    },
+    {
+      "caseId": "seed-products-variant-stock-clean",
+      "inputSha256": "151767c3aeebd498031dd36765a6169d7abc513353d18d1926cd8189605a26bf"
+    },
+    {
+      "caseId": "seed-products-variant-price-bug",
+      "inputSha256": "bcb44a9ae15ed2bd6aa3f5ca4b97885afd657a9e695def9195c6e659cfe5df15"
+    },
+    {
+      "caseId": "seed-products-variant-price-clean",
+      "inputSha256": "55eee9db3f62cc5af70e92be7c512335aab81288d93e8ccc358e7e88c3cf68ac"
+    },
+    {
+      "caseId": "seed-products-zero-price-update-bug",
+      "inputSha256": "a677798b6075e7c94199c2ac57ff1f0e28260107d66d159d4ce2ae56e2fa108b"
+    },
+    {
+      "caseId": "seed-products-zero-price-update-clean",
+      "inputSha256": "e50b492c712e057ff977e534fd51b9824c509539875327b26d932fc5f21bfe02"
+    },
+    {
+      "caseId": "seed-products-stale-cache-bug",
+      "inputSha256": "6ffb25f439ab758bc6bfb7ab680ec11132cdfebc7930eb88b5111192bb7180c1"
+    },
+    {
+      "caseId": "seed-products-stale-cache-clean",
+      "inputSha256": "8184f87d5a6870d3cc0c9edadbb6980e5beb7f52caddaef6ccc66c4632da13d5"
+    },
+    {
+      "caseId": "seed-products-literal-search-bug",
+      "inputSha256": "09e54b6ab05ccc4a90bc580ea3f7e12eb55b11902c389862bd335835a08e28ba"
+    },
+    {
+      "caseId": "seed-products-literal-search-clean",
+      "inputSha256": "1a3a4ee276c7bba63203008d8f57dc7274d51b70ae7c7cc9e273397a0feba630"
+    },
+    {
+      "caseId": "holdout-sindresorhus-p-map-88-bug",
+      "inputSha256": "e508f75af538bc46cd4e0601f49c7f264ba43dd8a209c8312531909cf7564ea7"
+    },
+    {
+      "caseId": "holdout-sindresorhus-p-map-88-clean",
+      "inputSha256": "0882ccf8eacbc7eb16ab9ec1b70cc888b5d6fc0e52dd929dbc827a239c713f14"
+    }
+  ]
+}

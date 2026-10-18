@@ -34,3 +34,14 @@ test('suggested missing-cache guard can report successful unpublication while re
   assert.equal(publicEntries.get('p1').published, true);
   // The missing handle is hypothetical; silently skipping invalidation is still an unsafe remedy for it.
 });
+
+test('catching regex syntax errors and returning no matches violates literal-search behavior', () => {
+  const names = ['(unclosed'];
+  const query = '(unclosed';
+  assert.deepEqual(names.filter(name => name.includes(query)), names);
+  let result;
+  try { const pattern = new RegExp(query); result = names.filter(name => pattern.test(name)); }
+  catch { result = []; }
+  assert.deepEqual(result, []);
+  // A true crash warning can still include a remedy that loses legitimate matches.
+});

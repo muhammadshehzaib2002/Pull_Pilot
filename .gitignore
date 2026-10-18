@@ -85,3 +85,18 @@ coverage/
 
 # System specific
 npm-debug.log*
+
+# Sanitized sequential comparison; source packets, keys and raw logs stay local.
+!/benchmarks/results/quality-comparison-20261019/
+/benchmarks/results/quality-comparison-20261019/*
+!/benchmarks/results/quality-comparison-20261019/baseline-development/
+!/benchmarks/results/quality-comparison-20261019/candidate-development/
+!/benchmarks/results/quality-comparison-20261019/baseline-confirmation/
+!/benchmarks/results/quality-comparison-20261019/candidate-confirmation/
+/benchmarks/results/quality-comparison-20261019/*/*
+!/benchmarks/results/quality-comparison-20261019/*/run.json
+!/benchmarks/results/quality-comparison-20261019/*/labels.json
+!/benchmarks/results/quality-comparison-20261019/*/report.json
+!/benchmarks/results/quality-comparison-20261019/*/report.md
+!/benchmarks/results/quality-comparison-20261019/development-comparison.json
+!/benchmarks/results/quality-comparison-20261019/confirmation-comparison.json
