@@ -45,3 +45,11 @@ test('catching regex syntax errors and returning no matches violates literal-sea
   assert.deepEqual(result, []);
   // A true crash warning can still include a remedy that loses legitimate matches.
 });
+
+test('a truthiness-based catalog fallback replaces a valid captured zero price', () => {
+  const line = { unitPriceCents: 0, quantity: 2 };
+  const currentCatalogPrice = 9000;
+  assert.equal(line.unitPriceCents * line.quantity, 0);
+  assert.equal((line.unitPriceCents || currentCatalogPrice) * line.quantity, 18000);
+  // Avoiding NaN is not sufficient: valid captured boundary prices must survive.
+});

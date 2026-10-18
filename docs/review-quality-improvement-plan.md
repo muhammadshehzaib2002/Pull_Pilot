@@ -101,3 +101,13 @@ provider-account purchase is included.
   envelope, finding shape, evidence text and source-reference failures without
   preserving model/source text. 450 focused AI checks, 13 semantic controls and
   backend build passed. Model accuracy is measured after the final freeze.
+- Step 6 pushed as `98b621b`.
+- Step 7: require the proposed behavior to survive the same trigger, a valid
+  boundary/control case and any relevant async interleaving. When a code example
+  cannot be supported, retain a valid defect with bounded behavioral advice.
+  Zero-price and literal-search counterexamples complement the existing cache,
+  historical-price and async controls. These checks do not execute or apply
+  model-proposed patches, and prompt delivery tests do not prove model accuracy.
+- Step 7 validation: 2,076 backend checks passed, 79 database checks skipped;
+  145 offline benchmark checks and backend build passed. This is the production
+  implementation freeze for the next evaluation batch.

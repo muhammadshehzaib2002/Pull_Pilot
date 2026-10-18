@@ -11,7 +11,9 @@ EXECUTION ORDER AND LANGUAGE SEMANTICS:
 
 REMEDIATION POSTCONDITIONS:
 - Check the proposed remedy against the same trigger and every supplied business invariant, not just whether it avoids an exception. State the invariant in evidence.fixPreserves.
+- Compare old, changed and proposed behavior on the same supported inputs, including a valid boundary/control case. For async remedies, replay the interleaving with the proposed placement of reads and writes. A remedy must not reintroduce the defect it is meant to repair or redefine input positions as successful-result counts.
 - Preserve the required source of truth and time semantics. A current catalog value cannot reconstruct a required historical snapshot, and a fresh retry key cannot preserve idempotency across retries. A fallback is appropriate only when the supplied contract permits that fallback.
 - Do not turn mandatory authorization, signature verification, transaction cleanup or cache invalidation into a conditional no-op followed by success. If a required dependency is unavailable, describe a valid failure/recovery contract rather than inventing a successful partial operation.
 - An unsupported hypothetical input is not a defect merely because a defensive remedy can be written. If unseen APIs or requirements determine the fix, give a bounded behavioral recommendation for manual review instead of inventing replacement code.
+- If you cannot establish a code example preserves the required behavior, omit the example and describe the behavior to restore. Retain a supported defect even when its implementation fix is uncertain. Do not present an unverified fallback as safe; an empty result, swallowed exception or skipped side effect can violate the contract despite avoiding a crash.
 `;
