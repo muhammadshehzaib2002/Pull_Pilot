@@ -111,3 +111,9 @@ provider-account purchase is included.
 - Step 7 validation: 2,076 backend checks passed, 79 database checks skipped;
   145 offline benchmark checks and backend build passed. This is the production
   implementation freeze for the next evaluation batch.
+- Step 7 pushed as `ecd68b4`. Before final evaluation, source-budget inspection
+  found unused related-file allowance could cause otherwise fitting source
+  blocks to be omitted. A budget-only follow-up reuses that unused share while
+  reserving callers/contracts; 451 AI checks and build passed. The earlier
+  diagnostic is retained against its original implementation, not relabeled as
+  a final-candidate attempt. The final freeze moves to this follow-up.

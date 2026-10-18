@@ -89,7 +89,9 @@ export function contextPromptBundle(context: ReviewContext | undefined, maxChars
   const budget = maxChars - header.length - FOOTER.length;
   if (budget <= 0) return { text: '', sources: [] };
 
-  const changed = buildChangedSource(context, Math.min(20000, Math.floor(budget / 3)));
+  // Reserve nearby callers/contracts, then reuse their unused share for source.
+  const reservedRelated = buildBody(context.files, Math.floor(budget * 2 / 3));
+  const changed = buildChangedSource(context, Math.min(20000, budget - reservedRelated.text.length));
   const related = buildBody(context.files, budget - changed.text.length);
   const body = changed.text + related.text;
 

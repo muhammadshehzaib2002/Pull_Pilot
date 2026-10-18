@@ -21,6 +21,15 @@ function ctx(files: ContextFile[], overrides: Partial<ReviewContext> = {}): Revi
 }
 
 describe('formatContextForPrompt()', () => {
+  it('reuses unused related-file space for changed source while retaining the contract', () => {
+    const context = ctx([file('contract.md', 'Supported contract')]);
+    context.changedSource = [{ path: 'changed.ts', startLine: 1, endLine: 50, totalLines: 50,
+      content: Array.from({ length: 50 }, (_, i) => `const value${i} = ${i};`).join('\n') }];
+    const out = formatContextForPrompt(context, 3500);
+    expect(out).toContain('const value49 = 49;');
+    expect(out).toContain('Supported contract');
+    expect(out.length).toBeLessThanOrEqual(3500);
+  });
   it('discloses incomplete discovery even when no background files could be selected', () => {
     const out = formatContextForPrompt({ files: [], droppedPaths: [], treeTruncated: false, incomplete: true,
       discovery: { version: 1, status: 'PARTIAL', headSha: 'sha', eligibleFiles: 200, indexedFiles: 100, missingFiles: 100,

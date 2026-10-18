@@ -13,8 +13,8 @@ remaining UTF-8 byte allowance. Whole historical/feedback blocks are included
 only if space remains. Source-reference validation uses the exact selected
 context budget for that request, including when calls overlap.
 
-The renderer retains its nearest-related-file order and separate changed-source
-allocation. Some changed-source blocks may be omitted as a whole. Omitted or
+The renderer retains its nearest-related-file order, reserves related-file space
+and reuses its unused share for changed source. Some blocks may be omitted as a whole. Omitted or
 partial source is not evidence of invalid input, and cannot be cited as supplied
 evidence. A byte ceiling is not an exact tokenizer or a guarantee of provider
 acceptance. Output limits, account quotas and provider serialization still apply.
