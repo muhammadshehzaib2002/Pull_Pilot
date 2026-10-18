@@ -88,3 +88,9 @@ step before starting the next. Historical failed runs stay unchanged.
 Live evaluations continue the existing Groq setup. Pacing is based on observed
 allowances, not blind retries; upstream failures are retained. No deployment or
 provider-account purchase is included.
+
+- Step 5 implemented: request-byte caps for all four providers, bounded optional
+  context, compact shared output instructions, and request-local citation
+  coverage. 321 focused checks and backend build passed. The ky recovery reached
+  HTTP 200 at 14,775 prompt bytes but failed response validation; accuracy remains
+  unproven. See [request budgeting](review-request-budget.md).

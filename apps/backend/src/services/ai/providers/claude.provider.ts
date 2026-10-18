@@ -2,8 +2,9 @@ import Anthropic from '@anthropic-ai/sdk';
 import { BaseAiProvider, AiSuggestion, type AnalyzeOptions, type JsonCompletionRequest } from './base.provider';
 import { type ReviewContext } from '../context-prompt';
 import { CLAUDE_MODEL } from '../../../utils/constants';
-import { assertAiPromptBudget, assertAiCompletion, MAX_AI_OUTPUT_TOKENS, parseAiJson, throwAiError } from '../ai-request-policy';
+import { assertAiCompletion, MAX_AI_OUTPUT_TOKENS, parseAiJson, throwAiError } from '../ai-request-policy';
 import { observeUsage, tokenCount } from '../usage';
+import { assertProviderPromptBudget } from '../prompt-budget';
 
 export class ClaudeProvider extends BaseAiProvider {
   private aiClient: Anthropic;
@@ -15,18 +16,14 @@ export class ClaudeProvider extends BaseAiProvider {
   }
 
   async analyzeCode(diff: string, customRules: string[] = [], context?: ReviewContext, options?: AnalyzeOptions): Promise<AiSuggestion[]> {
-    const parsed = await this.completeJson({
-      systemPrompt: this.getSystemPrompt(customRules),
-      userPrompt: `${this.renderContext(context, options)}Here is the GIT DIFF to review:\n\n${this.renderReviewDiff(diff)}`,
-      signal: options?.signal,
-      onUsage: options?.onUsage,
-    });
-    return this.reviewResponse(parsed, diff, context);
+    const request = this.prepareReview('CLAUDE', diff, customRules, context, options);
+    const parsed = await this.completeJson(request);
+    return this.reviewResponse(parsed, diff, context, request.maxContextChars);
   }
 
   protected async completeJson(request: JsonCompletionRequest): Promise<unknown> {
     try {
-      assertAiPromptBudget(request.systemPrompt, request.userPrompt);
+      assertProviderPromptBudget('CLAUDE', request.systemPrompt, request.userPrompt);
       const response = await this.aiClient.messages.create({
         model: CLAUDE_MODEL,
         max_tokens: MAX_AI_OUTPUT_TOKENS,

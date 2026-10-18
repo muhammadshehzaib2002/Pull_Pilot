@@ -1,8 +1,9 @@
 import OpenAI from 'openai';
 import { BaseAiProvider, AiSuggestion, type AnalyzeOptions, type JsonCompletionRequest } from './base.provider';
 import { type ReviewContext } from '../context-prompt';
-import { AiRequestError, assertAiPromptBudget, assertAiCompletion, MAX_AI_OUTPUT_TOKENS, parseAiJson, throwAiError } from '../ai-request-policy';
+import { AiRequestError, assertAiCompletion, MAX_AI_OUTPUT_TOKENS, parseAiJson, throwAiError } from '../ai-request-policy';
 import { observeUsage, tokenCount } from '../usage';
+import { assertProviderPromptBudget } from '../prompt-budget';
 
 export class OpenAiProvider extends BaseAiProvider {
   private aiClient: OpenAI;
@@ -14,18 +15,14 @@ export class OpenAiProvider extends BaseAiProvider {
   }
 
   async analyzeCode(diff: string, customRules: string[] = [], context?: ReviewContext, options?: AnalyzeOptions): Promise<AiSuggestion[]> {
-    const parsed = await this.completeJson({
-      systemPrompt: this.getSystemPrompt(customRules),
-      userPrompt: `${this.renderContext(context, options)}Here is the code diff:\n\n${this.renderReviewDiff(diff)}`,
-      signal: options?.signal,
-      onUsage: options?.onUsage,
-    });
-    return this.reviewResponse(parsed, diff, context);
+    const request = this.prepareReview('OPENAI', diff, customRules, context, options);
+    const parsed = await this.completeJson(request);
+    return this.reviewResponse(parsed, diff, context, request.maxContextChars);
   }
 
   protected async completeJson(request: JsonCompletionRequest): Promise<unknown> {
     try {
-      assertAiPromptBudget(request.systemPrompt, request.userPrompt);
+      assertProviderPromptBudget('OPENAI', request.systemPrompt, request.userPrompt);
       const response = await this.aiClient.chat.completions.create({
         model: 'gpt-4o',
         max_tokens: MAX_AI_OUTPUT_TOKENS,

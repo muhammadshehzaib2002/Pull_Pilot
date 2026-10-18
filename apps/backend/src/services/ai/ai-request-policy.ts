@@ -6,7 +6,7 @@ export const MAX_AI_FINDINGS = 10;
 
 const messages = {
   'ai-review-too-large': 'This review exceeds 64 KiB of diff or 100 changed files. Split the change into smaller PRs before reviewing.',
-  'ai-prompt-too-large': 'The AI request exceeds 96 KiB including code, context and rules. Split the PR or reduce surrounding context/rules before reviewing.',
+  'ai-prompt-too-large': 'The AI request exceeds its configured byte budget, or the deployment prompt-budget setting is invalid. Split the PR or check the provider prompt budget before reviewing; mandatory code and rules were not truncated.',
   'ai-invalid-key': 'The AI API key is invalid or expired. Update it in API Key Vault (/vault), then start a new review.',
   'ai-access-denied': 'The AI provider denied access. Check your API key permissions and selected model, then start a new review.',
   'ai-billing-required': 'The AI provider requires billing or available credits. Check your provider account before starting another review.',

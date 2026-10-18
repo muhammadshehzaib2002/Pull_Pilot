@@ -210,7 +210,7 @@ async function main() {
             const aiStart = performance.now();
             try {
               modelFindings = await provider.analyzeCode(filtered, input.customRules, input.context,
-                { signal: AbortSignal.timeout(timeoutMs), onUsage: usage => result.usage.push(
+                { signal: AbortSignal.timeout(timeoutMs), onPromptBudget: receipt => { result.promptBudget = receipt; }, onUsage: usage => result.usage.push(
                   run.adapter === 'GROK' && run.provider === 'GROQ' ? { ...usage, provider: 'GROQ' } : usage) });
             } finally { result.aiDurationMs = performance.now() - aiStart; }
           }
