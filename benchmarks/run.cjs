@@ -226,6 +226,9 @@ async function main() {
         if (imported) throw error; // Reject malformed competitor imports instead of inventing failed runs.
         result.status = /timeout/i.test(error?.reason || error?.name || '') ? 'timeout' : 'error';
         result.error = error?.reason || 'benchmark-case-error'; // Never persist SDK errors/headers/keys.
+        if (/^(parse-json|response-envelope|finding-shape|schema|evidence-shape|evidence-text|reference-shape|reference-not-supplied|reference-not-changed)$/.test(error?.validationCode || '')) {
+          result.validationCode = error.validationCode;
+        }
       }
       if (!imported) {
         result.durationMs = performance.now() - start;

@@ -9,9 +9,9 @@ export function extractReviewFindings(raw: unknown): unknown[] {
     const fields = FINDINGS_FIELDS.filter(field => Object.hasOwn(raw, field));
     // Conflicting aliases can otherwise hide real findings behind an empty
     // array. Fail explicitly rather than choosing, merging, or guessing.
-    if (fields.length !== 1) throw new AiRequestError('ai-invalid-response');
+    if (fields.length !== 1) throw new AiRequestError('ai-invalid-response', 'AI', undefined, 'response-envelope');
     findings = (raw as Record<string, unknown>)[fields[0]!];
   }
-  if (!Array.isArray(findings) || findings.length > MAX_AI_FINDINGS) throw new AiRequestError('ai-invalid-response');
+  if (!Array.isArray(findings) || findings.length > MAX_AI_FINDINGS) throw new AiRequestError('ai-invalid-response', 'AI', undefined, 'response-envelope');
   return findings;
 }

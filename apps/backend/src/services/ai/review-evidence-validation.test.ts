@@ -3,6 +3,7 @@ import { validateReviewEvidence } from './review-evidence-validation';
 import { contextPromptBundle, type ReviewContext } from './context-prompt';
 import { normalizeSuggestions, normalizeStoredSuggestions } from './finding-taxonomy';
 import { deduplicate } from './finding-dedup.service';
+import { normalizeAiError } from './ai-request-policy';
 
 const diff = 'diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -1,2 +1,2 @@\n-guard();\n+unsafe();\n same();';
 const citation = { path: 'a.ts', side: 'after', lineNumber: 1, text: 'unsafe();' };
@@ -13,6 +14,18 @@ function check(value = finding(), context?: ReviewContext) {
 }
 
 describe('versioned review evidence', () => {
+  it('exposes only a fixed diagnostic code and retains it through provider normalization', () => {
+    const value = finding(); value.evidence.references[0].text = 'PRIVATE_SOURCE_VALUE';
+    let rejected: unknown;
+    try { check(value); } catch (error) { rejected = error; }
+    const safe = normalizeAiError('Grok', rejected);
+    expect(safe).toMatchObject({ reason: 'ai-invalid-response', validationCode: 'reference-not-supplied', retryable: false });
+    expect(safe.message + JSON.stringify(safe)).not.toContain('PRIVATE_SOURCE_VALUE');
+    value.evidence.references = [{ path: 'a.ts', side: 'after', lineNumber: 2, text: 'same();' }];
+    expect(() => check(value)).toThrowError(expect.objectContaining({ validationCode: 'reference-not-changed' }));
+    value.evidence.references = [{ ...citation }]; value.evidence.trigger = 'x'.repeat(401);
+    expect(() => check(value)).toThrowError(expect.objectContaining({ validationCode: 'evidence-text' }));
+  });
   it('matches source coordinates and keeps hashes rather than copied source bodies', () => {
     const result = check()[0]!;
     expect(result.version).toBe(2);

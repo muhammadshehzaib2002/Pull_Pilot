@@ -94,3 +94,10 @@ provider-account purchase is included.
   coverage. 321 focused checks and backend build passed. The ky recovery reached
   HTTP 200 at 14,775 prompt bytes but failed response validation; accuracy remains
   unproven. See [request budgeting](review-request-budget.md).
+- Step 5 pushed as `62838f2`; 143 benchmark checks also passed.
+- Step 6 implemented: distinguish source-position indexes from successful-item
+  counts; trace rejection/stop behavior; distinguish supported inputs from
+  incidental old-code tolerance. Fixed validation codes identify malformed JSON,
+  envelope, finding shape, evidence text and source-reference failures without
+  preserving model/source text. 450 focused AI checks, 13 semantic controls and
+  backend build passed. Model accuracy is measured after the final freeze.

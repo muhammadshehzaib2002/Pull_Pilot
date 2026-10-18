@@ -48,3 +48,11 @@ test('a rejected input still occupies its original position for concurrent mappe
   assert.deepEqual(observed, [['rejected', 0], ['second', 1]]);
   // A gap among successful callbacks is correct: indexes denote source slots.
 });
+
+test('later rejection or resolution cannot replace the original promise settlement', async () => {
+  const first = new Error('first rejection');
+  const value = new Promise((resolve, reject) => {
+    reject(first); reject(new Error('second rejection')); resolve('ignored');
+  });
+  await assert.rejects(value, error => error === first);
+});

@@ -71,7 +71,7 @@ export abstract class BaseAiProvider {
     const normalized = this.normalizeReviewFindings(findings, diff);
     // A nonempty malformed answer must never normalize into "no problems";
     // partial loss is also an invalid review, not a successful shorter one.
-    if (normalized.length !== findings.length) throw new AiRequestError('ai-invalid-response');
+    if (normalized.length !== findings.length) throw new AiRequestError('ai-invalid-response', 'AI', undefined, 'finding-shape');
     const evidence = validateReviewEvidence(raw, findings, diff, context, maxContextChars);
     normalized.forEach((finding, i) => { if (evidence[i]) finding.evidence = evidence[i]; });
     return normalized;

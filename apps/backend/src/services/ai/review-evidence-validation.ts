@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
 import { DiffFilterService } from '../diff-filter.service';
 import { contextPromptBundle, type ReviewContext } from './context-prompt';
-import { AiRequestError } from './ai-request-policy';
+import { AiRequestError, type ReviewValidationCode } from './ai-request-policy';
 import type { FindingEvidence } from './finding-taxonomy';
 
-const invalid = (): never => { throw new AiRequestError('ai-invalid-response'); };
+const invalid = (code: ReviewValidationCode): never => { throw new AiRequestError('ai-invalid-response', 'AI', undefined, code); };
 const key = (path: string, side: string, line: number) => JSON.stringify([path, side, line]);
 const hash = (line: string) => createHash('sha256').update(line).digest('hex');
 const safePath = (path: string) => Boolean(path) && path.length <= 1024 && !path.startsWith('/') &&
@@ -15,7 +15,7 @@ const safePath = (path: string) => Boolean(path) && path.length <= 1024 && !path
 export function validateReviewEvidence(raw: unknown, findings: unknown[], diff: string, context: ReviewContext | undefined,
   maxContextChars: number): Array<FindingEvidence | undefined> {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !Object.hasOwn(raw, 'schemaVersion')) return findings.map(() => undefined);
-  if ((raw as Record<string, unknown>).schemaVersion !== 2 || !Object.hasOwn(raw, 'findings')) invalid();
+  if ((raw as Record<string, unknown>).schemaVersion !== 2 || !Object.hasOwn(raw, 'findings')) invalid('schema');
   const lines = new Map<string, string>();
   const changed = new Set<string>();
   const ambiguous = new Set<string>();
@@ -45,26 +45,26 @@ export function validateReviewEvidence(raw: unknown, findings: unknown[], diff: 
   }
   const text = (record: Record<string, unknown>, name: string) => {
     const value = record[name];
-    if (typeof value !== 'string' || !value.trim() || value.length > 400) return invalid();
+    if (typeof value !== 'string' || !value.trim() || value.length > 400) return invalid('evidence-text');
     return value.trim();
   };
   return findings.map(value => {
     const item = value as Record<string, unknown> | null;
     const evidence = item?.evidence as Record<string, unknown> | undefined;
-    if (!evidence || typeof evidence !== 'object' || Array.isArray(evidence)) return invalid();
-    if (!Array.isArray(evidence.references) || evidence.references.length < 1 || evidence.references.length > 3) return invalid();
+    if (!evidence || typeof evidence !== 'object' || Array.isArray(evidence)) return invalid('evidence-shape');
+    if (!Array.isArray(evidence.references) || evidence.references.length < 1 || evidence.references.length > 3) return invalid('reference-shape');
     const references: FindingEvidence['references'] = evidence.references.map(ref => {
-      if (!ref || typeof ref !== 'object') return invalid();
+      if (!ref || typeof ref !== 'object') return invalid('reference-shape');
       const r = ref as Record<string, unknown>;
       if (typeof r.path !== 'string' || !safePath(r.path) || !Number.isSafeInteger(r.lineNumber) ||
           !['before', 'after', 'head', 'context'].includes(String(r.side)) ||
-          typeof r.text !== 'string' || !r.text.trim() || r.text.length > 1024) return invalid();
+          typeof r.text !== 'string' || !r.text.trim() || r.text.length > 1024) return invalid('reference-shape');
       const id = key(r.path, String(r.side), r.lineNumber as number);
-      if (ambiguous.has(id) || lines.get(id) !== r.text.trim()) return invalid();
+      if (ambiguous.has(id) || lines.get(id) !== r.text.trim()) return invalid('reference-not-supplied');
       return { path: r.path, side: r.side as FindingEvidence['references'][number]['side'],
         lineNumber: r.lineNumber as number, sourceLineHash: hash(r.text.trim()) };
     });
-    if (!references.some(ref => changed.has(key(ref.path, ref.side, ref.lineNumber)))) return invalid();
+    if (!references.some(ref => changed.has(key(ref.path, ref.side, ref.lineNumber)))) return invalid('reference-not-changed');
     return { version: 2, trigger: text(evidence, 'trigger'), before: text(evidence, 'before'),
       after: text(evidence, 'after'), fixPreserves: text(evidence, 'fixPreserves'), references };
   });

@@ -19,11 +19,14 @@ const messages = {
   'ai-request-unconfirmed': 'The AI request failed without a confirmed result. Automatic retries stopped to avoid possible repeated AI charges; check your provider before retrying manually.',
 } as const;
 export type AiFailureReason = keyof typeof messages;
+export type ReviewValidationCode = 'parse-json' | 'response-envelope' | 'finding-shape' | 'schema' |
+  'evidence-shape' | 'evidence-text' | 'reference-shape' | 'reference-not-supplied' | 'reference-not-changed';
 
 /** Contains fixed user-safe metadata, never an upstream body, key or raw cause. */
 export class AiRequestError extends Error {
   readonly retryable: boolean;
-  constructor(public readonly reason: AiFailureReason, public readonly provider = 'AI', public readonly status?: number) {
+  constructor(public readonly reason: AiFailureReason, public readonly provider = 'AI', public readonly status?: number,
+    public readonly validationCode?: ReviewValidationCode) {
     const prefix = provider === 'OpenAI' ? 'OpenAI Request Failed' : `${provider} API request failed`;
     super(`${prefix}: ${messages[reason]}`);
     this.name = 'AiRequestError';
@@ -46,10 +49,10 @@ export function assertAiPromptBudget(...parts: string[]): void {
 
 export function parseAiJson(text: string): unknown {
   if (typeof text !== 'string' || !text.trim() || Buffer.byteLength(text, 'utf8') > 128 * 1024) {
-    throw new AiRequestError('ai-invalid-response');
+      throw new AiRequestError('ai-invalid-response', 'AI', undefined, 'parse-json');
   }
   try { return JSON.parse(text); }
-  catch { throw new AiRequestError('ai-invalid-response'); }
+  catch { throw new AiRequestError('ai-invalid-response', 'AI', undefined, 'parse-json'); }
 }
 
 /** Check the termination signal even when the partial text happens to be JSON. */
@@ -63,7 +66,7 @@ export function assertAiCompletion(provider: string, reason: string | null | und
 
 export function normalizeAiError(provider: string, error: unknown): AiRequestError {
   if (error instanceof AiRequestError) return error.provider === 'AI'
-    ? new AiRequestError(error.reason, provider, error.status) : error;
+    ? new AiRequestError(error.reason, provider, error.status, error.validationCode) : error;
   const raw = error as any;
   const statusValue = raw?.status ?? raw?.statusCode ?? raw?.response?.status;
   const status = Number.isInteger(statusValue) ? statusValue : undefined;
