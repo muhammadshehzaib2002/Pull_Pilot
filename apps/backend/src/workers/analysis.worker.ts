@@ -363,6 +363,7 @@ export const analysisWorker = new Worker(
           repositoryId: dbRepo.id,
           headSha,
           changedPaths: includedFiles,
+          diff: filteredDiff,
           config: repoConfig.context,
           ignore: repoConfig.ignore,
           signal: abort.signal,

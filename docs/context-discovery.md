@@ -127,3 +127,19 @@ alias changes, cache reuse, indexing limits, partial results, cancellation,
 provider input, metadata persistence, encrypted storage, concurrent upserts,
 expiry/version isolation, disconnect cleanup and database cascades. A live
 GitHub/AI review against a deployed installation is a separate smoke test.
+# Changed-file source excerpts
+
+Reviews also reuse exact-head source already loaded by import discovery. Small
+changed files can be supplied whole; larger files receive bounded windows around
+diff hunks plus a short module prefix. These excerpts are labeled separately
+from unchanged callers, dependencies and tests. They carry actual source line
+numbers, not inline anchors, and do not authorize findings on unrelated code.
+
+At most four changed files use part of the configured context file limit. Source
+content is capped at 16,000 characters, at most 12,000 per file; rendering uses
+at most one third of the remaining shared prompt budget. Omitted or unavailable
+source is disclosed. Whole lines are retained rather than fabricating truncated
+source citations. This is bounded surrounding source, not a guarantee that the
+entire enclosing function or all validation paths are present. No extra source
+downloads are made for these excerpts, and ignored paths remain excluded.
+

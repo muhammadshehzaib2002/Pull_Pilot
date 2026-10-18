@@ -84,6 +84,20 @@ function sourceFixture(sources: Record<string, string>, changedPaths: string[]) 
 }
 
 describe('buildReviewContext', () => {
+  it('reuses indexed head source and shares the file limit with related callers and tests', async () => {
+    const f = sourceFixture({
+      'src/payment.ts': 'export const pay = 1;',
+      'src/webhook.ts': "import './payment';",
+      'src/payment.test.ts': "import './payment';",
+      'src/dependency.ts': "import './payment';",
+    }, ['src/payment.ts']);
+    const result = await buildReviewContext({ ...f.input, config: config({ max_files: 3 }),
+      diff: 'diff --git a/src/payment.ts b/src/payment.ts\n--- a/src/payment.ts\n+++ b/src/payment.ts\n@@ -1 +1 @@\n-export const pay = 0;\n+export const pay = 1;\n' });
+    expect(result?.changedSource).toEqual([{ path: 'src/payment.ts', startLine: 1, endLine: 1,
+      totalLines: 1, content: 'export const pay = 1;' }]);
+    expect(result?.files).toHaveLength(2);
+    expect(f.gh.getBlob.mock.calls.filter(call => call[2] === 'src/payment.ts')).toHaveLength(1);
+  });
   it('keeps direct callers, tests and dependencies represented under a tight prompt budget', async () => {
     const f = sourceFixture({
       'src/payment.ts': "import './a'; import './b'; import './c';",

@@ -8,6 +8,7 @@ import { withContextSignal, type ContextDiscovery, type DiscoveryReason } from '
 import type { ContextConfig } from './config.service';
 import type { ReviewContext } from './ai/context-prompt';
 import { CONTEXT_MAX_FILE_BYTES, CONTEXT_SOURCE_EXTENSIONS } from '../utils/constants';
+import { changedSourceContext } from './changed-source-context';
 
 const TSCONFIG_PATHS = ['tsconfig.json', 'packages/tsconfig.json'];
 
@@ -18,6 +19,8 @@ export interface BuildReviewContextInput {
   repositoryId: string;
   headSha: string;
   changedPaths: string[];
+  /** Filtered diff; enables bounded exact-head source in addition to neighbors. */
+  diff?: string;
   config: ContextConfig;
   ignore?: string[];
   signal?: AbortSignal;
@@ -39,6 +42,8 @@ export async function buildReviewContext(input: BuildReviewContextInput): Promis
     eligibleFiles: 0, indexedFiles: 0, missingFiles: 0, selectedFiles: 0,
     importCacheHits: 0, sourceCacheHits: 0, downloads: 0, downloadedBytes: 0, elapsedMs: 0, reasons: [] };
   let treeTruncated = false;
+  let changedSource: ReviewContext['changedSource'];
+  let changedSourceIncomplete = false;
   const ioSignal = () => input.signal
     ? AbortSignal.any([input.signal, AbortSignal.timeout(10_000)]) : AbortSignal.timeout(10_000);
   const finish = (files: ReviewContext['files'], droppedPaths: string[] = []): ReviewContext => {
@@ -46,7 +51,8 @@ export async function buildReviewContext(input: BuildReviewContextInput): Promis
     discovery.elapsedMs = Date.now() - start;
     discovery.reasons = [...new Set([...discovery.reasons, ...reasons])];
     if (discovery.status !== 'UNAVAILABLE' && discovery.reasons.length) discovery.status = 'PARTIAL';
-    return { files, droppedPaths, treeTruncated, incomplete: discovery.status !== 'COMPLETE', discovery };
+    return { files, droppedPaths, treeTruncated, incomplete: discovery.status !== 'COMPLETE', discovery,
+      ...(changedSource ? { changedSource, changedSourceIncomplete } : {}) };
   };
   try {
     const treeSignal = ioSignal();
@@ -85,6 +91,10 @@ export async function buildReviewContext(input: BuildReviewContextInput): Promis
       files, changedPaths: changed, sourceCache: store, importCache: input.importCache ?? new RepositoryImportCache(),
       signal: input.signal, limits: input.indexLimits });
     discovery = index.coverage;
+    const changedBudget = input.diff ? Math.min(4, Math.max(1, Math.floor(config.max_files / 3))) : 0;
+    const sourceContext = input.diff ? changedSourceContext(input.diff, index.contents, changed, changedBudget) : undefined;
+    changedSource = sourceContext?.excerpts;
+    changedSourceIncomplete = sourceContext?.incomplete ?? false;
     // Ignored targets do not contribute edges, but are not resolution failures.
     const resolutionPaths = buildFileIndex(tree.files.filter(file => RepositoryContextCache.isContextCandidate(file.path, 0)).map(file => file.path));
     for (const [path, entry] of index.imports) for (const specifier of entry.specifiers) {
@@ -95,7 +105,7 @@ export async function buildReviewContext(input: BuildReviewContextInput): Promis
     }
     const walk = selectContextFiles({ changedPaths: changed, contents: index.contents,
       indexedImports: index.imports, allPaths: files.map(file => file.path), aliases,
-      maxHops: config.max_hops, maxFiles: config.max_files });
+      maxHops: config.max_hops, maxFiles: Math.max(0, config.max_files - (sourceContext?.fileCount ?? 0)) });
     const selected: ReviewContext['files'] = [];
     const contentSignal = ioSignal();
     for (let i = 0; i < walk.candidates.length; i += 4) {
