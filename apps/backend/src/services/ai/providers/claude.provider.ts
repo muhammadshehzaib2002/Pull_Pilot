@@ -21,7 +21,7 @@ export class ClaudeProvider extends BaseAiProvider {
       signal: options?.signal,
       onUsage: options?.onUsage,
     });
-    return this.reviewResponse(parsed, diff);
+    return this.reviewResponse(parsed, diff, context);
   }
 
   protected async completeJson(request: JsonCompletionRequest): Promise<unknown> {

@@ -180,12 +180,17 @@ function merge(existing: AiSuggestion, incoming: AiSuggestion): AiSuggestion {
       ? Math.min(existing.lineNumber, incoming.lineNumber)
       : existing.lineNumber || incoming.lineNumber;
 
+  const issue = existing.issue.length >= incoming.issue.length ? existing.issue : incoming.issue;
+  const suggestion = existing.suggestion.length >= incoming.suggestion.length ? existing.suggestion : incoming.suggestion;
+  // Do not attach one report's proof to text synthesized from different reports.
+  const evidence = [existing, incoming].find(finding => finding.evidence && finding.issue === issue && finding.suggestion === suggestion)?.evidence;
   return {
     filePath: existing.filePath,
     lineNumber: line,
     agentType: existing.agentType as FindingCategory,
-    issue: existing.issue.length >= incoming.issue.length ? existing.issue : incoming.issue,
-    suggestion: existing.suggestion.length >= incoming.suggestion.length ? existing.suggestion : incoming.suggestion,
+    issue,
+    suggestion,
+    ...(evidence ? { evidence } : {}),
     priority: strongestSeverity(existing.priority, incoming.priority),
     ...((existing.verifiedAnchor ?? incoming.verifiedAnchor) ? { verifiedAnchor: existing.verifiedAnchor ?? incoming.verifiedAnchor } : {}),
     // A deterministic report of the same defect stays deterministically sourced

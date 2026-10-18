@@ -15,7 +15,7 @@ const providers = { OpenAI: OpenAiProvider, Claude: ClaudeProvider, Grok: GrokPr
 type ProviderName = keyof typeof providers;
 const diff = 'diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -1 +1 @@\n-old()\n+next()';
 
-function respond(name: ProviderName, findings: unknown[]) {
+function respond(name: ProviderName, findings: unknown) {
   const text = JSON.stringify(findings);
   if (name === 'Claude') claude.mockResolvedValueOnce({ content: [{ type: 'text', text }] });
   else if (name === 'Gemini') gemini.mockResolvedValueOnce({ response: { text: () => text } });
@@ -42,6 +42,18 @@ afterEach(() => vi.restoreAllMocks());
 // These tests verify policy delivery and response compatibility, not model accuracy.
 // Accuracy requires fresh live runs and source/contract adjudication.
 describe.each(Object.keys(providers) as ProviderName[])('%s evidence policy', name => {
+  it('validates v2 evidence through the provider and rejects forged source references', async () => {
+    const finding = { filePath: 'a.ts', lineNumber: 1, agentType: 'BUG', priority: 'HIGH', issue: 'The new operation breaks a shown requirement.', suggestion: 'Restore the required guard.',
+      evidence: { trigger: 'A supported request.', before: 'The guard rejects it.', after: 'The operation executes.',
+        fixPreserves: 'Valid requests still execute.', references: [{ path: 'a.ts', side: 'after', lineNumber: 1, text: 'next()' }] } };
+    respond(name, { schemaVersion: 2, findings: [finding] });
+    const result = await new providers[name]('test-key').analyzeCode(diff);
+    expect(result[0].evidence?.version).toBe(2);
+    expect(result[0].evidence?.references[0]).not.toHaveProperty('text');
+    finding.evidence.references[0].text = 'forged()';
+    respond(name, { schemaVersion: 2, findings: [finding] });
+    await expect(new providers[name]('test-key').analyzeCode(diff)).rejects.toMatchObject({ reason: 'ai-invalid-response' });
+  });
   it('sends the shared checks with explicit rules before untrusted repository data, and accepts no findings', async () => {
     const clean = { findings: [] };
     const text = JSON.stringify(clean);
@@ -56,7 +68,7 @@ describe.each(Object.keys(providers) as ProviderName[])('%s evidence policy', na
     const { system, user } = prompts(name);
     expect(system).toContain(REVIEW_EVIDENCE_RULES);
     expect(system).toContain('Never return a top-level array');
-    expect(system).toContain('Return { "findings": [] } when no findings exist');
+    expect(system).toContain('Return { "schemaVersion": 2, "findings": [] } when no findings exist');
     expect(system).toContain('Explicit rules may require style or coverage findings');
     expect(system).not.toContain('return structural improvements');
     expect(system).not.toContain('downgrade to INFO');

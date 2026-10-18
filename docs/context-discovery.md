@@ -127,7 +127,8 @@ alias changes, cache reuse, indexing limits, partial results, cancellation,
 provider input, metadata persistence, encrypted storage, concurrent upserts,
 expiry/version isolation, disconnect cleanup and database cascades. A live
 GitHub/AI review against a deployed installation is a separate smoke test.
-# Changed-file source excerpts
+
+## Changed-file source excerpts
 
 Reviews also reuse exact-head source already loaded by import discovery. Small
 changed files can be supplied whole; larger files receive bounded windows around
@@ -142,4 +143,3 @@ source is disclosed. Whole lines are retained rather than fabricating truncated
 source citations. This is bounded surrounding source, not a guarantee that the
 entire enclosing function or all validation paths are present. No extra source
 downloads are made for these excerpts, and ignored paths remain excluded.
-

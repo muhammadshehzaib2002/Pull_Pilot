@@ -76,16 +76,24 @@ export function formatContextForPrompt(
   context: ReviewContext | undefined,
   maxChars: number,
 ): string {
-  if (!context) return '';
+  return contextPromptBundle(context, maxChars).text;
+}
+
+export interface SuppliedSource { path: string; startLine: number; content: string; side: 'context' | 'head' }
+
+/** Citation validation uses the renderer's actual selection, never all cached source. */
+export function contextPromptBundle(context: ReviewContext | undefined, maxChars: number): { text: string; sources: SuppliedSource[] } {
+  if (!context) return { text: '', sources: [] };
 
   const header = buildHeader(context);
   const budget = maxChars - header.length - FOOTER.length;
-  if (budget <= 0) return '';
+  if (budget <= 0) return { text: '', sources: [] };
 
   const changed = buildChangedSource(context, Math.min(20000, Math.floor(budget / 3)));
-  const body = changed + buildBody(context.files, budget - changed.length);
+  const related = buildBody(context.files, budget - changed.text.length);
+  const body = changed.text + related.text;
 
-  return `${header}${body}${FOOTER}`;
+  return { text: `${header}${body}${FOOTER}`, sources: [...changed.sources, ...related.sources] };
 }
 
 /** Marks the end of context so the diff cannot be mistaken for it. */
@@ -127,8 +135,9 @@ function buildHeader(context: ReviewContext): string {
   return `${parts.join('\n')}\n`;
 }
 
-function buildChangedSource(context: ReviewContext, budget: number): string {
-  if (!context.changedSource?.length) return '';
+function buildChangedSource(context: ReviewContext, budget: number): { text: string; sources: SuppliedSource[] } {
+  if (!context.changedSource?.length) return { text: '', sources: [] };
+  const sources: SuppliedSource[] = [];
   let out = '\n--- CHANGED SOURCE AT REVIEW HEAD (not inline anchors) ---\n';
   const footer = '--- END CHANGED SOURCE; RELATED UNCHANGED FILES FOLLOW ---\n';
   for (const file of context.changedSource) {
@@ -141,8 +150,9 @@ function buildChangedSource(context: ReviewContext, budget: number): string {
       break;
     }
     out += block;
+    sources.push({ path: file.path, startLine: file.startLine, content: file.content, side: 'head' });
   }
-  return out.length + footer.length <= budget ? out + footer : '';
+  return out.length + footer.length <= budget ? { text: out + footer, sources } : { text: '', sources: [] };
 }
 
 /**
@@ -156,8 +166,9 @@ function buildChangedSource(context: ReviewContext, budget: number): string {
  * than silently omitted, because a half-read file is still useful and a
  * silently missing one looks like a bug in retrieval.
  */
-function buildBody(files: ContextFile[], budget: number): string {
+function buildBody(files: ContextFile[], budget: number): { text: string; sources: SuppliedSource[] } {
   let out = '';
+  const sources: SuppliedSource[] = [];
   const ellipsis = '\n... [truncated to fit context budget]\n';
 
   for (const file of files) {
@@ -171,16 +182,22 @@ function buildBody(files: ContextFile[], budget: number): string {
     if (contentBudget <= 0) break;
 
     // Fits whole when content plus its trailing newline fits the remaining budget.
-    const truncated = file.content.length + 1 > contentBudget;
+    const sourceLines = file.content.split(/\r?\n/);
+    const numbered = sourceLines.map((line, i) => `${i + 1}: ${line}`).join('\n');
+    const truncated = numbered.length + 1 > contentBudget;
+    const visible = truncated ? numbered.slice(0, Math.max(0, contentBudget - ellipsis.length)) : numbered;
     const block = truncated
-      ? heading + file.content.slice(0, Math.max(0, contentBudget - ellipsis.length)) + ellipsis + '\n'
-      : heading + file.content + '\n';
+      ? heading + visible + ellipsis + '\n'
+      : heading + numbered + '\n';
 
     // Final guard: never exceed the ceiling even if the arithmetic above is off.
     if (out.length + separator.length + block.length > budget) break;
 
     out += separator + block;
+    const count = truncated ? visible.split('\n').length - 1 : sourceLines.length;
+    const completeLines = sourceLines.slice(0, count).join('\n');
+    sources.push({ path: file.path, startLine: 1, content: completeLines, side: 'context' });
   }
 
-  return out;
+  return { text: out, sources };
 }

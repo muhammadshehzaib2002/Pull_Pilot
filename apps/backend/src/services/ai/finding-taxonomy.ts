@@ -32,6 +32,16 @@ export type FindingCategory = (typeof FINDING_CATEGORIES)[number];
  */
 export type FindingSource = 'LLM' | 'SAST' | 'SECRETS' | 'DEPENDENCIES' | 'RULES';
 
+export interface FindingEvidence {
+  version: 2;
+  trigger: string;
+  before: string;
+  after: string;
+  fixPreserves: string;
+  /** Server-matched coordinates only. Matching a source line does not prove the inference. */
+  references: Array<{ path: string; lineNumber: number; side: 'before' | 'after' | 'head' | 'context'; sourceLineHash: string }>;
+}
+
 export interface AiSuggestion {
   /** Server-verified exact added-line citation; never accept this field from a model directly. */
   verifiedAnchor?: string;
@@ -42,6 +52,7 @@ export interface AiSuggestion {
   /** Advice/code examples for manual review, never an authenticated replacement patch. */
   suggestion: string;
   priority: FindingSeverity;
+  evidence?: FindingEvidence;
   /** Which engine produced this finding. Optional for backward compatibility. */
   source?: FindingSource;
   /** All detectors of the same deduplicated defect; corroboration adds no points. */
@@ -188,6 +199,8 @@ export function normalizeStoredSuggestions(raw: unknown): AiSuggestion[] {
     const normalized = normalizeSuggestions([value])[0];
     if (!normalized) return [];
     const stored = value as Record<string, unknown>;
+    const evidence = readStoredEvidence(stored.evidence);
+    if (evidence) normalized.evidence = evidence;
     if (typeof stored.verifiedAnchor === 'string' && /^a1_[a-f0-9]{32}$/.test(stored.verifiedAnchor)) normalized.verifiedAnchor = stored.verifiedAnchor;
     if (allowed.includes(stored.source as FindingSource)) normalized.source = stored.source as FindingSource;
     if (Array.isArray(stored.sources)) normalized.sources = [...new Set(stored.sources.filter((s): s is FindingSource => allowed.includes(s as FindingSource)))];
@@ -201,4 +214,27 @@ export function normalizeStoredSuggestions(raw: unknown): AiSuggestion[] {
     }
     return [normalized];
   });
+}
+
+/** Stored server metadata only; raw provider normalization deliberately discards it. */
+function readStoredEvidence(value: unknown): FindingEvidence | undefined {
+  if (!value || typeof value !== 'object') return;
+  const item = value as Record<string, unknown>;
+  if (item.version !== 2 || !['trigger', 'before', 'after', 'fixPreserves'].every(field =>
+    typeof item[field] === 'string' && Boolean((item[field] as string).trim()) && (item[field] as string).length <= 400)) return;
+  if (!Array.isArray(item.references) || item.references.length < 1 || item.references.length > 3) return;
+  const references: FindingEvidence['references'] = [];
+  for (const raw of item.references) {
+    if (!raw || typeof raw !== 'object') return;
+    const ref = raw as Record<string, unknown>;
+    if (typeof ref.path !== 'string' || !ref.path || ref.path.length > 1024 || ref.path.startsWith('/') ||
+      /[\\\x00-\x1f]/.test(ref.path) || ref.path.split('/').some(part => part === '..' || part === '.') ||
+      !Number.isSafeInteger(ref.lineNumber) || Number(ref.lineNumber) < 1 ||
+      !['before', 'after', 'head', 'context'].includes(String(ref.side)) ||
+      typeof ref.sourceLineHash !== 'string' || !/^[a-f0-9]{64}$/.test(ref.sourceLineHash)) return;
+    references.push({ path: ref.path, lineNumber: ref.lineNumber as number,
+      side: ref.side as FindingEvidence['references'][number]['side'], sourceLineHash: ref.sourceLineHash });
+  }
+  return { version: 2, trigger: item.trigger as string, before: item.before as string, after: item.after as string,
+    fixPreserves: item.fixPreserves as string, references };
 }

@@ -1,0 +1,71 @@
+import { createHash } from 'node:crypto';
+import { DiffFilterService } from '../diff-filter.service';
+import { contextPromptBundle, type ReviewContext } from './context-prompt';
+import { AiRequestError } from './ai-request-policy';
+import type { FindingEvidence } from './finding-taxonomy';
+
+const invalid = (): never => { throw new AiRequestError('ai-invalid-response'); };
+const key = (path: string, side: string, line: number) => JSON.stringify([path, side, line]);
+const hash = (line: string) => createHash('sha256').update(line).digest('hex');
+const safePath = (path: string) => Boolean(path) && path.length <= 1024 && !path.startsWith('/') &&
+  !/[\\\x00-\x1f]/.test(path) && !path.split('/').some(part => part === '..' || part === '.');
+
+/** Legacy responses remain compatible; declared v2 must carry valid evidence.
+ * This validates supplied coordinates/shape, not whether a model's claim is true. */
+export function validateReviewEvidence(raw: unknown, findings: unknown[], diff: string, context: ReviewContext | undefined,
+  maxContextChars: number): Array<FindingEvidence | undefined> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !Object.hasOwn(raw, 'schemaVersion')) return findings.map(() => undefined);
+  if ((raw as Record<string, unknown>).schemaVersion !== 2 || !Object.hasOwn(raw, 'findings')) invalid();
+  const lines = new Map<string, string>();
+  const changed = new Set<string>();
+  const ambiguous = new Set<string>();
+  const add = (path: string, side: string, number: number, text: string, isChanged = false) => {
+    if (!safePath(path) || !Number.isSafeInteger(number) || number < 1) return;
+    const id = key(path, side, number), normalized = text.trim();
+    if (lines.has(id) && lines.get(id) !== normalized) ambiguous.add(id);
+    lines.set(id, normalized);
+    if (isChanged) changed.add(id);
+  };
+  for (const chunk of DiffFilterService.splitDiffByFile(diff)) {
+    let before = 0, after = 0, inHunk = false;
+    const path = chunk.filename.replace(/^\.\//, '');
+    const oldPath = /^--- a\/(.+)$/m.exec(chunk.content)?.[1].replace(/\r$/, '') ?? path;
+    for (const line of chunk.content.split('\n')) {
+      const hunk = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line);
+      if (hunk) { before = Number(hunk[1]); after = Number(hunk[2]); inHunk = true; continue; }
+      if (!inHunk || line.startsWith('\\')) continue;
+      if (line.startsWith('-')) add(oldPath, 'before', before++, line.slice(1), true);
+      else if (line.startsWith('+')) add(path, 'after', after++, line.slice(1), true);
+      else if (line.startsWith(' ')) { add(oldPath, 'before', before++, line.slice(1)); add(path, 'after', after++, line.slice(1)); }
+    }
+  }
+  for (const source of contextPromptBundle(context, maxContextChars).sources) {
+    if (!source.content) continue;
+    source.content.split(/\r?\n/).forEach((line, i) => add(source.path, source.side, source.startLine + i, line));
+  }
+  const text = (record: Record<string, unknown>, name: string) => {
+    const value = record[name];
+    if (typeof value !== 'string' || !value.trim() || value.length > 400) return invalid();
+    return value.trim();
+  };
+  return findings.map(value => {
+    const item = value as Record<string, unknown> | null;
+    const evidence = item?.evidence as Record<string, unknown> | undefined;
+    if (!evidence || typeof evidence !== 'object' || Array.isArray(evidence)) return invalid();
+    if (!Array.isArray(evidence.references) || evidence.references.length < 1 || evidence.references.length > 3) return invalid();
+    const references: FindingEvidence['references'] = evidence.references.map(ref => {
+      if (!ref || typeof ref !== 'object') return invalid();
+      const r = ref as Record<string, unknown>;
+      if (typeof r.path !== 'string' || !safePath(r.path) || !Number.isSafeInteger(r.lineNumber) ||
+          !['before', 'after', 'head', 'context'].includes(String(r.side)) ||
+          typeof r.text !== 'string' || !r.text.trim() || r.text.length > 1024) return invalid();
+      const id = key(r.path, String(r.side), r.lineNumber as number);
+      if (ambiguous.has(id) || lines.get(id) !== r.text.trim()) return invalid();
+      return { path: r.path, side: r.side as FindingEvidence['references'][number]['side'],
+        lineNumber: r.lineNumber as number, sourceLineHash: hash(r.text.trim()) };
+    });
+    if (!references.some(ref => changed.has(key(ref.path, ref.side, ref.lineNumber)))) return invalid();
+    return { version: 2, trigger: text(evidence, 'trigger'), before: text(evidence, 'before'),
+      after: text(evidence, 'after'), fixPreserves: text(evidence, 'fixPreserves'), references };
+  });
+}
