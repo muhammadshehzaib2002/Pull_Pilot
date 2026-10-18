@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 1,
+  "id": "9a982b2b-6ed9-42da-8276-141a3d32a7ad",
+  "mode": "live",
+  "startedAt": "2026-10-18T18:09:27.476Z",
+  "finishedAt": "2026-10-18T18:15:56.442Z",
+  "reconstructedAt": "2026-10-18T18:16:41.943Z",
+  "corpusSha256": "6cb30d14b11c3ad108f7d78ac46f213d50292407ce81c63a64f32b08ee754a1b",
+  "provider": "GROQ",
+  "adapter": "GROK",
+  "implementationSha256": "c8400e0606850bf314ad766fe97786509158a1cb1a417b2ee399294dffcf71dc",
+  "lockfileSha256": "a99bcb278f1b0f4ab42be2ea01dadf11f554af7685044f73722a78432a56aba8",
+  "gitCommit": "bdeaa52c651477c4a1c6f7715dbe99988bc16278",
+  "runtime": "v22.20.0",
+  "timingScope": "review-core",
+  "config": {
+    "timeoutMs": 60000,
+    "maxFailures": 1,
+    "osv": false,
+    "semgrep": false,
+    "minSeverity": "low"
+  },
+  "pricing": null,
+  "repetitions": 1,
+  "seed": "recovered-original-plan",
+  "scope": "Recovered first attempts from the original saved plan. Later attempts are retained separately and never replace first-attempt failures. Diff filtering, frozen supplied context, provider analyzeCode (live only), built-in offline scanners, anchoring, severity filtering, deduplication, risk. Excludes context discovery, repository rules, test-gap calls, queue/API/GitHub delivery.",
+  "plannedCases": [
+    "holdout-sindresorhus-p-limit-108-bug",
+    "holdout-sindresorhus-p-limit-108-clean",
+    "holdout-sindresorhus-p-map-88-bug",
+    "holdout-sindresorhus-p-map-88-clean",
+    "holdout-sindresorhus-ky-867-bug",
+    "holdout-sindresorhus-ky-867-clean"
+  ],
+  "results": [
+    {
+      "caseId": "holdout-sindresorhus-p-limit-108-bug",
+      "repetition": 1,
+      "inputSha256": "d51a6b7b00a5e9fc40d9c616ec68e8a5ba2b93dccde8fdb33d57788b35932eb6",
+      "status": "ok",
+      "durationMs": 3132.7267,
+      "aiDurationMs": 3048.6811,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 3244,
+          "outputTokens": 918,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "index.js",
+          "lineNumber": 108,
+          "issue": "When `limit.map` is called with a detached reference (e.g., `const map = limit.map; map(iterable, fn);`) the `this` inside the arrow function is undefined, so `this` is not a callable function. This causes a TypeError at runtime, whereas the original code used the closed-over `generator` reference which worked regardless of call context.",
+          "suggestion": "Restore the original closed‑over reference: `const promises = Array.from(iterable, (value, index) => generator(function_, value, index));` or bind the method to the limit function when extracting it. This ensures the mapper always invokes the correct limit function independent of how `map` is called.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_eeef607a461376261ae7b580f1d784ea"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "holdout-sindresorhus-p-limit-108-clean",
+      "repetition": 1,
+      "inputSha256": "511695aefa6a970e7a9333a314b1beee43f81d147689e1ca3e3acc45efa847c5",
+      "status": "ok",
+      "durationMs": 4371.5593,
+      "aiDurationMs": 4271.906300000001,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 3244,
+          "outputTokens": 1719,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "holdout-sindresorhus-p-map-88-bug",
+      "repetition": 1,
+      "inputSha256": "e508f75af538bc46cd4e0601f49c7f264ba43dd8a209c8312531909cf7564ea7",
+      "status": "ok",
+      "durationMs": 1849.2316999999998,
+      "aiDurationMs": 1705.0779000000002,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 3732,
+          "outputTokens": 290,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "holdout-sindresorhus-p-map-88-clean",
+      "repetition": 1,
+      "inputSha256": "0882ccf8eacbc7eb16ab9ec1b70cc888b5d6fc0e52dd929dbc827a239c713f14",
+      "status": "ok",
+      "durationMs": 4091.8086000000003,
+      "aiDurationMs": 4010.7134,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 3750,
+          "outputTokens": 1544,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "holdout-sindresorhus-ky-867-bug",
+      "repetition": 1,
+      "inputSha256": "6754ed73aa2dca0ccb4f953b56119f45c344b1af32e5ab0eeb6fe27b075978f8",
+      "status": "ok",
+      "durationMs": 4178.940600000001,
+      "aiDurationMs": 4073.4658999999997,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 4833,
+          "outputTokens": 1559,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "source/utils/merge.ts",
+          "lineNumber": 207,
+          "issue": "Removing the `isRoot` flag eliminates the special handling that expands a numeric `retry` option into `{limit: number}` before merging. Calls like `deepMerge({retry:3}, {retry:{methods:['get']}})` now lose the original limit or produce an invalid mixed type, violating the documented retry contract.",
+          "suggestion": "Re‑introduce the root‑level logic: keep a private `deepMergeInternal(isRoot, ...sources)` that handles the numeric `retry` expansion when `isRoot && key==='retry' && isObject(value) && typeof returnValue[key]==='number'`. Export `deepMerge` as a thin wrapper that calls `deepMergeInternal(true, ...sources)`. This restores the original behaviour without affecting other merge logic.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_88f5b344f95fecb38ed0d14c6285b1a1"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "holdout-sindresorhus-ky-867-clean",
+      "repetition": 1,
+      "inputSha256": "3efa2777dc0b05c15ad199c6a45e1a7e0d9188a8e6349662d96fcdbb25e57a12",
+      "status": "error",
+      "durationMs": 163.49089999999978,
+      "aiDurationMs": 86.9423999999999,
+      "usage": [],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "error": "ai-rate-limited"
+    }
+  ],
+  "sources": [
+    {
+      "source": ".benchmark-runs/holdout-audit-v2-20261018/raw/initial/run.json",
+      "runId": "2390d23b-d8b4-4cc3-a497-7d922eea65d9",
+      "sourceSha256": "9ce9fce573f59b573d808fd7512c43fd37f868bc145af7f017de3cd519b9fea9",
+      "startedAt": "2026-10-18T18:09:27.476Z",
+      "finishedAt": "2026-10-18T18:09:32.015Z",
+      "caseId": "holdout-sindresorhus-ky-867-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/holdout-audit-v2-20261018/raw/initial/run.json",
+      "runId": "2390d23b-d8b4-4cc3-a497-7d922eea65d9",
+      "sourceSha256": "9ce9fce573f59b573d808fd7512c43fd37f868bc145af7f017de3cd519b9fea9",
+      "startedAt": "2026-10-18T18:09:27.476Z",
+      "finishedAt": "2026-10-18T18:09:32.015Z",
+      "caseId": "holdout-sindresorhus-ky-867-clean",
+      "status": "error",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/holdout-audit-v2-20261018/raw/p-limit-bug/run.json",
+      "runId": "a2bb0a95-2736-4bb9-8cf4-231f29bca94d",
+      "sourceSha256": "8411d2674e0fefabc9ea2cdd6263005cda98783979f71a1d663b1447d8b7009b",
+      "startedAt": "2026-10-18T18:11:17.667Z",
+      "finishedAt": "2026-10-18T18:11:21.014Z",
+      "caseId": "holdout-sindresorhus-p-limit-108-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/holdout-audit-v2-20261018/raw/p-limit-clean/run.json",
+      "runId": "3447010b-c2ee-4e2e-9677-6f96a94c1138",
+      "sourceSha256": "c7b00fb52457faf0ddd9285897a74b158cdd5f32c20d76719e50b640ee570617",
+      "startedAt": "2026-10-18T18:12:26.106Z",
+      "finishedAt": "2026-10-18T18:12:30.758Z",
+      "caseId": "holdout-sindresorhus-p-limit-108-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/holdout-audit-v2-20261018/raw/p-map-bug/run.json",
+      "runId": "366cfa19-dbaf-427e-a056-ffcdc1f94d88",
+      "sourceSha256": "78f91845da71efa784a52dd3ec8dfb33de7005095ed627483a2c87afd968f1a6",
+      "startedAt": "2026-10-18T18:13:35.854Z",
+      "finishedAt": "2026-10-18T18:13:37.952Z",
+      "caseId": "holdout-sindresorhus-p-map-88-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/holdout-audit-v2-20261018/raw/p-map-clean/run.json",
+      "runId": "5b4d9cdb-e5a6-4197-8001-75c55ac13e14",
+      "sourceSha256": "3bd2dd4f64da2c7ea1006314f439d513228590d71aff73b8a51c04d87f15cbfe",
+      "startedAt": "2026-10-18T18:14:43.044Z",
+      "finishedAt": "2026-10-18T18:14:47.353Z",
+      "caseId": "holdout-sindresorhus-p-map-88-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/holdout-audit-v2-20261018/raw/ky-clean-recovery/run.json",
+      "runId": "f16f9c03-e760-41f1-81b3-517ed21fd6a7",
+      "sourceSha256": "cc220fc23121ec33e89ab2f1f03e22f01fa262e3ca53e9be700dd6c0158a582f",
+      "startedAt": "2026-10-18T18:15:52.455Z",
+      "finishedAt": "2026-10-18T18:15:56.442Z",
+      "caseId": "holdout-sindresorhus-ky-867-clean",
+      "status": "ok",
+      "selectedFirstAttempt": false
+    }
+  ]
+}

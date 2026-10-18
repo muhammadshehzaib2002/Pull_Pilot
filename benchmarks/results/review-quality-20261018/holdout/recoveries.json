@@ -1,0 +1,84 @@
+{
+  "note": "The original 429 remains the first-attempt result. This paced recovery is separate and does not replace it.",
+  "results": [
+    {
+      "run": {
+        "schemaVersion": 1,
+        "id": "f16f9c03-e760-41f1-81b3-517ed21fd6a7",
+        "mode": "live",
+        "startedAt": "2026-10-18T18:15:52.455Z",
+        "corpusSha256": "6cb30d14b11c3ad108f7d78ac46f213d50292407ce81c63a64f32b08ee754a1b",
+        "gitCommit": "bdeaa52c651477c4a1c6f7715dbe99988bc16278",
+        "implementationSha256": "c8400e0606850bf314ad766fe97786509158a1cb1a417b2ee399294dffcf71dc",
+        "lockfileSha256": "a99bcb278f1b0f4ab42be2ea01dadf11f554af7685044f73722a78432a56aba8",
+        "runtime": "v22.20.0",
+        "seed": "pullpilot-v1",
+        "repetitions": 1,
+        "timingScope": "review-core",
+        "provider": "GROQ",
+        "scope": "Diff filtering, frozen supplied context, provider analyzeCode (live only), built-in offline scanners, anchoring, severity filtering, deduplication, risk. Excludes context discovery, repository rules, test-gap calls, queue/API/GitHub delivery.",
+        "config": {
+          "timeoutMs": 60000,
+          "maxFailures": 1,
+          "osv": false,
+          "semgrep": false,
+          "minSeverity": "low"
+        },
+        "pricing": null,
+        "plannedCases": [
+          "holdout-sindresorhus-ky-867-clean"
+        ],
+        "results": [
+          {
+            "caseId": "holdout-sindresorhus-ky-867-clean",
+            "repetition": 1,
+            "inputSha256": "3efa2777dc0b05c15ad199c6a45e1a7e0d9188a8e6349662d96fcdbb25e57a12",
+            "status": "ok",
+            "durationMs": 3780.67,
+            "aiDurationMs": 3695.2392,
+            "usage": [
+              {
+                "provider": "GROQ",
+                "model": "openai/gpt-oss-120b",
+                "inputTokens": 5016,
+                "outputTokens": 1444,
+                "cachedInputTokens": null,
+                "cacheWriteTokens": 0
+              }
+            ],
+            "costUsd": null,
+            "findings": [],
+            "checks": [
+              {
+                "probe": "SAST",
+                "ruleKey": "sast",
+                "ruleName": "Static code security scan",
+                "status": "PASS",
+                "findingCount": 0
+              },
+              {
+                "probe": "SECRETS",
+                "ruleKey": "secrets",
+                "ruleName": "Hardcoded credentials scan",
+                "status": "PASS",
+                "findingCount": 0
+              },
+              {
+                "probe": "DEPENDENCIES",
+                "ruleKey": "dependencies",
+                "ruleName": "Vulnerable dependency scan",
+                "status": "SKIPPED",
+                "findingCount": 0,
+                "detail": "No supported manifests or lockfiles were changed in this diff."
+              }
+            ],
+            "modelFindingCount": 0,
+            "scannerFindingCount": 0
+          }
+        ],
+        "adapter": "GROK",
+        "finishedAt": "2026-10-18T18:15:56.442Z"
+      }
+    }
+  ]
+}

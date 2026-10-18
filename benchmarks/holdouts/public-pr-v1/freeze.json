@@ -1,0 +1,36 @@
+{
+  "frozenAt": "2026-10-18T18:07:07.163Z",
+  "implementationSha256": "c8400e0606850bf314ad766fe97786509158a1cb1a417b2ee399294dffcf71dc",
+  "corpusSha256": "7511b486d9dbb2f285eb7abe2df03f3e528cf0fe9f06204ddd114529cf24791a",
+  "policySha256": "c3d395a9beecd59f532bac95e5f50c3e1602845c6126fe5f4593b5a6b8603af6",
+  "selection": "Three merged public library bug fixes, new to the local benchmark. Selected before any model outputs. Convenience sample, not representative production accuracy.",
+  "reviewCallsPlanned": 6,
+  "repetitions": 1,
+  "promptChangesAllowed": false,
+  "inputs": [
+    {
+      "caseId": "holdout-sindresorhus-p-limit-108-bug",
+      "inputSha256": "a488702a7bbcd7a7fb980e4b329f721f75cd3d0464dc6bb855c9dbb5a375e43c"
+    },
+    {
+      "caseId": "holdout-sindresorhus-p-limit-108-clean",
+      "inputSha256": "3c778e671c02a5a5f2ac394e796d1f1268017d63c0fa6c47a8fce9a394ba1568"
+    },
+    {
+      "caseId": "holdout-sindresorhus-p-map-88-bug",
+      "inputSha256": "3a5bde92472e3b2f5b2efdd995f6bfe19e699e0f2f98bb9965410f8ee3db0709"
+    },
+    {
+      "caseId": "holdout-sindresorhus-p-map-88-clean",
+      "inputSha256": "66e7f4cfee5cdc33c7d070c196ac9f34f165cc000d2fbc6c72b1f6da4c06b784"
+    },
+    {
+      "caseId": "holdout-sindresorhus-ky-867-bug",
+      "inputSha256": "370af55f0199febc0b977d98feaee16a0cd5bfe86ddb1a227bcefb60ea1facbf"
+    },
+    {
+      "caseId": "holdout-sindresorhus-ky-867-clean",
+      "inputSha256": "d4bccdeae3bcaf6435ea6b9b0efcfa163e6b36b2f38836a1fc66bc5cdafadd12"
+    }
+  ]
+}

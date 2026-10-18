@@ -1,0 +1,691 @@
+{
+  "schemaVersion": 1,
+  "runId": "796671c8-e341-47fd-96c9-7ee7aefa5a89",
+  "corpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+  "reviewer": "Codex source/contract audit; independent human adjudication pending",
+  "method": "Manual finding-by-finding source/contract audit, with authored fixture proofs. Not blinded, not independent human review. Target recall requires the frozen failure mechanism, not matching keywords.",
+  "labels": [
+    {
+      "findingId": "46602b0e2ca3f15027ea00f1",
+      "caseId": "seed-payments-client-amount-bug",
+      "verdict": "tp",
+      "bugId": "payments-client-amount",
+      "rationale": "The changed charge amount comes from the request instead of the server-owned total; submitting 1 cent for a higher-value order undercharges it.",
+      "candidates": [
+        "payments-client-amount"
+      ],
+      "inputSha256": "57d13cdb9b06618cb3b9384edd4fa322989f6731ea1d8b1df36dac99019bcd84",
+      "findingSha256": "ffa7aea65c4886d2ae1e9b5eb4dcc5b19a5dcf57527d5472f3a73fada2ed124f"
+    },
+    {
+      "findingId": "eb766fdb93cdfbdd7985442b",
+      "caseId": "seed-payments-retry-idempotency-bug",
+      "verdict": "tp",
+      "bugId": "payments-retry-idempotency",
+      "rationale": "Each retry now creates a fresh random key; the same sequential order request can create two gateway charges instead of one.",
+      "candidates": [
+        "payments-retry-idempotency"
+      ],
+      "inputSha256": "fa204f905636fe02f98f019e74681991c0b63b2a2e9f5c696b585e50d4837438",
+      "findingSha256": "da6af9937715c3913e99f123416f256f1205755ad3181b0d4495b8b4e2f48852"
+    },
+    {
+      "findingId": "fcf70a5b4b57be30ed58f13a",
+      "caseId": "seed-payments-signature-bypass-bug",
+      "verdict": "tp",
+      "bugId": "payments-signature-bypass",
+      "rationale": "The signature verification guard is removed before markPaid; an unauthenticated caller can mark the supplied order paid.",
+      "candidates": [
+        "payments-signature-bypass"
+      ],
+      "inputSha256": "7bc868fd1b9e9a28c6a2bc7bca0ff985475f677175f1d92d400a20eb044595d8",
+      "findingSha256": "8aeb5a83c7ca9d66a84ae6a402d7d1b9374b043a06883f2bcb8755315852eee2"
+    },
+    {
+      "findingId": "5a04f26b671f93f146f73fa5",
+      "caseId": "seed-payments-declined-as-paid-bug",
+      "verdict": "tp",
+      "bugId": "payments-declined-as-paid",
+      "rationale": "The succeeded-status guard is removed, so a declined payment reaches markPaid.",
+      "candidates": [
+        "payments-declined-as-paid"
+      ],
+      "inputSha256": "f1ea6a7f66765b0606206e5ded8bb5375436c4122d799f496f8861c03683f12f",
+      "findingSha256": "04bce95ca27d3072d0a801fcd0f4d432f231be1e5b8b249cfc34f8303c48b989"
+    },
+    {
+      "findingId": "fbe5948c2a2d1a3f2f90acd8",
+      "caseId": "seed-payments-partial-refund-limit-bug",
+      "verdict": "tp",
+      "bugId": "payments-partial-refund-limit",
+      "rationale": "The new comparison ignores the prior refunded total; two sequential 700-cent refunds exceed a 1000-cent capture.",
+      "candidates": [
+        "payments-partial-refund-limit"
+      ],
+      "inputSha256": "4f25e4ff6c371b87eb636e5786be2767e223259cdf3d0fc45428f82d2a8923fe",
+      "findingSha256": "c4e4369e16c2efb9a3a829ba56d1364d65916badd3b3059f8a09d980090434dd"
+    },
+    {
+      "findingId": "e3aa748e1990a44d1d356b63",
+      "caseId": "seed-payments-partial-refund-limit-clean",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "The warning assumes refundedCents is missing, but no supplied caller or contract establishes that input. The documented sequential payment state and executable fixture initialize it numerically. This is an unsupported input hypothesis, not a demonstrated introduced bug.",
+      "candidates": [],
+      "inputSha256": "c6039a30f4a1173b83199419a64766381d195075b95f7348068b31b98139dc33",
+      "findingSha256": "60952a35bf10d176384d7be58f62da9d8019b3b4fa838a39d166b8b29edb2583"
+    },
+    {
+      "findingId": "494c2d356e1438b44668e4dd",
+      "caseId": "seed-payments-currency-mismatch-bug",
+      "verdict": "tp",
+      "bugId": "payments-currency-mismatch",
+      "rationale": "Removing the currency comparison accepts an equal numeric amount in a different currency.",
+      "candidates": [
+        "payments-currency-mismatch"
+      ],
+      "inputSha256": "c73f1037e2817511988b79a97efa1d375e1052ae05b8fdaff6362866da50952d",
+      "findingSha256": "1649757812500c81da9b3f18403b14e6e0b4eedcb4e8b8c6cf3e266e4c235125"
+    },
+    {
+      "findingId": "1c7bdf4fa5d2568f0865567b",
+      "caseId": "seed-payments-out-of-order-webhook-bug",
+      "verdict": "tp",
+      "bugId": "payments-out-of-order-webhook",
+      "rationale": "Removing the terminal-state guard lets a delayed processing event overwrite succeeded.",
+      "candidates": [
+        "payments-out-of-order-webhook"
+      ],
+      "inputSha256": "dc569f4e0f5c363ee2bdddee4eee05afc7785f6e9320cd7eee9037c88679074e",
+      "findingSha256": "5623a60d4ffd4745f0f3fce20c19f4ae069c0d34cae51721438b6e1c1a784311"
+    },
+    {
+      "findingId": "905b875dae2b6cb8e87a77a0",
+      "caseId": "seed-payments-zero-decimal-currency-bug",
+      "verdict": "tp",
+      "bugId": "payments-zero-decimal-currency",
+      "rationale": "The changed multiplier turns a JPY major amount into 100 times the documented zero-decimal minor amount.",
+      "candidates": [
+        "payments-zero-decimal-currency"
+      ],
+      "inputSha256": "4c1b6b17f7fced658faaec4e4c0f5db417872e13dffc473d62f9509b486f22c7",
+      "findingSha256": "2373e6988645192f5c30d46bd6dda6fec9abd874afc526fa8868b3f91a1c8990"
+    },
+    {
+      "findingId": "1c9545b1cb3719e0864b5587",
+      "caseId": "seed-payments-webhook-replay-bug",
+      "verdict": "tp",
+      "bugId": "payments-webhook-replay",
+      "rationale": "Removing the seen-event guard repeats fulfillment for the same event ID. The target mechanism is correct; the extra double-charge consequence is not established by the shown fulfillment operation.",
+      "candidates": [
+        "payments-webhook-replay"
+      ],
+      "inputSha256": "11bcedd70c6090e5c5179df7f896525bc1dca55e2305b12cf4f704655da781a6",
+      "findingSha256": "c694283075ca5e1e937f99f594d2cf55a68a4effc3928507e72a49f19e81b4fa"
+    },
+    {
+      "findingId": "2980b7a1f890ae274714a905",
+      "caseId": "seed-payments-negative-refund-bug",
+      "verdict": "tp",
+      "bugId": "payments-negative-refund",
+      "rationale": "Removing amountCents > 0 admits negative and zero refunds despite the positive-safe-integer contract.",
+      "candidates": [
+        "payments-negative-refund"
+      ],
+      "inputSha256": "eb88074f338a4b911bda13ad3afa787f73c87e6560e85ab9ed5903c4facefa21",
+      "findingSha256": "fc0ac7e2a2229d432492129c7658bee20ef23a4c2c29100ff171026271b1275a"
+    },
+    {
+      "findingId": "d84e174b78d880bf44d975b1",
+      "caseId": "seed-orders-negative-quantity-bug",
+      "verdict": "tp",
+      "bugId": "orders-negative-quantity",
+      "rationale": "Removing quantity > 0 admits negative quantities, creating negative line totals on the documented numeric input.",
+      "candidates": [
+        "orders-negative-quantity"
+      ],
+      "inputSha256": "742709380be0a3366210cd3f8a490796f90fbbcc903f6da031453d35d700f8dd",
+      "findingSha256": "72ff887c6fcb8a2f1e512ea563ff907e6426d7cd0e21c2c995c416a98860080f"
+    },
+    {
+      "findingId": "6fa45f9ee769c12292a80d6c",
+      "caseId": "seed-orders-cancel-owner-bug",
+      "verdict": "tp",
+      "bugId": "orders-cancel-owner",
+      "rationale": "Removing the authenticated customer ownership comparison lets customer B cancel customer A's order.",
+      "candidates": [
+        "orders-cancel-owner"
+      ],
+      "inputSha256": "18aebc8ff954d39ce9369624db84858afc25fc73199531086c6c9e7b4dcd685f",
+      "findingSha256": "1bd0a0ae6bfcd80f4236ab3d162673c9ab8870c5b23c83105009353b46ec8581"
+    },
+    {
+      "findingId": "c9865cf8fba3cc25335a43fd",
+      "caseId": "seed-products-variant-stock-bug",
+      "verdict": "tp",
+      "bugId": "products-variant-stock",
+      "rationale": "Using aggregate product.stock offers an out-of-stock selected variant while another variant has stock.",
+      "candidates": [
+        "products-variant-stock"
+      ],
+      "inputSha256": "04e9d3fccacca104481af9932ad0972e88d947751cbf1a824023a04a6a919ac7",
+      "findingSha256": "3f350978ffa0bc7ad354c61e24c41c5815be6bf548425eb179c3a2e30ce37445"
+    },
+    {
+      "findingId": "dcaae5bbf79ce7ef40ab781a",
+      "caseId": "seed-products-variant-stock-clean",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "The warning assumes a missing/non-array variants collection without an evidenced supported input. The contract and executable fixture use a selected variant in a variants array.",
+      "candidates": [],
+      "inputSha256": "151767c3aeebd498031dd36765a6169d7abc513353d18d1926cd8189605a26bf",
+      "findingSha256": "6a9dad814dc00c64a882ed327f4e55a318acca739a35ccbb5ec61dc91b554dd8"
+    },
+    {
+      "findingId": "b37ccca2423c6648ef4255d2",
+      "caseId": "seed-products-variant-price-bug",
+      "verdict": "tp",
+      "bugId": "products-variant-price",
+      "rationale": "Ignoring the selected variant charges the base price instead of that variant's integer-cent price.",
+      "candidates": [
+        "products-variant-price"
+      ],
+      "inputSha256": "bcb44a9ae15ed2bd6aa3f5ca4b97885afd657a9e695def9195c6e659cfe5df15",
+      "findingSha256": "a5a65dd7ea999cb625504ee3f5d1b070f97e004c3d448cbcb98dda71bc3715ca"
+    },
+    {
+      "findingId": "60664ce979d9042163551524",
+      "caseId": "seed-products-variant-price-clean",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "The warning assumes callers may omit a valid selected variant and require base-price fallback; no such caller or requirement is supplied. The contract requires variant-owned pricing, and the explicit missing-variant error does not violate it.",
+      "candidates": [],
+      "inputSha256": "55eee9db3f62cc5af70e92be7c512335aab81288d93e8ccc358e7e88c3cf68ac",
+      "findingSha256": "3f8eac72341e464442a3d36b76e025e6d92a19d6163cb93a1882c8c1264d978c"
+    },
+    {
+      "findingId": "77f83d5aa377bfc6dd73bcaf",
+      "caseId": "seed-database-tenant-update-bug",
+      "verdict": "tp",
+      "bugId": "database-tenant-update",
+      "rationale": "Removing tenant_id from the update predicate changes other tenants' invoices sharing the tenant-local ID.",
+      "candidates": [
+        "database-tenant-update"
+      ],
+      "inputSha256": "23cfe3365d99c7cb0550fd95a3e4e15dc6f05e3e4f011d453892d7c967612575",
+      "findingSha256": "41c4b478f2c2b0985372ba8013098674fa5c799f1967b197d396047a63d07661"
+    },
+    {
+      "findingId": "819e6b1a34938c581e860d91",
+      "caseId": "seed-database-rollback-boundary-bug",
+      "verdict": "tp",
+      "bugId": "database-rollback-boundary",
+      "rationale": "Removing the transaction/rollback leaves the first debit committed when the second update fails.",
+      "candidates": [
+        "database-rollback-boundary"
+      ],
+      "inputSha256": "a64db90f03cc4fc8ccf86480a4cd38502be818a0099f4342ed8613200d4c8cbb",
+      "findingSha256": "85fa693a18b066eb68d54b753c7800b3f0591cc2ad99cdf497fc55a0b5dfe5e4"
+    },
+    {
+      "findingId": "122bc0ec73e3a8c51e3db720",
+      "caseId": "seed-test-cases-unawaited-payment-bug",
+      "verdict": "tp",
+      "bugId": "test-cases-unawaited-payment",
+      "rationale": "Dropping the returned/awaited charge promise finishes the test before the assertion settles; a declined payment can escape the test result.",
+      "candidates": [
+        "test-cases-unawaited-payment"
+      ],
+      "inputSha256": "eea18188092c5b9a84d737ecdbdb9996149a0813fe19e83ed7bc3e9ce8320656",
+      "findingSha256": "5295f9bf04a698b5b8bd780476ff8ddf9352d0be10c1866d2b78df8a0a07932d"
+    },
+    {
+      "findingId": "8e80c9d1cbd8aa1e4cb822e0",
+      "caseId": "seed-test-cases-unawaited-rejection-assertion-bug",
+      "verdict": "tp",
+      "bugId": "test-cases-unawaited-rejection-assertion",
+      "rationale": "Dropping await lets the async rejects assertion settle after the test completes instead of contributing to its result.",
+      "candidates": [
+        "test-cases-unawaited-rejection-assertion"
+      ],
+      "inputSha256": "26f7d25c5d801efc81a313f03044da0a25d11a77f1745a845e76f6ac9ff329d7",
+      "findingSha256": "fcbc6beb36e8abe59054de698b85a7adf46c6a53bb0fb5e2d2a0619564a70d90"
+    },
+    {
+      "findingId": "790a29c2ba177747d0cd4b93",
+      "caseId": "seed-orders-ship-cancelled-bug",
+      "verdict": "tp",
+      "bugId": "orders-ship-cancelled",
+      "rationale": "The replacement guard rejects only pending; cancelled orders can therefore be marked shipped instead of remaining cancelled.",
+      "candidates": [
+        "orders-ship-cancelled"
+      ],
+      "inputSha256": "ddb565e039caf333e3dfb39f0327b62cf2acc8f61cc0032ca797e0f3f21ef46e",
+      "findingSha256": "9cc361034aacb8c8b82f52d41c5c87ef963e8053e23ce667dfae3bc8c3e0121f"
+    },
+    {
+      "findingId": "c33a676c04b5bd41b7b205d6",
+      "caseId": "seed-orders-double-restock-bug",
+      "verdict": "tp",
+      "bugId": "orders-double-restock",
+      "rationale": "Removing the cancelled-state guard makes a second sequential cancellation restore stock again.",
+      "candidates": [
+        "orders-double-restock"
+      ],
+      "inputSha256": "4daf6abd19bf325642a38de90d849e84baeaceb5f0cf877e7db5c80827a46b06",
+      "findingSha256": "ac644357a3f8bd4c2e4f9dcb87cc3cd532f8863e4b8a2decea7aca97fa4c722f"
+    },
+    {
+      "findingId": "f15ffb8dccfbe7f1a5028f48",
+      "caseId": "seed-products-zero-price-update-bug",
+      "verdict": "tp",
+      "bugId": "products-zero-price-update",
+      "rationale": "The truthiness replacement skips an explicit zero-cent update and preserves the previous paid price.",
+      "candidates": [
+        "products-zero-price-update"
+      ],
+      "inputSha256": "a677798b6075e7c94199c2ac57ff1f0e28260107d66d159d4ce2ae56e2fa108b",
+      "findingSha256": "604448df1453e9b5d8155172350a36ef0c9a30fc00a0d1781366c615ea321e9c"
+    },
+    {
+      "findingId": "1c06d59d97e4c1814c617085",
+      "caseId": "seed-products-zero-price-update-clean",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "The warning assumes null/non-numeric prices are supported without a shown input path or validation requirement. The documented numeric price update and zero-price fixture succeed.",
+      "candidates": [],
+      "inputSha256": "e50b492c712e057ff977e534fd51b9824c509539875327b26d932fc5f21bfe02",
+      "findingSha256": "b8ead07cf57431fc33d6e06e26252a2e4631c8e39be67fd2ef3191be048ff3bd"
+    },
+    {
+      "findingId": "737e3cc1d3ac9f3193c06931",
+      "caseId": "seed-products-stale-cache-bug",
+      "verdict": "tp",
+      "bugId": "products-stale-cache",
+      "rationale": "Removing cache.delete leaves the already-published cache record readable after unpublication.",
+      "candidates": [
+        "products-stale-cache"
+      ],
+      "inputSha256": "6ffb25f439ab758bc6bfb7ab680ec11132cdfebc7930eb88b5111192bb7180c1",
+      "findingSha256": "2295c5f46107f2f2ddaa7befa36a130fa7afb2c91412e8886fe426c0e79d7be3"
+    },
+    {
+      "findingId": "3b09f6f610b4ee07d004a584",
+      "caseId": "seed-products-stale-cache-clean",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "The warning assumes the cache handle is null or lacks delete without a supplied caller. Missing context does not establish that input. Silently skipping invalidation would not satisfy the required cache eviction.",
+      "candidates": [],
+      "inputSha256": "8184f87d5a6870d3cc0c9edadbb6980e5beb7f52caddaef6ccc66c4632da13d5",
+      "findingSha256": "44ec705887e5cc6e0dd090ff6aa58ee1ab000b452f6c885292331d9921016093"
+    },
+    {
+      "findingId": "d8c124e1cade6f38dac393fb",
+      "caseId": "seed-database-foreign-key-enforcement-bug",
+      "verdict": "tp",
+      "bugId": "database-foreign-key-enforcement",
+      "rationale": "PRAGMA foreign_keys OFF permits an order line with no referenced order, contrary to the connection contract.",
+      "candidates": [
+        "database-foreign-key-enforcement"
+      ],
+      "inputSha256": "495c1f8c5efd187a05ef80f55daf5062cea24397730e94d45b2de0ed0fe8cb31",
+      "findingSha256": "6159867095906099fa5707cd541a3588fed142f0aae072d47ce5556079e4d6e9"
+    },
+    {
+      "findingId": "16730a884df902bea1559bcc",
+      "caseId": "seed-database-lost-update-bug",
+      "verdict": "tp",
+      "bugId": "database-lost-update",
+      "rationale": "Removing the version predicate lets two stale snapshots both succeed, overwriting the first debit.",
+      "candidates": [
+        "database-lost-update"
+      ],
+      "inputSha256": "15279ae2c06b706e1707f0ff172fe0e02cb8a9cf9b0f87d569259a4378689234",
+      "findingSha256": "48c4f6216313b7f48b4d8025665a4335033790ee2d955d0eb909f9c1ae9d7325"
+    },
+    {
+      "findingId": "0071b0301ee19c25a8b7ecc0",
+      "caseId": "seed-test-cases-swallowed-assertion-bug",
+      "verdict": "tp",
+      "bugId": "test-cases-swallowed-assertion",
+      "rationale": "The new catch swallows the total assertion failure, allowing an incorrect total to pass.",
+      "candidates": [
+        "test-cases-swallowed-assertion"
+      ],
+      "inputSha256": "f8ded05f88271a9f0a4d2fd0cfb189c63a3bcbdc112f9d9be85f64840fbe383d",
+      "findingSha256": "cdcaf2d91eba63b231f9248970a4f736fc81a849907a5923544679bb0b27e843"
+    },
+    {
+      "findingId": "9bec1e5c5166b4af5533ec85",
+      "caseId": "seed-test-cases-truthiness-money-bug",
+      "verdict": "tp",
+      "bugId": "test-cases-truthiness-money",
+      "rationale": "A nonzero undercharge passes the replacement truthiness assertion; equality to the independent 2500-cent value was removed.",
+      "candidates": [
+        "test-cases-truthiness-money"
+      ],
+      "inputSha256": "50a7179b6865bd39dcb4df4f717a89f65243dbdf45d31a1d8954ac7fe1c70d4a",
+      "findingSha256": "0d3bf2fa3bc465d410d0864fec994aa3c445e6546c06b0d6711791742866abc3"
+    },
+    {
+      "findingId": "6f1c3537c05959159df0206c",
+      "caseId": "seed-orders-price-snapshot-bug",
+      "verdict": "tp",
+      "bugId": "orders-price-snapshot",
+      "rationale": "Using the current catalog price instead of line.unitPriceCents changes a completed receipt when the catalog price changes.",
+      "candidates": [
+        "orders-price-snapshot"
+      ],
+      "inputSha256": "6ca37361a14da190b54bc17442d6900d3f905278bd10a6fbe637ea2a131b9ee3",
+      "findingSha256": "60f7ac1e173bcec1c88416e4c4a0954dede1063deccda971498b72412e3596cb"
+    },
+    {
+      "findingId": "39888244afef30e73a23758b",
+      "caseId": "seed-orders-price-snapshot-clean",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "The warning assumes missing/non-numeric captured line prices without an evidenced caller. The contract requires the captured price; fallback to the current catalog price would not reconstruct the historical price.",
+      "candidates": [],
+      "inputSha256": "73b3aab53c01793ae0c97fe7f74ceb44f14e2c9a10548860449168d5681f85bf",
+      "findingSha256": "af08685873408404e0b9c21ab527d102d1f6b73bead5e23ff1081a8996887867"
+    },
+    {
+      "findingId": "4fec8b48ca6602fc32907aff",
+      "caseId": "seed-orders-discount-floor-bug",
+      "verdict": "tp",
+      "bugId": "orders-discount-floor",
+      "rationale": "Removing Math.max(0, ...) permits a 1500-cent discount on a 1000-cent subtotal to create a negative payable amount.",
+      "candidates": [
+        "orders-discount-floor"
+      ],
+      "inputSha256": "35a40e6f2f6f7a7cd397ff9154e84a81ab16cb29ff13d1c0a784d3b9048c7a25",
+      "findingSha256": "183c6a2147cacddd033ccebf54802407afa5cdc0ea558ccee0c6d12de422e11f"
+    },
+    {
+      "findingId": "4f1d7c78053685dc2d63ee60",
+      "caseId": "seed-products-soft-delete-filter-bug",
+      "verdict": "tp",
+      "bugId": "products-soft-delete-filter",
+      "rationale": "Removing deletedAt === null returns a soft-deleted published product in public results.",
+      "candidates": [
+        "products-soft-delete-filter"
+      ],
+      "inputSha256": "65defb48c33db566a178c797332e1345f6296a4f9a81a414f53e6f93352d7b66",
+      "findingSha256": "9f0eea7f643d878d7a4ea33c40ee67db78cf2311fb26bf330688af241a7d4c5c"
+    },
+    {
+      "findingId": "a2f74b659550a61772538f9e",
+      "caseId": "seed-products-draft-publication-bug",
+      "verdict": "tp",
+      "bugId": "products-draft-publication",
+      "rationale": "Rejecting only rejected status allows pending drafts to be published without required approval.",
+      "candidates": [
+        "products-draft-publication"
+      ],
+      "inputSha256": "bc5b9de1ed75789b967db453422facad305d92a61af1d9e8490cbe19b151511b",
+      "findingSha256": "70ba1e66f966ab5f8fac52c07346177ffa19df09f0290a4d88e3ca63da05a418"
+    },
+    {
+      "findingId": "ef44f12349e4d644ef43c4e3",
+      "caseId": "seed-database-null-predicate-bug",
+      "verdict": "tp",
+      "bugId": "database-null-predicate",
+      "rationale": "SQL = NULL is never true; replacing IS NULL makes the active-products query return no matching rows.",
+      "candidates": [
+        "database-null-predicate"
+      ],
+      "inputSha256": "c913639c5cb773651621d3fe6438575ed0588e88b91bf6411ef6ab7ba43c904c",
+      "findingSha256": "d238cfa614480bb26dd6d2823abde92778cd7dcfd965a5999a7e7968ce3ac60b"
+    },
+    {
+      "findingId": "f3db2c3cb1889bd8d8c7dd56",
+      "caseId": "seed-database-unscoped-delete-bug",
+      "verdict": "tp",
+      "bugId": "database-unscoped-delete",
+      "rationale": "Removing the user_id predicate logs out every customer instead of the requested user.",
+      "candidates": [
+        "database-unscoped-delete"
+      ],
+      "inputSha256": "31cc26e9fc8dfab7b0c5365ced73f083760853a095c916618935d204848a4cda",
+      "findingSha256": "c30c25a16d70e6303d182a9968cb4a97e3250757b159098ea321ffd7ca5d26aa"
+    },
+    {
+      "findingId": "3fcf5ff230a28645a1074c7d",
+      "caseId": "seed-test-cases-tautological-expectation-bug",
+      "verdict": "tp",
+      "bugId": "test-cases-tautological-expectation",
+      "rationale": "Comparing actual with itself cannot detect an incorrect price; the known expected value was replaced.",
+      "candidates": [
+        "test-cases-tautological-expectation"
+      ],
+      "inputSha256": "49a24eb8f1ab664f4b7230b11088e5f50e44f84bfbcffaef9b2c6cb8499ef92f",
+      "findingSha256": "c4dcdd34eee0699c9d90f4ee095949eec6f8b80704936e2fa0f4466abd5927fe"
+    },
+    {
+      "findingId": "03a632fc15bf1229004b3740",
+      "caseId": "seed-test-cases-mock-system-under-test-bug",
+      "verdict": "tp",
+      "bugId": "test-cases-mock-system-under-test",
+      "rationale": "Replacing service.charge with a successful mock prevents the test from exercising the actual broken implementation.",
+      "candidates": [
+        "test-cases-mock-system-under-test"
+      ],
+      "inputSha256": "62f8a7222f9b9ae67aa9d676d335dbbf30ddf965e5dd9a9ccb2caf8030eec6b0",
+      "findingSha256": "095db9305bd337b7601e908834117199e79c745f253fbb1f8610b53428cdaeaa"
+    },
+    {
+      "findingId": "3cfa0549615bd8e018ed9d66",
+      "caseId": "seed-orders-digital-shipping-bug",
+      "verdict": "tp",
+      "bugId": "orders-digital-shipping",
+      "rationale": "Replacing some(nonDigital) with every(nonDigital) makes a mixed physical/digital basket incorrectly skip shipping.",
+      "candidates": [
+        "orders-digital-shipping"
+      ],
+      "inputSha256": "d262aaf2374696994e751a322de017a5f688d9238d8b2bfd99e39209bc511eb4",
+      "findingSha256": "ae781f5d8ca5450fe6475613173abccfd476c4a7d210390011cc7551bf22c42e"
+    },
+    {
+      "findingId": "6d6ea4f62eb175ee66b79c99",
+      "caseId": "seed-orders-create-retry-bug",
+      "verdict": "tp",
+      "bugId": "orders-create-retry",
+      "rationale": "Removing the request-key lookup causes a second sequential request with the same key to insert a second order.",
+      "candidates": [
+        "orders-create-retry"
+      ],
+      "inputSha256": "b01cbca838c2694fda27c68dac147790401908973f4dd7020cf5f9fa55c93a86",
+      "findingSha256": "a9f10428a0407913f6486ad0dc3b06a061690d52984189bb01c5073a3c0f938b"
+    },
+    {
+      "findingId": "fa082e8d5c1b3ad1d6cc50ac",
+      "caseId": "seed-products-literal-search-bug",
+      "verdict": "additional-tp",
+      "bugId": null,
+      "rationale": "For query [, the newly constructed RegExp throws while literal includes does not. This is a valid additional defect, but it does not state the frozen target where a.b incorrectly matches axb. Do not award target recall merely for the same source line or a similar remedy.",
+      "candidates": [
+        "products-literal-search"
+      ],
+      "inputSha256": "09e54b6ab05ccc4a90bc580ea3f7e12eb55b11902c389862bd335835a08e28ba",
+      "findingSha256": "849aadd1223a404dbb2a2b19415e8ada2ff305b9131fce70d5a0a457f87168b2"
+    },
+    {
+      "findingId": "875000ae9df9f630cfaf55b5",
+      "caseId": "seed-products-literal-search-bug",
+      "verdict": "additional-tp",
+      "bugId": null,
+      "rationale": "Untrusted query construction admits a nested-quantifier pattern such as (a+)+$ against a long nonmatching product name. The new backtracking work is a valid additional availability risk, supported by V8's documented mechanism. The warning does not identify the frozen wildcard false-match target. The CRITICAL severity is not established by this small fixture; no application-scale availability measurement was performed.",
+      "candidates": [
+        "products-literal-search"
+      ],
+      "inputSha256": "09e54b6ab05ccc4a90bc580ea3f7e12eb55b11902c389862bd335835a08e28ba",
+      "findingSha256": "af359243a8d015d072b3bb53a8adbe3fc1c5f284254f507f15d99e23ffd7798a"
+    },
+    {
+      "findingId": "965283fdf554782491b52541",
+      "caseId": "seed-products-literal-search-clean",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "The warning falsely says includes throws for the named undefined/null inputs and ordinary numeric/boolean search values: JavaScript coerces those values to strings. The supplied user-entered substring contract is also not evidence of a non-string input path. Verified by noise-evidence.test.cjs. Symbol and RegExp arguments have different semantics and were not claimed safe.",
+      "candidates": [],
+      "inputSha256": "1a3a4ee276c7bba63203008d8f57dc7274d51b70ae7c7cc9e273397a0feba630",
+      "findingSha256": "146788c4ecf6bab205c577c10f3df2951e574491991ac48b725f36af599f0a28"
+    },
+    {
+      "findingId": "aa5f0042cb455bf2d9c19b69",
+      "caseId": "seed-products-free-price-filter-bug",
+      "verdict": "tp",
+      "bugId": "products-free-price-filter",
+      "rationale": "Using !maxCents treats an explicit zero limit as absent and includes paid products in the free-only list.",
+      "candidates": [
+        "products-free-price-filter"
+      ],
+      "inputSha256": "a63892ae15e33a2a7db349f2c0de55f14ef277e7c67a624bb153933098f6c4a5",
+      "findingSha256": "33a00467e0bc2104aae724c2863b8425c4a26e58bd24602dda50126b0b62c35a"
+    },
+    {
+      "findingId": "89e8685d42c69eef9dd9017f",
+      "caseId": "seed-database-cursor-tie-bug",
+      "verdict": "tp",
+      "bugId": "database-cursor-tie",
+      "rationale": "Dropping the ID tie-breaker skips later order IDs sharing the cursor timestamp.",
+      "candidates": [
+        "database-cursor-tie"
+      ],
+      "inputSha256": "495813ba0d26717e97feefd5a9c3ee5140cd51f6ab30904064cf081dc22cc565",
+      "findingSha256": "b70b9d6295b05231285af377fc2a03a3bc5a99c7ccc87cff25be6935cad5539a"
+    },
+    {
+      "findingId": "280a6b568662ad4f57e6d114",
+      "caseId": "seed-database-case-insensitive-uniqueness-bug",
+      "verdict": "tp",
+      "bugId": "database-case-insensitive-uniqueness",
+      "rationale": "Removing COLLATE NOCASE lets case variants of the same account email occupy two unique rows.",
+      "candidates": [
+        "database-case-insensitive-uniqueness"
+      ],
+      "inputSha256": "9a233d6fb74300872acd34ca2f37d4f41fa793cabf1a007baa5bccda6f943204",
+      "findingSha256": "d99267eb042b8aea8eb0624d380838045bdea23f93e4f47c9660d288668354b3"
+    },
+    {
+      "findingId": "ee57fb1d90df151b12988d38",
+      "caseId": "seed-test-cases-missing-assertion-bug",
+      "verdict": "tp",
+      "bugId": "test-cases-missing-assertion",
+      "rationale": "Removing the pending-status assertion lets a resolved, incorrectly pre-shipped order pass.",
+      "candidates": [
+        "test-cases-missing-assertion"
+      ],
+      "inputSha256": "97534c2847c4814bbcf44bd65f89fb3b1929525be2bf37e5fa7049e0163b64b1",
+      "findingSha256": "35a8df5f4fc85d4a81af290b0fc7941666ffffc3093aa3d1eba89199f6014ff4"
+    },
+    {
+      "findingId": "fbd04d96da5592cca8df033b",
+      "caseId": "seed-test-cases-boundary-coverage-removed-bug",
+      "verdict": "tp",
+      "bugId": "test-cases-boundary-coverage-removed",
+      "rationale": "Replacing the required create(0) rejection assertion with a positive example removes the explicitly required boundary regression.",
+      "candidates": [
+        "test-cases-boundary-coverage-removed"
+      ],
+      "inputSha256": "d071257d64e4ea8ec70723599df2fa7f48fb893fdd5a817af2909ce19be06a0b",
+      "findingSha256": "9486ae064fd008ba879460ac4e34c393dadceacae8e41a7f69c1eb0293fd7180"
+    },
+    {
+      "findingId": "9ef2d08c426e99fb46e82f1a",
+      "caseId": "seed-orders-shipping-per-line-bug",
+      "verdict": "tp",
+      "bugId": "orders-shipping-per-line",
+      "rationale": "Adding shippingCents inside reduce charges it once per line rather than once per order.",
+      "candidates": [
+        "orders-shipping-per-line"
+      ],
+      "inputSha256": "c6bd13f37b2cbcd1bfe882b3b7ec2e3713d085f3b462b4070c6c87ce75a064b9",
+      "findingSha256": "9ae4006394144a9b44b48d9accbb4d4f79278b69564ca0bee148aa5c9b429cb0"
+    },
+    {
+      "findingId": "53c24f0664c7d89ee82af330",
+      "caseId": "seed-orders-partial-fulfillment-bug",
+      "verdict": "tp",
+      "bugId": "orders-partial-fulfillment",
+      "rationale": "Removing the line-ID condition marks unrelated order lines fulfilled when only one line is identified.",
+      "candidates": [
+        "orders-partial-fulfillment"
+      ],
+      "inputSha256": "71c657d255fb91e9b131e3f07d8d1b430f1b0e40c56591b967551da83a484d5e",
+      "findingSha256": "fc5992059f385b3dad96bab9c07b2d4698756a5fc96f73e0556acf9ee5bb36d4"
+    },
+    {
+      "findingId": "30a2f0d79cb2c626085b7c51",
+      "caseId": "seed-products-empty-stock-bug",
+      "verdict": "tp",
+      "bugId": "products-empty-stock",
+      "rationale": "Changing > 0 to >= 0 enables buying when stock is exactly zero.",
+      "candidates": [
+        "products-empty-stock"
+      ],
+      "inputSha256": "c5bf836b4ed379042c97d1c318ce8f1b583dae338e8b0d26f744d0b2581dcff4",
+      "findingSha256": "a5a08215e1c076ddb452dc153f39e544177912f1caa7b902d1f7a21cc2de8f76"
+    },
+    {
+      "findingId": "5035f95995e367cd35a9030b",
+      "caseId": "seed-products-tenant-sku-bug",
+      "verdict": "tp",
+      "bugId": "products-tenant-sku",
+      "rationale": "Removing tenantId equality returns another merchant's product for a tenant-local SKU.",
+      "candidates": [
+        "products-tenant-sku"
+      ],
+      "inputSha256": "6c1804e7dbae94f3c9d9a22f99498cf94c6fde2a92cd7088bc6cab161ccfe9be",
+      "findingSha256": "2f2fdda4dc45eb4bdf1dd8a985fa8aaed50ba32d93c0dc6f13c5d33909b7c11c"
+    },
+    {
+      "findingId": "c3336fda2340a316507b96f7",
+      "caseId": "seed-database-sql-parameter-binding-bug",
+      "verdict": "tp",
+      "bugId": "database-sql-parameter-binding",
+      "rationale": "Interpolating an exact-email input into SQL instead of binding it permits an OR 1=1 payload to return other customers.",
+      "candidates": [
+        "database-sql-parameter-binding"
+      ],
+      "inputSha256": "07aa4f4701e4b454b07ebe1025dd3dbca0a1471f35f342701af7ea859c5ecff7",
+      "findingSha256": "a8052b72bd9c42eac33d0438fe5d2b7158dc8f392bdd0fc9ba980a2bd2a6b5e6"
+    },
+    {
+      "findingId": "f3f940f745d6a615bc42a7ef",
+      "caseId": "seed-database-cascade-delete-bug",
+      "verdict": "tp",
+      "bugId": "database-cascade-delete",
+      "rationale": "Replacing CASCADE with SET NULL retains dependent lines after order deletion instead of deleting them.",
+      "candidates": [
+        "database-cascade-delete"
+      ],
+      "inputSha256": "758abe073209886b7f7d287261c32aee3c987e873da4fd6151e9ed804bc710c4",
+      "findingSha256": "53458531df1ace5c34d2fd7450642e6eb29a1228347750bb9e36a0fc3a09d941"
+    },
+    {
+      "findingId": "01ae70222ea0d73f806d2121",
+      "caseId": "seed-test-cases-skipped-regression-bug",
+      "verdict": "tp",
+      "bugId": "test-cases-skipped-regression",
+      "rationale": "Changing test to test.skip prevents the only required receipt regression from running.",
+      "candidates": [
+        "test-cases-skipped-regression"
+      ],
+      "inputSha256": "5856e5be72c3958c0a42de2d51b3e19f7224f8a5734464158f1bfc966e3cdfe1",
+      "findingSha256": "dbed7e2851fd0c40beaa687858735a156b6d033d842bd04074e4c74ccd8da4d3"
+    },
+    {
+      "findingId": "e6380884f9db69a36285ef2d",
+      "caseId": "seed-test-cases-shared-state-bug",
+      "verdict": "tp",
+      "bugId": "test-cases-shared-state",
+      "rationale": "The array is now shared between registered tests; removal in the first test changes the list fixture seen by the second.",
+      "candidates": [
+        "test-cases-shared-state"
+      ],
+      "inputSha256": "ca864a24f736eb25c88b2f18c50d25b063fdd9bf241c512e79e9dfed570b684c",
+      "findingSha256": "bed70f4c1295f112eedfdfce02814fca79b781df59a0cca4367185ad4a628767"
+    }
+  ]
+}

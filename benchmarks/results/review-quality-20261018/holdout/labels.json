@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "runId": "9a982b2b-6ed9-42da-8276-141a3d32a7ad",
+  "corpusSha256": "6cb30d14b11c3ad108f7d78ac46f213d50292407ce81c63a64f32b08ee754a1b",
+  "reviewer": "Codex source/API audit; owner independent review pending",
+  "method": "Manual source and upstream regression-diff inspection after frozen model outputs. No prompt tuning. Upstream suites were not executed.",
+  "labels": [
+    {
+      "findingId": "2364f2a52ffcf54e599ec1ea",
+      "caseId": "holdout-sindresorhus-p-limit-108-bug",
+      "verdict": "tp",
+      "bugId": "sindresorhus-p-limit-108",
+      "rationale": "A detached map call has no callable receiver in the ESM API, so invoking this(...) throws. Closing over generator preserves detached usage and shared limiter state. The issue identifies the same failure and remedy as the pinned upstream regression.",
+      "candidates": [
+        "sindresorhus-p-limit-108"
+      ],
+      "inputSha256": "d51a6b7b00a5e9fc40d9c616ec68e8a5ba2b93dccde8fdb33d57788b35932eb6",
+      "findingSha256": "f96fe81caac203da8fc76d1e7954f63112ca63a5b7179ec9fd0aca20dc0359f8"
+    },
+    {
+      "findingId": "a57dfcaa501db63068a1cc61",
+      "caseId": "holdout-sindresorhus-ky-867-bug",
+      "verdict": "tp",
+      "bugId": "sindresorhus-ky-867",
+      "rationale": "Merging numeric retry shorthand 3 with a retry options object drops the configured limit when the numeric-to-object normalization is removed. The warning names that input and consequence and restores root-only normalization, matching the pinned regression and public declaration.",
+      "candidates": [
+        "sindresorhus-ky-867"
+      ],
+      "inputSha256": "6754ed73aa2dca0ccb4f953b56119f45c344b1af32e5ab0eeb6fe27b075978f8",
+      "findingSha256": "ee0e6cf26a2aee26b181f0a8b3aacf4a119d995b55c7b4f20c5e566350e482f4"
+    }
+  ]
+}

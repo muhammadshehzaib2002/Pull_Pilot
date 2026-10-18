@@ -1,0 +1,38 @@
+{
+  "frozenAt": "2026-10-18T18:09:19.285Z",
+  "implementationSha256": "c8400e0606850bf314ad766fe97786509158a1cb1a417b2ee399294dffcf71dc",
+  "corpusSha256": "6cb30d14b11c3ad108f7d78ac46f213d50292407ce81c63a64f32b08ee754a1b",
+  "policySha256": "c3d395a9beecd59f532bac95e5f50c3e1602845c6126fe5f4593b5a6b8603af6",
+  "selection": "Three merged public library bug fixes, new to the local benchmark. Selected before any model outputs. Convenience sample, not representative production accuracy.",
+  "reviewCallsPlanned": 6,
+  "repetitions": 1,
+  "promptChangesAllowed": false,
+  "inputs": [
+    {
+      "caseId": "holdout-sindresorhus-p-limit-108-bug",
+      "inputSha256": "d51a6b7b00a5e9fc40d9c616ec68e8a5ba2b93dccde8fdb33d57788b35932eb6"
+    },
+    {
+      "caseId": "holdout-sindresorhus-p-limit-108-clean",
+      "inputSha256": "511695aefa6a970e7a9333a314b1beee43f81d147689e1ca3e3acc45efa847c5"
+    },
+    {
+      "caseId": "holdout-sindresorhus-p-map-88-bug",
+      "inputSha256": "e508f75af538bc46cd4e0601f49c7f264ba43dd8a209c8312531909cf7564ea7"
+    },
+    {
+      "caseId": "holdout-sindresorhus-p-map-88-clean",
+      "inputSha256": "0882ccf8eacbc7eb16ab9ec1b70cc888b5d6fc0e52dd929dbc827a239c713f14"
+    },
+    {
+      "caseId": "holdout-sindresorhus-ky-867-bug",
+      "inputSha256": "6754ed73aa2dca0ccb4f953b56119f45c344b1af32e5ab0eeb6fe27b075978f8"
+    },
+    {
+      "caseId": "holdout-sindresorhus-ky-867-clean",
+      "inputSha256": "3efa2777dc0b05c15ad199c6a45e1a7e0d9188a8e6349662d96fcdbb25e57a12"
+    }
+  ],
+  "parentCorpusSha256": "7511b486d9dbb2f285eb7abe2df03f3e528cf0fe9f06204ddd114529cf24791a",
+  "reason": "The first v1 request was rejected with HTTP 413 and returned no model findings. Before further requests, use production-default eight-line diff context and an unchanged options declaration excerpt. Source, targets, model and production prompts are unchanged. Preserve the v1 failure as a separate phase."
+}

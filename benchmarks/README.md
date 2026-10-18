@@ -4,6 +4,13 @@ This benchmark measures the **review core** using frozen public/authored inputs.
 It does not measure deployed queue capacity or prove that PullPilot outperforms a
 competitor. The checked-in baseline runs **offline scanners only**, not an AI model.
 
+The [2026-10-18 source audit](../docs/review-quality-evaluation-20261018.md)
+recovers all 97 planned live domain cases: 49/50 target bugs, seven unsupported
+warnings, and two additional valid findings. It also adds a separately frozen
+public-PR holdout and a blinded packet for the owner's independent review.
+The owner review is pending; these are not independently validated production
+accuracy figures.
+
 The [expanded domain baseline](results/scanner-baseline-v2/findings.md) records
 576 completed scanner attempts and the separate domain commits. The original
 92-case baseline remains available under `results/scanner-baseline-v1`.

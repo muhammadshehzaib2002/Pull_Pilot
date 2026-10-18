@@ -57,7 +57,31 @@ coverage/
 
 # New benchmark outputs stay local or in CI artifacts by default.
 # Existing committed reports and reproducibility baselines remain tracked.
-/benchmarks/results/
+/benchmarks/results/*
+
+# Reviewed, sanitized evaluation snapshot. Keep all other new outputs ignored.
+!/benchmarks/results/review-quality-20261018/
+/benchmarks/results/review-quality-20261018/*
+!/benchmarks/results/review-quality-20261018/domain/
+!/benchmarks/results/review-quality-20261018/holdout/
+!/benchmarks/results/review-quality-20261018/pilot/
+/benchmarks/results/review-quality-20261018/domain/*
+/benchmarks/results/review-quality-20261018/holdout/*
+/benchmarks/results/review-quality-20261018/pilot/*
+!/benchmarks/results/review-quality-20261018/domain/run.json
+!/benchmarks/results/review-quality-20261018/domain/labels.json
+!/benchmarks/results/review-quality-20261018/domain/report.json
+!/benchmarks/results/review-quality-20261018/domain/report.md
+!/benchmarks/results/review-quality-20261018/domain/recoveries.json
+!/benchmarks/results/review-quality-20261018/holdout/run.json
+!/benchmarks/results/review-quality-20261018/holdout/labels.json
+!/benchmarks/results/review-quality-20261018/holdout/report.json
+!/benchmarks/results/review-quality-20261018/holdout/report.md
+!/benchmarks/results/review-quality-20261018/holdout/recoveries.json
+!/benchmarks/results/review-quality-20261018/pilot/run.json
+!/benchmarks/results/review-quality-20261018/pilot/labels.json
+!/benchmarks/results/review-quality-20261018/pilot/report.json
+!/benchmarks/results/review-quality-20261018/pilot/report.md
 
 # System specific
 npm-debug.log*

@@ -6,12 +6,13 @@ const { spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const sha = value => crypto.createHash('sha256').update(value).digest('hex');
 
-function diffFor(filePath, before, after) {
+function diffFor(filePath, before, after, unified = 8) {
+  if (!Number.isSafeInteger(unified) || unified < 0 || unified > 10000) throw new Error('Invalid diff context size');
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'pullpilot-diff-'));
   try {
     fs.writeFileSync(path.join(temp, 'before'), before);
     fs.writeFileSync(path.join(temp, 'after'), after);
-    const result = spawnSync('git', ['-c', 'core.autocrlf=false', 'diff', '--no-index', '--no-ext-diff', '--no-color', '--unified=8', '--', 'before', 'after'], { cwd: temp, encoding: 'utf8' });
+    const result = spawnSync('git', ['-c', 'core.autocrlf=false', 'diff', '--no-index', '--no-ext-diff', '--no-color', `--unified=${unified}`, '--', 'before', 'after'], { cwd: temp, encoding: 'utf8' });
     if (result.status !== 1 || result.error) throw new Error('Expected a nonempty git diff');
     return result.stdout.replace(/^diff --git .*$/m, `diff --git a/${filePath} b/${filePath}`)
       .replace(/^--- .*$/m, `--- a/${filePath}`).replace(/^\+\+\+ .*$/m, `+++ b/${filePath}`);

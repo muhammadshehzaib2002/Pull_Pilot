@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "runId": "3e52e935-ea5b-41bb-aba1-7d7e3e028ca9",
+  "corpusSha256": "7511b486d9dbb2f285eb7abe2df03f3e528cf0fe9f06204ddd114529cf24791a",
+  "reviewer": "No model findings returned; independent human review pending",
+  "method": "manual; keyword candidates are hints only",
+  "labels": []
+}

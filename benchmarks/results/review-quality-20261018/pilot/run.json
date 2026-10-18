@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "3e52e935-ea5b-41bb-aba1-7d7e3e028ca9",
+  "mode": "live",
+  "startedAt": "2026-10-18T18:08:10.105Z",
+  "corpusSha256": "7511b486d9dbb2f285eb7abe2df03f3e528cf0fe9f06204ddd114529cf24791a",
+  "gitCommit": "bdeaa52c651477c4a1c6f7715dbe99988bc16278",
+  "implementationSha256": "c8400e0606850bf314ad766fe97786509158a1cb1a417b2ee399294dffcf71dc",
+  "lockfileSha256": "a99bcb278f1b0f4ab42be2ea01dadf11f554af7685044f73722a78432a56aba8",
+  "runtime": "v22.20.0",
+  "seed": "pullpilot-v1",
+  "repetitions": 1,
+  "timingScope": "review-core",
+  "provider": "GROQ",
+  "scope": "Diff filtering, frozen supplied context, provider analyzeCode (live only), built-in offline scanners, anchoring, severity filtering, deduplication, risk. Excludes context discovery, repository rules, test-gap calls, queue/API/GitHub delivery.",
+  "config": {
+    "timeoutMs": 60000,
+    "maxFailures": 1,
+    "osv": false,
+    "semgrep": false,
+    "minSeverity": "low"
+  },
+  "pricing": null,
+  "plannedCases": [
+    "holdout-sindresorhus-ky-867-bug",
+    "holdout-sindresorhus-ky-867-clean",
+    "holdout-sindresorhus-p-limit-108-clean",
+    "holdout-sindresorhus-p-limit-108-bug",
+    "holdout-sindresorhus-p-map-88-bug",
+    "holdout-sindresorhus-p-map-88-clean"
+  ],
+  "results": [
+    {
+      "caseId": "holdout-sindresorhus-ky-867-bug",
+      "repetition": 1,
+      "inputSha256": "370af55f0199febc0b977d98feaee16a0cd5bfe86ddb1a227bcefb60ea1facbf",
+      "status": "error",
+      "durationMs": 430.22040000000015,
+      "aiDurationMs": 348.6515999999997,
+      "usage": [],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "error": "ai-invalid-request"
+    }
+  ],
+  "adapter": "GROK",
+  "stoppedEarly": true,
+  "stopReason": "failure-limit",
+  "finishedAt": "2026-10-18T18:08:14.282Z"
+}
