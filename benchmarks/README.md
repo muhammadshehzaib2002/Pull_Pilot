@@ -83,7 +83,7 @@ GEMINI_MODEL=gemini-2.5-flash
 ```
 
 Supported key names: `OPENAI_API_KEY`, `GEMINI_API_KEY` (or `GOOGLE_API_KEY`),
-`ANTHROPIC_API_KEY`, `GROK_API_KEY` (or `XAI_API_KEY`). Claude/Grok accept the same
+`ANTHROPIC_API_KEY`, `GROK_API_KEY` (or `XAI_API_KEY`), `GROQ_API_KEY`. Claude/Grok/Groq accept the same
 model environment settings as the app. OpenAI uses the app's configured-in-code
 `gpt-4o`. The runner loads only `.env.benchmark`, not production credential files
 or database vaults. Every case has a fresh request and no shared chat history.
@@ -104,11 +104,12 @@ Use `--max-failures 1` to stop a batch after its first failed/degraded attempt.
 The failed attempt and complete planned case list are retained; unattempted cases
 are not counted as completed reviews. Without this option all selected cases run.
 
-The Grok adapter also works with a configured Groq OpenAI-compatible endpoint.
-For that setup use the Groq-hosted model ID in `GROK_MODEL` and the configured
-Groq endpoint in `GROK_BASE_URL`. Results identify the service as `GROQ` and the
-reused adapter as `GROK`, including Groq-labelled usage for cost accounting.
-This is Groq-hosted model evaluation, not an xAI Grok evaluation.
+For Groq use `--provider GROQ`, `GROQ_API_KEY`, `GROQ_MODEL` and
+`GROQ_BASE_URL=https://api.groq.com/openai/v1`. Set `GROQ_MAX_PROMPT_BYTES` for a
+Groq-specific budget. `GROK` is reserved for xAI; cross-company endpoints are
+rejected before creating a client. Earlier snapshots/results may identify Groq
+as service `GROQ` with adapter `GROK`; those historical artifacts and the legacy
+identity reader are retained for reproducing those exact versions.
 
 Checkpoints use atomic replacement with bounded retries for transient Windows
 file locks, preserving the previous completed checkpoint if saving fails.

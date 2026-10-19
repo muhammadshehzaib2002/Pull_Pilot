@@ -12,6 +12,10 @@ export default defineConfig({
       BACKEND_URL: 'http://backend.test',
       GITHUB_CLIENT_ID: 'test-client-id',
       GITHUB_CLIENT_SECRET: 'test-client-secret',
+      GROK_BASE_URL: 'https://api.x.ai/v1',
+      GROK_MODEL: 'grok-4.7',
+      GROQ_BASE_URL: 'https://api.groq.com/openai/v1',
+      GROQ_MODEL: 'openai/gpt-oss-120b',
     },
     coverage: {
       provider: 'v8',

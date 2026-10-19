@@ -53,6 +53,7 @@ enum AiProvider {
   OPENAI
   CLAUDE
   GROK
+  GROQ
 }
 
 model Vault {
@@ -60,6 +61,7 @@ model Vault {
   userId             String     @unique
   user               User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   provider           AiProvider @default(GEMINI)
+  needsProviderConfirmation Boolean @default(false)
   encryptedGeminiKey String     @db.Text
   iv                 String
   authTag            String

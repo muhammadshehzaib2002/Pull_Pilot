@@ -92,7 +92,7 @@ describe('owner-bound vault keys', () => {
     ...value, encryptedGeminiKey: value.encryptedData, provider,
   });
 
-  it.each(['GEMINI', 'OPENAI', 'CLAUDE', 'GROK'])('round-trips keys for their owner and %s provider', async provider => {
+  it.each(['GEMINI', 'OPENAI', 'CLAUDE', 'GROK', 'GROQ'])('round-trips keys for their owner and %s provider', async provider => {
     const value = await EncryptionService.encryptVaultKey('private-key سلام', 'owner-a', provider);
     expect(value.encryptedData.startsWith(VAULT_KEY_PREFIX)).toBe(true);
     expect(await EncryptionService.decryptVaultKey(asRow(value, provider), 'owner-a')).toBe('private-key سلام');
@@ -107,6 +107,13 @@ describe('owner-bound vault keys', () => {
     const value = await EncryptionService.encryptVaultKey('private-key', 'owner:a', 'CLAUDE');
     await expect(EncryptionService.decryptVaultKey(asRow(value, 'OPENAI'), 'owner:a')).rejects.toThrow('Decryption failure');
     await expect(EncryptionService.decryptVaultKey(asRow(value, 'a:CLAUDE'), 'owner')).rejects.toThrow('Decryption failure');
+  });
+  it('rejects ambiguous pre-upgrade Grok records until re-saved and keeps Groq binding distinct', async () => {
+    const value = await EncryptionService.encryptVaultKey('private-key', 'owner', 'GROK');
+    await expect(EncryptionService.decryptVaultKey({ ...asRow(value, 'GROK'), needsProviderConfirmation: true }, 'owner'))
+      .rejects.toThrow('Confirm whether your saved key belongs to xAI Grok or Groq');
+    expect(await EncryptionService.decryptVaultKey(asRow(value, 'GROK'), 'owner')).toBe('private-key');
+    await expect(EncryptionService.decryptVaultKey(asRow(value, 'GROQ'), 'owner')).rejects.toThrow('Decryption failure');
   });
   it('rejects legacy, stripped-version and relabeled legacy keys without downgrade fallback', async () => {
     const legacy = await EncryptionService.encrypt('legacy-key');

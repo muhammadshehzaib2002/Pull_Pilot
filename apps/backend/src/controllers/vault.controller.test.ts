@@ -50,7 +50,7 @@ describe('VaultController.getVault', () => {
 
     expect(mockVaultFind).toHaveBeenCalledWith({
       where: { userId: 'u-1' },
-      select: { provider: true, updatedAt: true },
+      select: { provider: true, updatedAt: true, needsProviderConfirmation: true },
     });
     expect(res.json).toHaveBeenCalledWith({
       vault: { provider: 'CLAUDE', updatedAt: expect.any(Date) },
@@ -83,6 +83,7 @@ describe('VaultController.upsertVault — happy path', () => {
         create: expect.objectContaining({
           userId: 'u-1',
           provider: 'CLAUDE',
+          needsProviderConfirmation: false,
           encryptedGeminiKey: 'ENC',
           iv: 'IV',
           authTag: 'TAG',
@@ -96,7 +97,7 @@ describe('VaultController.upsertVault — happy path', () => {
     expect(res.status).not.toHaveBeenCalled();
   });
 
-  it.each(['GEMINI', 'OPENAI', 'CLAUDE', 'GROK'])(
+  it.each(['GEMINI', 'OPENAI', 'CLAUDE', 'GROK', 'GROQ'])(
     'accepts provider %s',
     async (provider) => {
       mockVaultUpsert.mockResolvedValueOnce({ provider, updatedAt: new Date() });
@@ -107,6 +108,10 @@ describe('VaultController.upsertVault — happy path', () => {
 
       expect(res.status).not.toHaveBeenCalledWith(400);
       expect(mockVaultUpsert).toHaveBeenCalled();
+      expect(mockEncrypt).toHaveBeenCalledWith('k', 'u-1', provider);
+      expect(mockVaultUpsert).toHaveBeenCalledWith(expect.objectContaining({
+        update: expect.objectContaining({ provider, needsProviderConfirmation: false }),
+      }));
     },
   );
 });
@@ -141,7 +146,7 @@ describe('VaultController.upsertVault — breaking path', () => {
 
     expect(res.status).toHaveBeenCalledWith(400);
     expect(res.json).toHaveBeenCalledWith({
-      error: 'provider must be one of GEMINI, OPENAI, CLAUDE, GROK',
+      error: 'provider must be one of GEMINI, OPENAI, CLAUDE, GROK, GROQ',
     });
   });
 

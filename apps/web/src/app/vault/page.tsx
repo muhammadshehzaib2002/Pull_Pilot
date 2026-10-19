@@ -7,18 +7,20 @@ import { useAuth } from '../../lib/useAuth';
 import { AuthUnavailable } from '../../components/AuthUnavailable';
 import { api } from '../../lib/api';
 
-type Provider = 'GEMINI' | 'OPENAI' | 'CLAUDE' | 'GROK';
+type Provider = 'GEMINI' | 'OPENAI' | 'CLAUDE' | 'GROK' | 'GROQ';
 
 interface VaultRecord {
   provider: Provider;
   updatedAt: string;
+  needsProviderConfirmation?: boolean;
 }
 
 const PROVIDERS: { value: Provider; label: string; hint: string }[] = [
   { value: 'OPENAI', label: 'OpenAI', hint: 'GPT-4o' },
   { value: 'GEMINI', label: 'Google Gemini', hint: 'gemini-2.5-pro' },
   { value: 'CLAUDE', label: 'Anthropic Claude', hint: 'claude-sonnet-4-6' },
-  { value: 'GROK', label: 'xAI Grok', hint: 'via custom base URL' },
+  { value: 'GROK', label: 'xAI Grok', hint: 'xAI API · api.x.ai' },
+  { value: 'GROQ', label: 'Groq', hint: 'Groq API · api.groq.com' },
 ];
 
 export default function VaultPage() {
@@ -117,7 +119,7 @@ export default function VaultPage() {
             <ShieldCheck size={20} color="var(--success)" />
             <div style={{ flex: 1 }}>
               <div style={{ fontWeight: 600 }}>
-              Active provider: {PROVIDERS.find((p) => p.value === vault.provider)?.label ?? vault.provider}
+              {vault.needsProviderConfirmation ? 'Provider confirmation required' : `Active provider: ${PROVIDERS.find((p) => p.value === vault.provider)?.label ?? vault.provider}`}
             </div>
               <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                 Last updated {new Date(vault.updatedAt).toLocaleString()}
@@ -128,6 +130,10 @@ export default function VaultPage() {
             </button>
           </div>
         )}
+
+        {vaultLoad === 'ready' && vault?.needsProviderConfirmation && <p role="alert">
+          Your saved key was created when xAI Grok and Groq shared a setting. Select the company that issued your key and re-enter it below. Reviews will not use this key until you save it again.
+        </p>}
 
         {vaultLoad === 'ready' && <form onSubmit={save} className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -142,6 +148,8 @@ export default function VaultPage() {
                 <button
                   key={p.value}
                   type="button"
+                  aria-label={p.label}
+                  aria-pressed={provider === p.value}
                   onClick={() => setProvider(p.value)}
                   className="provider-chip"
                   data-active={provider === p.value ? 'true' : 'false'}

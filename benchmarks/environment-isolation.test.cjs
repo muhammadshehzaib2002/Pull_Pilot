@@ -15,7 +15,7 @@ test('compiled review dependencies never implicitly read environment files or im
       return original.call(this, file, ...args);
     };
     for (const file of ['utils/constants.js', 'services/config.service.js',
-      'services/diff-filter.service.js', 'services/ai/providers/grok.provider.js']) {
+      'services/diff-filter.service.js', 'services/ai/providers/grok.provider.js', 'services/ai/providers/groq.provider.js']) {
       require(path.resolve('apps/backend/dist', file));
     }
     if (Object.keys(require.cache).some(p => p.includes(path.sep + '.prisma' + path.sep))) {

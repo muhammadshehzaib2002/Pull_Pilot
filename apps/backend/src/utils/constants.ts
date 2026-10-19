@@ -148,11 +148,14 @@ export const VALID_PROVIDERS = new Set<AiProvider>([
   'OPENAI',
   'CLAUDE',
   'GROK',
+  'GROQ',
 ]);
 
 export const CLAUDE_MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-4-6';
 export const GROK_BASE_URL = process.env.GROK_BASE_URL || 'https://api.x.ai/v1';
-export const GROK_MODEL = process.env.GROK_MODEL || 'grok-2-1212';
+export const GROK_MODEL = process.env.GROK_MODEL || 'grok-4.7';
+export const GROQ_BASE_URL = process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1';
+export const GROQ_MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
 
 /* -------------------------------------------------------------------------- */
 /* Review context (Phase 2)                                                    */

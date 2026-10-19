@@ -167,9 +167,10 @@ async function main() {
     config = backend('services/config.service.js').DEFAULT_AIPR_CONFIG;
     if (mode === 'live') {
       const choices = { OPENAI: ['OPENAI_API_KEY', 'openai', 'OpenAi'], GEMINI: ['GEMINI_API_KEY', 'gemini', 'Gemini'],
-        CLAUDE: ['ANTHROPIC_API_KEY', 'claude', 'Claude'], GROK: ['GROK_API_KEY', 'grok', 'Grok'] };
+        CLAUDE: ['ANTHROPIC_API_KEY', 'claude', 'Claude'], GROK: ['GROK_API_KEY', 'grok', 'Grok'],
+        GROQ: ['GROQ_API_KEY', 'groq', 'Groq'] };
       const choice = choices[opts.provider?.toUpperCase()];
-      if (!choice) throw new Error('Live mode requires --provider OPENAI|GEMINI|CLAUDE|GROK');
+      if (!choice) throw new Error('Live mode requires --provider OPENAI|GEMINI|CLAUDE|GROK|GROQ');
       const key = process.env[choice[0]] || (opts.provider.toUpperCase() === 'GEMINI' ? process.env.GOOGLE_API_KEY : opts.provider.toUpperCase() === 'GROK' ? process.env.XAI_API_KEY : null);
       if (!key) throw new Error(`Live mode needs ${choice[0]} in environment or .env.benchmark`);
       const Provider = backend(`services/ai/providers/${choice[1]}.provider.js`)[`${choice[2]}Provider`];

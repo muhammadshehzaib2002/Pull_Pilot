@@ -339,6 +339,17 @@ describe('analysis worker — durable delivery entry', () => {
 });
 
 describe('analysis worker — happy path', () => {
+  it('uses the separate Groq provider and records its model configuration', async () => {
+    const vault = { ...fullRepoWithVault.user.vault, provider: 'GROQ' };
+    mockRepoFindUnique.mockResolvedValueOnce({ user: { vault } });
+    mockFetchDiff.mockResolvedValueOnce('diff --git a/a.ts b/a.ts\n+x');
+    mockAnalyzeCode.mockResolvedValueOnce([]);
+    await capturedHandler.fn!(makeJobPayload());
+    expect(mockGetProvider).toHaveBeenCalledWith('GROQ', 'sk-decrypted');
+    expect(mockDecrypt).toHaveBeenCalledWith(vault, 'u-owner');
+    const results = mockJobUpdate.mock.calls.map(([input]) => input.data.results).filter(Boolean).at(-1);
+    expect(results).toMatchObject({ analyticsConfiguration: { provider: 'GROQ', models: { groq: 'openai/gpt-oss-120b' } } });
+  });
   it('supplies unchanged caller evidence to the provider and persists partial discovery metadata', async () => {
     GitHubServiceCtor.mockImplementationOnce(function (this: any) {
       this.getRepoForUser = mockGetRepoForUser; this.fetchDiff = mockFetchDiff;
@@ -643,6 +654,16 @@ describe('analysis worker — failure paths', () => {
     mockDecrypt.mockImplementationOnce((row, ownerId) => realCrypto.decryptVaultKey(row, ownerId));
     await expect(capturedHandler.fn!(makeJobPayload())).rejects.toThrow('Decryption failure');
     expect(mockDecrypt).toHaveBeenCalledWith(vault, 'u-owner');
+    expect(mockGetProvider).not.toHaveBeenCalled();
+    expect(mockAnalyzeCode).not.toHaveBeenCalled();
+  });
+
+  it('blocks ambiguous existing Grok keys before creating any AI client', async () => {
+    const { EncryptionService: realCrypto } = await vi.importActual<typeof import('../services/encryption.service')>('../services/encryption.service');
+    const vault = { ...fullRepoWithVault.user.vault, provider: 'GROK', needsProviderConfirmation: true };
+    mockRepoFindUnique.mockResolvedValueOnce({ user: { vault } });
+    mockDecrypt.mockImplementationOnce((row, ownerId) => realCrypto.decryptVaultKey(row, ownerId));
+    await expect(capturedHandler.fn!(makeJobPayload())).rejects.toThrow('Confirm whether your saved key belongs to xAI Grok or Groq');
     expect(mockGetProvider).not.toHaveBeenCalled();
     expect(mockAnalyzeCode).not.toHaveBeenCalled();
   });

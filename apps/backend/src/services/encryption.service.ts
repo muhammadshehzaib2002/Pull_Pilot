@@ -8,6 +8,7 @@ export interface EncryptedVaultKey {
   authTag: string;
   salt: string;
   provider: string;
+  needsProviderConfirmation?: boolean;
 }
 
 export class EncryptionService {
@@ -76,6 +77,9 @@ export class EncryptionService {
   }
 
   static async decryptVaultKey(record: EncryptedVaultKey, expectedOwnerId: string): Promise<string> {
+    if (record.needsProviderConfirmation) {
+      throw new Error('Confirm whether your saved key belongs to xAI Grok or Groq by selecting its provider and re-saving it in the API Key Vault.');
+    }
     if (!record.encryptedGeminiKey.startsWith(VAULT_KEY_PREFIX)) {
       throw new Error('Saved AI key requires a security upgrade. Re-save it in the API Key Vault.');
     }

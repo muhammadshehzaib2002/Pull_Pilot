@@ -4,6 +4,7 @@ import { GeminiProvider } from './providers/gemini.provider';
 import { OpenAiProvider } from './providers/openai.provider';
 import { ClaudeProvider } from './providers/claude.provider';
 import { GrokProvider } from './providers/grok.provider';
+import { GroqProvider } from './providers/groq.provider';
 import { AiRequestError } from './ai-request-policy';
 
 export class AiProviderFactory {
@@ -18,6 +19,8 @@ export class AiProviderFactory {
         return new ClaudeProvider(apiKey);
       case AiProvider.GROK:
         return new GrokProvider(apiKey);
+      case AiProvider.GROQ:
+        return new GroqProvider(apiKey);
       default:
         throw new Error(`Unknown or unsupported AI Provider: ${providerType}`);
     }

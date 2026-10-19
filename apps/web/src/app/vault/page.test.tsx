@@ -8,6 +8,27 @@ vi.mock('../../components/Sidebar', () => ({ Sidebar: () => null }));
 import VaultPage from './page';
 beforeEach(() => { mockApi.mockReset(); });
 describe('vault load states', () => {
+  it.each([['GROK', 'xAI Grok', 'xai-test-only'], ['GROQ', 'Groq', 'gsk-test-only']])('saves %s independently with the company selected by the user', async (provider, label, key) => {
+    mockApi.mockResolvedValueOnce({ vault: null }).mockResolvedValueOnce({ vault: { provider, updatedAt: '2026-10-20T00:00:00Z' } });
+    const user = userEvent.setup(); render(<VaultPage />);
+    await user.click(await screen.findByRole('button', { name: label, exact: true }));
+    await user.type(screen.getByLabelText('API Key'), key);
+    await user.click(screen.getByRole('button', { name: /Save key/ }));
+    expect(await screen.findByText(`Active provider: ${label}`)).toBeInTheDocument();
+    expect(mockApi).toHaveBeenCalledWith('/api/vault', { method: 'PUT', body: JSON.stringify({ provider, apiKey: key }) });
+  });
+  it('explains ambiguous old Grok records and clears the warning after saving under Groq', async () => {
+    mockApi.mockResolvedValueOnce({ vault: { provider: 'GROK', updatedAt: '2026-10-20T00:00:00Z', needsProviderConfirmation: true } })
+      .mockResolvedValueOnce({ vault: { provider: 'GROQ', updatedAt: '2026-10-20T01:00:00Z', needsProviderConfirmation: false } });
+    const user = userEvent.setup(); render(<VaultPage />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Select the company that issued your key');
+    expect(screen.queryByText('Active provider: xAI Grok')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Groq', exact: true }));
+    await user.type(screen.getByLabelText('API Key'), 'gsk-test-only');
+    await user.click(screen.getByRole('button', { name: /Update key/ }));
+    expect(await screen.findByText('Active provider: Groq')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
   it('does not offer a replacement while the saved key is still loading', () => {
     mockApi.mockReturnValue(new Promise(() => {})); render(<VaultPage />);
     expect(screen.getByRole('status')).toHaveTextContent('Loading your saved key');

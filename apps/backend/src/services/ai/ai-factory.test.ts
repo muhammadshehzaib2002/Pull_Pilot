@@ -22,6 +22,7 @@ import { ClaudeProvider } from './providers/claude.provider';
 import { OpenAiProvider } from './providers/openai.provider';
 import { GeminiProvider } from './providers/gemini.provider';
 import { GrokProvider } from './providers/grok.provider';
+import { GroqProvider } from './providers/groq.provider';
 import { BaseAiProvider } from './providers/base.provider';
 
 describe('AiProviderFactory', () => {
@@ -45,6 +46,12 @@ describe('AiProviderFactory', () => {
     it('returns a GrokProvider for GROK', () => {
       const p = AiProviderFactory.getProvider('GROK' as any, 'xai-x');
       expect(p).toBeInstanceOf(GrokProvider);
+    });
+
+    it('returns a distinct GroqProvider for GROQ', () => {
+      const provider = AiProviderFactory.getProvider('GROQ', 'gsk-test-only');
+      expect(provider).toBeInstanceOf(GroqProvider);
+      expect(provider).not.toBeInstanceOf(GrokProvider);
     });
 
     it('returns a *new* instance every call (factory does not cache)', () => {

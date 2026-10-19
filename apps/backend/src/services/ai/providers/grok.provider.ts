@@ -5,12 +5,14 @@ import { GROK_BASE_URL, GROK_MODEL } from '../../../utils/constants';
 import { AiRequestError, assertAiCompletion, MAX_AI_OUTPUT_TOKENS, parseAiJson, throwAiError } from '../ai-request-policy';
 import { observeUsage, tokenCount } from '../usage';
 import { assertProviderPromptBudget } from '../prompt-budget';
+import { assertProviderEndpoint } from '../provider-endpoint';
 
 export class GrokProvider extends BaseAiProvider {
   private aiClient: OpenAI;
 
   constructor(apiKey: string) {
     super(apiKey);
+    assertProviderEndpoint('GROK', GROK_BASE_URL);
     // BullMQ owns explicit transient retries; do not multiply them inside SDKs.
     this.aiClient = new OpenAI({ apiKey, baseURL: GROK_BASE_URL, maxRetries: 0 });
   }

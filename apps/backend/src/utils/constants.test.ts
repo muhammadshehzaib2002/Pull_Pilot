@@ -6,14 +6,18 @@ vi.mock('@prisma/client', () => { throw new Error('Constants must not load the P
 vi.hoisted(() => {
   vi.stubEnv('GROK_BASE_URL', 'https://api.x.ai/v1');
   vi.stubEnv('GROK_MODEL', 'explicit-test-model');
+  vi.stubEnv('GROQ_BASE_URL', 'https://api.groq.com/openai/v1');
+  vi.stubEnv('GROQ_MODEL', 'explicit-groq-model');
 });
 
-import { GROK_BASE_URL, GROK_MODEL, VALID_PROVIDERS } from './constants';
+import { GROK_BASE_URL, GROK_MODEL, GROQ_BASE_URL, GROQ_MODEL, VALID_PROVIDERS } from './constants';
 
 describe('configuration isolation', () => {
   it('keeps provider configuration without importing the environment-loading database runtime', () => {
     expect(GROK_BASE_URL).toBe('https://api.x.ai/v1');
     expect(GROK_MODEL).toBe('explicit-test-model');
-    expect([...VALID_PROVIDERS]).toEqual(['GEMINI', 'OPENAI', 'CLAUDE', 'GROK']);
+    expect(GROQ_BASE_URL).toBe('https://api.groq.com/openai/v1');
+    expect(GROQ_MODEL).toBe('explicit-groq-model');
+    expect([...VALID_PROVIDERS]).toEqual(['GEMINI', 'OPENAI', 'CLAUDE', 'GROK', 'GROQ']);
   });
 });

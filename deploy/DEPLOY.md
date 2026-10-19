@@ -122,13 +122,22 @@ certbot --nginx -d reviewer.shehzaib.com -d reviewerapi.shehzaib.com
 ## 4. Smoke test
 
 1. `https://reviewer.shehzaib.com` → log in with GitHub (prod OAuth app).
-2. Vault page → save the AI key (Groq key goes under provider **GROK**).
+2. Vault page → save the AI key. Choose **Groq** for Groq-issued keys, or
+   **xAI Grok** for xAI-issued keys; they use separate settings and endpoints.
 3. Connect a repository through the GitHub App and verify its App webhook events
    trigger push and PR reviews. Keep `REPO_POLL_ENABLED=false` in production;
    polling is an explicit local fallback for non-App repositories without webhooks.
 4. Check `docker logs -f aipr-backend` while pushing a commit.
 
 ## Update to a new version
+
+The provider split adds `20261027000000_groq_provider`. Stop all old API and worker instances and
+apply migrations before starting the new backend/worker/frontend together.
+Move any Groq endpoint/model overrides from `GROK_*` to `GROQ_*`; old
+cross-company URLs are rejected before sending credentials. Existing `GROK`
+vaults require users to select the correct company and re-save their key before
+reviews use it. Do not relabel encrypted rows directly; provider identity is
+authenticated. See the [provider separation rollout](../docs/groq-provider-separation-plan.md).
 
 The unchanged-caller context update adds migration
 `20261020000000_context_import_index`. Apply it before the updated backend starts

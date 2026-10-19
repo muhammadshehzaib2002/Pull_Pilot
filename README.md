@@ -2,7 +2,7 @@
 
 An AI-powered GitHub Pull Request reviewer. Connect a repo, drop in an AI API key, and every PR (or push) gets reviewed automatically — with inline comments posted back to GitHub and a real-time dashboard streaming progress.
 
-Supports **OpenAI**, **Google Gemini**, **Anthropic Claude**, and **xAI Grok** out of the box.
+Supports **OpenAI**, **Google Gemini**, **Anthropic Claude**, **xAI Grok**, and **Groq** out of the box.
 
 The [review-quality benchmark](benchmarks/README.md) contains 192 paired buggy/fixed
 changes, including reconstructions from six pinned public bug-fix PRs. It supports
@@ -46,7 +46,7 @@ for checked isolation boundaries, test results, and outstanding launch requireme
 - **Auto-review on every PR / push** — registers a webhook on your repo, queues a job, and posts inline review comments back to GitHub
 - **Repository context beyond the diff** ? indexes imports from eligible changed and unchanged JS/TS files to find dependencies, incoming importers, and related tests. Discovery and prompt limits are separate; partial coverage is disclosed. See [context discovery](docs/context-discovery.md).
 - **Repository rules via `.aipr.yml`** — define engineering guidelines ("Never log secrets", "All public functions need explicit return types") and severity thresholds; the reviewer enforces them on every PR and quotes the broken rule in the finding
-- **Multi-provider AI** — pick OpenAI, Gemini, Claude, or Grok per user; switch any time
+- **Multi-provider AI** — pick OpenAI, Gemini, Claude, xAI Grok, or Groq per user; switch any time
 - **Encrypted key vault** — your AI API key is stored AES-256-GCM encrypted; the plaintext only exists in memory during a job
 - **GitHub OAuth login** — sign in with GitHub, no passwords
 - **CSRF-protected GitHub OAuth** — validates a one-time OAuth `state` value before establishing a session
@@ -93,7 +93,7 @@ The developer feedback loop (Phase 9) adds Helpful / Not useful, independent dis
                            │ Analysis Worker  │──────► GitHub (fetch diff,
                            │                  │        repo tree, post review)
                            │ ├ context engine │──────► AI Provider
-                           │ │ (import graph, │        (OpenAI/Gemini/Claude/Grok)
+                           │ │ (import graph, │        (OpenAI/Gemini/Claude/Grok/Groq)
                            │ │  related files)│
                            └──────────────────┘
 ```
@@ -139,7 +139,7 @@ Webhook-triggered reviews are deduplicated by repository, event type, reference,
 - Docker (for Postgres + Redis)
 - A GitHub OAuth App ([create one](https://github.com/settings/developers))
 - A GitHub Personal Access Token with `repo` + `admin:repo_hook` scopes (the bot account used to register webhooks and post review comments)
-- An AI API key (OpenAI, Gemini, Claude, or Grok)
+- An AI API key (OpenAI, Gemini, Claude, xAI Grok, or Groq)
 
 ### 1. Clone and install
 
@@ -179,7 +179,8 @@ Fill in `apps/backend/.env`:
 | `GITHUB_ACCESS_TOKEN` | yes | Bot PAT used to install webhooks and comment |
 | `GITHUB_WEBHOOK_SECRET` | yes | Shared secret for HMAC verification of inbound webhooks |
 | `BACKEND_URL` / `FRONTEND_URL` | yes | `http://localhost:4000` / `http://localhost:3000` |
-| `CLAUDE_MODEL`, `GROK_MODEL`, `GROK_BASE_URL` | no | Override defaults |
+| `CLAUDE_MODEL`, `GROK_MODEL`, `GROQ_MODEL` | no | Override provider model defaults |
+| `GROK_BASE_URL`, `GROQ_BASE_URL` | no | Separate official xAI and Groq endpoints; cross-company overrides are rejected |
 | `CONTEXT_MAX_HOPS` / `CONTEXT_MAX_FILES` / `CONTEXT_MAX_TOKENS` | no | Platform ceilings for the context engine (defaults: `2` / `25` / `30000`) |
 | `CONTEXT_RETENTION_HOURS` | no | How long cached repo files are kept; `0` = keep until disconnect (default) |
 
@@ -290,7 +291,7 @@ ai-pr-reviewer/
 │   │       ├── routes/             # express routers
 │   │       ├── services/
 │   │       │   ├── ai/             # ai-factory, providers (gemini, openai,
-│   │       │   │                   # claude, grok), finding taxonomy/dedupe,
+│   │       │   │                   # claude, grok, groq), finding taxonomy/dedupe,
 │   │       │   │                   # context-prompt
 │   │       │   ├── auth.service.ts
 │   │       │   ├── config.service.ts          # .aipr.yml parsing

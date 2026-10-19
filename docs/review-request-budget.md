@@ -1,8 +1,8 @@
 # Review request budgeting
 
 `AI_MAX_PROMPT_BYTES` optionally lowers the 96 KiB deployment ceiling.
-`OPENAI_MAX_PROMPT_BYTES`, `CLAUDE_MAX_PROMPT_BYTES`, `GEMINI_MAX_PROMPT_BYTES`
-and `GROK_MAX_PROMPT_BYTES` can lower it further for a provider. Values must be
+`OPENAI_MAX_PROMPT_BYTES`, `CLAUDE_MAX_PROMPT_BYTES`, `GEMINI_MAX_PROMPT_BYTES`,
+`GROK_MAX_PROMPT_BYTES`, and `GROQ_MAX_PROMPT_BYTES` can lower it further for a provider. Values must be
 whole numbers from 1,024 to 98,304; invalid settings fail before dispatch.
 Repository rules cannot change these deployment settings.
 
@@ -20,7 +20,7 @@ evidence. A byte ceiling is not an exact tokenizer or a guarantee of provider
 acceptance. Output limits, account quotas and provider serialization still apply.
 No paid request is automatically replayed after rejection or invalid output.
 
-For the existing constrained Groq benchmark, use `GROK_MAX_PROMPT_BYTES=16000`
+For new runs of the constrained Groq benchmark, use `GROQ_MAX_PROMPT_BYTES=16000`
 alongside its established model/base URL. This is an empirically tested local
 profile, not a universal Groq limit. Groq publishes account-specific token limits
 and response headers in its [rate-limit documentation](https://console.groq.com/docs/rate-limits).

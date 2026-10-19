@@ -7,7 +7,7 @@ export class VaultController {
   static async getVault(req: Request, res: Response) {
     const vault = await prisma.vault.findUnique({
       where: { userId: req.auth!.userId },
-      select: { provider: true, updatedAt: true },
+      select: { provider: true, updatedAt: true, needsProviderConfirmation: true },
     });
     if (!vault) return res.json({ vault: null });
     return res.json({ vault });
@@ -20,7 +20,7 @@ export class VaultController {
       return res.status(400).json({ error: 'apiKey is required' });
     }
     if (!provider || !VALID_PROVIDERS.has(provider)) {
-      return res.status(400).json({ error: 'provider must be one of GEMINI, OPENAI, CLAUDE, GROK' });
+      return res.status(400).json({ error: 'provider must be one of GEMINI, OPENAI, CLAUDE, GROK, GROQ' });
     }
 
     const { encryptedData, iv, authTag, salt } = await EncryptionService.encryptVaultKey(apiKey, req.auth!.userId, provider);
@@ -30,6 +30,7 @@ export class VaultController {
       create: {
         userId: req.auth!.userId,
         provider,
+        needsProviderConfirmation: false,
         encryptedGeminiKey: encryptedData,
         iv,
         authTag,
@@ -37,12 +38,13 @@ export class VaultController {
       },
       update: {
         provider,
+        needsProviderConfirmation: false,
         encryptedGeminiKey: encryptedData,
         iv,
         authTag,
         salt,
       },
-      select: { provider: true, updatedAt: true },
+      select: { provider: true, updatedAt: true, needsProviderConfirmation: true },
     });
 
     return res.json({ vault });
