@@ -5,6 +5,7 @@ vi.mock('../services/comment-delivery.service', () => ({ purgeRepositoryDelivery
 
 const {
   mockRepoFindFirst,
+  mockRepoFindUnique,
   mockRepoFindMany,
   mockRepoCreate,
   mockRepoUpdate,
@@ -23,6 +24,7 @@ const {
   mockCachedFileDeleteMany,
 } = vi.hoisted(() => ({
   mockRepoFindFirst: vi.fn(),
+  mockRepoFindUnique: vi.fn(),
   mockRepoFindMany: vi.fn(async (args: any) => {
     if (!args?.where?.githubRepoId) return [];
     const result = await mockRepoFindFirst(args);
@@ -49,6 +51,7 @@ vi.mock('../config/prisma', () => ({
   default: {
     repository: {
       findFirst: mockRepoFindFirst,
+      findUnique: mockRepoFindUnique,
       findMany: mockRepoFindMany,
       create: mockRepoCreate,
       update: mockRepoUpdate,
@@ -846,5 +849,146 @@ describe('WebhookController — one automatic review per repository/commit', () 
     expect(mockJobCreate).not.toHaveBeenCalled();
     expect(QuotaService.reserveReview).not.toHaveBeenCalled();
     expect(mockQueueAdd).not.toHaveBeenCalled();
+  });
+});
+
+describe('WebhookController — concurrent automatic repository registration', () => {
+  const installation = { id: 'inst-1', githubInstallationId: 555n, userId: 'owner' };
+  const repository = {
+    id: 'new-repo', userId: 'owner', installationId: 'inst-1', githubRepoId: 123n,
+    fullName: 'o/r', isPrivate: true, isActive: true, installation,
+  };
+  const conflict = () => Object.assign(new Error('Unique constraint failed'), { code: 'P2002' });
+  let jobs: any[];
+  const deliver = async (sha = 'head', event = 'pull_request') => {
+    const res = mockRes();
+    await WebhookController.handleGitHubEvent(mockReq({
+      headers: { 'x-github-event': event },
+      body: {
+        action: 'synchronize', repository: { id: 123, full_name: 'o/r', private: true },
+        installation: { id: 555 }, ref: 'refs/heads/topic', after: sha, before: 'base',
+        pull_request: { number: 7, head: { sha }, base: { sha: 'base' } },
+      },
+    }), res);
+    return res;
+  };
+
+  beforeEach(() => {
+    jobs = [];
+    mockRepoFindMany.mockReset().mockResolvedValue([]);
+    mockRepoCreate.mockReset().mockResolvedValue(repository);
+    mockRepoFindUnique.mockReset().mockResolvedValue(repository);
+    mockInstallationFindUnique.mockReset().mockResolvedValue(installation);
+    mockJobCreate.mockReset().mockImplementation(async ({ data }: any) => {
+      const row = { id: `registered-job-${jobs.length + 1}`, ...data };
+      jobs.push(row); return row;
+    });
+    mockJobFindFirst.mockImplementation(async ({ where }: any) => jobs.find(row =>
+      row.repositoryId === where.repositoryId && row.commitSha === where.commitSha) ?? null);
+  });
+
+  it('still registers and queues an ordinary first delivery', async () => {
+    const res = await deliver();
+    expect(res.status).toHaveBeenCalledWith(202);
+    expect(mockRepoCreate).toHaveBeenCalledWith({ data: {
+      userId: 'owner', installationId: 'inst-1', githubRepoId: 123n,
+      fullName: 'o/r', isPrivate: true, isActive: true,
+    }, include: { installation: true } });
+    expect(mockRepoFindUnique).not.toHaveBeenCalled();
+    expect(mockQueueAdd).toHaveBeenCalledOnce();
+  });
+
+  it.each([false, true])('recovers simultaneous inserts without losing a review; same commit=%s', async sameCommit => {
+    let release!: () => void;
+    const bothLookups = new Promise<void>(resolve => { release = resolve; });
+    let lookups = 0;
+    // Both initial reads have observed no row before either insert can start.
+    mockRepoFindMany.mockImplementation(async () => {
+      if (++lookups === 2) release();
+      await bothLookups;
+      return [];
+    });
+    let inserted = false;
+    mockRepoCreate.mockImplementation(async () => {
+      if (inserted) throw conflict();
+      inserted = true;
+      return repository;
+    });
+    const responses = await Promise.all([deliver('head-1'), deliver(sameCommit ? 'head-1' : 'head-2', 'push')]);
+    expect(responses.map(res => res.status.mock.calls[0]![0]).sort()).toEqual(sameCommit ? [200, 202] : [202, 202]);
+    expect(mockRepoCreate).toHaveBeenCalledTimes(2);
+    expect(mockRepoFindUnique).toHaveBeenCalledExactlyOnceWith({
+      where: { installationId_githubRepoId: { installationId: 'inst-1', githubRepoId: 123n } },
+      include: { installation: true },
+    });
+    expect(mockJobCreate).toHaveBeenCalledTimes(sameCommit ? 1 : 2);
+    expect(mockQueueAdd).toHaveBeenCalledTimes(sameCommit ? 1 : 2);
+    expect(QuotaService.reserveReview).toHaveBeenCalledTimes(sameCommit ? 1 : 2);
+    expect(jobs.map(row => row.commitSha).sort()).toEqual(sameCommit ? ['head-1'] : ['head-1', 'head-2']);
+    expect(jobs.every(row => row.repositoryId === 'new-repo')).toBe(true);
+  });
+
+  it('keeps the recovered row scoped to the installation and preserves quota ownership', async () => {
+    mockRepoCreate.mockRejectedValueOnce(conflict());
+    const res = await deliver();
+    expect(res.status).toHaveBeenCalledWith(202);
+    expect(QuotaService.reserveReview).toHaveBeenCalledExactlyOnceWith('inst-1', true, 'owner', 'registered-job-1');
+    expect(mockQueueAdd).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({
+      repositoryId: 'new-repo', installationId: 'inst-1', githubInstallationId: '555', userId: 'owner',
+    }), { jobId: 'registered-job-1' });
+    expect(mockRepoUpdate).not.toHaveBeenCalled();
+  });
+
+  it('does not reactivate an inactive row found after the conflict', async () => {
+    mockRepoCreate.mockRejectedValueOnce(conflict());
+    mockRepoFindUnique.mockResolvedValueOnce({ ...repository, isActive: false });
+    const res = await deliver();
+    expect(res.json).toHaveBeenCalledWith({ status: 'SKIPPED', reason: 'inactive-repository' });
+    expect(mockRepoUpdate).not.toHaveBeenCalled();
+    expect(mockJobCreate).not.toHaveBeenCalled();
+    expect(mockQueueAdd).not.toHaveBeenCalled();
+    expect(QuotaService.reserveReview).not.toHaveBeenCalled();
+  });
+
+  it.each(['repository', 'installation'])('refuses changed %s ownership during conflict recovery', async changed => {
+    mockRepoCreate.mockRejectedValueOnce(conflict());
+    mockRepoFindUnique.mockResolvedValueOnce(changed === 'repository'
+      ? { ...repository, userId: 'other-user' }
+      : { ...repository, installation: { ...installation, userId: 'other-user' } });
+    const res = await deliver();
+    expect(res.json).toHaveBeenCalledWith({ status: 'SKIPPED', reason: 'repository-ownership-mismatch' });
+    expect(mockRepoUpdate).not.toHaveBeenCalled();
+    expect(mockJobCreate).not.toHaveBeenCalled();
+    expect(mockQueueAdd).not.toHaveBeenCalled();
+    expect(QuotaService.reserveReview).not.toHaveBeenCalled();
+  });
+
+  it.each([new Error('Database connection lost'), Object.assign(new Error('already exists'), { code: 'P2003' })])(
+    'propagates unrelated insert failures without trying to recover another row', async error => {
+      mockRepoCreate.mockRejectedValueOnce(error);
+      const res = await deliver();
+      expect(res.status).toHaveBeenCalledWith(500);
+      expect(mockRepoFindUnique).not.toHaveBeenCalled();
+      expect(mockQueueAdd).not.toHaveBeenCalled();
+      expect(QuotaService.reserveReview).not.toHaveBeenCalled();
+    },
+  );
+
+  it('does not acknowledge an unrecoverable conflict as a successfully handled review', async () => {
+    mockRepoCreate.mockRejectedValueOnce(conflict());
+    mockRepoFindUnique.mockResolvedValueOnce(null);
+    const res = await deliver();
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(mockQueueAdd).not.toHaveBeenCalled();
+    expect(QuotaService.reserveReview).not.toHaveBeenCalled();
+  });
+
+  it('propagates a database failure while reading the winning row', async () => {
+    mockRepoCreate.mockRejectedValueOnce(conflict());
+    mockRepoFindUnique.mockRejectedValueOnce(new Error('Read unavailable'));
+    const res = await deliver();
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(mockQueueAdd).not.toHaveBeenCalled();
+    expect(QuotaService.reserveReview).not.toHaveBeenCalled();
   });
 });

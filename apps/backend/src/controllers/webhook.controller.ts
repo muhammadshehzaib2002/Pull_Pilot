@@ -55,7 +55,7 @@ export class WebhookController {
         console.error(`Ambiguous repository ownership for GitHub repository ${githubRepoId}; refusing cross-tenant routing.`);
         return res.status(200).json({ status: 'SKIPPED', reason: 'ambiguous-repository-ownership' });
       }
-      let dbRepo = matchingRepos[0] ?? null;
+      let dbRepo: (typeof matchingRepos)[number] | null = matchingRepos[0] ?? null;
 
       // If repository not found directly, check if installation exists to link/activate it
       if (!dbRepo && githubInstallationId && prisma.installation?.findUnique) {
@@ -64,18 +64,35 @@ export class WebhookController {
         });
 
         if (dbInstallation && dbInstallation.userId) {
-          dbRepo = await prisma.repository.create({
-            data: {
-              userId: dbInstallation.userId,
-              installationId: dbInstallation.id,
-              githubRepoId: BigInt(payload.repository.id),
-              fullName: repoFullName,
-              isPrivate: Boolean(payload.repository?.private),
-              isActive: true,
-            },
-            include: { installation: true },
-          });
-          console.log(`✨ Automatically registered repository ${repoFullName} for installation ${githubInstallationId}`);
+          try {
+            dbRepo = await prisma.repository.create({
+              data: {
+                userId: dbInstallation.userId,
+                installationId: dbInstallation.id,
+                githubRepoId: BigInt(githubRepoId),
+                fullName: repoFullName,
+                isPrivate: Boolean(payload.repository?.private),
+                isActive: true,
+              },
+              include: { installation: true },
+            });
+            console.log(`✨ Automatically registered repository ${repoFullName} for installation ${githubInstallationId}`);
+          } catch (createErr) {
+            if ((createErr as { code?: string })?.code !== 'P2002') throw createErr;
+            // Another webhook may have registered this connection after our
+            // initial lookup. Recover its row and continue this commit's review.
+            const existing = await prisma.repository.findUnique({
+              where: { installationId_githubRepoId: {
+                installationId: dbInstallation.id, githubRepoId: BigInt(githubRepoId),
+              } },
+              include: { installation: true },
+            });
+            if (!existing) throw createErr;
+            if (existing.userId !== dbInstallation.userId || existing.installation?.userId !== dbInstallation.userId) {
+              return res.status(200).json({ status: 'SKIPPED', reason: 'repository-ownership-mismatch' });
+            }
+            dbRepo = existing.isActive ? existing : null;
+          }
         }
       }
 
