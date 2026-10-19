@@ -1,0 +1,12 @@
+{
+  "name": "@aipr/review-markdown",
+  "version": "1.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "Browser-safe Markdown containment for untrusted review text",
+  "main": "index.cjs",
+  "types": "index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.cjs" }
+  }
+}

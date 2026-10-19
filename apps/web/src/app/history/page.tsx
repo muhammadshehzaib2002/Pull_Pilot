@@ -8,6 +8,7 @@ import { useAuth } from '../../lib/useAuth';
 import { AuthUnavailable } from '../../components/AuthUnavailable';
 import { api, type PaginationMeta } from '../../lib/api';
 import { loadRepositoryOptions } from '../../lib/repository-options';
+import { generateFixPlanForLLM, generateSingleFindingPrompt } from '../../lib/fix-plan';
 import {
   AGENT_LABELS,
   PRIORITY_ICONS,
@@ -817,76 +818,6 @@ function JobDetailView({ job }: { job: JobDetail }) {
       <FeedbackAdaptationPanel key={job.repository.id} repositoryId={job.repository.id} />
     </div>
   );
-}
-
-function generateFixPlanForLLM(job: JobDetail, suggestions: AiSuggestion[]): string {
-  const repoName = job.repository.fullName;
-  const refLabel = job.eventType === 'PULL_REQUEST' ? `PR #${job.referenceId}` : `Commit ${job.referenceId}`;
-  const breakdown = tallyBySeverity(suggestions)
-    .map(({ level, count }) => `${count} ${PRIORITY_LABELS[level]}`)
-    .join(', ');
-
-  let markdown = `# 🛠️ Comprehensive Code Fix Plan: ${repoName}\n`;
-  markdown += `**Target:** ${refLabel} | **Total Findings:** ${suggestions.length}${
-    breakdown ? ` (${breakdown})` : ''
-  }\n\n`;
-  markdown += `You are an expert Principal Software Engineer and Architect. An automated code review identified ${suggestions.length} issue(s) in this repository. Follow the strategic plan below to solve each issue with production-ready, strictly typed code.\n\n`;
-
-  markdown += `## 🧭 Execution Strategy\n`;
-  markdown += `1. **Phase 1 (Critical):** Resolve all Critical-severity exploitable vulnerabilities, data-loss risks, and outright crashes first.\n`;
-  markdown += `2. **Phase 2 (High):** Fix High-severity correctness and security bugs that affect real users or documented contracts.\n`;
-  markdown += `3. **Phase 3 (Robustness):** Address Medium-severity bugs, performance bottlenecks, and concurrency issues.\n`;
-  markdown += `4. **Phase 4 (Refinement):** Fix Low and Info-severity maintainability issues, test gaps, and naming consistency.\n`;
-  markdown += `5. **Zero \`any\` Policy:** Avoid \`as any\` casts; implement discriminated unions and proper runtime type guards.\n`;
-  markdown += `6. **Backwards Compatibility:** Maintain existing public interfaces, APIs, and ensure no regressions.\n\n`;
-
-  markdown += `## 📋 Actionable Findings (Most Severe First)\n\n`;
-
-  suggestions.forEach((item, index) => {
-    markdown += `### ${index + 1}. ${PRIORITY_ICONS[item.priority]} [${item.priority}] ${AGENT_LABELS[item.agentType] ?? item.agentType} Flaw\n`;
-    markdown += `- **Location:** \`${item.filePath}:${item.lineNumber}\`\n`;
-    markdown += `- **Category:** ${AGENT_LABELS[item.agentType] ?? item.agentType}\n`;
-    markdown += `- **Priority:** ${item.priority}\n\n`;
-    markdown += `**Problem Statement:**\n${item.issue}\n\n`;
-    markdown += `**Prescribed Fix / Implementation Guidance:**\n\`\`\`\n${item.suggestion}\n\`\`\`\n\n`;
-    markdown += `---\n\n`;
-  });
-
-  markdown += `## 🎯 Deliverables Requested from You\n`;
-  markdown += `For each impacted file:\n`;
-  markdown += `1. Provide the exact file path and a concise explanation of the root cause.\n`;
-  markdown += `2. Provide the complete, clean replacement code or precise git diff.\n`;
-  markdown += `3. Verify that all exported functions, types, and dependencies match the project standards.\n`;
-
-  return markdown;
-}
-
-function generateSingleFindingPrompt(item: AiSuggestion, repoName: string): string {
-  return `### Task: Fix ${PRIORITY_ICONS[item.priority]} [${item.priority}] ${AGENT_LABELS[item.agentType] ?? item.agentType} in \`${item.filePath}:${item.lineNumber}\`
-
-**Context:**
-- **Repository:** \`${repoName}\`
-- **File:** \`${item.filePath}\` (around line ${item.lineNumber})
-- **Category:** ${AGENT_LABELS[item.agentType] ?? item.agentType}
-- **Severity:** ${item.priority}
-
----
-
-### Issue Description:
-${item.issue}
-
-### Prescribed Fix:
-\`\`\`
-${item.suggestion}
-\`\`\`
-
----
-
-### Instructions for LLM:
-You are an expert senior software engineer. Please review the file \`${item.filePath}\` and implement a clean, robust, production-ready solution for the issue described above.
-- Eliminate unsafe type assertions (\`as any\`) and ensure strict TypeScript typing.
-- Preserve all existing functionality, error handling, and public contracts.
-- Return the full updated file or the exact replacement code block so it can be directly applied.`;
 }
 
 function HistoryRowSkeleton() {

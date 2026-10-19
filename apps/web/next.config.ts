@@ -91,6 +91,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  transpilePackages: ['@aipr/review-markdown'],
   // Slim self-contained server bundle for the Docker runtime image
   output: "standalone",
   // Do not advertise the framework: removes the X-Powered-By response header.

@@ -22,6 +22,7 @@
   "author": "",
   "license": "AGPL-3.0-only",
   "dependencies": {
+    "@aipr/review-markdown": "1.0.0",
     "@anthropic-ai/sdk": "^0.30.1",
     "@google/generative-ai": "^0.24.1",
     "@octokit/rest": "^22.0.1",

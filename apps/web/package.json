@@ -13,6 +13,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@aipr/review-markdown": "1.0.0",
     "framer-motion": "^12.38.0",
     "lucide-react": "^1.14.0",
     "next": "16.2.6",
@@ -21,6 +22,8 @@
     "socket.io-client": "^4.8.3"
   },
   "devDependencies": {
+    "@types/commonmark": "0.27.10",
+    "commonmark": "0.31.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.1",

@@ -1,4 +1,5 @@
 import { AiSuggestion, FindingCategory, FindingSeverity, SEVERITY_RANK, normalizeSeverity } from './finding-taxonomy';
+import { escapeText, readOnlyBlock, inlineCode } from '@aipr/review-markdown';
 
 /**
  * Presentation layer for findings.
@@ -90,39 +91,6 @@ export function renderFindingListItem(finding: AiSuggestion, index: number): str
 function firstLine(text: string): string {
   const line = text.replace(/\r\n?/g, '\n').split('\n').find((candidate) => candidate.trim().length > 0) ?? text;
   return line.length > 220 ? `${line.slice(0, 217)}...` : line;
-}
-
-/** Plain prose cannot introduce headings, links, HTML, or additional fences. */
-function escapeText(text: string): string {
-  return text.replace(/\s+/g, ' ').replace(/[!-/:-@\[-`{-~]/g, character => {
-    if (character === '&') return '&amp;';
-    if (character === '<') return '&lt;';
-    if (character === '>') return '&gt;';
-    if (character === '@') return '&#64;';
-    return `\\${character}`;
-  });
-}
-
-function longestBacktickRun(text: string): number {
-  let longest = 0, run = 0;
-  for (const character of text) {
-    run = character === '`' ? run + 1 : 0;
-    if (run > longest) longest = run;
-  }
-  return longest;
-}
-
-function readOnlyBlock(text: string): string {
-  const normalized = text.replace(/\r\n?/g, '\n');
-  const fence = '`'.repeat(Math.max(3, longestBacktickRun(normalized) + 1));
-  return `${fence}text\n${normalized}\n${fence}`;
-}
-
-function inlineCode(text: string): string {
-  const normalized = text.replace(/\s+/g, ' ').trim();
-  const delimiter = '`'.repeat(longestBacktickRun(normalized) + 1);
-  const padding = normalized.includes('`') ? ' ' : '';
-  return `${delimiter}${padding}${normalized}${padding}${delimiter}`;
 }
 
 function capitalize(text: string): string {

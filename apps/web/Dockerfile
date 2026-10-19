@@ -3,7 +3,9 @@ FROM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/web/package.json apps/web/
+COPY packages/review-markdown/package.json packages/review-markdown/
 RUN npm ci --workspace=apps/web
+COPY packages/review-markdown packages/review-markdown
 COPY apps/web apps/web
 # NEXT_PUBLIC_* vars are baked into the client bundle at BUILD time
 ARG NEXT_PUBLIC_BACKEND_URL

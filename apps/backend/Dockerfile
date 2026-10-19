@@ -5,7 +5,9 @@ RUN apk add --no-cache openssl
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/backend/package.json apps/backend/
+COPY packages/review-markdown/package.json packages/review-markdown/
 RUN npm ci --workspace=apps/backend
+COPY packages/review-markdown packages/review-markdown
 COPY apps/backend apps/backend
 RUN npm run --workspace=apps/backend prisma:generate \
   && npm run --workspace=apps/backend build \
@@ -30,6 +32,7 @@ WORKDIR /app
 # and the prisma CLI, which the entrypoint uses for `migrate deploy` on boot.
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/package.json ./package.json
+COPY --from=build --chown=node:node /app/packages/review-markdown ./packages/review-markdown
 COPY --from=build --chown=node:node /app/apps/backend/node_modules ./apps/backend/node_modules
 COPY --from=build --chown=node:node /app/apps/backend/package.json ./apps/backend/package.json
 COPY --from=build --chown=node:node /app/apps/backend/dist ./apps/backend/dist
