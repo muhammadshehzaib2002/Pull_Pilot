@@ -1,0 +1,248 @@
+{
+  "corpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+  "pairedCaseAttempts": 41,
+  "adjudicationComplete": true,
+  "accuracyComparisonAvailable": true,
+  "timingComparable": true,
+  "left": {
+    "runId": "c30ab9c7-19c8-4419-a228-c008db9e1d68",
+    "mode": "live",
+    "provider": "GROQ",
+    "timingScope": "review-core",
+    "metrics": {
+      "cases": 41,
+      "successfulCases": 39,
+      "failures": 2,
+      "knownBugs": 22,
+      "detectedBugs": 22,
+      "missedBugs": 0,
+      "adjudicationComplete": true,
+      "pendingComments": 0,
+      "confirmedTrueComments": 22,
+      "additionalTrueComments": 0,
+      "falseComments": 5,
+      "duplicateComments": 0,
+      "nonBugComments": 0,
+      "recall": 1,
+      "successfulCaseRecall": 1,
+      "precision": 0.8148148148148148,
+      "precisionCountingDuplicatesAsNoise": 0.8148148148148148,
+      "cleanCases": 19,
+      "cleanWithFalseComments": 5,
+      "cleanCaseFalseCommentRate": 0.2631578947368421,
+      "durationMs": {
+        "median": 1957.4758000000002,
+        "p95": 3739.4168
+      },
+      "costUsd": null,
+      "knownCostSubtotalUsd": 0.0086358,
+      "casesWithUnknownCost": 24,
+      "distinctKnownBugs": 22,
+      "distinctCases": 41
+    }
+  },
+  "right": {
+    "runId": "83d1e970-9582-4db4-8c6f-68a463839427",
+    "mode": "live",
+    "provider": "GROQ",
+    "timingScope": "review-core",
+    "metrics": {
+      "cases": 41,
+      "successfulCases": 39,
+      "failures": 2,
+      "knownBugs": 22,
+      "detectedBugs": 21,
+      "missedBugs": 1,
+      "adjudicationComplete": true,
+      "pendingComments": 0,
+      "confirmedTrueComments": 21,
+      "additionalTrueComments": 0,
+      "falseComments": 2,
+      "duplicateComments": 0,
+      "nonBugComments": 0,
+      "recall": 0.9545454545454546,
+      "successfulCaseRecall": 1,
+      "precision": 0.9130434782608695,
+      "precisionCountingDuplicatesAsNoise": 0.9130434782608695,
+      "cleanCases": 19,
+      "cleanWithFalseComments": 2,
+      "cleanCaseFalseCommentRate": 0.10526315789473684,
+      "durationMs": {
+        "median": 2146.6211,
+        "p95": 3088.7367
+      },
+      "costUsd": null,
+      "knownCostSubtotalUsd": 0,
+      "casesWithUnknownCost": 41,
+      "distinctKnownBugs": 22,
+      "distinctCases": 41
+    }
+  },
+  "recallDifference": 0.045454545454545414,
+  "limitations": [
+    "Matched input hashes do not prove identical external tool context/configuration. Record and audit vendor setup.",
+    "No significance or superiority claim is made. Small public/repeated fixtures are not independent production samples.",
+    "API estimates and competitor subscription costs have different accounting; unknown costs remain unknown."
+  ],
+  "matchedSuccessful": {
+    "cases": 37,
+    "caseKeys": [
+      "seed-database-rollback-boundary-bug:1",
+      "seed-database-rollback-boundary-clean:1",
+      "seed-database-tenant-update-bug:1",
+      "seed-database-tenant-update-clean:1",
+      "seed-orders-cancel-owner-clean:1",
+      "seed-orders-double-restock-bug:1",
+      "seed-orders-double-restock-clean:1",
+      "seed-orders-negative-quantity-bug:1",
+      "seed-orders-negative-quantity-clean:1",
+      "seed-orders-ship-cancelled-bug:1",
+      "seed-orders-ship-cancelled-clean:1",
+      "seed-payments-client-amount-bug:1",
+      "seed-payments-client-amount-clean:1",
+      "seed-payments-currency-mismatch-bug:1",
+      "seed-payments-currency-mismatch-clean:1",
+      "seed-payments-declined-as-paid-bug:1",
+      "seed-payments-negative-refund-bug:1",
+      "seed-payments-negative-refund-clean:1",
+      "seed-payments-out-of-order-webhook-bug:1",
+      "seed-payments-partial-refund-limit-bug:1",
+      "seed-payments-partial-refund-limit-clean:1",
+      "seed-payments-retry-idempotency-bug:1",
+      "seed-payments-signature-bypass-bug:1",
+      "seed-payments-webhook-replay-bug:1",
+      "seed-payments-webhook-replay-clean:1",
+      "seed-payments-zero-decimal-currency-bug:1",
+      "seed-products-stale-cache-bug:1",
+      "seed-products-variant-price-bug:1",
+      "seed-products-variant-price-clean:1",
+      "seed-products-variant-stock-bug:1",
+      "seed-products-variant-stock-clean:1",
+      "seed-products-zero-price-update-bug:1",
+      "seed-products-zero-price-update-clean:1",
+      "seed-test-cases-unawaited-payment-bug:1",
+      "seed-test-cases-unawaited-payment-clean:1",
+      "seed-test-cases-unawaited-rejection-assertion-bug:1",
+      "seed-test-cases-unawaited-rejection-assertion-clean:1"
+    ],
+    "left": {
+      "cases": 37,
+      "successfulCases": 37,
+      "failures": 0,
+      "knownBugs": 21,
+      "detectedBugs": 21,
+      "missedBugs": 0,
+      "adjudicationComplete": true,
+      "pendingComments": 0,
+      "confirmedTrueComments": 21,
+      "additionalTrueComments": 0,
+      "falseComments": 4,
+      "duplicateComments": 0,
+      "nonBugComments": 0,
+      "recall": 1,
+      "successfulCaseRecall": 1,
+      "precision": 0.84,
+      "precisionCountingDuplicatesAsNoise": 0.84,
+      "cleanCases": 16,
+      "cleanWithFalseComments": 4,
+      "cleanCaseFalseCommentRate": 0.25,
+      "durationMs": {
+        "median": 1925.3497,
+        "p95": 3739.4168
+      },
+      "costUsd": null,
+      "knownCostSubtotalUsd": 0.00802095,
+      "casesWithUnknownCost": 21,
+      "distinctKnownBugs": 21,
+      "distinctCases": 37
+    },
+    "right": {
+      "cases": 37,
+      "successfulCases": 37,
+      "failures": 0,
+      "knownBugs": 21,
+      "detectedBugs": 21,
+      "missedBugs": 0,
+      "adjudicationComplete": true,
+      "pendingComments": 0,
+      "confirmedTrueComments": 21,
+      "additionalTrueComments": 0,
+      "falseComments": 2,
+      "duplicateComments": 0,
+      "nonBugComments": 0,
+      "recall": 1,
+      "successfulCaseRecall": 1,
+      "precision": 0.9130434782608695,
+      "precisionCountingDuplicatesAsNoise": 0.9130434782608695,
+      "cleanCases": 16,
+      "cleanWithFalseComments": 2,
+      "cleanCaseFalseCommentRate": 0.125,
+      "durationMs": {
+        "median": 2146.6211,
+        "p95": 3088.7367
+      },
+      "costUsd": null,
+      "knownCostSubtotalUsd": 0,
+      "casesWithUnknownCost": 37,
+      "distinctKnownBugs": 21,
+      "distinctCases": 37
+    },
+    "explanation": "Only reviews that succeeded on both sides. Failed/absent reviews do not demonstrate reduced noise or safe controls."
+  },
+  "operations": {
+    "left": {
+      "attempted": 41,
+      "successful": 39,
+      "failures": [
+        {
+          "caseId": "seed-payments-signature-bypass-clean",
+          "status": "error",
+          "error": "ai-invalid-request"
+        },
+        {
+          "caseId": "seed-payments-zero-decimal-currency-clean",
+          "status": "degraded",
+          "error": null
+        }
+      ],
+      "reportedInputTokens": 84303,
+      "reportedOutputTokens": 20656,
+      "casesWithoutUsage": 1,
+      "casesWithUnknownCost": 24,
+      "successfulAiDurationMs": {
+        "median": 1797.5127999999997,
+        "p95": 3657.6088
+      }
+    },
+    "right": {
+      "attempted": 41,
+      "successful": 39,
+      "failures": [
+        {
+          "caseId": "seed-orders-cancel-owner-bug",
+          "status": "error",
+          "error": "ai-invalid-response"
+        },
+        {
+          "caseId": "seed-products-stale-cache-clean",
+          "status": "error",
+          "error": "ai-rate-limited"
+        }
+      ],
+      "reportedInputTokens": 104392,
+      "reportedOutputTokens": 24161,
+      "casesWithoutUsage": 1,
+      "casesWithUnknownCost": 41,
+      "successfulAiDurationMs": {
+        "median": 2054.7927,
+        "p95": 2987.0350000000003
+      }
+    }
+  },
+  "coverage": {
+    "plannedCandidate": 97,
+    "attemptedCandidate": 41,
+    "unattemptedCandidate": 56,
+    "scope": "Attempted subset only; unattempted cases and failed controls do not demonstrate reduced noise."
+  }
+}

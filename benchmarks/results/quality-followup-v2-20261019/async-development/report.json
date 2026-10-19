@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "runId": "68c85dfd-9cab-4e1b-9e7d-fc6eab666284",
+  "mode": "live",
+  "reviewer": "Codex source/contract audit; independent human adjudication pending",
+  "overall": {
+    "cases": 2,
+    "successfulCases": 2,
+    "failures": 0,
+    "knownBugs": 1,
+    "detectedBugs": 0,
+    "missedBugs": 1,
+    "adjudicationComplete": true,
+    "pendingComments": 0,
+    "confirmedTrueComments": 0,
+    "additionalTrueComments": 0,
+    "falseComments": 1,
+    "duplicateComments": 0,
+    "nonBugComments": 0,
+    "recall": 0,
+    "successfulCaseRecall": 0,
+    "precision": 0,
+    "precisionCountingDuplicatesAsNoise": 0,
+    "cleanCases": 1,
+    "cleanWithFalseComments": 1,
+    "cleanCaseFalseCommentRate": 1,
+    "durationMs": {
+      "median": 1697.3889,
+      "p95": 3603.0487000000003
+    },
+    "costUsd": null,
+    "knownCostSubtotalUsd": 0,
+    "casesWithUnknownCost": 2,
+    "distinctKnownBugs": 1,
+    "distinctCases": 2
+  },
+  "byFamily": {
+    "historical-pr": {
+      "cases": 2,
+      "successfulCases": 2,
+      "failures": 0,
+      "knownBugs": 1,
+      "detectedBugs": 0,
+      "missedBugs": 1,
+      "adjudicationComplete": true,
+      "pendingComments": 0,
+      "confirmedTrueComments": 0,
+      "additionalTrueComments": 0,
+      "falseComments": 1,
+      "duplicateComments": 0,
+      "nonBugComments": 0,
+      "recall": 0,
+      "successfulCaseRecall": 0,
+      "precision": 0,
+      "precisionCountingDuplicatesAsNoise": 0,
+      "cleanCases": 1,
+      "cleanWithFalseComments": 1,
+      "cleanCaseFalseCommentRate": 1,
+      "durationMs": {
+        "median": 1697.3889,
+        "p95": 3603.0487000000003
+      },
+      "costUsd": null,
+      "knownCostSubtotalUsd": 0,
+      "casesWithUnknownCost": 2
+    }
+  },
+  "byCategory": {
+    "async-ordering": {
+      "cases": 2,
+      "successfulCases": 2,
+      "failures": 0,
+      "knownBugs": 1,
+      "detectedBugs": 0,
+      "missedBugs": 1,
+      "adjudicationComplete": true,
+      "pendingComments": 0,
+      "confirmedTrueComments": 0,
+      "additionalTrueComments": 0,
+      "falseComments": 1,
+      "duplicateComments": 0,
+      "nonBugComments": 0,
+      "recall": 0,
+      "successfulCaseRecall": 0,
+      "precision": 0,
+      "precisionCountingDuplicatesAsNoise": 0,
+      "cleanCases": 1,
+      "cleanWithFalseComments": 1,
+      "cleanCaseFalseCommentRate": 1,
+      "durationMs": {
+        "median": 1697.3889,
+        "p95": 3603.0487000000003
+      },
+      "costUsd": null,
+      "knownCostSubtotalUsd": 0,
+      "casesWithUnknownCost": 2
+    }
+  },
+  "byDomain": {},
+  "byRepetition": {
+    "1": {
+      "cases": 2,
+      "successfulCases": 2,
+      "failures": 0,
+      "knownBugs": 1,
+      "detectedBugs": 0,
+      "missedBugs": 1,
+      "adjudicationComplete": true,
+      "pendingComments": 0,
+      "confirmedTrueComments": 0,
+      "additionalTrueComments": 0,
+      "falseComments": 1,
+      "duplicateComments": 0,
+      "nonBugComments": 0,
+      "recall": 0,
+      "successfulCaseRecall": 0,
+      "precision": 0,
+      "precisionCountingDuplicatesAsNoise": 0,
+      "cleanCases": 1,
+      "cleanWithFalseComments": 1,
+      "cleanCaseFalseCommentRate": 1,
+      "durationMs": {
+        "median": 1697.3889,
+        "p95": 3603.0487000000003
+      },
+      "costUsd": null,
+      "knownCostSubtotalUsd": 0,
+      "casesWithUnknownCost": 2
+    }
+  }
+}

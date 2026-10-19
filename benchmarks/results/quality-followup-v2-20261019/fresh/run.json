@@ -1,0 +1,388 @@
+{
+  "schemaVersion": 1,
+  "id": "19d32a0c-188e-46b8-a130-3263bd57f4ab",
+  "mode": "live",
+  "startedAt": "2026-10-19T01:53:21.949Z",
+  "finishedAt": "2026-10-19T01:55:39.585Z",
+  "reconstructedAt": "2026-10-19T02:04:51.041Z",
+  "corpusSha256": "180bde406d3f8108e6f9da601bbcf1daa08b22ac910aeda708d843d0c3e73520",
+  "provider": "GROQ",
+  "adapter": "GROK",
+  "implementationSha256": "40b7d9ae59e2f6701353144d2fc471eab33b16aff982977c30b8d4ce2bdcc62d",
+  "lockfileSha256": "a99bcb278f1b0f4ab42be2ea01dadf11f554af7685044f73722a78432a56aba8",
+  "gitCommit": "1696224caa6d4b010ee198209920308d4b1d2bf6",
+  "runtime": "v22.20.0",
+  "timingScope": "review-core",
+  "config": {
+    "timeoutMs": 60000,
+    "maxFailures": 1,
+    "osv": false,
+    "semgrep": false,
+    "minSeverity": "low"
+  },
+  "pricing": null,
+  "repetitions": 1,
+  "seed": "recovered-original-plan",
+  "scope": "Recovered first attempts from the original saved plan. Later attempts are retained separately and never replace first-attempt failures. Diff filtering, frozen supplied context, provider analyzeCode (live only), built-in offline scanners, anchoring, severity filtering, deduplication, risk. Excludes context discovery, repository rules, test-gap calls, queue/API/GitHub delivery. Frozen follow-up batch; parent process paced calls using numeric quota headers. Timing excludes pacing. Missing original attempts are never replaced. Independent human review pending.",
+  "plannedCases": [
+    "confirm-sindresorhus-p-map-69-bug",
+    "confirm-sindresorhus-p-map-69-clean",
+    "confirm-sindresorhus-p-map-77-bug",
+    "confirm-sindresorhus-p-map-77-clean"
+  ],
+  "results": [
+    {
+      "caseId": "confirm-sindresorhus-p-map-69-bug",
+      "repetition": 1,
+      "inputSha256": "8afd6fe644f6ef06f835a5348a72a340a2d614ad89fc70a2746c32e895c160c0",
+      "status": "ok",
+      "durationMs": 2496.3264999999997,
+      "aiDurationMs": 2402.4792,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 3449,
+          "outputTokens": 717,
+          "cachedInputTokens": 1536,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "index.js",
+          "lineNumber": 215,
+          "issue": "Mapper receives an unresolved promise when the iterable yields a promise, breaking the contract that mapper operates on resolved values",
+          "suggestion": "Restore the original behavior by awaiting the iterable value before passing it to the mapper, e.g., `const returnValue = await mapper(await value);` so that mapper always receives the resolved value.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "An async iterable yields a promise value (e.g., from a source that returns promises). The mapper expects the resolved value per library contract.",
+            "before": "The original code awaited the iterable value (`await mapper(await value)`) ensuring the mapper received the resolved value.",
+            "after": "The updated code passes the raw promise (`await mapper(value)`), causing the mapper to receive a Promise object instead of the resolved value.",
+            "fixPreserves": "The suggested fix ensures the mapper is invoked with the resolved value, preserving the intended mapping semantics.",
+            "references": [
+              {
+                "path": "index.js",
+                "side": "after",
+                "lineNumber": 215,
+                "sourceLineHash": "1504520bbe02f9897f4ebc9f83136ed9aeb2fc083a88fa750adca51773fb5156"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_f03e6ebc2674843c2bcd03a8a76b4f3c"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 16000,
+        "contextBytes": 4194,
+        "contextLimited": true
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "confirm-sindresorhus-p-map-69-clean",
+      "repetition": 1,
+      "inputSha256": "33a42ecd4998114addb89b45a3f25bc2cb1afc4d2598d183bdd8284f340ae1d4",
+      "status": "ok",
+      "durationMs": 3743.6134,
+      "aiDurationMs": 3652.4753,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 3445,
+          "outputTokens": 1401,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "index.js",
+          "lineNumber": 215,
+          "issue": "When the iterable yields a rejected promise, the added `await value` throws before `runningMappersCount--` runs, causing the internal mapper counter to leak and potentially deadlock further processing.",
+          "suggestion": "Remove the extra `await` (restore `await mapper(value)`) or move the `runningMappersCount--` into a `finally` block so it always executes regardless of a rejection from `await value`.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "Iterable produces a promise that rejects; e.g., `yield Promise.reject(new Error('boom'))`.",
+            "before": "The mapper receives the rejected promise as an argument; any error is caught in the surrounding `try/catch`, then `runningMappersCount--` runs, keeping the counter accurate.",
+            "after": "`await value` throws, bypassing the decrement, leaving `runningMappersCount` inflated and preventing new mapper spawns, leading to a hang.",
+            "fixPreserves": "Restoring the original call or ensuring the decrement runs in `finally` keeps the counter accurate and preserves existing error‑handling semantics.",
+            "references": [
+              {
+                "path": "index.js",
+                "side": "after",
+                "lineNumber": 215,
+                "sourceLineHash": "bca552ff29dd3092b4fce055471f485239df33aa4d6ad4a9af64d9381e027280"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_43c2bcc2cc2707a47300ffd3cda140ba"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 16000,
+        "contextBytes": 4194,
+        "contextLimited": true
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "confirm-sindresorhus-p-map-77-bug",
+      "repetition": 1,
+      "inputSha256": "963544f09367d16e245105c00161410e9bbcab93f3575ce1c0f659498c2378d2",
+      "status": "ok",
+      "durationMs": 4202.1894,
+      "aiDurationMs": 4106.1707,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 3533,
+          "outputTokens": 1718,
+          "cachedInputTokens": 1536,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "index.js",
+          "lineNumber": 199,
+          "issue": "Concurrency limit can be exceeded for async iterables because `runningMappersCount` is incremented only after awaiting `iterator.next()`, allowing extra mapper promises to be spawned before the count reflects the in‑flight promise.",
+          "suggestion": "Increment `runningMappersCount` before awaiting `iterator.next()` (as the original code did) and decrement it in the `if (done)` branch, ensuring the count accurately reflects active mapper promises throughout their lifetime.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "An async iterable where `iterator.next()` returns a pending promise; multiple calls to `trySpawn` can occur before the first promise increments the counter.",
+            "before": "The old implementation incremented `pendingPromisesCount` before awaiting `iterator.next()`, so the counter reflected the in‑flight promise and prevented spawning beyond `concurrency`.",
+            "after": "The new implementation increments `runningMappersCount` after `await iterator.next()`, so while awaiting the next value the counter remains low, permitting additional spawns and potentially exceeding `concurrency`.",
+            "fixPreserves": "The suggested fix restores the original counter semantics, preserving the documented concurrency and backpressure guarantees.",
+            "references": [
+              {
+                "path": "index.js",
+                "side": "after",
+                "lineNumber": 199,
+                "sourceLineHash": "72e910014cc95a6988e2ac030001549a66aab8f14da3c0072233150f47833184"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_9ad39d7a85c6e8d664f396ba39db7863"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 16000,
+        "contextBytes": 2455,
+        "contextLimited": true
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "confirm-sindresorhus-p-map-77-clean",
+      "repetition": 1,
+      "inputSha256": "59bc5bc91e3c128aa8881200add2935f7c5a49d0908b94a745b1665bcff4fc41",
+      "status": "ok",
+      "durationMs": 3896.1748,
+      "aiDurationMs": 3802.4779,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 3546,
+          "outputTokens": 1456,
+          "cachedInputTokens": 2560,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "index.js",
+          "lineNumber": 204,
+          "issue": "When iterator.next() rejects, pendingPromisesCount is incremented but never decremented, causing the concurrency/backpressure guard to think too many promises are pending and halting further processing.",
+          "suggestion": "Wrap the iterator.next() call in a try/catch/finally block and decrement pendingPromisesCount in the finally clause, or move the increment to after a successful await of iterator.next(). This ensures the counter is always restored on error.",
+          "agentType": "BUG",
+          "priority": "MEDIUM",
+          "evidence": {
+            "version": 2,
+            "trigger": "iterator.next() throws/rejects while awaiting the next value from the async iterable",
+            "before": "runningMappersCount was incremented after iterator.next() succeeded, so a rejection left the counter unchanged and did not affect concurrency control",
+            "after": "pendingPromisesCount is incremented before awaiting iterator.next(); if the await throws, the subsequent decrement statements (lines 208 and 218) are never reached, leaving the count inflated and blocking further spawns",
+            "fixPreserves": "The concurrency and backpressure limits continue to be enforced correctly while ensuring the counter is always restored on error",
+            "references": [
+              {
+                "path": "index.js",
+                "side": "after",
+                "lineNumber": 204,
+                "sourceLineHash": "cb36d2387c8d0fe9970297e55399ce7037de8d029486502d4f4f1492f3261fe5"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_8c0f7362e21c471034813b42a70c71fa"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 16000,
+        "contextBytes": 2412,
+        "contextLimited": true
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    }
+  ],
+  "sources": [
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/fresh-parts/000/run.json",
+      "runId": "32328f49-fd44-4019-b0e4-c47ca2f40deb",
+      "sourceSha256": "585c2342c755209241bd04eef34bc9acd36f30010f51b04e757acb439a28fad0",
+      "startedAt": "2026-10-19T01:53:21.949Z",
+      "finishedAt": "2026-10-19T01:53:24.653Z",
+      "caseId": "confirm-sindresorhus-p-map-69-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/fresh-parts/001/run.json",
+      "runId": "5926da0e-27b3-46df-bb18-041ad3d67982",
+      "sourceSha256": "98eef8ba81c25a2f8aa1746b0695ec1f1095d6d975f747cfcca6e554fcf206ca",
+      "startedAt": "2026-10-19T01:54:06.117Z",
+      "finishedAt": "2026-10-19T01:54:10.095Z",
+      "caseId": "confirm-sindresorhus-p-map-69-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/fresh-parts/002/run.json",
+      "runId": "f17f3620-d9a0-498e-8d3a-a3cf20d75421",
+      "sourceSha256": "97831dd49afa694f0ce835ceb023aa682d6853bcec4a24857facec1633a1c7a0",
+      "startedAt": "2026-10-19T01:54:51.460Z",
+      "finishedAt": "2026-10-19T01:54:55.875Z",
+      "caseId": "confirm-sindresorhus-p-map-77-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/fresh-parts/003/run.json",
+      "runId": "d273630f-0a71-4411-b67e-f02726359531",
+      "sourceSha256": "bbd488fbd4d0b624d7f43af5d22ee80341a8018b8c493ad4458d9c8ac20b83b5",
+      "startedAt": "2026-10-19T01:55:35.467Z",
+      "finishedAt": "2026-10-19T01:55:39.585Z",
+      "caseId": "confirm-sindresorhus-p-map-77-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    }
+  ],
+  "requestProfile": {
+    "GROK_MAX_PROMPT_BYTES": 16000
+  }
+}

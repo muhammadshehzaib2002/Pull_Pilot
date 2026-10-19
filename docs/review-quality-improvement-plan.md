@@ -123,3 +123,21 @@ provider-account purchase is included.
   is now asked for one exact changed-cause reference; strict validation and
   legacy response compatibility remain. 451 AI checks and build passed. A new
   freeze and newly selected PRs will precede the renewed domain run.
+- Citation correction pushed as `257323c`; renewed inputs/plan pushed as
+  `1696224`. The implementation remained frozen. All four fresh and both known
+  async cases completed; the domain run stopped at HTTP 429 after 41/97 cases,
+  with retry-after 1,651 seconds. The 56 unattempted cases remain open.
+- On 37 shared successful domain reviews, both versions detected 21 targets and
+  unsupported comments changed from 4 to 2. Candidate delivery is 21/22 targets
+  across the 41 attempts, including an ownership finding rejected for an
+  unchanged-line citation. The known async criterion remains unmet; both fresh
+  controls received false terminal-counter warnings. See the
+  [renewed report](review-quality-followup-v2-20261019.md). No promotion or stable
+  noise-reduction claim is established. Independent human review is pending.
+- Final checks for the renewed snapshot: 2,077 backend tests passed, 79 DB checks
+  skipped; 159 benchmark checks and backend build passed. Offline rendering also
+  confirms the byte profile cuts the index-position declaration out of the
+  known async pair's related type file. Preserve essential contracts when
+  selecting context before claiming that async reasoning is repaired. The
+  owner's choice on provider capacity remains pending; no further paid calls
+  are made while the observed quota blocks continuation.

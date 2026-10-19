@@ -275,6 +275,14 @@ evidence of a competitive advantage.
 
 ## Sequential quality comparison (2026-10-19)
 
+The [renewed follow-up report](../docs/review-quality-followup-v2-20261019.md)
+preserves the request-budget/reasoning fixes, the interrupted citation cohort,
+and a new frozen evaluation. The latest domain attempt stopped at HTTP 429 after
+41/97 cases; its paired comparison covers only those 41 inputs and reports the
+37 shared successful reviews separately. The 56 unattempted cases are not clean
+results. Fresh PR and known-async results remain separate, including failures
+and unsupported warnings. Human validation remains pending.
+
 The implementation plan is in
 [`docs/review-quality-improvement-plan.md`](../docs/review-quality-improvement-plan.md).
 See the [comparison and limitations](../docs/review-quality-comparison-20261019.md)

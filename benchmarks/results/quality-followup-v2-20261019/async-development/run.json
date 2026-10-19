@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "id": "68c85dfd-9cab-4e1b-9e7d-fc6eab666284",
+  "mode": "live",
+  "startedAt": "2026-10-19T01:56:21.666Z",
+  "finishedAt": "2026-10-19T01:57:01.286Z",
+  "reconstructedAt": "2026-10-19T02:04:51.068Z",
+  "corpusSha256": "11222cbe5c1a6a0ef5dc0734b6e86f756b3d91d32445a2ebfdfe779e6af96733",
+  "provider": "GROQ",
+  "adapter": "GROK",
+  "implementationSha256": "40b7d9ae59e2f6701353144d2fc471eab33b16aff982977c30b8d4ce2bdcc62d",
+  "lockfileSha256": "a99bcb278f1b0f4ab42be2ea01dadf11f554af7685044f73722a78432a56aba8",
+  "gitCommit": "1696224caa6d4b010ee198209920308d4b1d2bf6",
+  "runtime": "v22.20.0",
+  "timingScope": "review-core",
+  "config": {
+    "timeoutMs": 60000,
+    "maxFailures": 1,
+    "osv": false,
+    "semgrep": false,
+    "minSeverity": "low"
+  },
+  "pricing": null,
+  "repetitions": 1,
+  "seed": "recovered-original-plan",
+  "scope": "Recovered first attempts from the original saved plan. Later attempts are retained separately and never replace first-attempt failures. Diff filtering, frozen supplied context, provider analyzeCode (live only), built-in offline scanners, anchoring, severity filtering, deduplication, risk. Excludes context discovery, repository rules, test-gap calls, queue/API/GitHub delivery. Frozen follow-up batch; parent process paced calls using numeric quota headers. Timing excludes pacing. Missing original attempts are never replaced. Independent human review pending.",
+  "plannedCases": [
+    "holdout-sindresorhus-p-map-88-bug",
+    "holdout-sindresorhus-p-map-88-clean"
+  ],
+  "results": [
+    {
+      "caseId": "holdout-sindresorhus-p-map-88-bug",
+      "repetition": 1,
+      "inputSha256": "e508f75af538bc46cd4e0601f49c7f264ba43dd8a209c8312531909cf7564ea7",
+      "status": "ok",
+      "durationMs": 1697.3889,
+      "aiDurationMs": 1599.6301,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 3466,
+          "outputTokens": 332,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 16000,
+        "contextBytes": 4070,
+        "contextLimited": true
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "holdout-sindresorhus-p-map-88-clean",
+      "repetition": 1,
+      "inputSha256": "0882ccf8eacbc7eb16ab9ec1b70cc888b5d6fc0e52dd929dbc827a239c713f14",
+      "status": "ok",
+      "durationMs": 3603.0487000000003,
+      "aiDurationMs": 3504.4936000000002,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 3475,
+          "outputTokens": 1243,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "index.js",
+          "lineNumber": 229,
+          "issue": "Index is incremented before awaiting the input value, causing gaps when awaiting the value throws or is delayed, breaking sequential index guarantees.",
+          "suggestion": "Increment the index after the awaited value resolves, e.g., `const returnValue = await mapper(await value, index++);` or move `index++` to after the `await value` expression to preserve original ordering semantics.",
+          "agentType": "BUG",
+          "priority": "MEDIUM",
+          "evidence": {
+            "version": 2,
+            "trigger": "A promise value rejects or resolves slowly while the mapper is pending.",
+            "before": "Index was incremented after `await value`, so a rejected/slow value did not consume an index.",
+            "after": "Index is incremented immediately (`const currentIndex = index++;`), so a rejection or delay creates a missing index and out‑of‑order processing.",
+            "fixPreserves": "Original behavior where each successful mapper call receives a consecutive index without gaps.",
+            "references": [
+              {
+                "path": "index.js",
+                "side": "after",
+                "lineNumber": 229,
+                "sourceLineHash": "6915e5271c8ab818d46def32bac144a1a8903a3c38ee28d24a1cd5db53802e52"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_ea6da3e5a1ada1f77ae99e09e0844ac2"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 16000,
+        "contextBytes": 4045,
+        "contextLimited": true
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    }
+  ],
+  "sources": [
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/async-parts/000/run.json",
+      "runId": "ac5775d8-da2c-46a9-b485-4319f95a38c2",
+      "sourceSha256": "bb9635adbe85d46559391b420aa8a12af65a447c8a79db2e510083372db3c7b9",
+      "startedAt": "2026-10-19T01:56:21.666Z",
+      "finishedAt": "2026-10-19T01:56:23.600Z",
+      "caseId": "holdout-sindresorhus-p-map-88-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/async-parts/001/run.json",
+      "runId": "e7b9a276-faf7-4327-bf91-230d1fa20f8c",
+      "sourceSha256": "74245f0b4d81d561a2535a32fa6cff7dd956e97b3c5308b787676e3beb5b26eb",
+      "startedAt": "2026-10-19T01:56:57.471Z",
+      "finishedAt": "2026-10-19T01:57:01.286Z",
+      "caseId": "holdout-sindresorhus-p-map-88-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    }
+  ],
+  "requestProfile": {
+    "GROK_MAX_PROMPT_BYTES": 16000
+  }
+}

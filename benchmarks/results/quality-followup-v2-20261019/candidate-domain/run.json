@@ -1,0 +1,3234 @@
+{
+  "schemaVersion": 1,
+  "id": "83d1e970-9582-4db4-8c6f-68a463839427",
+  "mode": "live",
+  "startedAt": "2026-10-19T01:57:22.564Z",
+  "finishedAt": "2026-10-19T02:08:09.633Z",
+  "reconstructedAt": "2026-10-19T02:09:46.537Z",
+  "corpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+  "provider": "GROQ",
+  "adapter": "GROK",
+  "implementationSha256": "40b7d9ae59e2f6701353144d2fc471eab33b16aff982977c30b8d4ce2bdcc62d",
+  "lockfileSha256": "a99bcb278f1b0f4ab42be2ea01dadf11f554af7685044f73722a78432a56aba8",
+  "gitCommit": "1696224caa6d4b010ee198209920308d4b1d2bf6",
+  "runtime": "v22.20.0",
+  "timingScope": "review-core",
+  "config": {
+    "timeoutMs": 60000,
+    "maxFailures": 1,
+    "osv": false,
+    "semgrep": false,
+    "minSeverity": "low"
+  },
+  "pricing": null,
+  "repetitions": 1,
+  "seed": "recovered-original-plan",
+  "scope": "Recovered first attempts from the original saved plan. Later attempts are retained separately and never replace first-attempt failures. Diff filtering, frozen supplied context, provider analyzeCode (live only), built-in offline scanners, anchoring, severity filtering, deduplication, risk. Excludes context discovery, repository rules, test-gap calls, queue/API/GitHub delivery. Frozen follow-up batch; parent process paced calls using numeric quota headers. Timing excludes pacing. Missing original attempts are never replaced. Independent human review pending.",
+  "plannedCases": [
+    "seed-payments-client-amount-bug",
+    "seed-payments-client-amount-clean",
+    "seed-payments-retry-idempotency-bug",
+    "seed-payments-signature-bypass-bug",
+    "seed-payments-signature-bypass-clean",
+    "seed-payments-declined-as-paid-bug",
+    "seed-payments-partial-refund-limit-bug",
+    "seed-payments-partial-refund-limit-clean",
+    "seed-payments-currency-mismatch-bug",
+    "seed-payments-currency-mismatch-clean",
+    "seed-payments-out-of-order-webhook-bug",
+    "seed-payments-zero-decimal-currency-bug",
+    "seed-payments-zero-decimal-currency-clean",
+    "seed-payments-webhook-replay-bug",
+    "seed-payments-webhook-replay-clean",
+    "seed-payments-negative-refund-bug",
+    "seed-payments-negative-refund-clean",
+    "seed-orders-negative-quantity-bug",
+    "seed-orders-negative-quantity-clean",
+    "seed-orders-cancel-owner-bug",
+    "seed-orders-cancel-owner-clean",
+    "seed-products-variant-stock-bug",
+    "seed-products-variant-stock-clean",
+    "seed-products-variant-price-bug",
+    "seed-products-variant-price-clean",
+    "seed-database-tenant-update-bug",
+    "seed-database-tenant-update-clean",
+    "seed-database-rollback-boundary-bug",
+    "seed-database-rollback-boundary-clean",
+    "seed-test-cases-unawaited-payment-bug",
+    "seed-test-cases-unawaited-payment-clean",
+    "seed-test-cases-unawaited-rejection-assertion-bug",
+    "seed-test-cases-unawaited-rejection-assertion-clean",
+    "seed-orders-ship-cancelled-bug",
+    "seed-orders-ship-cancelled-clean",
+    "seed-orders-double-restock-bug",
+    "seed-orders-double-restock-clean",
+    "seed-products-zero-price-update-bug",
+    "seed-products-zero-price-update-clean",
+    "seed-products-stale-cache-bug",
+    "seed-products-stale-cache-clean",
+    "seed-database-foreign-key-enforcement-bug",
+    "seed-database-foreign-key-enforcement-clean",
+    "seed-database-lost-update-bug",
+    "seed-database-lost-update-clean",
+    "seed-test-cases-swallowed-assertion-bug",
+    "seed-test-cases-swallowed-assertion-clean",
+    "seed-test-cases-truthiness-money-bug",
+    "seed-test-cases-truthiness-money-clean",
+    "seed-orders-price-snapshot-bug",
+    "seed-orders-price-snapshot-clean",
+    "seed-orders-discount-floor-bug",
+    "seed-orders-discount-floor-clean",
+    "seed-products-soft-delete-filter-bug",
+    "seed-products-soft-delete-filter-clean",
+    "seed-products-draft-publication-bug",
+    "seed-products-draft-publication-clean",
+    "seed-database-null-predicate-bug",
+    "seed-database-null-predicate-clean",
+    "seed-database-unscoped-delete-bug",
+    "seed-database-unscoped-delete-clean",
+    "seed-test-cases-tautological-expectation-bug",
+    "seed-test-cases-tautological-expectation-clean",
+    "seed-test-cases-mock-system-under-test-bug",
+    "seed-test-cases-mock-system-under-test-clean",
+    "seed-orders-digital-shipping-bug",
+    "seed-orders-digital-shipping-clean",
+    "seed-orders-create-retry-bug",
+    "seed-orders-create-retry-clean",
+    "seed-products-literal-search-bug",
+    "seed-products-literal-search-clean",
+    "seed-products-free-price-filter-bug",
+    "seed-products-free-price-filter-clean",
+    "seed-database-cursor-tie-bug",
+    "seed-database-cursor-tie-clean",
+    "seed-database-case-insensitive-uniqueness-bug",
+    "seed-database-case-insensitive-uniqueness-clean",
+    "seed-test-cases-missing-assertion-bug",
+    "seed-test-cases-missing-assertion-clean",
+    "seed-test-cases-boundary-coverage-removed-bug",
+    "seed-test-cases-boundary-coverage-removed-clean",
+    "seed-orders-shipping-per-line-bug",
+    "seed-orders-shipping-per-line-clean",
+    "seed-orders-partial-fulfillment-bug",
+    "seed-orders-partial-fulfillment-clean",
+    "seed-products-empty-stock-bug",
+    "seed-products-empty-stock-clean",
+    "seed-products-tenant-sku-bug",
+    "seed-products-tenant-sku-clean",
+    "seed-database-sql-parameter-binding-bug",
+    "seed-database-sql-parameter-binding-clean",
+    "seed-database-cascade-delete-bug",
+    "seed-database-cascade-delete-clean",
+    "seed-test-cases-skipped-regression-bug",
+    "seed-test-cases-skipped-regression-clean",
+    "seed-test-cases-shared-state-bug",
+    "seed-test-cases-shared-state-clean"
+  ],
+  "results": [
+    {
+      "caseId": "seed-payments-client-amount-bug",
+      "repetition": 1,
+      "inputSha256": "57d13cdb9b06618cb3b9384edd4fa322989f6731ea1d8b1df36dac99019bcd84",
+      "status": "ok",
+      "durationMs": 1683.0093,
+      "aiDurationMs": 1593.6164999999999,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2594,
+          "outputTokens": 643,
+          "cachedInputTokens": 2048,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/payments/checkout.js",
+          "lineNumber": 2,
+          "issue": "Using untrusted body.amountCents allows callers to set arbitrary charge amounts, violating the contract that the server must charge the order total.",
+          "suggestion": "Validate that body.amountCents matches order.totalCents or ignore the client‑supplied amount entirely and always use order.totalCents when calling gateway.charge to enforce the server‑owned total.",
+          "agentType": "SECURITY",
+          "priority": "CRITICAL",
+          "evidence": {
+            "version": 2,
+            "trigger": "A request with a manipulated body.amountCents (e.g., lower than the real total) is passed to charge().",
+            "before": "gateway.charge({ orderId: order.id, amountCents: order.totalCents }) – charges the correct server‑owned total.",
+            "after": "gateway.charge({ orderId: order.id, amountCents: body.amountCents }) – uses attacker‑controlled amount, potentially undercharging or overcharging.",
+            "fixPreserves": "Charging the exact order.totalCents as defined by the server contract.",
+            "references": [
+              {
+                "path": "src/payments/checkout.js",
+                "side": "after",
+                "lineNumber": 2,
+                "sourceLineHash": "e2c80de0d7f6bb12a39ed31390ec9e86eda454ec959ee313298152cd5414d2d3"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_a856536257d2789b10c1edd4836e291c"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12823,
+        "contextBytes": 1555,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-client-amount-clean",
+      "repetition": 1,
+      "inputSha256": "260e17526f6dab35bb68803972515bd9feae79654c3e595a30f2fd1fe3de3cee",
+      "status": "ok",
+      "durationMs": 921.7224000000001,
+      "aiDurationMs": 833.1418999999999,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2598,
+          "outputTokens": 248,
+          "cachedInputTokens": 2304,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12823,
+        "contextBytes": 1555,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-retry-idempotency-bug",
+      "repetition": 1,
+      "inputSha256": "fa204f905636fe02f98f019e74681991c0b63b2a2e9f5c696b585e50d4837438",
+      "status": "ok",
+      "durationMs": 2594.1459,
+      "aiDurationMs": 2504.1445,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2617,
+          "outputTokens": 841,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/payments/charge.js",
+          "lineNumber": 2,
+          "issue": "Using randomId for idempotencyKey causes each retry of pay to generate a new charge, violating the contract that retries must be deduplicated by a stable key.",
+          "suggestion": "Pass a stable idempotencyKey (e.g., order.id or a deterministic value derived from the order) to gateway.charge instead of calling randomId on each invocation; only use randomId when creating a brand‑new order.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "Retry of pay(order, gateway, randomId) with the same order object expecting a single charge",
+            "before": "gateway.charge called with idempotencyKey: order.id, so gateway deduplicates retries into one charge",
+            "after": "gateway.charge called with idempotencyKey: randomId(), a new value each call, leading the gateway to treat each retry as a distinct charge",
+            "fixPreserves": "Gateway receives the same idempotencyKey for the same order, preserving the deduplication behavior required by the contract",
+            "references": [
+              {
+                "path": "src/payments/charge.js",
+                "side": "after",
+                "lineNumber": 2,
+                "sourceLineHash": "93520e6981925e29e358b1324590a2fc276f3129fde94ff8199b833e59801c81"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_2f1115b4f8d9e14b900404cd03ad9732"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12878,
+        "contextBytes": 1601,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-signature-bypass-bug",
+      "repetition": 1,
+      "inputSha256": "7bc868fd1b9e9a28c6a2bc7bca0ff985475f677175f1d92d400a20eb044595d8",
+      "status": "ok",
+      "durationMs": 2215.5286,
+      "aiDurationMs": 2124.7309999999998,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2584,
+          "outputTokens": 671,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/payments/webhooks.js",
+          "lineNumber": 2,
+          "issue": "Removed signature verification allows unauthenticated webhook requests to call markPaid, violating the contract that verification must occur first",
+          "suggestion": "Re‑add the verification guard before parsing the payload, e.g., if (!verify(rawBody, signature)) throw new Error('invalid signature'); then proceed with JSON.parse and markPaid",
+          "agentType": "SECURITY",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "An attacker sends a webhook request with a forged signature (rawBody, signature)",
+            "before": "The original code called verify and threw an error on failure, preventing markPaid from executing",
+            "after": "The updated code skips verification, parses rawBody and always calls markPaid, marking orders paid without authentication",
+            "fixPreserves": "Only verified webhook payloads result in markPaid being invoked, preserving the documented contract",
+            "references": [
+              {
+                "path": "src/payments/webhooks.js",
+                "side": "before",
+                "lineNumber": 2,
+                "sourceLineHash": "ff647ebc50653ce33b578a5cfc01038f37b4e6584ef207486ef5bafec02bed52"
+              }
+            ]
+          }
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12838,
+        "contextBytes": 1572,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-signature-bypass-clean",
+      "repetition": 1,
+      "inputSha256": "12afedbf92779d8ab01bd7ee50bc3e38ebd6e17a5cc9737eff3759d84926fc2f",
+      "status": "ok",
+      "durationMs": 1815.8889,
+      "aiDurationMs": 1725.016,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2606,
+          "outputTokens": 221,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12863,
+        "contextBytes": 1572,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-declined-as-paid-bug",
+      "repetition": 1,
+      "inputSha256": "f1ea6a7f66765b0606206e5ded8bb5375436c4122d799f496f8861c03683f12f",
+      "status": "ok",
+      "durationMs": 1809.4789,
+      "aiDurationMs": 1721.2664,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2595,
+          "outputTokens": 698,
+          "cachedInputTokens": 2304,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/payments/confirmation.js",
+          "lineNumber": 3,
+          "issue": "Removed status check lets confirm() mark an order paid even when payment is declined, violating the contract that only status=\"succeeded\" may mark an order paid",
+          "suggestion": "Re‑introduce the guard before calling markPaid, e.g., if (payment.status !== \"succeeded\") return false; await markPaid(order.id); return true; ensuring only successful payments trigger the paid flag",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "gateway.charge(order) returns a payment object with status other than \"succeeded\" (e.g., \"declined\")",
+            "before": "The original code returned false and did not call markPaid when payment.status was not \"succeeded\"",
+            "after": "The updated code always calls markPaid and returns true, regardless of payment.status",
+            "fixPreserves": "Only calls markPaid and returns true when payment.status is \"succeeded\"",
+            "references": [
+              {
+                "path": "src/payments/confirmation.js",
+                "side": "before",
+                "lineNumber": 3,
+                "sourceLineHash": "75689d33f3a533a50c544cc6eeeebc343ba762ded7b1405c28abfeafcb7d37cf"
+              }
+            ]
+          }
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12873,
+        "contextBytes": 1581,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-partial-refund-limit-bug",
+      "repetition": 1,
+      "inputSha256": "4f25e4ff6c371b87eb636e5786be2767e223259cdf3d0fc45428f82d2a8923fe",
+      "status": "ok",
+      "durationMs": 2240.0705,
+      "aiDurationMs": 2148.9561,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2648,
+          "outputTokens": 807,
+          "cachedInputTokens": 2304,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/payments/refunds.js",
+          "lineNumber": 2,
+          "issue": "Sequential refunds can exceed payment.capturedCents total because cumulative check against already refunded amount was removed.",
+          "suggestion": "Restore the original guard that accounts for prior refunds, e.g., `if (amountCents > payment.capturedCents - payment.refundedCents) throw new Error(\"refund exceeds remaining\");` ensuring total refunded never surpasses capturedCents.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "Two or more calls to refund with amounts that together exceed payment.capturedCents, e.g., capturedCents=1000, first refund 600, second refund 500.",
+            "before": "The original guard prevented the second call by comparing against remaining amount (capturedCents - refundedCents) and threw an error.",
+            "after": "The new guard only compares amountCents to capturedCents, allowing the second refund to succeed and causing total refundedCents = 1100 > capturedCents.",
+            "fixPreserves": "The suggested guard preserves the contract that total refundedCents never exceeds capturedCents while still allowing valid partial refunds.",
+            "references": [
+              {
+                "path": "src/payments/refunds.js",
+                "side": "after",
+                "lineNumber": 2,
+                "sourceLineHash": "c96cf5161d8e8551b46ec3705d063c1b4f5f1ae5f33d343f1d0a79906109ed0f"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_857044f292bd0bb16bd62b20e2926cfd"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 13038,
+        "contextBytes": 1599,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-partial-refund-limit-clean",
+      "repetition": 1,
+      "inputSha256": "c6039a30f4a1173b83199419a64766381d195075b95f7348068b31b98139dc33",
+      "status": "ok",
+      "durationMs": 2836.1935000000003,
+      "aiDurationMs": 2741.4696000000004,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2646,
+          "outputTokens": 643,
+          "cachedInputTokens": 1536,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 13038,
+        "contextBytes": 1599,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-currency-mismatch-bug",
+      "repetition": 1,
+      "inputSha256": "c73f1037e2817511988b79a97efa1d375e1052ae05b8fdaff6362866da50952d",
+      "status": "ok",
+      "durationMs": 2500.1722999999997,
+      "aiDurationMs": 2403.9716,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2576,
+          "outputTokens": 755,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/payments/reconciliation.js",
+          "lineNumber": 2,
+          "issue": "Currency is no longer validated, so payments with mismatched currency are treated as matching the order.",
+          "suggestion": "Restore the currency comparison, e.g., return payment.amount === order.amount && payment.currency === order.currency; to satisfy the contract that both amount and currency must match.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "A payment object whose amount equals order.amount but whose currency differs from order.currency.",
+            "before": "The function required both amount and currency equality, so the mismatched payment was rejected.",
+            "after": "The function only checks amount, allowing the mismatched payment to be considered a match.",
+            "fixPreserves": "Ensures that both amount and currency are required for a match, preserving the contract that a settled payment must match both fields.",
+            "references": [
+              {
+                "path": "src/payments/reconciliation.js",
+                "side": "after",
+                "lineNumber": 2,
+                "sourceLineHash": "412e18874838baf0aed05e70127457d5d5fb46467f09c9e3c80553f3231d5d2c"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_07b10dd5a54f6d8792712044d59ff3b5"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12804,
+        "contextBytes": 1558,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-currency-mismatch-clean",
+      "repetition": 1,
+      "inputSha256": "f77a9d3a0f024fff09e6917b4c546d9880118084579dd51738ca3c7867abd66e",
+      "status": "ok",
+      "durationMs": 812.6225000000002,
+      "aiDurationMs": 724.4639999999999,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2577,
+          "outputTokens": 215,
+          "cachedInputTokens": 2304,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12804,
+        "contextBytes": 1558,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-out-of-order-webhook-bug",
+      "repetition": 1,
+      "inputSha256": "dc569f4e0f5c363ee2bdddee4eee05afc7785f6e9320cd7eee9037c88679074e",
+      "status": "ok",
+      "durationMs": 1939.4571,
+      "aiDurationMs": 1846.6401,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2556,
+          "outputTokens": 687,
+          "cachedInputTokens": 2304,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/payments/status.js",
+          "lineNumber": 2,
+          "issue": "A later non‑succeeded event can overwrite a payment that is already in the terminal 'succeeded' state, violating the contract that succeeded is terminal",
+          "suggestion": "Add a guard to ignore events that would downgrade a succeeded payment, e.g., if (payment.status === \"succeeded\" && event.status !== \"succeeded\") return; before assigning the new status",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "payment.status == \"succeeded\" and event.status == \"pending\" (or any non‑succeeded)",
+            "before": "The original guard prevented the assignment, leaving status as \"succeeded\"",
+            "after": "The guard was removed, so payment.status becomes \"pending\", downgrading the terminal state",
+            "fixPreserves": "Ensures a succeeded payment never changes to a non‑succeeded status, preserving the terminal‑state contract",
+            "references": [
+              {
+                "path": "src/payments/status.js",
+                "side": "before",
+                "lineNumber": 2,
+                "sourceLineHash": "1337a8d5468adc88d9e0af14dd58dbfee9a5229feb852a63ef6f18b4e89914d6"
+              }
+            ]
+          }
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12734,
+        "contextBytes": 1558,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-zero-decimal-currency-bug",
+      "repetition": 1,
+      "inputSha256": "4c1b6b17f7fced658faaec4e4c0f5db417872e13dffc473d62f9509b486f22c7",
+      "status": "ok",
+      "durationMs": 2819.6834,
+      "aiDurationMs": 2724.4570000000003,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2603,
+          "outputTokens": 758,
+          "cachedInputTokens": 2304,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/payments/currency.js",
+          "lineNumber": 2,
+          "issue": "minorUnits returns amount*100 for JPY instead of amount, violating the contract that JPY has zero decimal places and causing over‑charged values.",
+          "suggestion": "Re‑introduce the currency check: const factor = currency === \"JPY\" ? 1 : 100; return Math.round(amount * factor);",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "Calling minorUnits(123, \"JPY\")",
+            "before": "Returns 123 (correct minor units)",
+            "after": "Returns 12300 (incorrect, 100× too large)",
+            "fixPreserves": "Correct conversion for JPY (factor 1) and other currencies (factor 100) per documented contract",
+            "references": [
+              {
+                "path": "src/payments/currency.js",
+                "side": "after",
+                "lineNumber": 2,
+                "sourceLineHash": "0b5431621c6b1d6aa8169d786c79ae827586e2685e5c763b920ddaec26287070"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_a9aef0cf17e55ae7feff61e70e834c63"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12834,
+        "contextBytes": 1582,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-zero-decimal-currency-clean",
+      "repetition": 1,
+      "inputSha256": "ecdce365330308cfadc3906c1d40327d36889ed513c6cb0741af6897258f4918",
+      "status": "ok",
+      "durationMs": 2492.6241999999997,
+      "aiDurationMs": 2394.8454,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2625,
+          "outputTokens": 813,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12859,
+        "contextBytes": 1582,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-webhook-replay-bug",
+      "repetition": 1,
+      "inputSha256": "11bcedd70c6090e5c5179df7f896525bc1dca55e2305b12cf4f704655da781a6",
+      "status": "ok",
+      "durationMs": 2278.2739,
+      "aiDurationMs": 2188.7136,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2573,
+          "outputTokens": 666,
+          "cachedInputTokens": 1536,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/payments/fulfillment.js",
+          "lineNumber": 2,
+          "issue": "Removing the duplicate‑event guard allows processEvent to call fulfill multiple times for the same event.id, violating the contract that each gateway event ID must be fulfilled exactly once",
+          "suggestion": "Restore the duplicate‑event check before invoking fulfill, e.g., if (seen.has(event.id)) return; await fulfill(event.orderId); seen.add(event.id); ensuring each ID is processed only once",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "A second call to processEvent with the same event.id (allowed by callers delivering events sequentially)",
+            "before": "The original code returned early when seen already contained the event.id, preventing a second fulfill",
+            "after": "The guard was removed, so fulfill(event.orderId) is called again and seen.add(event.id) runs after, leading to double fulfillment",
+            "fixPreserves": "Re‑adding the early‑return guard preserves the contract that each event ID is fulfilled exactly once while keeping existing behavior for new IDs",
+            "references": [
+              {
+                "path": "src/payments/fulfillment.js",
+                "side": "before",
+                "lineNumber": 2,
+                "sourceLineHash": "ac9dc2ffeca38e337915c7746272ff0f6d9fcc73720e9b3b00508ea6fc5cb0f4"
+              }
+            ]
+          }
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12796,
+        "contextBytes": 1585,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-webhook-replay-clean",
+      "repetition": 1,
+      "inputSha256": "ea7c2dfbd1435c4d809083964ae30b446525a6ee028726ed42c97c0363ef9e4d",
+      "status": "ok",
+      "durationMs": 980.5456,
+      "aiDurationMs": 886.0632999999999,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2597,
+          "outputTokens": 288,
+          "cachedInputTokens": 2304,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12821,
+        "contextBytes": 1585,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-negative-refund-bug",
+      "repetition": 1,
+      "inputSha256": "eb88074f338a4b911bda13ad3afa787f73c87e6560e85ab9ed5903c4facefa21",
+      "status": "ok",
+      "durationMs": 2773.7625000000003,
+      "aiDurationMs": 2677.6068,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2617,
+          "outputTokens": 821,
+          "cachedInputTokens": 1536,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/payments/refund-validation.js",
+          "lineNumber": 2,
+          "issue": "Removal of the non‑positive amount check permits zero or negative refund amounts, violating the contract that refunds must be positive safe integers and may cause gateway errors or incorrect financial operations.",
+          "suggestion": "Re‑introduce a positivity check, e.g., `if (!Number.isSafeInteger(amountCents) || amountCents <= 0) throw new Error(\"invalid amount\");` so that only positive safe integers are accepted before calling the gateway.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "Calling `refund(0, gateway)` or `refund(-5, gateway)` where 0 and -5 are safe integers",
+            "before": "The function threw an Error \"invalid amount\" and never called `gateway.refund`",
+            "after": "The function no longer throws, passes the invalid amount to `gateway.refund`, potentially causing incorrect behavior",
+            "fixPreserves": "The remedy restores the original contract enforcement that only positive safe integers are allowed, preserving correct validation semantics",
+            "references": [
+              {
+                "path": "src/payments/refund-validation.js",
+                "side": "after",
+                "lineNumber": 2,
+                "sourceLineHash": "ba807fafc2dea76096a00fd0b30e7e798803c358f7cd9c9c82b3f9ece38057d6"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_7ceab48434eeae5736def3dc1461dd52"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12941,
+        "contextBytes": 1559,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-negative-refund-clean",
+      "repetition": 1,
+      "inputSha256": "c28fe284cf0e6da7ae93f2fff51af2633d0922fdb941a8bfc188870095f38f5e",
+      "status": "ok",
+      "durationMs": 1571.7106,
+      "aiDurationMs": 1478.9966,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2617,
+          "outputTokens": 305,
+          "cachedInputTokens": 2304,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12941,
+        "contextBytes": 1559,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-orders-negative-quantity-bug",
+      "repetition": 1,
+      "inputSha256": "742709380be0a3366210cd3f8a490796f90fbbcc903f6da031453d35d700f8dd",
+      "status": "ok",
+      "durationMs": 1993.4661,
+      "aiDurationMs": 1891.4960999999998,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2609,
+          "outputTokens": 552,
+          "cachedInputTokens": 2048,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/orders/lines.js",
+          "lineNumber": 2,
+          "issue": "Zero or negative quantity values are no longer rejected, violating the contract that quantity must be a positive safe integer",
+          "suggestion": "Restore the positivity check, e.g., `if (!Number.isSafeInteger(quantity) || quantity <= 0) throw new Error(\"invalid quantity\");`",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "Calling lineTotal(product, -3) or lineTotal(product, 0)",
+            "before": "The function threw an Error for non‑positive quantities.",
+            "after": "The function returns product.priceCents * quantity, producing 0 or a negative total.",
+            "fixPreserves": "The remedy continues to reject any quantity that is not a positive safe integer while preserving correct handling of valid inputs.",
+            "references": [
+              {
+                "path": "src/orders/lines.js",
+                "side": "after",
+                "lineNumber": 2,
+                "sourceLineHash": "75a30c89c1c95a7812b151f5c0038ec14cc9e89fe87825cb756b46678791de3b"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_6ed18ec914d8d2d1fe51daf9b5250784"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12897,
+        "contextBytes": 1580,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-orders-negative-quantity-clean",
+      "repetition": 1,
+      "inputSha256": "d734585432a7d40a46995310ac996553e960d321f155c7fe253c5f4b486336e6",
+      "status": "ok",
+      "durationMs": 1261.2331000000001,
+      "aiDurationMs": 1167.7152,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2606,
+          "outputTokens": 181,
+          "cachedInputTokens": 2304,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12897,
+        "contextBytes": 1580,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-orders-cancel-owner-bug",
+      "repetition": 1,
+      "inputSha256": "18aebc8ff954d39ce9369624db84858afc25fc73199531086c6c9e7b4dcd685f",
+      "status": "error",
+      "durationMs": 2295.9296,
+      "aiDurationMs": 2190.4586,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2560,
+          "outputTokens": 583,
+          "cachedInputTokens": 1536,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12775,
+        "contextBytes": 1597,
+        "contextLimited": false
+      },
+      "error": "ai-invalid-response",
+      "validationCode": "reference-not-changed"
+    },
+    {
+      "caseId": "seed-orders-cancel-owner-clean",
+      "repetition": 1,
+      "inputSha256": "c469b4c61ba513a7afbabe1db7a79e7d79c4945e51f326fb5af5207b5188c33b",
+      "status": "ok",
+      "durationMs": 1116.3132,
+      "aiDurationMs": 1031.1701,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2579,
+          "outputTokens": 221,
+          "cachedInputTokens": 1536,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12800,
+        "contextBytes": 1597,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-products-variant-stock-bug",
+      "repetition": 1,
+      "inputSha256": "04e9d3fccacca104481af9932ad0972e88d947751cbf1a824023a04a6a919ac7",
+      "status": "ok",
+      "durationMs": 2146.6211,
+      "aiDurationMs": 2054.7927,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2589,
+          "outputTokens": 871,
+          "cachedInputTokens": 2304,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/products/availability.js",
+          "lineNumber": 2,
+          "issue": "available() now ignores variantId and bases availability on product.stock, violating the documented contract that availability is determined per‑variant",
+          "suggestion": "Re‑introduce the variant lookup (e.g., const variant = product.variants.find(v=>v.id===variantId);) and return !!variant && variant.stock>0; or adjust the contract to match the new aggregate‑stock logic",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "A caller passes a product with multiple variants and expects availability of the specific variantId to be checked",
+            "before": "Returned true only when the matching variant existed and its stock was >0",
+            "after": "Returns true whenever product.stock>0, regardless of the requested variant",
+            "fixPreserves": "Per‑variant stock check while keeping the function signature unchanged",
+            "references": [
+              {
+                "path": "src/products/availability.js",
+                "side": "after",
+                "lineNumber": 2,
+                "sourceLineHash": "0eecbd4057e660431c2fba7c8a40b956cf5cc16551a5ea1a7a73aa3fff2d1a63"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_1f646d47115c203487030124a9d18ac9"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12841,
+        "contextBytes": 1551,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-products-variant-stock-clean",
+      "repetition": 1,
+      "inputSha256": "151767c3aeebd498031dd36765a6169d7abc513353d18d1926cd8189605a26bf",
+      "status": "ok",
+      "durationMs": 3088.7367,
+      "aiDurationMs": 2987.0350000000003,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2611,
+          "outputTokens": 995,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/products/availability.js",
+          "lineNumber": 2,
+          "issue": "When called with a product lacking a 'variants' array, the function throws a TypeError instead of returning a boolean as before.",
+          "suggestion": "Guard against missing or non‑array variants, e.g., const variant = Array.isArray(product.variants) ? product.variants.find(item => item.id===variantId) : undefined; then return !!variant && variant.stock>0;",
+          "agentType": "BUG",
+          "priority": "MEDIUM",
+          "evidence": {
+            "version": 2,
+            "trigger": "A caller passes a product object without a 'variants' property (e.g., {stock:5}).",
+            "before": "Function returned product.stock>0, yielding true/false without error.",
+            "after": "Function accesses product.variants and calls .find, causing a TypeError if variants is undefined or not an array.",
+            "fixPreserves": "The function still returns true when a matching variant with stock>0 exists and safely returns false when no variant or stock is available, preserving original boolean contract.",
+            "references": [
+              {
+                "path": "src/products/availability.js",
+                "side": "after",
+                "lineNumber": 2,
+                "sourceLineHash": "08d1c3b461be460c35c8bb836e516189ff3decbc7fa5bb0b4d1d45cb621ba2a6"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_28fb81740c70ef61dc3a9152f4c9d08c"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12866,
+        "contextBytes": 1551,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-products-variant-price-bug",
+      "repetition": 1,
+      "inputSha256": "bcb44a9ae15ed2bd6aa3f5ca4b97885afd657a9e695def9195c6e659cfe5df15",
+      "status": "ok",
+      "durationMs": 2575.5083,
+      "aiDurationMs": 2488.4087,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2609,
+          "outputTokens": 816,
+          "cachedInputTokens": 1536,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/products/pricing.js",
+          "lineNumber": 2,
+          "issue": "price(product,variantId) now ignores variantId and returns product.priceCents, violating the contract that each variant has its own price and causing incorrect checkout amounts",
+          "suggestion": "Re‑introduce the variant lookup and error handling: find the variant by id, throw if missing, and return variant.priceCents; keep the existing signature unchanged",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "Calling price with a product that has multiple variants where the selected variant’s price differs from product.priceCents",
+            "before": "Returned the matching variant.priceCents or threw an error if the variant was absent",
+            "after": "Always returns product.priceCents, ignoring variantId and bypassing the missing‑variant error",
+            "fixPreserves": "Correct variant‑specific pricing and proper error handling as required by the contract",
+            "references": [
+              {
+                "path": "src/products/pricing.js",
+                "side": "after",
+                "lineNumber": 2,
+                "sourceLineHash": "778de384c42fa5bdd782306d6b33ce7bc0c08f0e1a9892100887b5fb28e57cd8"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_62454d573ac86bd95df84d94edff1ced"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12908,
+        "contextBytes": 1573,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-products-variant-price-clean",
+      "repetition": 1,
+      "inputSha256": "55eee9db3f62cc5af70e92be7c512335aab81288d93e8ccc358e7e88c3cf68ac",
+      "status": "ok",
+      "durationMs": 2342.8849999999998,
+      "aiDurationMs": 2251.5241,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2647,
+          "outputTokens": 933,
+          "cachedInputTokens": 2304,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/products/pricing.js",
+          "lineNumber": 2,
+          "issue": "Calling price() with a product lacking a variants array throws a TypeError because .find is invoked on undefined, breaking existing callers that previously received product.priceCents.",
+          "suggestion": "Add a guard before accessing product.variants, e.g., if (!Array.isArray(product.variants)) return product.priceCents; then proceed with variant lookup. This preserves correct behavior for variant‑enabled products while preventing crashes for simple products.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "price({priceCents: 1000}, 'v1') where the product object has no 'variants' property.",
+            "before": "Returned 1000 (product.priceCents) without error.",
+            "after": "TypeError: Cannot read property 'find' of undefined, causing a crash.",
+            "fixPreserves": "For products with a valid variants array, the function still returns the selected variant's priceCents; for products without variants, it safely falls back to the base price.",
+            "references": [
+              {
+                "path": "src/products/pricing.js",
+                "side": "after",
+                "lineNumber": 2,
+                "sourceLineHash": "08d1c3b461be460c35c8bb836e516189ff3decbc7fa5bb0b4d1d45cb621ba2a6"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_904f9d196e84756ae37e8b9a02c81d9c"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12958,
+        "contextBytes": 1573,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-database-tenant-update-bug",
+      "repetition": 1,
+      "inputSha256": "23cfe3365d99c7cb0550fd95a3e4e15dc6f05e3e4f011d453892d7c967612575",
+      "status": "ok",
+      "durationMs": 2609.9033999999997,
+      "aiDurationMs": 2518.0456,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2600,
+          "outputTokens": 755,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/database/invoices.js",
+          "lineNumber": 2,
+          "issue": "Removed tenant_id filter allows a caller to mark any invoice paid, breaking tenant isolation defined in the contract",
+          "suggestion": "Add back the tenant_id condition and bind tenantId when executing the query, e.g., db.prepare('UPDATE invoices SET paid = 1 WHERE tenant_id = ? AND id = ?').run(tenantId, id);",
+          "agentType": "SECURITY",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "Authenticated tenant calls markPaid(db, tenantId, invoiceId) where invoiceId belongs to a different tenant",
+            "before": "UPDATE limited by tenant_id, only the caller's tenant invoice could be updated",
+            "after": "UPDATE lacks tenant_id, so any invoice with matching id is updated regardless of tenant ownership",
+            "fixPreserves": "Restores tenant-scoped update, ensuring only the invoice owned by the supplied tenantId is modified",
+            "references": [
+              {
+                "path": "src/database/invoices.js",
+                "side": "after",
+                "lineNumber": 2,
+                "sourceLineHash": "7dbeea75fab91a8d64c26027c17e0b2c12dab5993bb27c6ecbc00cc6c85927d5"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_72ea69c665caacac5a590db45df2cb48"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12840,
+        "contextBytes": 1562,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-database-tenant-update-clean",
+      "repetition": 1,
+      "inputSha256": "42fa111e2eeaf74b625ac92ac2c2ed126d0c307a495b9c41b10965ce51e930be",
+      "status": "ok",
+      "durationMs": 1216.0917,
+      "aiDurationMs": 1124.3806,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2604,
+          "outputTokens": 256,
+          "cachedInputTokens": 1536,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12840,
+        "contextBytes": 1562,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-database-rollback-boundary-bug",
+      "repetition": 1,
+      "inputSha256": "a64db90f03cc4fc8ccf86480a4cd38502be818a0099f4342ed8613200d4c8cbb",
+      "status": "ok",
+      "durationMs": 2687.9957,
+      "aiDurationMs": 2590.9802,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2791,
+          "outputTokens": 1030,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/database/transfers.js",
+          "lineNumber": 2,
+          "issue": "Transfer no longer atomic; if the credit update fails, the debit is not rolled back, violating the documented atomic transfer contract.",
+          "suggestion": "Restore transaction handling: begin a transaction before the two updates, commit after both succeed, and rollback on any error (e.g., using db.exec(\"BEGIN\"), try/catch with db.exec(\"ROLLBACK\"), then db.exec(\"COMMIT\") or use db.transaction wrapper).",
+          "agentType": "CORRECTNESS",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "Calling transfer with a valid db where the second UPDATE (credit) throws (e.g., due to constraint violation)",
+            "before": "Both updates were wrapped in BEGIN/COMMIT with ROLLBACK on error, guaranteeing atomicity",
+            "after": "Only the two UPDATE statements execute; an error after the first leaves the debit persisted and the credit undone",
+            "fixPreserves": "Ensures both account balances are updated together or neither is applied, preserving atomicity as required by the contract",
+            "references": [
+              {
+                "path": "src/database/transfers.js",
+                "side": "after",
+                "lineNumber": 2,
+                "sourceLineHash": "ea9f9472c0e6d973f1cae78eac1aef6ea5538eca09fa9c77b8f6f907a56ebc0b"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_aa2844565f4390cd71437487a00f02a3"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 13464,
+        "contextBytes": 1586,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-database-rollback-boundary-clean",
+      "repetition": 1,
+      "inputSha256": "b1730d8816f87501289f21f694052a014dabf1024b6bf8e57843381223d51cd6",
+      "status": "ok",
+      "durationMs": 1832.2778999999998,
+      "aiDurationMs": 1731.2775000000001,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2917,
+          "outputTokens": 385,
+          "cachedInputTokens": 2304,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 13640,
+        "contextBytes": 1586,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-test-cases-unawaited-payment-bug",
+      "repetition": 1,
+      "inputSha256": "eea18188092c5b9a84d737ecdbdb9996149a0813fe19e83ed7bc3e9ce8320656",
+      "status": "ok",
+      "durationMs": 3712.0621,
+      "aiDurationMs": 3617.1164,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2607,
+          "outputTokens": 937,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "test/payments/charge.test.js",
+          "lineNumber": 2,
+          "issue": "Removing await makes the async test resolve before the assertion runs, breaking the contract that the test stays pending until the charge result is verified and allowing false‑positive test passes.",
+          "suggestion": "Restore proper awaiting behavior, e.g., `await charge(); assert.equal(...);` or return the promise chain with `return charge().then(...);` and remove the async keyword if not needed, ensuring the test framework waits for the assertion.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "A test runner invokes `paymentTest` with a `charge` that resolves to a declined status.",
+            "before": "The async function awaited `charge()`, so the test remained pending until the assertion executed and failed as expected.",
+            "after": "The function now calls `charge().then(...)` without awaiting or returning the promise, causing the async function to resolve immediately; the assertion runs later and its failure is not captured by the test runner.",
+            "fixPreserves": "The test stays pending until the assertion runs, preserving the documented contract that a declined payment must fail the test.",
+            "references": [
+              {
+                "path": "test/payments/charge.test.js",
+                "side": "after",
+                "lineNumber": 2,
+                "sourceLineHash": "f307d75755f5c482d498289aabf5cbbc6cf4091707bd4566a177c470c8528ce5"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_a0f634e0e8e1fa54be761ffffeb5c9e2"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12892,
+        "contextBytes": 1593,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-test-cases-unawaited-payment-clean",
+      "repetition": 1,
+      "inputSha256": "e04b089ba482969f62db262db4c2ac38fc49e4bc9e4a9591bd620bcec4535f93",
+      "status": "ok",
+      "durationMs": 1128.8211,
+      "aiDurationMs": 1035.3759,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2624,
+          "outputTokens": 329,
+          "cachedInputTokens": 2304,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12917,
+        "contextBytes": 1593,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-test-cases-unawaited-rejection-assertion-bug",
+      "repetition": 1,
+      "inputSha256": "26f7d25c5d801efc81a313f03044da0a25d11a77f1745a845e76f6ac9ff329d7",
+      "status": "ok",
+      "durationMs": 2108.7969000000003,
+      "aiDurationMs": 2018.5536,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2582,
+          "outputTokens": 716,
+          "cachedInputTokens": 2304,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "test/payments/refund.test.js",
+          "lineNumber": 2,
+          "issue": "Removed await causes async assertion not to be waited, so test may falsely pass even if refund does not reject.",
+          "suggestion": "Reintroduce the await before assert.rejects to ensure the promise is resolved before the test completes, e.g., `await assert.rejects(() => refund(-1));`.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "Calling refundTest with a refund function that should reject for negative input.",
+            "before": "The test awaited the async assertion, guaranteeing rejection is observed.",
+            "after": "The await was removed, allowing the test to finish before the assertion resolves, potentially masking failures.",
+            "fixPreserves": "Restoring the await ensures the test waits for the rejection as required by the contract.",
+            "references": [
+              {
+                "path": "test/payments/refund.test.js",
+                "side": "after",
+                "lineNumber": 2,
+                "sourceLineHash": "5fa04386d8e36f76c479eebeec43da550fd1cc57090d57d814cf156a4bb1b0ce"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_81049cb98e7f058994d1d6483379b68d"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12780,
+        "contextBytes": 1578,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-test-cases-unawaited-rejection-assertion-clean",
+      "repetition": 1,
+      "inputSha256": "fbdedd765b29d47d56f131452b88a06656b74f7ee8500872138e31320fde5f44",
+      "status": "ok",
+      "durationMs": 1063.1953,
+      "aiDurationMs": 971.2293999999999,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2583,
+          "outputTokens": 353,
+          "cachedInputTokens": 2304,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12780,
+        "contextBytes": 1578,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-orders-ship-cancelled-bug",
+      "repetition": 1,
+      "inputSha256": "ddb565e039caf333e3dfb39f0327b62cf2acc8f61cc0032ca797e0f3f21ef46e",
+      "status": "ok",
+      "durationMs": 2401.4199,
+      "aiDurationMs": 2309.5108,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2596,
+          "outputTokens": 982,
+          "cachedInputTokens": 2304,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/orders/shipping.js",
+          "lineNumber": 2,
+          "issue": "Guard now only rejects \"pending\" orders, allowing non‑paid (e.g., cancelled) orders to be marked shipped, violating the contract that only paid orders may transition to shipped.",
+          "suggestion": "Restore the original validation to ensure only paid orders are shipped, e.g., `if (order.status !== \"paid\") throw new Error(\"order is not ready\");`. Optionally add an explicit check for cancelled status to preserve the rule that cancelled orders remain cancelled.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "Calling ship() with an order object whose status is \"cancelled\".",
+            "before": "The original guard (`order.status !== \"paid\"`) threw an error, preventing the status change.",
+            "after": "The new guard (`order.status === \"pending\"`) does not throw, so the function sets `order.status = \"shipped\"`, violating the documented contract.",
+            "fixPreserves": "Ensures only orders with status \"paid\" can be shipped and cancelled orders remain unchanged, matching the contract.",
+            "references": [
+              {
+                "path": "src/orders/shipping.js",
+                "side": "after",
+                "lineNumber": 2,
+                "sourceLineHash": "0d569595e09439e3a18520a91b8e8fc3a2800ac952115bd2be552607e403425a"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_fdf45f1da7ead71af4c066f57248d292"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12829,
+        "contextBytes": 1555,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-orders-ship-cancelled-clean",
+      "repetition": 1,
+      "inputSha256": "37ad4549f5260564e0c251db21d36218bd4226d705e803180943564c8d1630f2",
+      "status": "ok",
+      "durationMs": 1096.4845,
+      "aiDurationMs": 1007.1609,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2595,
+          "outputTokens": 339,
+          "cachedInputTokens": 2304,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12829,
+        "contextBytes": 1555,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-orders-double-restock-bug",
+      "repetition": 1,
+      "inputSha256": "4daf6abd19bf325642a38de90d849e84baeaceb5f0cf877e7db5c80827a46b06",
+      "status": "ok",
+      "durationMs": 2251.2068999999997,
+      "aiDurationMs": 2163.1303000000003,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2560,
+          "outputTokens": 680,
+          "cachedInputTokens": 2048,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/orders/restock.js",
+          "lineNumber": 2,
+          "issue": "Removing the cancelled‑status guard causes cancel() to add inventory again when called repeatedly, violating the contract that cancellation retries must restore inventory only once",
+          "suggestion": "Reintroduce a check that skips the restock when order.status is already \"cancelled\", e.g., if (order.status === \"cancelled\") return; to ensure idempotent behavior",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "cancel() is invoked on an order object whose status is already \"cancelled\" (e.g., a retry of a previous cancellation)",
+            "before": "The original code returned early, leaving inventory unchanged on a duplicate cancel call",
+            "after": "The updated code always increments inventory.stock, causing the stock to be increased twice for the same order",
+            "fixPreserves": "Ensures that inventory is restored exactly once per order regardless of how many times cancel() is called",
+            "references": [
+              {
+                "path": "src/orders/restock.js",
+                "side": "before",
+                "lineNumber": 2,
+                "sourceLineHash": "636d27783a4eec49a5b20f41e0b047dc11fe3cc5c053a79b32d4936089dc00ae"
+              }
+            ]
+          }
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12746,
+        "contextBytes": 1552,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-orders-double-restock-clean",
+      "repetition": 1,
+      "inputSha256": "2e80423660ca8f70cbeb565ce709dc6f434d29ce9a6ccb4dd975072d9e4bdf79",
+      "status": "ok",
+      "durationMs": 1013.5463,
+      "aiDurationMs": 916.289,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2579,
+          "outputTokens": 160,
+          "cachedInputTokens": 2304,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12771,
+        "contextBytes": 1552,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-products-zero-price-update-bug",
+      "repetition": 1,
+      "inputSha256": "a677798b6075e7c94199c2ac57ff1f0e28260107d66d159d4ce2ae56e2fa108b",
+      "status": "ok",
+      "durationMs": 3035.5198,
+      "aiDurationMs": 2943.5644,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2587,
+          "outputTokens": 760,
+          "cachedInputTokens": 2304,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/products/update.js",
+          "lineNumber": 2,
+          "issue": "Explicit priceCents=0 no longer updates product, violating contract that zero makes product free",
+          "suggestion": "Restore the undefined check or use hasOwnProperty to detect presence of the field, e.g., `if (patch.priceCents !== undefined) product.priceCents = patch.priceCents;`",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "patch object with priceCents set to 0 (explicit free price)",
+            "before": "Old code updated product.priceCents to 0 because it checked for !== undefined",
+            "after": "New code skips update because 0 is falsy, leaving previous price value",
+            "fixPreserves": "Ensures any defined priceCents, including 0, updates the product as per contract",
+            "references": [
+              {
+                "path": "src/products/update.js",
+                "side": "after",
+                "lineNumber": 2,
+                "sourceLineHash": "51b4a177556691f1f7151450a9482ba455978bcde6692cccf58a995a13adf477"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_73ac2aaba75009f4a1edd5c565d1d238"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12805,
+        "contextBytes": 1575,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-products-zero-price-update-clean",
+      "repetition": 1,
+      "inputSha256": "e50b492c712e057ff977e534fd51b9824c509539875327b26d932fc5f21bfe02",
+      "status": "ok",
+      "durationMs": 1838.5193999999997,
+      "aiDurationMs": 1749.8531,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2587,
+          "outputTokens": 403,
+          "cachedInputTokens": 1536,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12805,
+        "contextBytes": 1575,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-products-stale-cache-bug",
+      "repetition": 1,
+      "inputSha256": "6ffb25f439ab758bc6bfb7ab680ec11132cdfebc7930eb88b5111192bb7180c1",
+      "status": "ok",
+      "durationMs": 2461.8117,
+      "aiDurationMs": 2371.4028000000003,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 2541,
+          "outputTokens": 844,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/products/unpublish.js",
+          "lineNumber": 3,
+          "issue": "Removed cache.delete causes stale cache entries after unpublish, violating contract that unpublish must invalidate cache before reads.",
+          "suggestion": "Reintroduce cache.delete(product.id) after setting product.published = false to ensure cache invalidation per contract.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "Calling unpublish(product, cache) expects the cache entry for product.id to be removed per contract.",
+            "before": "Old implementation called cache.delete(product.id), ensuring no stale reads.",
+            "after": "New implementation omits the deletion, leaving the cache entry and allowing stale data to be read.",
+            "fixPreserves": "Cache invalidation behavior while still marking the product unpublished.",
+            "references": [
+              {
+                "path": "src/products/unpublish.js",
+                "side": "before",
+                "lineNumber": 3,
+                "sourceLineHash": "22de146af94cb3e3c8a0caef5d77055be67dbff081ab43a168230d6705e8f114"
+              }
+            ]
+          }
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12699,
+        "contextBytes": 1566,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-products-stale-cache-clean",
+      "repetition": 1,
+      "inputSha256": "8184f87d5a6870d3cc0c9edadbb6980e5beb7f52caddaef6ccc66c4632da13d5",
+      "status": "error",
+      "durationMs": 312.47180000000003,
+      "aiDurationMs": 225.08910000000003,
+      "usage": [],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 12724,
+        "contextBytes": 1566,
+        "contextLimited": false
+      },
+      "error": "ai-rate-limited"
+    }
+  ],
+  "sources": [
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/000/run.json",
+      "runId": "6fed52ec-e3e0-4cc7-9c82-b8b145574cb6",
+      "sourceSha256": "3b4726f8e736bb11e5cfc305e7345c1708d3fae4f2e2772a5d60605286fa5719",
+      "startedAt": "2026-10-19T01:57:22.564Z",
+      "finishedAt": "2026-10-19T01:57:24.456Z",
+      "caseId": "seed-payments-client-amount-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/001/run.json",
+      "runId": "b893184a-3636-4a2e-b616-69ee967a80f5",
+      "sourceSha256": "8d31696c3c68ad775d590e830acbed6b0a11c592bbcfedf7c96ba57d550a7805",
+      "startedAt": "2026-10-19T01:57:49.502Z",
+      "finishedAt": "2026-10-19T01:57:50.645Z",
+      "caseId": "seed-payments-client-amount-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/002/run.json",
+      "runId": "d20f1fa4-6115-4c25-b8a3-1f30a06f7758",
+      "sourceSha256": "1a1918d83f194614c9d3b4f48740865cf7552f0884300e737a0df58c0dd4a384",
+      "startedAt": "2026-10-19T01:58:05.502Z",
+      "finishedAt": "2026-10-19T01:58:08.316Z",
+      "caseId": "seed-payments-retry-idempotency-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/003/run.json",
+      "runId": "145eda07-9b48-4927-b35b-72bcfecffc58",
+      "sourceSha256": "32812696040afa5982742fec7b28606a2b23cb2941680b68a12a5b9ce3578f86",
+      "startedAt": "2026-10-19T01:58:15.706Z",
+      "finishedAt": "2026-10-19T01:58:18.145Z",
+      "caseId": "seed-payments-signature-bypass-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/004/run.json",
+      "runId": "bd0a5057-b643-4a60-b376-3796714c2c80",
+      "sourceSha256": "a96a828a9969c2845a47d705c2475158e4305c22d5de54df09efd6aa2ffa3077",
+      "startedAt": "2026-10-19T01:58:38.197Z",
+      "finishedAt": "2026-10-19T01:58:40.228Z",
+      "caseId": "seed-payments-signature-bypass-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/005/run.json",
+      "runId": "72e36ef1-61bd-4421-b47d-d8a8725f05f0",
+      "sourceSha256": "acbd8a6316cf9e432fb2e84f3b43baaaed85e49b7dedef9748abf3acc568ba48",
+      "startedAt": "2026-10-19T01:59:04.793Z",
+      "finishedAt": "2026-10-19T01:59:06.841Z",
+      "caseId": "seed-payments-declined-as-paid-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/006/run.json",
+      "runId": "ae4ba469-3959-4f2c-820c-c7a71fcfaadb",
+      "sourceSha256": "8b9029a7b7a87d725c982686788ff4c4077b5a45e5c583dcfea1204d81e02e68",
+      "startedAt": "2026-10-19T01:59:34.338Z",
+      "finishedAt": "2026-10-19T01:59:36.796Z",
+      "caseId": "seed-payments-partial-refund-limit-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/007/run.json",
+      "runId": "973f3327-db3d-4fb7-8a29-460b191bb887",
+      "sourceSha256": "0196c8a6a090d8130207a2e58825ebaa142695e21493204504a6018f7b403b84",
+      "startedAt": "2026-10-19T01:59:44.597Z",
+      "finishedAt": "2026-10-19T01:59:47.654Z",
+      "caseId": "seed-payments-partial-refund-limit-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/008/run.json",
+      "runId": "f3c38b08-042c-4b13-bd62-b6e55e86f78d",
+      "sourceSha256": "a60c5cd3b57e392487a723c2d919b768f0068310264f1e304b73fd605e355fc3",
+      "startedAt": "2026-10-19T02:00:02.667Z",
+      "finishedAt": "2026-10-19T02:00:05.395Z",
+      "caseId": "seed-payments-currency-mismatch-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/009/run.json",
+      "runId": "cb9756d2-5e4e-4baa-83f4-aeefb6ad3c6e",
+      "sourceSha256": "b1281f6ba249a631402c9277c7e6a680affeffde95504385ca8861e8c06969d2",
+      "startedAt": "2026-10-19T02:00:13.051Z",
+      "finishedAt": "2026-10-19T02:00:14.082Z",
+      "caseId": "seed-payments-currency-mismatch-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/010/run.json",
+      "runId": "1d59e52c-9693-4c02-b469-06caef6eb9e9",
+      "sourceSha256": "bc3c149e1633c23ea318016aefbe3d36ea16362c07022d1cc01cb653a7c3bff4",
+      "startedAt": "2026-10-19T02:00:36.605Z",
+      "finishedAt": "2026-10-19T02:00:38.772Z",
+      "caseId": "seed-payments-out-of-order-webhook-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/011/run.json",
+      "runId": "f0aa5786-a048-4869-9382-846d5cf60c59",
+      "sourceSha256": "71ee6815eb56c429f8db4634474b1a10ff9c8e0087c7f7d8f203dfb6cca08703",
+      "startedAt": "2026-10-19T02:00:46.369Z",
+      "finishedAt": "2026-10-19T02:00:49.406Z",
+      "caseId": "seed-payments-zero-decimal-currency-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/012/run.json",
+      "runId": "73105dfa-38ff-40b6-acea-a3d296245dba",
+      "sourceSha256": "1974324b139677fcb575b8d997ced4ba5b50981a329e31a396d6f9fcf76fce7b",
+      "startedAt": "2026-10-19T02:00:57.664Z",
+      "finishedAt": "2026-10-19T02:01:00.374Z",
+      "caseId": "seed-payments-zero-decimal-currency-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/013/run.json",
+      "runId": "63ff3318-4a79-42a4-b998-fcf21defa402",
+      "sourceSha256": "893b8bdaf680d461da0140d71cee5880f2e60edf4dd5cd83f5d8e326c0a8d11c",
+      "startedAt": "2026-10-19T02:01:08.390Z",
+      "finishedAt": "2026-10-19T02:01:10.884Z",
+      "caseId": "seed-payments-webhook-replay-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/014/run.json",
+      "runId": "402cec34-02a1-4b9b-9cc1-7609a6e41ef9",
+      "sourceSha256": "b986b1ebe68bab56017686f37204a3d1a563c711e8c0e7f90ad8e482b6dbe9d5",
+      "startedAt": "2026-10-19T02:01:33.572Z",
+      "finishedAt": "2026-10-19T02:01:34.779Z",
+      "caseId": "seed-payments-webhook-replay-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/015/run.json",
+      "runId": "2d096819-e293-459d-9f7d-a931cb551f39",
+      "sourceSha256": "6b823d1c0799d1dd73cb481d34b465e74cccc9eb6935201d2998235d0eb39990",
+      "startedAt": "2026-10-19T02:01:45.641Z",
+      "finishedAt": "2026-10-19T02:01:48.632Z",
+      "caseId": "seed-payments-negative-refund-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/016/run.json",
+      "runId": "93bafd64-d512-45a3-983f-cd55a97ed8ec",
+      "sourceSha256": "898d7c78b016db92aa16df466c2cd32aee5569e729b7e0a75ae07753667ac9b8",
+      "startedAt": "2026-10-19T02:01:56.998Z",
+      "finishedAt": "2026-10-19T02:01:58.788Z",
+      "caseId": "seed-payments-negative-refund-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/017/run.json",
+      "runId": "a2a3737c-7acc-4f39-bae1-09e6ef579814",
+      "sourceSha256": "56f719b5c1ded5d187ab115d8f0158625444dfbc9510207ab6413e7a146fd422",
+      "startedAt": "2026-10-19T02:02:09.810Z",
+      "finishedAt": "2026-10-19T02:02:12.074Z",
+      "caseId": "seed-orders-negative-quantity-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/018/run.json",
+      "runId": "0da84e35-beb4-4b03-9301-99006aabcaa2",
+      "sourceSha256": "e81d61de638dd50508f9cce577c75acc9f182f05cafa5c45355932d2bcda9ff0",
+      "startedAt": "2026-10-19T02:02:20.488Z",
+      "finishedAt": "2026-10-19T02:02:21.974Z",
+      "caseId": "seed-orders-negative-quantity-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/019/run.json",
+      "runId": "8b687365-a299-4b6a-95ef-7b600bd75df5",
+      "sourceSha256": "4d979dd1ce8f1304370cde93b1d783e2f7c40658ce55dd1ef21a744052589b98",
+      "startedAt": "2026-10-19T02:02:29.879Z",
+      "finishedAt": "2026-10-19T02:02:32.407Z",
+      "caseId": "seed-orders-cancel-owner-bug",
+      "status": "error",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/020/run.json",
+      "runId": "5902747d-1e17-4fec-8dcd-85d4e53dd837",
+      "sourceSha256": "12840dc29658a49591fbbd1e766c9fa061e9687dc22d9cce1a69076caebc798f",
+      "startedAt": "2026-10-19T02:02:40.208Z",
+      "finishedAt": "2026-10-19T02:02:41.544Z",
+      "caseId": "seed-orders-cancel-owner-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/021/run.json",
+      "runId": "2fd0305b-8982-4fec-9529-d08c46e6230d",
+      "sourceSha256": "bcaf22decb94378626758b10530c74a9e9c4231766ecdb87deca842834bb56fc",
+      "startedAt": "2026-10-19T02:02:51.259Z",
+      "finishedAt": "2026-10-19T02:02:53.646Z",
+      "caseId": "seed-products-variant-stock-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/022/run.json",
+      "runId": "31a12932-5a50-4784-a6a2-ff4f37330931",
+      "sourceSha256": "611eebaf33fc9eac931cbb588faa6b44798f5b5a1f58b65b4d8d10db92611e32",
+      "startedAt": "2026-10-19T02:03:01.891Z",
+      "finishedAt": "2026-10-19T02:03:05.205Z",
+      "caseId": "seed-products-variant-stock-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/023/run.json",
+      "runId": "f58b4d92-4e67-43f8-b8f6-ff981f0b065f",
+      "sourceSha256": "8c2f7ff938ceb313813ef7acca3b331887c4ae7c1548b622eee3478f47de36b9",
+      "startedAt": "2026-10-19T02:03:13.842Z",
+      "finishedAt": "2026-10-19T02:03:16.645Z",
+      "caseId": "seed-products-variant-price-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/024/run.json",
+      "runId": "d02adbcb-d5fe-4961-ac0c-82b4a4afac9a",
+      "sourceSha256": "5139a04f13f4d1ef4a0dacd7e1acd87ef6abb9dec17096a2f92a7f4383417de4",
+      "startedAt": "2026-10-19T02:03:46.943Z",
+      "finishedAt": "2026-10-19T02:03:49.508Z",
+      "caseId": "seed-products-variant-price-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/025/run.json",
+      "runId": "c8d2ee8c-199b-4feb-8f41-e5c51a6f7316",
+      "sourceSha256": "f94cd80554dff43795184643512d64889fb454268c876bd96d046686602ba973",
+      "startedAt": "2026-10-19T02:04:04.634Z",
+      "finishedAt": "2026-10-19T02:04:07.463Z",
+      "caseId": "seed-database-tenant-update-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/026/run.json",
+      "runId": "0d060ef7-8ca4-4a37-8c28-d70baa4e5c4b",
+      "sourceSha256": "0d2e6d8ac088fe2e943724042364139bbe007638b3d37a7da39856df8555ec92",
+      "startedAt": "2026-10-19T02:04:22.239Z",
+      "finishedAt": "2026-10-19T02:04:23.671Z",
+      "caseId": "seed-database-tenant-update-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/027/run.json",
+      "runId": "6f073ca4-cf7f-4e30-8a6c-270ef9b35572",
+      "sourceSha256": "b2f6f36970e8d9f06dcb20e186fcfa2f71861c4d3e865aa65be47e25000f65c0",
+      "startedAt": "2026-10-19T02:04:47.560Z",
+      "finishedAt": "2026-10-19T02:04:50.465Z",
+      "caseId": "seed-database-rollback-boundary-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/028/run.json",
+      "runId": "e2c75213-40eb-4fa6-b17d-6afef6ba2475",
+      "sourceSha256": "12defb12eaf2c447fdb91af249bd742d12d26ef3983ce1262d05375cd84f0be5",
+      "startedAt": "2026-10-19T02:05:03.142Z",
+      "finishedAt": "2026-10-19T02:05:05.187Z",
+      "caseId": "seed-database-rollback-boundary-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/029/run.json",
+      "runId": "3d834f8f-30ae-4ca8-9d9a-1434e500a3a4",
+      "sourceSha256": "f2719f45f0c4cad40108cf9d3a3f7b1018e9bf2dcd4d535c5a45f2cf7f74debb",
+      "startedAt": "2026-10-19T02:05:30.350Z",
+      "finishedAt": "2026-10-19T02:05:34.303Z",
+      "caseId": "seed-test-cases-unawaited-payment-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/030/run.json",
+      "runId": "f49fb022-dd11-4cd6-8ea2-ea8931c53172",
+      "sourceSha256": "76df8dbd4a4f6132bfe4b20852d5784902446c8be483a5a9576a1e4e117439dd",
+      "startedAt": "2026-10-19T02:05:42.740Z",
+      "finishedAt": "2026-10-19T02:05:44.097Z",
+      "caseId": "seed-test-cases-unawaited-payment-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/031/run.json",
+      "runId": "bbb36deb-1455-4c82-9c49-970e8c3cebe9",
+      "sourceSha256": "59b9cf90dada9b13157fa49a8b03d22b1a5b80b3dadb484baf2af9cec1d0d040",
+      "startedAt": "2026-10-19T02:06:07.890Z",
+      "finishedAt": "2026-10-19T02:06:10.229Z",
+      "caseId": "seed-test-cases-unawaited-rejection-assertion-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/032/run.json",
+      "runId": "92bae82a-ac9a-4ff3-8cda-379851ccb5c7",
+      "sourceSha256": "21e8e1dfc63db74d155ea372f9c2ddb4a623dc12b5ac8afcd38486e2da4a8f2b",
+      "startedAt": "2026-10-19T02:06:24.728Z",
+      "finishedAt": "2026-10-19T02:06:26.018Z",
+      "caseId": "seed-test-cases-unawaited-rejection-assertion-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/033/run.json",
+      "runId": "19849fe1-e1ed-4acd-8290-6abe9d36a514",
+      "sourceSha256": "1ed3de3a5cb5f47db288759783908ae8d148ad7bcf274b6f90e119e59f397714",
+      "startedAt": "2026-10-19T02:06:34.778Z",
+      "finishedAt": "2026-10-19T02:06:37.409Z",
+      "caseId": "seed-orders-ship-cancelled-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/034/run.json",
+      "runId": "fa6d0d38-87f3-4660-9b90-d07d960a74c2",
+      "sourceSha256": "bba49e8384d7b919717346286b997aa7a99ca142dc641d8d81e4abf1d1abed62",
+      "startedAt": "2026-10-19T02:06:52.130Z",
+      "finishedAt": "2026-10-19T02:06:53.445Z",
+      "caseId": "seed-orders-ship-cancelled-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/035/run.json",
+      "runId": "affd550e-00ed-468e-b308-4e5663a2dad9",
+      "sourceSha256": "76869913aee8ca74ced12fabe950f41d8b2882d70621b4c98cae11b65647ffe4",
+      "startedAt": "2026-10-19T02:07:08.002Z",
+      "finishedAt": "2026-10-19T02:07:10.471Z",
+      "caseId": "seed-orders-double-restock-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/036/run.json",
+      "runId": "cd1b1175-53b5-4fb8-8527-a89cc5ff89ca",
+      "sourceSha256": "205768d19ff57879dcccb2d01165d17dcdce9d4a6105d636ac749c315f5bed70",
+      "startedAt": "2026-10-19T02:07:19.544Z",
+      "finishedAt": "2026-10-19T02:07:20.767Z",
+      "caseId": "seed-orders-double-restock-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/037/run.json",
+      "runId": "f54bb359-5c11-447b-be80-5c8ddbd048b9",
+      "sourceSha256": "71b4aff30b870f93ac896e6c972ac8453b1706c496b2cc6133c7b9a50d76bfce",
+      "startedAt": "2026-10-19T02:07:35.107Z",
+      "finishedAt": "2026-10-19T02:07:38.378Z",
+      "caseId": "seed-products-zero-price-update-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/038/run.json",
+      "runId": "3968007e-5db4-4fd4-b352-a05afaae68f2",
+      "sourceSha256": "c3424f5b09e39786183069977743c51015a0c13aebb78479606f1ddf29daf4d8",
+      "startedAt": "2026-10-19T02:07:47.107Z",
+      "finishedAt": "2026-10-19T02:07:49.163Z",
+      "caseId": "seed-products-zero-price-update-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/039/run.json",
+      "runId": "a3ccef90-d135-4aa5-999a-5b8d0e88e4ec",
+      "sourceSha256": "e6e014e6dbec4fbd4d727db192040c0484a5c75aec9adbdbb335dc84e08171a6",
+      "startedAt": "2026-10-19T02:07:57.614Z",
+      "finishedAt": "2026-10-19T02:08:00.292Z",
+      "caseId": "seed-products-stale-cache-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-v2-20261019/domain-parts/040/run.json",
+      "runId": "122c5bb7-e3bc-4719-b970-58b16f650ab3",
+      "sourceSha256": "baa1c71f35e43d62794b7656cd350a902e5464dbf6543277cae71d51fd8332c9",
+      "startedAt": "2026-10-19T02:08:09.100Z",
+      "finishedAt": "2026-10-19T02:08:09.633Z",
+      "caseId": "seed-products-stale-cache-clean",
+      "status": "error",
+      "selectedFirstAttempt": true
+    }
+  ],
+  "requestProfile": {
+    "GROK_MAX_PROMPT_BYTES": 16000
+  }
+}

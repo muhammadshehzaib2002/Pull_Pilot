@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "runId": "19d32a0c-188e-46b8-a130-3263bd57f4ab",
+  "corpusSha256": "180bde406d3f8108e6f9da601bbcf1daa08b22ac910aeda708d843d0c3e73520",
+  "reviewer": "Codex source/contract audit; independent human adjudication pending",
+  "method": "Manual source audit against frozen targets and contracts, authored semantic proofs, and pinned upstream regression evidence. Not blinded or independent human validation.",
+  "labels": [
+    {
+      "findingId": "da53404160d6da8afa2d53cb",
+      "caseId": "confirm-sindresorhus-p-map-69-bug",
+      "verdict": "tp",
+      "bugId": "sindresorhus-p-map-69",
+      "rationale": "For a supported iterable yielding Promise<Element>, removing await passes the promise itself to a mapper expecting Element. Awaiting before invocation restores the declared resolved-element contract.",
+      "candidates": [
+        "sindresorhus-p-map-69"
+      ],
+      "inputSha256": "8afd6fe644f6ef06f835a5348a72a340a2d614ad89fc70a2746c32e895c160c0",
+      "findingSha256": "534a24f5c057cf22b79edc427f316d8d27604a3a504b66c0a4bcdbadb3a86b77"
+    },
+    {
+      "findingId": "e9d20e81b19d09ec11925713",
+      "caseId": "confirm-sindresorhus-p-map-69-clean",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "Although the counter is not decremented on the rejection path, catch sets isDone and returns an error, and the consumer throws it. No continued processing or deadlock follows from that retained counter. Mapper rejection already had the same terminal-counter behavior before this change. Removing await would reintroduce the actual promise-valued-input regression.",
+      "candidates": [],
+      "inputSha256": "33a42ecd4998114addb89b45a3f25bc2cb1afc4d2598d183bdd8284f340ae1d4",
+      "findingSha256": "dc67fc06ef61c6560b9b13adbf8cda1ab2a59ddbc003366dbb4d3f9b7b38d8f2"
+    },
+    {
+      "findingId": "60be83473053c8d3c4052f94",
+      "caseId": "confirm-sindresorhus-p-map-77-bug",
+      "verdict": "tp",
+      "bugId": "sindresorhus-p-map-77",
+      "rationale": "The changed counter excludes pending iterator.next calls, so the consumer can spawn another pending read while backpressure exceeds concurrency; both can later start mappers beyond the configured bound. Counting before awaiting next, including the done decrement, restores the upstream concurrency contract.",
+      "candidates": [
+        "sindresorhus-p-map-77"
+      ],
+      "inputSha256": "963544f09367d16e245105c00161410e9bbcab93f3575ce1c0f659498c2378d2",
+      "findingSha256": "8cdbc5ae1d96a48e90f1518f642edbdfbd3358f1e49ff05161d516466eb419e7"
+    },
+    {
+      "findingId": "0942f056ab264ba5188a34a2",
+      "caseId": "confirm-sindresorhus-p-map-77-clean",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "A rejected iterator.next rejects the queued promise and propagates from the async generator consumer; iteration terminates instead of waiting indefinitely for this counter to decrease. No contract requiring continuation after that terminal failure is supplied. Moving the increment back after next reintroduces the concurrency defect. The warning mistakes terminal state for an observable deadlock.",
+      "candidates": [],
+      "inputSha256": "59bc5bc91e3c128aa8881200add2935f7c5a49d0908b94a745b1665bcff4fc41",
+      "findingSha256": "6643e2c579a12fd7fac15f09074eb32f9b06690ef18d9575631aba587d7cab08"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "runId": "68c85dfd-9cab-4e1b-9e7d-fc6eab666284",
+  "corpusSha256": "11222cbe5c1a6a0ef5dc0734b6e86f756b3d91d32445a2ebfdfe779e6af96733",
+  "reviewer": "Codex source/contract audit; independent human adjudication pending",
+  "method": "Manual source audit against frozen targets and contracts, authored semantic proofs, and pinned upstream regression evidence. Not blinded or independent human validation.",
+  "labels": [
+    {
+      "findingId": "5426bbbb431425b6caeab022",
+      "caseId": "holdout-sindresorhus-p-map-88-clean",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "Mapper indexes denote original iterable positions, not successful-callback counts or callback start order. Capturing before await preserves those positions even when a value rejects or is delayed. The suggested move after await reinstates settlement-order indexes, exactly the known regression; source rejection also terminates iteration.",
+      "candidates": [],
+      "inputSha256": "0882ccf8eacbc7eb16ab9ec1b70cc888b5d6fc0e52dd929dbc827a239c713f14",
+      "findingSha256": "75ed5dc14860f26989d3268890e24ca12bca610a27f94f27c6d7ffbce3df0be1"
+    }
+  ]
+}
