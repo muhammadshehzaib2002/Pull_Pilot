@@ -7,6 +7,7 @@ import { POLL_ENABLED, POLL_INTERVAL_MS } from '../utils/constants';
 import { QuotaService } from '../services/quota.service';
 import { safeErrorMetadata } from '../utils/safe-error';
 import { pollerHeadKey, POLLER_CACHE_TTL_SECONDS } from './poller-cache';
+import { createCommitReview } from '../services/commit-review.service';
 
 type PolledRepo = {
   id: string;
@@ -96,17 +97,12 @@ async function queueReview(
   referenceId: string,
   payloadSnapshot: { headSha: string; baseSha: string },
 ) {
-  // The poller can observe the same head SHA twice (a webhook arriving between
-  // two poll ticks, or a page boundary straddling a push). Persist the SHA and
-  // let the unique index drop the repeat instead of double-reviewing.
-  const job = await prisma.analysisJob.create({
-    data: {
-      repositoryId: repo.id,
-      eventType,
-      referenceId,
-      commitSha: payloadSnapshot.headSha,
-      status: 'QUEUED',
-    },
+  // Share the webhook claim protocol, including cross-event duplicates.
+  const claim = await createCommitReview({
+    repositoryId: repo.id,
+    eventType,
+    referenceId,
+    commitSha: payloadSnapshot.headSha,
   }).catch((err: unknown) => {
     const isDuplicate =
       (err as { code?: string })?.code === 'P2002' ||
@@ -115,10 +111,11 @@ async function queueReview(
     throw err;
   });
 
-  if (!job) {
+  if (!claim?.created) {
     console.log(`♻️  Poller skipped ${eventType} ${referenceId} for ${repo.fullName} — already reviewed at ${payloadSnapshot.headSha.slice(0, 7)}`);
     return;
   }
+  const job = claim.job;
 
   const reservation = await QuotaService.reserveReview(repo.installationId, repo.isPrivate, repo.user.id, job.id);
   if (!reservation.allowed) {

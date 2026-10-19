@@ -8,6 +8,7 @@ const {
   mockDeleteWebhook,
   mockGetRepo,
   mockGetPullRequest,
+  mockListPulls,
   mockGetContent,
   mockCreateIssueComment,
   mockGetTree,
@@ -25,6 +26,7 @@ const {
   const mockDeleteWebhook = vi.fn();
   const mockGetRepo = vi.fn();
   const mockGetPullRequest = vi.fn();
+  const mockListPulls = vi.fn();
   const mockGetContent = vi.fn();
   const mockCreateIssueComment = vi.fn();
   const mockGetTree = vi.fn();
@@ -45,6 +47,7 @@ const {
       getContent: mockGetContent,
     };
     this.pulls = {
+      list: mockListPulls,
       createReviewComment: mockCreateReviewComment,
       get: mockGetPullRequest,
       listReviewComments: mockListReviewComments,
@@ -67,6 +70,7 @@ const {
     mockDeleteWebhook,
     mockGetRepo,
     mockGetPullRequest,
+    mockListPulls,
     mockGetContent,
     mockCreateIssueComment,
     mockGetTree,
@@ -102,6 +106,41 @@ describe('GitHubService', () => {
     it('initializes Octokit with the provided token', () => {
       new GitHubService('ghp_xyz');
       expect(Octokit).toHaveBeenCalledWith({ auth: 'ghp_xyz' });
+    });
+  });
+
+  describe('findOpenPullRequestForHead', () => {
+    const pull = { number: 7, head: { sha: 'sha', repo: { id: 123 } }, base: { sha: 'base' } };
+    beforeEach(() => { mockListPulls.mockReset(); });
+
+    it('filters by branch and matches the exact commit and repository', async () => {
+      mockListPulls.mockResolvedValue({ data: [
+        { ...pull, head: { sha: 'old', repo: { id: 123 } } },
+        { ...pull, head: { sha: 'sha', repo: { id: 456 } } },
+        pull,
+      ] });
+      expect(await svc.findOpenPullRequestForHead('o', 'r', 'feature/nested', 'sha', 123)).toEqual(pull);
+      expect(mockListPulls).toHaveBeenCalledWith({
+        owner: 'o', repo: 'r', state: 'open', head: 'o:feature/nested',
+        sort: 'created', direction: 'asc', per_page: 100, page: 1,
+      });
+    });
+
+    it('continues through full pages instead of missing older PRs', async () => {
+      mockListPulls.mockResolvedValueOnce({ data: Array.from({ length: 100 }, () => ({ ...pull, head: { sha: 'other' } })) })
+        .mockResolvedValueOnce({ data: [pull] });
+      expect(await svc.findOpenPullRequestForHead('o', 'r', 'branch', 'sha', 123)).toEqual(pull);
+      expect(mockListPulls).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 }));
+    });
+
+    it('returns null when there is no matching open PR', async () => {
+      mockListPulls.mockResolvedValue({ data: [] });
+      expect(await svc.findOpenPullRequestForHead('o', 'r', 'branch', 'sha', 123)).toBeNull();
+    });
+
+    it('propagates lookup errors so a push cannot silently lose PR comments', async () => {
+      mockListPulls.mockRejectedValue(new Error('GitHub unavailable'));
+      await expect(svc.findOpenPullRequestForHead('o', 'r', 'branch', 'sha', 123)).rejects.toThrow('GitHub unavailable');
     });
   });
 

@@ -10,6 +10,11 @@ const {
   mockRepoUpdateMany,
   mockRepoUpsert,
   mockJobCreate,
+  mockJobFindFirst,
+  mockJobUpdate,
+  mockFindPull,
+  mockIssueComment,
+  transactionState,
   mockQueueAdd,
   mockInstallationUpsert,
   mockInstallationDeleteMany,
@@ -27,6 +32,11 @@ const {
   mockRepoUpdateMany: vi.fn(),
   mockRepoUpsert: vi.fn(),
   mockJobCreate: vi.fn(),
+  mockJobFindFirst: vi.fn(),
+  mockJobUpdate: vi.fn(),
+  mockFindPull: vi.fn(),
+  mockIssueComment: vi.fn(),
+  transactionState: { tail: Promise.resolve() },
   mockQueueAdd: vi.fn(),
   mockInstallationUpsert: vi.fn(),
   mockInstallationDeleteMany: vi.fn(),
@@ -49,7 +59,16 @@ vi.mock('../config/prisma', () => ({
       deleteMany: mockInstallationDeleteMany,
       findUnique: mockInstallationFindUnique,
     },
-    analysisJob: { create: mockJobCreate },
+    analysisJob: { create: mockJobCreate, findFirst: mockJobFindFirst, update: mockJobUpdate },
+    $transaction: (run: any) => {
+      // Model PostgreSQL serialization for concurrent controller deliveries.
+      const result = transactionState.tail.then(() => run({
+        $queryRaw: vi.fn(async () => []),
+        analysisJob: { create: mockJobCreate, findFirst: mockJobFindFirst },
+      }));
+      transactionState.tail = result.then(() => undefined, () => undefined);
+      return result;
+    },
     usageLedger: { upsert: vi.fn() },
     cachedFile: { deleteMany: mockCachedFileDeleteMany },
     cachedImport: { deleteMany: vi.fn(async () => ({ count: 0 })) },
@@ -59,6 +78,12 @@ vi.mock('../config/prisma', () => ({
 vi.mock('../config/queue', () => ({
   analysisQueue: { add: mockQueueAdd },
 }));
+
+vi.mock('../services/github-app.service', () => ({ GitHubAppService: {
+  getInstallationService: vi.fn(async () => ({
+    findOpenPullRequestForHead: mockFindPull, createIssueComment: mockIssueComment,
+  })),
+} }));
 
 vi.mock('../services/quota.service', () => ({
   QuotaService: {
@@ -71,9 +96,13 @@ vi.mock('../services/quota.service', () => ({
 import { WebhookController } from './webhook.controller';
 import { mockReq, mockRes } from '../test-utils/express-mocks';
 import { cancelDisconnectedReviews } from '../workers/review-recovery';
+import { QuotaService } from '../services/quota.service';
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mockJobFindFirst.mockReset().mockResolvedValue(null);
+  mockFindPull.mockReset().mockResolvedValue(null);
+  vi.mocked(QuotaService.checkQuota).mockResolvedValue({ allowed: true, usage: { current: 0, limit: 50 } } as any);
 });
 
 describe('WebhookController.handleGitHubEvent — ping', () => {
@@ -699,5 +728,122 @@ describe('WebhookController idempotency — payloads with no head SHA', () => {
     );
 
     expect(res.status).not.toHaveBeenCalledWith(500);
+  });
+});
+
+describe('WebhookController — one automatic review per repository/commit', () => {
+  let rows: any[];
+  const repo = { id: 'r1', userId: 'owner', installationId: 'inst', isActive: true, isPrivate: true };
+  const pr = { number: 7, head: { sha: 'head-sha' }, base: { sha: 'pr-base-sha' } };
+  const pushBody = () => ({
+    repository: { id: 123, full_name: 'o/r', private: true }, installation: { id: 555 },
+    ref: 'refs/heads/feature/nested', before: 'previous-push-sha', after: 'head-sha',
+  });
+  const prBody = () => ({ ...pushBody(), action: 'synchronize', pull_request: pr });
+  const deliver = async (event: string, body: any) => {
+    const res = mockRes();
+    await WebhookController.handleGitHubEvent(mockReq({ headers: { 'x-github-event': event }, body }), res);
+    return res;
+  };
+
+  beforeEach(() => {
+    rows = [];
+    mockRepoFindFirst.mockReset().mockResolvedValue(repo);
+    mockJobCreate.mockReset().mockImplementation(async ({ data }: any) => {
+      const row = { id: `job-${rows.length + 1}`, ...data };
+      rows.push(row);
+      return row;
+    });
+    mockJobFindFirst.mockImplementation(async ({ where }: any) => rows.find(row =>
+      row.repositoryId === where.repositoryId && row.commitSha === where.commitSha) ?? null);
+    mockFindPull.mockResolvedValue(pr);
+  });
+
+  it.each(['push-first', 'pr-first', 'concurrent'])(
+    'queues one PR review and reserves quota once when deliveries are %s', async order => {
+      const deliveries: [string, any][] = order === 'pr-first'
+        ? [['pull_request', prBody()], ['push', pushBody()]]
+        : [['push', pushBody()], ['pull_request', prBody()]];
+      const responses = order === 'concurrent'
+        ? await Promise.all(deliveries.map(([event, body]) => deliver(event, body)))
+        : [await deliver(...deliveries[0]!), await deliver(...deliveries[1]!)];
+      expect(responses.map(response => response.status.mock.calls[0]![0]).sort()).toEqual([200, 202]);
+      expect(responses.some(response => response.json.mock.calls[0]![0].status === 'DUPLICATE')).toBe(true);
+      expect(mockJobCreate).toHaveBeenCalledTimes(1);
+      expect(QuotaService.checkQuota).toHaveBeenCalledTimes(1);
+      expect(QuotaService.reserveReview).toHaveBeenCalledExactlyOnceWith('inst', true, 'owner', 'job-1');
+      expect(mockQueueAdd).toHaveBeenCalledExactlyOnceWith('analyze-PULL_REQUEST-7', expect.objectContaining({
+        eventType: 'PULL_REQUEST', referenceId: '7', githubInstallationId: '555',
+        payloadSnapshot: { headSha: 'head-sha', baseSha: 'pr-base-sha' },
+      }), { jobId: 'job-1' });
+      expect(mockFindPull).toHaveBeenCalledWith('o', 'r', 'feature/nested', 'head-sha', 123);
+    },
+  );
+
+  it('does not charge a PR after an earlier standalone push review', async () => {
+    mockFindPull.mockResolvedValue(null);
+    await deliver('push', pushBody());
+    const second = await deliver('pull_request', prBody());
+    expect(second.json).toHaveBeenCalledWith({ status: 'DUPLICATE', jobId: 'job-1' });
+    expect(mockQueueAdd).toHaveBeenCalledTimes(1);
+    expect(QuotaService.reserveReview).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps push-only reviews when the branch has no open PR', async () => {
+    mockFindPull.mockResolvedValue(null);
+    await deliver('push', pushBody());
+    expect(mockQueueAdd).toHaveBeenCalledWith('analyze-PUSH-head-sha', expect.objectContaining({
+      eventType: 'PUSH', payloadSnapshot: { headSha: 'head-sha', baseSha: 'previous-push-sha' },
+    }), { jobId: 'job-1' });
+  });
+
+  it('still reviews a new commit on the same PR', async () => {
+    await deliver('pull_request', prBody());
+    await deliver('pull_request', { ...prBody(), pull_request: { ...pr, head: { sha: 'new-head' } } });
+    expect(mockQueueAdd).toHaveBeenCalledTimes(2);
+    expect(QuotaService.reserveReview).toHaveBeenCalledTimes(2);
+  });
+
+  it('allows the same SHA in another connected repository', async () => {
+    await deliver('pull_request', prBody());
+    mockRepoFindFirst.mockResolvedValue({ ...repo, id: 'r2' });
+    await deliver('pull_request', prBody());
+    expect(mockQueueAdd).toHaveBeenCalledTimes(2);
+    expect(QuotaService.reserveReview).toHaveBeenCalledTimes(2);
+  });
+
+  it('recognizes a duplicate even after its first reservation exhausts quota', async () => {
+    await deliver('pull_request', prBody());
+    vi.mocked(QuotaService.checkQuota).mockResolvedValue({ allowed: false, usage: { current: 50, limit: 50 } } as any);
+    const duplicate = await deliver('push', pushBody());
+    expect(duplicate.json).toHaveBeenCalledWith({ status: 'DUPLICATE', jobId: 'job-1' });
+    expect(QuotaService.checkQuota).toHaveBeenCalledTimes(1);
+    expect(mockIssueComment).not.toHaveBeenCalled();
+    expect(QuotaService.reserveReview).toHaveBeenCalledTimes(1);
+  });
+
+  it('records one skipped job and posts one quota notice for duplicate blocked deliveries', async () => {
+    vi.mocked(QuotaService.checkQuota).mockResolvedValue({
+      allowed: false, reason: 'limit reached', usage: { current: 50, limit: 50 },
+    } as any);
+    await deliver('push', pushBody());
+    const duplicate = await deliver('pull_request', prBody());
+    expect(duplicate.json).toHaveBeenCalledWith({ status: 'DUPLICATE', jobId: 'job-1' });
+    expect(mockJobCreate).toHaveBeenCalledTimes(1);
+    expect(mockJobUpdate).toHaveBeenCalledWith({ where: { id: 'job-1' }, data: {
+      status: 'SKIPPED', results: { reason: 'quota-exceeded', details: 'limit reached' },
+    } });
+    expect(mockIssueComment).toHaveBeenCalledTimes(1);
+    expect(QuotaService.reserveReview).not.toHaveBeenCalled();
+    expect(mockQueueAdd).not.toHaveBeenCalled();
+  });
+
+  it('fails without charging when the GitHub PR lookup is unavailable', async () => {
+    mockFindPull.mockRejectedValueOnce(new Error('GitHub unavailable'));
+    const res = await deliver('push', pushBody());
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(mockJobCreate).not.toHaveBeenCalled();
+    expect(QuotaService.reserveReview).not.toHaveBeenCalled();
+    expect(mockQueueAdd).not.toHaveBeenCalled();
   });
 });

@@ -354,6 +354,19 @@ export class GitHubService {
     return data;
   }
 
+  /** Find the PR for a branch push, including repos with many open PRs. */
+  async findOpenPullRequestForHead(owner: string, repo: string, branch: string, sha: string, repositoryId: number) {
+    for (let page = 1; ; page++) {
+      const { data } = await this.octokit.pulls.list({
+        owner, repo, state: 'open', head: `${owner}:${branch}`,
+        sort: 'created', direction: 'asc', per_page: 100, page,
+      });
+      const match = data.find(pull => pull.head.sha === sha && pull.head.repo?.id === repositoryId);
+      if (match) return match;
+      if (data.length < 100) return null;
+    }
+  }
+
   /**
    * Fetches raw content of a file from a repository at a specific branch/ref.
    * Returns null if the file does not exist (404).

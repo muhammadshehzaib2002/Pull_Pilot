@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-const { pollSettings, mockRepoFindMany, mockRepoUpdate, mockJobCreate, mockQueueAdd, mockRedisGet, mockRedisSet } =
+const { pollSettings, mockRepoFindMany, mockRepoUpdate, mockJobCreate, mockJobFindFirst, mockQueueAdd, mockRedisGet, mockRedisSet } =
   vi.hoisted(() => ({
     pollSettings: { enabled: true },
     mockRepoFindMany: vi.fn(),
     mockRepoUpdate: vi.fn(),
     mockJobCreate: vi.fn(),
+    mockJobFindFirst: vi.fn(),
     mockQueueAdd: vi.fn(),
     mockRedisGet: vi.fn(),
     mockRedisSet: vi.fn(),
@@ -15,6 +16,10 @@ vi.mock('../config/prisma', () => ({
   default: {
     repository: { findMany: mockRepoFindMany, update: mockRepoUpdate },
     analysisJob: { create: mockJobCreate },
+    $transaction: async (run: any) => run({
+      $queryRaw: vi.fn(async () => []),
+      analysisJob: { create: mockJobCreate, findFirst: mockJobFindFirst },
+    }),
   },
 }));
 
@@ -59,6 +64,7 @@ beforeEach(() => {
   pollSettings.enabled = true;
   process.env.GITHUB_ACCESS_TOKEN = 'ghp-bot';
   mockJobCreate.mockResolvedValue({ id: 'job-1' });
+  mockJobFindFirst.mockReset().mockResolvedValue(null);
   mockRedisGet.mockResolvedValue(null);
 });
 
@@ -172,6 +178,20 @@ describe('repo poller — pull requests', () => {
     mockRedisGet.mockResolvedValueOnce(null);
     mockJobCreate.mockRejectedValueOnce({ code: 'P2002' });
     await pollRepositoriesOnce(fakeGitHub({ headSha: 'sha-A', pulls: [pr] }));
+    expect(mockQueueAdd).not.toHaveBeenCalled();
+    const { QuotaService } = await import('../services/quota.service');
+    expect(QuotaService.reserveReview).not.toHaveBeenCalled();
+    expect(mockRedisSet).toHaveBeenCalledWith(pollerHeadKey('r-1', 7), 'pr-head', 'EX', 604800);
+  });
+
+  it('does not charge a PR head already reviewed by a PUSH webhook', async () => {
+    mockRepoFindMany.mockResolvedValueOnce([repoRow({ lastScannedSha: 'sha-A' })]);
+    mockJobFindFirst.mockResolvedValueOnce({ id: 'existing-push' });
+    await pollRepositoriesOnce(fakeGitHub({ headSha: 'sha-A', pulls: [pr] }));
+    expect(mockJobFindFirst).toHaveBeenCalledWith({
+      where: { repositoryId: 'r-1', commitSha: 'pr-head' }, select: { id: true },
+    });
+    expect(mockJobCreate).not.toHaveBeenCalled();
     expect(mockQueueAdd).not.toHaveBeenCalled();
     const { QuotaService } = await import('../services/quota.service');
     expect(QuotaService.reserveReview).not.toHaveBeenCalled();

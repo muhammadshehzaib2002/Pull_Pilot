@@ -4,6 +4,7 @@ import prisma from '../config/prisma';
 import { QuotaService } from '../services/quota.service';
 import { GitHubAppService } from '../services/github-app.service';
 import { RepositoryContextCache } from '../services/repository-context-cache.service';
+import { createCommitReview } from '../services/commit-review.service';
 
 export class WebhookController {
   static async handleGitHubEvent(req: Request, res: Response) {
@@ -103,20 +104,8 @@ export class WebhookController {
         return res.status(200).json({ status: 'SKIPPED', reason: 'unsupported-event-type' });
       }
 
-      // 5a. Resolve the head SHA, and refuse the delivery if we cannot.
-      //
-      // The head SHA is the identity of a review. It is the column in
-      // @@unique([repositoryId, eventType, referenceId, commitSha]) that makes
-      // redelivery a no-op, and it is what the worker anchors the diff fetch to.
-      // PostgreSQL treats NULLs as distinct inside a unique constraint, so a
-      // payload without a resolvable SHA can never match an earlier row: every
-      // redelivery would queue another review and spend the quota again. That
-      // defeats the guarantee the index exists to provide.
-      //
-      // Declining is also the honest answer on review quality grounds — with no
-      // head SHA there is no commit for the diff to be taken against, so the
-      // "review" could not have been meaningful. Checked here, before the quota
-      // gate, so a declined delivery leaves no trace beyond a SKIPPED row.
+      // A repository/commit identifies an automatic review, across event types.
+      // Refuse SHA-less deliveries before claiming a review or spending quota.
       const commitSha =
         jobType === 'PULL_REQUEST'
           ? payload.pull_request?.head?.sha ?? null
@@ -141,6 +130,23 @@ export class WebhookController {
         return res.status(200).json({ status: 'SKIPPED', reason: 'missing-head-sha' });
       }
 
+      let baseSha = jobType === 'PULL_REQUEST' ? payload.pull_request?.base?.sha : payload.before;
+      if (jobType === 'PUSH' && payload.ref?.startsWith('refs/heads/')) {
+        // A push can arrive before its PR synchronize webhook. Resolve it to a
+        // PR now so the single review still uses the PR diff and posts comments.
+        // Lookup failures fail the delivery before any quota is reserved.
+        const [owner, repoName] = repoFullName.split('/');
+        const github = await GitHubAppService.getInstallationService(payload.installation?.id);
+        const pull = await github.findOpenPullRequestForHead(
+          owner, repoName, payload.ref.slice('refs/heads/'.length), commitSha, githubRepoId,
+        );
+        if (pull) {
+          jobType = 'PULL_REQUEST';
+          refId = String(pull.number);
+          baseSha = pull.base.sha;
+        }
+      }
+
       const isPrivate = Boolean(payload.repository?.private);
 
       // Keep repository private flag updated if changed
@@ -155,16 +161,32 @@ export class WebhookController {
         }
       }
 
-      // 6. Enforce Free Tier Quota Limits
+      // 6. Atomically claim before any quota or comment side effects.
+      let newJob;
+      try {
+        const claim = await createCommitReview({
+          repositoryId: dbRepo.id, eventType: jobType, referenceId: refId, commitSha,
+        });
+        if (!claim.created) {
+          return res.status(200).json({ status: 'DUPLICATE', jobId: claim.job.id });
+        }
+        newJob = claim.job;
+      } catch (createErr) {
+        // Retain compatibility with the legacy event/ref/SHA unique index.
+        const isDuplicate =
+          (createErr as { code?: string })?.code === 'P2002' ||
+          /unique|already exists/i.test((createErr as Error)?.message ?? '');
+        if (isDuplicate) {
+          return res.status(200).json({
+            status: 'DUPLICATE', message: 'This commit has already been queued for review.',
+          });
+        }
+        throw createErr;
+      }
+
+      // 7. Enforce Free Tier Quota Limits for the winning delivery only.
       const quotaCheck = await QuotaService.checkQuota(dbRepo.installationId, isPrivate, dbRepo.userId);
       if (!quotaCheck.allowed) {
-        const existingReview = await prisma.analysisJob.findFirst({
-          where: { repositoryId: dbRepo.id, eventType: jobType, referenceId: refId, commitSha },
-          select: { id: true },
-        });
-        if (existingReview) {
-          return res.status(200).json({ status: 'DUPLICATE', jobId: existingReview.id });
-        }
         console.log(`🚫 Quota exceeded for ${repoFullName}: ${quotaCheck.reason}`);
 
         // Post friendly quota limit explanation directly on the PR
@@ -182,14 +204,10 @@ export class WebhookController {
           }
         }
 
-        // Record skipped job in DB
-        await prisma.analysisJob.create({
+        await prisma.analysisJob.update({
+          where: { id: newJob.id },
           data: {
-            repositoryId: dbRepo.id,
-            eventType: jobType,
-            referenceId: refId,
             status: 'SKIPPED',
-            commitSha,
             results: { reason: 'quota-exceeded', details: quotaCheck.reason },
           },
         });
@@ -201,41 +219,8 @@ export class WebhookController {
         });
       }
 
-      // 7. Persist basic Analysis Job log in DB as QUEUED.
-      // `commitSha` was resolved in 5a and is guaranteed non-null by this point,
-      // which is what makes the insert below idempotent against redelivery.
-      let newJob;
-      try {
-        newJob = await prisma.analysisJob.create({
-          data: {
-            repositoryId: dbRepo.id,
-            eventType: jobType,
-            referenceId: refId,
-            commitSha,
-            status: 'QUEUED',
-          },
-        });
-      } catch (createErr) {
-        // The unique index is the authority on what has already been reviewed.
-        // If it rejects the insert, this exact (repo, event, ref, sha) has a job.
-        const isDuplicate =
-          (createErr as { code?: string })?.code === 'P2002' ||
-          /unique|already exists/i.test((createErr as Error)?.message ?? '');
-
-        if (isDuplicate) {
-          console.log(`♻️  Duplicate webhook ignored: ${repoFullName} ${jobType} ${refId} @ ${commitSha.slice(0, 7)}`);
-          // 200, not an error: GitHub retries anything non-2xx, which would
-          // deliver the very duplicate we are trying to avoid.
-          return res.status(200).json({
-            status: 'DUPLICATE',
-            message: 'This commit has already been queued for review.',
-          });
-        }
-        throw createErr;
-      }
-
-      // Reserve only after the unique job insert so redelivered webhooks do not
-      // spend another slot. The conditional ledger increment closes quota races.
+      // Reserve only for the claimed job. The conditional ledger increment
+      // closes quota races between distinct commits.
       const reservation = await QuotaService.reserveReview(dbRepo.installationId, isPrivate, dbRepo.userId, newJob.id);
       if (!reservation.allowed) {
         await prisma.analysisJob.update({
@@ -258,7 +243,7 @@ export class WebhookController {
         isPrivate,
         payloadSnapshot: {
           headSha: commitSha,
-          baseSha: jobType === 'PULL_REQUEST' ? payload.pull_request?.base?.sha : payload.before,
+          baseSha,
         },
       }, { jobId: newJob.id });
 

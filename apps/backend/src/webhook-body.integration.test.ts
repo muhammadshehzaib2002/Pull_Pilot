@@ -11,13 +11,19 @@ const { findRepos, createJob, queueAdd, accessLines } = vi.hoisted(() => ({
 
 vi.mock('./config/prisma', () => ({ default: {
   repository: { findMany: findRepos }, analysisJob: { create: createJob },
+  $transaction: async (run: any) => run({
+    $queryRaw: vi.fn(async () => []),
+    analysisJob: { findFirst: vi.fn(async () => null), create: createJob },
+  }),
 } }));
 vi.mock('./config/queue', () => ({ analysisQueue: { add: queueAdd } }));
 vi.mock('./services/quota.service', () => ({ QuotaService: {
   checkQuota: vi.fn(async () => ({ allowed: true })),
   reserveReview: vi.fn(async () => ({ allowed: true })),
 } }));
-vi.mock('./services/github-app.service', () => ({ GitHubAppService: {} }));
+vi.mock('./services/github-app.service', () => ({ GitHubAppService: {
+  getInstallationService: vi.fn(async () => ({ findOpenPullRequestForHead: vi.fn(async () => null) })),
+} }));
 vi.mock('./services/repository-context-cache.service', () => ({ RepositoryContextCache: class {} }));
 // Use the actual production app and webhook route/controller. Other routes do
 // not participate in these tests and must not open Redis/database connections.
@@ -85,6 +91,7 @@ describe('production GitHub webhook request parsing', () => {
       action: 'opened',
       repository: { id: 123, full_name: 'customer/private-repo', private: true },
       before: 'base-sha', after: 'head-sha',
+      ref: 'refs/heads/feature',
       pull_request: { number: 7, head: { sha: 'head-sha' }, base: { sha: 'base-sha' } },
       description: 'x'.repeat(250 * 1024),
       unicode: 'é',
