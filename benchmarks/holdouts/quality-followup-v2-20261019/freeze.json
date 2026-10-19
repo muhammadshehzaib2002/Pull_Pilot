@@ -1,0 +1,33 @@
+{
+  "frozenAt": "2026-10-19T01:52:39.095Z",
+  "candidateCommit": "257323c",
+  "baselineCommit": "46f3e7e",
+  "implementationSha256": "40b7d9ae59e2f6701353144d2fc471eab33b16aff982977c30b8d4ce2bdcc62d",
+  "corpusSha256": "180bde406d3f8108e6f9da601bbcf1daa08b22ac910aeda708d843d0c3e73520",
+  "repetitions": 1,
+  "promptChangesAllowed": false,
+  "selectionAmendment": "The prior p-map #40/p-retry #82 cases became development material after the interrupted citation cohort. Before any outputs here, p-limit #35 was screened out because it changes error-delivery semantics, and p-map #81 lacked an upstream regression-test patch. Selected p-map #69 and #77; no substitutions after freezing.",
+  "requestProfile": {
+    "GROK_MAX_PROMPT_BYTES": 16000,
+    "model": "openai/gpt-oss-120b"
+  },
+  "contextDifference": "Candidate-only fresh evaluation; exact source excerpts and unchanged public API declarations supplied. No baseline or isolated prompt-causality claim.",
+  "inputs": [
+    {
+      "caseId": "confirm-sindresorhus-p-map-69-bug",
+      "inputSha256": "8afd6fe644f6ef06f835a5348a72a340a2d614ad89fc70a2746c32e895c160c0"
+    },
+    {
+      "caseId": "confirm-sindresorhus-p-map-69-clean",
+      "inputSha256": "33a42ecd4998114addb89b45a3f25bc2cb1afc4d2598d183bdd8284f340ae1d4"
+    },
+    {
+      "caseId": "confirm-sindresorhus-p-map-77-bug",
+      "inputSha256": "963544f09367d16e245105c00161410e9bbcab93f3575ce1c0f659498c2378d2"
+    },
+    {
+      "caseId": "confirm-sindresorhus-p-map-77-clean",
+      "inputSha256": "59bc5bc91e3c128aa8881200add2935f7c5a49d0908b94a745b1665bcff4fc41"
+    }
+  ]
+}
