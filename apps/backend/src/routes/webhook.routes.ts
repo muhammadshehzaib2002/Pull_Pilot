@@ -1,11 +1,11 @@
 import { Router } from 'express';
 import { WebhookController } from '../controllers/webhook.controller';
-import { verifyGitHubWebhook } from '../middlewares/github-verify.middleware';
+import { githubWebhookBodyHandlers } from '../middlewares/request-body.middleware';
 
 const router = Router();
 
 // POST /api/webhooks/github
-// We apply our security middleware first to guarantee sender authenticity.
-router.post('/github', verifyGitHubWebhook, WebhookController.handleGitHubEvent);
+// Header checks -> bounded raw bytes -> signature -> JSON -> controller.
+router.post('/github', ...githubWebhookBodyHandlers(), WebhookController.handleGitHubEvent);
 
 export default router;

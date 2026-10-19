@@ -28,6 +28,8 @@ app.use(
 );
 // Log before parsing so malformed/oversized deliveries are visible too.
 app.use(createAccessLogger());
+// GitHub must verify raw bytes before any general parser can inflate/parse them.
+app.use('/api/webhooks', webhookRoutes);
 installRequestBodyParsers(app);
 app.use(cookieParser());
 
@@ -37,7 +39,6 @@ app.get('/health', (req: Request, res: Response) => {
 });
 
 // 3. Route Wireframe
-app.use('/api/webhooks', webhookRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/vault', vaultRoutes);
 app.use('/api/repositories', repositoryRoutes);

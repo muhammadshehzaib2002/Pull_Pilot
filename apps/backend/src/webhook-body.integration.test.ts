@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHmac } from 'node:crypto';
-import { request, type Server } from 'node:http';
+import { request, type ClientRequest, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { gzipSync } from 'node:zlib';
 import type { Request, Response } from 'express';
@@ -44,7 +44,7 @@ vi.mock('./middlewares/access-log.middleware', async importOriginal => {
 });
 
 import app from './app';
-import { API_BODY_LIMIT, GITHUB_WEBHOOK_BODY_LIMIT } from './middlewares/request-body.middleware';
+import { API_BODY_LIMIT, GITHUB_WEBHOOK_BODY_LIMIT, GITHUB_WEBHOOK_BODY_BUDGET } from './middlewares/request-body.middleware';
 
 const secret = 'test-only-webhook-signing-key';
 let server: Server;
@@ -212,14 +212,152 @@ describe('production GitHub webhook request parsing', () => {
     expect(queueAdd).not.toHaveBeenCalled();
   });
 
-  it('bounds decompressed JSON size too', async () => {
+  it('rejects compressed bodies before decompression, even with a signature header', async () => {
     const raw = sizedJson(GITHUB_WEBHOOK_BODY_LIMIT + 1);
     const compressed = gzipSync(raw);
     const response = await fetch(`${origin}/api/webhooks/github`, {
       method: 'POST', headers: { ...headers(raw), 'Content-Encoding': 'gzip' }, body: compressed,
     });
-    expect(response.status).toBe(413);
-    expect(await response.json()).toMatchObject({ code: 'PAYLOAD_TOO_LARGE' });
+    expect(response.status).toBe(415);
+    expect(await response.json()).toEqual({ message: 'Compressed GitHub webhook bodies are not supported' });
     expect(queueAdd).not.toHaveBeenCalled();
+  });
+
+  it('checks the signature before attempting to parse malformed JSON', async () => {
+    const raw = '{"password":"private-payload-secret", invalid';
+    const response = await fetch(`${origin}/api/webhooks/github`, {
+      method: 'POST', headers: headers('{}'), body: raw,
+    });
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({ message: 'Forbidden: Invalid signature' });
+    expect(console.error).not.toHaveBeenCalled();
+    expect(findRepos).not.toHaveBeenCalled();
+  });
+
+  it.each(['gzip', 'deflate', 'br', 'gzip, br'])('rejects %s without attempting to decode it', async encoding => {
+    // This is not a valid compressed stream. Trying to decode it would fail.
+    const response = await fetch(`${origin}/api/webhooks/github`, {
+      method: 'POST', headers: { ...headers('{}'), 'Content-Encoding': encoding }, body: 'invalid-compressed-data',
+    });
+    expect(response.status).toBe(415);
+    expect(console.error).not.toHaveBeenCalled();
+    expect(findRepos).not.toHaveBeenCalled();
+  });
+
+  it('stays responsive after twenty simultaneous compressed expansion attempts', async () => {
+    const compressed = gzipSync(sizedJson(GITHUB_WEBHOOK_BODY_LIMIT));
+    expect(compressed.byteLength).toBeLessThan(30 * 1024);
+    const results = await Promise.all(Array.from({ length: 20 }, async () => {
+      const response = await fetch(`${origin}/api/webhooks/github`, {
+        method: 'POST', headers: { ...headers('{}'), 'Content-Encoding': 'gzip' }, body: compressed,
+      });
+      await response.text();
+      return response.status;
+    }));
+    expect(results).toEqual(Array(20).fill(415));
+    expect(findRepos).not.toHaveBeenCalled();
+    expect(queueAdd).not.toHaveBeenCalled();
+    const health = await fetch(`${origin}/health`);
+    expect(health.status).toBe(200);
+    expect(await health.json()).toMatchObject({ status: 'UP' });
+    const ping = await fetch(`${origin}/api/webhooks/github`, { method: 'POST', headers: headers('{}'), body: '{}' });
+    expect(ping.status).toBe(200);
+  });
+
+  it('rejects missing or malformed signatures before reading any body bytes', async () => {
+    for (const signature of [undefined, 'sha256=short', ['sha256=' + 'a'.repeat(64), 'sha256=' + 'b'.repeat(64)]]) {
+      const result = await new Promise<number>((resolve, reject) => {
+        const req = request(`${origin}/api/webhooks/github`, { method: 'POST', headers: {
+          'Content-Type': 'application/json', 'Content-Length': String(GITHUB_WEBHOOK_BODY_LIMIT),
+          ...(signature ? { 'X-Hub-Signature-256': signature } : {}),
+        } }, res => { res.resume(); res.on('end', () => { resolve(res.statusCode!); req.destroy(); }); });
+        req.on('error', reject);
+        req.flushHeaders(); // Send no body: a parser-first handler would wait.
+      });
+      expect(result).toBe(401);
+    }
+  });
+
+  it.each(['fixed-length', 'chunked'])('bounds concurrent %s uploads and releases budget after disconnects', async framing => {
+    const held: ClientRequest[] = [];
+    const serverClosed: Promise<void>[] = [];
+    try {
+      for (let i = 0; i < GITHUB_WEBHOOK_BODY_BUDGET / GITHUB_WEBHOOK_BODY_LIMIT; i++) {
+        held.push(await new Promise<ClientRequest>((resolve, reject) => {
+          const marker = `held-${i}`;
+          const onRequest = (incoming: import('node:http').IncomingMessage, res: import('node:http').ServerResponse) => {
+            if (incoming.headers['x-test-upload'] === marker) {
+              server.off('request', onRequest);
+              serverClosed.push(new Promise<void>(closed => { res.once('close', closed); }));
+              resolve(req);
+            }
+          };
+          server.on('request', onRequest);
+          const req = request(`${origin}/api/webhooks/github`, { method: 'POST', headers: {
+            ...headers('{}'), 'X-Test-Upload': marker,
+            ...(framing === 'fixed-length' ? { 'Content-Length': String(GITHUB_WEBHOOK_BODY_LIMIT) } : {}),
+          } });
+          req.on('error', reject);
+          req.write('{'); // Keep the request open with a plausible signature.
+        }));
+      }
+      const busy = await fetch(`${origin}/api/webhooks/github`, { method: 'POST', headers: headers('{}'), body: '{}' });
+      expect(busy.status).toBe(503);
+      expect(busy.headers.get('Retry-After')).toBe('1');
+      await busy.text();
+      held.forEach(req => req.destroy());
+      await Promise.all(serverClosed);
+      const response = await fetch(`${origin}/api/webhooks/github`, { method: 'POST', headers: headers('{}'), body: '{}' });
+      expect(response.status).toBe(200);
+      await response.text();
+    } finally { held.forEach(req => req.destroy()); }
+  });
+
+  it('allows a normal burst of twenty small signed deliveries within the body budget', async () => {
+    const statuses = await Promise.all(Array.from({ length: 20 }, async () => {
+      const response = await fetch(`${origin}/api/webhooks/github`, {
+        method: 'POST', headers: headers('{}'), body: '{}',
+      });
+      expect(await response.json()).toEqual({ message: 'pong' });
+      return response.status;
+    }));
+    expect(statuses).toEqual(Array(20).fill(200));
+  });
+
+  it('fails closed in production before reading a body when the secret is missing', async () => {
+    const originalSecret = process.env.GITHUB_WEBHOOK_SECRET;
+    const originalNodeEnv = process.env.NODE_ENV;
+    try {
+      delete process.env.GITHUB_WEBHOOK_SECRET;
+      process.env.NODE_ENV = 'production';
+      const status = await new Promise<number>((resolve, reject) => {
+        const req = request(`${origin}/api/webhooks/github`, { method: 'POST', headers: {
+          ...headers('{}'), 'Content-Length': String(GITHUB_WEBHOOK_BODY_LIMIT),
+        } }, res => { res.resume(); res.on('end', () => { resolve(res.statusCode!); req.destroy(); }); });
+        req.on('error', reject);
+        req.flushHeaders();
+      });
+      expect(status).toBe(500);
+      expect(findRepos).not.toHaveBeenCalled();
+    } finally {
+      process.env.GITHUB_WEBHOOK_SECRET = originalSecret;
+      process.env.NODE_ENV = originalNodeEnv;
+    }
+  });
+
+  it('rejects a non-JSON content type before the general parser can handle it', async () => {
+    const response = await fetch(`${origin}/api/webhooks/github`, {
+      method: 'POST', headers: { ...headers('{}'), 'Content-Type': 'application/octet-stream' }, body: '{}',
+    });
+    expect(response.status).toBe(415);
+    expect(findRepos).not.toHaveBeenCalled();
+  });
+
+  it('accepts an explicit identity content encoding', async () => {
+    const response = await fetch(`${origin}/api/webhooks/github`, {
+      method: 'POST', headers: { ...headers('{}'), 'Content-Encoding': 'identity' }, body: '{}',
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ message: 'pong' });
   });
 });
