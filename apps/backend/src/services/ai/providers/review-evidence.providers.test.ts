@@ -70,6 +70,7 @@ describe.each(Object.keys(providers) as ProviderName[])('%s evidence policy', na
     expect(system).toContain(REVIEW_EVIDENCE_RULES);
     expect(system).toContain(REVIEW_REASONING_CHECKS);
     expect(system).toContain('Never return a top-level array');
+    expect(system).toContain('exactly one changed-line reference');
     expect(system).toContain('Return { "schemaVersion": 2, "findings": [] } when no findings exist');
     expect(system).toContain('Explicit rules may require style or coverage findings');
     expect(system).not.toContain('return structural improvements');

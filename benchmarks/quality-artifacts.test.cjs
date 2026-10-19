@@ -21,7 +21,7 @@ for (const phase of ['development', 'confirmation']) {
       const run = read(path.join(base, 'run.json')), audit = read(path.join(base, 'labels.json'));
       assert.equal(run.corpusSha256, corpusHash(corpus));
       assert.deepEqual(score(run, corpus, audit), read(path.join(base, 'report.json')));
-      assert.equal(fs.readFileSync(path.join(base, 'report.md'), 'utf8'), markdown(run, score(run, corpus, audit), corpus));
+      assert.equal(fs.readFileSync(path.join(base, 'report.md'), 'utf8').replaceAll('\r\n', '\n'), markdown(run, score(run, corpus, audit), corpus));
       assert.match(audit.reviewer, /human (?:adjudication|review) pending/);
       for (const result of run.results) {
         assert.equal(result.inputSha256, sha(inputFor(corpus.cases.find(c => c.id === result.caseId))));

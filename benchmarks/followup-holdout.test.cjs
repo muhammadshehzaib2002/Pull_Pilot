@@ -14,7 +14,7 @@ test('follow-up confirmation targets, source excerpts, source pins and input has
   assert.equal(corpusHash(corpus), freeze.corpusSha256);
   assert.equal(corpus.cases.length, 4);
   assert.equal(freeze.promptChangesAllowed, false);
-  const prior = new Set(['./corpus.json', './holdouts/public-pr-v2/corpus.json', './holdouts/quality-confirmation-20261019/corpus.json'].flatMap(p => require(p).cases.map(c => c.provenance.url))); 
+  const prior = new Set(['./corpus.json', './holdouts/public-pr-v2/corpus.json', './holdouts/quality-confirmation-20261019/corpus.json'].flatMap(p => require(p).cases.map(c => c.provenance.url)));
   for (const snapshot of snapshots) {
     assert.ok(!prior.has(snapshot.provenance.url));
     assert.equal(sha(JSON.stringify(snapshot.files)), snapshot.provenance.sourceSha256);

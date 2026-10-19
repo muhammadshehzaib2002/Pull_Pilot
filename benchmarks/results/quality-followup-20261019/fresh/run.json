@@ -1,0 +1,325 @@
+{
+  "schemaVersion": 1,
+  "id": "7534da2b-4946-4c5f-930d-8c2c598d5185",
+  "mode": "live",
+  "startedAt": "2026-10-19T01:35:11.182Z",
+  "finishedAt": "2026-10-19T01:37:31.021Z",
+  "reconstructedAt": "2026-10-19T01:49:32.982Z",
+  "corpusSha256": "7b0329209aee6c3e9686470387fb1634699394be4b634bcd3761196d1b59023b",
+  "provider": "GROQ",
+  "adapter": "GROK",
+  "implementationSha256": "a460bc3d42af6be127f3ba4d277ce78e31941d46010ff38f6ad9228a23ae7594",
+  "lockfileSha256": "a99bcb278f1b0f4ab42be2ea01dadf11f554af7685044f73722a78432a56aba8",
+  "gitCommit": "5758749eb74c3b1eac6d4d251076e5912e4cf945",
+  "runtime": "v22.20.0",
+  "timingScope": "review-core",
+  "config": {
+    "timeoutMs": 60000,
+    "maxFailures": 1,
+    "osv": false,
+    "semgrep": false,
+    "minSeverity": "low"
+  },
+  "pricing": null,
+  "repetitions": 1,
+  "seed": "recovered-original-plan",
+  "scope": "Recovered first attempts from the original saved plan. Later attempts are retained separately and never replace first-attempt failures. Diff filtering, frozen supplied context, provider analyzeCode (live only), built-in offline scanners, anchoring, severity filtering, deduplication, risk. Excludes context discovery, repository rules, test-gap calls, queue/API/GitHub delivery. Frozen follow-up batch; parent process paced calls using numeric quota headers. Timing excludes pacing. Missing original attempts are never replaced. Independent human review pending.",
+  "plannedCases": [
+    "confirm-sindresorhus-p-map-40-bug",
+    "confirm-sindresorhus-p-map-40-clean",
+    "confirm-sindresorhus-p-retry-82-bug",
+    "confirm-sindresorhus-p-retry-82-clean"
+  ],
+  "results": [
+    {
+      "caseId": "confirm-sindresorhus-p-map-40-bug",
+      "repetition": 1,
+      "inputSha256": "11ef6e19bccc9205f22d43fb4cc258e5e41a18123e698cfc1866e06e1995a9d2",
+      "status": "error",
+      "durationMs": 4825.085399999999,
+      "aiDurationMs": 4310.041399999999,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 3430,
+          "outputTokens": 1509,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 15700,
+        "contextBytes": 4114,
+        "contextLimited": true
+      },
+      "error": "ai-invalid-response",
+      "validationCode": "reference-not-supplied"
+    },
+    {
+      "caseId": "confirm-sindresorhus-p-map-40-clean",
+      "repetition": 1,
+      "inputSha256": "90d0e2aa54ae4d0dffb49d33fb85c8c1c2f4361f3049e6a32f60b6044551a5af",
+      "status": "ok",
+      "durationMs": 2472.1761,
+      "aiDurationMs": 2376.5295,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 3474,
+          "outputTokens": 763,
+          "cachedInputTokens": 3072,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 15739,
+        "contextBytes": 4114,
+        "contextLimited": true
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "confirm-sindresorhus-p-retry-82-bug",
+      "repetition": 1,
+      "inputSha256": "53cc12e82a58417bede34f961521b5e6ec457f8db4e57bf3e5591830e523a14b",
+      "status": "ok",
+      "durationMs": 2948.7138999999997,
+      "aiDurationMs": 2836.706,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 3596,
+          "outputTokens": 1037,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "index.js",
+          "lineNumber": 32,
+          "issue": "Default option values are lost when caller supplies undefined, causing undefined onFailedAttempt or retries and leading to runtime TypeError.",
+          "suggestion": "Apply defaults after spreading the provided options, e.g., `options = {...options}; options.onFailedAttempt ??= () => {}; options.shouldRetry ??= () => true; options.retries ??= 10;` or explicitly coalesce each property after the spread.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "Caller invokes pRetry with `{ onFailedAttempt: undefined }` or `{ retries: undefined }`.",
+            "before": "Defaults are applied after the spread using nullish coalescing, so undefined is replaced with a no‑op function or 10.",
+            "after": "Defaults are placed before the spread, so the undefined values from the caller overwrite them, leaving undefined and later causing a TypeError when the function is invoked.",
+            "fixPreserves": "The remedy restores the original behavior of providing functional defaults when the caller omits or passes undefined values.",
+            "references": [
+              {
+                "path": "index.js",
+                "side": "after",
+                "lineNumber": 32,
+                "sourceLineHash": "805574078cf35edd6ed74ebff4dd1639e8eea2956dea8d34e63e6b0fae28fd23"
+              },
+              {
+                "path": "index.js",
+                "side": "after",
+                "lineNumber": 33,
+                "sourceLineHash": "a3a15d0045b78ce1336d34604037d633b2d279c25e8ca91ad3f0f431e7640b44"
+              },
+              {
+                "path": "index.js",
+                "side": "after",
+                "lineNumber": 36,
+                "sourceLineHash": "9f502b442de6068fa6b1e13778bf31527c50cee91b3a1c1014ff009569f8ea48"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_e6b3316b5921ae1f0516030b87b0be0b"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 16000,
+        "contextBytes": 3898,
+        "contextLimited": true
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "confirm-sindresorhus-p-retry-82-clean",
+      "repetition": 1,
+      "inputSha256": "2517144481ba713cc442ae35ae62a0e256b1316c98ec797b1161034545f64d38",
+      "status": "ok",
+      "durationMs": 2891.4846,
+      "aiDurationMs": 2798.0245999999997,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 3573,
+          "outputTokens": 999,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 16000,
+        "contextBytes": 3948,
+        "contextLimited": true
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    }
+  ],
+  "sources": [
+    {
+      "source": ".benchmark-runs/quality-followup-20261019/fresh-parts/000/run.json",
+      "runId": "fad92a16-5515-44aa-b662-639c6e74f316",
+      "sourceSha256": "e071acdcd2d7bcaf53ccefe8760205cc84c5a56b64f25dab1213c66bcf79b4a2",
+      "startedAt": "2026-10-19T01:35:11.182Z",
+      "finishedAt": "2026-10-19T01:35:19.533Z",
+      "caseId": "confirm-sindresorhus-p-map-40-bug",
+      "status": "error",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-20261019/fresh-parts/001/run.json",
+      "runId": "b22dba38-6c19-46e9-a2c5-fcf07ad8e6ba",
+      "sourceSha256": "eac8cc5bae1bcd21cbfc74adf78eae5188a842dfb1cf739b9006a678c0e34942",
+      "startedAt": "2026-10-19T01:36:01.131Z",
+      "finishedAt": "2026-10-19T01:36:03.829Z",
+      "caseId": "confirm-sindresorhus-p-map-40-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-20261019/fresh-parts/002/run.json",
+      "runId": "6e508b7a-c558-4e8e-a34f-29d31efd89fd",
+      "sourceSha256": "e2e8c0fe9545a9791cb621b23c9d52c29e767c3ecb7d6d35c4af4d8f5654295b",
+      "startedAt": "2026-10-19T01:36:43.809Z",
+      "finishedAt": "2026-10-19T01:36:47.010Z",
+      "caseId": "confirm-sindresorhus-p-retry-82-bug",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-20261019/fresh-parts/003/run.json",
+      "runId": "3dac5342-75c3-4bf3-bf71-03840964a3ed",
+      "sourceSha256": "42812822721aca45f6db9196efcd1ba619f0802373db6ea5182aa8d817c1583e",
+      "startedAt": "2026-10-19T01:37:27.899Z",
+      "finishedAt": "2026-10-19T01:37:31.021Z",
+      "caseId": "confirm-sindresorhus-p-retry-82-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    }
+  ],
+  "requestProfile": {
+    "GROK_MAX_PROMPT_BYTES": 16000
+  }
+}

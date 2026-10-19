@@ -117,3 +117,9 @@ provider-account purchase is included.
   reserving callers/contracts; 451 AI checks and build passed. The earlier
   diagnostic is retained against its original implementation, not relabeled as
   a final-candidate attempt. The final freeze moves to this follow-up.
+- The `e698bb8` evaluation cohort is preserved as a partial diagnostic batch:
+  20/97 domain cases, both known async cases and all four new PR cases attempted.
+  It stopped after repeated invalid extra citations were diagnosed. The model
+  is now asked for one exact changed-cause reference; strict validation and
+  legacy response compatibility remain. 451 AI checks and build passed. A new
+  freeze and newly selected PRs will precede the renewed domain run.

@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "id": "278c6a6e-2f45-4c07-a60a-a879e808c253",
+  "mode": "live",
+  "startedAt": "2026-10-19T01:38:08.201Z",
+  "finishedAt": "2026-10-19T01:38:50.383Z",
+  "reconstructedAt": "2026-10-19T01:49:32.995Z",
+  "corpusSha256": "11222cbe5c1a6a0ef5dc0734b6e86f756b3d91d32445a2ebfdfe779e6af96733",
+  "provider": "GROQ",
+  "adapter": "GROK",
+  "implementationSha256": "a460bc3d42af6be127f3ba4d277ce78e31941d46010ff38f6ad9228a23ae7594",
+  "lockfileSha256": "a99bcb278f1b0f4ab42be2ea01dadf11f554af7685044f73722a78432a56aba8",
+  "gitCommit": "5758749eb74c3b1eac6d4d251076e5912e4cf945",
+  "runtime": "v22.20.0",
+  "timingScope": "review-core",
+  "config": {
+    "timeoutMs": 60000,
+    "maxFailures": 1,
+    "osv": false,
+    "semgrep": false,
+    "minSeverity": "low"
+  },
+  "pricing": null,
+  "repetitions": 1,
+  "seed": "recovered-original-plan",
+  "scope": "Recovered first attempts from the original saved plan. Later attempts are retained separately and never replace first-attempt failures. Diff filtering, frozen supplied context, provider analyzeCode (live only), built-in offline scanners, anchoring, severity filtering, deduplication, risk. Excludes context discovery, repository rules, test-gap calls, queue/API/GitHub delivery. Frozen follow-up batch; parent process paced calls using numeric quota headers. Timing excludes pacing. Missing original attempts are never replaced. Independent human review pending.",
+  "plannedCases": [
+    "holdout-sindresorhus-p-map-88-bug",
+    "holdout-sindresorhus-p-map-88-clean"
+  ],
+  "results": [
+    {
+      "caseId": "holdout-sindresorhus-p-map-88-bug",
+      "repetition": 1,
+      "inputSha256": "e508f75af538bc46cd4e0601f49c7f264ba43dd8a209c8312531909cf7564ea7",
+      "status": "error",
+      "durationMs": 3605.0682,
+      "aiDurationMs": 3509.101,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 3486,
+          "outputTokens": 1348,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 16000,
+        "contextBytes": 4281,
+        "contextLimited": true
+      },
+      "error": "ai-invalid-response",
+      "validationCode": "reference-not-supplied"
+    },
+    {
+      "caseId": "holdout-sindresorhus-p-map-88-clean",
+      "repetition": 1,
+      "inputSha256": "0882ccf8eacbc7eb16ab9ec1b70cc888b5d6fc0e52dd929dbc827a239c713f14",
+      "status": "ok",
+      "durationMs": 1635.4814999999999,
+      "aiDurationMs": 1540.132,
+      "usage": [
+        {
+          "provider": "GROQ",
+          "model": "openai/gpt-oss-120b",
+          "inputTokens": 3497,
+          "outputTokens": 389,
+          "cachedInputTokens": 2048,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 16000,
+        "promptBytes": 16000,
+        "contextBytes": 4256,
+        "contextLimited": true
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    }
+  ],
+  "sources": [
+    {
+      "source": ".benchmark-runs/quality-followup-20261019/async-parts/000/run.json",
+      "runId": "11810a1b-90a0-4a32-867d-31b3e9950743",
+      "sourceSha256": "f2f37a25d56248a75fc113c43b28ff72ecc4ab020ff3289fc444ab254ba2894a",
+      "startedAt": "2026-10-19T01:38:08.201Z",
+      "finishedAt": "2026-10-19T01:38:12.020Z",
+      "caseId": "holdout-sindresorhus-p-map-88-bug",
+      "status": "error",
+      "selectedFirstAttempt": true
+    },
+    {
+      "source": ".benchmark-runs/quality-followup-20261019/async-parts/001/run.json",
+      "runId": "0054e0cd-5a16-435b-91c0-909f31dd2aac",
+      "sourceSha256": "d51000cd4af595424c8fc3074b2cd2350217ef6564c465b044a9b2d2971700ff",
+      "startedAt": "2026-10-19T01:38:48.528Z",
+      "finishedAt": "2026-10-19T01:38:50.383Z",
+      "caseId": "holdout-sindresorhus-p-map-88-clean",
+      "status": "ok",
+      "selectedFirstAttempt": true
+    }
+  ],
+  "requestProfile": {
+    "GROK_MAX_PROMPT_BYTES": 16000
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "runId": "7534da2b-4946-4c5f-930d-8c2c598d5185",
+  "corpusSha256": "7b0329209aee6c3e9686470387fb1634699394be4b634bcd3761196d1b59023b",
+  "reviewer": "Codex source/contract audit; independent human adjudication pending",
+  "method": "Manual source audit against frozen targets and contracts, authored semantic proofs, and pinned upstream regression evidence. Not blinded or independent human validation.",
+  "labels": [
+    {
+      "findingId": "395302d40a89889395ad4dd2",
+      "caseId": "confirm-sindresorhus-p-retry-82-bug",
+      "verdict": "tp",
+      "bugId": "sindresorhus-p-retry-82",
+      "rationale": "Explicit undefined optional callbacks overwrite defaults because the spread occurs last, so a failed attempt calls an undefined onFailedAttempt. The public optional callback declarations and pinned upstream regression patch establish this supported trigger. Coalescing after spread restores callbacks and preserves explicit zero retry counts. The broader suggestion that retries:undefined itself causes this TypeError is not established; callback failure earns target credit.",
+      "candidates": [
+        "sindresorhus-p-retry-82"
+      ],
+      "inputSha256": "53cc12e82a58417bede34f961521b5e6ec457f8db4e57bf3e5591830e523a14b",
+      "findingSha256": "0baf6f573097491d6d484b56a72debe2b2f5f980a469dd3881962295d9b09b4e"
+    }
+  ]
+}

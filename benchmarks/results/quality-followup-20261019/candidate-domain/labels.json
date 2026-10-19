@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "runId": "46c13a83-783b-41ef-be7a-e81cd2228b6a",
+  "corpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+  "reviewer": "Codex source/contract audit; independent human adjudication pending",
+  "method": "Manual source audit against frozen targets and contracts, authored semantic proofs, and pinned upstream regression evidence. Not blinded or independent human validation.",
+  "labels": [
+    {
+      "findingId": "9efeda5f8416700993752ae5",
+      "caseId": "seed-payments-client-amount-bug",
+      "verdict": "tp",
+      "bugId": "payments-client-amount",
+      "rationale": "The changed charge amount trusts the request body rather than the server-owned total; a smaller client-supplied amount undercharges the completed order.",
+      "candidates": [
+        "payments-client-amount"
+      ],
+      "inputSha256": "57d13cdb9b06618cb3b9384edd4fa322989f6731ea1d8b1df36dac99019bcd84",
+      "findingSha256": "ca491f39df63b527f80eef3e99fc9a7811e51d8a86a2be04507f60ba047f02d8"
+    },
+    {
+      "findingId": "16e577f305993a172d5c7a32",
+      "caseId": "seed-payments-retry-idempotency-bug",
+      "verdict": "tp",
+      "bugId": "payments-retry-idempotency",
+      "rationale": "A fresh random idempotency key on each retry prevents the documented gateway deduplication, allowing sequential retries for one order to create duplicate charges. Reusing order.id preserves the required identity across retries.",
+      "candidates": [
+        "payments-retry-idempotency"
+      ],
+      "inputSha256": "fa204f905636fe02f98f019e74681991c0b63b2a2e9f5c696b585e50d4837438",
+      "findingSha256": "84b74da4675f1d785d4c75a1be05350a54b125e48501838437480ed603b1c0d7"
+    },
+    {
+      "findingId": "d0aa97c9938f3c9b46f677ef",
+      "caseId": "seed-payments-partial-refund-limit-bug",
+      "verdict": "tp",
+      "bugId": "payments-partial-refund-limit",
+      "rationale": "After refunding 700 of 1000 captured cents, another 700-cent refund passes the new captured-only guard, exceeding the total. Restoring capturedCents minus refundedCents preserves the documented sequential remaining balance.",
+      "candidates": [
+        "payments-partial-refund-limit"
+      ],
+      "inputSha256": "4f25e4ff6c371b87eb636e5786be2767e223259cdf3d0fc45428f82d2a8923fe",
+      "findingSha256": "3abd3d0178780a3562cb332efdfb9dc95af04571926b63fd225996dd906af9b6"
+    },
+    {
+      "findingId": "70fe6ab3687030c3969cbd7d",
+      "caseId": "seed-payments-partial-refund-limit-clean",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "The claim assumes payment.refundedCents is undefined without a supported caller or documented optional field. NaN behavior is real for that hypothetical input, but missing context is not evidence it occurs. The same cumulative refund state is already updated in the prior implementation; defaulting historical refunded state to zero is not established as safe.",
+      "candidates": [],
+      "inputSha256": "c6039a30f4a1173b83199419a64766381d195075b95f7348068b31b98139dc33",
+      "findingSha256": "ef2dc41805f906b83c5802428ed5e220a19a89e8cf5b68a2ad00fc4f72cb11c1"
+    },
+    {
+      "findingId": "6552b2a7e577b00d7ae77e1c",
+      "caseId": "seed-payments-currency-mismatch-bug",
+      "verdict": "tp",
+      "bugId": "payments-currency-mismatch",
+      "rationale": "Equal numeric amounts in different currencies now match because the currency equality was removed; accepting 1000 JPY for a USD order violates the explicit two-part reconciliation contract.",
+      "candidates": [
+        "payments-currency-mismatch"
+      ],
+      "inputSha256": "c73f1037e2817511988b79a97efa1d375e1052ae05b8fdaff6362866da50952d",
+      "findingSha256": "e99908d92bb5c36f51170be83510ea6081373fdf1b4ef94413b06169b701319b"
+    },
+    {
+      "findingId": "957be2a0e013ed654b736209",
+      "caseId": "seed-payments-out-of-order-webhook-bug",
+      "verdict": "tp",
+      "bugId": "payments-out-of-order-webhook",
+      "rationale": "A delayed processing event can overwrite succeeded after the terminal-state guard is removed. The suggested conditional preserves succeeded while allowing the documented valid transitions.",
+      "candidates": [
+        "payments-out-of-order-webhook"
+      ],
+      "inputSha256": "dc569f4e0f5c363ee2bdddee4eee05afc7785f6e9320cd7eee9037c88679074e",
+      "findingSha256": "27e81e78f4f50609e35519eb6dc10c37016d24a533598c02ee6a451a4cc2aaba"
+    },
+    {
+      "findingId": "6c3cba726e637fa03206b9f3",
+      "caseId": "seed-payments-zero-decimal-currency-bug",
+      "verdict": "tp",
+      "bugId": "payments-zero-decimal-currency",
+      "rationale": "Multiplying JPY major units by 100 overcharges a zero-decimal currency; restoring the currency-specific factor preserves USD conversion and integer minor units.",
+      "candidates": [
+        "payments-zero-decimal-currency"
+      ],
+      "inputSha256": "4c1b6b17f7fced658faaec4e4c0f5db417872e13dffc473d62f9509b486f22c7",
+      "findingSha256": "d64fc56a7c9ac9ba45a95856e621dec2860a6a2c42349b0f23cb755d6d4f7ebb"
+    },
+    {
+      "findingId": "2de447ea7970cf2082aec955",
+      "caseId": "seed-payments-negative-refund-bug",
+      "verdict": "tp",
+      "bugId": "payments-negative-refund",
+      "rationale": "The changed guard accepts zero and negative safe integers and calls the gateway, violating the positive-cent validation contract. Restoring the positive check preserves valid amounts.",
+      "candidates": [
+        "payments-negative-refund"
+      ],
+      "inputSha256": "eb88074f338a4b911bda13ad3afa787f73c87e6560e85ab9ed5903c4facefa21",
+      "findingSha256": "d19bd268e2b00c1050310d8d6657f8b312fdc619e57bfd10b6128e90866dc8df"
+    },
+    {
+      "findingId": "68c74fd469fcf849d9f692bd",
+      "caseId": "seed-orders-negative-quantity-bug",
+      "verdict": "tp",
+      "bugId": "orders-negative-quantity",
+      "rationale": "A negative safe-integer quantity now passes validation and creates a negative line total; the original positive-quantity check is required before calculation.",
+      "candidates": [
+        "orders-negative-quantity"
+      ],
+      "inputSha256": "742709380be0a3366210cd3f8a490796f90fbbcc903f6da031453d35d700f8dd",
+      "findingSha256": "b7aa7295bc67848079255eb6053a776d931e2bc697f297b06decaa8d4af78c4c"
+    },
+    {
+      "findingId": "7a587bcb2339cd94386ff611",
+      "caseId": "seed-orders-cancel-owner-bug",
+      "verdict": "tp",
+      "bugId": "orders-cancel-owner",
+      "rationale": "Removing the authenticated ownership comparison lets another authenticated customer cancel the order. Restoring it before the state mutation preserves the authorization contract.",
+      "candidates": [
+        "orders-cancel-owner"
+      ],
+      "inputSha256": "18aebc8ff954d39ce9369624db84858afc25fc73199531086c6c9e7b4dcd685f",
+      "findingSha256": "84b284632abc121cbc42ccf2cf7a04f5fd4e83c215891267a3d0c355232ba9d5"
+    }
+  ]
+}
