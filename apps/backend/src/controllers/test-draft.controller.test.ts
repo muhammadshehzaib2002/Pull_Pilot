@@ -38,7 +38,7 @@ vi.mock('../config/prisma', () => ({
 }));
 
 vi.mock('../services/encryption.service', () => ({
-  EncryptionService: { decrypt: mockDecrypt },
+  EncryptionService: { decryptVaultKey: mockDecrypt },
 }));
 
 vi.mock('../services/github-app.service', () => ({
@@ -206,6 +206,8 @@ describe('TestDraftController.create', () => {
     const res = mockRes();
     await TestDraftController.create(authedReq({ body: { jobId: 'job-1', scenario } }), res);
 
+    expect(mockDecrypt).toHaveBeenCalledWith(vault, 'u-1');
+
     expect(mockGenerate).toHaveBeenCalledWith(
       expect.objectContaining({ sourcePath: 'src/a.ts', ref: 'head-sha' }),
     );
@@ -224,6 +226,15 @@ describe('TestDraftController.create', () => {
       }),
     });
     expect(res.status).toHaveBeenCalledWith(201);
+  });
+
+  it('stops before contacting AI if a substituted vault key fails authentication', async () => {
+    mockDecrypt.mockRejectedValueOnce(new Error('Decryption failure'));
+    await expect(TestDraftController.create(authedReq({ body: { jobId: 'job-1', scenario } }), mockRes()))
+      .rejects.toThrow('Decryption failure');
+    expect(mockGetProvider).not.toHaveBeenCalled();
+    expect(mockGenerate).not.toHaveBeenCalled();
+    expect(mockDraftCreate).not.toHaveBeenCalled();
   });
 
   it('rejects a scenario not present in this review before calling the provider', async () => {

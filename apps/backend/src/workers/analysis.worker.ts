@@ -270,12 +270,7 @@ export const analysisWorker = new Worker(
         SocketService.emitStatus(userId, jobId, `🔐 Unlocking Security Vault [Provider: ${vault.provider}]`, 'FETCHING');
 
         // 3. DECRYPT THE KEY IN RAM TEMPORARILY
-        const rawApiKey = await EncryptionService.decrypt(
-          vault.encryptedGeminiKey,
-          vault.iv,
-          vault.authTag,
-          vault.salt
-        );
+        const rawApiKey = await EncryptionService.decryptVaultKey(vault, userId);
 
         // 5. FETCH REPO CONFIGURATION (.aipr.yml)
         // A PR must not weaken its own review policy through config changes.
@@ -519,7 +514,7 @@ export const analysisWorker = new Worker(
               const current = await prisma.repository.findUnique({ where: { id: repositoryId }, include: { user: { include: { vault: true } } } });
               const vault = current?.user.vault;
               if (!vault || vault.provider !== provider) return null;
-              aiDriver = AiProviderFactory.getProvider(provider, await EncryptionService.decrypt(vault.encryptedGeminiKey, vault.iv, vault.authTag, vault.salt));
+              aiDriver = AiProviderFactory.getProvider(provider, await EncryptionService.decryptVaultKey(vault, userId));
             }
             return runTestGapAnalysis({
               ghService,

@@ -1,10 +1,21 @@
 import { createCipheriv, createDecipheriv, randomBytes, scrypt } from 'crypto';
 
+export const VAULT_KEY_PREFIX = 'v2:';
+
+export interface EncryptedVaultKey {
+  encryptedGeminiKey: string;
+  iv: string;
+  authTag: string;
+  salt: string;
+  provider: string;
+}
+
 export class EncryptionService {
   private static readonly ALGORITHM = 'aes-256-gcm';
   private static readonly KEY_LENGTH = 32; // 256-bit key
   private static readonly IV_LENGTH = 16;
   private static readonly SALT_LENGTH = 16;
+  private static readonly AUTH_TAG_LENGTH = 16;
   private static active = 0;
   private static readonly waiting: Array<() => void> = [];
 
@@ -44,7 +55,35 @@ export class EncryptionService {
     }
   }
 
-  static async encrypt(text: string): Promise<{
+  private static decodeHex(value: string, length?: number): Buffer {
+    if (typeof value !== 'string' || value.length % 2 !== 0 || /[^0-9a-f]/i.test(value) ||
+        (length !== undefined && value.length !== length * 2)) {
+      throw new Error('Invalid encrypted record');
+    }
+    return Buffer.from(value, 'hex');
+  }
+
+  private static vaultContext(ownerId: string, provider: string): Buffer {
+    if (typeof ownerId !== 'string' || !ownerId || typeof provider !== 'string' || !provider) {
+      throw new Error('Vault owner and provider are required');
+    }
+    return Buffer.from(JSON.stringify(['pullpilot:vault-key', 2, ownerId, provider]), 'utf8');
+  }
+
+  static async encryptVaultKey(text: string, ownerId: string, provider: string) {
+    const sealed = await this.encrypt(text, this.vaultContext(ownerId, provider));
+    return { ...sealed, encryptedData: VAULT_KEY_PREFIX + sealed.encryptedData };
+  }
+
+  static async decryptVaultKey(record: EncryptedVaultKey, expectedOwnerId: string): Promise<string> {
+    if (!record.encryptedGeminiKey.startsWith(VAULT_KEY_PREFIX)) {
+      throw new Error('Saved AI key requires a security upgrade. Re-save it in the API Key Vault.');
+    }
+    return this.decrypt(record.encryptedGeminiKey.slice(VAULT_KEY_PREFIX.length), record.iv,
+      record.authTag, record.salt, this.vaultContext(expectedOwnerId, record.provider));
+  }
+
+  static async encrypt(text: string, aad?: Buffer): Promise<{
     encryptedData: string;
     iv: string;
     authTag: string;
@@ -54,7 +93,8 @@ export class EncryptionService {
       const salt = randomBytes(this.SALT_LENGTH);
       const iv = randomBytes(this.IV_LENGTH);
       const key = await this.deriveKey(salt);
-      const cipher = createCipheriv(this.ALGORITHM, key, iv);
+      const cipher = createCipheriv(this.ALGORITHM, key, iv, { authTagLength: this.AUTH_TAG_LENGTH });
+      if (aad) cipher.setAAD(aad);
 
       let encrypted = cipher.update(text, 'utf8', 'hex');
       encrypted += cipher.final('hex');
@@ -79,20 +119,20 @@ export class EncryptionService {
     ivHex: string,
     authTagHex: string,
     saltHex: string,
+    aad?: Buffer,
   ): Promise<string> {
     try {
-      const salt = Buffer.from(saltHex, 'hex');
-      const iv = Buffer.from(ivHex, 'hex');
-      const authTag = Buffer.from(authTagHex, 'hex');
+      const salt = this.decodeHex(saltHex, this.SALT_LENGTH);
+      const iv = this.decodeHex(ivHex, this.IV_LENGTH);
+      const authTag = this.decodeHex(authTagHex, this.AUTH_TAG_LENGTH);
+      const encrypted = this.decodeHex(encryptedData);
       const key = await this.deriveKey(salt);
-      const decipher = createDecipheriv(this.ALGORITHM, key, iv);
+      const decipher = createDecipheriv(this.ALGORITHM, key, iv, { authTagLength: this.AUTH_TAG_LENGTH });
 
+      if (aad) decipher.setAAD(aad);
       decipher.setAuthTag(authTag);
 
-      let decrypted = decipher.update(encryptedData, 'hex', 'utf8');
-      decrypted += decipher.final('utf8');
-
-      return decrypted;
+      return Buffer.concat([decipher.update(encrypted), decipher.final()]).toString('utf8');
     } catch (error) {
       if (error instanceof Error && error.message.startsWith('ENCRYPTION_KEY')) throw error;
       console.error('Decryption failed');

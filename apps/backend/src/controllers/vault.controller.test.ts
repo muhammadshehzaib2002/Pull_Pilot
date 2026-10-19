@@ -18,7 +18,7 @@ vi.mock('../config/prisma', () => ({
 }));
 
 vi.mock('../services/encryption.service', () => ({
-  EncryptionService: { encrypt: mockEncrypt },
+  EncryptionService: { encryptVaultKey: mockEncrypt },
 }));
 
 import { VaultController } from './vault.controller';
@@ -76,7 +76,7 @@ describe('VaultController.upsertVault — happy path', () => {
 
     await VaultController.upsertVault(req, res);
 
-    expect(mockEncrypt).toHaveBeenCalledWith('sk-ant-secret');
+    expect(mockEncrypt).toHaveBeenCalledWith('sk-ant-secret', 'u-1', 'CLAUDE');
     expect(mockVaultUpsert).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { userId: 'u-1' },

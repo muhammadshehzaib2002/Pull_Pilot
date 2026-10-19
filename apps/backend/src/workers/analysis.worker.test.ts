@@ -138,6 +138,7 @@ vi.mock('../config/prisma', () => ({
 vi.mock('../services/encryption.service', () => ({
   EncryptionService: {
     decrypt: mockDecrypt,
+    decryptVaultKey: mockDecrypt,
     encrypt: vi.fn(async (text: string) => ({ encryptedData: `checkpoint:${text}`, iv: 'iv', authTag: 'tag', salt: 'salt' })),
   },
 }));
@@ -184,6 +185,7 @@ const authorizedRepository = { isActive: true, userId: 'u-owner', fullName: 'oct
 const fullRepoWithVault = {
   user: {
     vault: {
+      userId: 'untrusted-vault-row-owner',
       provider: 'CLAUDE',
       encryptedGeminiKey: 'ENC',
       iv: 'IV',
@@ -200,7 +202,7 @@ beforeEach(async () => {
   vi.mocked(prepareReviewDelivery).mockImplementation(defaultPrepare);
   vi.mocked(deliverReviewPlan).mockImplementation(defaultDeliver);
   mockGetRepoForUser.mockResolvedValue({ id: 99, private: true });
-  mockDecrypt.mockImplementation((text: string) => text.startsWith('checkpoint:') ? text.slice('checkpoint:'.length) : 'sk-decrypted');
+  mockDecrypt.mockImplementation((text: unknown) => typeof text === 'string' && text.startsWith('checkpoint:') ? text.slice('checkpoint:'.length) : 'sk-decrypted');
   const rows = new Map<string, any>();
   mockCheckpoints.findUnique.mockImplementation(async ({ where }: any) => rows.get(where.analysisJobId_stage.stage) ?? null);
   mockCheckpoints.create.mockImplementation(async ({ data }: any) => {
@@ -431,7 +433,7 @@ describe('analysis worker — happy path', () => {
       }),
     );
 
-    expect(mockDecrypt).toHaveBeenCalledWith('ENC', 'IV', 'TAG', 'SALT');
+    expect(mockDecrypt).toHaveBeenCalledWith(fullRepoWithVault.user.vault, 'u-owner');
     expect(mockGetProvider).toHaveBeenCalledWith('CLAUDE', 'sk-decrypted');
     expect(mockFetchDiff).toHaveBeenCalledWith('octo', 'cat', 'base-sha', 'head-sha');
     expect(prepareReviewDelivery).toHaveBeenCalledWith(expect.objectContaining({ reviewedDiff: mockAnalyzeCode.mock.calls[0]![0] }));
@@ -632,6 +634,19 @@ describe('analysis worker — failure paths', () => {
     });
   });
 
+  it('rejects a real encrypted key moved from another owner before invoking AI', async () => {
+    const { EncryptionService: realCrypto } = await vi.importActual<typeof import('../services/encryption.service')>('../services/encryption.service');
+    const envelope = await realCrypto.encryptVaultKey('private-test-key', 'another-owner', 'CLAUDE');
+    const vault = { ...fullRepoWithVault.user.vault, userId: 'u-owner',
+      encryptedGeminiKey: envelope.encryptedData, iv: envelope.iv, authTag: envelope.authTag, salt: envelope.salt };
+    mockRepoFindUnique.mockResolvedValueOnce({ user: { vault } });
+    mockDecrypt.mockImplementationOnce((row, ownerId) => realCrypto.decryptVaultKey(row, ownerId));
+    await expect(capturedHandler.fn!(makeJobPayload())).rejects.toThrow('Decryption failure');
+    expect(mockDecrypt).toHaveBeenCalledWith(vault, 'u-owner');
+    expect(mockGetProvider).not.toHaveBeenCalled();
+    expect(mockAnalyzeCode).not.toHaveBeenCalled();
+  });
+
   it('marks the job FAILED when the AI provider throws', async () => {
     mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
     mockFetchDiff.mockResolvedValueOnce('diff body that is long enough');
@@ -713,6 +728,11 @@ describe('analysis worker — AI cost protection', () => {
     expect(await capturedHandler.fn!({ ...job, attemptsMade: 1 })).toMatchObject({ status: 'success' });
     expect(mockAnalyzeCode).toHaveBeenCalledOnce();
     expect(mockFetchDiff).toHaveBeenCalledOnce();
+    // The second unlock is the optional test-gap step on retry. Both use the
+    // authorized job owner, never the substituted vault row's claimed owner.
+    expect(mockDecrypt.mock.calls.filter(([input]) => typeof input === 'object')).toEqual([
+      [fullRepoWithVault.user.vault, 'u-owner'], [fullRepoWithVault.user.vault, 'u-owner'],
+    ]);
   });
 
   it('retains both paid results if saving the completed artifact fails', async () => {

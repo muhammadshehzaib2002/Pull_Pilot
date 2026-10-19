@@ -8,7 +8,7 @@ const { encrypt, findVault, upsertVault, deleteVault, verify } = vi.hoisted(() =
 vi.mock('../config/prisma', () => ({ default: {
   vault: { findUnique: findVault, upsert: upsertVault, deleteMany: deleteVault },
 } }));
-vi.mock('../services/encryption.service', () => ({ EncryptionService: { encrypt } }));
+vi.mock('../services/encryption.service', () => ({ EncryptionService: { encryptVaultKey: encrypt } }));
 vi.mock('../services/auth.service', () => ({
   SessionUnavailableError: class extends Error {}, AuthService: { verifySession: verify },
 }));
@@ -70,6 +70,7 @@ describe('authenticated vault write HTTP limits', () => {
     }
     expect((await call('PUT', 'rotated-session-a')).status).toBe(429);
     expect(upsertVault.mock.calls.every(([input]) => input.where.userId === userA)).toBe(true);
+    expect(encrypt.mock.calls.every(([key, owner, provider]) => key === 'test-only-key' && owner === userA && provider === 'CLAUDE')).toBe(true);
   });
 
   it('rejects an eighty-request same-user burst while another user can save', async () => {

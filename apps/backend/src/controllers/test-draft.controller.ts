@@ -138,12 +138,7 @@ export class TestDraftController {
       return res.status(400).json({ error: 'No AI API key found. Save one in the API Key Vault first.' });
     }
 
-    const rawApiKey = await EncryptionService.decrypt(
-      vault.encryptedGeminiKey,
-      vault.iv,
-      vault.authTag,
-      vault.salt,
-    );
+    const rawApiKey = await EncryptionService.decryptVaultKey(vault, req.auth!.userId);
     const provider = AiProviderFactory.getProvider(vault.provider, rawApiKey);
 
     const [owner, repoName] = repo.fullName.split('/');
