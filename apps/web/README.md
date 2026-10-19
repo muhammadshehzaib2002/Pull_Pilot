@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pull Pilot web dashboard
 
-## Getting Started
+This Next.js app uses the backend API for GitHub login, saved provider settings,
+repository management, review history, and live updates.
 
-First, run the development server:
+Follow the [root setup guide](../../README.md#getting-started) first. It covers
+the database, Redis, migrations, GitHub OAuth App, GitHub App, and review worker.
+Run these commands from the repository root:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+cp apps/web/.env.example apps/web/.env.local
+npm run dev:web
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Use `Copy-Item` instead of `cp` in PowerShell if preferred. Open
+[http://localhost:3000](http://localhost:3000). Run `npm run dev:backend` and
+`npm run dev:worker` in separate terminals for working reviews.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Purpose |
+|---|---|
+| `NEXT_PUBLIC_BACKEND_URL` | Browser-accessible API origin; defaults to `http://localhost:4000`. Keep consistent with backend `BACKEND_URL`. |
+| `NEXT_PUBLIC_CODE_RETENTION_HOURS` | Published code-retention setting; match backend `CONTEXT_RETENTION_HOURS`. |
+| `NEXT_PUBLIC_UMAMI_SRC` / `NEXT_PUBLIC_UMAMI_WEBSITE_ID` | Optional HTTPS analytics script and website ID; leave blank to disable analytics. |
 
-## Learn More
+These values are public and embedded at build time. Restart the dev server after
+changing them; rebuild for production. Keep AI keys, GitHub credentials, and
+backend secrets out of web environment variables. Save provider keys through
+the Vault page.
 
-To learn more about Next.js, take a look at the following resources:
+## Checks and deployment
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run --workspace=apps/web test
+npm run --workspace=apps/web lint
+npm run --workspace=apps/web build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The repository includes a Docker deployment for the web, API, and worker; see
+[deployment instructions](../../deploy/DEPLOY.md). The web source is under
+`src/app/`, with shared components under `src/components/`.

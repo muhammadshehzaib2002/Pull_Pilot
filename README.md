@@ -18,8 +18,7 @@ See the [customer safety and capacity verification](docs/customer-safety-capacit
 for checked isolation boundaries, test results, and outstanding launch requirements.
 
 <p align="center">
-  <a href="https://REPLACE-WITH-YOUR-VPS-URL"><img src="https://img.shields.io/badge/Live%20Demo-Visit-2ea44f?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo"></a>
-  <a href="https://github.com/muhammadshehzaib/ai-pr-reviewer"><img src="https://img.shields.io/badge/Source-GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"></a>
+  <a href="https://github.com/muhammadshehzaib/Pull_Pilot"><img src="https://img.shields.io/badge/Source-GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"></a>
 </p>
 
 <p align="center">
@@ -32,19 +31,12 @@ for checked isolation boundaries, test results, and outstanding launch requireme
   <img src="https://img.shields.io/badge/Socket.IO-010101?logo=socketdotio&logoColor=white" alt="Socket.IO">
 </p>
 
-> 📸 **Add a screenshot of the live dashboard / an example PR review here.** Drop an image at `docs/screenshot.png` and uncomment the block below.
-<!--
-<p align="center">
-  <img src="docs/screenshot.png" alt="AI PR Reviewer dashboard" width="850">
-</p>
--->
-
 ---
 
 ## Features
 
-- **Auto-review on every PR / push** — registers a webhook on your repo, queues a job, and posts inline review comments back to GitHub
-- **Repository context beyond the diff** ? indexes imports from eligible changed and unchanged JS/TS files to find dependencies, incoming importers, and related tests. Discovery and prompt limits are separate; partial coverage is disclosed. See [context discovery](docs/context-discovery.md).
+- **Automatic PR / push reviews** — receives GitHub App webhooks and queues reviews; PR findings can be posted as inline comments, while push findings are available in the dashboard
+- **Repository context beyond the diff** — indexes imports from eligible changed and unchanged JS/TS files to find dependencies, incoming importers, and related tests. Discovery and prompt limits are separate; partial coverage is disclosed. See [context discovery](docs/context-discovery.md).
 - **Repository rules via `.aipr.yml`** — define engineering guidelines ("Never log secrets", "All public functions need explicit return types") and severity thresholds; the reviewer enforces them on every PR and quotes the broken rule in the finding
 - **Multi-provider AI** — pick OpenAI, Gemini, Claude, xAI Grok, Groq, DeepSeek or Ollama per user; switch any time
 - **Encrypted key vault** — your AI API key is stored AES-256-GCM encrypted; the plaintext only exists in memory during a job
@@ -93,7 +85,7 @@ The developer feedback loop (Phase 9) adds Helpful / Not useful, independent dis
                            │ Analysis Worker  │──────► GitHub (fetch diff,
                            │                  │        repo tree, post review)
                            │ ├ context engine │──────► AI Provider
-                           │ │ (import graph, │        (OpenAI/Gemini/Claude/Grok/Groq)
+                           │ │ (import graph, │        (configured provider)
                            │ │  related files)│
                            └──────────────────┘
 ```
@@ -136,23 +128,23 @@ Webhook-triggered reviews are deduplicated by repository, event type, reference,
 ### Prerequisites
 
 - Node.js 20.19+ in the 20.x series, or 22.12+ (production Docker uses Node 22)
-- Docker (for Postgres + Redis)
-- A GitHub OAuth App ([create one](https://github.com/settings/developers))
-- A GitHub Personal Access Token with `repo` + `admin:repo_hook` scopes (the bot account used to register webhooks and post review comments)
+- Docker with Docker Compose (for Postgres + Redis)
+- A GitHub OAuth App for login and a GitHub App for repository access and webhooks (configuration below)
+- A public HTTPS tunnel to the local API, or a deployed API URL, so GitHub can deliver App webhooks
 - A cloud AI API key, or an Ollama server reachable from the backend with an installed model
 
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/muhammadshehzaib/ai-pr-reviewer.git
-cd ai-pr-reviewer
-npm install
+git clone https://github.com/muhammadshehzaib/Pull_Pilot.git
+cd Pull_Pilot
+npm ci
 ```
 
 ### 2. Start Postgres + Redis
 
 ```bash
-docker compose up -d
+docker compose up -d postgres redis
 ```
 
 This starts:
@@ -160,25 +152,35 @@ This starts:
 - Postgres on `localhost:5432` (db: `ai_reviewer_db`, user: `reviewer_user`)
 - Redis on `localhost:6379`
 
-### 3. Configure environment
+### 3. Create local environment files
+
+Run from the repository root. Both example files are committed:
 
 ```bash
 cp apps/backend/.env.example apps/backend/.env
 cp apps/web/.env.example apps/web/.env.local
 ```
 
-Fill in `apps/backend/.env`:
+PowerShell users can use `Copy-Item` in place of `cp`. Edit
+`apps/backend/.env` and `apps/web/.env.local`; do not commit either file.
+The backend and worker read the same backend environment file. An existing root
+`.env` or shell variable takes precedence, so remove conflicting values there.
+
+Set these backend variables:
 
 | Variable | Required | Notes |
 |---|---|---|
 | `DATABASE_URL` | yes | Pre-filled to match docker-compose |
 | `REDIS_HOST` / `REDIS_PORT` | yes | Defaults are fine |
-| `ENCRYPTION_KEY` | yes | 32+ char random string for vault crypto |
-| `JWT_SECRET` | yes | Random string for signing auth cookies |
-| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | yes | From your GitHub OAuth App |
-| `GITHUB_ACCESS_TOKEN` | yes | Bot PAT used to install webhooks and comment |
-| `GITHUB_WEBHOOK_SECRET` | yes | Shared secret for HMAC verification of inbound webhooks |
-| `BACKEND_URL` / `FRONTEND_URL` | yes | `http://localhost:4000` / `http://localhost:3000` |
+| `ENCRYPTION_KEY` | yes | Generate a strong secret; keep it stable so saved keys and encrypted review data remain readable |
+| `JWT_SECRET` | yes | Generate a separate strong secret for signing auth cookies |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | yes | From the separate GitHub OAuth App used for login |
+| `GITHUB_APP_ID` / `GITHUB_APP_SLUG` | yes for App setup | Your own GitHub App's numeric ID and URL slug; replace the example slug |
+| `GITHUB_APP_PRIVATE_KEY_PATH` | yes, or use the inline key variable | Absolute path to the GitHub App's downloaded PEM file; keep the file outside tracked source |
+| `GITHUB_APP_PRIVATE_KEY` | alternative | Raw/escaped-newline PEM or base64 PEM; leave unset when using the key path |
+| `GITHUB_WEBHOOK_SECRET` | yes | Match the webhook secret configured on your GitHub App |
+| `BACKEND_URL` / `FRONTEND_URL` | yes | API URL and browser origin; see the local App URL setup below |
+| `GITHUB_ACCESS_TOKEN` | no | Legacy local fallback only; leave blank for GitHub App installations |
 | `CLAUDE_MODEL`, `GROK_MODEL`, `GROQ_MODEL` | no | Override provider model defaults |
 | `GROK_BASE_URL`, `GROQ_BASE_URL` | no | Separate official xAI and Groq endpoints; cross-company overrides are rejected |
 | `DEEPSEEK_BASE_URL`, `DEEPSEEK_MODEL` | no | DeepSeek HTTPS API and deployment model (default `deepseek-flash`) |
@@ -186,46 +188,143 @@ Fill in `apps/backend/.env`:
 | `CONTEXT_MAX_HOPS` / `CONTEXT_MAX_FILES` / `CONTEXT_MAX_TOKENS` | no | Platform ceilings for the context engine (defaults: `2` / `25` / `30000`) |
 | `CONTEXT_RETENTION_HOURS` | no | How long cached repo files are kept; `0` = keep until disconnect (default) |
 
-When creating the GitHub OAuth App, set the **Authorization callback URL** to:
+Generate each of `ENCRYPTION_KEY`, `JWT_SECRET`, and `GITHUB_WEBHOOK_SECRET`
+separately with this cross-platform command, then paste each result into the
+appropriate setting:
 
-```
-http://localhost:4000/api/auth/github/callback
+```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-### 4. Initialize the database
+The web template sets `NEXT_PUBLIC_BACKEND_URL=http://localhost:4000`.
+If you change the API URL, update this value too and restart the web dev server.
+Public web variables are embedded during production builds, so rebuild the web
+app when they change. Save cloud provider keys through the **Vault** page, rather
+than adding them to the web environment file. Billing variables are optional for
+local free-plan use; configure Polar before using paid checkout.
+
+### 4. Configure GitHub login and the GitHub App
+
+Login and repository access use two separate registrations in this codebase.
+
+**OAuth App (sign-in):** create an OAuth App in
+[GitHub Developer settings](https://github.com/settings/developers). For the
+local setup below, set its homepage to `http://localhost:3000` and its
+**Authorization callback URL** to
+`http://localhost:4000/api/auth/github/callback`. Copy its client ID and client
+secret into `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
+
+**GitHub App (repositories):** register your own App following
+[GitHub's registration guide](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app).
+Start an HTTPS tunnel forwarding to port `4000`. Replace `YOUR-TUNNEL-HOST`
+below with the hostname assigned by your tunnel:
+
+| GitHub App setting | Local development value |
+|---|---|
+| Homepage URL | `http://localhost:3000` |
+| Setup URL | `http://localhost:4000/api/auth/github-app/callback` |
+| Webhook URL | `https://YOUR-TUNNEL-HOST/api/webhooks/github` |
+| Webhook secret | Same value as `GITHUB_WEBHOOK_SECRET` |
+| Webhooks active / SSL verification | Enabled |
+| Request user authorization (OAuth) during installation | Disabled; login uses the separate OAuth App |
+
+The browser uses localhost for login and setup callbacks; only webhook delivery
+uses the tunnel in this arrangement. Keep `BACKEND_URL=http://localhost:4000`,
+`FRONTEND_URL=http://localhost:3000`, and the web API URL on localhost together.
+GitHub cannot send webhooks directly to localhost. Keep the tunnel running and
+update the App's webhook URL if its hostname changes.
+
+For a deployed installation, use your public HTTPS frontend and backend origins
+throughout, including both callbacks and `NEXT_PUBLIC_BACKEND_URL`. The App's
+[Setup URL](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/about-the-setup-url)
+is distinct from the OAuth login callback.
+
+For standard reviews, configure these **Repository permissions**:
+
+- **Contents: Read-only** to fetch diffs and source files and receive push events.
+- **Pull requests: Read & write** to read PRs and post review/summary comments.
+- **Metadata: Read-only** to identify repositories and verify user access.
+
+Subscribe to **Pull request** and **Push** events. GitHub App installation and
+installation-repository events are also handled by the backend. Generate a
+private key and set `GITHUB_APP_ID`, `GITHUB_APP_SLUG`, and
+`GITHUB_APP_PRIVATE_KEY_PATH` in the backend environment. The API and worker both
+need access to that PEM file. Standard App reviews do not require a PAT or a
+separate per-repository webhook. Optional behavioral execution needs additional
+permissions and owner CI setup; see [behavioral verification](docs/behavioral-verification.md).
+
+### 5. Initialize the database
 
 ```bash
 npm run -w apps/backend prisma:generate
-npm run -w apps/backend prisma:migrate
+npm exec --workspace=apps/backend -- prisma migrate deploy
 ```
 
-### 5. Run the apps
+This applies the committed migrations. Use `npm run -w apps/backend prisma:migrate`
+only when developing a schema change and creating a new migration.
 
-In two separate terminals:
+### 6. Run the API, worker, and web app
+
+Run each command in its own terminal, from the repository root:
 
 ```bash
 npm run dev:backend     # API on http://localhost:4000
+npm run dev:worker      # Executes queued reviews and background maintenance
 npm run dev:web         # Web on http://localhost:3000
 ```
 
-### 6. Try it
+The API does not run the review worker itself. Without `dev:worker`, accepted
+reviews stay queued. Check `http://localhost:4000/health` for the API's `UP`
+response; this endpoint does not establish that the worker or GitHub is ready.
 
-1. Visit `http://localhost:4000/api/auth/github` → log in with GitHub
-2. Save your AI API key:
-   ```bash
-   curl -X PUT http://localhost:4000/api/vault \
-     -H "Content-Type: application/json" \
-     -b cookies.txt \
-     -d '{"provider":"OPENAI","apiKey":"sk-..."}'
-   ```
-3. Connect a repo:
-   ```bash
-   curl -X POST http://localhost:4000/api/repositories \
-     -H "Content-Type: application/json" \
-     -b cookies.txt \
-     -d '{"fullName":"your-username/your-repo"}'
-   ```
-4. Open `http://localhost:3000/dashboard` and either open a PR on that repo or click **Initiate Audit** to trigger one manually.
+### 7. Sign in, save a provider, and install on a repository
+
+1. Open `http://localhost:3000` and sign in with GitHub.
+2. Open `/vault`, select the provider that issued your key, and save it. For
+   Ollama, first configure an accessible server and pull `OLLAMA_MODEL`; then
+   select Ollama and save the configuration (a key is optional).
+3. Start installation through the app's **Install GitHub App** link, or visit
+   `http://localhost:4000/api/auth/github-app/install` while signed in. Select
+   the repositories to authorize. Start here so the one-time installation state
+   can link the GitHub installation to your user.
+4. GitHub delivers a signed installation webhook, then redirects your browser to
+   the setup callback. Authorized repositories appear on `/repositories` after
+   linking. If the callback says GitHub has not confirmed the installation, check
+   webhook delivery and retry the installation flow after delivery succeeds.
+5. Open or update a PR on an authorized repository. Watch progress on `/dashboard`
+   and results in `/history`. You can also use **Audit** on `/repositories` to
+   queue a PR or branch review manually. Branch reviews show findings in the
+   dashboard; PR reviews can post inline findings and a summary on GitHub.
+
+### Troubleshooting
+
+- **Reviews remain queued:** start the worker and check that API and worker use
+  the same database, Redis, and encryption settings.
+- **Installation cannot link / no automatic reviews:** inspect the GitHub App's
+  recent webhook deliveries, tunnel URL, selected repositories, and shared secret.
+- **OAuth callback fails:** check the OAuth App callback against `BACKEND_URL`;
+  keep browser API requests on the same hostname used for login.
+- **API says PAT fallback:** check the App ID and readable PEM path. App mode
+  should appear in the API startup log.
+
+### Legacy local PAT fallback
+
+The manual repository form still supports local development with
+`GITHUB_ACCESS_TOKEN`. This is an optional fallback, not the GitHub App setup:
+the token must have repository access and permission to manage repository
+webhooks. Private access must also be verifiable for the signed-in GitHub user.
+If the backend cannot receive webhooks, use manual audits; an optional local
+poller (`REPO_POLL_ENABLED=true`) covers non-App repositories without webhooks.
+Keep polling disabled in production.
+
+### Production deployment
+
+See [deploy/DEPLOY.md](deploy/DEPLOY.md). The production Compose file builds the
+API, separate worker, and web app. Its public domains and Nginx files currently
+target the maintainer's VPS; replace them for your deployment before building.
+Copy `.env.prod.example` to `.env.prod`, configure the App and its mounted PEM,
+and create the external Postgres volume described in that guide. Existing
+installations should also follow its migration and worker cutover instructions.
 
 ---
 
@@ -257,8 +356,8 @@ All endpoints under `/api`. Auth-protected routes require either the `auth_token
 | Method | Path | Description |
 |---|---|---|
 | GET | `/repositories` | List your connected repos 🔒 |
-| POST | `/repositories` | Connect `{fullName: "owner/repo"}` — installs the GitHub webhook 🔒 |
-| DELETE | `/repositories/:id` | Disconnect (removes webhook + deactivates) 🔒 |
+| POST | `/repositories` | Legacy manual connection with `{fullName: "owner/repo"}`; attempts a repository webhook. Use App installation for the standard setup. 🔒 |
+| DELETE | `/repositories/:id` | Deactivate, cancel active reviews, and clear copied context; remove a separate repository webhook if one exists. Does not uninstall the GitHub App. 🔒 |
 | POST | `/repositories/:id/analyze` | Manually trigger a review for `{pullNumber}` or `{headSha, baseSha}` 🔒 |
 
 ### Webhooks
@@ -281,7 +380,7 @@ All endpoints under `/api`. Auth-protected routes require either the `auth_token
 ## Project Structure
 
 ```
-ai-pr-reviewer/
+Pull_Pilot/
 ├── apps/
 │   ├── backend/                    # Express API + BullMQ worker
 │   │   ├── prisma/schema.prisma    # User, Vault, Subscription, Installation,
@@ -293,7 +392,7 @@ ai-pr-reviewer/
 │   │       ├── routes/             # express routers
 │   │       ├── services/
 │   │       │   ├── ai/             # ai-factory, providers (gemini, openai,
-│   │       │   │                   # claude, grok, groq), finding taxonomy/dedupe,
+│   │       │   │                   # claude, grok, groq, deepseek, ollama), taxonomy/dedupe,
 │   │       │   │                   # context-prompt
 │   │       │   ├── auth.service.ts
 │   │       │   ├── config.service.ts          # .aipr.yml parsing
@@ -330,7 +429,10 @@ ai-pr-reviewer/
 
 ## Repository Configuration (`.aipr.yml`)
 
-Place at the repo root (or `.github/.aipr.yml`):
+Place `.aipr.yml` or `.aipr.yaml` at the repository root or under `.github/`.
+PR reviews read the target repository's configuration at the PR base commit;
+changes to configuration in that PR take effect after merging. Push reviews
+read configuration at the pushed commit.
 
 ```yaml
 min_severity: medium          # findings below this are dropped
@@ -347,7 +449,9 @@ context:                      # codebase context engine
   max_tokens: 30000
 ```
 
-See [docs/aipr-config.md](docs/aipr-config.md) for the full reference.
+See [docs/aipr-config.md](docs/aipr-config.md) for the full reference. The parser
+accepts a legacy `language` field, but the review pipeline does not use it to
+select an output language; it is not a supported language setting.
 
 ---
 
@@ -357,7 +461,7 @@ See [docs/aipr-config.md](docs/aipr-config.md) for the full reference.
 - JWT auth cookies are `httpOnly`, `sameSite=lax`, and `secure` in production.
 - Inbound GitHub webhooks are HMAC-verified using `GITHUB_WEBHOOK_SECRET` (timing-safe compare).
 - CORS is scoped to `FRONTEND_URL` with credentials enabled.
-- The shared `GITHUB_ACCESS_TOKEN` (bot PAT) needs `admin:repo_hook` on the target repos — grant it minimum required access.
+- Standard repository access uses short-lived GitHub App installation tokens. Keep the App PEM and deployment secrets out of Git; `GITHUB_ACCESS_TOKEN` is only an optional legacy local fallback.
 
 ---
 

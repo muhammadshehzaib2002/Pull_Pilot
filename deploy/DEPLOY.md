@@ -12,12 +12,19 @@ Topology (same pattern as the other apps on this VPS): Docker containers bound t
 2. **GitHub OAuth App** for production (an OAuth app has ONE callback URL, so keep
    the local one separate). Create at github.com/settings/developers with callback:
    `https://reviewerapi.shehzaib.com/api/auth/github/callback`
-3. **GitHub App** (optional but recommended). Without it every review runs as the
-   bot PAT, so third-party repos fail with 404. Set the App's **Setup URL** to
+3. **GitHub App** for the standard installation flow. A PAT remains an optional
+   local fallback; it is not required for App installations. Set the App's **Setup URL** to
    `https://reviewerapi.shehzaib.com/api/auth/github-app/callback` and set
    `GITHUB_APP_SLUG` to the App's URL slug. Users must sign in before installing
    the App so its one-time state can link the installation to their account.
-   See step 1b.
+   Set its active **Webhook URL** to
+   `https://reviewerapi.shehzaib.com/api/webhooks/github` with the same
+   `GITHUB_WEBHOOK_SECRET`. Leave **Request user authorization (OAuth) during
+   installation** disabled because this application uses a separate OAuth App
+   for login. Configure Contents read, Pull requests read/write, Metadata read,
+   and subscribe to Pull request and Push events. See the
+   [root setup guide](../README.md#4-configure-github-login-and-the-github-app)
+   and step 1b.
 4. If ports 8090/8091 are taken on the VPS (`ss -tlnp | grep -E '8090|8091'`),
    change them in `docker-compose.prod.yml` AND the two nginx confs.
 
@@ -25,12 +32,12 @@ Topology (same pattern as the other apps on this VPS): Docker containers bound t
 
 ```bash
 ssh root@109.123.244.167
-git clone https://github.com/muhammadshehzaib/ai-pr-reviewer.git /opt/ai-pr-reviewer
+git clone https://github.com/muhammadshehzaib/Pull_Pilot.git /opt/ai-pr-reviewer
 cd /opt/ai-pr-reviewer
 cp .env.prod.example .env.prod
 # fill in: POSTGRES_PASSWORD + ENCRYPTION_KEY + JWT_SECRET (openssl rand -hex 32 each),
-# prod OAuth app client id/secret, GITHUB_APP_ID/GITHUB_APP_SLUG, bot PAT, random GITHUB_WEBHOOK_SECRET,
-# and the Polar token/secret/product ids (see step 1c)
+# prod OAuth app client id/secret, GITHUB_APP_ID/GITHUB_APP_SLUG, random GITHUB_WEBHOOK_SECRET,
+# and the Polar token/secret/product ids (see step 1c); leave GITHUB_ACCESS_TOKEN blank in App mode
 nano .env.prod
 ```
 
@@ -95,6 +102,8 @@ persistence error and 202 on success so retries stop once the row is written.
 ## 2. Build and start
 
 ```bash
+# First install only: Compose declares this database volume as external.
+docker volume create aipr_aipr_pgdata
 docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 # backend runs `prisma migrate deploy` automatically on boot
 curl -s http://127.0.0.1:8090/health   # {"status":"UP",...}

@@ -48,7 +48,6 @@ security:
   semgrep: false
   block_on_critical_secret: true
 
-language: en
 summarize: true
 ```
 
@@ -221,8 +220,11 @@ Properties and limitations:
 
 ## Notes
 
-- `summarize: false` suppresses the top-level PR summary comment. Inline findings
-  are unaffected.
+- `language` is a legacy parsed field with no effect on review output. It is
+  omitted from the example because the review pipeline does not consume it.
+- `summarize: false` normally suppresses the top-level PR summary comment.
+  Delivery recovery can still create a summary for findings that cannot be
+  posted inline. Inline findings are unaffected.
 - A finding the model labels with an unrecognised severity is treated as `info`
   rather than discarded, so raising `min_severity` can never silently hide a real
   issue.
