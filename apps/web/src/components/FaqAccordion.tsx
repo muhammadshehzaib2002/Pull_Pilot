@@ -14,7 +14,7 @@ interface Faq {
 const FAQS: Faq[] = [
   {
     q: `How does ${BRAND_NAME} review pull requests?`,
-    a: `When you open or update a PR, GitHub sends a secure webhook to ${BRAND_NAME}. Our backend fetches the diff, builds a dependency graph of your repository to pull in related files (callers, imports, tests), evaluates your .aipr.yml rules, and posts actionable inline comments with one-click patches directly on the modified lines in GitHub.`,
+    a: `When you open or update a PR, GitHub sends a secure webhook to ${BRAND_NAME}. Our backend fetches the diff, builds a dependency graph of your repository to pull in related files (callers, imports, tests), evaluates your .aipr.yml rules, and posts review comments where line locations can be verified, with a summary fallback. Suggested fixes need manual verification.`,
   },
   {
     q: 'Is my proprietary code stored or used to train AI models?',
@@ -26,7 +26,7 @@ const FAQS: Faq[] = [
   },
   {
     q: 'Do I need my own AI API key?',
-    a: 'Yes. Bring your own Gemini, OpenAI, Anthropic Claude, or Grok key from the API Key Vault in your dashboard. Keys are encrypted at rest using AES-256-GCM.',
+    a: 'Cloud providers require your own OpenAI, Gemini, Claude, xAI Grok, Groq or DeepSeek key in the API Key Vault. Local Ollama needs no key, but the deployment operator must configure a reachable server and installed model. Stored credentials are encrypted at rest using AES-256-GCM.',
   },
   {
     q: 'So what exactly am I paying $2/month for?',

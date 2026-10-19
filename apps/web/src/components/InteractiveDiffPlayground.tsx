@@ -4,18 +4,18 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BRAND_NAME } from '../config/brand';
 import {
-  ShieldCheck,
-  Zap,
+
+
   Cpu,
-  CheckCircle2,
+
   Sparkles,
   RefreshCw,
-  Sliders,
-  Terminal,
+
+
   ArrowRight,
-  GitPullRequest,
+
   Check,
-  Scan,
+
 } from 'lucide-react';
 
 interface Preset {
@@ -137,13 +137,13 @@ export function InteractiveDiffPlayground() {
       <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
         <div className="badge-social-dark" style={{ marginBottom: '1rem' }}>
           <Sparkles size={14} color="#2563eb" />
-          <span>Aceternity-Style Live Inspector</span>
+          <span>Illustrative example · no AI request</span>
         </div>
         <h2 style={{ fontSize: 'clamp(2rem, 3.5vw, 2.75rem)', marginBottom: '0.75rem' }}>
-          Experience Inline AI Reviews in Real-Time
+          Explore an example review
         </h2>
         <p style={{ color: '#64748b', fontSize: '1.05rem', maxWidth: 640, margin: '0 auto' }}>
-          Watch how PullPilot scans pull request diffs, detects critical architectural and security flaws, and suggests drop-in fixes.
+          These fictional examples show how review feedback can look. The controls only change this demonstration; they do not run AI, edit a repository or apply a patch.
         </p>
       </div>
 
@@ -198,11 +198,11 @@ export function InteractiveDiffPlayground() {
         >
           {isFixed ? (
             <>
-              <Check size={14} /> Patch Applied
+              <Check size={14} /> Example fix shown
             </>
           ) : (
             <>
-              <RefreshCw size={14} /> Apply 1-Click Patch
+              <RefreshCw size={14} /> Show example fix
             </>
           )}
         </button>
@@ -246,7 +246,7 @@ export function InteractiveDiffPlayground() {
               }}
             >
               <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#3b82f6' }} className="pulse-indicator" />
-              <span>{BRAND_NAME} Bot Active</span>
+              <span>{BRAND_NAME} Example feedback</span>
             </span>
           </div>
         </div>
@@ -344,7 +344,7 @@ export function InteractiveDiffPlayground() {
                           {currentPreset.severity} • {currentPreset.category}
                         </span>
                       </div>
-                      <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>reviewed in 1.4s</span>
+                      <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>Fictional example</span>
                     </div>
 
                     <p style={{ color: '#e2e8f0', fontSize: '0.86rem', lineHeight: 1.5, marginBottom: '0.75rem' }}>
@@ -380,7 +380,7 @@ export function InteractiveDiffPlayground() {
                           cursor: 'pointer',
                         }}
                       >
-                        Apply <ArrowRight size={12} />
+                        Show example fix <ArrowRight size={12} />
                       </button>
                     </div>
                   </motion.div>

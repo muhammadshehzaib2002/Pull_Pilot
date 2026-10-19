@@ -13,11 +13,13 @@ import { OpenAiProvider } from './openai.provider';
 import { ClaudeProvider } from './claude.provider';
 import { GrokProvider } from './grok.provider';
 import { GroqProvider } from './groq.provider';
+import { DeepSeekProvider } from './deepseek.provider';
+import { OllamaProvider } from './ollama.provider';
 import { GeminiProvider } from './gemini.provider';
 import { MAX_AI_PROMPT_BYTES, MAX_AI_OUTPUT_TOKENS, MAX_REVIEW_DIFF_BYTES, MAX_AI_FINDINGS } from '../ai-request-policy';
 import { reviewAnchors } from '../review-anchors';
 
-const providers = { OpenAI: OpenAiProvider, Claude: ClaudeProvider, Grok: GrokProvider, Groq: GroqProvider, Gemini: GeminiProvider };
+const providers = { OpenAI: OpenAiProvider, Claude: ClaudeProvider, Grok: GrokProvider, Groq: GroqProvider, DeepSeek: DeepSeekProvider, Ollama: OllamaProvider, Gemini: GeminiProvider };
 type Name = keyof typeof providers;
 const sdk = (name: Name) => name === 'Claude' ? claude : name === 'Gemini' ? gemini : chat;
 function response(name: Name, text: string, truncated = false) {

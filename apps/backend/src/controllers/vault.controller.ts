@@ -16,14 +16,15 @@ export class VaultController {
   static async upsertVault(req: Request, res: Response) {
     const { provider, apiKey } = req.body ?? {};
 
-    if (!apiKey || typeof apiKey !== 'string') {
+    if ((provider !== 'OLLAMA' && (!apiKey || typeof apiKey !== 'string')) ||
+        (provider === 'OLLAMA' && apiKey !== undefined && typeof apiKey !== 'string')) {
       return res.status(400).json({ error: 'apiKey is required' });
     }
     if (!provider || !VALID_PROVIDERS.has(provider)) {
-      return res.status(400).json({ error: 'provider must be one of GEMINI, OPENAI, CLAUDE, GROK, GROQ' });
+      return res.status(400).json({ error: `provider must be one of ${[...VALID_PROVIDERS].join(', ')}` });
     }
 
-    const { encryptedData, iv, authTag, salt } = await EncryptionService.encryptVaultKey(apiKey, req.auth!.userId, provider);
+    const { encryptedData, iv, authTag, salt } = await EncryptionService.encryptVaultKey(apiKey ?? '', req.auth!.userId, provider);
 
     const vault = await prisma.vault.upsert({
       where: { userId: req.auth!.userId },

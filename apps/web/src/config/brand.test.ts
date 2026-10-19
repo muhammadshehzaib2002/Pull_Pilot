@@ -42,7 +42,7 @@ describe('brand config', () => {
 
   it('points owned profiles at the expected hosts', () => {
     expect(new URL(GITHUB_REPO_URL).host).toBe('github.com');
-    expect(new URL(GITHUB_REPO_URL).pathname).toContain('ai-pr-reviewer');
+    expect(new URL(GITHUB_REPO_URL).pathname).toBe('/muhammadshehzaib/Pull_Pilot');
     expect(new URL(TWITTER_URL).host).toBe('twitter.com');
   });
 

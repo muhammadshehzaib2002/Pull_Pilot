@@ -80,7 +80,7 @@ export const AVAILABLE_PLANS: BillingPlanInfo[] = [
       'Unlimited reviews on Public & Private Repositories',
       'Full .aipr.yml customization & severity thresholds',
       'High-priority background queue processing',
-      'Multi-model AI switching (Gemini, Claude, GPT, Grok)',
+      'Provider switching (OpenAI, Gemini, Claude, xAI Grok, Groq, DeepSeek, Ollama)',
     ],
   },
   {

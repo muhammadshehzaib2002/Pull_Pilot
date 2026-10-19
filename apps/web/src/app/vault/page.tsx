@@ -6,22 +6,13 @@ import { Sidebar } from '../../components/Sidebar';
 import { useAuth } from '../../lib/useAuth';
 import { AuthUnavailable } from '../../components/AuthUnavailable';
 import { api } from '../../lib/api';
-
-type Provider = 'GEMINI' | 'OPENAI' | 'CLAUDE' | 'GROK' | 'GROQ';
+import { AI_PROVIDERS as PROVIDERS, type Provider } from '../../config/ai-providers';
 
 interface VaultRecord {
   provider: Provider;
   updatedAt: string;
   needsProviderConfirmation?: boolean;
 }
-
-const PROVIDERS: { value: Provider; label: string; hint: string }[] = [
-  { value: 'OPENAI', label: 'OpenAI', hint: 'GPT-4o' },
-  { value: 'GEMINI', label: 'Google Gemini', hint: 'gemini-2.5-pro' },
-  { value: 'CLAUDE', label: 'Anthropic Claude', hint: 'claude-sonnet-4-6' },
-  { value: 'GROK', label: 'xAI Grok', hint: 'xAI API · api.x.ai' },
-  { value: 'GROQ', label: 'Groq', hint: 'Groq API · api.groq.com' },
-];
 
 export default function VaultPage() {
   const { user, loading: authLoading, error: authError, retry: retryAuth } = useAuth();
@@ -50,7 +41,7 @@ export default function VaultPage() {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (vaultLoad !== 'ready') return;
-    if (!apiKey.trim()) {
+    if (provider !== 'OLLAMA' && !apiKey.trim()) {
       setMessage({ kind: 'err', text: 'API key is required.' });
       return;
     }
@@ -63,7 +54,7 @@ export default function VaultPage() {
       });
       setVault(res.vault);
       setApiKey('');
-      setMessage({ kind: 'ok', text: 'Key saved. It is encrypted at rest.' });
+      setMessage({ kind: 'ok', text: provider === 'OLLAMA' ? 'Ollama configuration saved.' : 'Key saved. It is encrypted at rest.' });
     } catch (err) {
       setMessage({ kind: 'err', text: (err as { error?: string }).error || 'Failed to save.' });
     } finally {
@@ -161,13 +152,19 @@ export default function VaultPage() {
             </div>
           </label>
 
+          {provider === 'OLLAMA' && <p role="note">
+            Ollama must be configured by the deployment operator with a reachable server and an installed model.
+            Local Ollama needs no API key; enter a credential only if your configured gateway requires one.
+            A hosted backend cannot automatically reach Ollama on your laptop.
+          </p>}
+
           <label className="field">
             <span className="field-label">API Key</span>
             <input
               type="password"
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
-              placeholder={vault ? 'Paste a new key to replace the saved one' : 'sk-...'}
+              placeholder={provider === 'OLLAMA' ? 'Optional gateway credential' : vault ? 'Paste a new key to replace the saved one' : 'Provider API key'}
               className="text-input"
               autoComplete="off"
             />
@@ -181,7 +178,7 @@ export default function VaultPage() {
 
           <div>
             <button type="submit" disabled={busy} className="btn-primary">
-              <Save size={16} /> {busy ? 'Saving…' : vault ? 'Update key' : 'Save key'}
+              <Save size={16} /> {busy ? 'Saving…' : provider === 'OLLAMA' ? 'Save Ollama configuration' : vault ? 'Update key' : 'Save key'}
             </button>
           </div>
         </form>}

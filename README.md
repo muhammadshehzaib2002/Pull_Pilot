@@ -2,7 +2,7 @@
 
 An AI-powered GitHub Pull Request reviewer. Connect a repo, drop in an AI API key, and every PR (or push) gets reviewed automatically — with inline comments posted back to GitHub and a real-time dashboard streaming progress.
 
-Supports **OpenAI**, **Google Gemini**, **Anthropic Claude**, **xAI Grok**, and **Groq** out of the box.
+Supports **OpenAI**, **Google Gemini**, **Anthropic Claude**, **xAI Grok**, **Groq**, **DeepSeek**, and operator-configured **Ollama** out of the box.
 
 The [review-quality benchmark](benchmarks/README.md) contains 192 paired buggy/fixed
 changes, including reconstructions from six pinned public bug-fix PRs. It supports
@@ -46,7 +46,7 @@ for checked isolation boundaries, test results, and outstanding launch requireme
 - **Auto-review on every PR / push** — registers a webhook on your repo, queues a job, and posts inline review comments back to GitHub
 - **Repository context beyond the diff** ? indexes imports from eligible changed and unchanged JS/TS files to find dependencies, incoming importers, and related tests. Discovery and prompt limits are separate; partial coverage is disclosed. See [context discovery](docs/context-discovery.md).
 - **Repository rules via `.aipr.yml`** — define engineering guidelines ("Never log secrets", "All public functions need explicit return types") and severity thresholds; the reviewer enforces them on every PR and quotes the broken rule in the finding
-- **Multi-provider AI** — pick OpenAI, Gemini, Claude, xAI Grok, or Groq per user; switch any time
+- **Multi-provider AI** — pick OpenAI, Gemini, Claude, xAI Grok, Groq, DeepSeek or Ollama per user; switch any time
 - **Encrypted key vault** — your AI API key is stored AES-256-GCM encrypted; the plaintext only exists in memory during a job
 - **GitHub OAuth login** — sign in with GitHub, no passwords
 - **CSRF-protected GitHub OAuth** — validates a one-time OAuth `state` value before establishing a session
@@ -139,7 +139,7 @@ Webhook-triggered reviews are deduplicated by repository, event type, reference,
 - Docker (for Postgres + Redis)
 - A GitHub OAuth App ([create one](https://github.com/settings/developers))
 - A GitHub Personal Access Token with `repo` + `admin:repo_hook` scopes (the bot account used to register webhooks and post review comments)
-- An AI API key (OpenAI, Gemini, Claude, xAI Grok, or Groq)
+- A cloud AI API key, or an Ollama server reachable from the backend with an installed model
 
 ### 1. Clone and install
 
@@ -181,6 +181,8 @@ Fill in `apps/backend/.env`:
 | `BACKEND_URL` / `FRONTEND_URL` | yes | `http://localhost:4000` / `http://localhost:3000` |
 | `CLAUDE_MODEL`, `GROK_MODEL`, `GROQ_MODEL` | no | Override provider model defaults |
 | `GROK_BASE_URL`, `GROQ_BASE_URL` | no | Separate official xAI and Groq endpoints; cross-company overrides are rejected |
+| `DEEPSEEK_BASE_URL`, `DEEPSEEK_MODEL` | no | DeepSeek HTTPS API and deployment model (default `deepseek-flash`) |
+| `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | no | Operator-run Ollama server reachable from the backend; install/pull the selected model first |
 | `CONTEXT_MAX_HOPS` / `CONTEXT_MAX_FILES` / `CONTEXT_MAX_TOKENS` | no | Platform ceilings for the context engine (defaults: `2` / `25` / `30000`) |
 | `CONTEXT_RETENTION_HOURS` | no | How long cached repo files are kept; `0` = keep until disconnect (default) |
 
@@ -362,3 +364,6 @@ See [docs/aipr-config.md](docs/aipr-config.md) for the full reference.
 ## License
 
 [AGPL-3.0](LICENSE) - GNU Affero General Public License v3.0
+
+### DeepSeek and Ollama
+DeepSeek uses its own cloud key. Ollama uses a deployment-configured server and model; local Ollama requires no key. See [provider configuration and rollout](docs/provider-expansion-and-landing-plan.md) for settings, container networking and the enum migration.

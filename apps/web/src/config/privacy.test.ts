@@ -65,9 +65,10 @@ describe('privacy copy', () => {
   });
 
   describe('claims that must hold in every mode', () => {
-    it('states that code is never used for training', async () => {
+    it('scopes the training statement to this service and discloses provider policies', async () => {
       const m = await load('0');
-      expect(m.NO_TRAINING_CLAIM).toMatch(/never used to train/i);
+      expect(m.NO_TRAINING_CLAIM).toMatch(/We do not use your code to train/i);
+      expect(m.NO_TRAINING_CLAIM).toMatch(/provider or Ollama operator/);
     });
 
     it('does not claim code is never stored, because it is', async () => {

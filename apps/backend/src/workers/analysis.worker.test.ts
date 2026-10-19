@@ -339,6 +339,17 @@ describe('analysis worker — durable delivery entry', () => {
 });
 
 describe('analysis worker — happy path', () => {
+  it.each([['DEEPSEEK', 'deepseek', 'deepseek-flash', 'sk-decrypted'], ['OLLAMA', 'ollama', 'qwen2.5-coder:7b', '']])('uses %s configuration, including a keyless local server', async (provider, name, model, key) => {
+    const vault = { ...fullRepoWithVault.user.vault, provider };
+    mockRepoFindUnique.mockResolvedValueOnce({ user: { vault } });
+    mockDecrypt.mockResolvedValueOnce(key);
+    mockFetchDiff.mockResolvedValueOnce('diff --git a/a.ts b/a.ts\n+x');
+    mockAnalyzeCode.mockResolvedValueOnce([]);
+    await capturedHandler.fn!(makeJobPayload());
+    expect(mockGetProvider).toHaveBeenCalledWith(provider, key);
+    const results = mockJobUpdate.mock.calls.map(([input]) => input.data.results).filter(Boolean).at(-1);
+    expect(results.analyticsConfiguration).toMatchObject({ provider, models: { [name]: model } });
+  });
   it('uses the separate Groq provider and records its model configuration', async () => {
     const vault = { ...fullRepoWithVault.user.vault, provider: 'GROQ' };
     mockRepoFindUnique.mockResolvedValueOnce({ user: { vault } });

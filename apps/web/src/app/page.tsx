@@ -2,19 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import {
-  Cpu,
-  GitBranch,
-  Star,
-  CheckCircle2,
-  ChevronRight,
-  ShieldCheck,
-  Zap,
-  Sparkles,
-  ArrowRight,
-  Eye,
-  Lock,
-} from 'lucide-react';
+import { GitBranch, CheckCircle2, Sparkles, ArrowRight } from 'lucide-react';
 import { BACKEND_URL, GITHUB_APP_INSTALL_URL } from '../utils/constants';
 import { useAuth } from '../lib/useAuth';
 import { Navbar } from '../components/Navbar';
@@ -23,10 +11,10 @@ import { InteractiveDiffPlayground } from '../components/InteractiveDiffPlaygrou
 import { BentoFeatures } from '../components/BentoFeatures';
 import { ComparisonSection } from '../components/ComparisonSection';
 import { UseCasesSection } from '../components/UseCasesSection';
-import { TestimonialsSection } from '../components/TestimonialsSection';
+
 import { FaqAccordion } from '../components/FaqAccordion';
 import { UpgradeButton } from '../components/UpgradeButton';
-import { BrandLogo } from '../components/BrandLogo';
+
 import { Footer } from '../components/Footer';
 
 export default function HomePage() {
@@ -38,216 +26,18 @@ export default function HomePage() {
       {/* Floating Pill Navigation */}
       <Navbar user={user} />
 
-      {/* Hero Section */}
-      <section style={{ position: 'relative', width: '100%', overflow: 'hidden', paddingTop: '7.5rem', paddingBottom: '2rem' }}>
-        {/* Sky Aura Radial Gradient Backdrop */}
-        <div className="hero-aura-wrapper">
-          <div className="hero-aura-gradient" />
-          <div className="hero-aura-fade" />
-        </div>
-
-        {/* Hero Content Container */}
-        <div
-          style={{
-            position: 'relative',
-            maxWidth: 1140,
-            margin: '0 auto',
-            padding: '2.5rem 1.5rem 2rem',
-            textAlign: 'center',
-            zIndex: 1,
-          }}
-        >
-          {/* Top Star Rating Pill */}
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1.75rem' }}>
-            <div className="badge-social-proof">
-              <div style={{ display: 'flex', gap: '2px' }}>
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} size={14} fill="#ffc531" color="#ffc531" stroke="none" />
-                ))}
-              </div>
-              <span style={{ fontSize: '0.82rem', fontWeight: 600 }}>4.98 stars across 12,000+ reviews</span>
-            </div>
-          </div>
-
-          {/* Main Hero Headline */}
-          <h1
-            className="hero-title-responsive"
-            style={{
-              fontSize: 'clamp(2.75rem, 6.2vw, 5.25rem)',
-              fontWeight: 800,
-              letterSpacing: '-0.04em',
-              lineHeight: 1.05,
-              color: '#ffffff',
-              maxWidth: 960,
-              margin: '0 auto 1.5rem',
-              textShadow: '0 2px 20px rgba(0, 30, 100, 0.25)',
-            }}
-          >
-            Get Flawless PR Reviews
-            <br />
-            by Default in Seconds
-          </h1>
-
-          {/* Platform Pills & Subtitle */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.5rem',
-              flexWrap: 'wrap',
-              fontSize: 'clamp(1.1rem, 2vw, 1.35rem)',
-              fontWeight: 500,
-              color: 'rgba(255, 255, 255, 0.95)',
-              maxWidth: 780,
-              margin: '0 auto 2.25rem',
-              lineHeight: 1.5,
-            }}
-          >
-            <span>Generate AI Reviews for</span>
-
-            {/* Platform Icons with Aceternity subtle float */}
-            <span className="animate-float" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', verticalAlign: 'middle' }}>
-              {/* GitHub */}
-              <span
-                className="inline-platform-chip"
-                title="GitHub"
-                style={{ background: '#000000', transform: 'rotate(-6deg)' }}
-              >
-                <GitBranch size={19} />
-              </span>
-              {/* GitLab */}
-              <span
-                className="inline-platform-chip"
-                title="GitLab"
-                style={{ background: '#e24329', transform: 'rotate(4deg)', marginLeft: -6 }}
-              >
-                <Cpu size={19} />
-              </span>
-            </span>
-
-            <span>that</span>
-
-            {/* Zero bugs pill */}
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '4px 12px',
-                borderRadius: 9999,
-                background: 'rgba(255, 255, 255, 0.25)',
-                border: '1px solid rgba(255, 255, 255, 0.5)',
-                backdropFilter: 'blur(8px)',
-                fontWeight: 700,
-                color: '#ffffff',
-                fontSize: '0.92rem',
-              }}
-            >
-              <Zap size={15} fill="#ffffff" /> ship zero bugs
-            </span>
-          </div>
-
-          {/* Hero CTAs */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              gap: '1rem',
-              flexWrap: 'wrap',
-              marginBottom: '2rem',
-            }}
-          >
-            <a
-              href={GITHUB_APP_INSTALL_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary-pill btn-shimmer"
-              style={{
-                fontSize: '1.05rem',
-                padding: '0.85rem 1.85rem',
-                gap: '0.6rem',
-              }}
-            >
-              <GitBranch size={19} />
-              <span>Install GitHub App</span>
-              <ChevronRight size={18} />
-            </a>
-            <a
-              href="#demo"
-              className="btn-secondary-pill"
-              style={{
-                fontSize: '1.05rem',
-                padding: '0.85rem 1.75rem',
-              }}
-            >
-              Explore Live Demo
-            </a>
-          </div>
-
-          {/* Trust proof */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              gap: '0.85rem',
-              flexWrap: 'wrap',
-              fontSize: '0.88rem',
-              color: '#1e293b',
-              fontWeight: 600,
-            }}
-          >
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                background: 'rgba(255, 255, 255, 0.85)',
-                backdropFilter: 'blur(8px)',
-                padding: '5px 14px',
-                borderRadius: 9999,
-                border: '1px solid rgba(0, 0, 0, 0.08)',
-                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-              }}
-            >
-              <CheckCircle2 size={16} color="#10b981" /> Unlimited Public Repos
-            </span>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                background: 'rgba(255, 255, 255, 0.85)',
-                backdropFilter: 'blur(8px)',
-                padding: '5px 14px',
-                borderRadius: 9999,
-                border: '1px solid rgba(0, 0, 0, 0.08)',
-                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-              }}
-            >
-              <CheckCircle2 size={16} color="#10b981" /> 50 Free Private Reviews/Mo
-            </span>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                background: 'rgba(255, 255, 255, 0.85)',
-                backdropFilter: 'blur(8px)',
-                padding: '5px 14px',
-                borderRadius: 9999,
-                border: '1px solid rgba(0, 0, 0, 0.08)',
-                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-              }}
-            >
-              <CheckCircle2 size={16} color="#10b981" /> Zero markup on your AI spend
-            </span>
+      <section style={{ position: 'relative', padding: '9rem 1.5rem 4rem', textAlign: 'center', background: 'linear-gradient(135deg, #eff6ff, #e0e7ff)' }}>
+        <div style={{ maxWidth: 900, margin: '0 auto' }}>
+          <p>AI-assisted reviews for GitHub</p>
+          <h1 className="hero-title-responsive" style={{ color: '#0f172a', fontSize: 'clamp(2.5rem, 6vw, 4.5rem)' }}>Review changes with your chosen AI provider</h1>
+          <p style={{ fontSize: '1.1rem', margin: '1.5rem 0' }}>Connect a GitHub repository, configure your provider, and receive review comments and a history of findings. Verify suggestions before applying them.</p>
+          <p>Cloud providers require your own API key. Ollama requires a server and model configured by your deployment operator.</p>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', marginTop: '1.5rem', flexWrap: 'wrap' }}>
+            <Link className="btn-primary" href="/dashboard">Open dashboard</Link>
+            <a className="btn-secondary" href="#use-cases">See setup steps</a>
           </div>
         </div>
       </section>
-
       {/* Infinite Scrolling PR Review Marquee Showcase */}
       <MarqueeShowcase />
 
@@ -273,7 +63,7 @@ export default function HomePage() {
           You pay for the AI. We charge for the platform.
         </h2>
         <p style={{ color: '#64748b', fontSize: '1.05rem', maxWidth: 620, margin: '0 auto 2rem' }}>
-          Every review runs on your own Gemini, OpenAI, Claude, or Grok key — billed straight to you by
+          Cloud reviews use your own provider key — billed straight to you by
           that provider. We add nothing to your AI spend. All you pay here is the review engine itself.
         </p>
 
@@ -306,7 +96,7 @@ export default function HomePage() {
             </p>
 
             <div style={{ fontSize: '2.75rem', fontWeight: 800, color: '#0f172a', marginBottom: '1.75rem' }}>
-              $0 <span style={{ fontSize: '0.9rem', color: '#64748b', fontWeight: 400 }}>/ forever</span>
+              $0 <span style={{ fontSize: '0.9rem', color: '#64748b', fontWeight: 400 }}>/ platform fee</span>
             </div>
 
             <a
@@ -318,7 +108,7 @@ export default function HomePage() {
             </a>
 
             <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.85rem', fontSize: '0.88rem', color: '#475569' }}>
-              <li style={{ display: 'flex', gap: '0.6rem' }}><CheckCircle2 size={17} color="#10b981" /> Your Own AI Key — <strong>0% markup</strong></li>
+              <li style={{ display: 'flex', gap: '0.6rem' }}><CheckCircle2 size={17} color="#10b981" /> Your Provider Configuration — <strong>0% markup</strong></li>
               <li style={{ display: 'flex', gap: '0.6rem' }}><CheckCircle2 size={17} color="#10b981" /> Unlimited Public Repos</li>
               <li style={{ display: 'flex', gap: '0.6rem' }}><CheckCircle2 size={17} color="#10b981" /> 50 Private Reviews / month</li>
               <li style={{ display: 'flex', gap: '0.6rem' }}><CheckCircle2 size={17} color="#10b981" /> .aipr.yml Configuration</li>
@@ -378,11 +168,11 @@ export default function HomePage() {
             </UpgradeButton>
 
             <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.85rem', fontSize: '0.88rem', color: '#334155' }}>
-              <li style={{ display: 'flex', gap: '0.6rem' }}><CheckCircle2 size={17} color="#2563eb" /> Your Own AI Key — <strong>0% markup, always</strong></li>
+              <li style={{ display: 'flex', gap: '0.6rem' }}><CheckCircle2 size={17} color="#2563eb" /> Your Provider Configuration — <strong>0% markup, always</strong></li>
               <li style={{ display: 'flex', gap: '0.6rem' }}><CheckCircle2 size={17} color="#2563eb" /> <strong>Unlimited</strong> Private Reviews</li>
               <li style={{ display: 'flex', gap: '0.6rem' }}><CheckCircle2 size={17} color="#2563eb" /> Unlimited Public Reviews</li>
               <li style={{ display: 'flex', gap: '0.6rem' }}><CheckCircle2 size={17} color="#2563eb" /> Priority Review Queue</li>
-              <li style={{ display: 'flex', gap: '0.6rem' }}><CheckCircle2 size={17} color="#2563eb" /> Switch Models Anytime</li>
+              <li style={{ display: 'flex', gap: '0.6rem' }}><CheckCircle2 size={17} color="#2563eb" /> Switch Providers in the Vault</li>
               <li style={{ display: 'flex', gap: '0.6rem' }}><CheckCircle2 size={17} color="#2563eb" /> Email & GitHub Support</li>
             </ul>
           </div>
@@ -409,17 +199,16 @@ export default function HomePage() {
 
             <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.85rem', fontSize: '0.88rem', color: '#475569' }}>
               <li style={{ display: 'flex', gap: '0.6rem' }}><CheckCircle2 size={17} color="#10b981" /> Everything in Indie Plan</li>
-              <li style={{ display: 'flex', gap: '0.6rem' }}><CheckCircle2 size={17} color="#10b981" /> Org-Wide App Installation</li>
-              <li style={{ display: 'flex', gap: '0.6rem' }}><CheckCircle2 size={17} color="#10b981" /> Seat Pooling & Shared Invoicing</li>
-              <li style={{ display: 'flex', gap: '0.6rem' }}><CheckCircle2 size={17} color="#10b981" /> Centralized Team AI Keys</li>
-              <li style={{ display: 'flex', gap: '0.6rem' }}><CheckCircle2 size={17} color="#10b981" /> Custom Security Policy Enforcement</li>
+              <li style={{ display: 'flex', gap: '0.6rem' }}><CheckCircle2 size={17} color="#10b981" /> GitHub App Repository Access</li>
+              <li style={{ display: 'flex', gap: '0.6rem' }}><CheckCircle2 size={17} color="#10b981" /> Review History and Finding Feedback</li>
+              <li style={{ display: 'flex', gap: '0.6rem' }}><CheckCircle2 size={17} color="#10b981" /> Per-User Provider Configuration</li>
+              <li style={{ display: 'flex', gap: '0.6rem' }}><CheckCircle2 size={17} color="#10b981" /> Repository Rules &amp; Severity Settings</li>
             </ul>
           </div>
         </div>
       </section>
 
-      {/* Testimonials */}
-      <TestimonialsSection />
+
 
       {/* FAQ Accordion */}
       <FaqAccordion />
@@ -430,7 +219,7 @@ export default function HomePage() {
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginBottom: '1.25rem' }}>
             <div className="badge-social-proof">
               <Sparkles size={14} color="#ffffff" />
-              <span>Get Started in 60 Seconds</span>
+              <span>Configure your first review</span>
             </div>
           </div>
 
@@ -445,7 +234,7 @@ export default function HomePage() {
               margin: '0 auto 1.25rem',
             }}
           >
-            Ready to Review Code 10x Faster by Default?
+            Ready to add AI feedback to your GitHub workflow?
           </h2>
 
           <p
@@ -457,7 +246,7 @@ export default function HomePage() {
               lineHeight: 1.6,
             }}
           >
-            Authorize the GitHub App with 1 click. Zero training on your codebase. Free forever for open-source.
+            Connect your GitHub repository, save your provider configuration, and verify the resulting review findings. Cloud AI usage is billed separately.
           </p>
 
           <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>

@@ -48,14 +48,14 @@ export function retentionPolicySentence(): string {
 }
 
 /** Short badge for the footer and feature grid. */
-export const CODE_HANDLING_BADGE = 'No Training On Your Code';
+export const CODE_HANDLING_BADGE = 'Code handling and privacy';
 
 /**
  * The claim that actually differentiates: true regardless of how long files
  * are cached, and the one worth leading with.
  */
 export const NO_TRAINING_CLAIM =
-  'Your code is never used to train, fine-tune, or improve any AI model.';
+  'We do not use your code to train AI models. Your selected provider or Ollama operator controls its own processing and retention policies.';
 
 /** Describes what is stored, encrypted how, and deleted when. */
 export function codeHandlingSummary(): string {
@@ -71,6 +71,6 @@ export function codeRetentionFaq(): string {
     `We do store parts of your repository so the AI can read the code around your changes, ` +
     `which is what lets it catch problems the diff alone cannot show. ` +
     `That code is encrypted at rest with AES-256-GCM. ${retentionPolicySentence()} ` +
-    `Your code is never used to train, fine-tune, or improve any AI model.`
+    NO_TRAINING_CLAIM
   );
 }

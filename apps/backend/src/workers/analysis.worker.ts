@@ -34,7 +34,7 @@ import {
 import { PermanentJobError, isPermanentJobError } from '../errors/permanent-job.error';
 import { RepositoryAccessError } from '../errors/repository-access.error';
 import { advanceReview, markReviewTerminal, wasSuperseded, isTerminalStatus, persistReviewFailure } from './job-state';
-import { ANALYSIS_QUEUE_NAME, REVIEW_TIMEOUT_MS, CLAUDE_MODEL, GROK_MODEL, GROQ_MODEL } from '../utils/constants';
+import { ANALYSIS_QUEUE_NAME, REVIEW_TIMEOUT_MS, CLAUDE_MODEL, GROK_MODEL, GROQ_MODEL, DEEPSEEK_MODEL, OLLAMA_MODEL } from '../utils/constants';
 import { IN_PROGRESS_REVIEW_STATUSES } from './job-state';
 import { settleFailedQueueJob } from './review-recovery';
 import { bindFindingAnchors } from '../services/ai/review-anchors';
@@ -451,7 +451,7 @@ export const analysisWorker = new Worker(
           context: context ? { discovery: context.discovery, incomplete: context.incomplete,
             treeTruncated: context.treeTruncated, droppedPaths: context.droppedPaths } : undefined,
           filteredDiff, ignoredFiles, includedFiles, provider: vault.provider,
-          models: { openai: 'gpt-4o', claude: CLAUDE_MODEL, grok: GROK_MODEL, groq: GROQ_MODEL, gemini: process.env.GEMINI_MODEL || 'gemini-2.5-flash' },
+          models: { openai: 'gpt-4o', claude: CLAUDE_MODEL, grok: GROK_MODEL, groq: GROQ_MODEL, deepseek: DEEPSEEK_MODEL, ollama: OLLAMA_MODEL, gemini: process.env.GEMINI_MODEL || 'gemini-2.5-flash' },
           dbRules: dbRules.map(r => ({ id: r.id, updatedAt: r.updatedAt })),
         })));
       }

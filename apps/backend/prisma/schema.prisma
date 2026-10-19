@@ -54,6 +54,8 @@ enum AiProvider {
   CLAUDE
   GROK
   GROQ
+  DEEPSEEK
+  OLLAMA
 }
 
 model Vault {

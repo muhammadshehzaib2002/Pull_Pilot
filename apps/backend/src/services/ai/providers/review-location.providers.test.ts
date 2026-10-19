@@ -7,12 +7,14 @@ import { OpenAiProvider } from './openai.provider';
 import { ClaudeProvider } from './claude.provider';
 import { GrokProvider } from './grok.provider';
 import { GroqProvider } from './groq.provider';
+import { DeepSeekProvider } from './deepseek.provider';
+import { OllamaProvider } from './ollama.provider';
 import { GeminiProvider } from './gemini.provider';
 import { reviewAnchors } from '../review-anchors';
 
 const diff = 'diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -1 +21,2 @@\n-old()\n+const name = user.name;\n+log();';
 const anchor = [...reviewAnchors(diff).values()][0]!;
-const providers = { OpenAI: OpenAiProvider, Claude: ClaudeProvider, Grok: GrokProvider, Groq: GroqProvider, Gemini: GeminiProvider };
+const providers = { OpenAI: OpenAiProvider, Claude: ClaudeProvider, Grok: GrokProvider, Groq: GroqProvider, DeepSeek: DeepSeekProvider, Ollama: OllamaProvider, Gemini: GeminiProvider };
 type ProviderName = keyof typeof providers;
 function respond(name: ProviderName, text: string) {
   if (name === 'Claude') claude.mockResolvedValueOnce({ content: [{ type: 'text', text }] });

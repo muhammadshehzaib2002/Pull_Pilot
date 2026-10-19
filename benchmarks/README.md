@@ -339,3 +339,6 @@ npm run benchmark -- --mode score --corpus benchmarks/corpora/v1.json --run benc
 
 Do not compare the old 46-bug recall directly with the expanded 96-bug recall;
 they use different inputs and denominators. The comparator rejects such runs.
+
+### DeepSeek and local Ollama runs
+Use --provider DEEPSEEK with DEEPSEEK_API_KEY and DEEPSEEK_MODEL, or --provider OLLAMA with OLLAMA_BASE_URL and OLLAMA_MODEL. Local Ollama needs no API key; OLLAMA_API_KEY is optional for a gateway. These use the same request/evidence limits and per-provider *_MAX_PROMPT_BYTES settings. Install/pull the Ollama model before requesting a run. No adapter or benchmark config can guarantee review quality for an arbitrary local model.

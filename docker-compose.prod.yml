@@ -38,6 +38,8 @@ services:
       context: .
       dockerfile: apps/backend/Dockerfile
     container_name: aipr-backend
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
     user: '1000:1000'
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
@@ -85,6 +87,12 @@ services:
       AI_MAX_PROMPT_BYTES: ${AI_MAX_PROMPT_BYTES:-98304}
       GROK_MAX_PROMPT_BYTES: ${GROK_MAX_PROMPT_BYTES:-98304}
       GROQ_MAX_PROMPT_BYTES: ${GROQ_MAX_PROMPT_BYTES:-98304}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com/v1}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-flash}
+      DEEPSEEK_MAX_PROMPT_BYTES: ${DEEPSEEK_MAX_PROMPT_BYTES:-98304}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434/v1}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5-coder:7b}
+      OLLAMA_MAX_PROMPT_BYTES: ${OLLAMA_MAX_PROMPT_BYTES:-98304}
       REPO_POLL_INTERVAL_MS: ${REPO_POLL_INTERVAL_MS:-60000}
       REPO_POLL_ENABLED: ${REPO_POLL_ENABLED:-false}
       # --- Review context cache ---
@@ -118,6 +126,8 @@ services:
   worker:
     image: aipr-backend:local
     user: '1000:1000'
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
     command: ['node', 'dist/worker.js']
     environment: *backend_environment
     depends_on:

@@ -5,7 +5,7 @@ export const MAX_AI_OUTPUT_TOKENS = 8192;
 export const MAX_AI_FINDINGS = 10;
 
 const messages = {
-  'ai-invalid-configuration': 'The AI provider endpoint is misconfigured. xAI Grok and Groq require their own endpoint settings and keys. Contact the deployment administrator before starting another review.',
+  'ai-invalid-configuration': 'The AI provider endpoint is misconfigured. Each provider requires its own endpoint settings and credentials. Contact the deployment administrator before starting another review.',
   'ai-review-too-large': 'This review exceeds 64 KiB of diff or 100 changed files. Split the change into smaller PRs before reviewing.',
   'ai-prompt-too-large': 'The AI request exceeds its configured byte budget, or the deployment prompt-budget setting is invalid. Split the PR or check the provider prompt budget before reviewing; mandatory code and rules were not truncated.',
   'ai-invalid-key': 'The AI API key is invalid or expired. Update it in API Key Vault (/vault), then start a new review.',

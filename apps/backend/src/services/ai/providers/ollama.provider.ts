@@ -1,0 +1,44 @@
+import OpenAI from 'openai';
+import { BaseAiProvider, AiSuggestion, type AnalyzeOptions, type JsonCompletionRequest } from './base.provider';
+import { type ReviewContext } from '../context-prompt';
+import { OLLAMA_BASE_URL, OLLAMA_MODEL } from '../../../utils/constants';
+import { AiRequestError, assertAiCompletion, MAX_AI_OUTPUT_TOKENS, parseAiJson, throwAiError } from '../ai-request-policy';
+import { observeUsage, tokenCount } from '../usage';
+import { assertProviderPromptBudget } from '../prompt-budget';
+import { assertProviderEndpoint } from '../provider-endpoint';
+
+export class OllamaProvider extends BaseAiProvider {
+  private aiClient: OpenAI;
+
+  constructor(apiKey: string) {
+    super(apiKey);
+    assertProviderEndpoint('OLLAMA', OLLAMA_BASE_URL);
+    // BullMQ owns explicit transient retries; do not multiply them inside SDKs.
+    this.aiClient = new OpenAI({ apiKey: apiKey || 'ollama', baseURL: OLLAMA_BASE_URL, maxRetries: 0 });
+  }
+
+  async analyzeCode(diff: string, customRules: string[] = [], context?: ReviewContext, options?: AnalyzeOptions): Promise<AiSuggestion[]> {
+    const request = this.prepareReview('OLLAMA', diff, customRules, context, options);
+    const parsed = await this.completeJson(request);
+    return this.reviewResponse(parsed, diff, context, request.maxContextChars);
+  }
+
+  protected async completeJson(request: JsonCompletionRequest): Promise<unknown> {
+    try {
+      assertProviderPromptBudget('OLLAMA', request.systemPrompt, request.userPrompt);
+      const response = await this.aiClient.chat.completions.create({
+        model: OLLAMA_MODEL,
+        max_tokens: MAX_AI_OUTPUT_TOKENS,
+        messages: [{ role: 'system', content: request.systemPrompt }, { role: 'user', content: request.userPrompt }],
+        response_format: { type: 'json_object' },
+      }, { signal: request.signal });
+      observeUsage(request.onUsage, { provider: 'OLLAMA', model: response.model,
+        inputTokens: tokenCount(response.usage?.prompt_tokens), outputTokens: tokenCount(response.usage?.completion_tokens),
+        cachedInputTokens: tokenCount(response.usage?.prompt_tokens_details?.cached_tokens), cacheWriteTokens: 0 });
+      const choice = response.choices[0];
+      assertAiCompletion('Ollama', choice?.finish_reason);
+      if (choice?.message.refusal) throw new AiRequestError('ai-response-blocked', 'Ollama');
+      return parseAiJson(choice?.message.content ?? '');
+    } catch (error) { throwAiError('Ollama', error); }
+  }
+}

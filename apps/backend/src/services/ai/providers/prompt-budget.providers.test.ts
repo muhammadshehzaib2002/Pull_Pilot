@@ -7,9 +7,11 @@ import { OpenAiProvider } from './openai.provider';
 import { ClaudeProvider } from './claude.provider';
 import { GrokProvider } from './grok.provider';
 import { GroqProvider } from './groq.provider';
+import { DeepSeekProvider } from './deepseek.provider';
+import { OllamaProvider } from './ollama.provider';
 import { GeminiProvider } from './gemini.provider';
 import { promptByteLimit } from '../prompt-budget';
-const providers = { OPENAI: OpenAiProvider, CLAUDE: ClaudeProvider, GROK: GrokProvider, GROQ: GroqProvider, GEMINI: GeminiProvider };
+const providers = { OPENAI: OpenAiProvider, CLAUDE: ClaudeProvider, GROK: GrokProvider, GROQ: GroqProvider, DEEPSEEK: DeepSeekProvider, OLLAMA: OllamaProvider, GEMINI: GeminiProvider };
 type Name = keyof typeof providers;
 const diff = 'diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -1 +1 @@\n-old()\n+next()';
 function respond(name: Name, payload: unknown) {

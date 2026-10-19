@@ -6,13 +6,15 @@ vi.mock('@google/generative-ai', () => ({ GoogleGenerativeAI: class { getGenerat
 import { OpenAiProvider } from './openai.provider';
 import { GrokProvider } from './grok.provider';
 import { GroqProvider } from './groq.provider';
+import { DeepSeekProvider } from './deepseek.provider';
+import { OllamaProvider } from './ollama.provider';
 import { ClaudeProvider } from './claude.provider';
 import { GeminiProvider } from './gemini.provider';
 import { tokenCount } from '../usage';
 const diff = 'diff --git a/src/a.js b/src/a.js\n--- a/src/a.js\n+++ b/src/a.js\n@@ -1 +1 @@\n-export const n = 1;\n+export const n = 2;\n';
 beforeEach(() => vi.clearAllMocks());
 describe('provider usage accounting', () => {
-  it.each([[OpenAiProvider, 'OPENAI'], [GrokProvider, 'GROK'], [GroqProvider, 'GROQ']] as const)('records actual response model and cache counts for %s', async (Provider, provider) => {
+  it.each([[OpenAiProvider, 'OPENAI'], [GrokProvider, 'GROK'], [GroqProvider, 'GROQ'], [DeepSeekProvider, 'DEEPSEEK'], [OllamaProvider, 'OLLAMA']] as const)('records actual response model and cache counts for %s', async (Provider, provider) => {
     chat.mockResolvedValue({ model: 'actual-model', choices: [{ finish_reason: 'stop', message: { content: '[]' } }],
       usage: { prompt_tokens: 100, completion_tokens: 20, prompt_tokens_details: { cached_tokens: 30 } } });
     const onUsage = vi.fn();

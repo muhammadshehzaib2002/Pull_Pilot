@@ -1,6 +1,6 @@
 /** Counts reported by the provider, never estimates based on character lengths. */
 export interface AiUsage {
-  provider: 'OPENAI' | 'GEMINI' | 'CLAUDE' | 'GROK' | 'GROQ';
+  provider: 'OPENAI' | 'GEMINI' | 'CLAUDE' | 'GROK' | 'GROQ' | 'DEEPSEEK' | 'OLLAMA';
   model: string;
   inputTokens: number | null;
   outputTokens: number | null;

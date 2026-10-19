@@ -18,6 +18,6 @@ describe('configuration isolation', () => {
     expect(GROK_MODEL).toBe('explicit-test-model');
     expect(GROQ_BASE_URL).toBe('https://api.groq.com/openai/v1');
     expect(GROQ_MODEL).toBe('explicit-groq-model');
-    expect([...VALID_PROVIDERS]).toEqual(['GEMINI', 'OPENAI', 'CLAUDE', 'GROK', 'GROQ']);
+    expect([...VALID_PROVIDERS]).toEqual(['GEMINI', 'OPENAI', 'CLAUDE', 'GROK', 'GROQ', 'DEEPSEEK', 'OLLAMA']);
   });
 });

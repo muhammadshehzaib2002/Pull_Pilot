@@ -149,6 +149,8 @@ export const VALID_PROVIDERS = new Set<AiProvider>([
   'CLAUDE',
   'GROK',
   'GROQ',
+  'DEEPSEEK',
+  'OLLAMA',
 ]);
 
 export const CLAUDE_MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-4-6';
@@ -156,6 +158,10 @@ export const GROK_BASE_URL = process.env.GROK_BASE_URL || 'https://api.x.ai/v1';
 export const GROK_MODEL = process.env.GROK_MODEL || 'grok-4.7';
 export const GROQ_BASE_URL = process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1';
 export const GROQ_MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
+export const DEEPSEEK_BASE_URL = process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com/v1';
+export const DEEPSEEK_MODEL = process.env.DEEPSEEK_MODEL || 'deepseek-flash';
+export const OLLAMA_BASE_URL = process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434/v1';
+export const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'qwen2.5-coder:7b';
 
 /* -------------------------------------------------------------------------- */
 /* Review context (Phase 2)                                                    */

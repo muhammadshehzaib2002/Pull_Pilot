@@ -186,3 +186,6 @@ for recovery, retention, and test-PR verification.
   `JOB_RETENTION_DAYS` keeps failure diagnostics for longer at the cost of disk.
 - `secrets/github-app.pem` lives only on the VPS. Back it up separately — if it is
   lost, generate a new key in the App settings and repeat step 1b.
+
+### DeepSeek / Ollama provider update
+Apply migration 20261028000000_deepseek_ollama and deploy the backend, worker and web together. See [configuration and rollout](../docs/provider-expansion-and-landing-plan.md) for DEEPSEEK_* and OLLAMA_* settings, keyless local setup and host/container reachability. The update does not install Ollama or download any model.

@@ -8,7 +8,16 @@ vi.mock('../../components/Sidebar', () => ({ Sidebar: () => null }));
 import VaultPage from './page';
 beforeEach(() => { mockApi.mockReset(); });
 describe('vault load states', () => {
-  it.each([['GROK', 'xAI Grok', 'xai-test-only'], ['GROQ', 'Groq', 'gsk-test-only']])('saves %s independently with the company selected by the user', async (provider, label, key) => {
+  it('saves a keyless Ollama configuration and explains server-side connectivity', async () => {
+    mockApi.mockResolvedValueOnce({ vault: null }).mockResolvedValueOnce({ vault: { provider: 'OLLAMA', updatedAt: '2026-10-20T00:00:00Z' } });
+    const user = userEvent.setup(); render(<VaultPage />);
+    await user.click(await screen.findByRole('button', { name: 'Ollama', exact: true }));
+    expect(screen.getByRole('note')).toHaveTextContent('hosted backend cannot automatically reach Ollama on your laptop');
+    await user.click(screen.getByRole('button', { name: 'Save Ollama configuration' }));
+    expect(await screen.findByText('Active provider: Ollama')).toBeInTheDocument();
+    expect(mockApi).toHaveBeenCalledWith('/api/vault', { method: 'PUT', body: JSON.stringify({ provider: 'OLLAMA', apiKey: '' }) });
+  });
+  it.each([['GROK', 'xAI Grok', 'xai-test-only'], ['GROQ', 'Groq', 'gsk-test-only'], ['DEEPSEEK', 'DeepSeek', 'deepseek-test-only']])('saves %s independently with the company selected by the user', async (provider, label, key) => {
     mockApi.mockResolvedValueOnce({ vault: null }).mockResolvedValueOnce({ vault: { provider, updatedAt: '2026-10-20T00:00:00Z' } });
     const user = userEvent.setup(); render(<VaultPage />);
     await user.click(await screen.findByRole('button', { name: label, exact: true }));

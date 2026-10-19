@@ -69,6 +69,17 @@ describe('VaultController.getVault', () => {
 });
 
 describe('VaultController.upsertVault — happy path', () => {
+  it('saves keyless Ollama while ignoring client-provided endpoint and model overrides', async () => {
+    const req = authedReq({ body: { provider: 'OLLAMA', baseUrl: 'http://untrusted.example/v1', model: 'untrusted-model' } });
+    await VaultController.upsertVault(req, mockRes());
+    expect(mockEncrypt).toHaveBeenCalledWith('', 'u-1', 'OLLAMA');
+    expect(mockVaultUpsert).toHaveBeenCalledWith(expect.objectContaining({
+      create: expect.objectContaining({ provider: 'OLLAMA', needsProviderConfirmation: false }),
+    }));
+    const input = mockVaultUpsert.mock.calls[0][0];
+    expect(input.create).not.toHaveProperty('baseUrl');
+    expect(input.create).not.toHaveProperty('model');
+  });
   it('encrypts the key and upserts the vault', async () => {
     mockVaultUpsert.mockResolvedValueOnce({ provider: 'CLAUDE', updatedAt: new Date() });
     const req = authedReq({ body: { provider: 'CLAUDE', apiKey: 'sk-ant-secret' } });
@@ -97,7 +108,7 @@ describe('VaultController.upsertVault — happy path', () => {
     expect(res.status).not.toHaveBeenCalled();
   });
 
-  it.each(['GEMINI', 'OPENAI', 'CLAUDE', 'GROK', 'GROQ'])(
+  it.each(['GEMINI', 'OPENAI', 'CLAUDE', 'GROK', 'GROQ', 'DEEPSEEK', 'OLLAMA'])(
     'accepts provider %s',
     async (provider) => {
       mockVaultUpsert.mockResolvedValueOnce({ provider, updatedAt: new Date() });
@@ -117,6 +128,12 @@ describe('VaultController.upsertVault — happy path', () => {
 });
 
 describe('VaultController.upsertVault — breaking path', () => {
+  it('rejects malformed optional Ollama credentials', async () => {
+    const res = mockRes();
+    await VaultController.upsertVault(authedReq({ body: { provider: 'OLLAMA', apiKey: 42 } }), res);
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(mockEncrypt).not.toHaveBeenCalled();
+  });
   it('returns 400 when apiKey is missing', async () => {
     const req = authedReq({ body: { provider: 'CLAUDE' } });
     const res = mockRes();
@@ -146,7 +163,7 @@ describe('VaultController.upsertVault — breaking path', () => {
 
     expect(res.status).toHaveBeenCalledWith(400);
     expect(res.json).toHaveBeenCalledWith({
-      error: 'provider must be one of GEMINI, OPENAI, CLAUDE, GROK, GROQ',
+      error: 'provider must be one of GEMINI, OPENAI, CLAUDE, GROK, GROQ, DEEPSEEK, OLLAMA',
     });
   });
 

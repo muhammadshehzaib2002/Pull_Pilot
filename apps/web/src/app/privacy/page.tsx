@@ -7,7 +7,7 @@ import { CODE_RETAIN_INDEFINITELY, retentionWindow } from '../../config/privacy'
 export const metadata = {
   // Bare page name: the root layout's title template appends the brand.
   title: 'Privacy Policy',
-  description: `How ${BRAND_NAME} protects your code, handles webhooks, and ensures zero AI model training.`,
+  description: `How ${BRAND_NAME} protects your code, handles webhooks, and describes provider processing and code retention.`,
 };
 
 export default function PrivacyPage() {
@@ -42,7 +42,7 @@ export default function PrivacyPage() {
         <div className="legal-prose">
           <h2>1. Zero AI Model Training Guarantee</h2>
           <p>
-            We adhere to a strict <strong>zero-training policy</strong>. Your proprietary code, pull request diffs, commits, and repository metadata are <strong>never</strong> used to train, fine-tune, or improve public or private AI foundation models.
+            We do not use your code, pull request diffs, commits or repository metadata to train AI models. Your chosen cloud provider or Ollama operator controls its own processing and retention policies.
           </p>
 
           <h2>2. Code Handling, Storage & Deletion</h2>
@@ -104,7 +104,7 @@ export default function PrivacyPage() {
 
           <h2>5. Third-Party Service Providers</h2>
           <p>
-            Depending on your configured provider, code diff snippets are sent via secure TLS to the designated AI provider (Anthropic, OpenAI, or Google AI) under enterprise API data protection terms that prohibit training on API data.
+            Review diffs and selected context are sent to the configured AI provider. Cloud provider connections use HTTPS. An operator-configured Ollama endpoint may use HTTP on a trusted local network; the operator controls that connection and server. Review the selected provider or operator policies before connecting a repository.
           </p>
 
           <h2>6. Contact Us</h2>

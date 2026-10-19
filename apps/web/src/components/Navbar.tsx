@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ChevronRight, Menu, X, GitBranch, ArrowUpRight } from 'lucide-react';
 import { BACKEND_URL, GITHUB_APP_INSTALL_URL } from '../utils/constants';
-import { BRAND_NAME } from '../config/brand';
+import { BRAND_NAME, GITHUB_REPO_URL } from '../config/brand';
 
 import { BrandLogo } from './BrandLogo';
 
@@ -64,13 +64,13 @@ export function Navbar({ user }: NavbarProps) {
             className="hidden-mobile"
           >
             <a href="#demo" className="nav-link-item">
-              Live Demo
+              Example Review
             </a>
             <a href="#why-pullpilot" className="nav-link-item">
               Why {BRAND_NAME}
             </a>
             <a href="#compare" className="nav-link-item">
-              Compare
+              Review Coverage
             </a>
             <a href="#use-cases" className="nav-link-item">
               Use Cases
@@ -82,7 +82,7 @@ export function Navbar({ user }: NavbarProps) {
               FAQ
             </a>
             <a
-              href="https://github.com/muhammadshehzaib/ai-pr-reviewer"
+              href={GITHUB_REPO_URL}
               target="_blank"
               rel="noreferrer"
               className="nav-link-item"
@@ -183,7 +183,7 @@ export function Navbar({ user }: NavbarProps) {
               className="nav-link-item"
               style={{ fontSize: '1.05rem', padding: '0.6rem 0.5rem' }}
             >
-              Live Demo
+              Example Review
             </a>
             <a
               href="#why-pullpilot"
@@ -199,7 +199,7 @@ export function Navbar({ user }: NavbarProps) {
               className="nav-link-item"
               style={{ fontSize: '1.05rem', padding: '0.6rem 0.5rem' }}
             >
-              Compare
+              Review Coverage
             </a>
             <a
               href="#use-cases"

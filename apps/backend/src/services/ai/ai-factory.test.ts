@@ -23,10 +23,17 @@ import { OpenAiProvider } from './providers/openai.provider';
 import { GeminiProvider } from './providers/gemini.provider';
 import { GrokProvider } from './providers/grok.provider';
 import { GroqProvider } from './providers/groq.provider';
+import { DeepSeekProvider } from './providers/deepseek.provider';
+import { OllamaProvider } from './providers/ollama.provider';
 import { BaseAiProvider } from './providers/base.provider';
 
 describe('AiProviderFactory', () => {
   describe('getProvider() — happy path', () => {
+    it('supports DeepSeek with its own key and keyless local Ollama', () => {
+      expect(AiProviderFactory.getProvider('DEEPSEEK', 'test-only')).toBeInstanceOf(DeepSeekProvider);
+      expect(AiProviderFactory.getProvider('OLLAMA', '')).toBeInstanceOf(OllamaProvider);
+      expect(() => AiProviderFactory.getProvider('DEEPSEEK', '')).toThrow(expect.objectContaining({ reason: 'ai-invalid-key' }));
+    });
     it('returns a ClaudeProvider for CLAUDE', () => {
       const p = AiProviderFactory.getProvider('CLAUDE' as any, 'sk-x');
       expect(p).toBeInstanceOf(ClaudeProvider);

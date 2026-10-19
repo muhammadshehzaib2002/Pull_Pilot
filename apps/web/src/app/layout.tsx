@@ -35,19 +35,19 @@ export const metadata: Metadata = {
     template: `%s | ${BRAND_NAME}`,
   },
   description:
-    "Automated AI code review for GitHub and GitLab pull requests. Catch timing attacks, N+1 query bottlenecks, and memory leaks with 1-click inline mergeable patches.",
+    "AI-assisted GitHub pull request reviews with your chosen provider, repository rules and review history. Cloud API key or configured Ollama server required.",
   keywords: [
     "AI PR reviewer",
     "CodeRabbit alternative",
     "automated code review",
     "GitHub PR review bot",
-    "GitLab AI code review",
+    "Ollama code review",
     "dependency graph code review",
     "pull request automation",
     "AI code auditor",
-    "Claude 5 code review",
-    "ChatGPT 5.6 PR reviewer",
-    "Gemini 3.0 Pro code review",
+    "Claude code review",
+    "OpenAI PR reviewer",
+    "Gemini code review",
   ],
   authors: [{ name: BRAND_AUTHOR, url: SITE_URL }],
   creator: BRAND_NAME,
@@ -70,7 +70,7 @@ export const metadata: Metadata = {
     siteName: `${BRAND_NAME} AI PR Reviewer`,
     title: `${BRAND_NAME} | AI PR Reviewer | ${BRAND_TAGLINE}`,
     description:
-      "Automated AI code review on every pull request with Claude 5, ChatGPT 5.6, and Gemini 3.0 Pro. Catch timing attacks, N+1 query bottlenecks, and memory leaks.",
+      "AI-assisted GitHub review comments with your configured provider. Cloud API key or operator-configured Ollama server required.",
     images: [
       {
         url: LOGO_PATH,
@@ -84,7 +84,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${BRAND_NAME} | AI PR Reviewer | ${BRAND_TAGLINE}`,
     description:
-      "Automated AI code review on every pull request with Claude 5, ChatGPT 5.6 & Gemini 3.0 Pro.",
+      "AI-assisted GitHub reviews with your chosen provider and repository rules. Setup required.",
     images: [LOGO_PATH],
     creator: `@${TWITTER_HANDLE}`,
   },
@@ -117,9 +117,9 @@ const jsonLd = {
       description:
         "AI-powered code review bot that automatically scans pull request diffs for security vulnerabilities, performance regressions, and architectural bugs.",
       featureList: [
-        "Multi-model AI switching (Claude 5, ChatGPT 5.6, Gemini 3.0 Pro, Grok 4)",
+        "Provider integrations: OpenAI, Gemini, Claude, xAI Grok, Groq, DeepSeek and Ollama",
         NO_TRAINING_CLAIM,
-        "1-click inline GitHub mergeable patches",
+        "GitHub review comments with read-only suggested fixes",
         "Declarative .aipr.yml repository configuration",
         "GNU AGPL-3.0 auditable open core",
       ],

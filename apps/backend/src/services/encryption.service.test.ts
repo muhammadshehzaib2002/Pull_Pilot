@@ -91,8 +91,13 @@ describe('owner-bound vault keys', () => {
   const asRow = (value: Awaited<ReturnType<typeof EncryptionService.encrypt>>, provider = 'CLAUDE') => ({
     ...value, encryptedGeminiKey: value.encryptedData, provider,
   });
+  it('authenticates an empty local Ollama credential against its owner/provider', async () => {
+    const value = await EncryptionService.encryptVaultKey('', 'owner', 'OLLAMA');
+    expect(await EncryptionService.decryptVaultKey(asRow(value, 'OLLAMA'), 'owner')).toBe('');
+    await expect(EncryptionService.decryptVaultKey(asRow(value, 'DEEPSEEK'), 'owner')).rejects.toThrow('Decryption failure');
+  });
 
-  it.each(['GEMINI', 'OPENAI', 'CLAUDE', 'GROK', 'GROQ'])('round-trips keys for their owner and %s provider', async provider => {
+  it.each(['GEMINI', 'OPENAI', 'CLAUDE', 'GROK', 'GROQ', 'DEEPSEEK', 'OLLAMA'])('round-trips keys for their owner and %s provider', async provider => {
     const value = await EncryptionService.encryptVaultKey('private-key سلام', 'owner-a', provider);
     expect(value.encryptedData.startsWith(VAULT_KEY_PREFIX)).toBe(true);
     expect(await EncryptionService.decryptVaultKey(asRow(value, provider), 'owner-a')).toBe('private-key سلام');

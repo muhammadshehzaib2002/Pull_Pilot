@@ -41,7 +41,7 @@ export const SITE_HOST = 'reviewer.shehzaib.com';
 
 /** Public source repository. */
 export const GITHUB_REPO_URL =
-  'https://github.com/muhammadshehzaib/ai-pr-reviewer';
+  'https://github.com/muhammadshehzaib/Pull_Pilot';
 
 /** Owned social profiles. */
 export const TWITTER_URL = 'https://twitter.com/pullpilot';

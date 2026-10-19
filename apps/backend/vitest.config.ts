@@ -16,6 +16,10 @@ export default defineConfig({
       GROK_MODEL: 'grok-4.7',
       GROQ_BASE_URL: 'https://api.groq.com/openai/v1',
       GROQ_MODEL: 'openai/gpt-oss-120b',
+      DEEPSEEK_BASE_URL: 'https://api.deepseek.com/v1',
+      DEEPSEEK_MODEL: 'deepseek-flash',
+      OLLAMA_BASE_URL: 'http://127.0.0.1:11434/v1',
+      OLLAMA_MODEL: 'qwen2.5-coder:7b',
     },
     coverage: {
       provider: 'v8',

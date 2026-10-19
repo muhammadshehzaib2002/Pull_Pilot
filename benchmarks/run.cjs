@@ -168,13 +168,13 @@ async function main() {
     if (mode === 'live') {
       const choices = { OPENAI: ['OPENAI_API_KEY', 'openai', 'OpenAi'], GEMINI: ['GEMINI_API_KEY', 'gemini', 'Gemini'],
         CLAUDE: ['ANTHROPIC_API_KEY', 'claude', 'Claude'], GROK: ['GROK_API_KEY', 'grok', 'Grok'],
-        GROQ: ['GROQ_API_KEY', 'groq', 'Groq'] };
+        GROQ: ['GROQ_API_KEY', 'groq', 'Groq'], DEEPSEEK: ['DEEPSEEK_API_KEY', 'deepseek', 'DeepSeek'], OLLAMA: ['OLLAMA_API_KEY', 'ollama', 'Ollama'] };
       const choice = choices[opts.provider?.toUpperCase()];
-      if (!choice) throw new Error('Live mode requires --provider OPENAI|GEMINI|CLAUDE|GROK|GROQ');
+      if (!choice) throw new Error('Live mode requires --provider OPENAI|GEMINI|CLAUDE|GROK|GROQ|DEEPSEEK|OLLAMA');
       const key = process.env[choice[0]] || (opts.provider.toUpperCase() === 'GEMINI' ? process.env.GOOGLE_API_KEY : opts.provider.toUpperCase() === 'GROK' ? process.env.XAI_API_KEY : null);
-      if (!key) throw new Error(`Live mode needs ${choice[0]} in environment or .env.benchmark`);
+      if (!key && opts.provider.toUpperCase() !== 'OLLAMA') throw new Error(`Live mode needs ${choice[0]} in environment or .env.benchmark`);
       const Provider = backend(`services/ai/providers/${choice[1]}.provider.js`)[`${choice[2]}Provider`];
-      provider = new Provider(key);
+      provider = new Provider(key || '');
       Object.assign(run, require('./provider-identity.cjs').providerIdentity(opts.provider.toUpperCase(),
         opts.provider.toUpperCase() === 'GROK' ? backend('utils/constants.js').GROK_BASE_URL : undefined));
     }
