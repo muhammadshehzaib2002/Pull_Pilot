@@ -5,6 +5,7 @@ import fs from 'fs';
 import path from 'path';
 import { GitHubService } from './github.service';
 import { safeErrorMetadata } from '../utils/safe-error';
+import { githubRateLimitRetryAt, GitHubRateLimitError } from './review-backoff';
 
 interface CachedToken {
   token: string;
@@ -135,6 +136,8 @@ export class GitHubAppService {
       this.tokenCache.set(cacheKey, { token, expiresAt });
       return token;
     } catch (err) {
+      const retryAt = githubRateLimitRetryAt(err);
+      if (retryAt !== undefined) throw new GitHubRateLimitError(retryAt);
       console.error('GitHub App installation token exchange failed', safeErrorMetadata(err));
       throw new Error(`GitHub App installation token exchange failed for ID ${installationId}`);
     }

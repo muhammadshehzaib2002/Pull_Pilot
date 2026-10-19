@@ -67,6 +67,15 @@ describe('GitHubAppService', () => {
     expect(axios.post).toHaveBeenCalledTimes(1);
   });
 
+  it('preserves GitHub throttling when installation-token exchange is rate limited', async () => {
+    const now = Date.now();
+    vi.mocked(axios.post).mockRejectedValueOnce({ response: { status: 429, headers: { 'retry-after': '120' } } });
+    let caught: any;
+    try { await GitHubAppService.getInstallationToken(98765); } catch (error) { caught = error; }
+    expect(caught).toMatchObject({ name: 'GitHubRateLimitError' });
+    expect(caught.retryAt).toBeGreaterThanOrEqual(now + 120_000);
+  });
+
   it('falls back to GITHUB_ACCESS_TOKEN if App credentials are not provided', async () => {
     delete process.env.GITHUB_APP_ID;
     delete process.env.GITHUB_APP_PRIVATE_KEY;

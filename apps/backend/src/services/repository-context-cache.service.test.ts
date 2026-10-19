@@ -13,6 +13,7 @@ const { mockCachedFile, mockPrisma, ENCRYPTION_KEY } = vi.hoisted(() => {
     repository: { findUnique: vi.fn(async () => ({ isActive: false })) },
     reviewDeliveryPlan: { updateMany: vi.fn() },
     commentDelivery: { updateMany: vi.fn() },
+    reviewCheckpoint: { updateMany: vi.fn() },
     cachedFile: mockCachedFile,
     cachedImport: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     $queryRaw: vi.fn(async () => [{ id: 'repo-1' }]),

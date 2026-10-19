@@ -166,6 +166,8 @@ export class RepositoryContextCache {
    */
   async clearRepository(repositoryId: string): Promise<void> {
     const { purgeRepositoryDeliveryPayloads } = await import('./comment-delivery.service');
+    const { purgeRepositoryReviewCheckpointPayloads } = await import('./review-checkpoint.service');
+    await purgeRepositoryReviewCheckpointPayloads(repositoryId);
     await purgeRepositoryDeliveryPayloads(repositoryId);
     await prisma.cachedImport.deleteMany({ where: { repositoryId } });
     await prisma.cachedFile.deleteMany({ where: { repositoryId } });

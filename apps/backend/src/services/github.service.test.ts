@@ -225,6 +225,14 @@ describe('GitHubService', () => {
       await expect(svc.getRepoForUser('o', 'r', '7')).rejects.toMatchObject({ status: 503 });
     });
 
+    it('preserves a rate-limit reset through access verification sanitization', async () => {
+      const reset = Math.ceil(Date.now() / 1000) + 3600;
+      mockGetRepo.mockRejectedValueOnce({ status: 403, response: { headers: {
+        'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(reset),
+      } } });
+      await expect(svc.getRepoForUser('o', 'r', '7')).rejects.toMatchObject({ status: 503, retryAt: reset * 1000 + 1000 });
+    });
+
     it('does not cache a previous grant after permission is revoked', async () => {
       await svc.getRepoForUser('o', 'r', '7');
       mockGetPermission.mockResolvedValueOnce({ data: { user: { id: 7 }, permission: 'none' } });
@@ -265,6 +273,15 @@ describe('GitHubService', () => {
   });
 
   describe('fetchDiff() — failure path', () => {
+    it('preserves Retry-After instead of replacing a rate limit with a generic diff error', async () => {
+      const now = Date.now();
+      mockCompareCommits.mockRejectedValueOnce({ status: 429, response: { headers: { 'retry-after': '120' } } });
+      await expect(svc.fetchDiff('o', 'r', 'a', 'b')).rejects.toMatchObject({ name: 'GitHubRateLimitError', retryAt: expect.any(Number) });
+      try {
+        mockCompareCommits.mockRejectedValueOnce({ status: 429, response: { headers: { 'retry-after': '120' } } });
+        await svc.fetchDiff('o', 'r', 'a', 'b');
+      } catch (error) { expect((error as { retryAt: number }).retryAt).toBeGreaterThanOrEqual(now + 120_000); }
+    });
     it('wraps any Octokit error into a generic message (does not leak internals)', async () => {
       mockCompareCommits.mockRejectedValueOnce(new Error('401 Bad credentials'));
 

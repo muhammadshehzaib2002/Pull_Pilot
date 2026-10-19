@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { markdownNodes } from '../test-utils/markdown';
 const { mockClaudeSdkRequest } = vi.hoisted(() => ({ mockClaudeSdkRequest: vi.fn() }));
+const { mockCheckpoints } = vi.hoisted(() => ({ mockCheckpoints: {
+  findUnique: vi.fn(), create: vi.fn(), upsert: vi.fn(), deleteMany: vi.fn(),
+} }));
 vi.mock('@anthropic-ai/sdk', () => ({ default: class { messages = { create: mockClaudeSdkRequest }; } }));
 
 // Pipeline tests exercise detector results without OS scheduling/fake-timer
@@ -128,11 +131,15 @@ vi.mock('../config/prisma', () => ({
     repositoryRule: { findMany: mockRuleFindMany },
     ruleCheck: { createMany: mockRuleCheckCreateMany },
     securityCheck: { createMany: mockSecurityCheckCreateMany },
+    reviewCheckpoint: mockCheckpoints,
   },
 }));
 
 vi.mock('../services/encryption.service', () => ({
-  EncryptionService: { decrypt: mockDecrypt },
+  EncryptionService: {
+    decrypt: mockDecrypt,
+    encrypt: vi.fn(async (text: string) => ({ encryptedData: `checkpoint:${text}`, iv: 'iv', authTag: 'tag', salt: 'salt' })),
+  },
 }));
 
 vi.mock('../services/github.service', () => ({
@@ -193,7 +200,21 @@ beforeEach(async () => {
   vi.mocked(prepareReviewDelivery).mockImplementation(defaultPrepare);
   vi.mocked(deliverReviewPlan).mockImplementation(defaultDeliver);
   mockGetRepoForUser.mockResolvedValue({ id: 99, private: true });
-  mockDecrypt.mockReturnValue('sk-decrypted');
+  mockDecrypt.mockImplementation((text: string) => text.startsWith('checkpoint:') ? text.slice('checkpoint:'.length) : 'sk-decrypted');
+  const rows = new Map<string, any>();
+  mockCheckpoints.findUnique.mockImplementation(async ({ where }: any) => rows.get(where.analysisJobId_stage.stage) ?? null);
+  mockCheckpoints.create.mockImplementation(async ({ data }: any) => {
+    if (rows.has(data.stage)) throw Object.assign(new Error('Unique constraint'), { code: 'P2002' });
+    rows.set(data.stage, { ...data }); return data;
+  });
+  mockCheckpoints.upsert.mockImplementation(async ({ where, create, update }: any) => {
+    const stage = where.analysisJobId_stage.stage;
+    const row = rows.has(stage) ? { ...rows.get(stage), ...update } : create;
+    rows.set(stage, row); return row;
+  });
+  mockCheckpoints.deleteMany.mockImplementation(async ({ where }: any) => ({ count: rows.delete(where.stage) ? 1 : 0 }));
+  const { EncryptionService } = await import('../services/encryption.service');
+  vi.mocked(EncryptionService.encrypt).mockImplementation(async (text: string) => ({ encryptedData: `checkpoint:${text}`, iv: 'iv', authTag: 'tag', salt: 'salt' }));
   mockGetProvider.mockReturnValue({ analyzeCode: mockAnalyzeCode });
   // Default: no DB-stored rules, so reviews behave exactly as before they
   // existed unless a test opts in.
@@ -644,6 +665,119 @@ describe('analysis worker — failure paths', () => {
 });
 
 describe('analysis worker — AI cost protection', () => {
+  const diff = 'diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -0,0 +1 @@\n+const x = 1;\n';
+  const retryJob = (eventType = 'PULL_REQUEST') => ({
+    ...makeJobPayload({ eventType }), opts: { attempts: 3 }, attemptsMade: 0,
+  });
+  const prepareInput = () => {
+    mockRepoFindUnique.mockResolvedValue(fullRepoWithVault);
+    mockFetchDiff.mockResolvedValue(diff);
+    mockAnalyzeCode.mockResolvedValue([]);
+  };
+
+  it.each(['PULL_REQUEST', 'PUSH'])('does not call AI again after a %s database failure following analysis', async eventType => {
+    prepareInput();
+    mockSecurityCheckCreateMany.mockRejectedValueOnce(new Error('database hiccup'));
+    const job = retryJob(eventType);
+    await expect(capturedHandler.fn!(job)).rejects.toThrow('database hiccup');
+    expect(await capturedHandler.fn!({ ...job, attemptsMade: 1 })).toMatchObject({ status: 'success' });
+    expect(mockAnalyzeCode).toHaveBeenCalledOnce();
+    expect(mockFetchDiff).toHaveBeenCalledOnce();
+    expect(mockRepoFindUnique).toHaveBeenCalledOnce();
+    expect(mockGetProvider).toHaveBeenCalledOnce();
+  });
+
+  it('does not call AI again if a PR delivery plan could not be saved', async () => {
+    prepareInput();
+    vi.mocked(prepareReviewDelivery).mockRejectedValueOnce(new Error('plan database outage'));
+    const job = retryJob();
+    await expect(capturedHandler.fn!(job)).rejects.toThrow('plan database outage');
+    expect(await capturedHandler.fn!({ ...job, attemptsMade: 1 })).toMatchObject({ status: 'success' });
+    expect(mockAnalyzeCode).toHaveBeenCalledOnce();
+    expect(mockFetchDiff).toHaveBeenCalledOnce();
+  });
+
+  it('resumes the saved main answer if a phase update fails before the final artifact exists', async () => {
+    prepareInput();
+    mockJobUpdate.mockImplementationOnce(async () => ({ count: 1 }));
+    const normal = mockJobUpdate.getMockImplementation()!;
+    mockJobUpdate.mockImplementation(async (input: any) => {
+      if (input.data.status === 'GENERATING') {
+        mockJobUpdate.mockImplementation(normal);
+        throw new Error('phase database outage');
+      }
+      return { count: 1 };
+    });
+    const job = retryJob();
+    await expect(capturedHandler.fn!(job)).rejects.toThrow('phase database outage');
+    expect(await capturedHandler.fn!({ ...job, attemptsMade: 1 })).toMatchObject({ status: 'success' });
+    expect(mockAnalyzeCode).toHaveBeenCalledOnce();
+    expect(mockFetchDiff).toHaveBeenCalledOnce();
+  });
+
+  it('retains both paid results if saving the completed artifact fails', async () => {
+    prepareInput();
+    const analyzeTestGaps = vi.fn(async () => []);
+    mockGetProvider.mockReturnValue({ analyzeCode: mockAnalyzeCode, analyzeTestGaps });
+    const normalSave = mockCheckpoints.upsert.getMockImplementation()!;
+    let failures = 0;
+    mockCheckpoints.upsert.mockImplementation(async (input: any) => {
+      if (input.where.analysisJobId_stage.stage === 'ARTIFACT' && failures++ < 3) throw new Error('artifact save outage');
+      return normalSave(input);
+    });
+    const job = retryJob();
+    await expect(capturedHandler.fn!(job)).rejects.toThrow('artifact save outage');
+    expect(await capturedHandler.fn!({ ...job, attemptsMade: 1 })).toMatchObject({ status: 'success' });
+    expect(mockAnalyzeCode).toHaveBeenCalledOnce();
+    expect(analyzeTestGaps).toHaveBeenCalledOnce();
+    expect(mockFetchDiff).toHaveBeenCalledOnce();
+  });
+
+  it('stops rather than repeating a completed AI call whose checkpoint could not be saved', async () => {
+    prepareInput();
+    mockCheckpoints.upsert.mockRejectedValue(new Error('database unavailable'));
+    const job = retryJob();
+    await expect(capturedHandler.fn!(job)).rejects.toMatchObject({ name: 'UnrecoverableError' });
+    // Simulate a later replay even if the failed-status write was lost.
+    await expect(capturedHandler.fn!({ ...job, attemptsMade: 1 })).rejects.toMatchObject({ name: 'UnrecoverableError' });
+    expect(mockAnalyzeCode).toHaveBeenCalledOnce();
+  });
+
+  it.each([403, 429])('delays raw GitHub HTTP %i limits without exhausting failed attempts', async status => {
+    const now = Date.now();
+    mockGetRepoForUser.mockRejectedValueOnce(Object.assign(new Error('private upstream detail'), {
+      status, response: { headers: { 'retry-after': '120' } },
+    }));
+    const moveToDelayed = vi.fn(async () => {});
+    const job = { ...retryJob(), attemptsMade: 2, timestamp: now, moveToDelayed };
+    await expect(capturedHandler.fn!(job, 'lock-token')).rejects.toMatchObject({ name: 'DelayedError' });
+    expect(moveToDelayed).toHaveBeenCalledWith(expect.any(Number), 'lock-token');
+    expect(moveToDelayed.mock.calls[0]![0] as number).toBeGreaterThanOrEqual(now + 120_000);
+    expect(mockAnalyzeCode).not.toHaveBeenCalled();
+    expect(mockJobUpdate.mock.calls.some(([input]) => input.data.status === 'FAILED')).toBe(false);
+    expect(JSON.stringify(mockEmitStatus.mock.calls)).not.toContain('private upstream detail');
+  });
+
+  it('waits on a GitHub limit before plan creation, then resumes the saved artifact without AI', async () => {
+    prepareInput();
+    vi.mocked(prepareReviewDelivery).mockRejectedValueOnce(Object.assign(new Error('rate limit'), { status: 429 }));
+    const moveToDelayed = vi.fn(async () => {});
+    const job = { ...retryJob(), timestamp: Date.now(), moveToDelayed };
+    await expect(capturedHandler.fn!(job, 'token')).rejects.toMatchObject({ name: 'DelayedError' });
+    expect(await capturedHandler.fn!(job, 'token')).toMatchObject({ status: 'success' });
+    expect(mockAnalyzeCode).toHaveBeenCalledOnce();
+    expect(mockFetchDiff).toHaveBeenCalledOnce();
+  });
+
+  it('bounds repeated GitHub waiting to the original job window', async () => {
+    mockGetRepoForUser.mockRejectedValueOnce(Object.assign(new Error('rate limit'), { status: 429 }));
+    const moveToDelayed = vi.fn(async () => {});
+    await expect(capturedHandler.fn!({ ...retryJob(), timestamp: Date.now() - 25 * 60 * 60 * 1000, moveToDelayed }, 'token'))
+      .rejects.toMatchObject({ name: 'UnrecoverableError' });
+    expect(moveToDelayed).not.toHaveBeenCalled();
+    expect(mockAnalyzeCode).not.toHaveBeenCalled();
+  });
+
   it.each([
     { summary: [], results: [{ issue: 'private-source-value' }] },
     { findings: [], suggestions: [{ issue: 'private-source-value' }] },

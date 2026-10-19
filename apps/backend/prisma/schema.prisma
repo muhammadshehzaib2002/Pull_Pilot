@@ -400,6 +400,7 @@ model AnalysisJob {
   /// Existing jobs are migrated as 0; new jobs opt into durable delivery.
   deliveryVersion Int @default(1)
   deliveryPlan ReviewDeliveryPlan?
+  checkpoints ReviewCheckpoint[]
   completedAt                   DateTime?
   analyticsRevision             Int @default(0)
   analyticsHash                 String?
@@ -442,6 +443,21 @@ enum CommentDeliveryState {
   REJECTED
   UNKNOWN
   OMITTED
+}
+
+model ReviewCheckpoint {
+  analysisJobId String
+  analysisJob AnalysisJob @relation(fields: [analysisJobId], references: [id], onDelete: Cascade)
+  stage String
+  state String
+  encryptedData String? @db.Text
+  iv String?
+  authTag String?
+  salt String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@id([analysisJobId, stage])
+  @@map("review_checkpoints")
 }
 
 model ReviewDeliveryPlan {

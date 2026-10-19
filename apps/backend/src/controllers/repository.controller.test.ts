@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+vi.mock('../services/review-checkpoint.service', () => ({ purgeRepositoryReviewCheckpointPayloads: vi.fn(async () => {}) }));
 vi.mock('../workers/review-recovery', () => ({ cancelDisconnectedReviews: vi.fn(async () => {}) }));
 
 vi.mock('../workers/historical-maintenance', () => ({ clearRepositoryHistory: vi.fn() }));

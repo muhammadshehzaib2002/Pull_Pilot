@@ -1,5 +1,6 @@
 import { Octokit } from '@octokit/rest';
 import { RepositoryAccessError } from '../errors/repository-access.error';
+import { githubRateLimitRetryAt, GitHubRateLimitError } from './review-backoff';
 
 /** Outcome of a comment post. Comment posting never throws; it reports. */
 export interface CommentPostResult {
@@ -25,14 +26,8 @@ export interface DeliveredGitHubComment {
 export function classifyCommentError(error: unknown): CommentPostResult {
   const err = error as { status?: number; response?: { status?: number; headers?: Record<string, string>; data?: { message?: string } }; message?: string };
   const status = err.status ?? err.response?.status;
-  const headers = err.response?.headers ?? {};
-  const message = err.response?.data?.message ?? err.message ?? '';
-  const rateLimited = status === 429 || ((status === 403 || status === 422) &&
-    (!!headers['retry-after'] || headers['x-ratelimit-remaining'] === '0' || /rate limit|spam|too quickly/i.test(message)));
-  if (rateLimited) {
-    const seconds = Number(headers['retry-after']);
-    const reset = Number(headers['x-ratelimit-reset']) * 1000;
-    const retryAt = Math.max(Date.now() + 60_000, Number.isFinite(seconds) ? Date.now() + seconds * 1000 : 0, Number.isFinite(reset) ? reset : 0);
+  const retryAt = githubRateLimitRetryAt(error);
+  if (retryAt !== undefined) {
     return { ok: false, status, failure: 'RETRYABLE', error: 'github-rate-limited', retryAt };
   }
   if (status && [400, 401, 403, 404, 410, 422].includes(status)) {
@@ -110,6 +105,8 @@ export class GitHubService {
 
       return data as unknown as string;
     } catch (error) {
+      const retryAt = githubRateLimitRetryAt(error);
+      if (retryAt !== undefined) throw new GitHubRateLimitError(retryAt);
       console.error('🔴 GitHub Diff Fetch Failure:', error);
       throw new Error('Failed to extract diff from GitHub API');
     }
@@ -226,12 +223,11 @@ export class GitHubService {
       return repository;
     } catch (error) {
       if (error instanceof RepositoryAccessError) throw error;
-      const upstream = error as { status?: number; response?: { headers?: Record<string, string> }; message?: string };
-      const status = upstream?.status;
-      const headers = upstream?.response?.headers;
-      const rateLimited = status === 403 && (headers?.['x-ratelimit-remaining'] === '0' ||
-        !!headers?.['retry-after'] || /rate limit/i.test(upstream.message ?? ''));
-      throw new RepositoryAccessError(!rateLimited && [401, 403, 404].includes(status ?? 0) ? 403 : 503);
+      const retryAt = githubRateLimitRetryAt(error);
+      if (retryAt !== undefined) throw new RepositoryAccessError(503, retryAt);
+      const upstream = error as { status?: number; response?: { status?: number } };
+      const status = upstream?.status ?? upstream?.response?.status;
+      throw new RepositoryAccessError([401, 403, 404].includes(status ?? 0) ? 403 : 503);
     }
   }
 

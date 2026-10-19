@@ -22,7 +22,7 @@ import { runTestGapAnalysis } from '../services/test-gap/test-gap.service';
 import type { TestGapReport } from '../services/test-gap/test-gap-types';
 import { prepareReviewDelivery, loadReviewDelivery, deliverReviewPlan, DeliveryPendingError } from '../services/comment-delivery.service';
 import type { GitHubService } from '../services/github.service';
-import { reviewBackoff } from '../services/review-backoff';
+import { reviewBackoff, githubRateLimitRetryAt } from '../services/review-backoff';
 import { REVIEW_DELIVERY_SETTLED_STATES, needsLocationSummary } from '../services/comment-delivery-report';
 import { recordJobFindings } from '../services/historical/occurrence.service';
 import { RISK_ALGORITHM_VERSION } from '../services/analytics/facts';
@@ -39,6 +39,27 @@ import { IN_PROGRESS_REVIEW_STATUSES } from './job-state';
 import { settleFailedQueueJob } from './review-recovery';
 import { bindFindingAnchors } from '../services/ai/review-anchors';
 import { AiRequestError, assertReviewSize, MAX_AI_FINDINGS } from '../services/ai/ai-request-policy';
+import type { AiProvider } from '@prisma/client';
+import type { BaseAiProvider, AiSuggestion } from '../services/ai/providers/base.provider';
+import type { FrozenReview } from '../services/comment-delivery.service';
+import { loadReviewCheckpoint, saveReviewCheckpoint, runPaidReviewStep } from '../services/review-checkpoint.service';
+
+type AnalysisSnapshot = {
+  rawSuggestions: AiSuggestion[];
+  repoConfig: Awaited<ReturnType<typeof ConfigService.fetchRepoConfig>>;
+  ruleEvaluation: ReturnType<typeof RulesService.evaluateRules>;
+  securityScan: Awaited<ReturnType<typeof runSecurityProbes>>;
+  context?: Pick<ReviewContext, 'discovery' | 'incomplete' | 'treeTruncated' | 'droppedPaths'>;
+  feedbackAdaptation: Awaited<ReturnType<typeof retrieveFeedbackAdaptation>>;
+  historicalMemory: HistoricalReviewContext | null;
+  filteredDiff: string;
+  ignoredFiles: string[];
+  includedFiles: string[];
+  provider: AiProvider;
+  models: Record<string, string>;
+  dbRules: { id: string; updatedAt: Date | string }[];
+};
+type CompletedAnalysis = { artifact: FrozenReview; summaryBase: string; reviewedDiff: string };
 
 export const analysisWorker = new Worker(
   ANALYSIS_QUEUE_NAME,
@@ -140,6 +161,30 @@ export const analysisWorker = new Worker(
       return { status: 'success', findingCount: artifact.suggestions.length };
     };
 
+    const finishAnalysis = async ({ artifact, summaryBase, reviewedDiff }: CompletedAnalysis, ghService: GitHubService) => {
+      await assertNotSuperseded();
+      if (artifact.ruleChecks.length) await guard(prisma.ruleCheck.createMany({
+        data: artifact.ruleChecks.map((check: any) => ({ analysisJobId: jobId, ruleId: check.ruleId,
+          ruleName: check.ruleName, status: check.status, violationCount: check.violationCount })), skipDuplicates: true,
+      }));
+      if (artifact.securityChecks.length) await guard(prisma.securityCheck.createMany({
+        data: artifact.securityChecks.map((check: any) => ({ analysisJobId: jobId, probe: check.probe,
+          ruleKey: check.ruleKey, ruleName: check.ruleName, status: check.status,
+          findingCount: check.findingCount, detail: check.detail ?? null })), skipDuplicates: true,
+      }));
+      await assertNotSuperseded();
+      if (eventType === 'PULL_REQUEST') {
+        const plan = await guard(prepareReviewDelivery({ jobId, repositoryId, userId,
+          headSha: payloadSnapshot.headSha, baseSha: payloadSnapshot.baseSha, fullName,
+          prNumber: Number(referenceId), expectedAuthorId: await guard(ghService.getPostingAuthorId(abort.signal)),
+          artifact, summaryBase, reviewedDiff }));
+        return await finishDelivery(plan, ghService);
+      }
+      await recordJobFindings(jobId, repositoryId, artifact.suggestions, JSON.parse(JSON.stringify(artifact)));
+      SocketService.emitStatus(userId, jobId, '✅ All Analysis Finalized. Results fully loaded.', 'COMPLETED', { suggestions: artifact.suggestions });
+      return { status: 'success', findingCount: artifact.suggestions.length };
+    };
+
     try {
       // Resume saved delivery before requiring an AI key or invoking a provider.
       const persisted = await prisma.analysisJob.findUnique({ where: { id: jobId },
@@ -195,216 +240,229 @@ export const analysisWorker = new Worker(
         const service = finished ? undefined : authorizedGitHub;
         return await finishDelivery(savedPlan, service);
       }
-      // 1. Enter the pipeline. Every step below advances the phase rather than
-      //    re-asserting RUNNING, so the dashboard reflects real progress.
-      await advanceReview(jobId, userId, 'FETCHING', '🚀 Worker Active: Analysis Cycle Commenced');
-
-      // 2. Fetch User associated with Repository & retrieve their SECURE KEY
-      const dbRepo = await prisma.repository.findUnique({
-        where: { id: repositoryId },
-        include: { user: { include: { vault: true } }, installation: true },
-      });
-
-      if (!dbRepo || !dbRepo.user.vault) {
-        // Retrying cannot help: the user must save a key first. See errors/permanent-job.error.ts.
-        throw new PermanentJobError(
-          'missing-api-key',
-          'No AI API key found in your vault. Please go to API Key Vault (/vault) and save your API key first.',
-        );
-      }
-
-      const vault = dbRepo.user.vault;
-      console.log(`🔑 Vault Detected: Using user preference [${vault.provider}] engine.`);
-      SocketService.emitStatus(userId, jobId, `🔐 Unlocking Security Vault [Provider: ${vault.provider}]`, 'FETCHING');
-
-      // 3. DECRYPT THE KEY IN RAM TEMPORARILY
-      const rawApiKey = await EncryptionService.decrypt(
-        vault.encryptedGeminiKey,
-        vault.iv,
-        vault.authTag,
-        vault.salt
-      );
-
-      // 4. Reuse the connector authorized against persisted repository ownership.
+      const savedArtifact = await loadReviewCheckpoint<CompletedAnalysis>(jobId, 'ARTIFACT');
+      if (savedArtifact) return await finishAnalysis(savedArtifact.value, authorizedGitHub);
       const ghService = authorizedGitHub;
-
-      // 5. FETCH REPO CONFIGURATION (.aipr.yml)
       const { baseSha, headSha } = payloadSnapshot;
-      // A PR must not weaken its own review policy through config changes.
-      // Pin its settings to the target branch commit; pushes use committed settings.
-      const configRef = eventType === 'PULL_REQUEST' ? baseSha : headSha;
-      SocketService.emitStatus(userId, jobId, `⚙️ Inspecting repository rules (.aipr.yml)`, 'FETCHING');
-      const repoConfig = await guard(ConfigService.fetchRepoConfig(ghService, owner, repo, configRef));
+      let aiDriver: BaseAiProvider | undefined;
+      let analysis = (await loadReviewCheckpoint<AnalysisSnapshot>(jobId, 'REVIEW'))?.value;
+      if (!analysis) {
+        // 1. Enter the pipeline. Every step below advances the phase rather than
+        //    re-asserting RUNNING, so the dashboard reflects real progress.
+        await advanceReview(jobId, userId, 'FETCHING', '🚀 Worker Active: Analysis Cycle Commenced');
 
-      // 5b. LOAD DB-STORED ENGINEERING RULES (dashboard-managed). These merge
-      //     with the .aipr.yml guidelines below: one combined prompt block for
-      //     the model, plus a deterministic pass that runs regardless of what
-      //     the model chooses to report.
-      const dbRules = await guard(
-        prisma.repositoryRule.findMany({
-          where: { repositoryId, enabled: true },
-          orderBy: { createdAt: 'asc' },
-        }),
-      );
+        // 2. Fetch User associated with Repository & retrieve their SECURE KEY
+        const dbRepo = await prisma.repository.findUnique({
+          where: { id: repositoryId },
+          include: { user: { include: { vault: true } }, installation: true },
+        });
 
-      // 6. FETCH & FILTER RAW DIFF STREAM
-      SocketService.emitStatus(userId, jobId, `📡 Fetching & Filtering Diff Stream`, 'FETCHING');
-      const rawDiff = await guard(ghService.fetchDiff(owner, repo, baseSha, headSha));
-
-      // Reject the complete change before scanner truncation or paid AI calls.
-      // Filtering/ignoring files cannot bypass this cost/admission boundary.
-      assertReviewSize(rawDiff);
-
-      await assertNotSuperseded();
-
-      if (!rawDiff || rawDiff.length < 5) {
-        console.log(`💨 Diff empty or too small. Finishing early.`);
-        await recordJobFindings(jobId, repositoryId, [], { suggestions: [] });
-        return { status: 'success', findingCount: 0 };
-      }
-
-      // Filter out files specified in .aipr.yml ignore list
-      const reviewInput = boundScanInput(rawDiff);
-      if (!reviewInput.diff.trim()) {
-        throw new PermanentJobError('scan-input-limits', 'Review input exceeded safety limits. Split this change into smaller reviews.');
-      }
-      const { filteredDiff, ignoredFiles, includedFiles } = DiffFilterService.filterDiff(reviewInput.diff, repoConfig);
-
-      if (ignoredFiles.length > 0) {
-        console.log(`🛡️ Ignored ${ignoredFiles.length} files matching .aipr.yml patterns: ${ignoredFiles.join(', ')}`);
-      }
-
-      if (!filteredDiff || filteredDiff.trim().length < 5) {
-        if (reviewInput.incomplete) throw new PermanentJobError('scan-input-limits', 'Review input exceeded safety limits; omitted content was not reviewed.');
-        console.log(`💨 Diff empty after applying .aipr.yml ignore filters. Finishing early.`);
-        SocketService.emitStatus(userId, jobId, `💨 All changed files matched ignore rules. No audit required.`, 'COMPLETED');
-        await recordJobFindings(jobId, repositoryId, [], { suggestions: [], ignoredFiles, includedFiles });
-        return { status: 'success', findingCount: 0 };
-      }
-
-      // 6b. DETERMINISTIC RULE ENGINE. Runs on the filtered diff — ignored
-      //     files are never scanned — before the model is called, so rule
-      //     violations exist even if the provider later fails or simply fails
-      //     to notice them. LLM-only rules yield SKIPPED check records.
-      const ruleEvaluation = RulesService.evaluateRules(dbRules, filteredDiff);
-      if (reviewInput.incomplete) for (const check of ruleEvaluation.checks) check.status = 'SKIPPED';
-      if (ruleEvaluation.checks.length > 0) {
-        const failed = ruleEvaluation.checks.filter((c) => c.status === 'FAIL').length;
-        console.log(
-          `📏 Repository rules: ${ruleEvaluation.checks.length} checked, ${failed} failed, ${ruleEvaluation.violations.length} violation(s).`,
-        );
-        SocketService.emitStatus(
-          userId,
-          jobId,
-          `📏 ${ruleEvaluation.checks.length} repository rule(s) checked — ${failed} failed`,
-          'ANALYZING',
-        );
-      }
-
-      // .aipr.yml guidelines first, then dashboard rules; the provider injects
-      // the combined list as "ADDITIONAL USER RULES TO ENFORCE".
-      const promptGuidelines = RulesService.mergeGuidelines(repoConfig.guidelines, dbRules);
-
-      // 6c. DETERMINISTIC SECURITY PROBES. SAST + hardcoded-secrets +
-      //     known-vulnerable-dependencies, all run on the filtered diff before
-      //     the model is called. Findings bypass min_severity exactly like rule
-      //     violations: a deterministic scanner must not be silently optional
-      //     behind a repo-wide threshold. Each probe writes a PASS/FAIL row.
-      //
-      //     The dependency probe consults the live OSV.dev advisory database
-      //     (falling back to the bundled offline registry if unreachable), and
-      //     when enabled the extra Semgrep SAST pass runs over the full content
-      //     of the changed files — fetched here because a diff carries only
-      //     hunks.
-      let semgrepFiles: Map<string, string> | undefined;
-      if (repoConfig.security.enabled && repoConfig.security.semgrep) {
-        SocketService.emitStatus(userId, jobId, `🔬 Gathering changed files for Semgrep`, 'FETCHING');
-        semgrepFiles = await guard(
-          fetchChangedFileContents(ghService, owner, repo, headSha, includedFiles),
-        );
-      }
-
-      const securityScan = await guard(
-        runSecurityProbes(repoConfig.security, filteredDiff, {
-          signal: abort.signal,
-          osv: repoConfig.security.osv ? new OsvClient() : undefined,
-          dependencyDiff: reviewInput.diff,
-          ...(reviewInput.incomplete ? { inputDetail: INCOMPLETE_SCAN } : {}),
-          semgrep: semgrepFiles && semgrepFiles.size > 0 ? { files: semgrepFiles } : undefined,
-        }),
-      );
-      const probeTallies = countByProbe(securityScan.findings);
-      if (securityScan.checks.length > 0) {
-        const failed = securityScan.checks.filter((c) => c.status === 'FAIL').length;
-        console.log(
-          `🛡️ Security probes: ${securityScan.checks.length} checked, ${failed} failed, ${securityScan.findings.length} finding(s) — ` +
-            `SAST ${probeTallies.SAST} · secrets ${probeTallies.SECRETS} · dependencies ${probeTallies.DEPENDENCIES}.`,
-        );
-        SocketService.emitStatus(
-          userId,
-          jobId,
-          `🛡️ Security probes: ${securityScan.findings.length} finding(s) — SAST ${probeTallies.SAST} · secrets ${probeTallies.SECRETS} · dependencies ${probeTallies.DEPENDENCIES}`,
-          'ANALYZING',
-        );
-      }
-
-      // 7. ENGAGE AI ENGINE VIA FACTORY
-      console.log(`🧠 Contacting ${vault.provider} for Analysis Strategy...`);
-
-      // Context is gathered after filtering so ignored files are never read,
-      // and after assertNotSuperseded() so an abandoned job stops early.
-      let context: ReviewContext | undefined;
-      if (repoConfig.context.enabled) {
-        SocketService.emitStatus(userId, jobId, `🔎 Reading surrounding code for context`, 'FETCHING');
-        context = await guard(buildReviewContext({
-          ghService,
-          owner,
-          repo,
-          repositoryId: dbRepo.id,
-          headSha,
-          changedPaths: includedFiles,
-          diff: filteredDiff,
-          config: repoConfig.context,
-          ignore: repoConfig.ignore,
-          signal: abort.signal,
-        }));
-        await assertNotSuperseded();
-
-        if (context) {
-          console.log(`🔎 Context: ${context.files.length} file(s), ${context.files.reduce((n, f) => n + f.content.length, 0)} chars`);
-        } else {
-          console.log(`🔎 Context: unavailable, reviewing diff only`);
-        }
-      }
-
-      await advanceReview(jobId, userId, 'ANALYZING', `🧠 AI Dispatching to ${vault.provider} Models`);
-
-      // 6d. OPT-IN HISTORICAL REVIEW MEMORY (Phase 8).
-      //     Retrieves bounded cross-PR historical patterns for the repo.
-      //     Safety boundaries: guidance only, never suppresses security checks.
-      const feedbackAdaptation = await guard(retrieveFeedbackAdaptation(dbRepo.id));
-      let historicalMemory: HistoricalReviewContext | null = null;
-      try {
-        historicalMemory = await guard(retrieveHistoricalMemory(dbRepo.id, includedFiles));
-        if (historicalMemory?.patterns.length) {
-          console.log(
-            `📜 [Phase8] Supplied ${historicalMemory.patterns.length} historical pattern(s) to review prompt (IDs: ${historicalMemory.suppliedPatternIds.join(', ')}).`,
+        if (!dbRepo || !dbRepo.user.vault) {
+          // Retrying cannot help: the user must save a key first. See errors/permanent-job.error.ts.
+          throw new PermanentJobError(
+            'missing-api-key',
+            'No AI API key found in your vault. Please go to API Key Vault (/vault) and save your API key first.',
           );
         }
-      } catch (memErr) {
-        console.warn('⚠️ [Phase8] Historical memory retrieval error (proceeding without memory):', memErr);
-      }
 
-      const aiDriver = AiProviderFactory.getProvider(vault.provider, rawApiKey);
-      const rawSuggestions = await guard(
-        aiDriver.analyzeCode(
-          filteredDiff,
-          promptGuidelines,
-          context,
-          { signal: abort.signal, historicalContext: historicalMemory?.serializedContext,
-            feedbackContext: feedbackAdaptation?.serializedContext },
-        ),
-      );
+        const vault = dbRepo.user.vault;
+        console.log(`🔑 Vault Detected: Using user preference [${vault.provider}] engine.`);
+        SocketService.emitStatus(userId, jobId, `🔐 Unlocking Security Vault [Provider: ${vault.provider}]`, 'FETCHING');
+
+        // 3. DECRYPT THE KEY IN RAM TEMPORARILY
+        const rawApiKey = await EncryptionService.decrypt(
+          vault.encryptedGeminiKey,
+          vault.iv,
+          vault.authTag,
+          vault.salt
+        );
+
+        // 5. FETCH REPO CONFIGURATION (.aipr.yml)
+        // A PR must not weaken its own review policy through config changes.
+        // Pin its settings to the target branch commit; pushes use committed settings.
+        const configRef = eventType === 'PULL_REQUEST' ? baseSha : headSha;
+        SocketService.emitStatus(userId, jobId, `⚙️ Inspecting repository rules (.aipr.yml)`, 'FETCHING');
+        const repoConfig = await guard(ConfigService.fetchRepoConfig(ghService, owner, repo, configRef));
+
+        // 5b. LOAD DB-STORED ENGINEERING RULES (dashboard-managed). These merge
+        //     with the .aipr.yml guidelines below: one combined prompt block for
+        //     the model, plus a deterministic pass that runs regardless of what
+        //     the model chooses to report.
+        const dbRules = await guard(
+          prisma.repositoryRule.findMany({
+            where: { repositoryId, enabled: true },
+            orderBy: { createdAt: 'asc' },
+          }),
+        );
+
+        // 6. FETCH & FILTER RAW DIFF STREAM
+        SocketService.emitStatus(userId, jobId, `📡 Fetching & Filtering Diff Stream`, 'FETCHING');
+        const rawDiff = await guard(ghService.fetchDiff(owner, repo, baseSha, headSha));
+
+        // Reject the complete change before scanner truncation or paid AI calls.
+        // Filtering/ignoring files cannot bypass this cost/admission boundary.
+        assertReviewSize(rawDiff);
+
+        await assertNotSuperseded();
+
+        if (!rawDiff || rawDiff.length < 5) {
+          console.log(`💨 Diff empty or too small. Finishing early.`);
+          await recordJobFindings(jobId, repositoryId, [], { suggestions: [] });
+          return { status: 'success', findingCount: 0 };
+        }
+
+        // Filter out files specified in .aipr.yml ignore list
+        const reviewInput = boundScanInput(rawDiff);
+        if (!reviewInput.diff.trim()) {
+          throw new PermanentJobError('scan-input-limits', 'Review input exceeded safety limits. Split this change into smaller reviews.');
+        }
+        const { filteredDiff, ignoredFiles, includedFiles } = DiffFilterService.filterDiff(reviewInput.diff, repoConfig);
+
+        if (ignoredFiles.length > 0) {
+          console.log(`🛡️ Ignored ${ignoredFiles.length} files matching .aipr.yml patterns: ${ignoredFiles.join(', ')}`);
+        }
+
+        if (!filteredDiff || filteredDiff.trim().length < 5) {
+          if (reviewInput.incomplete) throw new PermanentJobError('scan-input-limits', 'Review input exceeded safety limits; omitted content was not reviewed.');
+          console.log(`💨 Diff empty after applying .aipr.yml ignore filters. Finishing early.`);
+          SocketService.emitStatus(userId, jobId, `💨 All changed files matched ignore rules. No audit required.`, 'COMPLETED');
+          await recordJobFindings(jobId, repositoryId, [], { suggestions: [], ignoredFiles, includedFiles });
+          return { status: 'success', findingCount: 0 };
+        }
+
+        // 6b. DETERMINISTIC RULE ENGINE. Runs on the filtered diff — ignored
+        //     files are never scanned — before the model is called, so rule
+        //     violations exist even if the provider later fails or simply fails
+        //     to notice them. LLM-only rules yield SKIPPED check records.
+        const ruleEvaluation = RulesService.evaluateRules(dbRules, filteredDiff);
+        if (reviewInput.incomplete) for (const check of ruleEvaluation.checks) check.status = 'SKIPPED';
+        if (ruleEvaluation.checks.length > 0) {
+          const failed = ruleEvaluation.checks.filter((c) => c.status === 'FAIL').length;
+          console.log(
+            `📏 Repository rules: ${ruleEvaluation.checks.length} checked, ${failed} failed, ${ruleEvaluation.violations.length} violation(s).`,
+          );
+          SocketService.emitStatus(
+            userId,
+            jobId,
+            `📏 ${ruleEvaluation.checks.length} repository rule(s) checked — ${failed} failed`,
+            'ANALYZING',
+          );
+        }
+
+        // .aipr.yml guidelines first, then dashboard rules; the provider injects
+        // the combined list as "ADDITIONAL USER RULES TO ENFORCE".
+        const promptGuidelines = RulesService.mergeGuidelines(repoConfig.guidelines, dbRules);
+
+        // 6c. DETERMINISTIC SECURITY PROBES. SAST + hardcoded-secrets +
+        //     known-vulnerable-dependencies, all run on the filtered diff before
+        //     the model is called. Findings bypass min_severity exactly like rule
+        //     violations: a deterministic scanner must not be silently optional
+        //     behind a repo-wide threshold. Each probe writes a PASS/FAIL row.
+        //
+        //     The dependency probe consults the live OSV.dev advisory database
+        //     (falling back to the bundled offline registry if unreachable), and
+        //     when enabled the extra Semgrep SAST pass runs over the full content
+        //     of the changed files — fetched here because a diff carries only
+        //     hunks.
+        let semgrepFiles: Map<string, string> | undefined;
+        if (repoConfig.security.enabled && repoConfig.security.semgrep) {
+          SocketService.emitStatus(userId, jobId, `🔬 Gathering changed files for Semgrep`, 'FETCHING');
+          semgrepFiles = await guard(
+            fetchChangedFileContents(ghService, owner, repo, headSha, includedFiles),
+          );
+        }
+
+        const securityScan = await guard(
+          runSecurityProbes(repoConfig.security, filteredDiff, {
+            signal: abort.signal,
+            osv: repoConfig.security.osv ? new OsvClient() : undefined,
+            dependencyDiff: reviewInput.diff,
+            ...(reviewInput.incomplete ? { inputDetail: INCOMPLETE_SCAN } : {}),
+            semgrep: semgrepFiles && semgrepFiles.size > 0 ? { files: semgrepFiles } : undefined,
+          }),
+        );
+        const probeTallies = countByProbe(securityScan.findings);
+        if (securityScan.checks.length > 0) {
+          const failed = securityScan.checks.filter((c) => c.status === 'FAIL').length;
+          console.log(
+            `🛡️ Security probes: ${securityScan.checks.length} checked, ${failed} failed, ${securityScan.findings.length} finding(s) — ` +
+              `SAST ${probeTallies.SAST} · secrets ${probeTallies.SECRETS} · dependencies ${probeTallies.DEPENDENCIES}.`,
+          );
+          SocketService.emitStatus(
+            userId,
+            jobId,
+            `🛡️ Security probes: ${securityScan.findings.length} finding(s) — SAST ${probeTallies.SAST} · secrets ${probeTallies.SECRETS} · dependencies ${probeTallies.DEPENDENCIES}`,
+            'ANALYZING',
+          );
+        }
+
+        // 7. ENGAGE AI ENGINE VIA FACTORY
+        console.log(`🧠 Contacting ${vault.provider} for Analysis Strategy...`);
+
+        // Context is gathered after filtering so ignored files are never read,
+        // and after assertNotSuperseded() so an abandoned job stops early.
+        let context: ReviewContext | undefined;
+        if (repoConfig.context.enabled) {
+          SocketService.emitStatus(userId, jobId, `🔎 Reading surrounding code for context`, 'FETCHING');
+          context = await guard(buildReviewContext({
+            ghService,
+            owner,
+            repo,
+            repositoryId: dbRepo.id,
+            headSha,
+            changedPaths: includedFiles,
+            diff: filteredDiff,
+            config: repoConfig.context,
+            ignore: repoConfig.ignore,
+            signal: abort.signal,
+          }));
+          await assertNotSuperseded();
+
+          if (context) {
+            console.log(`🔎 Context: ${context.files.length} file(s), ${context.files.reduce((n, f) => n + f.content.length, 0)} chars`);
+          } else {
+            console.log(`🔎 Context: unavailable, reviewing diff only`);
+          }
+        }
+
+        await advanceReview(jobId, userId, 'ANALYZING', `🧠 AI Dispatching to ${vault.provider} Models`);
+
+        // 6d. OPT-IN HISTORICAL REVIEW MEMORY (Phase 8).
+        //     Retrieves bounded cross-PR historical patterns for the repo.
+        //     Safety boundaries: guidance only, never suppresses security checks.
+        const feedbackAdaptation = await guard(retrieveFeedbackAdaptation(dbRepo.id));
+        let historicalMemory: HistoricalReviewContext | null = null;
+        try {
+          historicalMemory = await guard(retrieveHistoricalMemory(dbRepo.id, includedFiles));
+          if (historicalMemory?.patterns.length) {
+            console.log(
+              `📜 [Phase8] Supplied ${historicalMemory.patterns.length} historical pattern(s) to review prompt (IDs: ${historicalMemory.suppliedPatternIds.join(', ')}).`,
+            );
+          }
+        } catch (memErr) {
+          console.warn('⚠️ [Phase8] Historical memory retrieval error (proceeding without memory):', memErr);
+        }
+
+        aiDriver = AiProviderFactory.getProvider(vault.provider, rawApiKey);
+        analysis = await guard(runPaidReviewStep(jobId, 'REVIEW', async () => ({
+          rawSuggestions: await guard(aiDriver!.analyzeCode(
+            filteredDiff,
+            promptGuidelines,
+            context,
+            { signal: abort.signal, historicalContext: historicalMemory?.serializedContext,
+              feedbackContext: feedbackAdaptation?.serializedContext },
+          )),
+          repoConfig, ruleEvaluation, securityScan, feedbackAdaptation, historicalMemory,
+          context: context ? { discovery: context.discovery, incomplete: context.incomplete,
+            treeTruncated: context.treeTruncated, droppedPaths: context.droppedPaths } : undefined,
+          filteredDiff, ignoredFiles, includedFiles, provider: vault.provider,
+          models: { openai: 'gpt-4o', claude: CLAUDE_MODEL, grok: GROK_MODEL, gemini: process.env.GEMINI_MODEL || 'gemini-2.5-flash' },
+          dbRules: dbRules.map(r => ({ id: r.id, updatedAt: r.updatedAt })),
+        })));
+      }
+      const { rawSuggestions, repoConfig, ruleEvaluation, securityScan, context, feedbackAdaptation,
+        historicalMemory, filteredDiff, ignoredFiles, includedFiles, provider, models, dbRules } = analysis;
+      const probeTallies = countByProbe(securityScan.findings);
 
       // The provider call is the step most likely to overrun, so this is the
       // first place it matters whether the review was abandoned while we waited.
@@ -454,14 +512,24 @@ export const analysisWorker = new Worker(
       let testGaps: TestGapReport | null = null;
       try {
         testGaps = await guard(
-          runTestGapAnalysis({
-            ghService,
-            owner,
-            repo,
-            ref: headSha,
-            changedPaths: includedFiles,
-            provider: aiDriver,
-            signal: abort.signal,
+          runPaidReviewStep(jobId, 'TEST_GAPS', async () => {
+            // A retry may already have the main answer and no longer need a
+            // vault at all. Unlock only if this optional step still needs work.
+            if (!aiDriver) {
+              const current = await prisma.repository.findUnique({ where: { id: repositoryId }, include: { user: { include: { vault: true } } } });
+              const vault = current?.user.vault;
+              if (!vault || vault.provider !== provider) return null;
+              aiDriver = AiProviderFactory.getProvider(provider, await EncryptionService.decrypt(vault.encryptedGeminiKey, vault.iv, vault.authTag, vault.salt));
+            }
+            return runTestGapAnalysis({
+              ghService,
+              owner,
+              repo,
+              ref: headSha,
+              changedPaths: includedFiles,
+              provider: aiDriver,
+              signal: abort.signal,
+            });
           }),
         );
         if (testGaps && testGaps.scenarios.length > 0) {
@@ -486,48 +554,10 @@ export const analysisWorker = new Worker(
           : context ? context.incomplete || context.treeTruncated || context.droppedPaths.length > 0 ? 'PARTIAL' : 'AVAILABLE' : 'NOT_RUN',
       });
 
-      // One record per rule per job: the durable pass/fail trail a model
-      // finding could never provide. skipDuplicates keeps a retried job from
-      // double-writing rows against the (job, rule) unique index.
-      if (ruleEvaluation.checks.length > 0) {
-        await guard(
-          prisma.ruleCheck.createMany({
-            data: ruleEvaluation.checks.map((check) => ({
-              analysisJobId: jobId,
-              ruleId: check.ruleId,
-              ruleName: check.ruleName,
-              status: check.status,
-              violationCount: check.violationCount,
-            })),
-            skipDuplicates: true,
-          }),
-        );
-      }
-
-      // Same durable trail for the security probes: at most one row per probe
-      // (SAST / SECRETS / DEPENDENCIES), so the job detail page can show a
-      // per-probe PASS/FAIL independent of the findings blob.
-      if (securityScan.checks.length > 0) {
-        await guard(
-          prisma.securityCheck.createMany({
-            data: securityScan.checks.map((check) => ({
-              analysisJobId: jobId,
-              probe: check.probe,
-              ruleKey: check.ruleKey,
-              ruleName: check.ruleName,
-              status: check.status,
-              findingCount: check.findingCount,
-              detail: check.detail ?? null,
-            })),
-            skipDuplicates: true,
-          }),
-        );
-      }
-
       const artifact = {
             analyticsConfiguration: { riskAlgorithmVersion: RISK_ALGORITHM_VERSION, repoConfig,
-              pipelineVersion: 'review_pipeline_2', provider: vault.provider,
-              models: { openai: 'gpt-4o', claude: CLAUDE_MODEL, grok: GROK_MODEL, gemini: process.env.GEMINI_MODEL || 'gemini-2.5-flash' },
+              pipelineVersion: 'review_pipeline_2', provider,
+              models,
               rules: dbRules.map(r => ({ id: r.id, updatedAt: r.updatedAt })).sort((a, b) => a.id.localeCompare(b.id)) },
             suggestions,
             ignoredFiles,
@@ -591,18 +621,9 @@ export const analysisWorker = new Worker(
             '*Automated review powered by [AI PR Reviewer](https://reviewer.shehzaib.com)*',
           ].join('\n');
       await assertNotSuperseded();
-      if (eventType === 'PULL_REQUEST') {
-        const plan = await guard(prepareReviewDelivery({ jobId, repositoryId, userId, headSha, baseSha, fullName,
-          prNumber: Number(referenceId), expectedAuthorId: await guard(ghService.getPostingAuthorId(abort.signal)),
-          artifact, summaryBase, reviewedDiff: filteredDiff }));
-        return await finishDelivery(plan, ghService);
-      }
-      await recordJobFindings(jobId, repositoryId, suggestions, JSON.parse(JSON.stringify(artifact)));
-      // Durable historicalRevision is reconciled by the bounded maintenance worker.
-
-      console.log(`🏁 Job Cycle ${jobId} gracefully exited with 100% success.\n`);
-      SocketService.emitStatus(userId, jobId, `✅ All Analysis Finalized. Results fully loaded.`, 'COMPLETED', { suggestions });
-      return { status: 'success', findingCount: suggestions.length };
+      const completed = { artifact, summaryBase, reviewedDiff: filteredDiff };
+      await guard(saveReviewCheckpoint(jobId, 'ARTIFACT', completed));
+      return await finishAnalysis(completed, ghService);
     } catch (err) {
       const message = (err as Error).message;
 
@@ -637,6 +658,21 @@ export const analysisWorker = new Worker(
         await advanceReview(jobId, userId, 'POSTING', 'Review saved; waiting to finish GitHub comment delivery.');
         const retryAt = Number.isFinite(err.retryAt) ? err.retryAt! : Date.now() + 30_000;
         await job.moveToDelayed(Math.max(Date.now() + 1000, retryAt), token);
+        throw new DelayedError();
+      }
+
+      const githubRetryAt = err instanceof AiRequestError ? undefined : githubRateLimitRetryAt(err);
+      if (githubRetryAt !== undefined) {
+        await assertNotSuperseded();
+        // Rate-limit waits are not failed processing attempts. Bound the wait
+        // window so a permanently throttled account cannot loop indefinitely.
+        const expiresAt = (Number.isFinite(job.timestamp) ? job.timestamp : Date.now()) + 24 * 60 * 60 * 1000;
+        if (githubRetryAt > expiresAt) {
+          await markReviewTerminal(jobId, userId, 'FAILED', 'GitHub remained rate limited beyond the review delivery window.', { reason: 'github-rate-limit-timeout' });
+          throw new UnrecoverableError('GitHub rate-limit waiting window expired');
+        }
+        SocketService.emitStatus(userId, jobId, 'GitHub rate limit reached; review will resume after the requested wait.', 'RETRYING');
+        await job.moveToDelayed(githubRetryAt, token);
         throw new DelayedError();
       }
 
