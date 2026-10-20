@@ -28,7 +28,9 @@ describe('atomic commit review claim', () => {
     expect(value).toBe('repo');
     expect(queryRaw.mock.invocationCallOrder[0]).toBeLessThan(findFirst.mock.invocationCallOrder[0]!);
     expect(findFirst.mock.invocationCallOrder[0]).toBeLessThan(create.mock.invocationCallOrder[0]!);
-    expect(findFirst).toHaveBeenCalledWith({ where: { repositoryId: 'repo', commitSha: 'sha' }, select: { id: true } });
+    expect(findFirst).toHaveBeenCalledWith({ where: { repositoryId: 'repo', commitSha: 'sha' }, select: {
+      id: true, status: true, eventType: true, referenceId: true, quotaLedgerId: true, quotaRefundedAt: true,
+    } });
   });
 
   it('returns an existing job without creating another event-specific job', async () => {

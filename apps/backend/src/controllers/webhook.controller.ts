@@ -175,6 +175,43 @@ export class WebhookController {
       }
 
       const isPrivate = Boolean(payload.repository?.private);
+      const reviewRepository = dbRepo;
+
+      const enqueueReview = (jobId: string) => analysisQueue.add(`analyze-${jobType}-${refId}`, {
+        jobId,
+        repositoryId: reviewRepository.id,
+        userId: reviewRepository.userId,
+        fullName: repoFullName,
+        eventType: jobType,
+        referenceId: refId,
+        githubInstallationId: payload.installation?.id ? String(payload.installation.id) : null,
+        installationId: reviewRepository.installationId,
+        isPrivate,
+        payloadSnapshot: { headSha: commitSha, baseSha },
+      }, { jobId });
+
+      const retryPendingReview = async (job: {
+        id: string; status: string; eventType: string; referenceId: string;
+        quotaLedgerId: string | null; quotaRefundedAt: Date | null;
+      }) => {
+        // A claim can precede its quota reservation. Only restore reserved work
+        // that has never started; do not replay active or terminal reviews.
+        // Cross-event duplicates must not replace the original review's range.
+        if (job.status !== 'QUEUED' || !job.quotaLedgerId || job.quotaRefundedAt ||
+            job.eventType !== jobType || job.referenceId !== refId) return;
+        if (!await analysisQueue.getJob(job.id)) {
+          // Fence off an old recovery snapshot before restoring the queue job.
+          // A review that advanced or was cancelled meanwhile stays untouched.
+          const pending = await prisma.analysisJob.updateMany({
+            where: { id: job.id, status: 'QUEUED', quotaLedgerId: job.quotaLedgerId, quotaRefundedAt: null },
+            data: { updatedAt: new Date() },
+          });
+          if (!pending.count) return;
+          // The same stable ID makes concurrent retries safe in BullMQ. Let a
+          // Redis error reach the 500 handler so another redelivery can retry.
+          await enqueueReview(job.id);
+        }
+      };
 
       // Keep repository private flag updated if changed
       if (prisma.repository.update && typeof dbRepo.isPrivate === 'boolean' && dbRepo.isPrivate !== isPrivate) {
@@ -195,6 +232,7 @@ export class WebhookController {
           repositoryId: dbRepo.id, eventType: jobType, referenceId: refId, commitSha,
         });
         if (!claim.created) {
+          await retryPendingReview(claim.job);
           return res.status(200).json({ status: 'DUPLICATE', jobId: claim.job.id });
         }
         newJob = claim.job;
@@ -204,6 +242,13 @@ export class WebhookController {
           (createErr as { code?: string })?.code === 'P2002' ||
           /unique|already exists/i.test((createErr as Error)?.message ?? '');
         if (isDuplicate) {
+          const existing = await prisma.analysisJob.findFirst({
+            where: { repositoryId: dbRepo.id, commitSha },
+          });
+          if (existing) {
+            await retryPendingReview(existing);
+            return res.status(200).json({ status: 'DUPLICATE', jobId: existing.id });
+          }
           return res.status(200).json({
             status: 'DUPLICATE', message: 'This commit has already been queued for review.',
           });
@@ -258,21 +303,7 @@ export class WebhookController {
       }
 
       // 8. Enqueue job into BullMQ
-      await analysisQueue.add(`analyze-${jobType}-${refId}`, {
-        jobId: newJob.id,
-        repositoryId: dbRepo.id,
-        userId: dbRepo.userId,
-        fullName: repoFullName,
-        eventType: jobType,
-        referenceId: refId,
-        githubInstallationId: payload.installation?.id ? String(payload.installation.id) : null,
-        installationId: dbRepo.installationId,
-        isPrivate,
-        payloadSnapshot: {
-          headSha: commitSha,
-          baseSha,
-        },
-      }, { jobId: newJob.id });
+      await enqueueReview(newJob.id);
 
       console.log(`✅ Job queued successfully. ID: ${newJob.id}`);
       return res.status(202).json({

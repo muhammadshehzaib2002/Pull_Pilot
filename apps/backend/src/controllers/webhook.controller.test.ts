@@ -14,10 +14,12 @@ const {
   mockJobCreate,
   mockJobFindFirst,
   mockJobUpdate,
+  mockJobUpdateMany,
   mockFindPull,
   mockIssueComment,
   transactionState,
   mockQueueAdd,
+  mockQueueGetJob,
   mockInstallationUpsert,
   mockInstallationDeleteMany,
   mockInstallationFindUnique,
@@ -37,10 +39,12 @@ const {
   mockJobCreate: vi.fn(),
   mockJobFindFirst: vi.fn(),
   mockJobUpdate: vi.fn(),
+  mockJobUpdateMany: vi.fn(),
   mockFindPull: vi.fn(),
   mockIssueComment: vi.fn(),
   transactionState: { tail: Promise.resolve() },
   mockQueueAdd: vi.fn(),
+  mockQueueGetJob: vi.fn(),
   mockInstallationUpsert: vi.fn(),
   mockInstallationDeleteMany: vi.fn(),
   mockInstallationFindUnique: vi.fn(),
@@ -63,7 +67,7 @@ vi.mock('../config/prisma', () => ({
       deleteMany: mockInstallationDeleteMany,
       findUnique: mockInstallationFindUnique,
     },
-    analysisJob: { create: mockJobCreate, findFirst: mockJobFindFirst, update: mockJobUpdate },
+    analysisJob: { create: mockJobCreate, findFirst: mockJobFindFirst, update: mockJobUpdate, updateMany: mockJobUpdateMany },
     $transaction: (run: any) => {
       // Model PostgreSQL serialization for concurrent controller deliveries.
       const result = transactionState.tail.then(() => run({
@@ -80,7 +84,7 @@ vi.mock('../config/prisma', () => ({
 }));
 
 vi.mock('../config/queue', () => ({
-  analysisQueue: { add: mockQueueAdd },
+  analysisQueue: { add: mockQueueAdd, getJob: mockQueueGetJob },
 }));
 
 vi.mock('../services/github-app.service', () => ({ GitHubAppService: {
@@ -106,6 +110,9 @@ beforeEach(() => {
   vi.clearAllMocks();
   mockJobFindFirst.mockReset().mockResolvedValue(null);
   mockFindPull.mockReset().mockResolvedValue(null);
+  mockQueueGetJob.mockReset().mockResolvedValue(undefined);
+  mockQueueAdd.mockReset().mockResolvedValue({ id: 'queued' });
+  mockJobUpdateMany.mockReset().mockResolvedValue({ count: 1 });
   vi.mocked(QuotaService.checkQuota).mockResolvedValue({ allowed: true, usage: { current: 0, limit: 50 } } as any);
 });
 
@@ -631,6 +638,120 @@ describe('WebhookController idempotency — duplicate webhook deliveries', () =>
     await WebhookController.handleGitHubEvent(req, res);
 
     expect(res.status).toHaveBeenCalledWith(500);
+  });
+});
+
+describe('WebhookController — retrying a saved review after enqueue failure', () => {
+  const body = () => ({
+    action: 'synchronize', repository: { id: 123, full_name: 'o/r', private: true },
+    installation: { id: 555 },
+    pull_request: { number: 7, head: { sha: 'head-sha' }, base: { sha: 'base-sha' } },
+  });
+  const pending = (overrides: Record<string, unknown> = {}) => ({
+    id: 'saved-job', repositoryId: 'r1', status: 'QUEUED', eventType: 'PULL_REQUEST',
+    referenceId: '7', commitSha: 'head-sha', quotaLedgerId: 'original-ledger', quotaRefundedAt: null,
+    ...overrides,
+  });
+  const deliver = async () => {
+    const res = mockRes();
+    await WebhookController.handleGitHubEvent(mockReq({
+      headers: { 'x-github-event': 'pull_request' }, body: body(),
+    }), res);
+    return res;
+  };
+
+  beforeEach(() => {
+    mockRepoFindFirst.mockReset().mockResolvedValue({
+      id: 'r1', userId: 'owner', installationId: 'inst', isActive: true, isPrivate: true,
+    });
+    mockJobFindFirst.mockResolvedValue(pending());
+  });
+
+  it('restores the same saved job after Redis rejects the original submission, without charging twice', async () => {
+    const saved = pending();
+    mockJobFindFirst.mockResolvedValueOnce(null).mockResolvedValue(saved);
+    mockJobCreate.mockResolvedValueOnce(saved);
+    mockQueueAdd.mockRejectedValueOnce(new Error('Redis temporarily unavailable'));
+
+    expect((await deliver()).status).toHaveBeenCalledWith(500);
+    // The original reservation has filled the user's last quota slot.
+    vi.mocked(QuotaService.checkQuota).mockResolvedValue({ allowed: false, usage: { current: 50, limit: 50 } } as any);
+    const retry = await deliver();
+
+    expect(retry.status).toHaveBeenCalledWith(200);
+    expect(retry.json).toHaveBeenCalledWith({ status: 'DUPLICATE', jobId: 'saved-job' });
+    expect(mockJobCreate).toHaveBeenCalledTimes(1);
+    expect(QuotaService.checkQuota).toHaveBeenCalledTimes(1);
+    expect(QuotaService.reserveReview).toHaveBeenCalledExactlyOnceWith('inst', true, 'owner', 'saved-job');
+    expect(mockQueueAdd).toHaveBeenCalledTimes(2);
+    expect(mockQueueAdd.mock.calls[1]).toEqual(mockQueueAdd.mock.calls[0]);
+    expect(mockQueueAdd).toHaveBeenLastCalledWith('analyze-PULL_REQUEST-7', expect.objectContaining({
+      jobId: 'saved-job', repositoryId: 'r1', userId: 'owner',
+      payloadSnapshot: { headSha: 'head-sha', baseSha: 'base-sha' },
+    }), { jobId: 'saved-job' });
+  });
+
+  it('leaves a review already present in Redis alone', async () => {
+    mockQueueGetJob.mockResolvedValue({ id: 'saved-job' });
+    await deliver();
+    expect(mockQueueGetJob).toHaveBeenCalledWith('saved-job');
+    expect(mockQueueAdd).not.toHaveBeenCalled();
+    expect(QuotaService.reserveReview).not.toHaveBeenCalled();
+  });
+
+  it('refreshes the queued review so a stale recovery snapshot cannot fail it while re-enqueueing', async () => {
+    await deliver();
+    expect(mockJobUpdateMany).toHaveBeenCalledWith({
+      where: { id: 'saved-job', status: 'QUEUED', quotaLedgerId: 'original-ledger', quotaRefundedAt: null },
+      data: { updatedAt: expect.any(Date) },
+    });
+    expect(mockJobUpdateMany.mock.invocationCallOrder[0]).toBeLessThan(mockQueueAdd.mock.invocationCallOrder[0]!);
+  });
+
+  it('does not enqueue if the review advances or is cancelled during the Redis lookup', async () => {
+    mockJobUpdateMany.mockResolvedValueOnce({ count: 0 });
+    await deliver();
+    expect(mockQueueAdd).not.toHaveBeenCalled();
+  });
+
+  it.each(['FETCHING', 'ANALYZING', 'GENERATING', 'POSTING', 'RETRYING', 'COMPLETED', 'FAILED', 'SKIPPED', 'CANCELLED', 'TIMEOUT'])(
+    'never re-enqueues a %s review', async status => {
+      mockJobFindFirst.mockResolvedValue(pending({ status }));
+      const res = await deliver();
+      expect(res.status).toHaveBeenCalledWith(200);
+      expect(mockQueueGetJob).not.toHaveBeenCalled();
+      expect(mockQueueAdd).not.toHaveBeenCalled();
+      expect(QuotaService.reserveReview).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    { quotaLedgerId: null }, { quotaRefundedAt: new Date() },
+    { eventType: 'PUSH', referenceId: 'head-sha' }, { referenceId: '8' },
+  ])('does not bypass quota or replace another review range: %j', async overrides => {
+    mockJobFindFirst.mockResolvedValue(pending(overrides));
+    await deliver();
+    expect(mockQueueGetJob).not.toHaveBeenCalled();
+    expect(mockQueueAdd).not.toHaveBeenCalled();
+  });
+
+  it.each(['read', 'add'])('returns 500 if Redis is still unavailable during queue %s, so redelivery can retry', async operation => {
+    if (operation === 'read') mockQueueGetJob.mockRejectedValueOnce(new Error('Redis unavailable'));
+    else mockQueueAdd.mockRejectedValueOnce(new Error('Redis unavailable'));
+    const res = await deliver();
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith({ error: 'Internal processing error' });
+    expect(QuotaService.checkQuota).not.toHaveBeenCalled();
+    expect(QuotaService.reserveReview).not.toHaveBeenCalled();
+  });
+
+  it('also restores pending work found through the legacy uniqueness-conflict path', async () => {
+    mockJobFindFirst.mockResolvedValueOnce(null).mockResolvedValueOnce(pending());
+    mockJobCreate.mockRejectedValueOnce(Object.assign(new Error('Unique constraint failed'), { code: 'P2002' }));
+    const res = await deliver();
+    expect(res.json).toHaveBeenCalledWith({ status: 'DUPLICATE', jobId: 'saved-job' });
+    expect(mockQueueAdd).toHaveBeenCalledOnce();
+    expect(QuotaService.reserveReview).not.toHaveBeenCalled();
   });
 });
 

@@ -18,7 +18,8 @@ export async function createCommitReview(input: CommitReviewInput, db = prisma) 
     await tx.$queryRaw`SELECT id FROM repositories WHERE id = ${input.repositoryId} FOR UPDATE`;
     const existing = await tx.analysisJob.findFirst({
       where: { repositoryId: input.repositoryId, commitSha: input.commitSha },
-      select: { id: true },
+      select: { id: true, status: true, eventType: true, referenceId: true,
+        quotaLedgerId: true, quotaRefundedAt: true },
     });
     if (existing) return { created: false as const, job: existing };
     const job = await tx.analysisJob.create({ data: { ...input, status: 'QUEUED' } });
