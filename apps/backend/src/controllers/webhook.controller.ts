@@ -1,7 +1,8 @@
 import { Request, Response } from 'express';
 import { analysisQueue } from '../config/queue';
 import prisma from '../config/prisma';
-import { QuotaService } from '../services/quota.service';
+import { QuotaService, type QuotaCheckResult } from '../services/quota.service';
+import { postQuotaNoticeOnce } from '../services/quota-notice.service';
 import { GitHubAppService } from '../services/github-app.service';
 import { RepositoryContextCache } from '../services/repository-context-cache.service';
 import { createCommitReview } from '../services/commit-review.service';
@@ -256,51 +257,36 @@ export class WebhookController {
         throw createErr;
       }
 
-      // 7. Enforce Free Tier Quota Limits for the winning delivery only.
-      const quotaCheck = await QuotaService.checkQuota(dbRepo.installationId, isPrivate, dbRepo.userId);
-      if (!quotaCheck.allowed) {
-        console.log(`🚫 Quota exceeded for ${repoFullName}: ${quotaCheck.reason}`);
-
-        // Post friendly quota limit explanation directly on the PR
+      const skipForQuota = async (quota: QuotaCheckResult) => {
+        // Save the retryable reason before any GitHub request can fail.
+        await prisma.analysisJob.update({
+          where: { id: newJob.id },
+          data: { status: 'SKIPPED', results: { reason: 'quota-exceeded', details: quota.reason } },
+        });
         if (jobType === 'PULL_REQUEST' && payload.installation?.id) {
           try {
             const ghService = await GitHubAppService.getInstallationService(payload.installation.id);
-            const noticeComment = QuotaService.getQuotaExceededComment(
-              quotaCheck.usage.current,
-              quotaCheck.usage.limit || 50
-            );
             const [owner, repoName] = repoFullName.split('/');
-            await ghService.createIssueComment(owner, repoName, Number(refId), noticeComment);
-          } catch (commentErr) {
-            console.warn('Could not post quota notice comment on GitHub:', commentErr);
+            await postQuotaNoticeOnce({
+              githubRepoId: BigInt(githubRepoId), pullNumber: Number(refId),
+              billingMonth: quota.usage.billingMonth || QuotaService.getCurrentBillingMonth(),
+            }, ghService, owner, repoName,
+            QuotaService.getQuotaExceededComment(quota.usage.current, quota.usage.limit ?? 50));
+          } catch {
+            console.warn('Could not post quota notice comment on GitHub.');
           }
         }
+        return res.status(200).json({ status: 'SKIPPED', reason: 'quota-exceeded', usage: quota.usage });
+      };
 
-        await prisma.analysisJob.update({
-          where: { id: newJob.id },
-          data: {
-            status: 'SKIPPED',
-            results: { reason: 'quota-exceeded', details: quotaCheck.reason },
-          },
-        });
-
-        return res.status(200).json({
-          status: 'SKIPPED',
-          reason: 'quota-exceeded',
-          usage: quotaCheck.usage,
-        });
-      }
+      // 7. Enforce current quota for new and reclaimed quota-blocked reviews.
+      const quotaCheck = await QuotaService.checkQuota(dbRepo.installationId, isPrivate, dbRepo.userId);
+      if (!quotaCheck.allowed) return await skipForQuota(quotaCheck);
 
       // Reserve only for the claimed job. The conditional ledger increment
       // closes quota races between distinct commits.
       const reservation = await QuotaService.reserveReview(dbRepo.installationId, isPrivate, dbRepo.userId, newJob.id);
-      if (!reservation.allowed) {
-        await prisma.analysisJob.update({
-          where: { id: newJob.id },
-          data: { status: 'SKIPPED', results: { reason: 'quota-exceeded', details: reservation.reason } },
-        });
-        return res.status(200).json({ status: 'SKIPPED', reason: 'quota-exceeded', usage: reservation.usage });
-      }
+      if (!reservation.allowed) return await skipForQuota(reservation);
 
       // 8. Enqueue job into BullMQ
       await enqueueReview(newJob.id);

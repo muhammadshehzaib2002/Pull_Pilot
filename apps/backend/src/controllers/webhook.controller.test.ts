@@ -20,6 +20,9 @@ const {
   transactionState,
   mockQueueAdd,
   mockQueueGetJob,
+  noticeClaims,
+  mockNoticeCreate,
+  mockNoticeDelete,
   mockInstallationUpsert,
   mockInstallationDeleteMany,
   mockInstallationFindUnique,
@@ -45,6 +48,9 @@ const {
   transactionState: { tail: Promise.resolve() },
   mockQueueAdd: vi.fn(),
   mockQueueGetJob: vi.fn(),
+  noticeClaims: new Set<string>(),
+  mockNoticeCreate: vi.fn(),
+  mockNoticeDelete: vi.fn(),
   mockInstallationUpsert: vi.fn(),
   mockInstallationDeleteMany: vi.fn(),
   mockInstallationFindUnique: vi.fn(),
@@ -72,12 +78,13 @@ vi.mock('../config/prisma', () => ({
       // Model PostgreSQL serialization for concurrent controller deliveries.
       const result = transactionState.tail.then(() => run({
         $queryRaw: vi.fn(async () => []),
-        analysisJob: { create: mockJobCreate, findFirst: mockJobFindFirst },
+        analysisJob: { create: mockJobCreate, findFirst: mockJobFindFirst, update: mockJobUpdate },
       }));
       transactionState.tail = result.then(() => undefined, () => undefined);
       return result;
     },
     usageLedger: { upsert: vi.fn() },
+    quotaNotice: { create: mockNoticeCreate, delete: mockNoticeDelete },
     cachedFile: { deleteMany: mockCachedFileDeleteMany },
     cachedImport: { deleteMany: vi.fn(async () => ({ count: 0 })) },
   },
@@ -98,6 +105,7 @@ vi.mock('../services/quota.service', () => ({
     checkQuota: vi.fn().mockResolvedValue({ allowed: true, usage: { current: 0, limit: 50 } }),
     reserveReview: vi.fn().mockResolvedValue({ allowed: true, usage: { current: 1, limit: 50 } }),
     getQuotaExceededComment: vi.fn(() => 'quota exceeded'),
+    getCurrentBillingMonth: vi.fn(() => '2026-10'),
   },
 }));
 
@@ -113,6 +121,17 @@ beforeEach(() => {
   mockQueueGetJob.mockReset().mockResolvedValue(undefined);
   mockQueueAdd.mockReset().mockResolvedValue({ id: 'queued' });
   mockJobUpdateMany.mockReset().mockResolvedValue({ count: 1 });
+  mockJobUpdate.mockReset().mockImplementation(async ({ data }: any) => ({ id: 'job-1', ...data }));
+  noticeClaims.clear();
+  mockNoticeCreate.mockReset().mockImplementation(async ({ data }: any) => {
+    const key = `${data.githubRepoId}/${data.pullNumber}/${data.billingMonth}`;
+    if (noticeClaims.has(key)) throw Object.assign(new Error('Duplicate notice'), { code: 'P2002' });
+    noticeClaims.add(key); return data;
+  });
+  mockNoticeDelete.mockReset().mockResolvedValue({});
+  mockIssueComment.mockReset().mockResolvedValue({ ok: true });
+  vi.mocked(QuotaService.reserveReview).mockReset().mockResolvedValue({ allowed: true, usage: { current: 1, limit: 50 } } as any);
+  vi.mocked(QuotaService.getCurrentBillingMonth).mockReturnValue('2026-10');
   vi.mocked(QuotaService.checkQuota).mockResolvedValue({ allowed: true, usage: { current: 0, limit: 50 } } as any);
 });
 
@@ -912,6 +931,10 @@ describe('WebhookController — one automatic review per repository/commit', () 
     });
     mockJobFindFirst.mockImplementation(async ({ where }: any) => rows.find(row =>
       row.repositoryId === where.repositoryId && row.commitSha === where.commitSha) ?? null);
+    mockJobUpdate.mockImplementation(async ({ where, data }: any) => {
+      const row = rows.find(row => row.id === where.id);
+      Object.assign(row, data); return row;
+    });
     mockFindPull.mockResolvedValue(pr);
   });
 
@@ -984,13 +1007,85 @@ describe('WebhookController — one automatic review per repository/commit', () 
     } as any);
     await deliver('push', pushBody());
     const duplicate = await deliver('pull_request', prBody());
-    expect(duplicate.json).toHaveBeenCalledWith({ status: 'DUPLICATE', jobId: 'job-1' });
+    expect(duplicate.json).toHaveBeenCalledWith({ status: 'SKIPPED', reason: 'quota-exceeded', usage: { current: 50, limit: 50 } });
     expect(mockJobCreate).toHaveBeenCalledTimes(1);
     expect(mockJobUpdate).toHaveBeenCalledWith({ where: { id: 'job-1' }, data: {
       status: 'SKIPPED', results: { reason: 'quota-exceeded', details: 'limit reached' },
     } });
     expect(mockIssueComment).toHaveBeenCalledTimes(1);
     expect(QuotaService.reserveReview).not.toHaveBeenCalled();
+    expect(mockQueueAdd).not.toHaveBeenCalled();
+  });
+
+  it('posts one notice for 20 different commits on the same PR, even when they arrive concurrently', async () => {
+    vi.mocked(QuotaService.checkQuota).mockResolvedValue({
+      allowed: false, reason: 'limit reached', usage: { current: 50, limit: 50, billingMonth: '2026-10' },
+    } as any);
+    await Promise.all(Array.from({ length: 20 }, (_, index) => deliver('pull_request', {
+      ...prBody(), pull_request: { ...pr, head: { sha: `head-${index}` } },
+    })));
+    expect(mockJobCreate).toHaveBeenCalledTimes(20);
+    expect(mockIssueComment).toHaveBeenCalledTimes(1);
+    expect(mockNoticeCreate).toHaveBeenCalledWith({ data: { githubRepoId: 123n, pullNumber: 7, billingMonth: '2026-10' } });
+    expect(rows.every(row => row.status === 'SKIPPED')).toBe(true);
+    expect(mockQueueAdd).not.toHaveBeenCalled();
+  });
+
+  it('allows a new notice on another PR and when the billing month changes', async () => {
+    vi.mocked(QuotaService.checkQuota).mockResolvedValue({
+      allowed: false, usage: { current: 50, limit: 50, billingMonth: '2026-10' },
+    } as any);
+    await deliver('pull_request', prBody());
+    await deliver('pull_request', { ...prBody(), pull_request: { ...pr, number: 8, head: { sha: 'other-head' } } });
+    vi.mocked(QuotaService.checkQuota).mockResolvedValue({
+      allowed: false, usage: { current: 50, limit: 50, billingMonth: '2026-11' },
+    } as any);
+    await deliver('pull_request', prBody());
+    expect(mockIssueComment).toHaveBeenCalledTimes(3);
+  });
+
+  it('reviews the same blocked commit after an upgrade without creating another job or notice', async () => {
+    vi.mocked(QuotaService.checkQuota).mockResolvedValueOnce({
+      allowed: false, reason: 'limit reached', usage: { current: 50, limit: 50 },
+    } as any);
+    await deliver('pull_request', prBody());
+    expect(rows[0].status).toBe('SKIPPED');
+    vi.mocked(QuotaService.checkQuota).mockResolvedValue({
+      allowed: true, usage: { current: 50, limit: null, tier: 'INDIE', billingMonth: '2026-10' },
+    } as any);
+    const retries = await Promise.all([deliver('pull_request', prBody()), deliver('push', pushBody())]);
+    expect(retries.map(res => res.status.mock.calls[0]![0]).sort()).toEqual([200, 202]);
+    expect(mockJobCreate).toHaveBeenCalledTimes(1);
+    expect(QuotaService.reserveReview).toHaveBeenCalledExactlyOnceWith('inst', true, 'owner', 'job-1');
+    expect(mockQueueAdd).toHaveBeenCalledExactlyOnceWith('analyze-PULL_REQUEST-7', expect.objectContaining({ jobId: 'job-1' }), { jobId: 'job-1' });
+    expect(mockIssueComment).toHaveBeenCalledTimes(1);
+    expect(rows[0].status).toBe('QUEUED');
+    expect(rows[0].results).not.toHaveProperty('reason');
+  });
+
+  it('still checks the atomic reservation when a previously blocked commit is retried', async () => {
+    vi.mocked(QuotaService.checkQuota).mockResolvedValueOnce({
+      allowed: false, usage: { current: 50, limit: 50 },
+    } as any);
+    await deliver('pull_request', prBody());
+    vi.mocked(QuotaService.reserveReview).mockResolvedValueOnce({
+      allowed: false, reason: 'last slot was taken', usage: { current: 50, limit: 50 },
+    } as any);
+    const retry = await deliver('pull_request', prBody());
+    expect(retry.json).toHaveBeenCalledWith(expect.objectContaining({ status: 'SKIPPED', reason: 'quota-exceeded' }));
+    expect(rows[0].status).toBe('SKIPPED');
+    expect(mockIssueComment).toHaveBeenCalledTimes(1);
+    expect(mockQueueAdd).not.toHaveBeenCalled();
+  });
+
+  it('uses the same monthly notice guard when the first atomic reservation denies the review', async () => {
+    vi.mocked(QuotaService.reserveReview).mockResolvedValue({
+      allowed: false, reason: 'last slot was taken', usage: { current: 50, limit: 50 },
+    } as any);
+    await deliver('pull_request', prBody());
+    await deliver('pull_request', { ...prBody(), pull_request: { ...pr, head: { sha: 'second-head' } } });
+    expect(mockIssueComment).toHaveBeenCalledTimes(1);
+    expect(rows.every(row => row.status === 'SKIPPED')).toBe(true);
     expect(mockQueueAdd).not.toHaveBeenCalled();
   });
 

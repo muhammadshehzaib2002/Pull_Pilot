@@ -190,7 +190,7 @@ describe('repo poller — pull requests', () => {
     await pollRepositoriesOnce(fakeGitHub({ headSha: 'sha-A', pulls: [pr] }));
     expect(mockJobFindFirst).toHaveBeenCalledWith({
       where: { repositoryId: 'r-1', commitSha: 'pr-head' }, select: {
-        id: true, status: true, eventType: true, referenceId: true, quotaLedgerId: true, quotaRefundedAt: true,
+        id: true, status: true, eventType: true, referenceId: true, quotaLedgerId: true, quotaRefundedAt: true, results: true,
       },
     });
     expect(mockJobCreate).not.toHaveBeenCalled();

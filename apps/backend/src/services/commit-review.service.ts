@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import prisma from '../config/prisma';
 
 type CommitReviewInput = {
@@ -19,9 +19,22 @@ export async function createCommitReview(input: CommitReviewInput, db = prisma) 
     const existing = await tx.analysisJob.findFirst({
       where: { repositoryId: input.repositoryId, commitSha: input.commitSha },
       select: { id: true, status: true, eventType: true, referenceId: true,
-        quotaLedgerId: true, quotaRefundedAt: true },
+        quotaLedgerId: true, quotaRefundedAt: true, results: true },
     });
-    if (existing) return { created: false as const, job: existing };
+    if (existing) {
+      const results = existing.results;
+      // No work or charge happened for quota-blocked commits. Reclaim the same
+      // row so current entitlements are checked again after an upgrade/reset.
+      if (existing.status === 'SKIPPED' && !existing.quotaLedgerId && !existing.quotaRefundedAt &&
+          results && typeof results === 'object' && !Array.isArray(results) && results.reason === 'quota-exceeded') {
+        const job = await tx.analysisJob.update({ where: { id: existing.id }, data: {
+          eventType: input.eventType, referenceId: input.referenceId,
+          status: 'QUEUED', results: Prisma.DbNull,
+        } });
+        return { created: true as const, job };
+      }
+      return { created: false as const, job: existing };
+    }
     const job = await tx.analysisJob.create({ data: { ...input, status: 'QUEUED' } });
     return { created: true as const, job };
   }, { isolationLevel: 'ReadCommitted' });

@@ -392,6 +392,17 @@ enum JobStatus {
   TIMEOUT
 }
 
+/// A durable claim prevents repeated quota comments across commits and API restarts.
+model QuotaNotice {
+  githubRepoId BigInt
+  pullNumber   Int
+  billingMonth String
+  createdAt    DateTime @default(now())
+
+  @@id([githubRepoId, pullNumber, billingMonth])
+  @@map("quota_notices")
+}
+
 model AnalysisJob {
   /// Existing numeric-ID queue jobs are 0; new stable-ID producers are 1.
   queueVersion    Int @default(1)
