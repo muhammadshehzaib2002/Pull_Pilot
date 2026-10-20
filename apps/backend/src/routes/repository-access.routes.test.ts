@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import express from 'express';
 import type { Server } from 'node:http';
+vi.mock('../services/repository-access.service', () => ({ revokeRepositoryAccess: vi.fn(async () => {}) }));
 
 const { findRepo, findJob, findDraft, verify, reached, controllers } = vi.hoisted(() => {
   const reached = vi.fn((_req: unknown, res: any) => res.json({ reached: true }));
@@ -31,6 +32,7 @@ import rulesRoutes from './rules.routes';
 import draftRoutes from './test-draft.routes';
 import behavioralRoutes from './behavioral.routes';
 import { RepositoryAccessError } from '../errors/repository-access.error';
+import { revokeRepositoryAccess } from '../services/repository-access.service';
 
 let server: Server, origin: string;
 beforeAll(async () => {
@@ -67,6 +69,9 @@ const contentRoutes = [
   ['PUT', '/repositories/repo-1/feedback-adaptation'],
   ['GET', '/repositories/repo-1/rules'],
   ['POST', '/repositories/repo-1/rules'],
+  ['PUT', '/repositories/repo-1/rules/rule-1'],
+  ['DELETE', '/repositories/repo-1/rules/rule-1'],
+  ['PATCH', '/repositories/repo-1/historical-intelligence/settings'],
   ['GET', '/jobs/job-1'],
   ['GET', '/jobs/job-1/findings'],
   ['GET', '/jobs/job-1/findings/finding-1/feedback/events'],
@@ -78,6 +83,7 @@ const contentRoutes = [
   ['POST', '/test-drafts'],
   ['GET', '/test-drafts/draft-1'],
   ['PUT', '/test-drafts/draft-1'],
+  ['DELETE', '/test-drafts/draft-1'],
   ['POST', '/test-drafts/draft-1/create-pr'],
   ['GET', '/behavioral/jobs/job-1'],
   ['PUT', '/behavioral/jobs/job-1/config'],
@@ -85,6 +91,20 @@ const contentRoutes = [
 ];
 
 describe('private repository HTTP authorization', () => {
+  it.each(contentRoutes.filter(([method]) => method !== 'GET'))(
+    'blocks a read-only former manager on a public repository: %s %s', async (method, path) => {
+      const repository = { id: 'repo-1', userId: 'owner', isActive: true, fullName: 'company/public', githubRepoId: 99n, isPrivate: false, installation: null };
+      findRepo.mockResolvedValue(repository); findJob.mockResolvedValue({ repository }); findDraft.mockResolvedValue({ repository });
+      verify.mockImplementation(async (_owner, _name, _githubId, options) => {
+        if (options.requireWrite) throw new RepositoryAccessError();
+        return { id: 99, private: false };
+      });
+      expect((await request(method, path)).status).toBe(403);
+      expect(verify).toHaveBeenCalledWith('company', 'public', '7', { expectedRepoId: '99', requireMembership: false, requireWrite: true });
+      expect(revokeRepositoryAccess).toHaveBeenCalledWith('repo-1', 'owner');
+      expect(reached).not.toHaveBeenCalled();
+    },
+  );
   it.each(contentRoutes)('denies another signed-in customer before GitHub calls: %s %s', async (method, path) => {
     const repository = { fullName: 'company/private', userId: 'owner', githubRepoId: 99n, isPrivate: true, installation: null };
     findRepo.mockImplementation(async ({ where }) => where.userId === 'owner' ? repository : null);
@@ -153,7 +173,9 @@ describe('private repository HTTP authorization', () => {
     const response = await request(method, path);
     expect(response.status).toBe(200);
     expect(verify).toHaveBeenCalledOnce();
-    expect(verify).toHaveBeenCalledWith('company', 'private', '7', { expectedRepoId: '99', requireMembership: true });
+    expect(verify).toHaveBeenCalledWith('company', 'private', '7', {
+      expectedRepoId: '99', requireMembership: true, requireWrite: !['GET', 'HEAD', 'OPTIONS'].includes(method),
+    });
     expect(reached).toHaveBeenCalledOnce();
   });
 

@@ -208,7 +208,7 @@ export class GitHubService {
     owner: string,
     repo: string,
     githubId: string,
-    options: { expectedRepoId?: string; requireMembership?: boolean; signal?: AbortSignal } = {},
+    options: { expectedRepoId?: string; requireMembership?: boolean; requireWrite?: boolean; signal?: AbortSignal } = {},
   ) {
     if (!/^[1-9]\d*$/.test(githubId) || !Number.isSafeInteger(Number(githubId))) {
       throw new RepositoryAccessError();
@@ -221,7 +221,7 @@ export class GitHubService {
       }
       if (typeof repository.private !== 'boolean') throw new RepositoryAccessError();
       // Saved private reports may contain code that predates a visibility change.
-      if (repository.private === false && !options.requireMembership) return repository;
+      if (repository.private === false && !options.requireMembership && !options.requireWrite) return repository;
       const { data: user } = await this.octokit.users.getById({ account_id: Number(githubId), request });
       if (String(user.id) !== githubId || !user.login) throw new RepositoryAccessError();
       const { data: access } = await this.octokit.repos.getCollaboratorPermissionLevel({
@@ -229,7 +229,8 @@ export class GitHubService {
       });
       // permission is GitHub's effective base role, including team/org grants.
       // repository.permissions describes the SERVER credential and is ignored.
-      if (String(access.user?.id) !== githubId || !['read', 'write', 'admin'].includes(access.permission)) {
+      const allowed = options.requireWrite ? ['write', 'admin'] : ['read', 'write', 'admin'];
+      if (String(access.user?.id) !== githubId || !allowed.includes(access.permission)) {
         throw new RepositoryAccessError();
       }
       return repository;
@@ -239,7 +240,10 @@ export class GitHubService {
       if (retryAt !== undefined) throw new RepositoryAccessError(503, retryAt);
       const upstream = error as { status?: number; response?: { status?: number } };
       const status = upstream?.status ?? upstream?.response?.status;
-      throw new RepositoryAccessError([401, 403, 404].includes(status ?? 0) ? 403 : 503);
+      // 401/403 can describe the App token or its scopes, not the user's role.
+      // Only a missing repository or an explicit permission result proves loss
+      // of access; unavailable verification must not disconnect valid owners.
+      throw new RepositoryAccessError(status === 404 ? 403 : 503);
     }
   }
 

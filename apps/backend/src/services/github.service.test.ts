@@ -173,6 +173,19 @@ describe('GitHubService', () => {
       await expect(svc.getRepoForUser('o', 'r', '7')).rejects.toBeInstanceOf(RepositoryAccessError);
     });
 
+    it.each([true, false])('requires write/admin for changes when private=%s', async isPrivate => {
+      mockGetRepo.mockResolvedValue({ data: { id: 99, private: isPrivate, permissions: { admin: true } } });
+      for (const permission of ['none', 'read', 'triage', 'unexpected']) {
+        mockGetPermission.mockResolvedValueOnce({ data: { user: { id: 7 }, permission, role_name: 'admin' } });
+        await expect(svc.getRepoForUser('o', 'r', '7', { requireWrite: true })).rejects.toMatchObject({ status: 403 });
+      }
+      for (const permission of ['write', 'admin']) {
+        mockGetPermission.mockResolvedValueOnce({ data: { user: { id: 7 }, permission } });
+        await expect(svc.getRepoForUser('o', 'r', '7', { requireWrite: true })).resolves.toMatchObject({ id: 99 });
+      }
+      expect(mockGetPermission).toHaveBeenCalledTimes(6);
+    });
+
     it('uses the current login resolved from the stable ID, not a stale username', async () => {
       mockGetById.mockResolvedValueOnce({ data: { id: 7, login: 'renamed-user' } });
       await svc.getRepoForUser('o', 'r', '7');
@@ -215,7 +228,7 @@ describe('GitHubService', () => {
 
     it.each([401, 403, 404, 429, 500])('fails closed with sanitized GitHub status %i', async status => {
       mockGetPermission.mockRejectedValueOnce(Object.assign(new Error('credential secret upstream details'), { status }));
-      const unavailable = status >= 429;
+      const unavailable = status !== 404;
       await expect(svc.getRepoForUser('o', 'r', '7')).rejects.toMatchObject({ status: unavailable ? 503 : 403,
         message: unavailable ? 'GitHub access verification is temporarily unavailable. Try again later.' :
           'GitHub repository access could not be confirmed for your account.' });

@@ -79,6 +79,7 @@ export class RepositoryController {
       const ghRepo = await gh.getRepoForUser(owner, repo, req.auth!.githubId, {
         expectedRepoId: existing?.githubRepoId.toString(),
         requireMembership: existing?.isPrivate,
+        requireWrite: true,
       });
       const claimedRepo = await prisma.repository.findFirst({
         where: { githubRepoId: BigInt(ghRepo.id) },
@@ -167,6 +168,9 @@ export class RepositoryController {
       try {
         const [owner, name] = repo.fullName.split('/');
         const gh = await getGitHub(repo.installation?.githubInstallationId?.toString());
+        await gh.getRepoForUser(owner, name, req.auth!.githubId, {
+          expectedRepoId: repo.githubRepoId.toString(), requireWrite: true,
+        });
         await gh.deleteWebhook(owner, name, Number(repo.webhookId));
       } catch (err) {
         console.warn('GitHub webhook deletion failed during deactivation', safeErrorMetadata(err));

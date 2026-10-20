@@ -325,7 +325,7 @@ describe('RepositoryController.register — breaking path', () => {
     const res = mockRes();
     await RepositoryController.register(authedReq({ body: { fullName: 'company/private', githubId: 'victim', username: 'victim' } }), res);
     expect(res.status).toHaveBeenCalledWith(403);
-    expect(mockGetRepo).toHaveBeenCalledWith('company', 'private', '7', expect.any(Object));
+    expect(mockGetRepo).toHaveBeenCalledWith('company', 'private', '7', expect.objectContaining({ requireWrite: true }));
     expect(mockCreateWebhook).not.toHaveBeenCalled();
     expect(mockRepoCreate).not.toHaveBeenCalled();
     expect(mockRepoUpdate).not.toHaveBeenCalled();
@@ -416,11 +416,14 @@ describe('RepositoryController.register — breaking path', () => {
 });
 
 describe('RepositoryController.deactivate', () => {
+  beforeEach(() => { mockGetRepo.mockReset().mockResolvedValue({ id: 99 }); });
+
   it('soft-deletes the repo and deletes the GitHub webhook', async () => {
     mockRepoFindFirst.mockResolvedValueOnce({
       id: 'r1',
       fullName: 'o/r',
       webhookId: '42',
+      githubRepoId: 99n,
     });
     mockDeleteWebhook.mockResolvedValueOnce({});
     mockRepoUpdate.mockResolvedValueOnce({});
@@ -457,6 +460,7 @@ describe('RepositoryController.deactivate', () => {
       id: 'r1',
       fullName: 'o/r',
       webhookId: '42',
+      githubRepoId: 99n,
     });
     mockDeleteWebhook.mockRejectedValueOnce(new Error('404 webhook already gone'));
     mockRepoUpdate.mockResolvedValueOnce({});
@@ -467,6 +471,17 @@ describe('RepositoryController.deactivate', () => {
     await RepositoryController.deactivate(req, res);
 
     expect(mockRepoUpdate).toHaveBeenCalled();
+    expect(res.json).toHaveBeenCalledWith({ status: 'OK' });
+  });
+
+  it('disconnects locally after access is lost without using the bot to delete the org webhook', async () => {
+    mockRepoFindFirst.mockResolvedValueOnce({ id: 'r1', fullName: 'o/r', webhookId: '42', githubRepoId: 99n });
+    mockGetRepo.mockRejectedValueOnce(new RepositoryAccessError());
+    const res = mockRes();
+    await RepositoryController.deactivate(authedReq({ params: { id: 'r1' } }), res);
+    expect(mockGetRepo).toHaveBeenCalledWith('o', 'r', '7', { expectedRepoId: '99', requireWrite: true });
+    expect(mockDeleteWebhook).not.toHaveBeenCalled();
+    expect(mockRepoUpdate).toHaveBeenCalledWith({ where: { id: 'r1' }, data: { isActive: false, webhookId: null } });
     expect(res.json).toHaveBeenCalledWith({ status: 'OK' });
   });
 

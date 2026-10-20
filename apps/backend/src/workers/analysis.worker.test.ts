@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { markdownNodes } from '../test-utils/markdown';
+vi.mock('../services/repository-access.service', () => ({ revokeRepositoryAccess: vi.fn(async () => {}) }));
 const { mockClaudeSdkRequest } = vi.hoisted(() => ({ mockClaudeSdkRequest: vi.fn() }));
 const { mockCheckpoints } = vi.hoisted(() => ({ mockCheckpoints: {
   findUnique: vi.fn(), create: vi.fn(), upsert: vi.fn(), deleteMany: vi.fn(),
@@ -158,6 +159,7 @@ vi.mock('../config/socket', () => ({
 import './analysis.worker';
 import { REVIEW_TIMEOUT_MS } from '../utils/constants';
 import { RepositoryAccessError } from '../errors/repository-access.error';
+import { revokeRepositoryAccess } from '../services/repository-access.service';
 import { PermanentJobError } from '../errors/permanent-job.error';
 import { AiRequestError, MAX_REVIEW_DIFF_BYTES, MAX_REVIEW_FILES } from '../services/ai/ai-request-policy';
 import { ClaudeProvider } from '../services/ai/providers/claude.provider';
@@ -255,6 +257,7 @@ describe('analysis worker — durable delivery entry', () => {
     expect(loadReviewDelivery).not.toHaveBeenCalled();
     expect(deliverReviewPlan).not.toHaveBeenCalled();
     expect(mockCreateReviewComment).not.toHaveBeenCalled();
+    expect(revokeRepositoryAccess).toHaveBeenCalledWith('r-1', 'u-owner');
     expect(mockJobUpdate).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: 'SKIPPED' }) }));
   });
 
@@ -262,7 +265,7 @@ describe('analysis worker — durable delivery entry', () => {
     mockGetRepoForUser.mockRejectedValueOnce(new RepositoryAccessError());
     await expect(capturedHandler.fn!(makeJobPayload({ githubInstallationId: 'foreign-installation' }))).rejects.toThrow();
     expect(GitHubServiceCtor).toHaveBeenCalledWith('ghp-bot');
-    expect(mockGetRepoForUser).toHaveBeenCalledWith('octo', 'cat', '7', expect.objectContaining({ expectedRepoId: '99', requireMembership: true }));
+    expect(mockGetRepoForUser).toHaveBeenCalledWith('octo', 'cat', '7', expect.objectContaining({ expectedRepoId: '99', requireMembership: true, requireWrite: true }));
     expect(mockFetchDiff).not.toHaveBeenCalled();
   });
 
@@ -273,6 +276,28 @@ describe('analysis worker — durable delivery entry', () => {
     expect(mockFetchDiff).not.toHaveBeenCalled();
     expect(mockAnalyzeCode).not.toHaveBeenCalled();
     expect(mockJobUpdate).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: 'RETRYING' }) }));
+    expect(revokeRepositoryAccess).not.toHaveBeenCalled();
+  });
+
+  it('also requires write permission for automatic reviews on public repositories', async () => {
+    mockJobFindUnique.mockResolvedValue({ status: 'QUEUED', deliveryVersion: 1, eventType: 'PULL_REQUEST', repositoryId: 'r-1',
+      repository: { ...authorizedRepository, isPrivate: false } });
+    mockGetRepoForUser.mockRejectedValueOnce(new RepositoryAccessError());
+    await expect(capturedHandler.fn!(makeJobPayload())).rejects.toThrow('access could not be confirmed');
+    expect(mockGetRepoForUser).toHaveBeenCalledWith('octo', 'cat', '7', expect.objectContaining({ requireMembership: false, requireWrite: true }));
+    expect(mockAnalyzeCode).not.toHaveBeenCalled();
+    expect(mockCreateReviewComment).not.toHaveBeenCalled();
+    expect(revokeRepositoryAccess).toHaveBeenCalledWith('r-1', 'u-owner');
+  });
+
+  it('rechecks permission immediately before bot delivery and stops if the owner was demoted', async () => {
+    mockGetRepoForUser.mockResolvedValueOnce({ id: 99, private: true }).mockRejectedValueOnce(new RepositoryAccessError());
+    vi.mocked(loadReviewDelivery).mockResolvedValueOnce({ analysisJobId: 'job-1', artifact: { suggestions: [] } } as any);
+    await expect(capturedHandler.fn!(makeJobPayload())).rejects.toThrow('access could not be confirmed');
+    expect(mockGetRepoForUser).toHaveBeenCalledTimes(2);
+    expect(deliverReviewPlan).not.toHaveBeenCalled();
+    expect(mockCreateReviewComment).not.toHaveBeenCalled();
+    expect(revokeRepositoryAccess).toHaveBeenCalledWith('r-1', 'u-owner');
   });
 
   it('resumes a saved plan without a vault lookup, AI call, or regenerated findings', async () => {

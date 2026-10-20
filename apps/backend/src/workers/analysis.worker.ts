@@ -33,6 +33,7 @@ import {
 } from '../services/ai/finding-format';
 import { PermanentJobError, isPermanentJobError } from '../errors/permanent-job.error';
 import { RepositoryAccessError } from '../errors/repository-access.error';
+import { revokeRepositoryAccess } from '../services/repository-access.service';
 import { advanceReview, markReviewTerminal, wasSuperseded, isTerminalStatus, persistReviewFailure } from './job-state';
 import { ANALYSIS_QUEUE_NAME, REVIEW_TIMEOUT_MS, CLAUDE_MODEL, GROK_MODEL, GROQ_MODEL, DEEPSEEK_MODEL, OLLAMA_MODEL } from '../utils/constants';
 import { IN_PROGRESS_REVIEW_STATUSES } from './job-state';
@@ -152,7 +153,9 @@ export const analysisWorker = new Worker(
       });
     }, REVIEW_TIMEOUT_MS);
 
+    let verifyPostingAccess: (() => Promise<void>) | undefined;
     const finishDelivery = async (plan: NonNullable<Awaited<ReturnType<typeof loadReviewDelivery>>>, service?: GitHubService) => {
+      if (service && verifyPostingAccess) await verifyPostingAccess();
       const { artifact } = await guard(deliverReviewPlan(plan, service, abort.signal));
       await assertNotSuperseded();
       await recordJobFindings(jobId, repositoryId, artifact.suggestions, JSON.parse(JSON.stringify(artifact)));
@@ -220,20 +223,28 @@ export const analysisWorker = new Worker(
       const authorizedGitHub = await guard(GitHubAppService.getInstallationService(
         persisted.repository.installation?.githubInstallationId.toString(),
       ));
-      try {
-        const [repositoryOwner, repositoryName] = persisted.repository.fullName.split('/');
-        await guard(authorizedGitHub.getRepoForUser(repositoryOwner, repositoryName, persisted.repository.user.githubId, {
-          expectedRepoId: persisted.repository.githubRepoId.toString(),
-          requireMembership: persisted.repository.isPrivate,
-          signal: abort.signal,
-        }));
-        if (fullName !== persisted.repository.fullName) throw new RepositoryAccessError();
-      } catch (error) {
-        if (error instanceof RepositoryAccessError && error.status === 403) {
-          throw new PermanentJobError('repository-access-denied', error.message);
-        }
-        throw error;
+      if (fullName !== persisted.repository.fullName) {
+        throw new PermanentJobError('repository-access-denied', 'Review repository identity changed.');
       }
+      verifyPostingAccess = async () => {
+        try {
+          const [repositoryOwner, repositoryName] = persisted.repository.fullName.split('/');
+          await guard(authorizedGitHub.getRepoForUser(repositoryOwner, repositoryName, persisted.repository.user.githubId, {
+            expectedRepoId: persisted.repository.githubRepoId.toString(),
+            requireMembership: persisted.repository.isPrivate,
+            requireWrite: true,
+            signal: abort.signal,
+          }));
+        } catch (error) {
+          if (error instanceof RepositoryAccessError && error.status === 403) {
+            try { await revokeRepositoryAccess(repositoryId, userId); }
+            catch { console.warn('Repository access was denied; connection cleanup will be retried.'); }
+            throw new PermanentJobError('repository-access-denied', error.message);
+          }
+          throw error;
+        }
+      };
+      await verifyPostingAccess();
       const savedPlan = await loadReviewDelivery(jobId);
       if (savedPlan) {
         const finished = savedPlan.deliveries?.every(r => (REVIEW_DELIVERY_SETTLED_STATES as readonly string[]).includes(r.state)) && !needsLocationSummary(savedPlan.deliveries);
