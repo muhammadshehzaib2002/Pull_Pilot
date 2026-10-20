@@ -158,6 +158,7 @@ vi.mock('../config/socket', () => ({
 import './analysis.worker';
 import { REVIEW_TIMEOUT_MS } from '../utils/constants';
 import { RepositoryAccessError } from '../errors/repository-access.error';
+import { PermanentJobError } from '../errors/permanent-job.error';
 import { AiRequestError, MAX_REVIEW_DIFF_BYTES, MAX_REVIEW_FILES } from '../services/ai/ai-request-policy';
 import { ClaudeProvider } from '../services/ai/providers/claude.provider';
 import { loadReviewDelivery, prepareReviewDelivery, deliverReviewPlan, DeliveryPendingError } from '../services/comment-delivery.service';
@@ -585,6 +586,25 @@ describe('analysis worker — happy path', () => {
 });
 
 describe('analysis worker — failure paths', () => {
+  it('skips an oversized GitHub diff with split-PR guidance and no retry or AI request', async () => {
+    mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
+    const message = 'GitHub could not return the diff because this change is too large. Split your PR into smaller pull requests and try again.';
+    mockFetchDiff.mockRejectedValueOnce(new PermanentJobError('diff-too-large', message));
+
+    await expect(capturedHandler.fn!(makeJobPayload())).rejects.toMatchObject({
+      name: 'UnrecoverableError', message,
+    });
+    expect(mockJobUpdate).toHaveBeenLastCalledWith({
+      where: { id: 'job-1' },
+      data: { status: 'SKIPPED', results: { reason: 'diff-too-large', error: message } },
+    });
+    expect(mockEmitStatus).toHaveBeenCalledWith('u-owner', 'job-1', message, 'SKIPPED');
+    expect(mockEmitStatus.mock.calls.map(call => call[3])).not.toContain('FAILED');
+    expect(mockAnalyzeCode).not.toHaveBeenCalled();
+    expect(prepareReviewDelivery).not.toHaveBeenCalled();
+    expect(mockCreateReviewComment).not.toHaveBeenCalled();
+  });
+
   it('marks the job SKIPPED and stops retrying when the repo has no vault', async () => {
     mockRepoFindUnique.mockResolvedValueOnce({ user: { vault: null } });
 

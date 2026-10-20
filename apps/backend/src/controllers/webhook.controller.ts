@@ -28,6 +28,16 @@ export class WebhookController {
       return await WebhookController.handleInstallationRepositoriesEvent(payload, res);
     }
 
+    // Ref lifecycle events have no pair of branch commits to review. Ignore
+    // them before repository registration, job creation, or quota reservation.
+    if (githubEventHeader === 'push') {
+      const reason = payload?.created ? 'branch-created'
+        : payload?.deleted ? 'branch-deleted'
+        : typeof payload?.ref === 'string' && payload.ref.startsWith('refs/tags/') ? 'tag-push'
+        : null;
+      if (reason) return res.status(200).json({ status: 'SKIPPED', reason });
+    }
+
     // 4. Handle PR review events (pull_request, etc.)
     //    Billing moved to Polar and arrives on /api/billing/webhook.
     try {

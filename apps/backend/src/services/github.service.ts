@@ -1,5 +1,6 @@
 import { Octokit } from '@octokit/rest';
 import { RepositoryAccessError } from '../errors/repository-access.error';
+import { PermanentJobError } from '../errors/permanent-job.error';
 import { githubRateLimitRetryAt, GitHubRateLimitError } from './review-backoff';
 
 /** Outcome of a comment post. Comment posting never throws; it reports. */
@@ -107,6 +108,17 @@ export class GitHubService {
     } catch (error) {
       const retryAt = githubRateLimitRetryAt(error);
       if (retryAt !== undefined) throw new GitHubRateLimitError(retryAt);
+      const err = error as { status?: number; message?: string; response?: { status?: number; data?: {
+        message?: string; errors?: { field?: string; code?: string }[];
+      } } } | null;
+      const status = err?.status ?? err?.response?.status;
+      const data = err?.response?.data;
+      const tooLarge = Array.isArray(data?.errors) && data.errors.some(item => item?.field === 'diff' && item.code === 'too_large');
+      const sizeMessage = /\bdiff\b[\s\S]*(?:too (?:large|big)|exceed(?:s|ed)? (?:the )?max(?:imum)?)/i.test(data?.message ?? err?.message ?? '');
+      if (status === 413 || ((status === 406 || status === 422) && (tooLarge || sizeMessage))) {
+        throw new PermanentJobError('diff-too-large',
+          'GitHub could not return the diff because this change is too large. Split your PR into smaller pull requests and try again.');
+      }
       console.error('🔴 GitHub Diff Fetch Failure:', error);
       throw new Error('Failed to extract diff from GitHub API');
     }

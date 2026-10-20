@@ -89,6 +89,7 @@ vi.mock('@octokit/rest', () => ({ Octokit: OctokitCtor }));
 import { GitHubService } from './github.service';
 import { Octokit } from '@octokit/rest';
 import { RepositoryAccessError } from '../errors/repository-access.error';
+import { PermanentJobError } from '../errors/permanent-job.error';
 
 describe('GitHubService', () => {
   let svc: GitHubService;
@@ -282,7 +283,42 @@ describe('GitHubService', () => {
         await svc.fetchDiff('o', 'r', 'a', 'b');
       } catch (error) { expect((error as { retryAt: number }).retryAt).toBeGreaterThanOrEqual(now + 120_000); }
     });
-    it('wraps any Octokit error into a generic message (does not leak internals)', async () => {
+    it.each([
+      { status: 406, response: { data: { message: 'Sorry, the diff exceeded the maximum number of files (300).' } } },
+      { status: 406, response: { data: { errors: [{ resource: 'Comparison', field: 'diff', code: 'too_large' }] } } },
+      { response: { status: 406, data: { message: 'Sorry, the diff exceeded the maximum number of lines (20000).' } } },
+      { status: 422, response: { data: { message: 'The diff is too large.' } } },
+      { status: 422, response: { data: { errors: [{ field: 'diff', code: 'too_large' }] } } },
+      { status: 413 },
+    ])('turns an oversized diff response into a permanent skip: %j', async error => {
+      mockCompareCommits.mockRejectedValueOnce(error);
+      const result = await svc.fetchDiff('o', 'r', 'a', 'b').catch(err => err);
+      expect(result).toBeInstanceOf(PermanentJobError);
+      expect(result).toMatchObject({ reason: 'diff-too-large', message: expect.stringContaining('Split your PR') });
+    });
+
+    it('keeps rate-limit waits retryable even when the response also mentions diff size', async () => {
+      mockCompareCommits.mockRejectedValueOnce({ status: 422, response: {
+        headers: { 'retry-after': '120' }, data: { message: 'The diff is too large.' },
+      } });
+      await expect(svc.fetchDiff('o', 'r', 'a', 'b')).rejects.toMatchObject({
+        name: 'GitHubRateLimitError', retryAt: expect.any(Number),
+      });
+    });
+
+    it.each([
+      null,
+      { status: 406, response: { data: { message: 'Not Acceptable' } } },
+      { status: 422, response: { data: { message: 'Validation Failed' } } },
+      { status: 500, response: { data: { message: 'diff service unavailable' } } },
+    ])('does not mistake other GitHub failures for oversized diffs: %j', async error => {
+      mockCompareCommits.mockRejectedValueOnce(error);
+      const result = await svc.fetchDiff('o', 'r', 'a', 'b').catch(err => err);
+      expect(result).not.toBeInstanceOf(PermanentJobError);
+      expect(result.message).toBe('Failed to extract diff from GitHub API');
+    });
+
+    it('wraps other Octokit errors into a generic message (does not leak internals)', async () => {
       mockCompareCommits.mockRejectedValueOnce(new Error('401 Bad credentials'));
 
       await expect(svc.fetchDiff('o', 'r', 'a', 'b')).rejects.toThrow(

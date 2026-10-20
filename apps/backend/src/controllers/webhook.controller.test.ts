@@ -397,6 +397,34 @@ describe('WebhookController.handleGitHubEvent — pull_request', () => {
 });
 
 describe('WebhookController.handleGitHubEvent — push', () => {
+  it.each([
+    { reason: 'branch-created', event: { ref: 'refs/heads/new-branch', created: true, before: '0'.repeat(40) } },
+    { reason: 'branch-deleted', event: { ref: 'refs/heads/old-branch', deleted: true, after: '0'.repeat(40) } },
+    { reason: 'tag-push', event: { ref: 'refs/tags/v1.0.0' } },
+    { reason: 'branch-created', event: { ref: 'refs/tags/v1.0.0', created: true } },
+    { reason: 'branch-deleted', event: { ref: 'refs/tags/v1.0.0', deleted: true, after: '0'.repeat(40) } },
+  ])('ignores $reason pushes before creating a review or spending quota: $event', async ({ reason, event }) => {
+    const res = mockRes();
+    await WebhookController.handleGitHubEvent(mockReq({
+      headers: { 'x-github-event': 'push' },
+      body: {
+        repository: { id: 123, full_name: 'o/r' }, installation: { id: 42 },
+        before: 'before-sha', after: 'after-sha', created: false, deleted: false,
+        ...event,
+      },
+    }), res);
+
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith({ status: 'SKIPPED', reason });
+    expect(mockRepoFindMany).not.toHaveBeenCalled();
+    expect(mockRepoCreate).not.toHaveBeenCalled();
+    expect(mockFindPull).not.toHaveBeenCalled();
+    expect(mockJobCreate).not.toHaveBeenCalled();
+    expect(QuotaService.checkQuota).not.toHaveBeenCalled();
+    expect(QuotaService.reserveReview).not.toHaveBeenCalled();
+    expect(mockQueueAdd).not.toHaveBeenCalled();
+  });
+
   it('queues a PUSH job using the after SHA as referenceId', async () => {
     mockRepoFindFirst.mockResolvedValueOnce({ id: 'r1', userId: 'u-owner', isActive: true });
     mockJobCreate.mockResolvedValueOnce({ id: 'job-push-1' });
@@ -407,6 +435,9 @@ describe('WebhookController.handleGitHubEvent — push', () => {
         repository: { id: 123, full_name: 'o/r' },
         after: 'after-sha',
         before: 'before-sha',
+        ref: 'refs/heads/feature',
+        created: false,
+        deleted: false,
       },
     });
     const res = mockRes();
