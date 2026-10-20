@@ -74,12 +74,16 @@ ledgers after consolidation. No live database was modified.
 
 ## 29 — One checkout per account
 
-Plan: serialize checkout creation with the account row lock, persist the exposed
-checkout, reuse an open session, and refuse a second purchase while a subscription
-or payment is active. Check Polar as well as local state to cover webhook delays.
+Plan: inspect Polar without a database transaction, then briefly lock the account
+to recheck local state and save the exposed checkout. Reuse open sessions and
+refuse a second purchase while a subscription or payment is active.
 
-Implemented: concurrent requests reuse one checkout across API instances. A
-different plan cannot open another session while the first is open. Processing
+Implemented: checkout requests serialize per account within each API process.
+Competing API instances recheck the saved checkout under a short account lock;
+if it changed, they inspect the winner outside the transaction and reuse its URL.
+Only the saved checkout URL is exposed. Polar calls hold no database connection
+or account lock, so slow payments cannot block review quota or billing webhooks.
+A different plan cannot expose another session while the first is open. Processing
 payments and paid subscriptions return HTTP 409 with a useful message shown by
 the Upgrade button. Expired/failed sessions can be replaced. A completed checkout
 allows repurchase only after Polar confirms its subscription ended. Provider

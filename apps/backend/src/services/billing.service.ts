@@ -8,6 +8,13 @@ export type BillingCycle = 'monthly' | 'yearly';
 export type PaidTier = Exclude<PlanTier, 'FREE'>;
 
 type PolarClient = ReturnType<typeof createPolar>;
+type CheckoutInput = {
+  userId: string;
+  username?: string | null;
+  email?: string | null;
+  tier: PaidTier;
+  billingCycle: BillingCycle;
+};
 
 /**
  * The slice of a Polar `Subscription` we care about. Narrower than the SDK type
@@ -118,6 +125,7 @@ export class BillingCheckoutConflictError extends Error {}
 
 export class BillingService {
   private static client: PolarClient | null = null;
+  private static checkoutRequests = new Map<string, Promise<void>>();
 
   /**
    * Lazily builds the Polar client so tests and local dev without credentials
@@ -182,13 +190,24 @@ export class BillingService {
    * webhook payload be traced back to a local account without maintaining a
    * separate customer mapping table.
    */
-  static async createCheckout(input: {
-    userId: string;
-    username?: string | null;
-    email?: string | null;
-    tier: PaidTier;
-    billingCycle: BillingCycle;
-  }): Promise<{ url: string }> {
+  static async createCheckout(input: CheckoutInput): Promise<{ url: string }> {
+    // Serialize checkout work per account in this API process without holding a
+    // database connection or blocking webhooks. The final DB check also covers
+    // competing requests from other API instances.
+    const previous = this.checkoutRequests.get(input.userId);
+    let release!: () => void;
+    const current = new Promise<void>(resolve => { release = resolve; });
+    this.checkoutRequests.set(input.userId, current);
+    try {
+      await previous;
+      return await this.prepareCheckout(input);
+    } finally {
+      release();
+      if (this.checkoutRequests.get(input.userId) === current) this.checkoutRequests.delete(input.userId);
+    }
+  }
+
+  private static async prepareCheckout(input: CheckoutInput): Promise<{ url: string }> {
     const productId = getProductId(input.tier, input.billingCycle);
 
     if (!productId) {
@@ -201,10 +220,11 @@ export class BillingService {
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
     const client = this.getClient();
 
-    return prisma.$transaction(async tx => {
-      await tx.$queryRaw`SELECT id FROM users WHERE id = ${input.userId} FOR UPDATE`;
-      const active = await EntitlementService.getSubscription(input.userId, tx);
-      const alreadySubscribed = 'You already have a paid subscription. Manage your existing subscription to change plans.';
+    const alreadySubscribed = 'You already have a paid subscription. Manage your existing subscription to change plans.';
+    // If another API instance replaces the checkout during the provider calls,
+    // inspect that checkout outside a transaction before exposing any URL.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const active = await EntitlementService.getSubscription(input.userId);
       if (active) throw new BillingCheckoutConflictError(alreadySubscribed);
       // Also check Polar: the successful payment webhook may still be in flight.
       const remote = await client.subscriptions.list({
@@ -213,19 +233,20 @@ export class BillingService {
       });
       if (remote.items.length) throw new BillingCheckoutConflictError(alreadySubscribed);
 
-      const pending = await tx.billingCheckout.findUnique({ where: { userId: input.userId } });
+      const pending = await prisma.billingCheckout.findUnique({ where: { userId: input.userId } });
+      let reusable: { url: string } | undefined;
       if (pending) {
         const checkout = await client.checkouts.get(pending.polarCheckoutId);
         if (checkout.status === 'open') {
           if (pending.productId !== productId) throw new BillingCheckoutConflictError(
             'A checkout for another plan is already open. Complete it or wait for it to expire before choosing another plan.',
           );
-          return { url: checkout.url };
-        }
-        if (checkout.status === 'confirmed') throw new BillingCheckoutConflictError(
-          'Your payment is processing. Wait for it to finish before trying again.',
-        );
-        if (checkout.status === 'succeeded') {
+          reusable = { url: checkout.url };
+        } else if (checkout.status === 'confirmed') {
+          throw new BillingCheckoutConflictError(
+            'Your payment is processing. Wait for it to finish before trying again.',
+          );
+        } else if (checkout.status === 'succeeded') {
           // Do not mistake delayed webhooks/list indexing for permission to buy
           // again. Allow a new purchase only after explicit provider termination.
           const subscription = checkout.subscription_id ? await client.subscriptions.get(checkout.subscription_id) : null;
@@ -237,7 +258,7 @@ export class BillingService {
         }
       }
 
-      const checkout = await client.checkouts.create({
+      const checkout = reusable ? null : await client.checkouts.create({
         products: [productId],
         external_customer_id: input.userId,
         customer_email: input.email ?? undefined,
@@ -249,13 +270,27 @@ export class BillingService {
         allow_trial: false,
       });
 
-      await tx.billingCheckout.upsert({
-        where: { userId: input.userId },
-        create: { userId: input.userId, polarCheckoutId: checkout.id, productId, url: checkout.url },
-        update: { polarCheckoutId: checkout.id, productId, url: checkout.url },
+      const saved = await prisma.$transaction(async tx => {
+        // Only database reads/writes run under the account lock. A payment
+        // webhook must be able to finish even when Polar is slow or unavailable.
+        await tx.$queryRaw`SELECT id FROM users WHERE id = ${input.userId} FOR UPDATE`;
+        if (await EntitlementService.getSubscription(input.userId, tx)) {
+          throw new BillingCheckoutConflictError(alreadySubscribed);
+        }
+        const latest = await tx.billingCheckout.findUnique({ where: { userId: input.userId } });
+        if ((latest?.polarCheckoutId ?? null) !== (pending?.polarCheckoutId ?? null)) return null;
+        if (reusable) return reusable;
+
+        await tx.billingCheckout.upsert({
+          where: { userId: input.userId },
+          create: { userId: input.userId, polarCheckoutId: checkout!.id, productId, url: checkout!.url },
+          update: { polarCheckoutId: checkout!.id, productId, url: checkout!.url },
+        });
+        return { url: checkout!.url };
       });
-      return { url: checkout.url };
-    }, { timeout: 60_000 });
+      if (saved) return saved;
+    }
+    throw new BillingCheckoutConflictError('Your checkout changed while it was being prepared. Please retry shortly.');
   }
 
   /**

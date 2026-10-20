@@ -223,30 +223,30 @@ describe('checkout duplicate protection', () => {
     expect(create).not.toHaveBeenCalled();
   });
   it.each(['confirmed', 'succeeded'])('blocks %s checkout before webhook synchronization', async status => {
-    db.billingCheckout.findUnique.mockResolvedValueOnce({ polarCheckoutId: 'checkout_1', productId: 'prod_indie_m' });
+    db.billingCheckout.findUnique.mockResolvedValue({ polarCheckoutId: 'checkout_1', productId: 'prod_indie_m' });
     get.mockResolvedValueOnce({ status, subscription_id: 'sub_1' });
     getSubscription.mockResolvedValueOnce({ status: 'active' });
     await expect(BillingService.createCheckout(input)).rejects.toBeInstanceOf(BillingCheckoutConflictError);
     expect(create).not.toHaveBeenCalled();
   });
   it('blocks a different plan while another checkout is open', async () => {
-    db.billingCheckout.findUnique.mockResolvedValueOnce({ polarCheckoutId: 'checkout_1', productId: 'different-product' });
+    db.billingCheckout.findUnique.mockResolvedValue({ polarCheckoutId: 'checkout_1', productId: 'different-product' });
     await expect(BillingService.createCheckout(input)).rejects.toBeInstanceOf(BillingCheckoutConflictError);
     expect(create).not.toHaveBeenCalled();
   });
   it.each(['expired', 'failed'])('replaces a %s checkout', async status => {
-    db.billingCheckout.findUnique.mockResolvedValueOnce({ polarCheckoutId: 'checkout_1', productId: 'prod_indie_m' });
+    db.billingCheckout.findUnique.mockResolvedValue({ polarCheckoutId: 'checkout_1', productId: 'prod_indie_m' });
     get.mockResolvedValueOnce({ status });
     await BillingService.createCheckout(input); expect(create).toHaveBeenCalledOnce();
   });
   it('permits repurchase after the provider confirms the previous subscription ended', async () => {
-    db.billingCheckout.findUnique.mockResolvedValueOnce({ polarCheckoutId: 'checkout_1', productId: 'prod_indie_m' });
+    db.billingCheckout.findUnique.mockResolvedValue({ polarCheckoutId: 'checkout_1', productId: 'prod_indie_m' });
     get.mockResolvedValueOnce({ status: 'succeeded', subscription_id: 'sub_1' });
     getSubscription.mockResolvedValueOnce({ status: 'canceled' });
     await BillingService.createCheckout(input); expect(create).toHaveBeenCalledOnce();
   });
   it('does not create another checkout when provider status is unavailable', async () => {
-    db.billingCheckout.findUnique.mockResolvedValueOnce({ polarCheckoutId: 'checkout_1', productId: 'prod_indie_m' });
+    db.billingCheckout.findUnique.mockResolvedValue({ polarCheckoutId: 'checkout_1', productId: 'prod_indie_m' });
     get.mockRejectedValueOnce(new Error('provider unavailable'));
     await expect(BillingService.createCheckout(input)).rejects.toThrow('provider unavailable');
     expect(create).not.toHaveBeenCalled();
@@ -254,6 +254,79 @@ describe('checkout duplicate protection', () => {
   it('does not expose the checkout URL if saving the reuse record fails', async () => {
     db.billingCheckout.upsert.mockRejectedValueOnce(new Error('database unavailable'));
     await expect(BillingService.createCheckout(input)).rejects.toThrow('database unavailable');
+  });
+
+  it('runs all four Polar calls outside the database transaction', async () => {
+    let transactionOpen = false;
+    vi.mocked(prisma.$transaction).mockImplementation(async (callback: any) => {
+      transactionOpen = true;
+      try { return await callback(prisma); }
+      finally { transactionOpen = false; }
+    });
+    db.billingCheckout.findUnique.mockResolvedValue({ polarCheckoutId: 'old-checkout', productId: 'prod_indie_m' });
+    list.mockImplementation(async () => { expect(transactionOpen).toBe(false); return { items: [] }; });
+    get.mockImplementation(async () => { expect(transactionOpen).toBe(false); return { status: 'succeeded', subscription_id: 'ended-sub' }; });
+    getSubscription.mockImplementation(async () => { expect(transactionOpen).toBe(false); return { status: 'canceled' }; });
+    create.mockImplementation(async () => {
+      expect(transactionOpen).toBe(false);
+      return { id: 'new-checkout', url: 'https://polar.sh/new-checkout' };
+    });
+    expect(await BillingService.createCheckout(input)).toEqual({ url: 'https://polar.sh/new-checkout' });
+    expect(list).toHaveBeenCalledOnce(); expect(get).toHaveBeenCalledOnce();
+    expect(getSubscription).toHaveBeenCalledOnce(); expect(create).toHaveBeenCalledOnce();
+    expect(prisma.$transaction).toHaveBeenCalledOnce();
+  });
+
+  it('lets a payment webhook finish while Polar creation is stalled, then refuses the stale checkout', async () => {
+    let enter!: () => void, resume!: () => void;
+    const entered = new Promise<void>(resolve => { enter = resolve; });
+    const paused = new Promise<void>(resolve => { resume = resolve; });
+    let tail = Promise.resolve();
+    vi.mocked(prisma.$transaction).mockImplementation((callback: any) => {
+      const result = tail.then(() => callback(prisma));
+      tail = result.then(() => undefined, () => undefined);
+      return result;
+    });
+    create.mockImplementationOnce(async () => {
+      enter(); await paused;
+      return { id: 'stale-checkout', url: 'https://polar.sh/stale' };
+    });
+    const request = BillingService.createCheckout(input).then(value => value, error => error);
+    try {
+      await entered;
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+      db.subscription.findFirst.mockResolvedValue({ plan: 'INDIE', status: 'active' });
+      expect(await syncSubscription({ id: 'paid-sub', status: 'active', product_id: 'prod_indie_m',
+        customer: { external_id: input.userId } })).toEqual({ userId: input.userId, tier: 'INDIE' });
+      expect(db.subscription.upsert).toHaveBeenCalled();
+    } finally { resume(); }
+    expect(await request).toBeInstanceOf(BillingCheckoutConflictError);
+    expect(db.billingCheckout.upsert).not.toHaveBeenCalled();
+  });
+
+  it('reuses a checkout saved by another API instance during the Polar call', async () => {
+    const winner = { polarCheckoutId: 'other-instance', productId: 'prod_indie_m' };
+    db.billingCheckout.findUnique.mockResolvedValueOnce(null).mockResolvedValue(winner);
+    get.mockResolvedValue({ status: 'open', url: 'https://polar.sh/winner' });
+    expect(await BillingService.createCheckout(input)).toEqual({ url: 'https://polar.sh/winner' });
+    expect(get).toHaveBeenCalledWith('other-instance');
+    expect(create).toHaveBeenCalledOnce();
+    expect(db.billingCheckout.upsert).not.toHaveBeenCalled();
+  });
+
+  it('does not overwrite another API instance choosing a different plan', async () => {
+    const winner = { polarCheckoutId: 'other-instance', productId: 'different-product' };
+    db.billingCheckout.findUnique.mockResolvedValueOnce(null).mockResolvedValue(winner);
+    await expect(BillingService.createCheckout(input)).rejects.toThrow('another plan is already open');
+    expect(create).toHaveBeenCalledOnce();
+    expect(db.billingCheckout.upsert).not.toHaveBeenCalled();
+  });
+
+  it('releases the per-account checkout wait after provider failure', async () => {
+    list.mockRejectedValueOnce(new Error('provider unavailable'));
+    await expect(BillingService.createCheckout(input)).rejects.toThrow('provider unavailable');
+    expect(await BillingService.createCheckout(input)).toEqual({ url: 'https://polar.sh/checkout/one' });
+    expect(create).toHaveBeenCalledOnce();
   });
 });
 
