@@ -136,3 +136,14 @@ offline benchmark checks** and the backend build passed. Two delivery tests
 timed out in the initial unrestricted parallel run and passed with bounded
 workers. The snapshot tests now cover intentional uncommitted lock changes while
 still rejecting mismatched SDK locks, compiled tampering and path traversal.
+
+## Targeted live follow-up - 2026-10-22
+
+The [two-case live check](review-quality-context-selection-20261022.md) completed
+with the same Groq-hosted model and 16,000-byte allowance. This time it detected
+the known p-map #88 ordering bug and returned no finding on the correct variant.
+The suggested capture-before-await fix matches the frozen safe operation order
+and passed authored delayed-resolution, ordinary-input and empty-input controls.
+Both requests succeeded without retries. This is a single development-pair check,
+not general accuracy evidence; the current Groq adapter differs from the legacy
+adapter used in the archived baseline. Historical results above remain intact.

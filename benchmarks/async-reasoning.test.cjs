@@ -30,6 +30,23 @@ test('Promise.all result ordering does not repair a shared counter incremented a
   });
   assert.deepEqual(result, [['first', 1], ['second', 0]]);
 });
+
+test('capturing the shared index before await preserves delayed and ordinary input positions', async () => {
+  // Authored reproduction of the proposed operation order, not evaluation or
+  // execution of a model-generated string or third-party source file.
+  const captureBeforeAwait = values => {
+    let index = 0;
+    const mapper = (value, position) => [value, position];
+    return Promise.all(values.map(async value => {
+      const currentIdx = index++;
+      const returnValue = await mapper(await value, currentIdx);
+      return returnValue;
+    }));
+  };
+  assert.deepEqual(await inputs(captureBeforeAwait), [['first', 0], ['second', 1]]);
+  assert.deepEqual(await captureBeforeAwait(['first', 'second']), [['first', 0], ['second', 1]]);
+  assert.deepEqual(await captureBeforeAwait([]), []);
+});
 test('ordinary coercion controls do not imply Symbol and RegExp arguments are safe', () => {
   assert.equal('null undefined 12 true'.includes(null), true);
   assert.equal('null undefined 12 true'.includes(undefined), true);
