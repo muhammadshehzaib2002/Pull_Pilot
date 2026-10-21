@@ -14,6 +14,7 @@
  */
 
 import type { ContextDiscovery } from '../context-discovery-types';
+import { contextIdentifiers, selectRelatedSections } from './context-sections';
 
 /** One file selected as context, with the content already decrypted. */
 export interface ContextFile {
@@ -69,30 +70,35 @@ CONTEXT USAGE RULES:
 
 /**
  * Builds the context section, or an empty string when there is nothing useful.
- * The result is bounded by `maxChars`; content beyond it is truncated from the
- * end so the nearest files stay intact.
+ * The result is bounded by `maxChars`; related declarations are selected using
+ * changed identifiers before falling back to complete source lines.
  */
 export function formatContextForPrompt(
   context: ReviewContext | undefined,
   maxChars: number,
+  diff?: string,
 ): string {
-  return contextPromptBundle(context, maxChars).text;
+  return contextPromptBundle(context, maxChars, diff).text;
 }
 
 export interface SuppliedSource { path: string; startLine: number; content: string; side: 'context' | 'head' }
 
 /** Citation validation uses the renderer's actual selection, never all cached source. */
-export function contextPromptBundle(context: ReviewContext | undefined, maxChars: number): { text: string; sources: SuppliedSource[] } {
+export function contextPromptBundle(context: ReviewContext | undefined, maxChars: number, diff?: string): { text: string; sources: SuppliedSource[] } {
   if (!context) return { text: '', sources: [] };
 
   const header = buildHeader(context);
   const budget = maxChars - header.length - FOOTER.length;
   if (budget <= 0) return { text: '', sources: [] };
 
+  const changedLines = diff?.split('\n').filter(line => /^[+-]/.test(line) && !/^(---|\+\+\+) /.test(line))
+    .map(line => line.slice(1)).join('\n');
+  const focus = contextIdentifiers((changedLines || context.changedSource?.map(file => file.content).join('\n') || '').slice(0, 100_000));
+
   // Reserve nearby callers/contracts, then reuse their unused share for source.
-  const reservedRelated = buildBody(context.files, Math.floor(budget * 2 / 3));
+  const reservedRelated = buildBody(context.files, Math.floor(budget * 2 / 3), focus);
   const changed = buildChangedSource(context, Math.min(20000, budget - reservedRelated.text.length));
-  const related = buildBody(context.files, budget - changed.text.length);
+  const related = buildBody(context.files, budget - changed.text.length, focus);
   const body = changed.text + related.text;
 
   return { text: `${header}${body}${FOOTER}`, sources: [...changed.sources, ...related.sources] };
@@ -158,47 +164,33 @@ function buildChangedSource(context: ReviewContext, budget: number): { text: str
 }
 
 /**
- * Renders each file, stopping when the budget is spent.
- *
- * Appends directly rather than collecting blocks and joining them: a join
- * inserts separators the budget never paid for, and on a tightly packed
- * budget that quietly overshoots the ceiling.
- *
- * A file that does not fit whole is truncated with an explicit marker rather
- * than silently omitted, because a half-read file is still useful and a
- * silently missing one looks like a bug in retrieval.
+ * Share space across selected files so one large neighbour cannot consume the
+ * entire context. Selection and evidence validation use exactly the same spans.
  */
-function buildBody(files: ContextFile[], budget: number): { text: string; sources: SuppliedSource[] } {
+function buildBody(files: ContextFile[], budget: number, focus: ReadonlySet<string>): { text: string; sources: SuppliedSource[] } {
   let out = '';
   const sources: SuppliedSource[] = [];
-  const ellipsis = '\n... [truncated to fit context budget]\n';
 
-  for (const file of files) {
+  for (const [index, file] of files.entries()) {
     const separator = out.length === 0 ? '' : '\n';
     const heading = `FILE: ${file.path}  (why: ${file.reasons.join('; ')})\n`;
 
     // The block's own trailing newline is part of its cost, so budget it
     // explicitly; otherwise each appended block overspends by one character.
     const remaining = budget - out.length - separator.length;
-    const contentBudget = remaining - heading.length - 1;
+    // With very little space, keep an affordable first file rather than
+    // splitting the remainder into shares too small even for a heading.
+    const contentBudget = Math.max(Math.floor(remaining / (files.length - index)) - heading.length,
+      Math.min(256, remaining - heading.length));
     if (contentBudget <= 0) break;
-
-    // Fits whole when content plus its trailing newline fits the remaining budget.
-    const sourceLines = file.content.split(/\r?\n/);
-    const numbered = sourceLines.map((line, i) => `${i + 1}: ${line}`).join('\n');
-    const truncated = numbered.length + 1 > contentBudget;
-    const visible = truncated ? numbered.slice(0, Math.max(0, contentBudget - ellipsis.length)) : numbered;
-    const block = truncated
-      ? heading + visible + ellipsis + '\n'
-      : heading + numbered + '\n';
+    const selection = selectRelatedSections(file, focus, contentBudget);
+    const block = heading + selection.text;
 
     // Final guard: never exceed the ceiling even if the arithmetic above is off.
     if (out.length + separator.length + block.length > budget) break;
 
     out += separator + block;
-    const count = truncated ? visible.split('\n').length - 1 : sourceLines.length;
-    const completeLines = sourceLines.slice(0, count).join('\n');
-    sources.push({ path: file.path, startLine: 1, content: completeLines, side: 'context' });
+    sources.push(...selection.excerpts.map(excerpt => ({ path: file.path, ...excerpt, side: 'context' as const })));
   }
 
   return { text: out, sources };

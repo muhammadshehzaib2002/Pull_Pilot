@@ -40,13 +40,14 @@ function validateSnapshot(directory) {
   const base = path.resolve(directory);
   const manifest = JSON.parse(fs.readFileSync(path.join(base, 'manifest.json'), 'utf8'));
   if (manifest.schemaVersion !== 1 || !/^[a-f0-9]{40}$/.test(manifest.gitCommit) || !Array.isArray(manifest.compiled) || !manifest.compiled.length) throw new Error('Invalid snapshot manifest');
-  // The worktree lock may use CRLF. Compare semantic JSON, not host line endings.
-  const originalLock = JSON.parse(readGit(manifest.gitCommit, 'package-lock.json'));
-  if (sha(originalLock) !== sha(JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8')))) throw new Error('Snapshot SDK lock differs from installed workspace lock');
   for (const [name, digest] of manifest.compiled) {
     const file = path.resolve(base, 'dist', name);
     if (!file.startsWith(path.join(base, 'dist') + path.sep) || sha(fs.readFileSync(file)) !== digest) throw new Error('Snapshot compiled content mismatch');
   }
+  // The worktree lock may use CRLF. Compare semantic JSON, not host line endings.
+  // Compiled integrity is checked first; either mismatch still rejects the run.
+  const originalLock = JSON.parse(readGit(manifest.gitCommit, 'package-lock.json'));
+  if (sha(originalLock) !== sha(JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8')))) throw new Error('Snapshot SDK lock differs from installed workspace lock');
   return { base: path.join(base, 'dist'), manifest };
 }
 if (require.main === module) {

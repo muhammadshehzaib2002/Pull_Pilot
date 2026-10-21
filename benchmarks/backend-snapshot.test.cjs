@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+const { isDeepStrictEqual } = require('node:util');
 const { createSnapshot, validateSnapshot } = require('./backend-snapshot.cjs');
 
 test('committed baseline snapshots refuse overwrite, detect compiled tampering and reject path traversal', () => {
@@ -11,7 +13,16 @@ test('committed baseline snapshots refuse overwrite, detect compiled tampering a
     const output = path.join(temporary, 'snapshot');
     const manifest = createSnapshot('HEAD', output);
     assert.ok(manifest.compiled.length > 0);
-    assert.equal(validateSnapshot(output).manifest.gitCommit, manifest.gitCommit);
+    const root = path.resolve(__dirname, '..');
+    const committedLock = JSON.parse(execFileSync('git', ['show', `${manifest.gitCommit}:package-lock.json`], { cwd: root }));
+    const currentLock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
+    // Dependency edits need not be committed to run tests. A historical build
+    // must still refuse the changed lock; never weaken or rewrite its receipt.
+    if (isDeepStrictEqual(committedLock, currentLock)) {
+      assert.equal(validateSnapshot(output).manifest.gitCommit, manifest.gitCommit);
+    } else {
+      assert.throws(() => validateSnapshot(output), /SDK lock differs/);
+    }
     assert.throws(() => createSnapshot('HEAD', output), /already exists/);
     const target = path.join(output, 'dist', manifest.compiled[0][0]);
     const original = fs.readFileSync(target);

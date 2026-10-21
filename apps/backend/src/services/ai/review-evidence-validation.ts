@@ -39,7 +39,7 @@ export function validateReviewEvidence(raw: unknown, findings: unknown[], diff: 
       else if (line.startsWith(' ')) { add(oldPath, 'before', before++, line.slice(1)); add(path, 'after', after++, line.slice(1)); }
     }
   }
-  for (const source of contextPromptBundle(context, maxContextChars).sources) {
+  for (const source of contextPromptBundle(context, maxContextChars, diff).sources) {
     if (!source.content) continue;
     source.content.split(/\r?\n/).forEach((line, i) => add(source.path, source.side, source.startLine + i, line));
   }

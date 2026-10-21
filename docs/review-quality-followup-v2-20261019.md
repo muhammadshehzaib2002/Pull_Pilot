@@ -113,3 +113,26 @@ input fingerprints, unchanged original baseline predictions, partial-run
 coverage and failure-aware comparisons are covered. The fresh human-review
 packet matches the published run. The original Groq quota question remains open;
 a different provider would require its own separately labeled evaluation.
+
+## Context-selection follow-up — 2026-10-22
+
+Related JS/TS files now use declaration and identifier relevance when they cannot
+fit whole, preserving attached documentation and original source coordinates.
+Space is shared across files; oversized sections use bounded windows, with
+explicit omission markers and complete-line fallback. Citation validation uses
+the same selection as the provider request. See [selection behavior and
+limits](context-discovery.md#selecting-sections-within-related-files).
+
+Offline regression checks on both frozen p-map #88 variants now retain the
+`Mapper` declaration and the source-array-index contract inside the 16,000-byte
+request allowance, together with the full diff and owner rules. This addresses
+the specific missing-context problem identified above. No live model requests
+were made for this change. The recorded missed bug and incorrect warning remain
+historical results; improved semantic accuracy has not yet been established.
+
+Validation: **2,536 backend tests passed**, with 84 database-dependent checks
+skipped (`npm run test --workspace=apps/backend -- --maxWorkers=2`); all **159
+offline benchmark checks** and the backend build passed. Two delivery tests
+timed out in the initial unrestricted parallel run and passed with bounded
+workers. The snapshot tests now cover intentional uncommitted lock changes while
+still rejecting mismatched SDK locks, compiled tampering and path traversal.

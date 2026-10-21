@@ -11,6 +11,39 @@ contents are background evidence; findings still belong on changed lines.
 Import relationships do not prove that a specific function is called or that a
 test covers a particular behavior.
 
+## Selecting sections within related files
+
+Related JavaScript/TypeScript files that do not fit whole are selected by source
+sections rather than by cutting off the beginning of each file. Identifiers in
+added/removed diff lines nominate matching declarations and uses; changed-head
+excerpts provide the fallback when no diff is available. Matching ignores case
+so a `mapper` call can select a `Mapper` type. Declaration names receive higher
+priority than incidental identifier matches. Attached documentation is kept with
+the declaration when it fits. Relevant callers and tests use the same selection.
+
+The renderer shares space across selected files, prefers complete sections, then
+uses bounded windows for oversized sections. Without a usable match it falls
+back to complete prefix lines. Gaps and truncated tails are explicitly marked.
+Every emitted source span retains its original line numbers, and evidence
+validation receives the same diff and character allowance as the prompt renderer.
+Omitted lines and partial physical lines cannot become valid source citations.
+The final provider byte limit still preserves the complete diff and owner rules.
+
+This is a bounded relevance heuristic, not type checking or complete symbol/call
+resolution. Parsing is limited to 256,000 source characters, 4,096 sections and
+32 traversal levels; unsupported sources and parser failures use the prefix
+fallback. Existing discovery, ignore, commit identity and download limits still
+apply. No extra downloads, model calls or customer-code execution are introduced.
+TypeScript is now a backend runtime dependency because section selection uses
+its installed parser.
+
+The offline regression checks reuse both frozen p-map #88 inputs from
+`benchmarks/corpora/quality-followup-async-20261019.json`. At a 16,000-byte request
+allowance, the `Mapper` declaration and source-array-index documentation at lines
+64-69 survive on both variants. This verifies supplied context and budgeting;
+whether the model now reviews those changes correctly requires a separate live
+evaluation. Historical predictions and published accuracy figures are unchanged.
+
 ## Cache and commit identity
 
 `cached_imports` stores encrypted raw import specifiers and extraction metadata

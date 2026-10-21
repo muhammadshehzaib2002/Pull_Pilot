@@ -178,7 +178,7 @@ export abstract class BaseAiProvider {
     // this deliberately does not claim a globally maximal context selection.
     while (low <= high) {
       const middle = Math.floor((low + high) / 2);
-      const text = formatContextForPrompt(context, middle);
+      const text = formatContextForPrompt(context, middle, diff);
       if (bytes(text) <= limit) { maxContextChars = middle; selected = text; low = middle + 1; }
       else high = middle - 1;
     }
