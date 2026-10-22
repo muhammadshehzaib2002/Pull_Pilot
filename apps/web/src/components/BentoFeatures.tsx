@@ -31,7 +31,7 @@ export function BentoFeatures() {
             <h3 className={styles.cardTitle} style={{ fontSize: 16 }}>Choose your AI provider</h3>
             <ul className={styles.featureList}>
               {AI_PROVIDERS.map(provider => (
-                <li key={provider.value} className={styles.chip}>
+                <li key={provider.value}>
                   {provider.label}{provider.value === 'OLLAMA' ? ' (operator-configured server)' : ''}
                 </li>
               ))}

@@ -4,10 +4,12 @@ interface BrandLogoProps {
   size?: number;
   className?: string;
   showSparkle?: boolean;
+  /** Plain white mark with no tile, for dark pages. */
+  mono?: boolean;
 }
 
-export function BrandLogo({ size = 28, className = '', showSparkle = true }: BrandLogoProps) {
-  const iconSize = Math.round(size * 0.58);
+export function BrandLogo({ size = 28, className = '', showSparkle = true, mono = false }: BrandLogoProps) {
+  const iconSize = Math.round(size * (mono ? 0.9 : 0.58));
 
   return (
     <div
@@ -16,19 +18,19 @@ export function BrandLogo({ size = 28, className = '', showSparkle = true }: Bra
         width: size,
         height: size,
         borderRadius: Math.round(size * 0.28),
-        background: 'linear-gradient(135deg, #007fff 0%, #1211ff 100%)',
+        background: mono ? 'transparent' : 'linear-gradient(135deg, #007fff 0%, #1211ff 100%)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         color: '#ffffff',
-        boxShadow: '0 2px 8px rgba(18, 17, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3)',
+        boxShadow: mono ? 'none' : '0 2px 8px rgba(18, 17, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3)',
         position: 'relative',
         flexShrink: 0,
         overflow: 'hidden',
       }}
     >
       {/* Subtle Top Inner Bevel */}
-      <div
+      {!mono && <div
         style={{
           position: 'absolute',
           top: 0,
@@ -38,7 +40,7 @@ export function BrandLogo({ size = 28, className = '', showSparkle = true }: Bra
           background: 'linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 100%)',
           pointerEvents: 'none',
         }}
-      />
+      />}
 
       {/* Custom Vector PR / Pilot Delta Logo */}
       <svg
@@ -72,10 +74,10 @@ export function BrandLogo({ size = 28, className = '', showSparkle = true }: Bra
 
         {/* PR Head Node (Target with AI Glow) */}
         <circle cx="18" cy="9" r="2.8" fill="#ffffff" />
-        <circle cx="18" cy="9" r="1.3" fill="#1211ff" />
+        <circle cx="18" cy="9" r="1.3" fill={mono ? '#000000' : '#1211ff'} />
 
         {/* AI Sparkle Star on Top Right */}
-        {showSparkle && (
+        {showSparkle && !mono && (
           <path
             d="M21 2.5l.5 1.1 1.1.5-1.1.5-.5 1.1-.5-1.1-1.1-.5 1.1-.5z"
             fill="#ffea79"

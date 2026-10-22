@@ -7,7 +7,7 @@ const STEPS = [
   },
   {
     title: 'Configure your provider',
-    text: 'Save your cloud provider API key, or select an operator-configured Ollama server in the API Key Vault.',
+    text: 'Cloud providers require your own API key, saved in the API Key Vault. Ollama requires a server and model configured by your deployment operator.',
   },
   {
     title: 'Add repository rules',

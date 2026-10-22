@@ -6,8 +6,10 @@
   --text-dim: rgba(255, 255, 255, 0.4);
   --line: rgba(255, 255, 255, 0.16);
   --surface: rgba(255, 255, 255, 0.04);
-  --mono: var(--font-jetbrains), Menlo, monospace;
+  --mono: Menlo, Monaco, var(--font-jetbrains), monospace;
   min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
   display: flex;
   flex-direction: column;
   background: #000000;
@@ -19,7 +21,7 @@
 .page h2,
 .page h3 {
   color: var(--text);
-  letter-spacing: 0.02em;
+  letter-spacing: normal;
 }
 
 .page a {
@@ -64,6 +66,7 @@
   font-size: 48px;
   line-height: 52px;
   font-weight: 500;
+  letter-spacing: 0.96px;
   margin: 0;
   max-width: 760px;
 }
@@ -269,22 +272,32 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: radial-gradient(circle at 50% 20%, #0d750d 0%, #042e04 38%, #000000 78%);
+  background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(13, 117, 13, 0.55) 0%, rgba(0, 0, 0, 0) 70%), #000000;
 }
 
+/* Fine film grain over the streak. */
+.heroGrain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.35;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.9%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27/%3E%3C/svg%3E");
+}
+
+/* Diagonal light streak from the top centre down to the left edge. */
 .heroBands {
   position: absolute;
-  inset: -20%;
+  top: 190px;
+  left: -50%;
   z-index: 0;
-  opacity: 0.55;
-  background: repeating-linear-gradient(
-    100deg,
-    transparent 0 90px,
-    rgba(6, 96, 32, 0.35) 90px 180px,
-    transparent 180px 270px
-  );
-  filter: blur(40px);
-  animation: bandsDrift 18s ease-in-out infinite alternate;
+  width: 150%;
+  height: 240px;
+  transform: rotate(-40deg);
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(43, 222, 94, 0.85) 0%, rgba(13, 160, 40, 0.55) 22%, rgba(6, 96, 32, 0.25) 45%, rgba(0, 0, 0, 0) 70%);
+  filter: blur(26px);
+  animation: bandsDrift 14s ease-in-out infinite alternate;
 }
 
 .heroFade {
@@ -332,13 +345,6 @@
   color: var(--text-muted);
   font-size: 16px;
   line-height: 24px;
-}
-
-.heroNote {
-  margin-top: 8px;
-  color: var(--text-dim);
-  font-size: 13px;
-  line-height: 20px;
 }
 
 .tabs {
@@ -499,6 +505,7 @@
 }
 
 .statValue {
+  white-space: nowrap;
   font-size: 40px;
   line-height: 48px;
   font-weight: 600;
@@ -540,10 +547,9 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 8px;
   padding: 48px 32px;
-  text-align: center;
+  text-align: left;
   border: 1px solid rgba(255, 255, 255, 0.17);
   border-radius: 8px;
   transition: border-color 0.4s ease;
@@ -599,16 +605,14 @@
 }
 
 .cardIcon {
-  width: 56px;
-  height: 56px;
+  align-self: center;
+  width: 64px;
+  height: 64px;
   margin-bottom: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--accent);
+  color: #ffffff;
 }
 
 .cardTitle {
@@ -660,16 +664,17 @@
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 0 6px;
 }
 
-.chip {
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--surface);
+.featureList li {
   color: rgba(255, 255, 255, 0.75);
-  font-size: 12px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.featureList li:not(:last-child)::after {
+  content: ",";
 }
 
 .inlineLink {
@@ -686,6 +691,12 @@
   text-align: center;
   color: rgba(255, 255, 255, 0.5);
   font-size: 14px;
+}
+
+.centerNote a {
+  color: rgba(255, 255, 255, 0.6) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
 }
 
 /* ---------- Example cards ---------- */
@@ -994,9 +1005,9 @@
   gap: 20px;
   padding: 64px 32px;
   text-align: center;
-  border-radius: 12px;
-  border: 1px solid rgba(43, 222, 94, 0.3);
-  background: radial-gradient(circle at 50% 0%, #0d750d 0%, #042e04 45%, #000000 100%);
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: radial-gradient(ellipse 50% 60% at 50% 0%, rgba(13, 117, 13, 0.35) 0%, rgba(0, 0, 0, 0) 100%), #000000;
 }
 
 /* ---------- Footer ---------- */
@@ -1011,45 +1022,34 @@
 
 .footerInner {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1440px;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 40px;
+  gap: 16px 40px;
+}
+
+.footerCopy {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 13px;
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 13px;
+}
+
+.footerLinks a:hover {
+  color: #ffffff;
 }
 
 .footerBrand {
-  max-width: 300px;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.footerBrand strong {
-  color: #ffffff;
-  font-weight: 600;
-}
-
-.footerCol h3 {
-  margin: 0 0 12px;
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-}
-
-.footerCol ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 8px;
-}
-
-.footerCol a:hover {
-  color: #ffffff;
 }
 
 /* ---------- Motion ---------- */
@@ -1066,10 +1066,10 @@
 
 @keyframes bandsDrift {
   from {
-    transform: translateX(-6%) rotate(-2deg);
+    transform: translateX(-2%) rotate(-41deg);
   }
   to {
-    transform: translateX(6%) rotate(2deg);
+    transform: translateX(2%) rotate(-38deg);
   }
 }
 
@@ -1182,8 +1182,17 @@
     font-size: 14px;
   }
 
+  .stats {
+    justify-content: center;
+  }
+
   .stat {
     width: 45%;
+  }
+
+  .statValue {
+    font-size: 32px;
+    line-height: 40px;
   }
 
   .cardRow {

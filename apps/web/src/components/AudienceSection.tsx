@@ -50,7 +50,7 @@ export function AudienceSection() {
               className={styles.sweepCard}
               onMouseMove={event => track(event, index)}
             >
-              <div className={styles.cardIcon}><Icon size={26} /></div>
+              <div className={styles.cardIcon}><Icon size={52} strokeWidth={1.1} /></div>
               <p className={styles.cardTitle}>{title}</p>
               <p className={styles.cardText}>{text}</p>
             </div>

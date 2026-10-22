@@ -201,12 +201,6 @@ export function InteractiveDiffPlayground() {
         {/* Diff Top Bar */}
         <div className="diff-bar" style={{ background: 'rgba(17,17,17,0.9)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <div style={{ display: 'flex', gap: '6px' }}>
-              <div style={{ width: 11, height: 11, borderRadius: '50%', background: '#ef4444' }} />
-              <div style={{ width: 11, height: 11, borderRadius: '50%', background: '#f59e0b' }} />
-              <div style={{ width: 11, height: 11, borderRadius: '50%', background: '#10b981' }} />
-            </div>
-            <div style={{ height: 14, width: 1, background: 'rgba(255,255,255,0.1)' }} />
             <span className="mono" style={{ color: '#f8fafc', fontSize: '0.84rem', fontWeight: 600 }}>
               {currentPreset.file}
             </span>

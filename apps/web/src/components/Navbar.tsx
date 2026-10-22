@@ -13,9 +13,8 @@ interface NavbarProps {
 }
 
 const LINKS = [
-  { href: '#demo', label: 'Example Review' },
   { href: '#why-pullpilot', label: 'Features' },
-  { href: '#compare', label: 'Review Coverage' },
+  { href: '#demo', label: 'Example' },
   { href: '#use-cases', label: 'Quick Start' },
   { href: '/pricing', label: 'Pricing' },
   { href: '#faq', label: 'FAQ' },
@@ -37,7 +36,7 @@ export function Navbar({ user }: NavbarProps) {
       <header className={styles.nav}>
         <nav className={styles.navInner}>
           <Link href="/" className={styles.navBrand}>
-            <BrandLogo size={26} />
+            <BrandLogo size={24} mono />
             <span>{BRAND_NAME}</span>
           </Link>
 

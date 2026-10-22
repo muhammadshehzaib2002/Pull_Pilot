@@ -15,8 +15,9 @@ const COMMANDS = [
 const GREEN = '#2bde5e';
 const DIM = 'rgba(255,255,255,0.4)';
 const TEXT = 'rgba(255,255,255,0.85)';
-const TAG = '#7dd3fc';
-const VALUE = '#fcd34d';
+const TAG = '#a78bfa';
+const RUN = '#f472b6';
+const VALUE = '#7ab4ff';
 
 /** Fictional log in the shape of a real review: queue, diff, context, provider, comments. */
 const LOG: { tone: 'cmd' | 'run' | 'ok' | 'rule' | 'text' | 'blank'; text: string; value?: string }[] = [
@@ -40,7 +41,7 @@ function LogLine({ line }: { line: typeof LOG[number] }) {
   return (
     <span>
       <span style={{ color: TAG }}>[pullpilot]</span>
-      <span style={{ color: line.tone === 'ok' ? GREEN : '#60a5fa' }}>{line.tone === 'ok' ? ' ✔ ' : ' ▶ '}</span>
+      <span style={{ color: line.tone === 'ok' ? GREEN : RUN }}>{line.tone === 'ok' ? ' ✔ ' : ' ▶ '}</span>
       <span style={{ color: TEXT }}>{line.text}</span>
       {line.value && <span style={{ color: VALUE }}> {line.value}</span>}
     </span>
@@ -71,19 +72,17 @@ export function LandingHero() {
     <section className={styles.hero}>
       <div className={styles.heroGlow} />
       <div className={styles.heroBands} aria-hidden="true" />
+      <div className={styles.heroGrain} aria-hidden="true" />
       <div className={styles.heroFade} />
 
       <div className={styles.heroInner}>
         <div className={styles.heroCopy}>
           <div>
             <h1 className={styles.heroTitle}>
-              AI pull request reviews<br />with the provider you choose
+              AI Pull Request Reviews With the Provider You Choose
             </h1>
             <p className={styles.heroText}>
               Connect a GitHub repository, configure your provider, and receive review comments and a history of findings. Verify suggestions before applying them.
-            </p>
-            <p className={styles.heroNote}>
-              Cloud providers require your own API key. Ollama requires a server and model configured by your deployment operator.
             </p>
           </div>
 
