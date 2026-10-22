@@ -3,20 +3,8 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BRAND_NAME } from '../config/brand';
-import {
-
-
-  Cpu,
-
-  Sparkles,
-  RefreshCw,
-
-
-  ArrowRight,
-
-  Check,
-
-} from 'lucide-react';
+import { Cpu, Sparkles, RefreshCw, ArrowRight, Check } from 'lucide-react';
+import styles from './landing.module.css';
 
 interface Preset {
   id: string;
@@ -132,17 +120,15 @@ export function InteractiveDiffPlayground() {
   };
 
   return (
-    <section id="demo" style={{ maxWidth: 1040, margin: '0 auto', padding: '4rem 1.5rem 6rem' }}>
-      {/* Section Header */}
-      <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-        <div className="badge-social-dark" style={{ marginBottom: '1rem' }}>
-          <Sparkles size={14} color="#2563eb" />
+    <section id="demo" className={styles.section}>
+      <div style={{ width: '100%', maxWidth: 1040 }}>
+      <div className={styles.sectionHead} style={{ marginBottom: '2.5rem' }}>
+        <span className={styles.label} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <Sparkles size={14} />
           <span>Illustrative example · no AI request</span>
-        </div>
-        <h2 style={{ fontSize: 'clamp(2rem, 3.5vw, 2.75rem)', marginBottom: '0.75rem' }}>
-          Explore an example review
-        </h2>
-        <p style={{ color: '#64748b', fontSize: '1.05rem', maxWidth: 640, margin: '0 auto' }}>
+        </span>
+        <h2 className={styles.title}>Explore an example review</h2>
+        <p className={styles.subtitle}>
           These fictional examples show how review feedback can look. The controls only change this demonstration; they do not run AI, edit a repository or apply a patch.
         </p>
       </div>
@@ -162,9 +148,9 @@ export function InteractiveDiffPlayground() {
           style={{
             display: 'inline-flex',
             padding: 4,
-            background: '#f1f5f9',
-            borderRadius: 9999,
-            border: '1px solid rgba(0,0,0,0.06)',
+            background: 'rgba(255,255,255,0.04)',
+            borderRadius: 8,
+            border: '1px solid rgba(255,255,255,0.16)',
           }}
         >
           {PRESETS.map((preset) => (
@@ -173,12 +159,11 @@ export function InteractiveDiffPlayground() {
               onClick={() => handleTabChange(preset.id)}
               style={{
                 padding: '0.45rem 1.1rem',
-                borderRadius: 9999,
+                borderRadius: 6,
                 fontSize: '0.85rem',
-                fontWeight: 600,
-                color: activeTab === preset.id ? '#0f172a' : '#64748b',
-                background: activeTab === preset.id ? '#ffffff' : 'transparent',
-                boxShadow: activeTab === preset.id ? '0 2px 8px rgba(0,0,0,0.08)' : 'none',
+                fontWeight: 500,
+                color: activeTab === preset.id ? '#ffffff' : 'rgba(255,255,255,0.55)',
+                background: activeTab === preset.id ? 'rgba(255,255,255,0.1)' : 'transparent',
                 transition: 'all 0.15s ease',
               }}
             >
@@ -189,11 +174,11 @@ export function InteractiveDiffPlayground() {
 
         <button
           onClick={toggleFix}
-          className="btn-primary-pill btn-shimmer"
+          className={styles.btnPrimary}
           style={{
+            height: 36,
             fontSize: '0.84rem',
-            padding: '0.45rem 1.1rem',
-            background: isFixed ? 'linear-gradient(180deg, #10b981 0%, #059669 100%)' : undefined,
+            background: isFixed ? '#2bde5e' : undefined,
           }}
         >
           {isFixed ? (
@@ -209,12 +194,12 @@ export function InteractiveDiffPlayground() {
       </div>
 
       {/* Terminal / Code Diff Card with Aceternity laser beam and dot background */}
-      <div className="diff-box" style={{ position: 'relative' }}>
+      <div className="diff-box" style={{ position: 'relative', background: '#0a0a0a', borderColor: 'rgba(255,255,255,0.16)', borderRadius: 8 }}>
         {/* Laser scan beam when active */}
         {isAnalyzing && <div className="diff-laser-beam" />}
 
         {/* Diff Top Bar */}
-        <div className="diff-bar">
+        <div className="diff-bar" style={{ background: 'rgba(17,17,17,0.9)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <div style={{ display: 'flex', gap: '6px' }}>
               <div style={{ width: 11, height: 11, borderRadius: '50%', background: '#ef4444' }} />
@@ -235,17 +220,17 @@ export function InteractiveDiffPlayground() {
               style={{
                 fontSize: '0.72rem',
                 fontWeight: 700,
-                color: '#60a5fa',
-                background: 'rgba(59, 130, 246, 0.15)',
+                color: '#2bde5e',
+                background: 'rgba(43, 222, 94, 0.12)',
                 padding: '3px 10px',
                 borderRadius: 9999,
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
-                border: '1px solid rgba(59, 130, 246, 0.3)',
+                border: '1px solid rgba(43, 222, 94, 0.3)',
               }}
             >
-              <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#3b82f6' }} className="pulse-indicator" />
+              <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#2bde5e' }} className="pulse-indicator" />
               <span>{BRAND_NAME} Example feedback</span>
             </span>
           </div>
@@ -255,7 +240,7 @@ export function InteractiveDiffPlayground() {
         <div style={{ padding: '0.75rem 0', position: 'relative' }}>
           {isAnalyzing ? (
             <div style={{ padding: '3.5rem 2rem', textAlign: 'center', color: '#94a3b8' }}>
-              <RefreshCw size={24} className="spin" style={{ margin: '0 auto 1rem', color: '#3b82f6' }} />
+              <RefreshCw size={24} className="spin" style={{ margin: '0 auto 1rem', color: '#2bde5e' }} />
               <p className="mono" style={{ fontSize: '0.86rem', color: '#cbd5e1' }}>
                 PullPilot analyzing diff &amp; related code context...
               </p>
@@ -301,7 +286,10 @@ export function InteractiveDiffPlayground() {
                     transition={{ duration: 0.25, ease: 'easeOut' }}
                     className="diff-comment-bubble"
                     style={{
-                      boxShadow: '0 10px 30px -5px rgba(59, 130, 246, 0.2)',
+                      background: '#111111',
+                      borderColor: 'rgba(43, 222, 94, 0.3)',
+                      borderLeftColor: '#2bde5e',
+                      boxShadow: '0 10px 30px -5px rgba(43, 222, 94, 0.15)',
                     }}
                   >
                     <div
@@ -318,7 +306,7 @@ export function InteractiveDiffPlayground() {
                             width: 22,
                             height: 22,
                             borderRadius: '50%',
-                            background: 'linear-gradient(135deg, #007fff 0%, #1211ff 100%)',
+                            background: '#0d750d',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -353,7 +341,7 @@ export function InteractiveDiffPlayground() {
 
                     <div
                       style={{
-                        background: '#090d16',
+                        background: '#000000',
                         padding: '0.6rem 0.85rem',
                         borderRadius: 6,
                         display: 'flex',
@@ -370,13 +358,13 @@ export function InteractiveDiffPlayground() {
                         style={{
                           fontSize: '0.75rem',
                           fontWeight: 600,
-                          color: '#60a5fa',
+                          color: '#2bde5e',
                           display: 'flex',
                           alignItems: 'center',
                           gap: '4px',
                           padding: '2px 8px',
                           borderRadius: 4,
-                          background: 'rgba(59, 130, 246, 0.15)',
+                          background: 'rgba(43, 222, 94, 0.12)',
                           cursor: 'pointer',
                         }}
                       >
@@ -389,6 +377,7 @@ export function InteractiveDiffPlayground() {
             </>
           )}
         </div>
+      </div>
       </div>
     </section>
   );

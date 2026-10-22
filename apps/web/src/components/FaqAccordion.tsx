@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, HelpCircle } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BRAND_NAME } from '../config/brand';
 import { codeRetentionFaq } from '../config/privacy';
+import styles from './landing.module.css';
 
 interface Faq {
   q: string;
@@ -54,37 +55,31 @@ export function FaqAccordion() {
   };
 
   return (
-    <section id="faq" style={{ maxWidth: 840, margin: '0 auto', padding: '4rem 1.5rem 6rem' }}>
-      {/* Header */}
-      <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-        <div className="badge-social-dark" style={{ marginBottom: '1rem' }}>
-          <HelpCircle size={14} color="#2563eb" />
-          <span>Got Questions?</span>
-        </div>
-        <h2 style={{ fontSize: 'clamp(2rem, 3.5vw, 2.75rem)', marginBottom: '0.75rem' }}>
-          Frequently Asked Questions
-        </h2>
-        <p style={{ color: '#64748b', fontSize: '1.05rem', maxWidth: 540, margin: '0 auto' }}>
+    <section id="faq" className={styles.section}>
+      <div className={styles.sectionInner}>
+      <div className={styles.sectionHead}>
+        <span className={styles.label}>FAQ</span>
+        <h2 className={styles.title}>Frequently Asked Questions</h2>
+        <p className={styles.subtitle}>
           Everything you need to know about PullPilot AI PR Reviewer and GitHub App integration.
         </p>
       </div>
 
-      {/* Accordion List */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+      <div className={styles.faqList}>
         {FAQS.map((faq, idx) => {
           const isOpen = openIdx === idx;
           return (
-            <div key={idx} className="faq-item">
+            <div key={idx} className={styles.faqItem}>
               <button
                 onClick={() => toggle(idx)}
-                className="faq-question-btn"
+                className={styles.faqQuestion}
                 aria-expanded={isOpen}
               >
                 <span>{faq.q}</span>
                 <ChevronDown
                   size={18}
                   style={{
-                    color: '#64748b',
+                    color: 'rgba(255,255,255,0.5)',
                     transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
                     transition: 'transform 0.2s ease',
                     flexShrink: 0,
@@ -101,15 +96,14 @@ export function FaqAccordion() {
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.2, ease: 'easeInOut' }}
                   >
-                    <div className="faq-answer">
-                      <div style={{ whiteSpace: 'pre-line' }}>{faq.a}</div>
-                    </div>
+                    <div className={styles.faqAnswer}>{faq.a}</div>
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
           );
         })}
+      </div>
       </div>
     </section>
   );
