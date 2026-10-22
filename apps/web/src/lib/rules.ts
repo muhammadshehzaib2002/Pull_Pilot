@@ -14,6 +14,8 @@ export type RuleEnforcement = 'LLM' | 'DETERMINISTIC' | 'BOTH';
 export type RuleCheckStatus = 'PASS' | 'FAIL' | 'SKIPPED';
 
 export interface RepositoryRule {
+  include?: string[];
+  exclude?: string[];
   id: string;
   repositoryId: string;
   name: string;

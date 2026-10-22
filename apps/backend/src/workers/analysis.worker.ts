@@ -46,10 +46,13 @@ import type { FrozenReview } from '../services/comment-delivery.service';
 import { loadReviewCheckpoint, saveReviewCheckpoint, runPaidReviewStep } from '../services/review-checkpoint.service';
 import { planReviewGroups, type ReviewGroupPlan, type ReviewCoverage } from '../services/review-groups';
 import { runGroupedReview } from '../services/grouped-review.service';
+import { resolveGroupRules } from '../services/review-rules/planner';
+import { ruleReceipt, type ResolvedRules, type RuleReceipt } from '../services/review-rules/resolver';
 
 type AnalysisSnapshot = {
   rawSuggestions: AiSuggestion[];
   reviewCoverage?: ReviewCoverage;
+  reviewRules?: RuleReceipt[];
   repoConfig: Awaited<ReturnType<typeof ConfigService.fetchRepoConfig>>;
   ruleEvaluation: ReturnType<typeof RulesService.evaluateRules>;
   securityScan: Awaited<ReturnType<typeof runSecurityProbes>>;
@@ -67,6 +70,7 @@ type GroupedReviewPlan = Omit<AnalysisSnapshot, 'rawSuggestions' | 'reviewCovera
   groupPlan: ReviewGroupPlan;
   reviewContext?: ReviewContext;
   promptGuidelines: string[];
+  resolvedRules?: Record<string, ResolvedRules>;
 };
 const reviewModels = () => ({ openai: 'gpt-4o', claude: CLAUDE_MODEL, grok: GROK_MODEL,
   groq: GROQ_MODEL, deepseek: DEEPSEEK_MODEL, ollama: OLLAMA_MODEL,
@@ -468,8 +472,10 @@ export const analysisWorker = new Worker(
             console.warn('⚠️ [Phase8] Historical memory retrieval error (proceeding without memory):', memErr);
           }
 
+          const groupPlan = planReviewGroups(filteredDiff, ignoredFiles, context);
+          const resolvedRules = resolveGroupRules(groupPlan, repoConfig, dbRules, repositoryId);
           frozenPlan = await guard(runPaidReviewStep(jobId, 'REVIEW_PLAN', async () => ({
-            groupPlan: planReviewGroups(filteredDiff, ignoredFiles, context),
+            groupPlan, resolvedRules, reviewRules: Object.values(resolvedRules).map(ruleReceipt),
             reviewContext: context, promptGuidelines,
             repoConfig, ruleEvaluation, securityScan, feedbackAdaptation, historicalMemory,
             context: context ? { discovery: context.discovery, incomplete: context.incomplete,
@@ -484,7 +490,7 @@ export const analysisWorker = new Worker(
           aiDriver = AiProviderFactory.getProvider(vault.provider, rawApiKey);
         }
         const grouped = await guard(runGroupedReview({
-          jobId, plan: frozenPlan.groupPlan, rules: frozenPlan.promptGuidelines,
+          jobId, plan: frozenPlan.groupPlan, rules: frozenPlan.promptGuidelines, resolvedRules: frozenPlan.resolvedRules,
           // A saved group never requires a key. Unlock only inside a new dispatch.
           provider: { analyzeCode: async (diff, rules, context, options) => {
             if (!aiDriver) {
@@ -509,17 +515,17 @@ export const analysisWorker = new Worker(
           onCoverage: async coverage => {
             await guard(prisma.analysisJob.updateMany({ where: { id: jobId, repositoryId,
               repository: { userId, isActive: true }, status: { in: [...IN_PROGRESS_REVIEW_STATUSES] } },
-              data: { results: JSON.parse(JSON.stringify({ reviewCoverage: coverage })) } }));
+              data: { results: JSON.parse(JSON.stringify({ reviewCoverage: coverage, reviewRules: frozenPlan.reviewRules })) } }));
             SocketService.emitStatus(userId, jobId,
               `AI review: ${coverage.completedGroups}/${coverage.totalGroups} groups completed`, 'ANALYZING');
           },
         }));
-        const { groupPlan: _groupPlan, reviewContext: _reviewContext, promptGuidelines: _guidelines, ...snapshot } = frozenPlan;
+        const { groupPlan: _groupPlan, reviewContext: _reviewContext, promptGuidelines: _guidelines, resolvedRules: _resolvedRules, ...snapshot } = frozenPlan;
         analysis = { ...snapshot, rawSuggestions: grouped.findings, reviewCoverage: grouped.coverage };
         await guard(saveReviewCheckpoint(jobId, 'REVIEW', analysis));
       }
       const { rawSuggestions, repoConfig, ruleEvaluation, securityScan, context, feedbackAdaptation,
-        historicalMemory, filteredDiff, ignoredFiles, includedFiles, provider, models, dbRules, reviewCoverage } = analysis;
+        historicalMemory, filteredDiff, ignoredFiles, includedFiles, provider, models, dbRules, reviewCoverage, reviewRules } = analysis;
       const probeTallies = countByProbe(securityScan.findings);
 
       // The provider call is the step most likely to overrun, so this is the
@@ -621,6 +627,7 @@ export const analysisWorker = new Worker(
             ignoredFiles,
             includedFiles,
             reviewCoverage,
+            reviewRules,
             config: repoConfig,
             ruleChecks: ruleEvaluation.checks,
             securityChecks: securityScan.checks,

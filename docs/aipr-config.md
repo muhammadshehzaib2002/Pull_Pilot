@@ -1,5 +1,10 @@
 # Repository configuration (`.aipr.yml`)
 
+For language/file-type guidance and path-scoped owner rules, see
+[review-rule configuration](language-specific-review-rules.md). The optional
+`review_rules` block is validated strictly; malformed new settings stop review
+instead of falling back to repository-wide rules.
+
 Drop a `.aipr.yml` at the repo root and the reviewer picks it up automatically.
 It is read from `.aipr.yml`, `.aipr.yaml`, `.github/.aipr.yml`, or `.github/.aipr.yaml`.
 

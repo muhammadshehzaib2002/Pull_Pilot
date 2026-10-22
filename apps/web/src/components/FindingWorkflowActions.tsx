@@ -8,6 +8,7 @@ type Workflow = NonNullable<AiSuggestion['workflow']>;
 interface RuleDraft {
   name: string; description: string; guideline: string; category: AgentType; severity: Priority;
   enforcement: 'LLM'; pattern: null; enabled: boolean;
+  include?: string[]; exclude?: string[];
 }
 interface Proposal {
   draft: RuleDraft; creationKey: string; repositoryId: string; similarRules: { id: string; name: string }[];
@@ -80,15 +81,22 @@ export function FindingWorkflowActions({ jobId, finding, onChanged, onReload }: 
       e.preventDefault(); if (!confirmed) return;
       void operation(async () => {
         const result = await api<{ rule: { id: string } }>(`${base}/rule`, { method: 'POST',
-          body: JSON.stringify({ ...proposal.draft, creationKey: proposal.creationKey, confirmed: true }) });
+          body: JSON.stringify({ ...proposal.draft,
+            ...(proposal.draft.include ? { include: proposal.draft.include.map(value => value.trim()).filter(Boolean) } : {}),
+            ...(proposal.draft.exclude ? { exclude: proposal.draft.exclude.map(value => value.trim()).filter(Boolean) } : {}),
+            creationKey: proposal.creationKey, confirmed: true }) });
         setSavedRule(result.rule.id);
       });
     }}>
-      <p>Unvalidated proposal. Model enforcement only; applies repository-wide, not only to this file.</p>
+      <p>Unvalidated proposal. Model enforcement only. Blank path selectors apply repository-wide.</p>
       {proposal.similarRules.length > 0 && <p>Existing similar rules: {proposal.similarRules.map(r => r.name).join(', ')}. <a href={rulesLink}>Open repository rules</a>.</p>}
       <label>Rule name <input required maxLength={120} value={proposal.draft.name} onChange={e => setProposal({ ...proposal, draft: { ...proposal.draft, name: e.target.value } })} /></label>
       <label>Description <textarea maxLength={500} value={proposal.draft.description} onChange={e => setProposal({ ...proposal, draft: { ...proposal.draft, description: e.target.value } })} /></label>
       <label>Guideline <textarea required maxLength={2000} value={proposal.draft.guideline} onChange={e => setProposal({ ...proposal, draft: { ...proposal.draft, guideline: e.target.value } })} /></label>
+      <label>Include paths (one glob per line)<textarea maxLength={5140} value={(proposal.draft.include ?? []).join('\n')}
+        onChange={e => setProposal({ ...proposal, draft: { ...proposal.draft, include: e.target.value.split('\n') } })} /></label>
+      <label>Exclude paths (one glob per line)<textarea maxLength={5140} value={(proposal.draft.exclude ?? []).join('\n')}
+        onChange={e => setProposal({ ...proposal, draft: { ...proposal.draft, exclude: e.target.value.split('\n') } })} /></label>
       <label>Severity <select value={proposal.draft.severity} onChange={e => setProposal({ ...proposal, draft: { ...proposal.draft, severity: e.target.value as Priority } })}>
         {['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFO'].map(v => <option key={v}>{v}</option>)}
       </select></label>
@@ -96,7 +104,7 @@ export function FindingWorkflowActions({ jobId, finding, onChanged, onReload }: 
         {['SECURITY', 'BUG', 'CORRECTNESS', 'PERFORMANCE', 'ARCHITECTURE', 'MAINTAINABILITY', 'STYLE', 'TESTING'].map(v => <option key={v}>{v}</option>)}
       </select></label>
       <label><input type="checkbox" checked={proposal.draft.enabled} onChange={e => setProposal({ ...proposal, draft: { ...proposal.draft, enabled: e.target.checked } })} />Enable for future reviews</label>
-      <label><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />I reviewed this repository-wide rule and confirm saving it</label>
+      <label><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />I reviewed this rule and its path scope and confirm saving it</label>
       <button disabled={busy || !confirmed} type="submit">Save repository rule</button>
       <button disabled={busy} type="button" onClick={() => { setProposal(null); setConfirmed(false); }}>Discard rule draft</button>
       <a href={rulesLink}>Manage existing rules</a>

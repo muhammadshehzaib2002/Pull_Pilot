@@ -2,6 +2,7 @@ import type { AnalyzeOptions, AiSuggestion, BaseAiProvider } from './ai/provider
 import type { ReviewContext } from './ai/context-prompt';
 import { AiRequestError } from './ai/ai-request-policy';
 import { runPaidReviewStep } from './review-checkpoint.service';
+import type { ResolvedRules } from './review-rules/resolver';
 import { contextForReviewGroup, coverageForPlan, finishCoverage, type ReviewCoverage, type ReviewGroupPlan } from './review-groups';
 
 interface GroupedReviewInput {
@@ -9,6 +10,7 @@ interface GroupedReviewInput {
   plan: ReviewGroupPlan;
   provider: Pick<BaseAiProvider, 'analyzeCode'>;
   rules: string[];
+  resolvedRules?: Record<string, ResolvedRules>;
   context?: ReviewContext;
   options?: AnalyzeOptions;
   beforeGroup: () => Promise<void>;
@@ -31,8 +33,11 @@ export async function runGroupedReview(input: GroupedReviewInput): Promise<{ fin
     input.options?.signal?.throwIfAborted();
     await input.beforeGroup();
     try {
+      const resolved = input.resolvedRules?.[group.id];
+      if (input.resolvedRules && !resolved) throw new Error('Saved per-file rules are unavailable; start a new review');
       const result = await runPaidReviewStep(input.jobId, `REVIEW_GROUP:${group.id}`, () =>
-        input.provider.analyzeCode(group.diff, input.rules, contextForReviewGroup(input.context, group), input.options));
+        input.provider.analyzeCode(group.diff, resolved?.ownerRules ?? input.rules, contextForReviewGroup(input.context, group),
+          resolved ? { ...input.options, reviewGuidance: resolved.guidance } : input.options));
       findings.push(...result);
     } catch (error) {
       for (const file of coverage.files) {

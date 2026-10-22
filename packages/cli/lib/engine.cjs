@@ -62,7 +62,7 @@ function severityRank(backend) {
  * Same pipeline as the server worker, minus GitHub delivery, dashboard rules and
  * repository context discovery: filter, security probes, grouped AI review, merge.
  */
-async function reviewDiff({ backend, provider, diff, aiprConfig, signal, onProgress = () => {} }) {
+async function reviewDiff({ backend, provider, diff, aiprConfig, signal, env = process.env, onProgress = () => {} }) {
   const { DiffFilterService } = backend('services/diff-filter.service.js');
   const { runSecurityProbes } = backend('services/security/run-probes.js');
   const { deduplicate } = backend('services/ai/finding-dedup.service.js');
@@ -80,14 +80,17 @@ async function reviewDiff({ backend, provider, diff, aiprConfig, signal, onProgr
   const scan = await runSecurityProbes({ ...aiprConfig.security, semgrep: false }, filteredDiff);
 
   const plan = grouping.planReviewGroups(filteredDiff, ignoredFiles);
+  const resolvedRules = backend('services/review-rules/planner.js').resolveGroupRules(plan, aiprConfig, [], undefined, env);
+  const { ruleReceipt } = backend('services/review-rules/resolver.js');
   let coverage = grouping.coverageForPlan(plan);
   const modelFindings = [];
   const failures = [];
   for (const [index, group] of plan.groups.entries()) {
     onProgress(`Reviewing ${group.paths.join(', ')} (${index + 1}/${plan.groups.length})`);
     try {
-      const found = await provider.analyzeCode(group.diff, aiprConfig.guidelines,
-        grouping.contextForReviewGroup(undefined, group), { signal });
+      const resolved = resolvedRules[group.id];
+      const found = await provider.analyzeCode(group.diff, resolved.ownerRules,
+        grouping.contextForReviewGroup(undefined, group), { signal, reviewGuidance: resolved.guidance });
       modelFindings.push(...found);
       for (const file of coverage.files) if (file.groupId === group.id) file.status = 'REVIEWED';
     } catch (error) {
@@ -105,7 +108,8 @@ async function reviewDiff({ backend, provider, diff, aiprConfig, signal, onProgr
   const { findings, report } = assessRisk(merged, { blockOnCriticalSecret: aiprConfig.security.block_on_critical_secret });
   const rank = severityRank(backend);
   findings.sort((a, b) => (rank[b.priority] ?? 0) - (rank[a.priority] ?? 0) || a.filePath.localeCompare(b.filePath) || a.lineNumber - b.lineNumber);
-  return { findings, risk: report, coverage, checks: scan.checks, ignoredFiles, includedFiles, failures };
+  return { findings, risk: report, coverage, checks: scan.checks, ignoredFiles, includedFiles, failures,
+    reviewRules: Object.values(resolvedRules).map(ruleReceipt) };
 }
 
 /** Reads the first rules file the server would read, with its parser and defaults. */

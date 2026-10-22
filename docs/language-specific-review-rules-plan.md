@@ -1,6 +1,7 @@
 # Language-specific review rules and path-based selection
 
-Status: planned; implementation has not started.
+Status: phases 1-6 implemented. Offline release verification is complete; the
+live comparison stopped on provider rate limiting and production rollout remains pending.
 Created: 2026-10-23.
 
 ## Goal
@@ -14,7 +15,7 @@ This plan covers the language-specific rules gap identified in the Alibaba
 comparison. Tool-driven investigation, full-repository audits, MCP and provider
 expansion are separate projects.
 
-## Current implementation
+## Starting implementation (before this change)
 
 - `apps/backend/src/services/ai/providers/base.provider.ts` builds shared review
   instructions and appends a flat list of custom guidelines.
@@ -32,18 +33,18 @@ expansion are separate projects.
 
 ## Delivery phases
 
-Each phase should have its own implementation commit or PR, focused checks and
-completion evidence appended to this document. All phases below are pending.
+Implementation and completion evidence are recorded below. The source change
+delivers phases 1-6 together; evaluation artifacts retain separate provenance.
 
-| Phase | Deliverable | Depends on |
+| Phase | Deliverable | Status |
 | --- | --- | --- |
-| 1 | Shared rule model, registry and deterministic resolver | Existing pipeline |
-| 2 | Initial language rule packs | Phase 1 |
-| 3 | Path-scoped repository configuration and dashboard storage | Phase 1 |
-| 4 | Hosted, local and delegated review integration | Phases 2-3 |
-| 5 | Rule inspection, editor and review visibility | Phase 4 |
-| 6 | Infrastructure, configuration and additional language packs | Phases 2, 4 |
-| 7 | Quality evaluation, release documentation and staged rollout | Phases 5-6 |
+| 1 | Shared rule model, registry and deterministic resolver | Implemented and tested |
+| 2 | Initial language rule packs | Implemented; five language families |
+| 3 | Path-scoped repository configuration and dashboard storage | Implemented; additive migration supplied |
+| 4 | Hosted, local and delegated review integration | Implemented, including frozen-input recovery |
+| 5 | Rule inspection, editor and review visibility | Implemented and tested |
+| 6 | Infrastructure and configuration packs | Implemented; five additional packs |
+| 7 | Quality evaluation, documentation and staged rollout | Offline checks/docs complete; live comparison and rollout pending |
 
 ## Phase 1: shared rule model and resolver
 
@@ -98,8 +99,7 @@ project-specific wording; record attribution and notices for any reused material
 
 ## Phase 3: path-scoped configuration and rule storage
 
-Extend `.aipr.yml` with an additive `review_rules` block. The following is the
-proposed configuration contract, not a currently supported setting:
+The additive `review_rules` block now supports the following configuration:
 
 ```yaml
 guidelines:
@@ -260,13 +260,57 @@ rule text exists; its execution paths and listed checks must be verified.
 
 ## Completion checklist
 
-- [ ] Phase 1: shared resolver and matching contract verified.
-- [ ] Phase 2: initial language packs and paired controls reviewed.
-- [ ] Phase 3: scoped config, persistence and migration verified.
-- [ ] Phase 4: hosted/CLI/delegated integration and frozen-input recovery verified.
-- [ ] Phase 5: inspection command and dashboard visibility verified.
-- [ ] Phase 6: infrastructure/configuration packs verified.
-- [ ] Phase 7: quality gates, documentation and rollout evidence recorded.
+- [x] Phase 1: shared resolver and matching contract verified offline.
+- [x] Phase 2: initial language packs and authored paired/non-trigger fixtures reviewed.
+- [x] Phase 3: scoped config/API/persistence and additive migration supplied; live database migration pending.
+- [x] Phase 4: hosted/CLI/delegated integration and encrypted-answer recovery verified offline.
+- [x] Phase 5: inspection command, editor and dashboard visibility verified.
+- [x] Phase 6: ten total language/infrastructure/configuration packs supplied and selection verified.
+- [x] Phase 7: offline checks, release documentation and limited-pilot artifacts recorded.
+- [ ] Phase 7: complete matched live comparison, unused holdout and independent human audit.
+- [ ] Phase 7: production migration, shadow/canary evidence and deployment.
+
+## Implementation and verification evidence
+
+The [configuration and rollout guide](language-specific-review-rules.md) documents
+the delivered contract. Ten packs ship as compiled TypeScript data, with stable
+IDs/versions and authored buggy/fixed/non-trigger examples. The API and dashboard
+support owner scopes, saved-rule inspection and selection receipts. The CLI,
+hosted worker and delegated mode share resolution; encrypted plans retain exact
+rules across retries. Built-in guidance remains off by default, requires explicit
+repository opt-in, and has shadow/canary controls.
+
+Offline verification:
+
+- Backend: **2,612 passed, 84 skipped**. The skipped external service/database
+  suites were not configured; no production database was used for testing.
+- Frontend: **292 passed**. Backend TypeScript and frontend production builds,
+  Prisma generation/schema validation and production Compose YAML parsing passed.
+- CLI: **39 passed**; the standalone archive installed outside the checkout and
+  passed its package smoke test with packaged rules and scanner workers.
+- Benchmark suite: **174 passed**, including corpus reproduction and the
+  published-pilot integrity check. No existing corpus or historical predictions
+  were changed.
+- The authored Go proof passed its two cases on Go 1.26.2 using temporary files.
+- Focused ESLint passed for the rule editor, selection card and finding-to-rule
+  editor. History's two pre-existing synchronous-state-in-effect lint errors
+  remain; this change does not claim a clean repository-wide lint run.
+- Three unsupported `exact` options in existing Vault role-query tests were
+  removed to unblock frontend type checking; their selection behavior is unchanged.
+
+The [live confirmation pilot](../benchmarks/evaluations/language-rules-20261023/README.md)
+stopped after one completed baseline review and one Gemini rate-limit failure.
+Four baseline cases and all six candidate cases remain unattempted. The completed
+comment's unsupported Go panic claim is preserved and audited with a runtime
+proof. After stopping, Go pack 1.0.1 clarified nil-safe methods; the final pack
+was verified offline, not by a live candidate run. No accuracy improvement is
+claimed. No provider was switched and no failed request was replayed.
+
+Remaining operational work: apply the additive migration to the intended
+deployment, deploy matching scope-aware services, complete a fresh matched
+evaluation and unused holdout, obtain independent human audit, and collect
+shadow/canary evidence before broad enablement. These steps have not been
+performed by this repository change.
 
 ## Reference design
 

@@ -18,6 +18,7 @@ test('packed CLI installs outside the checkout and reviews with its own engine a
   assert.ok(files.includes('dist/engine/services/ai/context-sections.js'));
   assert.ok(files.includes('dist/engine/services/security/probes/secrets.js'));
   assert.ok(files.includes('dist/engine/services/security/probes/sast.js'));
+  assert.ok(files.includes('dist/engine/services/review-rules/packs.js'));
   assert.ok(files.every(file => !/(?:^|\/)(?:\.env[^/]*|node_modules|\.git|fixtures\.cjs)(?:\/|$)|\.test\.[cm]?js$/.test(file)));
   assert.ok(files.every(file => !file.startsWith('scripts/') && !file.startsWith('apps/')));
 
@@ -51,6 +52,9 @@ test('packed CLI installs outside the checkout and reviews with its own engine a
   assert.ok(preview.files.some(file => file.path === 'app.js'));
   assert.ok(!preview.files.some(file => file.path === 'generated/skip.js'));
   assert.match(run(['delegate', 'rules']), /Preserve tenant isolation/);
+  const inspected = JSON.parse(run(['rules', 'check', 'src/Main.java', '--format', 'json']));
+  assert.equal(inspected.configurationSource, 'working-tree');
+  assert.equal(inspected.files[0].path, 'src/Main.java');
   assert.match(run(['delegate', 'diff', '--', 'app.js']), /\+const value = 2/);
 
   // Exercise the real pipeline with an injected provider, never a remote API.

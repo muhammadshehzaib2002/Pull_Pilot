@@ -21,6 +21,8 @@ interface RepoOption {
 }
 
 interface RuleForm {
+  include: string;
+  exclude: string;
   name: string;
   description: string;
   guideline: string;
@@ -31,6 +33,8 @@ interface RuleForm {
 }
 
 const EMPTY_FORM: RuleForm = {
+  include: '',
+  exclude: '',
   name: '',
   description: '',
   guideline: '',
@@ -73,6 +77,10 @@ export default function EngineeringRulesPage() {
   const [editingRevision, setEditingRevision] = useState(0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
+  const [previewPath, setPreviewPath] = useState('');
+  const [preview, setPreview] = useState<string>('');
+  const [previewBusy, setPreviewBusy] = useState(false);
+  const previewSequence = useRef(0);
   const rulesController = useRef<AbortController | null>(null);
   const rulesSequence = useRef(0);
   const selectedRepo = useRef('');
@@ -158,6 +166,8 @@ export default function EngineeringRulesPage() {
     setBusy(true);
     setMessage(null);
     const body = {
+      include: form.include.split('\n').map(value => value.trim()).filter(Boolean),
+      exclude: form.exclude.split('\n').map(value => value.trim()).filter(Boolean),
       name: form.name.trim(),
       description: form.description.trim() || null,
       guideline: form.guideline.trim() || null,
@@ -241,6 +251,8 @@ export default function EngineeringRulesPage() {
     setEditingRevision(rule.revision);
     setEditingId(rule.id);
     setForm({
+      include: (rule.include ?? []).join('\n'),
+      exclude: (rule.exclude ?? []).join('\n'),
       name: rule.name,
       description: rule.description ?? '',
       guideline: rule.guideline ?? '',
@@ -250,6 +262,21 @@ export default function EngineeringRulesPage() {
       enforcement: rule.enforcement,
     });
     setMessage(null);
+  }
+
+  async function inspectRules() {
+    const id = repoId, epoch = selectionEpoch.current, sequence = ++previewSequence.current;
+    setPreviewBusy(true); setPreview('');
+    try {
+      const result = await api<{ mode: string; ref: string; ownerRules: string[]; promptBytes: number;
+        files: { path: string; packIds: string[]; ownerRuleIds: string[]; fallback?: string }[] }>(
+        `/api/repositories/${id}/rules/check?path=${encodeURIComponent(previewPath)}`);
+      if (selectedRepo.current !== id || selectionEpoch.current !== epoch || sequence !== previewSequence.current) return;
+      const file = result.files[0];
+      setPreview(`${file.path}: ${file.packIds.join(', ') || file.fallback || 'generic'}; mode: ${result.mode}. ${result.ownerRules.length} owner instructions; ${result.promptBytes} rule bytes. Saved configuration at ${result.ref.slice(0, 12)}. Matched scoped rules: ${file.ownerRuleIds.join(', ') || 'none'}.`);
+    } catch (error) {
+      if (selectedRepo.current === id && selectionEpoch.current === epoch && sequence === previewSequence.current) setPreview((error as { error?: string }).error || 'Rule preview unavailable.');
+    } finally { if (sequence === previewSequence.current) setPreviewBusy(false); }
   }
 
   if (authError && !user) return <AuthUnavailable error={authError} retry={retryAuth} />;
@@ -308,6 +335,7 @@ export default function EngineeringRulesPage() {
                   ++selectionEpoch.current;
                   selectedRepo.current = e.target.value;
                   setRepoId(e.target.value);
+                  setPreview(''); ++previewSequence.current; setPreviewBusy(false);
                   setMessage(null);
                   setRepoSelectionError('');
                   resetForm();
@@ -375,6 +403,19 @@ export default function EngineeringRulesPage() {
               placeholder="Why the rule exists / what breaks it"
               maxLength={500}
             />
+          </label>
+
+          <label className="field">
+            <span className="field-label">Include paths (optional, one glob per line)</span>
+            <textarea className="text-input mono" value={form.include} rows={2} maxLength={5140}
+              placeholder="services/payments/**/*.ts" onChange={e => setForm({ ...form, include: e.target.value })} />
+            <span>Blank includes all files. Paths are case-sensitive and use / separators.</span>
+          </label>
+          <label className="field">
+            <span className="field-label">Exclude paths (optional, one glob per line)</span>
+            <textarea className="text-input mono" value={form.exclude} rows={2} maxLength={5140}
+              placeholder="**/*.test.ts" onChange={e => setForm({ ...form, exclude: e.target.value })} />
+            <span>Excludes take priority within this rule.</span>
           </label>
 
           {needsGuideline && (
@@ -449,6 +490,16 @@ export default function EngineeringRulesPage() {
           </div>
         </form>
 
+        <div className="glass-card" style={{ marginBottom: '1rem' }}>
+          <label className="field"><span className="field-label">Inspect saved rules for a path</span>
+            <input className="text-input mono" value={previewPath} maxLength={1024} placeholder="src/main.java"
+              onChange={e => { setPreviewPath(e.target.value); setPreview(''); ++previewSequence.current; setPreviewBusy(false); }} /></label>
+          <button type="button" className="btn-secondary" disabled={!repoId || !previewPath.trim() || previewBusy || loadingRules || !!activeRulesError}
+            onClick={inspectRules}>{previewBusy ? 'Inspecting rules…' : 'Inspect saved rules'}</button>
+          <p>Uses saved rules and the default branch. Save form changes before inspecting. No AI request is made.</p>
+          {preview && <p role="status">{preview}</p>}
+        </div>
+
         <div className="section-label" style={{ marginBottom: '1rem' }}>
           {activeRulesError ? 'Rules unavailable' : loadingRules ? 'Loading rules…' : repoId ? `Rules (${rules.length})` : 'Choose a repository to view its rules'}
         </div>
@@ -492,6 +543,10 @@ export default function EngineeringRulesPage() {
                         /{rule.pattern}/
                       </div>
                     )}
+                    <div style={{ fontSize: '0.78rem', marginTop: '0.3rem' }}>
+                      Paths: {rule.include?.length ? rule.include.join(', ') : 'all files'}
+                      {!!rule.exclude?.length && `; except ${rule.exclude.join(', ')}`}
+                    </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.3rem' }}>
                       {AGENT_LABELS[rule.category]}
                     </div>

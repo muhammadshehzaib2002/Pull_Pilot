@@ -6,6 +6,8 @@ vi.mock('../config/prisma', () => ({ default: { reviewCheckpoint: db } }));
 import { runGroupedReview } from './grouped-review.service';
 import { planReviewGroups, type ReviewCoverage } from './review-groups';
 import { AiRequestError } from './ai/ai-request-policy';
+import { resolveGroupRules } from './review-rules/planner';
+import { DEFAULT_AIPR_CONFIG } from './config.service';
 
 const diff = (path: string) => `diff --git a/${path} b/${path}\n@@ -1 +1 @@\n-const value = 1;\n+const value = 2;`;
 const plan = () => planReviewGroups(['a/pay.ts', 'b/order.ts', 'c/product.ts'].map(path => diff(path)).join('\n\n'), [], undefined,
@@ -30,6 +32,21 @@ function input() {
     beforeGroup: vi.fn(async () => {}), onCoverage: vi.fn(async (value: ReviewCoverage) => { coverage.push(structuredClone(value)); }), coverage };
 }
 describe('grouped paid reviews', () => {
+  it('dispatches frozen scoped rules and guidance, reusing paid answers on replay', async () => {
+    const request = input();
+    const config = { ...DEFAULT_AIPR_CONFIG, review_rules: { version: 1 as const, builtin_packs: true,
+      scoped: [{ id: 'payment', include: ['a/**'], guideline: 'Keep the original retry key' }] } };
+    const resolvedRules = resolveGroupRules(request.plan, config, [], undefined, { REVIEW_RULE_PACKS_MODE: 'on' });
+    const frozen = structuredClone(resolvedRules);
+    config.review_rules.scoped[0].guideline = 'Edited after dispatch';
+    await runGroupedReview({ ...request, resolvedRules: frozen });
+    const calls = request.provider.analyzeCode.mock.calls as unknown as [string, string[], unknown, { reviewGuidance: string }][];
+    expect(calls[0][1].join('\n')).toContain('Keep the original retry key');
+    expect(calls[1][1].join('\n')).not.toContain('retry key');
+    expect(calls[0][3].reviewGuidance).toContain('Pack javascript-typescript@');
+    await runGroupedReview({ ...request, resolvedRules: frozen });
+    expect(request.provider.analyzeCode).toHaveBeenCalledTimes(3);
+  });
   it('records empty answers as reviewed and reuses every encrypted answer on replay', async () => {
     const request = input();
     const result = await runGroupedReview(request);

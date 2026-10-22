@@ -38,7 +38,7 @@ for checked isolation boundaries, test results, and outstanding launch requireme
 
 ## Features
 
-Planned work: [language-specific review rules and path-based selection](docs/language-specific-review-rules-plan.md), divided into seven implementation phases with acceptance criteria and rollout gates.
+Language-specific review guidance and path-scoped owner rules are available behind an opt-in rollout setting. See [configuration, supported packs and deployment](docs/language-specific-review-rules.md) and the [phased implementation record](docs/language-specific-review-rules-plan.md).
 
 - **Automatic PR / push reviews** — receives GitHub App webhooks and queues reviews; PR findings can be posted as inline comments, while push findings are available in the dashboard
 - **Repository context beyond the diff** — indexes imports from eligible changed and unchanged JS/TS files to find dependencies, incoming importers, and related tests. Discovery and prompt limits are separate; partial coverage is disclosed. See [context discovery](docs/context-discovery.md).

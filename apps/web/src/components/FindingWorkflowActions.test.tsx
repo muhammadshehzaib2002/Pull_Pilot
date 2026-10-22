@@ -46,7 +46,7 @@ describe('finding workflow actions', () => {
     expect((save as HTMLButtonElement).disabled).toBe(true); expect(mockApi).toHaveBeenCalledTimes(1);
     const guideline = screen.getByLabelText('Guideline'); await user.clear(guideline); await user.type(guideline, 'Use approved conventions');
     expect((screen.getByLabelText(/Enable for future reviews/) as HTMLInputElement).checked).toBe(false);
-    await user.click(screen.getByLabelText(/I reviewed this repository-wide rule/));
+      await user.click(screen.getByLabelText(/I reviewed this rule and its path scope/));
     mockApi.mockRejectedValueOnce({ status: 503, error: 'Retry safely' }); await user.click(save);
     expect(await screen.findByRole('alert')).toHaveTextContent('Retry safely');
     expect((guideline as HTMLTextAreaElement).value).toBe('Use approved conventions');

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 const { mockApi, authUser } = vi.hoisted(() => ({ mockApi: vi.fn(), authUser: { id: 'owner', username: 'owner' } }));
@@ -14,6 +14,28 @@ beforeEach(() => { mockApi.mockReset(); window.history.replaceState(null, '', '/
 afterEach(() => window.history.replaceState(null, '', '/rules'));
 
 describe('rules repository selection', () => {
+  it('round-trips path scopes through the editor and inspects saved configuration', async () => {
+    const scoped = { ...rule('Payment rule'), include: ['services/**/*.ts'], exclude: ['**/*.test.ts'] };
+    mockApi.mockImplementation(async (path: string) => {
+      if (path.startsWith('/api/repositories?')) return page([repo('first')]);
+      if (path.includes('/rules/check?')) return { mode: 'on', ref: '1234567890abcdef', ownerRules: ['policy'], promptBytes: 100,
+        files: [{ path: 'services/pay.ts', packIds: ['javascript-typescript'], ownerRuleIds: ['dashboard:payment'] }] };
+      return { rules: [scoped] };
+    });
+    const user = userEvent.setup(); render(<RulesPage />);
+    await screen.findByText('Payment rule');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(screen.getByLabelText(/Include paths/)).toHaveValue('services/**/*.ts');
+    expect(screen.getByLabelText(/Exclude paths/)).toHaveValue('**/*.test.ts');
+    fireEvent.change(screen.getByLabelText(/Include paths/), { target: { value: ' src/**/*.java \n src/**/*.go ' } });
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(mockApi.mock.calls.some(([, options]) => options?.method === 'PUT')).toBe(true));
+    const saved = mockApi.mock.calls.find(([, options]) => options?.method === 'PUT')![1];
+    expect(JSON.parse(saved.body)).toMatchObject({ include: ['src/**/*.java', 'src/**/*.go'], exclude: ['**/*.test.ts'], expectedRevision: 0 });
+    await user.type(screen.getByLabelText('Inspect saved rules for a path'), 'services/pay.ts');
+    await user.click(screen.getByRole('button', { name: 'Inspect saved rules' }));
+    expect(await screen.findByText(/Saved configuration at 1234567890ab/)).toHaveTextContent('javascript-typescript');
+  });
   it('reports a rules load failure without showing an empty list and retries', async () => {
     let failed = true;
     mockApi.mockImplementation(async (path: string) => {

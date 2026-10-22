@@ -123,10 +123,49 @@ test('delegate preview lists reviewable files with their change type', async t =
   const { code, out } = await cli(t, dir, ['delegate', 'preview']);
   assert.equal(code, 0);
   const parsed = JSON.parse(out);
-  assert.deepEqual(parsed.files.find(f => f.path === 'lib/new.js'), { path: 'lib/new.js', status: 'added' });
-  assert.deepEqual(parsed.files.find(f => f.path === 'app.js'), { path: 'app.js', status: 'modified' });
+  assert.deepEqual(parsed.files.find(f => f.path === 'lib/new.js'), { path: 'lib/new.js', status: 'added', packIds: [] });
+  assert.deepEqual(parsed.files.find(f => f.path === 'app.js'), { path: 'app.js', status: 'modified', packIds: [] });
   assert.deepEqual(parsed.ignored, ['docs/x.md']);
   assert.equal(parsed.diff, undefined);
+});
+
+test('rules check and delegated rules resolve paths without a provider request', async t => {
+  const dir = repoWithChange(t, { '.aipr.yml': 'review_rules:\n  version: 1\n  builtin_packs: true\n  scoped:\n    - id: java-policy\n      include: ["src/**/*.java"]\n      guideline: Preserve transaction rollback\n' });
+  const provider = fakeProvider();
+  const env = { REVIEW_RULE_PACKS_MODE: 'on' };
+  const inspection = await cli(t, dir, ['rules', 'check', 'src/Main.java', '--format', 'json'], provider, env);
+  assert.equal(inspection.code, 0);
+  const selected = JSON.parse(inspection.out);
+  assert.deepEqual(selected.files[0].packIds, ['java']);
+  assert.equal(selected.configurationSource, 'working-tree');
+  assert.match(selected.ownerRules.join('\n'), /Preserve transaction rollback/);
+  const delegated = await cli(t, dir, ['delegate', 'rules', '--', 'src/Main.java'], provider, env);
+  assert.match(delegated.out, /Pack java@1.0.0/);
+  assert.match(delegated.out, /Preserve transaction rollback/);
+  assert.doesNotMatch(delegated.out, /Pack javascript-typescript@/);
+  assert.equal(provider.calls.length, 0);
+});
+
+test('direct reviews pass selected packs and scoped owner rules to Gemini and Grok', async t => {
+  const dir = repoWithChange(t, { '.aipr.yml': 'review_rules:\n  version: 1\n  scoped:\n    - id: app-policy\n      include: ["app.js"]\n      guideline: Preserve existing authorization\n' });
+  for (const providerName of ['GEMINI', 'GROK']) {
+    const provider = fakeProvider(() => []);
+    const { code, out } = await cli(t, dir, ['review', '--format', 'json'], provider,
+      { PULLPILOT_PROVIDER: providerName, REVIEW_RULE_PACKS_MODE: 'on' });
+    assert.equal(code, 0);
+    const call = provider.calls.find(call => call.diff.includes('a/app.js'));
+    assert.ok(call);
+    assert.match(call.rules.join('\n'), /Preserve existing authorization/);
+    assert.match(call.options.reviewGuidance, /Pack javascript-typescript@1.0.0/);
+    assert.ok(JSON.parse(out).reviewRules.length > 0);
+  }
+});
+
+test('invalid scoped configuration stops local review before model dispatch', async t => {
+  const provider = fakeProvider();
+  const dir = repoWithChange(t, { '.aipr.yml': 'review_rules: {version: 1, scoped: [{id: x, include: ["../**"], guideline: unsafe}]}' });
+  const { code, err } = await cli(t, dir, ['review'], provider);
+  assert.equal(code, 1); assert.match(err, /Invalid review rules/); assert.equal(provider.calls.length, 0);
 });
 
 test('delegate diff narrows to the requested paths', async t => {

@@ -54,6 +54,19 @@ also depends on the host agent following the supplied rules and reading context.
 Exit codes: 0 means completion, including reviews with findings; 1 means a
 review or setup failure; 2 means invalid command usage.
 
+## Language and path rules
+
+`pullpilot rules check src/Main.java --format json` inspects the rules for a
+path without calling a model. `pullpilot delegate rules -- src/Main.java`
+supplies the same scoped rules to your coding agent. Without explicit paths,
+delegated rules use the selected changed files and accept the usual target flags.
+
+Built-in packs require both `REVIEW_RULE_PACKS_MODE=on` and the repository's
+`review_rules: {version: 1, builtin_packs: true}` configuration. Mode `shadow`
+records candidate selection without changing pack guidance sent to the model;
+default mode is `off`. Scoped owner rules still apply in every mode. See
+[supported packs, examples and rollout](https://github.com/muhammadshehzaib/Pull_Pilot/blob/master/docs/language-specific-review-rules.md).
+
 ## Maintainer checks
 
 ```sh

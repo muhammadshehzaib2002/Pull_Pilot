@@ -37,6 +37,8 @@ export { normalizeSuggestions } from '../finding-taxonomy';
  * its worker slot occupied until the SDK's own socket timeout.
  */
 export interface AnalyzeOptions {
+  /** Frozen per-group investigation guidance, separate from binding owner rules. */
+  reviewGuidance?: string;
   /** Optional accounting observer. No credentials, prompts, or source are supplied. */
   onUsage?: UsageObserver;
   signal?: AbortSignal;
@@ -168,7 +170,7 @@ export abstract class BaseAiProvider {
   /** Keep mandatory rules/diff complete. Fit optional context before dispatch,
    * then validate citations against that exact selection, locally per request. */
   protected prepareReview(provider: string, diff: string, rules: string[], context?: ReviewContext, options?: AnalyzeOptions): JsonCompletionRequest & { maxContextChars: number } {
-    const systemPrompt = this.getSystemPrompt(rules);
+    const systemPrompt = this.getSystemPrompt(rules) + (options?.reviewGuidance ? '\nFILE-SPECIFIC INVESTIGATION GUIDANCE:\n' + options.reviewGuidance : '');
     const renderedDiff = this.renderReviewDiff(diff);
     // PR content must not be able to impersonate the enclosing boundary.
     let boundary: string;

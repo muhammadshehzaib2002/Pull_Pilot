@@ -42,6 +42,7 @@ After pulling new changes, rebuild the archive and reinstall it. See the
 pullpilot config set provider CLAUDE   # or OPENAI, GEMINI, GROK, GROQ, DEEPSEEK, OLLAMA
 pullpilot config set api_key -         # paste the key; it is not saved in shell history
 pullpilot llm test
+pullpilot rules check <path> [--format text|json]
 ```
 
 Settings are stored in `~/.pullpilot/config.json`, readable only by you. Environment variables override it: `PULLPILOT_PROVIDER`, `PULLPILOT_API_KEY`, `PULLPILOT_MODEL`, `PULLPILOT_OLLAMA_URL`, or the provider's own key variable such as `ANTHROPIC_API_KEY`. For Ollama, set `ollama_url` and `model` instead of a key.
@@ -87,3 +88,9 @@ pullpilot delegate preview|diff|rules [target] [-- <path>...]
 ```
 
 Exit codes: `0` success (findings or not), `1` a review step failed, `2` bad usage. `--format json` is suitable for scripts and CI.
+
+`delegate rules` accepts the same review target, or explicit paths after `--`.
+For each related group, request `pullpilot delegate rules <same target> -- <path>...`
+so only that group's language packs and scoped owner rules are supplied. Built-in
+packs require opt-in configuration and the `REVIEW_RULE_PACKS_MODE` setting;
+see [review-rule setup](../../docs/language-specific-review-rules.md).

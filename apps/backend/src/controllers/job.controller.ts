@@ -188,6 +188,7 @@ export class JobController {
           testGaps: rawObj.testGaps,
           contextDiscovery: rawObj.contextDiscovery,
           reviewCoverage: rawObj.reviewCoverage,
+          reviewRules: rawObj.reviewRules,
           commentDelivery: deliveryPlan ? commentDeliveryReport(deliveryPlan.deliveries) : undefined,
           behavioral,
           historicalMemory: normalizeHistoricalAttribution(rawObj.historicalMemory),

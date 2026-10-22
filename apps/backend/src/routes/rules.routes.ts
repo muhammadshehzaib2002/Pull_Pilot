@@ -14,6 +14,7 @@ const router = Router();
 router.use(requireAuth);
 router.use('/:repoId/rules', requireRepositoryAccess('repository', 'repoId'));
 router.get('/:repoId/rules', RulesController.list);
+router.get('/:repoId/rules/check', RulesController.inspect);
 router.post('/:repoId/rules', feedbackRateLimit, RulesController.create);
 router.put('/:repoId/rules/:ruleId', feedbackRateLimit, RulesController.update);
 router.delete('/:repoId/rules/:ruleId', feedbackRateLimit, RulesController.remove);

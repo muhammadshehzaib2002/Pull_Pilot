@@ -7,6 +7,7 @@ import {
 } from './ai/finding-taxonomy';
 import { collectAddedLines, AddedLine } from './diff-lines';
 import { RE2 } from 're2-wasm';
+import { scopeMatcher, parseRuleScope, mergeGlobalGuidelines, type RuleScope } from './review-rules/resolver';
 
 export type RuleEnforcement = 'LLM' | 'DETERMINISTIC' | 'BOTH';
 export type RuleCheckStatus = 'PASS' | 'FAIL' | 'SKIPPED';
@@ -27,7 +28,7 @@ const MAX_PATTERN = 500;
 const MAX_VIOLATIONS_PER_RULE = 50;
 
 /** A validated rule, ready to persist. Nulls mean "not set for this enforcement". */
-export interface RuleInput {
+export interface RuleInput extends RuleScope {
   name: string;
   description: string | null;
   guideline: string | null;
@@ -74,6 +75,9 @@ export class RulesService {
       return { error: 'Rule body must be an object' };
     }
     const body = raw as Record<string, unknown>;
+    let scope: RuleScope;
+    try { scope = parseRuleScope(body); }
+    catch (error) { return { error: (error as Error).message }; }
 
     const name = typeof body.name === 'string' ? body.name.trim() : '';
     if (!name) return { error: 'name is required' };
@@ -131,6 +135,7 @@ export class RulesService {
         category: category as FindingCategory,
         enforcement: mode,
         enabled,
+        ...scope,
       },
     };
   }
@@ -144,12 +149,9 @@ export class RulesService {
    */
   public static mergeGuidelines(
     fileGuidelines: string[],
-    rules: Array<Pick<RuleRecord, 'name' | 'guideline' | 'enforcement'>>,
+    rules: Array<Pick<RuleRecord, 'name' | 'guideline' | 'enforcement' | 'include' | 'exclude'>>,
   ): string[] {
-    const fromRules = rules
-      .filter((rule) => rule.guideline && (rule.enforcement === 'LLM' || rule.enforcement === 'BOTH'))
-      .map((rule) => `[${rule.name}] ${rule.guideline}`);
-    return [...fileGuidelines, ...fromRules];
+    return mergeGlobalGuidelines(fileGuidelines, rules);
   }
 
   /**
@@ -171,6 +173,7 @@ export class RulesService {
       : [];
 
     for (const rule of rules) {
+      if (!rule.enabled) continue;
       if (rule.enforcement === 'LLM') {
         checks.push({ ruleId: rule.id, ruleName: rule.name, status: 'SKIPPED', violationCount: 0 });
         continue;
@@ -187,7 +190,13 @@ export class RulesService {
 
       let count = 0;
       let incomplete = false;
-      for (const line of addedLines) {
+      const matches = scopeMatcher(rule);
+      const scopedLines = addedLines.filter(line => matches(line.filename));
+      if (!scopedLines.length && (rule.include?.length || rule.exclude?.length)) {
+        checks.push({ ruleId: rule.id, ruleName: rule.name, status: 'SKIPPED', violationCount: 0 });
+        continue;
+      }
+      for (const line of scopedLines) {
         if (Date.now() >= deadline) { incomplete = true; break; }
         if (count >= MAX_VIOLATIONS_PER_RULE) break;
         if (!compiled.regex.test(line.text)) continue;

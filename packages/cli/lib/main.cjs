@@ -12,6 +12,7 @@ const HELP = `pullpilot ${version} — Pull Pilot code review on your machine
 Usage:
   pullpilot review [target] [--format text|json] [--audience human|agent] [--timeout <minutes>]
   pullpilot llm test
+  pullpilot rules check <path> [--format text|json]  inspect selection without calling a model
   pullpilot config set <key> <value>      keys: ${config.KEYS.join(', ')}  (use "-" to paste a secret)
   pullpilot config get|unset <key>
   pullpilot config show | path
@@ -131,7 +132,7 @@ async function runReview(options, io) {
   const { settings, provider, model } = buildProvider(io, backend);
   const progress = audience === 'human' && format === 'text' ? message => io.stderr.write(`• ${message}\n`) : () => {};
   const result = await engine.reviewDiff({ backend, provider, diff: collected.diff, aiprConfig,
-    signal: AbortSignal.timeout(minutes * 60_000), onProgress: progress });
+    signal: AbortSignal.timeout(minutes * 60_000), env: io.env, onProgress: progress });
   const payload = { collected, result, provider: settings.provider, model, rulesFile };
   io.stdout.write(format === 'json' ? formatJson(payload) : formatText(payload));
   return result.failures.length ? 1 : 0;
@@ -150,14 +151,40 @@ async function runLlmTest(io) {
 function runDelegate(positional, options, paths, io) {
   const [action] = positional;
   const { backend, root, aiprConfig, rulesFile } = prepare(io);
-  if (action === 'rules') { io.stdout.write(delegate.rules({ backend, aiprConfig })); return 0; }
+  if (action === 'rules') {
+    const targets = [...positional.slice(1), ...paths];
+    const collected = targets.length ? undefined : git.collectDiff(root, options);
+    const selected = targets.length ? targets : delegate.preview({ backend, collected, aiprConfig, rulesFile, env: io.env }).files.map(file => file.path);
+    io.stdout.write(delegate.rules({ backend, aiprConfig, paths: selected, env: io.env })); return 0;
+  }
   const collected = git.collectDiff(root, options);
   if (action === 'preview') {
-    io.stdout.write(JSON.stringify(delegate.preview({ backend, collected, aiprConfig, rulesFile }), null, 2) + '\n');
+    io.stdout.write(JSON.stringify(delegate.preview({ backend, collected, aiprConfig, rulesFile, env: io.env }), null, 2) + '\n');
     return 0;
   }
   if (action === 'diff') { io.stdout.write(delegate.filteredDiff({ backend, collected, aiprConfig, paths })); return 0; }
   throw new UsageError('Usage: pullpilot delegate preview|diff|rules');
+}
+
+function runRules(positional, options, io) {
+  if (positional[0] !== 'check' || positional.length !== 2) throw new UsageError('Usage: pullpilot rules check <path> [--format text|json]');
+  const format = options.format || 'text';
+  if (!['text', 'json'].includes(format)) throw new UsageError('--format must be text or json.');
+  const { backend, aiprConfig, rulesFile } = prepare(io);
+  const { resolveRules, rolloutMode } = backend('services/review-rules/resolver.js');
+  const resolved = resolveRules([positional[1]], aiprConfig.guidelines, aiprConfig.review_rules, [], rolloutMode(io.env));
+  const file = resolved.files[0];
+  const payload = { ...resolved, rulesFile: rulesFile || 'defaults', configurationSource: 'working-tree',
+    globalGuidelines: aiprConfig.guidelines, estimateScope: 'Rule text only; excludes shared policy, diff, context and provider overhead.' };
+  io.stdout.write(format === 'json' ? JSON.stringify(payload, null, 2) + '\n' : [
+    `Path: ${file.path}`, `Configuration: ${payload.rulesFile} (working tree)`, `Pack mode: ${resolved.mode}`,
+    `Packs: ${file.packIds.map((id, index) => `${id}@${file.packVersions[index]}`).join(', ') || '(none)'}`,
+    `Fallback: ${file.fallback || '(none)'}`, `Scoped owner rules: ${file.ownerRuleIds.join(', ') || '(none)'}`,
+    `Unmatched/excluded rules: ${file.excludedRuleIds.join(', ') || '(none)'}`,
+    `Rule text estimate: ${resolved.promptBytes} bytes (excludes shared policy, diff and context)`,
+    ...resolved.ownerRules, resolved.guidance,
+  ].filter(Boolean).join('\n') + '\n');
+  return 0;
 }
 
 /** Returns the process exit code: 0 ok, 1 failed, 2 bad usage. */
@@ -169,6 +196,7 @@ async function main(argv, io) {
     if (options.help || !command || command === 'help') { io.stdout.write(HELP); return 0; }
     if (command === 'review') return await runReview(options, io);
     if (command === 'config') return await runConfig(rest, io);
+    if (command === 'rules') return runRules(rest, options, io);
     if (command === 'llm' && rest[0] === 'test') return await runLlmTest(io);
     if (command === 'delegate') return runDelegate(rest, options, paths, io);
     throw new UsageError(`Unknown command: ${command}. Run pullpilot --help.`);

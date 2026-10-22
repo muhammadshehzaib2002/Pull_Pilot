@@ -16,10 +16,12 @@ This prints JSON: the review target, the files to review with their change type,
 ## Step 2: Load the rules
 
 ```bash
-pullpilot delegate rules
+pullpilot delegate rules $ARGUMENTS -- <path> [<path>...]
 ```
 
-Follow these rules for the whole review. They include the repository's own guidelines and severity threshold.
+Request rules for each related group using the same target arguments as Step 1.
+Follow shared policy throughout and apply language guidance and scoped owner
+rules only to their listed target files. The output includes severity thresholds.
 
 ## Step 3: Read the changes
 

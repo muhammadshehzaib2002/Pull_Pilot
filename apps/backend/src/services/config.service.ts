@@ -2,6 +2,7 @@ import YAML from 'yaml';
 import { GitHubService } from './github.service';
 import { normalizeSeverity } from './ai/finding-taxonomy';
 import { CONTEXT_MAX_FILES, CONTEXT_MAX_HOPS, CONTEXT_MAX_TOKENS } from '../utils/constants';
+import { parseReviewRules, ReviewRulesConfigError, type ReviewRulesConfig } from './review-rules/resolver';
 
 /**
  * Accepted values for `min_severity` in .aipr.yml, lowest to highest.
@@ -68,6 +69,7 @@ export interface AiPrConfig {
   summarize: boolean;
   context: ContextConfig;
   security: SecurityConfig;
+  review_rules?: ReviewRulesConfig;
 }
 
 export const DEFAULT_AIPR_CONFIG: AiPrConfig = {
@@ -217,6 +219,7 @@ export class ConfigService {
       const version = typeof parsed.version === 'number' ? parsed.version : DEFAULT_AIPR_CONFIG.version;
       const context = parseContextConfig(parsed.context);
       const security = parseSecurityConfig(parsed.security);
+      const review_rules = parseReviewRules(parsed.review_rules);
 
       return {
         version,
@@ -227,8 +230,11 @@ export class ConfigService {
         summarize,
         context,
         security,
+        ...(review_rules ? { review_rules } : {}),
       };
     } catch (err) {
+      if (err instanceof ReviewRulesConfigError) throw err;
+      if (/^\s*review_rules\s*:/m.test(yamlString)) throw new ReviewRulesConfigError('review_rules YAML could not be parsed');
       console.warn('⚠️ Failed to parse .aipr.yml YAML content, falling back to default config:', (err as Error).message);
       return { ...DEFAULT_AIPR_CONFIG };
     }
@@ -251,7 +257,8 @@ export class ConfigService {
           console.log(`📄 Loaded repository config from: ${configPath} (${owner}/${repo})`);
           return this.parseConfigYaml(rawContent);
         }
-      } catch {
+      } catch (error) {
+        if (error instanceof ReviewRulesConfigError) throw error;
         // Try next candidate
       }
     }
