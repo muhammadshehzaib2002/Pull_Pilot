@@ -14,7 +14,7 @@ function args(argv) {
     if (!/^--[a-z-]+$/.test(argv[i]) || !argv[i + 1] || argv[i + 1].startsWith('--') || result[argv[i].slice(2)] !== undefined) throw new Error('Expected unique --option value pairs');
     result[argv[i].slice(2)] = argv[i + 1];
   }
-  const allowed = new Set(['mode', 'out', 'provider', 'limit', 'repetitions', 'timeout-ms', 'max-failures', 'family', 'domain', 'corpus', 'case', 'cases', 'rates', 'run', 'labels', 'input', 'seed', 'left', 'right', 'snapshot', 'delay-ms']);
+  const allowed = new Set(['mode', 'out', 'provider', 'limit', 'repetitions', 'timeout-ms', 'max-failures', 'family', 'domain', 'corpus', 'case', 'cases', 'rates', 'run', 'labels', 'input', 'seed', 'left', 'right', 'snapshot', 'delay-ms', 'strategy']);
   for (const key of Object.keys(result)) if (!allowed.has(key)) throw new Error(`Unknown option: ${key}`);
   return result;
 }
@@ -65,6 +65,7 @@ async function main() {
   const opts = args(process.argv.slice(2));
   const corpusPath = path.resolve(opts.corpus || defaultCorpusPath);
   const mode = opts.mode || 'scanners';
+  if (opts.strategy && !['single', 'grouped'].includes(opts.strategy)) throw new Error('Strategy must be single or grouped');
   if (!['scanners', 'live', 'score', 'import', 'export', 'compare'].includes(mode)) throw new Error('Invalid mode');
   const corpus = read(corpusPath);
   if (mode === 'compare') {
@@ -149,7 +150,7 @@ async function main() {
     run.scope = imported.scope || 'External reviewer; see input file';
     if (imported.results.length !== selected.length * repetitions) throw new Error('External results must include every planned case/repetition, including failures');
   }
-  let provider, runSecurityProbes, deduplicate, bindFindingAnchors, assessRisk, config, DiffFilterService;
+  let provider, runSecurityProbes, deduplicate, bindFindingAnchors, assessRisk, config, DiffFilterService, grouping;
   if (mode !== 'import') {
     // Load model configuration before modules which snapshot process.env.
     if (mode === 'live') require('dotenv').config({ path: path.join(root, '.env.benchmark'), quiet: true });
@@ -165,6 +166,11 @@ async function main() {
     ({ assessRisk } = backend('services/security/risk-engine.js'));
     ({ DiffFilterService } = backend('services/diff-filter.service.js'));
     config = backend('services/config.service.js').DEFAULT_AIPR_CONFIG;
+    if (mode === 'live' && opts.strategy === 'grouped') {
+      grouping = backend('services/review-groups.js');
+      run.strategy = 'grouped';
+      run.scope += ' Uses production related-file planning and per-group context ordering; excludes durable database checkpoints.';
+    }
     if (mode === 'live') {
       const choices = { OPENAI: ['OPENAI_API_KEY', 'openai', 'OpenAi'], GEMINI: ['GEMINI_API_KEY', 'gemini', 'Gemini'],
         CLAUDE: ['ANTHROPIC_API_KEY', 'claude', 'Claude'], GROK: ['GROK_API_KEY', 'grok', 'Grok'],
@@ -210,9 +216,20 @@ async function main() {
           if (provider) {
             const aiStart = performance.now();
             try {
-              modelFindings = await provider.analyzeCode(filtered, input.customRules, input.context,
-                { signal: AbortSignal.timeout(timeoutMs), onPromptBudget: receipt => { result.promptBudget = receipt; }, onUsage: usage => result.usage.push(
-                  run.adapter === 'GROK' && run.provider === 'GROQ' ? { ...usage, provider: 'GROQ' } : usage) });
+              const options = { signal: AbortSignal.timeout(timeoutMs), onPromptBudget: receipt => { result.promptBudget = receipt; }, onUsage: usage => result.usage.push(
+                run.adapter === 'GROK' && run.provider === 'GROQ' ? { ...usage, provider: 'GROQ' } : usage) };
+              if (grouping) {
+                const plan = grouping.planReviewGroups(filtered, [], input.context);
+                result.reviewCoverage = grouping.coverageForPlan(plan);
+                if (plan.files.some(file => file.reason === 'GROUP_LIMIT')) throw new Error('Review group cap exceeded');
+                for (const group of plan.groups) {
+                  const findings = await provider.analyzeCode(group.diff, input.customRules, grouping.contextForReviewGroup(input.context, group), options);
+                  modelFindings.push(...findings);
+                  for (const file of result.reviewCoverage.files) if (file.groupId === group.id) file.status = 'REVIEWED';
+                  result.reviewCoverage.completedGroups++;
+                }
+                result.reviewCoverage = grouping.finishCoverage(result.reviewCoverage);
+              } else modelFindings = await provider.analyzeCode(filtered, input.customRules, input.context, options);
             } finally { result.aiDurationMs = performance.now() - aiStart; }
           }
           const findings = deduplicate(bindFindingAnchors([

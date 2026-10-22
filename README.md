@@ -9,6 +9,9 @@ changes, including reconstructions from six pinned public bug-fix PRs. It suppor
 offline scanners, live AI runs, usage/cost accounting, explicit finding adjudication,
 and matched-input competitor imports. The checked-in scanner baseline is not a
 measurement of full AI review accuracy.
+An [Alibaba Open Code Review pilot](benchmarks/results/alibaba-pilot-20261022/README.md)
+adds a pinned local comparison runner and audited Gemini results, including
+provider failures and unattempted cases.
 Fifty domain regressions cover payments, orders, products, disposable SQLite
 databases, and faulty tests; each has an executable reproduction and fixed control.
 

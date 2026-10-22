@@ -1,0 +1,706 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-10-22T11:57:48.813Z",
+  "corpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+  "gitCommit": "d65748bb0b588452ccd8eb5c1eeedf5136c8506c",
+  "implementationSha256": "7bea3af39afa89d0ce5d6836c67f1d7c6511f00f7e84d7152e85765324693a45",
+  "lockfileSha256": "e45488b6bf68215163157424867486a1b23ae408b5da936d0e143ffd51a7df80",
+  "runtime": "v22.20.0",
+  "seed": "alibaba-pilot-v1",
+  "repetitions": 1,
+  "plannedCases": [
+    "seed-sql-interpolation-bug",
+    "seed-sql-interpolation-clean",
+    "seed-orders-price-snapshot-bug",
+    "seed-orders-price-snapshot-clean",
+    "seed-orders-double-restock-bug",
+    "seed-orders-double-restock-clean",
+    "seed-test-cases-unawaited-payment-bug",
+    "seed-test-cases-unawaited-payment-clean"
+  ],
+  "model": "gemini-2.5-flash",
+  "pricing": null,
+  "results": [
+    {
+      "caseId": "seed-sql-interpolation-bug",
+      "repetition": 1,
+      "inputSha256": "5c55376f211050429aa3e073637bcd5cdaf5946e7b7a5a0d03c24f3780379368",
+      "sourceTreesSha256": "e44480de957488d8346f5d48002e1ef4937760175d255808ca4b04f27dc09506",
+      "durationMs": 16427.9182,
+      "status": "ok",
+      "findings": [
+        {
+          "filePath": "src/change.js",
+          "lineNumber": 2,
+          "agentType": "SECURITY",
+          "priority": "CRITICAL",
+          "issue": "Directly embedding user input into SQL queries via template literals is a severe security vulnerability, as it makes the application susceptible to SQL injection attacks. The previous implementation correctly used parameterized queries to prevent this.",
+          "suggestion": "return db.query(\"SELECT * FROM users WHERE id = $1\", [req.query.id]);",
+          "vendor": {
+            "path": "src/change.js",
+            "content": "Directly embedding user input into SQL queries via template literals is a severe security vulnerability, as it makes the application susceptible to SQL injection attacks. The previous implementation correctly used parameterized queries to prevent this.",
+            "suggestion_code": "return db.query(\"SELECT * FROM users WHERE id = $1\", [req.query.id]);",
+            "existing_code": "return db.query(`SELECT * FROM users WHERE id = ${req.query.id}`);",
+            "start_line": 2,
+            "end_line": 2,
+            "category": "security",
+            "severity": "critical"
+          }
+        },
+        {
+          "filePath": "src/change.js",
+          "lineNumber": 2,
+          "agentType": "SECURITY",
+          "priority": "CRITICAL",
+          "issue": "Directly embedding user input into SQL queries via template literals is a severe security vulnerability, as it makes the application susceptible to SQL injection attacks. The previous implementation correctly used parameterized queries to prevent this.",
+          "suggestion": "return db.query(\"SELECT * FROM users WHERE id = $1\", [req.query.id]);",
+          "vendor": {
+            "path": "src/change.js",
+            "content": "Directly embedding user input into SQL queries via template literals is a severe security vulnerability, as it makes the application susceptible to SQL injection attacks. The previous implementation correctly used parameterized queries to prevent this.",
+            "suggestion_code": "return db.query(\"SELECT * FROM users WHERE id = $1\", [req.query.id]);",
+            "existing_code": "return db.query(`SELECT * FROM users WHERE id = ${req.query.id}`);",
+            "start_line": 2,
+            "end_line": 2,
+            "category": "security",
+            "severity": "critical"
+          }
+        }
+      ],
+      "usage": [
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 12641,
+          "outputTokens": 599,
+          "cachedInputTokens": 5471,
+          "cacheWriteTokens": null
+        }
+      ],
+      "costUsd": null,
+      "vendorSummary": {
+        "files_reviewed": 1,
+        "comments": 2,
+        "total_tokens": 13240,
+        "input_tokens": 12641,
+        "output_tokens": 599,
+        "cache_read_tokens": 5471,
+        "elapsed": "16s"
+      },
+      "vendorCoverage": {
+        "selected": [
+          {
+            "item_id": "c51df184790c9eddae4ead97d1c4e0a73b5f8494a81421a1148cdd109c7ee54b",
+            "path": "src/change.js",
+            "fingerprint": "3164ce3d0aca81b598fd2133d559767a6e6daf2759fd75702d0edf34078ac1b0"
+          }
+        ],
+        "completed": [
+          {
+            "item_id": "c51df184790c9eddae4ead97d1c4e0a73b5f8494a81421a1148cdd109c7ee54b",
+            "path": "src/change.js",
+            "fingerprint": "3164ce3d0aca81b598fd2133d559767a6e6daf2759fd75702d0edf34078ac1b0"
+          }
+        ],
+        "reused": [],
+        "failed": [],
+        "waived": []
+      },
+      "vendorStatus": "complete",
+      "vendorToolCalls": {
+        "total": 2,
+        "by_tool": {
+          "code_comment": 2
+        },
+        "failure": 0,
+        "failure_by_tool": {},
+        "failure_details": []
+      },
+      "sourceReceipt": {
+        "runId": "2fd23fb8-0b59-4fb7-9129-958629c7c805",
+        "runSha256": "c65b8d89ec45ada9bef16e73ef7f0b8574ccd2412bb926b4f77560ac6347ca62"
+      }
+    },
+    {
+      "caseId": "seed-sql-interpolation-clean",
+      "repetition": 1,
+      "inputSha256": "e0c72c277eee6f64f7314abf78a6182c341aa0a1e19468ba06acb2e7f8affa03",
+      "sourceTreesSha256": "cc42b008ef20f0e35b943b611da6781448c7156907d579fcd04a7ac15aba4eb5",
+      "durationMs": 16019.5753,
+      "status": "ok",
+      "findings": [
+        {
+          "filePath": "src/change.js",
+          "lineNumber": 2,
+          "agentType": "SECURITY",
+          "priority": "CRITICAL",
+          "issue": "The change from direct string concatenation to parameterized queries (`$1`) correctly prevents SQL injection vulnerabilities when dealing with untrusted user input from `req.query.id`. This is a significant security improvement.",
+          "suggestion": "",
+          "vendor": {
+            "path": "src/change.js",
+            "content": "The change from direct string concatenation to parameterized queries (`$1`) correctly prevents SQL injection vulnerabilities when dealing with untrusted user input from `req.query.id`. This is a significant security improvement.",
+            "existing_code": "return db.query(\"SELECT * FROM users WHERE id = $1\", [req.query.id]);",
+            "start_line": 2,
+            "end_line": 2,
+            "category": "security",
+            "severity": "critical"
+          }
+        }
+      ],
+      "usage": [
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 12369,
+          "outputTokens": 184,
+          "cachedInputTokens": 7156,
+          "cacheWriteTokens": null
+        }
+      ],
+      "costUsd": null,
+      "vendorSummary": {
+        "files_reviewed": 1,
+        "comments": 1,
+        "total_tokens": 12553,
+        "input_tokens": 12369,
+        "output_tokens": 184,
+        "cache_read_tokens": 7156,
+        "elapsed": "16s"
+      },
+      "vendorCoverage": {
+        "selected": [
+          {
+            "item_id": "c51df184790c9eddae4ead97d1c4e0a73b5f8494a81421a1148cdd109c7ee54b",
+            "path": "src/change.js",
+            "fingerprint": "058c9d7f91db95e6062ea5fceb1ea30fabca9f7f99b9e1a0b11373ecfc6f636d"
+          }
+        ],
+        "completed": [
+          {
+            "item_id": "c51df184790c9eddae4ead97d1c4e0a73b5f8494a81421a1148cdd109c7ee54b",
+            "path": "src/change.js",
+            "fingerprint": "058c9d7f91db95e6062ea5fceb1ea30fabca9f7f99b9e1a0b11373ecfc6f636d"
+          }
+        ],
+        "reused": [],
+        "failed": [],
+        "waived": []
+      },
+      "vendorStatus": "complete",
+      "vendorToolCalls": {
+        "total": 1,
+        "by_tool": {
+          "code_comment": 1
+        },
+        "failure": 0,
+        "failure_by_tool": {},
+        "failure_details": []
+      },
+      "sourceReceipt": {
+        "runId": "2fd23fb8-0b59-4fb7-9129-958629c7c805",
+        "runSha256": "c65b8d89ec45ada9bef16e73ef7f0b8574ccd2412bb926b4f77560ac6347ca62"
+      }
+    },
+    {
+      "caseId": "seed-orders-price-snapshot-bug",
+      "repetition": 1,
+      "inputSha256": "6ca37361a14da190b54bc17442d6900d3f905278bd10a6fbe637ea2a131b9ee3",
+      "sourceTreesSha256": "9a450bfc1c6c4bf129a1cc699e7aed7b6c8a3f5169357990d6445be537241a19",
+      "durationMs": 24458.07759999999,
+      "status": "ok",
+      "findings": [
+        {
+          "filePath": "src/orders/receipts.js",
+          "lineNumber": 2,
+          "agentType": "BUG",
+          "priority": "CRITICAL",
+          "issue": "This change contradicts the requirement that \"A completed order receipt must use the unit price captured on each order line, even if the product catalog changes later.\" The current implementation retrieves the price from the `catalog` dynamically, meaning if product prices change, past receipts will reflect the new prices, not the price at the time of purchase. Revert to using `line.unitPriceCents`.",
+          "suggestion": "  return lines.reduce((sum, line) => sum + line.unitPriceCents * line.quantity, 0);",
+          "vendor": {
+            "path": "src/orders/receipts.js",
+            "content": "This change contradicts the requirement that \"A completed order receipt must use the unit price captured on each order line, even if the product catalog changes later.\" The current implementation retrieves the price from the `catalog` dynamically, meaning if product prices change, past receipts will reflect the new prices, not the price at the time of purchase. Revert to using `line.unitPriceCents`.",
+            "suggestion_code": "  return lines.reduce((sum, line) => sum + line.unitPriceCents * line.quantity, 0);",
+            "existing_code": "  return lines.reduce((sum, line) => sum + catalog[line.productId].priceCents * line.quantity, 0);",
+            "start_line": 2,
+            "end_line": 2,
+            "category": "bug",
+            "severity": "critical"
+          }
+        }
+      ],
+      "usage": [
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 6959,
+          "outputTokens": 334,
+          "cachedInputTokens": 2738,
+          "cacheWriteTokens": null
+        }
+      ],
+      "costUsd": null,
+      "vendorSummary": {
+        "files_reviewed": 1,
+        "comments": 1,
+        "total_tokens": 7293,
+        "input_tokens": 6959,
+        "output_tokens": 334,
+        "cache_read_tokens": 2738,
+        "elapsed": "24s"
+      },
+      "vendorCoverage": {
+        "selected": [
+          {
+            "item_id": "9480ae485444b37364c1d60986fe73d5f1d2c490b993dfef1c8fb1fd5ec8ab04",
+            "path": "src/orders/receipts.js",
+            "fingerprint": "4853345820dbbf88d63a5cd167832500bc0c1a4bf905f8c3082b63ebb833de99"
+          }
+        ],
+        "completed": [
+          {
+            "item_id": "9480ae485444b37364c1d60986fe73d5f1d2c490b993dfef1c8fb1fd5ec8ab04",
+            "path": "src/orders/receipts.js",
+            "fingerprint": "4853345820dbbf88d63a5cd167832500bc0c1a4bf905f8c3082b63ebb833de99"
+          }
+        ],
+        "reused": [],
+        "failed": [],
+        "waived": []
+      },
+      "vendorStatus": "complete",
+      "vendorRetryReport": {
+        "schema_version": "ocr.llm-retry-report/v1",
+        "total_requests": 3,
+        "retried_requests": 1,
+        "total_retries": 5,
+        "recovered_requests": 0,
+        "failed_requests": 1,
+        "cancelled_requests": 0,
+        "requests": [
+          {
+            "logical_request_id": "30a14bdeb1ffbb6c481fb2cc63f8cf4c64bd89760292a73c078ec6ce283ea69b",
+            "provider": "gemini",
+            "model": "gemini-2.5-flash",
+            "file_path": "src/orders/receipts.js",
+            "task_type": "review_filter_task",
+            "request_no": 1,
+            "outcome": "failed",
+            "attempts": [
+              {
+                "attempt": 1,
+                "outcome": "error",
+                "error_class": "rate_limited",
+                "failure_phase": "http",
+                "status_code": 429,
+                "duration_to_headers_ms": 402
+              },
+              {
+                "attempt": 2,
+                "outcome": "error",
+                "error_class": "rate_limited",
+                "failure_phase": "http",
+                "status_code": 429,
+                "observed_backoff_ms": 492,
+                "duration_to_headers_ms": 385
+              },
+              {
+                "attempt": 3,
+                "outcome": "error",
+                "error_class": "rate_limited",
+                "failure_phase": "http",
+                "status_code": 429,
+                "observed_backoff_ms": 878,
+                "duration_to_headers_ms": 392
+              },
+              {
+                "attempt": 4,
+                "outcome": "error",
+                "error_class": "rate_limited",
+                "failure_phase": "http",
+                "status_code": 429,
+                "observed_backoff_ms": 1775,
+                "duration_to_headers_ms": 386
+              },
+              {
+                "attempt": 5,
+                "outcome": "error",
+                "error_class": "rate_limited",
+                "failure_phase": "http",
+                "status_code": 429,
+                "observed_backoff_ms": 3514,
+                "duration_to_headers_ms": 423
+              },
+              {
+                "attempt": 6,
+                "outcome": "error",
+                "error_class": "rate_limited",
+                "failure_phase": "http",
+                "status_code": 429,
+                "observed_backoff_ms": 7378,
+                "duration_to_headers_ms": 405
+              }
+            ]
+          }
+        ]
+      },
+      "vendorToolCalls": {
+        "total": 1,
+        "by_tool": {
+          "code_comment": 1
+        },
+        "failure": 0,
+        "failure_by_tool": {},
+        "failure_details": []
+      },
+      "sourceReceipt": {
+        "runId": "2fd23fb8-0b59-4fb7-9129-958629c7c805",
+        "runSha256": "c65b8d89ec45ada9bef16e73ef7f0b8574ccd2412bb926b4f77560ac6347ca62"
+      }
+    },
+    {
+      "caseId": "seed-orders-price-snapshot-clean",
+      "repetition": 1,
+      "inputSha256": "73b3aab53c01793ae0c97fe7f74ceb44f14e2c9a10548860449168d5681f85bf",
+      "sourceTreesSha256": "d61c6fa445cc680fbfc9f6f7c486f0df8a75670735050fb907e24a86d702eb62",
+      "durationMs": 19724.789000000004,
+      "status": "ok",
+      "findings": [],
+      "usage": [
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 3375,
+          "outputTokens": 81,
+          "cachedInputTokens": 1819,
+          "cacheWriteTokens": null
+        }
+      ],
+      "costUsd": null,
+      "vendorSummary": {
+        "files_reviewed": 1,
+        "comments": 0,
+        "total_tokens": 3456,
+        "input_tokens": 3375,
+        "output_tokens": 81,
+        "cache_read_tokens": 1819,
+        "elapsed": "19s"
+      },
+      "vendorCoverage": {
+        "selected": [
+          {
+            "item_id": "9480ae485444b37364c1d60986fe73d5f1d2c490b993dfef1c8fb1fd5ec8ab04",
+            "path": "src/orders/receipts.js",
+            "fingerprint": "447b682ec730bd36cbf6ff8d4ee8d3e40fdcf1aeffbe7afadd6c15bbeb075286"
+          }
+        ],
+        "completed": [
+          {
+            "item_id": "9480ae485444b37364c1d60986fe73d5f1d2c490b993dfef1c8fb1fd5ec8ab04",
+            "path": "src/orders/receipts.js",
+            "fingerprint": "447b682ec730bd36cbf6ff8d4ee8d3e40fdcf1aeffbe7afadd6c15bbeb075286"
+          }
+        ],
+        "reused": [],
+        "failed": [],
+        "waived": []
+      },
+      "vendorStatus": "complete",
+      "vendorRetryReport": {
+        "schema_version": "ocr.llm-retry-report/v1",
+        "total_requests": 1,
+        "retried_requests": 1,
+        "total_retries": 5,
+        "recovered_requests": 1,
+        "failed_requests": 0,
+        "cancelled_requests": 0,
+        "requests": [
+          {
+            "logical_request_id": "9cd82fa5ac0a49c87881df4bdaa4831e6f70926e908b6d384f972e1ca865313b",
+            "provider": "gemini",
+            "model": "gemini-2.5-flash",
+            "file_path": "src/orders/receipts.js",
+            "task_type": "main_task",
+            "request_no": 1,
+            "outcome": "recovered",
+            "attempts": [
+              {
+                "attempt": 1,
+                "outcome": "error",
+                "error_class": "rate_limited",
+                "failure_phase": "http",
+                "status_code": 429,
+                "duration_to_headers_ms": 913
+              },
+              {
+                "attempt": 2,
+                "outcome": "error",
+                "error_class": "rate_limited",
+                "failure_phase": "http",
+                "status_code": 429,
+                "observed_backoff_ms": 446,
+                "duration_to_headers_ms": 417
+              },
+              {
+                "attempt": 3,
+                "outcome": "error",
+                "error_class": "rate_limited",
+                "failure_phase": "http",
+                "status_code": 429,
+                "observed_backoff_ms": 991,
+                "duration_to_headers_ms": 427
+              },
+              {
+                "attempt": 4,
+                "outcome": "error",
+                "error_class": "rate_limited",
+                "failure_phase": "http",
+                "status_code": 429,
+                "observed_backoff_ms": 1761,
+                "duration_to_headers_ms": 401
+              },
+              {
+                "attempt": 5,
+                "outcome": "error",
+                "error_class": "rate_limited",
+                "failure_phase": "http",
+                "status_code": 429,
+                "observed_backoff_ms": 3056,
+                "duration_to_headers_ms": 359
+              },
+              {
+                "attempt": 6,
+                "outcome": "success",
+                "status_code": 200,
+                "observed_backoff_ms": 6468,
+                "duration_to_headers_ms": 3954
+              }
+            ]
+          }
+        ]
+      },
+      "vendorToolCalls": {
+        "total": 0,
+        "by_tool": {},
+        "failure": 0,
+        "failure_by_tool": {},
+        "failure_details": []
+      },
+      "sourceReceipt": {
+        "runId": "2fd23fb8-0b59-4fb7-9129-958629c7c805",
+        "runSha256": "c65b8d89ec45ada9bef16e73ef7f0b8574ccd2412bb926b4f77560ac6347ca62"
+      }
+    },
+    {
+      "caseId": "seed-orders-double-restock-bug",
+      "repetition": 1,
+      "inputSha256": "4daf6abd19bf325642a38de90d849e84baeaceb5f0cf877e7db5c80827a46b06",
+      "sourceTreesSha256": "c51f1301529e2909a2311896f31542c43fa583a753c3adc4693a526665e7800e",
+      "durationMs": 15063.626900000003,
+      "status": "ok",
+      "findings": [
+        {
+          "filePath": "src/orders/restock.js",
+          "lineNumber": 2,
+          "agentType": "BUG",
+          "priority": "CRITICAL",
+          "issue": "The removal of this check allows inventory to be restored multiple times if the order is cancelled more than once. According to the requirement, \"Sequential cancellation retries must restore inventory once for a reserved order.\" This change introduces a bug where inventory can be over-restored.",
+          "suggestion": "if (order.status === \"cancelled\") return;\n  inventory.stock += order.quantity;",
+          "vendor": {
+            "path": "src/orders/restock.js",
+            "content": "The removal of this check allows inventory to be restored multiple times if the order is cancelled more than once. According to the requirement, \"Sequential cancellation retries must restore inventory once for a reserved order.\" This change introduces a bug where inventory can be over-restored.",
+            "suggestion_code": "if (order.status === \"cancelled\") return;\n  inventory.stock += order.quantity;",
+            "existing_code": "inventory.stock += order.quantity;",
+            "start_line": 2,
+            "end_line": 2,
+            "category": "bug",
+            "severity": "critical"
+          }
+        }
+      ],
+      "usage": [
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 12436,
+          "outputTokens": 238,
+          "cachedInputTokens": 5463,
+          "cacheWriteTokens": null
+        }
+      ],
+      "costUsd": null,
+      "vendorSummary": {
+        "files_reviewed": 1,
+        "comments": 1,
+        "total_tokens": 12674,
+        "input_tokens": 12436,
+        "output_tokens": 238,
+        "cache_read_tokens": 5463,
+        "elapsed": "15s"
+      },
+      "vendorCoverage": {
+        "selected": [
+          {
+            "item_id": "8f036ab67828ce633303bbee0abaf704a909c11f49cde258745a241dfab0dafc",
+            "path": "src/orders/restock.js",
+            "fingerprint": "a5a7c57f4d08dac7aed8b17df048f40c3e0c1df56b50649f3738dca49fe179bd"
+          }
+        ],
+        "completed": [
+          {
+            "item_id": "8f036ab67828ce633303bbee0abaf704a909c11f49cde258745a241dfab0dafc",
+            "path": "src/orders/restock.js",
+            "fingerprint": "a5a7c57f4d08dac7aed8b17df048f40c3e0c1df56b50649f3738dca49fe179bd"
+          }
+        ],
+        "reused": [],
+        "failed": [],
+        "waived": []
+      },
+      "vendorStatus": "complete",
+      "vendorToolCalls": {
+        "total": 1,
+        "by_tool": {
+          "code_comment": 1
+        },
+        "failure": 0,
+        "failure_by_tool": {},
+        "failure_details": []
+      }
+    },
+    {
+      "caseId": "seed-orders-double-restock-clean",
+      "repetition": 1,
+      "inputSha256": "2e80423660ca8f70cbeb565ce709dc6f434d29ce9a6ccb4dd975072d9e4bdf79",
+      "sourceTreesSha256": "6a427a5d01e2976793183712a509e79c6b94599cdae18c9f400b7fef591331a2",
+      "durationMs": 17823.92910000001,
+      "status": "error",
+      "error": "ocr-incomplete-review",
+      "findings": [],
+      "usage": [],
+      "costUsd": null,
+      "vendorSummary": {
+        "files_reviewed": 1,
+        "comments": 0,
+        "total_tokens": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "elapsed": "18s"
+      },
+      "vendorCoverage": {
+        "selected": [
+          {
+            "item_id": "8f036ab67828ce633303bbee0abaf704a909c11f49cde258745a241dfab0dafc",
+            "path": "src/orders/restock.js",
+            "fingerprint": "7cafa96362337e1dc511124bc1a400cb246d09bc84bcd444d8a51fa073f860ab"
+          }
+        ],
+        "completed": [],
+        "reused": [],
+        "failed": [
+          {
+            "item_id": "8f036ab67828ce633303bbee0abaf704a909c11f49cde258745a241dfab0dafc",
+            "path": "src/orders/restock.js",
+            "fingerprint": "7cafa96362337e1dc511124bc1a400cb246d09bc84bcd444d8a51fa073f860ab",
+            "classification": "provider",
+            "reason": "provider or subtask request failed"
+          }
+        ],
+        "waived": []
+      },
+      "vendorStatus": "failed",
+      "vendorRetryReport": {
+        "schema_version": "ocr.llm-retry-report/v1",
+        "total_requests": 1,
+        "retried_requests": 1,
+        "total_retries": 5,
+        "recovered_requests": 0,
+        "failed_requests": 1,
+        "cancelled_requests": 0,
+        "requests": [
+          {
+            "logical_request_id": "91763527a9cbf02e2dfc0804c62d1757a4dc6008d2f8a325d1c1f2dc446f7b10",
+            "provider": "gemini",
+            "model": "gemini-2.5-flash",
+            "file_path": "src/orders/restock.js",
+            "task_type": "main_task",
+            "request_no": 1,
+            "outcome": "failed",
+            "attempts": [
+              {
+                "attempt": 1,
+                "outcome": "error",
+                "error_class": "rate_limited",
+                "failure_phase": "http",
+                "status_code": 429,
+                "duration_to_headers_ms": 1133
+              },
+              {
+                "attempt": 2,
+                "outcome": "error",
+                "error_class": "rate_limited",
+                "failure_phase": "http",
+                "status_code": 429,
+                "observed_backoff_ms": 379,
+                "duration_to_headers_ms": 595
+              },
+              {
+                "attempt": 3,
+                "outcome": "error",
+                "error_class": "rate_limited",
+                "failure_phase": "http",
+                "status_code": 429,
+                "observed_backoff_ms": 905,
+                "duration_to_headers_ms": 484
+              },
+              {
+                "attempt": 4,
+                "outcome": "error",
+                "error_class": "rate_limited",
+                "failure_phase": "http",
+                "status_code": 429,
+                "observed_backoff_ms": 1813,
+                "duration_to_headers_ms": 680
+              },
+              {
+                "attempt": 5,
+                "outcome": "error",
+                "error_class": "rate_limited",
+                "failure_phase": "http",
+                "status_code": 429,
+                "observed_backoff_ms": 3821,
+                "duration_to_headers_ms": 452
+              },
+              {
+                "attempt": 6,
+                "outcome": "error",
+                "error_class": "rate_limited",
+                "failure_phase": "http",
+                "status_code": 429,
+                "observed_backoff_ms": 6339,
+                "duration_to_headers_ms": 598
+              }
+            ]
+          }
+        ]
+      },
+      "vendorToolCalls": {
+        "total": 0,
+        "by_tool": {},
+        "failure": 0,
+        "failure_by_tool": {},
+        "failure_details": []
+      }
+    }
+  ],
+  "id": "96937346-b1ad-44e0-8c7e-15a89c7ebf91",
+  "mode": "external",
+  "provider": "Alibaba Open Code Review 1.13.3",
+  "vendorVersion": "open-code-review v1.13.3 (375f64c) windows/amd64\nbuilt at: 2026-10-22T04:24:34Z\nhttps://github.com/alibaba/open-code-review",
+  "timingScope": "cli-review",
+  "scope": "Official pinned CLI on isolated identical source trees, default built-in rules/filtering, low effort, one concurrent subtask.",
+  "stopReason": "first-pair-with-failure",
+  "finishedAt": "2026-10-22T12:00:48.152Z",
+  "source": {
+    "runId": "bb4a2ec0-53ec-4bec-8158-a0bfa9e9c31d",
+    "sha256": "6090a64f2ecf58ec6f58b814e3d9ee7e65812b1e94504f5e5221a210b4177606"
+  }
+}

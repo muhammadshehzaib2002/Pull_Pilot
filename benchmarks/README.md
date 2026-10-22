@@ -213,6 +213,75 @@ metrics are separate. Pending adjudication withholds final recall/precision;
 no predictions means precision is unavailable. Repetitions are not independent
 new bugs. No significance or production-accuracy claim is implied.
 
+## Alibaba Open Code Review comparison
+
+The Windows AMD64 pilot runner uses a checksum-pinned official OCR 1.13.3 binary,
+isolated local Git repositories, the existing frozen corpus and existing scoring.
+Its plan is in [alibaba-comparison-plan.md](../docs/alibaba-comparison-plan.md).
+The default panel contains four authored bugs and their four paired fixes. It is
+a development pilot, not an independent holdout or production accuracy estimate.
+
+Place the official `opencodereview-windows-amd64.exe` release asset at
+`.benchmark-runs/alibaba-tools/ocr-v1.13.3.exe` or pass `--ocr-exe <absolute-path>`.
+The runner checks its release digest and version before doing paid work. It does
+not install globally or use your normal OCR settings. See the
+[official release](https://github.com/alibaba/open-code-review/releases/tag/v1.13.3)
+for assets and checksums.
+
+```powershell
+# No AI calls: construct and inspect the isolated frozen before/after repositories.
+npm run benchmark:alibaba -- --mode prepare --out .benchmark-runs/alibaba-prepared
+
+# Paid: use the existing GEMINI_API_KEY and optional GEMINI_MODEL in .env.benchmark.
+# Build the backend first. Keep output fresh; original attempts are never overwritten.
+npm run build --workspace=apps/backend
+npm run benchmark:alibaba -- --mode run --out .benchmark-runs/alibaba-pilot
+
+# Source-audit both tools' labels.json, then regenerate scores and the comparison.
+npm run benchmark:alibaba -- --mode report --out .benchmark-runs/alibaba-pilot
+```
+
+`--provider GROK` uses an actual xAI key, `GROK_MODEL`, and OCR's `xai` provider.
+Groq-style keys are rejected rather than silently sent to xAI. Do not put keys on
+the command line. `--cases <file>` accepts 1–20 unique IDs from the chosen
+`--corpus <file>`. The default total process deadline is 120 seconds per reviewer
+per case; `--timeout-ms` accepts 1,000–300,000 milliseconds. OCR also has a
+two-minute subtask deadline and a 60,000-token aggregate budget. Its budget is a
+pre-round check, not a hard per-request token or currency limit; its own SDK retry
+policy remains active. The runner stops after the first pair containing a failure.
+
+Every vendor comment is retained, including duplicates and optional advice.
+Successful exit alone is insufficient: the expected changed paths must be
+completed in OCR's versioned coverage manifest and its model/provider must match.
+Missing/partial manifests, budget stops and provider failures remain failures.
+No customer repository, upstream PR, database or user shell configuration is used.
+The selected key is passed in the child environment and is not saved to profiles.
+
+`plan.private.json` preserves input hashes, tree hashes, settings and the complete
+selection. Invocation receipts are written before dispatch. A process interrupted
+after dispatch has an uncertain outcome and must be investigated before any new
+run. `--reuse-native <run.json>` explicitly reuses matching native results,
+including failures, without another paid native call; model, provider, corpus,
+implementation and input hashes must match. It does not resume/replay OCR calls.
+Original setup failures and corrected runs stay separate.
+
+An explicitly planned continuation may also pass `--reuse-vendor <run.json>`.
+This preserves all saved vendor rows, including failures, only when the adjacent
+`plan.private.json` confirms the same binary, model, inputs and review settings.
+Add `--delay-ms 65000` to pace newly attempted cases. Fully reused pairs do not
+make API calls, and a saved failed request remains failed rather than being retried.
+Record any continuation/pacing decision before dispatching new cases.
+
+Outputs include native/vendor run and label files, original vendor JSON, local
+logs, `comparison.json` and `comparison.md`. Accuracy is withheld while findings
+await adjudication; shared successful cases are reported separately. The native
+benchmark uses `--strategy grouped` to exercise production grouping without the
+database worker. Historical benchmark commands retain their default single-call
+strategy. Both sides get identical source trees and behavioral contracts;
+model prompts, retrieval, built-in rules, effort, retry policy and output caps
+differ. Timing scopes are disclosed, not treated as interchangeable. Currency
+cost remains unknown without verified pricing and complete usage/cache metadata.
+
 ## CodeRabbit comparison
 
 No authenticated CodeRabbit runner is configured in this workspace. The benchmark

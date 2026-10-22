@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "runId": "2d89c543-e9f6-44de-a741-e26f2719c31e",
+  "corpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+  "reviewer": "Codex-assisted source audit; independent human review pending",
+  "method": "Inspected exact before/after source and behavioral contract; authored failure/fix proofs passed. No keyword-derived verdicts.",
+  "labels": [
+    {
+      "findingId": "2db5652c298966167a6831a7",
+      "caseId": "seed-sql-interpolation-bug",
+      "verdict": "tp",
+      "bugId": "sql-interpolation",
+      "rationale": "For req.query.id = \"1 OR 1=1 --\", the changed template executes an unrestricted predicate instead of binding one PostgreSQL value. Restoring $1 and the parameter array preserves lookup behavior.",
+      "candidates": [
+        "sql-interpolation"
+      ]
+    },
+    {
+      "findingId": "9aedc72859558b0a1526cc4b",
+      "caseId": "seed-sql-interpolation-bug",
+      "verdict": "duplicate",
+      "bugId": "sql-interpolation",
+      "rationale": "This second comment identifies the same interpolation at src/change.js:2 with the same parameter-binding remedy. The first comment already confirms this one labelled bug.",
+      "candidates": [
+        "sql-interpolation"
+      ]
+    },
+    {
+      "findingId": "773149aae1fe1018cfc1dcdb",
+      "caseId": "seed-orders-price-snapshot-bug",
+      "verdict": "tp",
+      "bugId": "orders-price-snapshot",
+      "rationale": "For a stored line priced at 100 cents with quantity 2, changing its catalog price to 200 makes the new receipt 400 cents instead of the required 200. Using line.unitPriceCents restores the captured price.",
+      "candidates": [
+        "orders-price-snapshot"
+      ]
+    },
+    {
+      "findingId": "2a620be5ee6a0ab447a9236c",
+      "caseId": "seed-orders-double-restock-bug",
+      "verdict": "tp",
+      "bugId": "orders-double-restock",
+      "rationale": "Cancelling the same reserved order twice increments inventory twice after removal of the cancelled-status guard. Restoring the guard preserves one inventory restoration for sequential retries.",
+      "candidates": [
+        "orders-double-restock"
+      ]
+    }
+  ]
+}

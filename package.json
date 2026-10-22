@@ -11,6 +11,7 @@
     "benchmark:corpus": "node benchmarks/build-corpus.cjs",
     "benchmark:fetch-prs": "node benchmarks/fetch-real-prs.cjs",
     "benchmark": "node benchmarks/run.cjs",
+    "benchmark:alibaba": "node benchmarks/alibaba.cjs",
     "benchmark:test": "node --test benchmarks/*.test.cjs",
     "benchmark:test:domains": "node --test benchmarks/domains.test.cjs",
     "dev:backend": "npm run dev --workspace=apps/backend",

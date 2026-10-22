@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "setupAttempts": [
+    {
+      "runId": "ccd8b4fb-fcd7-42d5-8701-cd0fa4df2c8e",
+      "runSha256": "897531ac492724478a1b764a782cf19efcf7a9dcdb2b9eac7c1d1f3da753b359",
+      "casesAttempted": 1,
+      "classification": "adapter-provider-config-before-dispatch",
+      "recordedInputTokens": null,
+      "recordedOutputTokens": null,
+      "localEvidence": "alibaba-pilot-20261022/attempts/case-0001/alibaba.log",
+      "explanation": "Missing explicit provider entry prevented endpoint resolution."
+    },
+    {
+      "runId": "dc670412-dc58-4dfa-a1b4-08d7279bc283",
+      "runSha256": "ccc0fb23f8ba10ef3a5a9cbb33013c5c2365aeb80d076e62663426c4420869a2",
+      "casesAttempted": 1,
+      "classification": "adapter-budget-before-dispatch",
+      "recordedInputTokens": 0,
+      "recordedOutputTokens": 0,
+      "localEvidence": "alibaba-pilot-20261022-configured/attempts/case-0001/alibaba.log",
+      "explanation": "Estimated first-group tokens 21956 exceeded budget 20000; no request was dispatched."
+    }
+  ],
+  "continuation": {
+    "settings": {
+      "effort": "low",
+      "timeoutMs": 120000,
+      "maxTokensBudget": 60000,
+      "concurrency": 1,
+      "filtering": "default",
+      "nativeStrategy": "grouped"
+    },
+    "delayMs": 65000,
+    "originalNativeFailureRetained": "seed-orders-price-snapshot-clean",
+    "finalStop": "Daily Gemini GenerateRequestsPerDayPerProjectPerModel quota reported during the sixth case. Last two cases were not dispatched.",
+    "originalPredictionsAndStatusesUnchanged": true,
+    "normalization": "Final audit checked exact base/head commits. Vendor zero counters on a failed request are kept in vendorSummary, not treated as a provider usage receipt."
+  }
+}

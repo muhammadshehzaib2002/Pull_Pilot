@@ -1,0 +1,205 @@
+{
+  "corpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+  "pairedCaseAttempts": 6,
+  "adjudicationComplete": true,
+  "accuracyComparisonAvailable": true,
+  "timingComparable": false,
+  "left": {
+    "runId": "2d89c543-e9f6-44de-a741-e26f2719c31e",
+    "mode": "live",
+    "provider": "GEMINI",
+    "timingScope": "review-core",
+    "metrics": {
+      "cases": 6,
+      "successfulCases": 4,
+      "failures": 2,
+      "knownBugs": 3,
+      "detectedBugs": 3,
+      "missedBugs": 0,
+      "adjudicationComplete": true,
+      "pendingComments": 0,
+      "confirmedTrueComments": 3,
+      "additionalTrueComments": 0,
+      "falseComments": 0,
+      "duplicateComments": 1,
+      "nonBugComments": 0,
+      "recall": 1,
+      "successfulCaseRecall": 1,
+      "precision": 1,
+      "precisionCountingDuplicatesAsNoise": 0.75,
+      "cleanCases": 3,
+      "cleanWithFalseComments": 0,
+      "cleanCaseFalseCommentRate": 0,
+      "durationMs": {
+        "median": 8097.7851,
+        "p95": 8527.207699999999
+      },
+      "costUsd": null,
+      "knownCostSubtotalUsd": 0,
+      "casesWithUnknownCost": 6,
+      "distinctKnownBugs": 3,
+      "distinctCases": 6
+    }
+  },
+  "right": {
+    "runId": "96937346-b1ad-44e0-8c7e-15a89c7ebf91",
+    "mode": "external",
+    "provider": "Alibaba Open Code Review 1.13.3",
+    "timingScope": "cli-review",
+    "metrics": {
+      "cases": 6,
+      "successfulCases": 5,
+      "failures": 1,
+      "knownBugs": 3,
+      "detectedBugs": 3,
+      "missedBugs": 0,
+      "adjudicationComplete": true,
+      "pendingComments": 0,
+      "confirmedTrueComments": 3,
+      "additionalTrueComments": 0,
+      "falseComments": 0,
+      "duplicateComments": 1,
+      "nonBugComments": 1,
+      "recall": 1,
+      "successfulCaseRecall": 1,
+      "precision": 1,
+      "precisionCountingDuplicatesAsNoise": 0.75,
+      "cleanCases": 3,
+      "cleanWithFalseComments": 0,
+      "cleanCaseFalseCommentRate": 0,
+      "durationMs": {
+        "median": 16427.9182,
+        "p95": 24458.07759999999
+      },
+      "costUsd": null,
+      "knownCostSubtotalUsd": 0,
+      "casesWithUnknownCost": 6,
+      "distinctKnownBugs": 3,
+      "distinctCases": 6
+    }
+  },
+  "recallDifference": 0,
+  "limitations": [
+    "Matched input hashes do not prove identical external tool context/configuration. Record and audit vendor setup.",
+    "No significance or superiority claim is made. Small public/repeated fixtures are not independent production samples.",
+    "Timing scopes differ; do not compare their latency figures.",
+    "API estimates and competitor subscription costs have different accounting; unknown costs remain unknown."
+  ],
+  "matchedSuccessful": {
+    "cases": 4,
+    "caseKeys": [
+      "seed-orders-double-restock-bug:1",
+      "seed-orders-price-snapshot-bug:1",
+      "seed-sql-interpolation-bug:1",
+      "seed-sql-interpolation-clean:1"
+    ],
+    "left": {
+      "cases": 4,
+      "successfulCases": 4,
+      "failures": 0,
+      "knownBugs": 3,
+      "detectedBugs": 3,
+      "missedBugs": 0,
+      "adjudicationComplete": true,
+      "pendingComments": 0,
+      "confirmedTrueComments": 3,
+      "additionalTrueComments": 0,
+      "falseComments": 0,
+      "duplicateComments": 1,
+      "nonBugComments": 0,
+      "recall": 1,
+      "successfulCaseRecall": 1,
+      "precision": 1,
+      "precisionCountingDuplicatesAsNoise": 0.75,
+      "cleanCases": 1,
+      "cleanWithFalseComments": 0,
+      "cleanCaseFalseCommentRate": 0,
+      "durationMs": {
+        "median": 8097.7851,
+        "p95": 8527.207699999999
+      },
+      "costUsd": null,
+      "knownCostSubtotalUsd": 0,
+      "casesWithUnknownCost": 4,
+      "distinctKnownBugs": 3,
+      "distinctCases": 4
+    },
+    "right": {
+      "cases": 4,
+      "successfulCases": 4,
+      "failures": 0,
+      "knownBugs": 3,
+      "detectedBugs": 3,
+      "missedBugs": 0,
+      "adjudicationComplete": true,
+      "pendingComments": 0,
+      "confirmedTrueComments": 3,
+      "additionalTrueComments": 0,
+      "falseComments": 0,
+      "duplicateComments": 1,
+      "nonBugComments": 1,
+      "recall": 1,
+      "successfulCaseRecall": 1,
+      "precision": 1,
+      "precisionCountingDuplicatesAsNoise": 0.75,
+      "cleanCases": 1,
+      "cleanWithFalseComments": 0,
+      "cleanCaseFalseCommentRate": 0,
+      "durationMs": {
+        "median": 16019.5753,
+        "p95": 24458.07759999999
+      },
+      "costUsd": null,
+      "knownCostSubtotalUsd": 0,
+      "casesWithUnknownCost": 4,
+      "distinctKnownBugs": 3,
+      "distinctCases": 4
+    },
+    "explanation": "Only reviews that succeeded on both sides. Failed/absent reviews do not demonstrate reduced noise or safe controls."
+  },
+  "operations": {
+    "left": {
+      "attempted": 6,
+      "successful": 4,
+      "failures": [
+        {
+          "caseId": "seed-orders-price-snapshot-clean",
+          "status": "error",
+          "error": "ai-rate-limited"
+        },
+        {
+          "caseId": "seed-orders-double-restock-clean",
+          "status": "error",
+          "error": "ai-provider-unavailable"
+        }
+      ],
+      "reportedInputTokens": 11165,
+      "reportedOutputTokens": 5892,
+      "casesWithoutUsage": 2,
+      "casesWithUnknownCost": 6,
+      "successfulAiDurationMs": {
+        "median": 8012.579499999999,
+        "p95": 8445.324799999999
+      }
+    },
+    "right": {
+      "attempted": 6,
+      "successful": 5,
+      "failures": [
+        {
+          "caseId": "seed-orders-double-restock-clean",
+          "status": "error",
+          "error": "ocr-incomplete-review"
+        }
+      ],
+      "reportedInputTokens": 47780,
+      "reportedOutputTokens": 1436,
+      "casesWithoutUsage": 1,
+      "casesWithUnknownCost": 6,
+      "successfulAiDurationMs": {
+        "median": null,
+        "p95": null
+      }
+    }
+  }
+}

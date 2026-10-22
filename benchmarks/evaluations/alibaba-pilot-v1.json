@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "description": "Small development pilot with four executable authored bugs and four paired fixes; not a holdout or a production sample.",
+  "ocrVersion": "1.13.3",
+  "ocrWindowsAmd64Sha256": "09bf6d1b8a24859fcc88f7bab1576a290a074f147655b860be4e766b568c3809",
+  "provider": "GEMINI",
+  "model": "gemini-2.5-flash",
+  "effort": "low",
+  "timeoutMs": 120000,
+  "maxTokensBudget": 60000,
+  "cases": [
+    "seed-sql-interpolation-bug",
+    "seed-sql-interpolation-clean",
+    "seed-orders-price-snapshot-bug",
+    "seed-orders-price-snapshot-clean",
+    "seed-orders-double-restock-bug",
+    "seed-orders-double-restock-clean",
+    "seed-test-cases-unawaited-payment-bug",
+    "seed-test-cases-unawaited-payment-clean"
+  ]
+}

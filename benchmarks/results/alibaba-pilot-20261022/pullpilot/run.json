@@ -1,0 +1,508 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-10-22T11:57:48.813Z",
+  "corpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+  "gitCommit": "d65748bb0b588452ccd8eb5c1eeedf5136c8506c",
+  "implementationSha256": "7bea3af39afa89d0ce5d6836c67f1d7c6511f00f7e84d7152e85765324693a45",
+  "lockfileSha256": "e45488b6bf68215163157424867486a1b23ae408b5da936d0e143ffd51a7df80",
+  "runtime": "v22.20.0",
+  "seed": "alibaba-pilot-v1",
+  "repetitions": 1,
+  "plannedCases": [
+    "seed-sql-interpolation-bug",
+    "seed-sql-interpolation-clean",
+    "seed-orders-price-snapshot-bug",
+    "seed-orders-price-snapshot-clean",
+    "seed-orders-double-restock-bug",
+    "seed-orders-double-restock-clean",
+    "seed-test-cases-unawaited-payment-bug",
+    "seed-test-cases-unawaited-payment-clean"
+  ],
+  "model": "gemini-2.5-flash",
+  "pricing": null,
+  "results": [
+    {
+      "caseId": "seed-sql-interpolation-bug",
+      "repetition": 1,
+      "inputSha256": "5c55376f211050429aa3e073637bcd5cdaf5946e7b7a5a0d03c24f3780379368",
+      "status": "ok",
+      "durationMs": 8527.207699999999,
+      "aiDurationMs": 8445.324799999999,
+      "usage": [
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 2795,
+          "outputTokens": 1623,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/change.js",
+          "lineNumber": 2,
+          "issue": "The change directly embeds an untrusted request query parameter into the SQL string, introducing a severe SQL injection vulnerability.",
+          "suggestion": "Restore the use of parameterized queries by passing untrusted input as a separate parameter array to `db.query`. This allows the database driver to safely escape and quote the input, preventing malicious SQL from being executed.",
+          "agentType": "SECURITY",
+          "priority": "CRITICAL",
+          "evidence": {
+            "version": 2,
+            "trigger": "An attacker can provide a malicious value for `req.query.id` (e.g., `id=1 OR 1=1 --`) in the request. The `docs/review-contract.md` confirms `req.query.id` is an untrusted parameter.",
+            "before": "The previous code used `db.query(\"SELECT * FROM users WHERE id = $1\", [req.query.id])`, which employed parameter binding to treat `req.query.id` as a literal string value, preventing SQL injection.",
+            "after": "The modified code constructs the query as `SELECT * FROM users WHERE id = <attacker_input>`. For `id=1 OR 1=1 --`, this becomes `SELECT * FROM users WHERE id = 1 OR 1=1 --`, allowing the attacker to bypass the intended ID filter.",
+            "fixPreserves": "The fix must preserve the lookup functionality while ensuring that the untrusted `req.query.id` is always treated as a data value for the 'id' column, not as executable SQL code.",
+            "references": [
+              {
+                "path": "src/change.js",
+                "side": "after",
+                "lineNumber": 2,
+                "sourceLineHash": "9e61418c2348115592a049f9da2663a07deee6843327431270b20c090a92ea72"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_0804bc5b034ef01f1f5546de8e9557ff"
+        },
+        {
+          "filePath": "src/change.js",
+          "lineNumber": 2,
+          "agentType": "SECURITY",
+          "source": "SAST",
+          "ruleKey": "sast-sql-template-js",
+          "issue": "SQL injection via template literal — A query API receives a template literal that interpolates runtime values — classic SQL injection. An attacker who controls the interpolated value can alter the statement.",
+          "suggestion": "Use parameterised queries or a query builder that binds values (e.g. `WHERE id = $1` with a params array). Never concatenate or interpolate user input into SQL.",
+          "priority": "CRITICAL",
+          "verifiedAnchor": "a1_0804bc5b034ef01f1f5546de8e9557ff",
+          "corroborated": true
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "FAIL",
+          "findingCount": 1
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "reviewCoverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "src/change.js",
+            "groupId": "da2ea2bfbec02a73574d69b9c949631b18a58c4083741a28aff486f2ff1c03e3",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13447,
+        "contextBytes": 1570,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 1,
+      "sourceReceipt": {
+        "runId": "a7bc6db9-4df3-41c3-8940-f7ed28b0c151",
+        "runSha256": "20f3c12c90991deced2859560918ab6e626b54801a31ced88bfc2b3cb3c03ea5"
+      }
+    },
+    {
+      "caseId": "seed-sql-interpolation-clean",
+      "repetition": 1,
+      "inputSha256": "e0c72c277eee6f64f7314abf78a6182c341aa0a1e19468ba06acb2e7f8affa03",
+      "status": "ok",
+      "durationMs": 6080.7461,
+      "aiDurationMs": 6006.5562,
+      "usage": [
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 2790,
+          "outputTokens": 976,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "reviewCoverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "src/change.js",
+            "groupId": "51bb1f9cb3e99509a6e79342072e141bde2f10555a4c74bf9c3c2ff1b7fbbfd4",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13447,
+        "contextBytes": 1570,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0,
+      "sourceReceipt": {
+        "runId": "a7bc6db9-4df3-41c3-8940-f7ed28b0c151",
+        "runSha256": "20f3c12c90991deced2859560918ab6e626b54801a31ced88bfc2b3cb3c03ea5"
+      }
+    },
+    {
+      "caseId": "seed-orders-price-snapshot-bug",
+      "repetition": 1,
+      "inputSha256": "6ca37361a14da190b54bc17442d6900d3f905278bd10a6fbe637ea2a131b9ee3",
+      "status": "ok",
+      "durationMs": 8410.0075,
+      "aiDurationMs": 8329.9018,
+      "usage": [
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 2821,
+          "outputTokens": 1764,
+          "cachedInputTokens": 1986,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/orders/receipts.js",
+          "lineNumber": 2,
+          "issue": "The receipt total calculation now uses the current product catalog price instead of the unit price captured on each order line, violating the documented contract.",
+          "suggestion": "Revert to using `line.unitPriceCents` from the order line to ensure receipts reflect prices at the time of order, as required by the `docs/review-contract.md`.",
+          "agentType": "CORRECTNESS",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "A request to generate a receipt for an order where the product's `priceCents` in the `catalog` has changed since the `line.unitPriceCents` was recorded on the order line.",
+            "before": "The `receiptTotal` function correctly used `line.unitPriceCents`, ensuring the receipt reflected the price at the time of order placement, in compliance with the contract.",
+            "after": "The `receiptTotal` function now uses `catalog[line.productId].priceCents`, retrieving the current catalog price. If the catalog price changes, the receipt will show an incorrect total for historical orders, violating the contract: \"A completed order receipt must use the unit price captured on each order line, even if the product catalog changes later.\" in `docs/review-contract.md`.",
+            "fixPreserves": "The remedy preserves the requirement that a completed order receipt must use the unit price captured on each order line, even if the product catalog changes later, as stated in `docs/review-contract.md`.",
+            "references": [
+              {
+                "path": "src/orders/receipts.js",
+                "side": "after",
+                "lineNumber": 2,
+                "sourceLineHash": "5adc26917c0cfbf0ec44f5c72d07218978a1a232cf565176ebe775b738ce11d3"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_93d354552b47c1a43e374cf5c5a67a7d"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "reviewCoverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "src/orders/receipts.js",
+            "groupId": "5afaf2edcb28391d9f45d31928e6cdd30e2e0b285e59802ec8ea9074fe9e0048",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13560,
+        "contextBytes": 1592,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0,
+      "sourceReceipt": {
+        "runId": "a7bc6db9-4df3-41c3-8940-f7ed28b0c151",
+        "runSha256": "20f3c12c90991deced2859560918ab6e626b54801a31ced88bfc2b3cb3c03ea5"
+      }
+    },
+    {
+      "caseId": "seed-orders-price-snapshot-clean",
+      "repetition": 1,
+      "inputSha256": "73b3aab53c01793ae0c97fe7f74ceb44f14e2c9a10548860449168d5681f85bf",
+      "status": "error",
+      "durationMs": 1783.5466000000001,
+      "aiDurationMs": 1709.1722,
+      "usage": [],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "reviewCoverage": {
+        "version": 1,
+        "status": "IN_PROGRESS",
+        "totalGroups": 1,
+        "completedGroups": 0,
+        "files": [
+          {
+            "path": "src/orders/receipts.js",
+            "groupId": "02dc7d8dcda60ef3488d04550f84e2ba929c8123ec55977c594ed0c66d101803",
+            "status": "PENDING"
+          }
+        ]
+      },
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13560,
+        "contextBytes": 1592,
+        "contextLimited": false
+      },
+      "error": "ai-rate-limited",
+      "sourceReceipt": {
+        "runId": "a7bc6db9-4df3-41c3-8940-f7ed28b0c151",
+        "runSha256": "20f3c12c90991deced2859560918ab6e626b54801a31ced88bfc2b3cb3c03ea5"
+      }
+    },
+    {
+      "caseId": "seed-orders-double-restock-bug",
+      "repetition": 1,
+      "inputSha256": "4daf6abd19bf325642a38de90d849e84baeaceb5f0cf877e7db5c80827a46b06",
+      "status": "ok",
+      "durationMs": 8097.7851,
+      "aiDurationMs": 8012.579499999999,
+      "usage": [
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 2759,
+          "outputTokens": 1529,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/orders/restock.js",
+          "lineNumber": 2,
+          "issue": "Removing the cancellation status check allows `inventory.stock` to be incorrectly incremented multiple times if `cancel` is called on an already cancelled order, violating the contract for single inventory restoration.",
+          "suggestion": "Reinstate the check `if (order.status === \"cancelled\") return;` at the beginning of the `cancel` function to ensure inventory is only restored once per order cancellation.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "Calling `cancel(order, inventory)` where `order.status` is already 'cancelled'.",
+            "before": "When `order.status` was 'cancelled', the function would return immediately, preventing further inventory modifications.",
+            "after": "Without the guard, `inventory.stock` is incremented by `order.quantity` each time `cancel` is called on an already cancelled order, leading to an over-restocked inventory and violating the contract: 'Sequential cancellation retries must restore inventory once for a reserved order.'",
+            "fixPreserves": "The proposed fix restores the behavior where inventory is incremented only once upon the first cancellation, satisfying the contract's requirement for a single inventory restoration.",
+            "references": [
+              {
+                "path": "src/orders/restock.js",
+                "side": "before",
+                "lineNumber": 2,
+                "sourceLineHash": "636d27783a4eec49a5b20f41e0b047dc11fe3cc5c053a79b32d4936089dc00ae"
+              }
+            ]
+          }
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "reviewCoverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "src/orders/restock.js",
+            "groupId": "728b97f7c14fe08cd1eb7a28d620448074e66558156c065288cc428df1607782",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13435,
+        "contextBytes": 1552,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-orders-double-restock-clean",
+      "repetition": 1,
+      "inputSha256": "2e80423660ca8f70cbeb565ce709dc6f434d29ce9a6ccb4dd975072d9e4bdf79",
+      "status": "error",
+      "durationMs": 6997.2477,
+      "aiDurationMs": 6917.7087,
+      "usage": [],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "reviewCoverage": {
+        "version": 1,
+        "status": "IN_PROGRESS",
+        "totalGroups": 1,
+        "completedGroups": 0,
+        "files": [
+          {
+            "path": "src/orders/restock.js",
+            "groupId": "3f1c574f7fb9825e693679fb3f4de6a003b5db7ea09a783fc20aef78e30b2557",
+            "status": "PENDING"
+          }
+        ]
+      },
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13460,
+        "contextBytes": 1552,
+        "contextLimited": false
+      },
+      "error": "ai-provider-unavailable"
+    }
+  ],
+  "id": "2d89c543-e9f6-44de-a741-e26f2719c31e",
+  "mode": "live",
+  "provider": "GEMINI",
+  "timingScope": "review-core",
+  "scope": "Production group planner, frozen context and offline security probes; no GitHub fetching, durable DB steps or posting.",
+  "stopReason": "first-pair-with-failure",
+  "finishedAt": "2026-10-22T12:00:48.152Z",
+  "source": {
+    "runId": "8a094585-113c-4069-8139-c5f506d7fe79",
+    "sha256": "66ec20c03a07563c0e74d7bf9244dd52ba8413d6776152f4f8588e34503269ff"
+  }
+}
