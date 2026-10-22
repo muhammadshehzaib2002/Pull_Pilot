@@ -56,6 +56,7 @@ for checked isolation boundaries, test results, and outstanding launch requireme
 - **Webhook idempotency** — review identity includes the repository, event/reference, and commit SHA so duplicate deliveries do not enqueue duplicate reviews
 - **Quota reservations** — review paths reserve usage atomically when accepted, including manual, webhook, and polling-triggered reviews
 - **Background processing** — BullMQ + Redis with retries, exponential backoff, and bounded concurrency
+- **Local reviews in Claude Code, Codex and Cursor** — the `pullpilot` CLI reviews workspace changes, a commit or a branch before you push, with your own provider or delegated to the coding agent's model. See [the plugin guide](plugins/pull-pilot/README.md).
 
 ---
 

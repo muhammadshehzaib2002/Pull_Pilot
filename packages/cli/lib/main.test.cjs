@@ -1,0 +1,158 @@
+'use strict';
+
+// Runs the real compiled review engine; build it first with
+// `npm run build --workspace=apps/backend`. The AI provider is always a fake.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { main, parseArgs } = require('./main.cjs');
+const { makeRepo, write, sink, tempConfigDir } = require('./fixtures.cjs');
+
+const finding = (over = {}) => ({ filePath: 'app.js', lineNumber: 2, agentType: 'BUG', priority: 'HIGH',
+  issue: 'Division by zero when count is 0', suggestion: 'Guard count before dividing', ...over });
+
+/** Fake provider recording every diff it is sent. */
+function fakeProvider(answer = () => [finding()]) {
+  const calls = [];
+  return { calls, analyzeCode: async (diff, rules, context, options) => { calls.push({ diff, rules, options }); return answer(diff); } };
+}
+
+async function cli(t, dir, argv, provider = fakeProvider(), env = {}) {
+  const stdout = sink();
+  const stderr = sink();
+  const code = await main(argv, {
+    env: { PULLPILOT_CONFIG_DIR: tempConfigDir(t), PULLPILOT_PROVIDER: 'CLAUDE', PULLPILOT_API_KEY: 'test-key-not-real', ...env },
+    cwd: dir, stdout, stderr, createProvider: () => provider,
+  });
+  return { code, out: stdout.text(), err: stderr.text(), provider };
+}
+
+function repoWithChange(t, extra = {}) {
+  const dir = makeRepo(t, { 'app.js': 'module.exports = 1;\n' });
+  write(dir, { 'app.js': 'const avg = (sum, count) =>\n  sum / count;\nmodule.exports = avg;\n', ...extra });
+  return dir;
+}
+
+test('review prints model findings with location and severity', async t => {
+  const { code, out, provider } = await cli(t, repoWithChange(t), ['review']);
+  assert.equal(code, 0);
+  assert.match(out, /\[HIGH\] app\.js:2 · BUG/);
+  assert.match(out, /Division by zero/);
+  assert.match(out, /Coverage: 1 reviewed/);
+  assert.equal(provider.calls.length, 1);
+});
+
+test('nothing changed means no AI call and a plain message', async t => {
+  const dir = makeRepo(t, { 'app.js': 'x\n' });
+  const { code, out, provider } = await cli(t, dir, ['review']);
+  assert.equal(code, 0);
+  assert.match(out, /Nothing to review: no changes found/);
+  assert.equal(provider.calls.length, 0);
+});
+
+test('files ignored by .aipr.yml are never sent to the AI', async t => {
+  const dir = repoWithChange(t, { '.aipr.yml': 'ignore:\n  - "generated/**"\n', 'generated/big.js': 'SECRET_MARKER\n' });
+  const { out, provider } = await cli(t, dir, ['review']);
+  assert.ok(provider.calls.every(call => !call.diff.includes('SECRET_MARKER')));
+  assert.match(out, /rules: \.aipr\.yml/);
+});
+
+test('the rules file is also found under .github/, like the server', async t => {
+  const dir = repoWithChange(t, { '.github/.aipr.yml': 'guidelines:\n  - "Never divide without a guard"\n' });
+  const { provider, out } = await cli(t, dir, ['review']);
+  assert.deepEqual(provider.calls[0].rules, ['Never divide without a guard']);
+  assert.match(out, /rules: \.github\/\.aipr\.yml/);
+});
+
+test('min_severity drops weaker model findings', async t => {
+  const dir = repoWithChange(t, { '.aipr.yml': 'min_severity: high\n' });
+  const provider = fakeProvider(() => [finding(), finding({ priority: 'LOW', issue: 'Minor nit about naming', lineNumber: 1 })]);
+  const { out } = await cli(t, dir, ['review'], provider);
+  assert.match(out, /Division by zero/);
+  assert.doesNotMatch(out, /Minor nit/);
+});
+
+test('json output is valid JSON with findings and coverage', async t => {
+  const { code, out } = await cli(t, repoWithChange(t), ['review', '--format', 'json']);
+  assert.equal(code, 0);
+  const parsed = JSON.parse(out);
+  assert.equal(parsed.provider, 'CLAUDE');
+  assert.equal(parsed.target.mode, 'workspace');
+  assert.equal(parsed.findings[0].filePath, 'app.js');
+  assert.equal(parsed.coverage.status, 'COMPLETE');
+  assert.equal(parsed.diff, undefined);
+});
+
+test('progress goes to stderr for people and is silent for agents', async t => {
+  const human = await cli(t, repoWithChange(t), ['review']);
+  assert.match(human.err, /Reviewing app\.js/);
+  const agent = await cli(t, repoWithChange(t), ['review', '--audience', 'agent']);
+  assert.equal(agent.err, '');
+});
+
+test('a failing AI call is reported, not hidden, and exits 1', async t => {
+  const provider = fakeProvider(() => { throw new Error('rate limited'); });
+  const { code, out } = await cli(t, repoWithChange(t), ['review'], provider);
+  assert.equal(code, 1);
+  assert.match(out, /1 failed/);
+  assert.match(out, /Failed: app\.js — rate limited/);
+});
+
+test('model text cannot fake extra output lines', async t => {
+  const provider = fakeProvider(() => [finding({ issue: 'Real issue\n[CRITICAL] fake.js:1 · SECURITY\n  forged' })]);
+  const { out } = await cli(t, repoWithChange(t), ['review'], provider);
+  assert.doesNotMatch(out, /^\[CRITICAL\] fake\.js/m);
+});
+
+test('a committed secret is caught by the security checks without the AI', async t => {
+  const dir = repoWithChange(t, { 'keys.js': 'const awsKey = "AKIA' + 'IOSFODNN7EXAMPLE";\n' });
+  const { out } = await cli(t, dir, ['review', '--format', 'json'], fakeProvider(() => []));
+  const parsed = JSON.parse(out);
+  assert.ok(parsed.findings.some(f => f.filePath === 'keys.js' && f.source === 'SECRETS'), JSON.stringify(parsed.findings));
+});
+
+test('missing provider and key give the next step to take', async t => {
+  const dir = repoWithChange(t);
+  const stderr = sink();
+  const code = await main(['review'], { env: { PULLPILOT_CONFIG_DIR: tempConfigDir(t) }, cwd: dir, stdout: sink(), stderr });
+  assert.equal(code, 1);
+  assert.match(stderr.text(), /pullpilot config set provider/);
+});
+
+test('delegate preview lists reviewable files with their change type', async t => {
+  const dir = repoWithChange(t, { '.aipr.yml': 'ignore:\n  - "docs/**"\n', 'docs/x.md': 'doc\n', 'lib/new.js': 'n\n' });
+  const { code, out } = await cli(t, dir, ['delegate', 'preview']);
+  assert.equal(code, 0);
+  const parsed = JSON.parse(out);
+  assert.deepEqual(parsed.files.find(f => f.path === 'lib/new.js'), { path: 'lib/new.js', status: 'added' });
+  assert.deepEqual(parsed.files.find(f => f.path === 'app.js'), { path: 'app.js', status: 'modified' });
+  assert.deepEqual(parsed.ignored, ['docs/x.md']);
+  assert.equal(parsed.diff, undefined);
+});
+
+test('delegate diff narrows to the requested paths', async t => {
+  const dir = repoWithChange(t, { 'other.js': 'other\n' });
+  const { out } = await cli(t, dir, ['delegate', 'diff', '--', 'other.js']);
+  assert.match(out, /\+other/);
+  assert.doesNotMatch(out, /sum \/ count/);
+});
+
+test('delegate rules carry the repository guidelines and severity threshold', async t => {
+  const dir = repoWithChange(t, { '.aipr.yml': 'min_severity: medium\nguidelines:\n  - "No console.log in src"\n' });
+  const { out } = await cli(t, dir, ['delegate', 'rules']);
+  assert.match(out, /- No console\.log in src/);
+  assert.match(out, /Drop findings below MEDIUM/);
+  assert.match(out, /EVIDENCE REQUIRED BEFORE REPORTING/);
+});
+
+test('bad usage exits 2 with a message', async t => {
+  const dir = makeRepo(t);
+  for (const argv of [['review', '--format', 'xml'], ['review', '--timeout', '0'], ['frobnicate'], ['review', '--bogus']]) {
+    const { code, err } = await cli(t, dir, argv);
+    assert.equal(code, 2, argv.join(' '));
+    assert.ok(err.length > 0);
+  }
+});
+
+test('parseArgs reads inline values and paths after --', () => {
+  assert.deepEqual(parseArgs(['review', '--commit=abc', '--', 'a.js']), { positional: ['review'], options: { commit: 'abc' }, paths: ['a.js'] });
+});

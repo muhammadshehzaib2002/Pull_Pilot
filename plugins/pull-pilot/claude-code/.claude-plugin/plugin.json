@@ -1,0 +1,9 @@
+{
+  "name": "pull-pilot",
+  "commands": "./commands",
+  "description": "Review workspace changes, a commit or a branch with Pull Pilot's review rules and your .aipr.yml.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Shehzaib"
+  }
+}

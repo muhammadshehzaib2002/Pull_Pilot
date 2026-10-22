@@ -168,7 +168,8 @@ function parseContextConfig(raw: unknown): ContextConfig {
   return fallback;
 }
 
-const CONFIG_CANDIDATE_PATHS = [
+/** Checked in order; the CLI reads the same list from a local checkout. */
+export const CONFIG_CANDIDATE_PATHS = [
   '.aipr.yml',
   '.aipr.yaml',
   '.github/.aipr.yml',

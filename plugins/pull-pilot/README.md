@@ -1,0 +1,77 @@
+# Pull Pilot in Claude Code, Codex and Cursor
+
+Run Pull Pilot reviews on your own machine, before you push, from the coding agent you already use.
+
+There are two ways to review:
+
+- **Pull Pilot review** (`pullpilot review`): Pull Pilot sends your changes to the AI provider you configure, with the same review rules, security checks and `.aipr.yml` handling as the GitHub App.
+- **Delegated review** (`pullpilot delegate ...`): Pull Pilot picks the files and supplies its rules, and Claude Code, Codex or Cursor does the review with its own model. No Pull Pilot API key needed.
+
+Local reviews do not include the GitHub App's repository context discovery or dashboard rules.
+
+## 1. Install the CLI
+
+The CLI runs the review engine from a checkout of this repository. Node.js 20.19+ or 22.12+ and Git are required.
+
+```bash
+git clone https://github.com/muhammadshehzaib/Pull_Pilot.git
+cd Pull_Pilot
+npm ci
+npm run cli:build
+npm install -g ./packages/cli
+pullpilot --version
+```
+
+After pulling new changes, run `npm run cli:build` again.
+
+## 2. Configure a provider (skip for delegated reviews)
+
+```bash
+pullpilot config set provider CLAUDE   # or OPENAI, GEMINI, GROK, GROQ, DEEPSEEK, OLLAMA
+pullpilot config set api_key -         # paste the key; it is not saved in shell history
+pullpilot llm test
+```
+
+Settings are stored in `~/.pullpilot/config.json`, readable only by you. Environment variables override it: `PULLPILOT_PROVIDER`, `PULLPILOT_API_KEY`, `PULLPILOT_MODEL`, `PULLPILOT_OLLAMA_URL`, or the provider's own key variable such as `ANTHROPIC_API_KEY`. For Ollama, set `ollama_url` and `model` instead of a key.
+
+## 3. Add it to your coding agent
+
+### Claude Code
+
+Run inside Claude Code:
+
+```text
+/plugin marketplace add muhammadshehzaib/Pull_Pilot
+/plugin install pull-pilot@pull-pilot
+```
+
+This adds `/pull-pilot:review` and `/pull-pilot:delegate-review`. Both accept `--commit <ref>` or `--from <base> --to <branch>`.
+
+### Codex
+
+```bash
+codex plugin marketplace add muhammadshehzaib/Pull_Pilot
+codex
+```
+
+Open `/plugins`, install and enable **Pull Pilot**, then start a new task, for example:
+
+```text
+@Pull Pilot review my current changes
+@Pull Pilot review this branch against main
+```
+
+### Cursor
+
+Copy the whole `plugins/pull-pilot/` directory to `~/.cursor/plugins/local/pull-pilot/`, check that `~/.cursor/plugins/local/pull-pilot/.cursor-plugin/plugin.json` exists, then restart Cursor or run **Developer: Reload Window**.
+
+## Command reference
+
+```text
+pullpilot review [--commit <ref> | --from <base> --to <branch>] [--format text|json] [--audience human|agent] [--timeout <minutes>]
+pullpilot llm test
+pullpilot config set|get|unset <key> | show | path
+pullpilot delegate preview|diff|rules [target] [-- <path>...]
+```
+
+Exit codes: `0` success (findings or not), `1` a review step failed, `2` bad usage. `--format json` is suitable for scripts and CI.

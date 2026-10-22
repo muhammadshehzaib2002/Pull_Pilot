@@ -1,0 +1,118 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { MODEL_ENV } = require('./config.cjs');
+
+/** Provider module file and exported class, as compiled into apps/backend/dist. */
+const PROVIDER_MODULES = {
+  OPENAI: ['openai', 'OpenAiProvider'], GEMINI: ['gemini', 'GeminiProvider'], CLAUDE: ['claude', 'ClaudeProvider'],
+  GROK: ['grok', 'GrokProvider'], GROQ: ['groq', 'GroqProvider'], DEEPSEEK: ['deepseek', 'DeepSeekProvider'],
+  OLLAMA: ['ollama', 'OllamaProvider'],
+};
+
+class EngineError extends Error {}
+
+function backendDist(env = process.env) {
+  return env.PULLPILOT_BACKEND_DIST || path.resolve(__dirname, '../../../apps/backend/dist');
+}
+
+/** Returns a require() bound to the compiled backend, or explains how to build it. */
+function loadBackend(env = process.env) {
+  const dist = backendDist(env);
+  if (!fs.existsSync(path.join(dist, 'services/ai/providers/base.provider.js'))) {
+    throw new EngineError(`Pull Pilot's review engine is not built. Run: npm run build --workspace=apps/backend (looked in ${dist})`);
+  }
+  return file => require(path.join(dist, file));
+}
+
+/** Model and Ollama settings are read by the backend at load time, so set them first. */
+function applyProviderEnv(settings, env = process.env) {
+  const modelVariable = MODEL_ENV[settings.provider];
+  if (settings.model && modelVariable) env[modelVariable] = settings.model;
+  if (settings.ollamaUrl) env.OLLAMA_BASE_URL = settings.ollamaUrl;
+}
+
+function createProvider(settings, backend, env = process.env) {
+  if (!settings.provider) throw new EngineError('No AI provider set. Run: pullpilot config set provider CLAUDE (or OPENAI, GEMINI, GROK, GROQ, DEEPSEEK, OLLAMA)');
+  if (settings.provider !== 'OLLAMA' && !settings.apiKey) {
+    throw new EngineError(`No API key for ${settings.provider}. Run: pullpilot config set api_key - (then paste the key), or set PULLPILOT_API_KEY.`);
+  }
+  applyProviderEnv(settings, env);
+  const [file, className] = PROVIDER_MODULES[settings.provider];
+  const Provider = backend(`services/ai/providers/${file}.provider.js`)[className];
+  return new Provider(settings.apiKey || '');
+}
+
+/** Best-effort model label for output; the provider decides the real model. */
+function modelLabel(settings, env = process.env) {
+  if (settings.provider === 'OPENAI') return 'gpt-4o';
+  const variable = MODEL_ENV[settings.provider];
+  return (variable && env[variable]) || settings.model || 'provider default';
+}
+
+function severityRank(backend) {
+  return backend('services/ai/finding-taxonomy.js').SEVERITY_RANK;
+}
+
+/**
+ * Same pipeline as the server worker, minus GitHub delivery, dashboard rules and
+ * repository context discovery: filter, security probes, grouped AI review, merge.
+ */
+async function reviewDiff({ backend, provider, diff, aiprConfig, signal, onProgress = () => {} }) {
+  const { DiffFilterService } = backend('services/diff-filter.service.js');
+  const { runSecurityProbes } = backend('services/security/run-probes.js');
+  const { deduplicate } = backend('services/ai/finding-dedup.service.js');
+  const { bindFindingAnchors } = backend('services/ai/review-anchors.js');
+  const { assessRisk } = backend('services/security/risk-engine.js');
+  const grouping = backend('services/review-groups.js');
+
+  const { filteredDiff, ignoredFiles, includedFiles } = DiffFilterService.filterDiff(diff, aiprConfig);
+  if (!filteredDiff.trim()) {
+    return { findings: [], risk: null, coverage: null, checks: [], ignoredFiles, includedFiles, failures: [] };
+  }
+
+  onProgress('Running security checks');
+  // Semgrep needs whole files from a checkout service; local runs keep the diff-only probes.
+  const scan = await runSecurityProbes({ ...aiprConfig.security, semgrep: false }, filteredDiff);
+
+  const plan = grouping.planReviewGroups(filteredDiff, ignoredFiles);
+  let coverage = grouping.coverageForPlan(plan);
+  const modelFindings = [];
+  const failures = [];
+  for (const [index, group] of plan.groups.entries()) {
+    onProgress(`Reviewing ${group.paths.join(', ')} (${index + 1}/${plan.groups.length})`);
+    try {
+      const found = await provider.analyzeCode(group.diff, aiprConfig.guidelines,
+        grouping.contextForReviewGroup(undefined, group), { signal });
+      modelFindings.push(...found);
+      for (const file of coverage.files) if (file.groupId === group.id) file.status = 'REVIEWED';
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      failures.push({ paths: group.paths, message: error?.message || String(error) });
+      for (const file of coverage.files) if (file.groupId === group.id) Object.assign(file, { status: 'FAILED', reason: error?.message });
+    }
+  }
+  coverage = grouping.finishCoverage(coverage);
+
+  const merged = deduplicate(bindFindingAnchors([
+    ...modelFindings.filter(finding => DiffFilterService.isSeverityMet(finding.priority, aiprConfig.min_severity)),
+    ...scan.findings,
+  ], filteredDiff));
+  const { findings, report } = assessRisk(merged, { blockOnCriticalSecret: aiprConfig.security.block_on_critical_secret });
+  const rank = severityRank(backend);
+  findings.sort((a, b) => (rank[b.priority] ?? 0) - (rank[a.priority] ?? 0) || a.filePath.localeCompare(b.filePath) || a.lineNumber - b.lineNumber);
+  return { findings, risk: report, coverage, checks: scan.checks, ignoredFiles, includedFiles, failures };
+}
+
+/** Reads the first rules file the server would read, with its parser and defaults. */
+function loadRepoConfig(root, backend) {
+  const { ConfigService, DEFAULT_AIPR_CONFIG, CONFIG_CANDIDATE_PATHS } = backend('services/config.service.js');
+  for (const candidate of CONFIG_CANDIDATE_PATHS) {
+    const file = path.join(root, candidate);
+    if (fs.existsSync(file)) return { config: ConfigService.parseConfigYaml(fs.readFileSync(file, 'utf8')), source: candidate };
+  }
+  return { config: { ...DEFAULT_AIPR_CONFIG }, source: null };
+}
+
+module.exports = { PROVIDER_MODULES, EngineError, backendDist, loadBackend, applyProviderEnv, createProvider, modelLabel, reviewDiff, loadRepoConfig };

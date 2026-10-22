@@ -1,0 +1,183 @@
+'use strict';
+
+const config = require('./config.cjs');
+const git = require('./git.cjs');
+const engine = require('./engine.cjs');
+const delegate = require('./delegate.cjs');
+const { formatText, formatJson } = require('./format.cjs');
+const { version } = require('../package.json');
+
+const HELP = `pullpilot ${version} — Pull Pilot code review on your machine
+
+Usage:
+  pullpilot review [target] [--format text|json] [--audience human|agent] [--timeout <minutes>]
+  pullpilot llm test
+  pullpilot config set <key> <value>      keys: ${config.KEYS.join(', ')}  (use "-" to paste a secret)
+  pullpilot config get|unset <key>
+  pullpilot config show | path
+  pullpilot delegate preview [target]     files to review, as JSON
+  pullpilot delegate diff [target] [-- <path>...]
+  pullpilot delegate rules                review instructions for Claude Code / Codex / Cursor
+
+Target (default: staged, unstaged and untracked changes):
+  --commit, -c <ref>                      one commit against its parent
+  --from <ref> --to <ref>                 changes on <to> since it branched from <from>
+
+Environment: PULLPILOT_PROVIDER, PULLPILOT_API_KEY, PULLPILOT_MODEL, PULLPILOT_OLLAMA_URL,
+or the provider's own key variable (ANTHROPIC_API_KEY, OPENAI_API_KEY, ...).
+`;
+
+class UsageError extends Error {}
+
+const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout' };
+
+function parseArgs(argv) {
+  const positional = [];
+  const options = {};
+  const paths = [];
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '--') { paths.push(...argv.slice(i + 1)); break; }
+    if (arg === '--help' || arg === '-h') { options.help = true; continue; }
+    if (arg === '--version' || arg === '-v') { options.version = true; continue; }
+    const [flag, inline] = arg.startsWith('--') && arg.includes('=') ? [arg.slice(0, arg.indexOf('=')), arg.slice(arg.indexOf('=') + 1)] : [arg, undefined];
+    if (FLAGS[flag]) {
+      const value = inline ?? argv[++i];
+      if (value === undefined || value === '') throw new UsageError(`${flag} needs a value.`);
+      options[FLAGS[flag]] = value;
+      continue;
+    }
+    if (arg.startsWith('-') && arg !== '-') throw new UsageError(`Unknown option: ${arg}`);
+    positional.push(arg);
+  }
+  return { positional, options, paths };
+}
+
+function readSecret(io) {
+  return new Promise((resolve, reject) => {
+    let data = '';
+    if (io.stdin.isTTY) io.stderr.write('Paste the value, then press Enter: ');
+    io.stdin.setEncoding('utf8');
+    io.stdin.on('data', chunk => {
+      data += chunk;
+      if (io.stdin.isTTY && data.includes('\n')) { io.stdin.pause(); resolve(data.split('\n')[0].trim()); }
+    });
+    io.stdin.on('end', () => resolve(data.trim()));
+    io.stdin.on('error', reject);
+  });
+}
+
+async function runConfig(positional, io) {
+  const [action, key, value] = positional;
+  const env = io.env;
+  if (action === 'path') { io.stdout.write(config.configPath(env) + '\n'); return 0; }
+  if (action === 'show') {
+    const settings = config.resolveSettings(env);
+    io.stdout.write([
+      `provider:   ${settings.provider || '(not set)'}`,
+      `api_key:    ${config.mask(settings.apiKey)}${settings.keySource ? ` (from ${settings.keySource})` : ''}`,
+      `model:      ${settings.model || '(provider default)'}`,
+      `ollama_url: ${settings.ollamaUrl || '(default)'}`,
+      `file:       ${config.configPath(env)}`,
+    ].join('\n') + '\n');
+    return 0;
+  }
+  if (action === 'get') {
+    if (!key) throw new UsageError('Usage: pullpilot config get <key>');
+    if (!config.KEYS.includes(key)) throw new UsageError(`Unknown key "${key}".`);
+    const saved = config.readConfig(env)[key];
+    io.stdout.write((key === 'api_key' ? config.mask(saved) : saved ?? '(not set)') + '\n');
+    return 0;
+  }
+  if (action === 'unset') {
+    if (!key) throw new UsageError('Usage: pullpilot config unset <key>');
+    config.unsetValue(key, env);
+    io.stdout.write(`Removed ${key}.\n`);
+    return 0;
+  }
+  if (action === 'set') {
+    if (!key || value === undefined) throw new UsageError('Usage: pullpilot config set <key> <value>');
+    const resolved = value === '-' ? await readSecret(io) : value;
+    const stored = config.setValue(key, resolved, env);
+    io.stdout.write(`Saved ${key}: ${key === 'api_key' ? config.mask(stored) : stored}\n`);
+    return 0;
+  }
+  throw new UsageError('Usage: pullpilot config set|get|unset|show|path');
+}
+
+function prepare(io) {
+  const backend = (io.loadBackend || engine.loadBackend)(io.env);
+  const root = git.repoRoot(io.cwd);
+  const { config: aiprConfig, source: rulesFile } = engine.loadRepoConfig(root, backend);
+  return { backend, root, aiprConfig, rulesFile };
+}
+
+function buildProvider(io, backend) {
+  const settings = config.resolveSettings(io.env);
+  const provider = io.createProvider ? io.createProvider(settings) : engine.createProvider(settings, backend, io.env);
+  return { settings, provider, model: engine.modelLabel(settings, io.env) };
+}
+
+async function runReview(options, io) {
+  const format = options.format || 'text';
+  const audience = options.audience || 'human';
+  if (!['text', 'json'].includes(format)) throw new UsageError('--format must be text or json.');
+  if (!['human', 'agent'].includes(audience)) throw new UsageError('--audience must be human or agent.');
+  const minutes = options.timeout === undefined ? 10 : Number(options.timeout);
+  if (!Number.isFinite(minutes) || minutes <= 0 || minutes > 120) throw new UsageError('--timeout must be between 1 and 120 minutes.');
+
+  const { backend, root, aiprConfig, rulesFile } = prepare(io);
+  const collected = git.collectDiff(root, options);
+  const { settings, provider, model } = buildProvider(io, backend);
+  const progress = audience === 'human' && format === 'text' ? message => io.stderr.write(`• ${message}\n`) : () => {};
+  const result = await engine.reviewDiff({ backend, provider, diff: collected.diff, aiprConfig,
+    signal: AbortSignal.timeout(minutes * 60_000), onProgress: progress });
+  const payload = { collected, result, provider: settings.provider, model, rulesFile };
+  io.stdout.write(format === 'json' ? formatJson(payload) : formatText(payload));
+  return result.failures.length ? 1 : 0;
+}
+
+async function runLlmTest(io) {
+  const backend = (io.loadBackend || engine.loadBackend)(io.env);
+  const { settings, provider, model } = buildProvider(io, backend);
+  const sample = 'diff --git a/hello.js b/hello.js\nnew file mode 100644\n--- /dev/null\n+++ b/hello.js\n@@ -0,0 +1 @@\n+module.exports = () => \'hello\';\n';
+  io.stderr.write(`• Sending a one-line test review to ${settings.provider} (${model})\n`);
+  await provider.analyzeCode(sample, [], undefined, { signal: AbortSignal.timeout(90_000) });
+  io.stdout.write(`OK: ${settings.provider} answered with a valid review.\n`);
+  return 0;
+}
+
+function runDelegate(positional, options, paths, io) {
+  const [action] = positional;
+  const { backend, root, aiprConfig, rulesFile } = prepare(io);
+  if (action === 'rules') { io.stdout.write(delegate.rules({ backend, aiprConfig })); return 0; }
+  const collected = git.collectDiff(root, options);
+  if (action === 'preview') {
+    io.stdout.write(JSON.stringify(delegate.preview({ backend, collected, aiprConfig, rulesFile }), null, 2) + '\n');
+    return 0;
+  }
+  if (action === 'diff') { io.stdout.write(delegate.filteredDiff({ backend, collected, aiprConfig, paths })); return 0; }
+  throw new UsageError('Usage: pullpilot delegate preview|diff|rules');
+}
+
+/** Returns the process exit code: 0 ok, 1 failed, 2 bad usage. */
+async function main(argv, io) {
+  try {
+    const { positional, options, paths } = parseArgs(argv);
+    if (options.version) { io.stdout.write(`${version}\n`); return 0; }
+    const [command, ...rest] = positional;
+    if (options.help || !command || command === 'help') { io.stdout.write(HELP); return 0; }
+    if (command === 'review') return await runReview(options, io);
+    if (command === 'config') return await runConfig(rest, io);
+    if (command === 'llm' && rest[0] === 'test') return await runLlmTest(io);
+    if (command === 'delegate') return runDelegate(rest, options, paths, io);
+    throw new UsageError(`Unknown command: ${command}. Run pullpilot --help.`);
+  } catch (error) {
+    if (error instanceof UsageError) { io.stderr.write(`${error.message}\n`); return 2; }
+    const known = error instanceof config.ConfigError || error instanceof git.GitError || error instanceof engine.EngineError;
+    io.stderr.write(`pullpilot: ${known ? error.message : error?.message || String(error)}\n`);
+    return 1;
+  }
+}
+
+module.exports = { HELP, UsageError, parseArgs, main };

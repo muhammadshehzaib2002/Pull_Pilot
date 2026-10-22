@@ -1,0 +1,16 @@
+{
+  "name": "@aipr/cli",
+  "version": "1.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "Run Pull Pilot reviews locally and from Claude Code, Codex and Cursor",
+  "bin": {
+    "pullpilot": "bin/pullpilot.cjs"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

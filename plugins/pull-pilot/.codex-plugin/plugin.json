@@ -1,0 +1,27 @@
+{
+  "name": "pull-pilot-codex",
+  "version": "1.0.0",
+  "description": "Use Pull Pilot code review from local Codex.",
+  "author": {
+    "name": "Shehzaib"
+  },
+  "homepage": "https://github.com/muhammadshehzaib/Pull_Pilot",
+  "repository": "https://github.com/muhammadshehzaib/Pull_Pilot",
+  "license": "AGPL-3.0-only",
+  "keywords": ["code-review", "codex", "pull-pilot"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Pull Pilot",
+    "shortDescription": "Run Pull Pilot code reviews from local Codex.",
+    "longDescription": "Adds Codex skills that call the local pullpilot CLI to review Git workspace changes, commits and branch comparisons, or hand the review to Codex with Pull Pilot's rules.",
+    "developerName": "Shehzaib",
+    "category": "Developer Tools",
+    "capabilities": ["Read"],
+    "websiteURL": "https://github.com/muhammadshehzaib/Pull_Pilot",
+    "defaultPrompt": [
+      "Use Pull Pilot to review my current changes.",
+      "Use Pull Pilot to review this branch against main.",
+      "Use Pull Pilot to review and fix high-confidence issues."
+    ]
+  }
+}

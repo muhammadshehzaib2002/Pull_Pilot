@@ -1,0 +1,16 @@
+{
+  "name": "pull-pilot",
+  "owner": {
+    "name": "Shehzaib"
+  },
+  "description": "Pull Pilot AI code review for Git diffs, with your own AI provider or delegated to the coding agent's model.",
+  "plugins": [
+    {
+      "name": "pull-pilot",
+      "source": "./plugins/pull-pilot/claude-code",
+      "description": "Review workspace changes, a commit or a branch with Pull Pilot's review rules and your .aipr.yml.",
+      "version": "1.0.0",
+      "license": "AGPL-3.0-only"
+    }
+  ]
+}
