@@ -5,6 +5,7 @@ export const MAX_AI_OUTPUT_TOKENS = 8192;
 export const MAX_AI_FINDINGS = 10;
 
 const messages = {
+  'ai-review-group-limit': 'This change needs more AI review groups than the configured limit. No groups were dispatched. Split the PR or ask the deployment administrator to adjust REVIEW_MAX_GROUPS.',
   'ai-invalid-configuration': 'The AI provider endpoint is misconfigured. Each provider requires its own endpoint settings and credentials. Contact the deployment administrator before starting another review.',
   'ai-review-too-large': 'This review exceeds 64 KiB of diff or 100 changed files. Split the change into smaller PRs before reviewing.',
   'ai-prompt-too-large': 'The AI request exceeds its configured byte budget, or the deployment prompt-budget setting is invalid. Split the PR or check the provider prompt budget before reviewing; mandatory code and rules were not truncated.',

@@ -37,6 +37,7 @@ for checked isolation boundaries, test results, and outstanding launch requireme
 
 - **Automatic PR / push reviews** — receives GitHub App webhooks and queues reviews; PR findings can be posted as inline comments, while push findings are available in the dashboard
 - **Repository context beyond the diff** — indexes imports from eligible changed and unchanged JS/TS files to find dependencies, incoming importers, and related tests. Discovery and prompt limits are separate; partial coverage is disclosed. See [context discovery](docs/context-discovery.md).
+- **Grouped AI reviews and file coverage** — reviews related changed files in bounded groups, saves each answer for retries, and shows reviewed, failed, skipped, and pending files in history. See [grouping, limits, and rollout](docs/grouped-review-plan.md).
 - **Repository rules via `.aipr.yml`** — define engineering guidelines ("Never log secrets", "All public functions need explicit return types") and severity thresholds; the reviewer enforces them on every PR and quotes the broken rule in the finding
 - **Multi-provider AI** — pick OpenAI, Gemini, Claude, xAI Grok, Groq, DeepSeek or Ollama per user; switch any time
 - **Encrypted key vault** — your AI API key is stored AES-256-GCM encrypted; the plaintext only exists in memory during a job
@@ -95,7 +96,7 @@ The developer feedback loop (Phase 9) adds Helpful / Not useful, independent dis
 1. GitHub webhook (or manual trigger) enqueues a job
 2. Worker fetches the PR diff and filters it through your `ignore` globs
 3. **Context engine**: reads the exact commit tree, reuses encrypted parsed imports, and indexes missing eligible source files within deployment limits. It selects incoming importers, dependencies, and related tests before loading their contents under the prompt file/token budgets.
-4. Diff + related context + your `.aipr.yml` guidelines are sent to the configured AI provider
+4. Related changed files are grouped within deployment limits. Each complete group diff + selected context + your `.aipr.yml` guidelines is sent to the configured AI provider, with an encrypted answer checkpoint and file coverage recorded per group.
 5. Findings are deduped, severity-filtered, and posted as inline PR comments + a summary comment
 6. Results are persisted and streamed to the dashboard over Socket.IO
 

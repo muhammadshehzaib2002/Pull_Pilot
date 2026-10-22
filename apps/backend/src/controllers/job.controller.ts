@@ -187,6 +187,7 @@ export class JobController {
           // evidence), or undefined when the provider did not support it.
           testGaps: rawObj.testGaps,
           contextDiscovery: rawObj.contextDiscovery,
+          reviewCoverage: rawObj.reviewCoverage,
           commentDelivery: deliveryPlan ? commentDeliveryReport(deliveryPlan.deliveries) : undefined,
           behavioral,
           historicalMemory: normalizeHistoricalAttribution(rawObj.historicalMemory),

@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { ReviewCoverageCard } from './ReviewCoverageCard';
+const report = { version: 1, status: 'PARTIAL', totalGroups: 3, completedGroups: 1, files: [
+  { path: 'payment.ts', status: 'REVIEWED', groupId: 'a' },
+  { path: 'order.ts', status: 'FAILED', groupId: 'b', reason: 'ai-rate-limited' },
+  { path: 'product.ts', status: 'PENDING', groupId: 'c', reason: 'PREVIOUS_GROUP_FAILED' },
+  { path: 'lock.json', status: 'SKIPPED', reason: 'IGNORE_RULE' },
+] };
+describe('AI review file coverage', () => {
+  it('distinguishes failed, skipped and unattempted files from reviewed files', () => {
+    render(<ReviewCoverageCard report={report} />);
+    expect(screen.getByText('AI review coverage: Incomplete')).toBeTruthy();
+    expect(screen.getByText(/1 reviewed, 1 failed, 1 skipped, 1 not reviewed yet/)).toBeTruthy();
+    expect(screen.getByText(/Not run because an earlier group failed/)).toBeTruthy();
+    expect(screen.getByText(/does not mean every bug was found/)).toBeTruthy();
+  });
+  it('shows a successful empty-answer file as reviewed', () => {
+    render(<ReviewCoverageCard report={{ ...report, status: 'COMPLETE', totalGroups: 1,
+      files: [report.files[0], report.files[3]] }} />);
+    expect(screen.getByText('AI review coverage: Complete within eligible text changes')).toBeTruthy();
+    expect(screen.getByText(/1 reviewed, 0 failed, 1 skipped, 0 not reviewed yet/)).toBeTruthy();
+  });
+  it('does not turn inconsistent complete metadata into a complete claim', () => {
+    render(<ReviewCoverageCard report={{ ...report, status: 'COMPLETE' }} />);
+    expect(screen.getByText('AI review coverage: Incomplete')).toBeTruthy();
+  });
+  it.each(['CANCELLED', 'TIMEOUT', 'FAILED'])('does not show a stopped %s job as still in progress', jobStatus => {
+    render(<ReviewCoverageCard report={{ ...report, status: 'IN_PROGRESS' }} jobStatus={jobStatus} />);
+    expect(screen.getByText('AI review coverage: Incomplete')).toBeTruthy();
+  });
+  it.each([undefined, {}, { ...report, version: 2 }, { ...report, files: null },
+    { ...report, totalGroups: -1 }, { ...report, completedGroups: 4 },
+    { ...report, files: [{ path: 'x', status: 'constructor' }] }])('tolerates old or invalid metadata', value => {
+    expect(render(<ReviewCoverageCard report={value} />).container.textContent).toBe('');
+  });
+});

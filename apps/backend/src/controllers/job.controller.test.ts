@@ -373,6 +373,16 @@ describe('parseJobStatus', () => {
 });
 
 describe('JobController.get', () => {
+  it('exposes saved file coverage for an incomplete review without inventing coverage for old jobs', async () => {
+    const reviewCoverage = { version: 1, status: 'PARTIAL', totalGroups: 2, completedGroups: 1,
+      files: [{ path: 'a.ts', status: 'REVIEWED' }, { path: 'b.ts', status: 'FAILED' }] };
+    for (const results of [{ suggestions: [], reviewCoverage }, { suggestions: [] }]) {
+      mockJobFindFirst.mockResolvedValueOnce({ id: 'job', status: 'FAILED', createdAt: new Date(), results });
+      const res = mockRes();
+      await JobController.get(authedReq({ params: { id: 'job' } }), res);
+      expect(res.json.mock.calls[0][0].job.metadata.reviewCoverage).toEqual('reviewCoverage' in results ? reviewCoverage : undefined);
+    }
+  });
   it('keeps internal queue and quota receipts out of the public review response', async () => {
     mockJobFindFirst.mockResolvedValueOnce({ id: 'job', status: 'COMPLETED', createdAt: new Date(), results: [],
       repository: { id: 'repo', fullName: 'o/r' }, ruleChecks: [], securityChecks: [],

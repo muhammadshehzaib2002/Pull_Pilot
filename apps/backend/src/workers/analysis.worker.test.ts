@@ -1,4 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { getEventListeners } from 'node:events';
 import { markdownNodes } from '../test-utils/markdown';
 vi.mock('../services/repository-access.service', () => ({ revokeRepositoryAccess: vi.fn(async () => {}) }));
 const { mockClaudeSdkRequest } = vi.hoisted(() => ({ mockClaudeSdkRequest: vi.fn() }));
@@ -369,7 +370,7 @@ describe('analysis worker — happy path', () => {
     const vault = { ...fullRepoWithVault.user.vault, provider };
     mockRepoFindUnique.mockResolvedValueOnce({ user: { vault } });
     mockDecrypt.mockResolvedValueOnce(key);
-    mockFetchDiff.mockResolvedValueOnce('diff --git a/a.ts b/a.ts\n+x');
+    mockFetchDiff.mockResolvedValueOnce('diff --git a/a.ts b/a.ts\n@@ -0,0 +1 @@\n+x');
     mockAnalyzeCode.mockResolvedValueOnce([]);
     await capturedHandler.fn!(makeJobPayload());
     expect(mockGetProvider).toHaveBeenCalledWith(provider, key);
@@ -379,7 +380,7 @@ describe('analysis worker — happy path', () => {
   it('uses the separate Groq provider and records its model configuration', async () => {
     const vault = { ...fullRepoWithVault.user.vault, provider: 'GROQ' };
     mockRepoFindUnique.mockResolvedValueOnce({ user: { vault } });
-    mockFetchDiff.mockResolvedValueOnce('diff --git a/a.ts b/a.ts\n+x');
+    mockFetchDiff.mockResolvedValueOnce('diff --git a/a.ts b/a.ts\n@@ -0,0 +1 @@\n+x');
     mockAnalyzeCode.mockResolvedValueOnce([]);
     await capturedHandler.fn!(makeJobPayload());
     expect(mockGetProvider).toHaveBeenCalledWith('GROQ', 'sk-decrypted');
@@ -423,7 +424,7 @@ describe('analysis worker — happy path', () => {
         recommendation: 'Propose a guideline', expiresAt: new Date(Date.now() + 86400000).toISOString(), summary: 'Naming' }],
     });
     mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
-    mockFetchDiff.mockResolvedValueOnce('diff --git a/foo b/foo\n+ x'); mockAnalyzeCode.mockResolvedValueOnce([advisory]);
+    mockFetchDiff.mockResolvedValueOnce('diff --git a/foo b/foo\n@@ -0,0 +1 @@\n+ x'); mockAnalyzeCode.mockResolvedValueOnce([advisory]);
     await capturedHandler.fn!(makeJobPayload());
     expect(mockAnalyzeCode.mock.calls[0][1]).not.toContain('UNTRUSTED_FEEDBACK_STATS');
     expect(mockAnalyzeCode.mock.calls[0][3]).toMatchObject({ feedbackContext: 'UNTRUSTED_FEEDBACK_STATS' });
@@ -440,7 +441,7 @@ describe('analysis worker — happy path', () => {
       serializedContext: 'UNTRUSTED_HISTORICAL_JSON',
     });
     mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
-    mockFetchDiff.mockResolvedValueOnce('diff --git body');
+    mockFetchDiff.mockResolvedValueOnce('diff --git a/a.ts b/a.ts\n@@ -0,0 +1 @@\n+x');
     mockAnalyzeCode.mockResolvedValueOnce([]);
     await capturedHandler.fn!(makeJobPayload());
     expect(mockAnalyzeCode.mock.calls[0][1]).not.toContain('UNTRUSTED_HISTORICAL_JSON');
@@ -451,7 +452,7 @@ describe('analysis worker — happy path', () => {
   });
   it('runs the full pipeline: status RUNNING -> decrypt -> diff -> AI -> COMPLETED + posts comments on PR', async () => {
     mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
-    mockFetchDiff.mockResolvedValueOnce('diff --git a/foo b/foo\n+ x');
+    mockFetchDiff.mockResolvedValueOnce('diff --git a/foo b/foo\n@@ -0,0 +1 @@\n+ x');
     mockAnalyzeCode.mockResolvedValueOnce([
       {
         filePath: 'foo.ts',
@@ -491,7 +492,7 @@ describe('analysis worker — happy path', () => {
 
   it('does NOT post inline comments when eventType is PUSH', async () => {
     mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
-    mockFetchDiff.mockResolvedValueOnce('diff body');
+    mockFetchDiff.mockResolvedValueOnce('diff --git a/a.ts b/a.ts\n@@ -0,0 +1 @@\n+x');
     mockAnalyzeCode.mockResolvedValueOnce([
       { filePath: 'a', lineNumber: 1, agentType: 'PERFORMANCE', issue: 'i', suggestion: 's', priority: 'LOW' },
     ]);
@@ -503,7 +504,7 @@ describe('analysis worker — happy path', () => {
 
   it('does NOT post comments when there are zero findings (even on PR)', async () => {
     mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
-    mockFetchDiff.mockResolvedValueOnce('diff body');
+    mockFetchDiff.mockResolvedValueOnce('diff --git a/a.ts b/a.ts\n@@ -0,0 +1 @@\n+x');
     mockAnalyzeCode.mockResolvedValueOnce([]);
 
     await capturedHandler.fn!(makeJobPayload());
@@ -513,7 +514,7 @@ describe('analysis worker — happy path', () => {
 
   it('surfaces inline comment failures instead of silently claiming success', async () => {
     mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
-    mockFetchDiff.mockResolvedValueOnce('diff body that is long enough');
+    mockFetchDiff.mockResolvedValueOnce('diff --git a/a.ts b/a.ts\n@@ -0,0 +1 @@\n+x');
     mockAnalyzeCode.mockResolvedValueOnce([
       { filePath: 'a.ts', lineNumber: 999999, agentType: 'SECURITY', issue: 'i', suggestion: 's', priority: 'HIGH' },
     ]);
@@ -545,7 +546,7 @@ describe('analysis worker — happy path', () => {
 
   it('records no commentFailures when every inline comment lands', async () => {
     mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
-    mockFetchDiff.mockResolvedValueOnce('diff body that is long enough');
+    mockFetchDiff.mockResolvedValueOnce('diff --git a/a.ts b/a.ts\n@@ -0,0 +1 @@\n+x');
     mockAnalyzeCode.mockResolvedValueOnce([
       { filePath: 'a.ts', lineNumber: 1, agentType: 'SECURITY', issue: 'i', suggestion: 's', priority: 'HIGH' },
     ]);
@@ -565,7 +566,7 @@ describe('analysis worker — happy path', () => {
 
   it('sorts findings most severe first before posting', async () => {
     mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
-    mockFetchDiff.mockResolvedValueOnce('diff body that is long enough');
+    mockFetchDiff.mockResolvedValueOnce('diff --git a/a.ts b/a.ts\n@@ -0,0 +1 @@\n+x');
     mockAnalyzeCode.mockResolvedValueOnce([
       { filePath: 'c.ts', lineNumber: 1, agentType: 'BUG', issue: 'i', suggestion: 's', priority: 'LOW' },
       { filePath: 'a.ts', lineNumber: 1, agentType: 'SECURITY', issue: 'i', suggestion: 's', priority: 'CRITICAL' },
@@ -595,7 +596,7 @@ describe('analysis worker — happy path', () => {
   it('emits live status updates throughout the run', async () => {
     mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
     // Diff must be > 5 chars or the worker short-circuits before the COMPLETED emit.
-    mockFetchDiff.mockResolvedValueOnce('diff --git body');
+    mockFetchDiff.mockResolvedValueOnce('diff --git a/a.ts b/a.ts\n@@ -0,0 +1 @@\n+x');
     mockAnalyzeCode.mockResolvedValueOnce([]);
 
     await capturedHandler.fn!(makeJobPayload());
@@ -726,7 +727,7 @@ describe('analysis worker — failure paths', () => {
 
   it('marks the job FAILED when the AI provider throws', async () => {
     mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
-    mockFetchDiff.mockResolvedValueOnce('diff body that is long enough');
+    mockFetchDiff.mockResolvedValueOnce('diff --git a/a.ts b/a.ts\n@@ -0,0 +1 @@\n+x');
     mockAnalyzeCode.mockRejectedValueOnce(new Error('AI provider died'));
 
     await expect(capturedHandler.fn!(makeJobPayload())).rejects.toThrow(/AI provider died/);
@@ -832,7 +833,11 @@ describe('analysis worker — AI cost protection', () => {
 
   it('stops rather than repeating a completed AI call whose checkpoint could not be saved', async () => {
     prepareInput();
-    mockCheckpoints.upsert.mockRejectedValue(new Error('database unavailable'));
+    const save = mockCheckpoints.upsert.getMockImplementation()!;
+    mockCheckpoints.upsert.mockImplementation(async input => {
+      if (input.where.analysisJobId_stage.stage.startsWith('REVIEW_GROUP:')) throw new Error('database unavailable');
+      return save(input);
+    });
     const job = retryJob();
     await expect(capturedHandler.fn!(job)).rejects.toMatchObject({ name: 'UnrecoverableError' });
     // Simulate a later replay even if the failed-status write was lost.
@@ -881,7 +886,7 @@ describe('analysis worker — AI cost protection', () => {
     { findings: [{ issue: 'private-source-value' }] },
   ])('does not complete, post or retry a malformed/ambiguous real Claude response: %j', async payload => {
     mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
-    mockFetchDiff.mockResolvedValueOnce('diff --git a/a.ts b/a.ts\n+x');
+    mockFetchDiff.mockResolvedValueOnce('diff --git a/a.ts b/a.ts\n@@ -0,0 +1 @@\n+x');
     mockGetProvider.mockReturnValueOnce(new ClaudeProvider('test-key'));
     mockClaudeSdkRequest.mockResolvedValueOnce({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(payload) }] });
     await expect(capturedHandler.fn!({ ...makeJobPayload(), opts: { attempts: 3 }, attemptsMade: 0 }))
@@ -900,7 +905,7 @@ describe('analysis worker — AI cost protection', () => {
     ['invalid key', 'ai-invalid-key', 'SKIPPED'],
   ])('stops a real Claude %s failure after one SDK call despite three allowed queue attempts', async (failure, reason, status) => {
     mockRepoFindUnique.mockResolvedValue(fullRepoWithVault);
-    mockFetchDiff.mockResolvedValue('diff --git a/a.ts b/a.ts\n+x');
+    mockFetchDiff.mockResolvedValue('diff --git a/a.ts b/a.ts\n@@ -0,0 +1 @@\n+x');
     mockGetProvider.mockReturnValue(new ClaudeProvider('test-key'));
     if (failure === 'invalid key') mockClaudeSdkRequest.mockRejectedValue(Object.assign(new Error('private-key'), { status: 401 }));
     else mockClaudeSdkRequest.mockResolvedValue({ stop_reason: failure === 'truncated' ? 'max_tokens' : 'end_turn',
@@ -932,7 +937,7 @@ describe('analysis worker — AI cost protection', () => {
 
   it.each(['ai-rate-limited', 'ai-provider-unavailable'] as const)('keeps %s retryable for the queue', async reason => {
     mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
-    mockFetchDiff.mockResolvedValueOnce('diff --git a/a.ts b/a.ts\n+x');
+    mockFetchDiff.mockResolvedValueOnce('diff --git a/a.ts b/a.ts\n@@ -0,0 +1 @@\n+x');
     mockAnalyzeCode.mockRejectedValueOnce(new AiRequestError(reason, 'Claude', reason === 'ai-rate-limited' ? 429 : 503));
     await expect(capturedHandler.fn!({ ...makeJobPayload(), opts: { attempts: 3 }, attemptsMade: 0 }))
       .rejects.toMatchObject({ retryable: true });
@@ -942,7 +947,7 @@ describe('analysis worker — AI cost protection', () => {
 
   it('still stops automatic AI replay if persisting the terminal failure hits a database outage', async () => {
     mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
-    mockFetchDiff.mockResolvedValueOnce('diff --git a/a.ts b/a.ts\n+x');
+    mockFetchDiff.mockResolvedValueOnce('diff --git a/a.ts b/a.ts\n@@ -0,0 +1 @@\n+x');
     mockAnalyzeCode.mockRejectedValueOnce(new AiRequestError('ai-response-truncated', 'Claude'));
     mockJobUpdate.mockImplementation(async ({ data }: any) => {
       if (data.status === 'FAILED') throw new Error('database unavailable');
@@ -954,13 +959,117 @@ describe('analysis worker — AI cost protection', () => {
   });
 });
 
+describe('analysis worker — grouped review coverage', () => {
+  beforeEach(() => vi.stubEnv('REVIEW_GROUP_MAX_FILES', '1'));
+  afterEach(() => vi.unstubAllEnvs());
+  const change = (path: string) => `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -1 +1 @@\n-export const x = 1;\n+export const x = 2;`;
+  const prepare = (provider = 'GEMINI') => {
+    mockRepoFindUnique.mockResolvedValue({ ...fullRepoWithVault, user: { vault: { ...fullRepoWithVault.user.vault, provider } } });
+    mockFetchDiff.mockResolvedValue(['a/pay.ts', 'b/order.ts', 'c/product.ts'].map(change).join('\n\n'));
+    mockAnalyzeCode.mockResolvedValue([]);
+  };
+  const retryJob = () => ({ ...makeJobPayload(), opts: { attempts: 3 }, attemptsMade: 0 });
+  const coverages = () => mockJobUpdate.mock.calls.map(([input]) => input.data.results?.reviewCoverage).filter(Boolean);
+
+  it.each(['GEMINI', 'GROK'])('reviews every group with the configured %s provider and reports coverage', async provider => {
+    prepare(provider);
+    expect(await capturedHandler.fn!(retryJob())).toMatchObject({ status: 'success' });
+    expect(mockGetProvider).toHaveBeenCalledWith(provider, 'sk-decrypted');
+    expect(mockAnalyzeCode).toHaveBeenCalledTimes(3);
+    expect(coverages().at(-1)).toMatchObject({ status: 'COMPLETE', totalGroups: 3, completedGroups: 3 });
+    expect(coverages().at(-1).files.every((file: any) => file.status === 'REVIEWED')).toBe(true);
+    expect(vi.mocked(prepareReviewDelivery).mock.calls[0][0].summaryBase).toContain('3 reviewed, 0 failed, 0 skipped');
+  });
+
+  it('freezes input and resumes successful groups after a provider rejection', async () => {
+    prepare('GROK');
+    mockAnalyzeCode.mockResolvedValueOnce([]).mockRejectedValueOnce(new AiRequestError('ai-rate-limited', 'Grok', 429));
+    await expect(capturedHandler.fn!(retryJob())).rejects.toMatchObject({ retryable: true });
+    expect(coverages().at(-1).files.map((file: any) => file.status)).toEqual(['REVIEWED', 'FAILED', 'PENDING']);
+    expect(prepareReviewDelivery).not.toHaveBeenCalled();
+    mockFetchDiff.mockRejectedValue(new Error('a retry must not fetch different input'));
+    expect(await capturedHandler.fn!({ ...retryJob(), attemptsMade: 1 })).toMatchObject({ status: 'success' });
+    expect(mockFetchDiff).toHaveBeenCalledOnce();
+    expect(mockAnalyzeCode).toHaveBeenCalledTimes(4);
+    expect(mockAnalyzeCode.mock.calls.filter(([diff]) => diff.includes('a/pay.ts'))).toHaveLength(1);
+  });
+
+  it('does not mix providers after a retry', async () => {
+    prepare('GEMINI');
+    mockAnalyzeCode.mockResolvedValueOnce([]).mockRejectedValueOnce(new AiRequestError('ai-rate-limited', 'Gemini', 429));
+    await expect(capturedHandler.fn!(retryJob())).rejects.toThrow();
+    mockRepoFindUnique.mockResolvedValue({ user: { vault: { ...fullRepoWithVault.user.vault, provider: 'GROK' } } });
+    await expect(capturedHandler.fn!({ ...retryJob(), attemptsMade: 1 })).rejects.toThrow(/provider.*changed/i);
+    expect(mockAnalyzeCode).toHaveBeenCalledTimes(2);
+    expect(mockFetchDiff).toHaveBeenCalledOnce();
+  });
+
+  it('stops before another group if the review is cancelled between answers', async () => {
+    prepare();
+    mockAnalyzeCode.mockImplementationOnce(async () => {
+      mockJobFindUnique.mockResolvedValue({ status: 'CANCELLED', repositoryId: 'r-1', repository: authorizedRepository });
+      return [];
+    });
+    await expect(capturedHandler.fn!(retryJob())).rejects.toMatchObject({ name: 'UnrecoverableError' });
+    expect(mockAnalyzeCode).toHaveBeenCalledOnce();
+    expect(prepareReviewDelivery).not.toHaveBeenCalled();
+    expect(coverages().at(-1).files.map((file: any) => file.status)).toEqual(['REVIEWED', 'PENDING', 'PENDING']);
+  });
+
+  it('discloses binary skips in coverage and the final summary', async () => {
+    prepare();
+    mockFetchDiff.mockResolvedValue([change('src/a.ts'), 'diff --git a/a.blob b/a.blob\nBinary files a/a.blob and b/a.blob differ'].join('\n\n'));
+    await capturedHandler.fn!(retryJob());
+    expect(mockAnalyzeCode).toHaveBeenCalledOnce();
+    expect(coverages().at(-1)).toMatchObject({ status: 'PARTIAL', files: expect.arrayContaining([
+      { path: 'a.blob', status: 'SKIPPED', reason: 'BINARY_DIFF' },
+    ]) });
+    expect(vi.mocked(prepareReviewDelivery).mock.calls[0][0].summaryBase).toContain('Audit completed with skipped files');
+  });
+
+  it('refuses to send any groups when the plan exceeds the call cap', async () => {
+    prepare();
+    mockFetchDiff.mockResolvedValue(Array.from({ length: 17 }, (_, n) => change(`dir${n}/file.ts`)).join('\n\n'));
+    await expect(capturedHandler.fn!(retryJob())).rejects.toMatchObject({ name: 'UnrecoverableError' });
+    expect(mockAnalyzeCode).not.toHaveBeenCalled();
+    expect(coverages().at(-1).files).toHaveLength(17);
+    expect(coverages().at(-1).files.every((file: any) => file.reason === 'GROUP_LIMIT')).toBe(true);
+    expect(prepareReviewDelivery).not.toHaveBeenCalled();
+  });
+
+  it('sends complete admitted source lines even when scanners require shorter input', async () => {
+    prepare();
+    const longLine = `export const value = '${'x'.repeat(3000)}';`;
+    mockFetchDiff.mockResolvedValue(change('src/a.ts').replace('export const x = 2;', longLine));
+    await capturedHandler.fn!(retryJob());
+    expect(mockAnalyzeCode.mock.calls[0][0]).toContain(longLine);
+    expect(coverages().at(-1).files[0].status).toBe('REVIEWED');
+  });
+
+  it('reuses all completed groups after a main snapshot write failure without another key', async () => {
+    prepare();
+    const save = mockCheckpoints.upsert.getMockImplementation()!;
+    let failures = 0;
+    mockCheckpoints.upsert.mockImplementation(async input => {
+      if (input.where.analysisJobId_stage.stage === 'REVIEW' && failures++ < 3) throw new Error('main snapshot unavailable');
+      return save(input);
+    });
+    await expect(capturedHandler.fn!(retryJob())).rejects.toThrow('main snapshot unavailable');
+    mockRepoFindUnique.mockResolvedValue({ user: { vault: null } });
+    expect(await capturedHandler.fn!({ ...retryJob(), attemptsMade: 1 })).toMatchObject({ status: 'success' });
+    expect(mockAnalyzeCode).toHaveBeenCalledTimes(3);
+    expect(mockFetchDiff).toHaveBeenCalledOnce();
+    expect(coverages().at(-1).completedGroups).toBe(3);
+  });
+});
+
 describe('analysis worker — cancellation and timeout', () => {
   // Before this, CANCELLED and TIMEOUT were enum values nothing could ever
   // produce: a hung review held its worker slot forever and a cancelled review
   // kept posting comments. These guard both exits.
   const reviewWithFindings = () => {
     mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
-    mockFetchDiff.mockResolvedValueOnce('diff --git a/foo b/foo\n+ x');
+    mockFetchDiff.mockResolvedValueOnce('diff --git a/foo b/foo\n@@ -0,0 +1 @@\n+ x');
     mockAnalyzeCode.mockResolvedValueOnce([
       { filePath: 'foo.ts', lineNumber: 10, agentType: 'SECURITY', issue: 'x', suggestion: 'y', priority: 'HIGH' },
     ]);
@@ -1053,6 +1162,7 @@ describe('analysis worker — cancellation and timeout', () => {
 
     const options = mockAnalyzeCode.mock.calls[0][3];
     expect(options?.signal).toBeInstanceOf(AbortSignal);
+    expect(getEventListeners(options.signal, 'abort')).toHaveLength(0);
   });
 
   it('releases the worker slot when the model call hangs past the deadline', async () => {
@@ -1062,7 +1172,7 @@ describe('analysis worker — cancellation and timeout', () => {
     vi.useFakeTimers();
     try {
       mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
-      mockFetchDiff.mockResolvedValueOnce('diff --git a/foo b/foo\n+ x');
+      mockFetchDiff.mockResolvedValueOnce('diff --git a/foo b/foo\n@@ -0,0 +1 @@\n+ x');
       mockAnalyzeCode.mockReturnValueOnce(new Promise<never>(() => {}));
 
       const run = capturedHandler.fn!(makeJobPayload());
@@ -1164,7 +1274,7 @@ describe('analysis worker — repository rules', () => {
   it('records PASS when a deterministic rule matches nothing in the diff', async () => {
     mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
     mockRuleFindMany.mockResolvedValueOnce([deterministicRule]);
-    mockFetchDiff.mockResolvedValueOnce('diff body that is long enough');
+    mockFetchDiff.mockResolvedValueOnce('diff --git a/a.ts b/a.ts\n@@ -0,0 +1 @@\n+x');
     mockAnalyzeCode.mockResolvedValueOnce([]);
 
     await capturedHandler.fn!(makeJobPayload());
@@ -1448,7 +1558,7 @@ describe('analysis worker — test-gap analysis', () => {
     expect(finalResults.behavioral.scenarios[0]).toMatchObject({ stage: 'GENERATED', status: 'NOT_RUN' });
     expect(finalResults.riskV2).toMatchObject({ version: 2, direction: 'HIGHER_IS_RISKIER', enforcement: 'ADVISORY' });
     expect(finalResults.riskV2.coverage.behavioral.executed).toBe(0);
-    expect(finalResults.analyticsConfiguration).toMatchObject({ riskAlgorithmVersion: 'risk_v2.1', pipelineVersion: 'review_pipeline_2' });
+    expect(finalResults.analyticsConfiguration).toMatchObject({ riskAlgorithmVersion: 'risk_v2.1', pipelineVersion: 'review_pipeline_3_groups' });
     // Generating a scenario does not become an executed test or a legacy finding.
     expect(finalResults.suggestions).toEqual([]);
     expect(finalResults.risk.score).toBe(0);

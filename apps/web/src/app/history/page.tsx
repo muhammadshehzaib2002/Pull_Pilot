@@ -57,6 +57,7 @@ import { TestDraftFlow } from '../../components/TestDraftFlow';
 import { BehavioralVerification } from '../../components/BehavioralVerification';
 import { ExplainableRiskCard } from '../../components/ExplainableRiskCard';
 import { ContextDiscoveryCard } from '../../components/ContextDiscoveryCard';
+import { ReviewCoverageCard } from '../../components/ReviewCoverageCard';
 import { CommentDeliveryCard } from '../../components/CommentDeliveryCard';
 import { FindingFeedbackControl } from '../../components/FindingFeedbackControl';
 import { RepositoryInsightsPanel } from '../../components/RepositoryInsightsPanel';
@@ -83,7 +84,7 @@ interface JobDetail extends JobSummary {
   /** Per-probe PASS/FAIL/SKIPPED records written by the security layer. */
   securityChecks?: SecurityCheck[];
   /** Risk engine output, rehydrated from the results blob by the controller. */
-  metadata?: { error?: string; reason?: string; details?: string; risk?: RiskReport; riskV2?: unknown; testGaps?: TestGapReport | null; behavioral?: unknown; contextDiscovery?: unknown; commentDelivery?: unknown;
+  metadata?: { error?: string; reason?: string; details?: string; risk?: RiskReport; riskV2?: unknown; testGaps?: TestGapReport | null; behavioral?: unknown; contextDiscovery?: unknown; reviewCoverage?: unknown; commentDelivery?: unknown;
     historicalFeedbackEligible?: boolean;
     historicalMemory?: { version?: number; algorithmVersion?: string; suppliedPatternIds: string[]; patternCount: number; truncated: boolean } };
 }
@@ -482,6 +483,8 @@ function JobDetailView({ job }: { job: JobDetail }) {
   const visibleSuggestions = sortedSuggestions.filter(s =>
     (showDismissed || s.workflow?.status !== 'DISMISSED') && (showDeprioritized || !s.adaptation));
   const stopped = isTerminalFailure(job.status) || job.status === 'SKIPPED';
+  const partialAiReview = job.metadata?.reviewCoverage && typeof job.metadata.reviewCoverage === 'object'
+    && (job.metadata.reviewCoverage as { status?: unknown }).status === 'PARTIAL';
   const failureReason = job.metadata?.error?.trim() || job.metadata?.details?.trim() ||
     job.metadata?.reason?.replace(/[-_]/g, ' ') || 'No failure reason was recorded for this review.';
   async function reloadFeedback() {
@@ -663,6 +666,7 @@ function JobDetailView({ job }: { job: JobDetail }) {
       )}
       <ExplainableRiskCard report={liveRisk} />
       <ContextDiscoveryCard report={job.metadata?.contextDiscovery} />
+      <ReviewCoverageCard report={job.metadata?.reviewCoverage} jobStatus={job.status} />
       {job.eventType === 'PULL_REQUEST' && <CommentDeliveryCard jobId={job.id} report={job.metadata?.commentDelivery} />}
       {Boolean(job.metadata?.historicalMemory?.patternCount) && (
         <div
@@ -714,10 +718,10 @@ function JobDetailView({ job }: { job: JobDetail }) {
           {job.status === 'COMPLETED' ? (
             <>
               <div style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--success)', marginBottom: '0.4rem' }}>
-                ✅ No issues found
+                {partialAiReview ? 'No findings in reviewed files' : '✅ No issues found'}
               </div>
-              Nothing in this diff met the reporting bar. That is a real result, not
-              a failed review.
+              {partialAiReview ? 'Some files were skipped. Check AI review coverage for details.'
+                : 'Nothing in this diff met the reporting bar. That is a real result, not a failed review.'}
             </>
           ) : stopped ? (
             <>
