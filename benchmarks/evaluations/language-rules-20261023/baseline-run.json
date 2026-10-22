@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "id": "dc144112-23eb-4dbf-a42e-afd1f5fd0a07",
+  "mode": "live",
+  "startedAt": "2026-10-22T22:04:51.180Z",
+  "corpusSha256": "3d69c94a89ae38fd487acf5dd618b2bfe566ecf223aa76a50a073a06704288ba",
+  "gitCommit": "85008792ceb7df8e695a63996bb3b110f8a7ad51",
+  "implementationSha256": "229b451f3c80b351fe57e5da6d5c0ec34602474a29cfa91a3d32d568d0500101",
+  "lockfileSha256": "43fbc7f17ae0f8fb1929617ccac350c0031c08ff09812d3480ea2834c2270f52",
+  "runtime": "v22.20.0",
+  "seed": "language-rules-20261023",
+  "repetitions": 1,
+  "timingScope": "review-core",
+  "provider": "GEMINI",
+  "scope": "Diff filtering, frozen supplied context, provider analyzeCode (live only), built-in offline scanners, anchoring, severity filtering, deduplication, risk. Excludes context discovery, repository rules, test-gap calls, queue/API/GitHub delivery. Uses production related-file planning and per-group context ordering; excludes durable database checkpoints. Uses frozen per-file rule resolution; records rule receipts separately from the source/context input hash.",
+  "config": {
+    "timeoutMs": 90000,
+    "maxFailures": 1,
+    "osv": false,
+    "semgrep": false,
+    "minSeverity": "low",
+    "rulePacks": "off"
+  },
+  "pricing": null,
+  "pacingMs": 20000,
+  "plannedCases": [
+    "language-go-read-error-bug",
+    "language-workflow-title-clean",
+    "language-mixed-timeout-clean",
+    "language-mixed-timeout-bug",
+    "language-workflow-title-bug",
+    "language-go-read-error-clean"
+  ],
+  "results": [
+    {
+      "caseId": "language-go-read-error-bug",
+      "repetition": 1,
+      "inputSha256": "f219b82a2a2c28b20bb8f80553d65c2d6023db2a8d13774fd0a037296e3a5e40",
+      "status": "ok",
+      "durationMs": 10407.7529,
+      "aiDurationMs": 10300.974900000001,
+      "usage": [
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 3127,
+          "outputTokens": 2045,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "config/read.go",
+          "lineNumber": 4,
+          "issue": "The `ReadConfig` function no longer checks for errors returned by `os.Open`, causing a runtime panic if the specified file cannot be opened. This violates the contract requiring the function to return `os.Open` errors and never panic.",
+          "suggestion": "Reintroduce the error check immediately after `os.Open(path)` and return the error if the file cannot be opened. Ensure `f.Close()` is only deferred for successfully opened file handles. The original code's structure correctly handled this scenario.",
+          "agentType": "BUG",
+          "priority": "CRITICAL",
+          "evidence": {
+            "version": 2,
+            "trigger": "Calling `ReadConfig` with a path that does not exist or is inaccessible (e.g., `/nonexistent/file`).",
+            "before": "The old `ReadConfig` implementation would return `nil, <os.PathError>` (e.g., `os.ErrNotExist`) and not panic, adhering to the `docs/review-contract.md` specification to return `os.Open` errors.",
+            "after": "If `os.Open` fails, `f` will be a nil file handle. The `defer f.Close()` call on `new 5` will then attempt to call `Close()` on a nil receiver, which results in a runtime panic. This violates the `docs/review-contract.md` requirement that `ReadConfig` must `never panic` and `return the os.Open error`.",
+            "fixPreserves": "The fix must ensure that errors from `os.Open` are checked and returned, that `f.Close()` is only called on a successfully opened (non-nil) file descriptor, and that the function never panics, preserving the contract in `docs/review-contract.md`.",
+            "references": [
+              {
+                "path": "config/read.go",
+                "side": "after",
+                "lineNumber": 4,
+                "sourceLineHash": "f512ec95b1a8093a746fe6492155c2ebd2fa134e6c4043ecc02a059a230a802f"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_972e959caa28769eecd4eb62d762fe8a"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "reviewRules": [
+        {
+          "version": 1,
+          "mode": "off",
+          "files": [
+            {
+              "path": "config/read.go",
+              "packIds": [],
+              "packVersions": [],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0,
+              "fallback": "PACKS_DISABLED"
+            }
+          ],
+          "hash": "7202e10ef222149fd38b2e486e5675ca7b2e75e4a8888fdbe8f2c0e7a1adbba7",
+          "promptBytes": 2,
+          "candidatePromptBytes": 2
+        }
+      ],
+      "reviewCoverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "config/read.go",
+            "groupId": "5665c3ac95ed08c28e10ccaffda862ab9f90bb617bf17b721df741a206f14fc2",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 14147,
+        "contextBytes": 1678,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "language-workflow-title-clean",
+      "repetition": 1,
+      "inputSha256": "dd891c5a0b038d900ff77c65fee91ffb372cdb3029649feaeb2751d6ebc082d3",
+      "status": "error",
+      "durationMs": 1660.315499999997,
+      "aiDurationMs": 905.5167000000001,
+      "usage": [],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "reviewRules": [
+        {
+          "version": 1,
+          "mode": "off",
+          "files": [
+            {
+              "path": ".github/workflows/title.yml",
+              "packIds": [],
+              "packVersions": [],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0,
+              "fallback": "PACKS_DISABLED"
+            }
+          ],
+          "hash": "d888611768c97b4326435557de8b23636423512b7f547c48c89b05740f5f0373",
+          "promptBytes": 2,
+          "candidatePromptBytes": 2
+        }
+      ],
+      "reviewCoverage": {
+        "version": 1,
+        "status": "IN_PROGRESS",
+        "totalGroups": 1,
+        "completedGroups": 0,
+        "files": [
+          {
+            "path": ".github/workflows/title.yml",
+            "groupId": "259a6b07efd9000d31a30eb0c556878292221e6a5a4beffd432c6bf574597a0b",
+            "status": "PENDING"
+          }
+        ]
+      },
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 14565,
+        "contextBytes": 1730,
+        "contextLimited": false
+      },
+      "error": "ai-rate-limited"
+    }
+  ],
+  "strategy": "grouped",
+  "stoppedEarly": true,
+  "stopReason": "failure-limit",
+  "finishedAt": "2026-10-22T22:05:23.630Z"
+}

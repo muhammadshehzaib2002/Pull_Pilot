@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-10-22T22:04:51.036Z",
+  "corpusSha256": "3d69c94a89ae38fd487acf5dd618b2bfe566ecf223aa76a50a073a06704288ba",
+  "implementationSha256": "229b451f3c80b351fe57e5da6d5c0ec34602474a29cfa91a3d32d568d0500101",
+  "plannedGroups": [
+    {
+      "id": "language-go-read-error-bug",
+      "groups": 1
+    },
+    {
+      "id": "language-go-read-error-clean",
+      "groups": 1
+    },
+    {
+      "id": "language-workflow-title-bug",
+      "groups": 1
+    },
+    {
+      "id": "language-workflow-title-clean",
+      "groups": 1
+    },
+    {
+      "id": "language-mixed-timeout-bug",
+      "groups": 1
+    },
+    {
+      "id": "language-mixed-timeout-clean",
+      "groups": 1
+    }
+  ],
+  "configuration": "gemini-2.5-flash; matched grouped review core; off then on; no retries; stop at first failure; model source/context hashes and rule receipts recorded in run artifacts"
+}

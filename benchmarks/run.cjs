@@ -14,7 +14,7 @@ function args(argv) {
     if (!/^--[a-z-]+$/.test(argv[i]) || !argv[i + 1] || argv[i + 1].startsWith('--') || result[argv[i].slice(2)] !== undefined) throw new Error('Expected unique --option value pairs');
     result[argv[i].slice(2)] = argv[i + 1];
   }
-  const allowed = new Set(['mode', 'out', 'provider', 'limit', 'repetitions', 'timeout-ms', 'max-failures', 'family', 'domain', 'corpus', 'case', 'cases', 'rates', 'run', 'labels', 'input', 'seed', 'left', 'right', 'snapshot', 'delay-ms', 'strategy']);
+  const allowed = new Set(['mode', 'out', 'provider', 'limit', 'repetitions', 'timeout-ms', 'max-failures', 'family', 'domain', 'corpus', 'case', 'cases', 'rates', 'run', 'labels', 'input', 'seed', 'left', 'right', 'snapshot', 'delay-ms', 'strategy', 'rule-packs']);
   for (const key of Object.keys(result)) if (!allowed.has(key)) throw new Error(`Unknown option: ${key}`);
   return result;
 }
@@ -65,6 +65,9 @@ async function main() {
   const opts = args(process.argv.slice(2));
   const corpusPath = path.resolve(opts.corpus || defaultCorpusPath);
   const mode = opts.mode || 'scanners';
+  if (opts['rule-packs'] && (!['off', 'on'].includes(opts['rule-packs']) || mode !== 'live' || opts.strategy !== 'grouped')) {
+    throw new Error('Rule packs require live grouped mode and off or on');
+  }
   if (opts.strategy && !['single', 'grouped'].includes(opts.strategy)) throw new Error('Strategy must be single or grouped');
   if (!['scanners', 'live', 'score', 'import', 'export', 'compare'].includes(mode)) throw new Error('Invalid mode');
   const corpus = read(corpusPath);
@@ -150,7 +153,7 @@ async function main() {
     run.scope = imported.scope || 'External reviewer; see input file';
     if (imported.results.length !== selected.length * repetitions) throw new Error('External results must include every planned case/repetition, including failures');
   }
-  let provider, runSecurityProbes, deduplicate, bindFindingAnchors, assessRisk, config, DiffFilterService, grouping;
+  let provider, runSecurityProbes, deduplicate, bindFindingAnchors, assessRisk, config, DiffFilterService, grouping, rulePlanner, ruleReceipt;
   if (mode !== 'import') {
     // Load model configuration before modules which snapshot process.env.
     if (mode === 'live') require('dotenv').config({ path: path.join(root, '.env.benchmark'), quiet: true });
@@ -170,6 +173,13 @@ async function main() {
       grouping = backend('services/review-groups.js');
       run.strategy = 'grouped';
       run.scope += ' Uses production related-file planning and per-group context ordering; excludes durable database checkpoints.';
+      if (opts['rule-packs']) {
+        ({ resolveGroupRules: rulePlanner } = backend('services/review-rules/planner.js'));
+        ({ ruleReceipt } = backend('services/review-rules/resolver.js'));
+        config = { ...config, review_rules: { version: 1, builtin_packs: true, scoped: [] } };
+        run.config.rulePacks = opts['rule-packs'];
+        run.scope += ' Uses frozen per-file rule resolution; records rule receipts separately from the source/context input hash.';
+      }
     }
     if (mode === 'live') {
       const choices = { OPENAI: ['OPENAI_API_KEY', 'openai', 'OpenAi'], GEMINI: ['GEMINI_API_KEY', 'gemini', 'Gemini'],
@@ -220,10 +230,15 @@ async function main() {
                 run.adapter === 'GROK' && run.provider === 'GROQ' ? { ...usage, provider: 'GROQ' } : usage) };
               if (grouping) {
                 const plan = grouping.planReviewGroups(filtered, [], input.context);
+                const resolved = rulePlanner ? rulePlanner(plan, { ...config, guidelines: input.customRules }, [], undefined,
+                  { REVIEW_RULE_PACKS_MODE: opts['rule-packs'] }) : null;
+                if (resolved) result.reviewRules = Object.values(resolved).map(ruleReceipt);
                 result.reviewCoverage = grouping.coverageForPlan(plan);
                 if (plan.files.some(file => file.reason === 'GROUP_LIMIT')) throw new Error('Review group cap exceeded');
                 for (const group of plan.groups) {
-                  const findings = await provider.analyzeCode(group.diff, input.customRules, grouping.contextForReviewGroup(input.context, group), options);
+                  const selection = resolved?.[group.id];
+                  const findings = await provider.analyzeCode(group.diff, selection?.ownerRules ?? input.customRules,
+                    grouping.contextForReviewGroup(input.context, group), selection ? { ...options, reviewGuidance: selection.guidance } : options);
                   modelFindings.push(...findings);
                   for (const file of result.reviewCoverage.files) if (file.groupId === group.id) file.status = 'REVIEWED';
                   result.reviewCoverage.completedGroups++;

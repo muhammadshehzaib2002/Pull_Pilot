@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "status": "unattempted",
+  "cohort": "on",
+  "reason": "The frozen stop-after-first-failure policy stopped after the baseline ai-rate-limited result. No candidate requests, retries or provider switches were made.",
+  "plannedCases": [
+    "language-go-read-error-bug",
+    "language-workflow-title-clean",
+    "language-mixed-timeout-clean",
+    "language-mixed-timeout-bug",
+    "language-workflow-title-bug",
+    "language-go-read-error-clean"
+  ]
+}

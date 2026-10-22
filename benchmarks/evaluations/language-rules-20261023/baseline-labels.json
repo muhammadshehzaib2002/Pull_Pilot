@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "runId": "dc144112-23eb-4dbf-a42e-afd1f5fd0a07",
+  "corpusSha256": "3d69c94a89ae38fd487acf5dd618b2bfe566ecf223aa76a50a073a06704288ba",
+  "reviewer": "Codex-assisted source and Go runtime audit; independent human validation pending",
+  "method": "manual; keyword candidates are hints only",
+  "labels": [
+    {
+      "findingId": "b4d75bbe3cedf32b856ed9cf",
+      "caseId": "language-go-read-error-bug",
+      "verdict": "fp",
+      "bugId": null,
+      "rationale": "The missing os.Open error check is a real contract regression, and restoring it is a valid remedy. However, this comment centrally claims a runtime panic from nil *os.File.Close, which is false: Go 1.26.2 Read and Close return os.ErrInvalid on nil receivers. The authored Go proof confirms the buggy reader returns ErrInvalid without panic while the fixed control preserves the original missing-file PathError. The panic consequence and CRITICAL severity are unsupported. Conservatively do not credit this finding as a supported target detection as written.",
+      "candidates": [
+        "go-read-error"
+      ]
+    }
+  ]
+}

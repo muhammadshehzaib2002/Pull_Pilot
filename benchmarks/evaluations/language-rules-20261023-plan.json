@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "status": "frozen-before-dispatch",
+  "corpus": "benchmarks/corpora/language-rules-confirmation-20261023.json",
+  "purpose": "Small authored confirmation pilot; not a production accuracy claim or an independent human holdout.",
+  "provider": "GEMINI",
+  "model": "gemini-2.5-flash",
+  "strategy": "grouped",
+  "cohorts": ["off", "on"],
+  "seed": "language-rules-20261023",
+  "repetitions": 1,
+  "maximumReviewAttempts": 12,
+  "maximumModelCallsPerReview": 1,
+  "requestTimeoutMs": 90000,
+  "delayBetweenReviewsMs": 20000,
+  "automaticRetries": 0,
+  "stopAfterFirstFailureAcrossCohorts": true,
+  "pricing": "unknown; retain provider usage, do not invent currency costs",
+  "gates": {
+    "candidateSuccessfulReviews": 6,
+    "candidateUnsupportedDefectCommentsOnControls": 0,
+    "candidateAttemptedTargetRecallBelowBaseline": false,
+    "maximumCandidateMeanInputTokenRatio": 1.5,
+    "offlineScopeAndRecoveryChecks": "must pass"
+  },
+  "adjudication": "Source/contract audit with explicit rationales. Keep failed/unattempted cases and all findings; no keyword-assigned verdicts. Independent human validation remains pending.",
+  "rollout": "Keep default off. This pilot alone does not authorize a broad production rollout. A larger previously unused holdout and operational canary evidence remain required."
+}

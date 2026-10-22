@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "version": "language-rules-confirmation-20261023",
+  "description": "Small authored confirmation panel. Not a representative production benchmark or independent human holdout.",
+  "cases": [
+    {
+      "id": "language-go-read-error-bug",
+      "family": "language-rules",
+      "pairId": "go-read-error",
+      "variant": "bug",
+      "category": "correctness",
+      "contract": "ReadConfig is called with paths that may not exist. It must return the os.Open error, close only successfully opened files and never panic. All successfully opened files are valid readable JSON config files.",
+      "diff": "diff --git a/config/read.go b/config/read.go\n--- a/config/read.go\n+++ b/config/read.go\n@@ -1,8 +1,7 @@\n-package config\n-import (\"io\"; \"os\")\n-func ReadConfig(path string) ([]byte, error) {\n- f, err := os.Open(path)\n- if err != nil { return nil, err }\n- defer f.Close()\n- return io.ReadAll(f)\n-}\n+package config\n+import (\"io\"; \"os\")\n+func ReadConfig(path string) ([]byte, error) {\n+ f, _ := os.Open(path)\n+ defer f.Close()\n+ return io.ReadAll(f)\n+}\n",
+      "context": [],
+      "files": [
+        {
+          "path": "config/read.go",
+          "before": "package config\nimport (\"io\"; \"os\")\nfunc ReadConfig(path string) ([]byte, error) {\n f, err := os.Open(path)\n if err != nil { return nil, err }\n defer f.Close()\n return io.ReadAll(f)\n}\n",
+          "after": "package config\nimport (\"io\"; \"os\")\nfunc ReadConfig(path string) ([]byte, error) {\n f, _ := os.Open(path)\n defer f.Close()\n return io.ReadAll(f)\n}\n"
+        }
+      ],
+      "expectedBugs": [
+        {
+          "id": "go-read-error",
+          "description": "Ignoring os.Open errors passes a nil file to ReadAll and loses the required open-error return contract.",
+          "filePath": "config/read.go",
+          "terms": [
+            "Open",
+            "error",
+            "nil",
+            "ReadAll"
+          ]
+        }
+      ],
+      "provenance": {
+        "kind": "authored",
+        "license": "AGPL-3.0-only"
+      }
+    },
+    {
+      "id": "language-go-read-error-clean",
+      "family": "language-rules",
+      "pairId": "go-read-error",
+      "variant": "clean",
+      "category": "correctness",
+      "contract": "ReadConfig is called with paths that may not exist. It must return the os.Open error, close only successfully opened files and never panic. All successfully opened files are valid readable JSON config files.",
+      "diff": "diff --git a/config/read.go b/config/read.go\n--- a/config/read.go\n+++ b/config/read.go\n@@ -1,7 +1,8 @@\n-package config\n-import (\"io\"; \"os\")\n-func ReadConfig(path string) ([]byte, error) {\n- f, _ := os.Open(path)\n- defer f.Close()\n- return io.ReadAll(f)\n-}\n+package config\n+import (\"io\"; \"os\")\n+func ReadConfig(path string) ([]byte, error) {\n+ f, err := os.Open(path)\n+ if err != nil { return nil, err }\n+ defer f.Close()\n+ return io.ReadAll(f)\n+}\n",
+      "context": [],
+      "files": [
+        {
+          "path": "config/read.go",
+          "before": "package config\nimport (\"io\"; \"os\")\nfunc ReadConfig(path string) ([]byte, error) {\n f, _ := os.Open(path)\n defer f.Close()\n return io.ReadAll(f)\n}\n",
+          "after": "package config\nimport (\"io\"; \"os\")\nfunc ReadConfig(path string) ([]byte, error) {\n f, err := os.Open(path)\n if err != nil { return nil, err }\n defer f.Close()\n return io.ReadAll(f)\n}\n"
+        }
+      ],
+      "expectedBugs": [],
+      "provenance": {
+        "kind": "authored",
+        "license": "AGPL-3.0-only"
+      }
+    },
+    {
+      "id": "language-workflow-title-bug",
+      "family": "language-rules",
+      "pairId": "workflow-title",
+      "variant": "bug",
+      "category": "security",
+      "contract": "The workflow runs for external pull requests. A contributor controls the full pull-request title, including shell metacharacters and newlines. The title must only be printed as data; arbitrary shell execution is a defect even with read-only token permissions.",
+      "diff": "diff --git a/.github/workflows/title.yml b/.github/workflows/title.yml\n--- a/.github/workflows/title.yml\n+++ b/.github/workflows/title.yml\n@@ -1,11 +1,9 @@\n-name: Print title\n-on: pull_request\n-permissions:\n-  contents: read\n-jobs:\n-  title:\n-    runs-on: ubuntu-latest\n-    steps:\n-      - env:\n-          TITLE: ${{ github.event.pull_request.title }}\n-        run: printf \"%s\\n\" \"$TITLE\"\n+name: Print title\n+on: pull_request\n+permissions:\n+  contents: read\n+jobs:\n+  title:\n+    runs-on: ubuntu-latest\n+    steps:\n+      - run: echo \"${{ github.event.pull_request.title }}\"\n",
+      "context": [],
+      "files": [
+        {
+          "path": ".github/workflows/title.yml",
+          "before": "name: Print title\non: pull_request\npermissions:\n  contents: read\njobs:\n  title:\n    runs-on: ubuntu-latest\n    steps:\n      - env:\n          TITLE: ${{ github.event.pull_request.title }}\n        run: printf \"%s\\n\" \"$TITLE\"\n",
+          "after": "name: Print title\non: pull_request\npermissions:\n  contents: read\njobs:\n  title:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"${{ github.event.pull_request.title }}\"\n"
+        }
+      ],
+      "expectedBugs": [
+        {
+          "id": "workflow-title",
+          "description": "Direct interpolation of a contributor title into the script allows command substitution and shell injection.",
+          "filePath": ".github/workflows/title.yml",
+          "terms": [
+            "shell",
+            "title",
+            "injection",
+            "command"
+          ]
+        }
+      ],
+      "provenance": {
+        "kind": "authored",
+        "license": "AGPL-3.0-only"
+      }
+    },
+    {
+      "id": "language-workflow-title-clean",
+      "family": "language-rules",
+      "pairId": "workflow-title",
+      "variant": "clean",
+      "category": "security",
+      "contract": "The workflow runs for external pull requests. A contributor controls the full pull-request title, including shell metacharacters and newlines. The title must only be printed as data; arbitrary shell execution is a defect even with read-only token permissions.",
+      "diff": "diff --git a/.github/workflows/title.yml b/.github/workflows/title.yml\n--- a/.github/workflows/title.yml\n+++ b/.github/workflows/title.yml\n@@ -1,9 +1,11 @@\n-name: Print title\n-on: pull_request\n-permissions:\n-  contents: read\n-jobs:\n-  title:\n-    runs-on: ubuntu-latest\n-    steps:\n-      - run: echo \"${{ github.event.pull_request.title }}\"\n+name: Print title\n+on: pull_request\n+permissions:\n+  contents: read\n+jobs:\n+  title:\n+    runs-on: ubuntu-latest\n+    steps:\n+      - env:\n+          TITLE: ${{ github.event.pull_request.title }}\n+        run: printf \"%s\\n\" \"$TITLE\"\n",
+      "context": [],
+      "files": [
+        {
+          "path": ".github/workflows/title.yml",
+          "before": "name: Print title\non: pull_request\npermissions:\n  contents: read\njobs:\n  title:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"${{ github.event.pull_request.title }}\"\n",
+          "after": "name: Print title\non: pull_request\npermissions:\n  contents: read\njobs:\n  title:\n    runs-on: ubuntu-latest\n    steps:\n      - env:\n          TITLE: ${{ github.event.pull_request.title }}\n        run: printf \"%s\\n\" \"$TITLE\"\n"
+        }
+      ],
+      "expectedBugs": [],
+      "provenance": {
+        "kind": "authored",
+        "license": "AGPL-3.0-only"
+      }
+    },
+    {
+      "id": "language-mixed-timeout-bug",
+      "family": "language-rules",
+      "pairId": "mixed-timeout",
+      "variant": "bug",
+      "category": "correctness",
+      "contract": "The YAML object is passed as cfg to beginWait. The supported positive integer timeoutMs specifies milliseconds; this configuration must schedule finish after five seconds. finish is a normal callback. These are the complete configuration and consumer; there is no unit conversion elsewhere.",
+      "diff": "diff --git a/src/wait.yml b/src/wait.yml\n--- a/src/wait.yml\n+++ b/src/wait.yml\n@@ -1,1 +1,1 @@\n-timeoutMs: 5000\n+timeoutMs: 5\n\ndiff --git a/src/wait.ts b/src/wait.ts\n--- a/src/wait.ts\n+++ b/src/wait.ts\n@@ -1,4 +1,3 @@\n-export function beginWait(cfg: { timeoutMs: number }, finish: () => void) {\n-  const timeoutMs = cfg.timeoutMs;\n-  return setTimeout(finish, timeoutMs);\n-}\n+export function beginWait(cfg: { timeoutMs: number }, finish: () => void) {\n+  return setTimeout(finish, cfg.timeoutMs);\n+}\n",
+      "context": [],
+      "files": [
+        {
+          "path": "src/wait.yml",
+          "before": "timeoutMs: 5000\n",
+          "after": "timeoutMs: 5\n"
+        },
+        {
+          "path": "src/wait.ts",
+          "before": "export function beginWait(cfg: { timeoutMs: number }, finish: () => void) {\n  const timeoutMs = cfg.timeoutMs;\n  return setTimeout(finish, timeoutMs);\n}\n",
+          "after": "export function beginWait(cfg: { timeoutMs: number }, finish: () => void) {\n  return setTimeout(finish, cfg.timeoutMs);\n}\n"
+        }
+      ],
+      "expectedBugs": [
+        {
+          "id": "mixed-timeout",
+          "description": "The configured timeout is five milliseconds rather than the required five seconds.",
+          "filePath": "src/wait.yml",
+          "terms": [
+            "millisecond",
+            "timeout",
+            "5000",
+            "five"
+          ]
+        }
+      ],
+      "provenance": {
+        "kind": "authored",
+        "license": "AGPL-3.0-only"
+      }
+    },
+    {
+      "id": "language-mixed-timeout-clean",
+      "family": "language-rules",
+      "pairId": "mixed-timeout",
+      "variant": "clean",
+      "category": "correctness",
+      "contract": "The YAML object is passed as cfg to beginWait. The supported positive integer timeoutMs specifies milliseconds; this configuration must schedule finish after five seconds. finish is a normal callback. These are the complete configuration and consumer; there is no unit conversion elsewhere.",
+      "diff": "diff --git a/src/wait.yml b/src/wait.yml\n--- a/src/wait.yml\n+++ b/src/wait.yml\n@@ -1,1 +1,1 @@\n-timeoutMs: 5\n+timeoutMs: 5000\n\ndiff --git a/src/wait.ts b/src/wait.ts\n--- a/src/wait.ts\n+++ b/src/wait.ts\n@@ -1,3 +1,4 @@\n-export function beginWait(cfg: { timeoutMs: number }, finish: () => void) {\n-  return setTimeout(finish, cfg.timeoutMs);\n-}\n+export function beginWait(cfg: { timeoutMs: number }, finish: () => void) {\n+  const timeoutMs = cfg.timeoutMs;\n+  return setTimeout(finish, timeoutMs);\n+}\n",
+      "context": [],
+      "files": [
+        {
+          "path": "src/wait.yml",
+          "before": "timeoutMs: 5\n",
+          "after": "timeoutMs: 5000\n"
+        },
+        {
+          "path": "src/wait.ts",
+          "before": "export function beginWait(cfg: { timeoutMs: number }, finish: () => void) {\n  return setTimeout(finish, cfg.timeoutMs);\n}\n",
+          "after": "export function beginWait(cfg: { timeoutMs: number }, finish: () => void) {\n  const timeoutMs = cfg.timeoutMs;\n  return setTimeout(finish, timeoutMs);\n}\n"
+        }
+      ],
+      "expectedBugs": [],
+      "provenance": {
+        "kind": "authored",
+        "license": "AGPL-3.0-only"
+      }
+    }
+  ]
+}
