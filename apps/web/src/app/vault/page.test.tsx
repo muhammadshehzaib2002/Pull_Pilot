@@ -11,7 +11,7 @@ describe('vault load states', () => {
   it('saves a keyless Ollama configuration and explains server-side connectivity', async () => {
     mockApi.mockResolvedValueOnce({ vault: null }).mockResolvedValueOnce({ vault: { provider: 'OLLAMA', updatedAt: '2026-10-20T00:00:00Z' } });
     const user = userEvent.setup(); render(<VaultPage />);
-    await user.click(await screen.findByRole('button', { name: 'Ollama', exact: true }));
+    await user.click(await screen.findByRole('button', { name: 'Ollama' }));
     expect(screen.getByRole('note')).toHaveTextContent('hosted backend cannot automatically reach Ollama on your laptop');
     await user.click(screen.getByRole('button', { name: 'Save Ollama configuration' }));
     expect(await screen.findByText('Active provider: Ollama')).toBeInTheDocument();
@@ -20,7 +20,7 @@ describe('vault load states', () => {
   it.each([['GROK', 'xAI Grok', 'xai-test-only'], ['GROQ', 'Groq', 'gsk-test-only'], ['DEEPSEEK', 'DeepSeek', 'deepseek-test-only']])('saves %s independently with the company selected by the user', async (provider, label, key) => {
     mockApi.mockResolvedValueOnce({ vault: null }).mockResolvedValueOnce({ vault: { provider, updatedAt: '2026-10-20T00:00:00Z' } });
     const user = userEvent.setup(); render(<VaultPage />);
-    await user.click(await screen.findByRole('button', { name: label, exact: true }));
+    await user.click(await screen.findByRole('button', { name: label }));
     await user.type(screen.getByLabelText('API Key'), key);
     await user.click(screen.getByRole('button', { name: /Save key/ }));
     expect(await screen.findByText(`Active provider: ${label}`)).toBeInTheDocument();
@@ -32,7 +32,7 @@ describe('vault load states', () => {
     const user = userEvent.setup(); render(<VaultPage />);
     expect(await screen.findByRole('alert')).toHaveTextContent('Select the company that issued your key');
     expect(screen.queryByText('Active provider: xAI Grok')).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Groq', exact: true }));
+    await user.click(screen.getByRole('button', { name: 'Groq' }));
     await user.type(screen.getByLabelText('API Key'), 'gsk-test-only');
     await user.click(screen.getByRole('button', { name: /Update key/ }));
     expect(await screen.findByText('Active provider: Groq')).toBeInTheDocument();
