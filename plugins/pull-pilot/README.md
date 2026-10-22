@@ -11,18 +11,30 @@ Local reviews do not include the GitHub App's repository context discovery or da
 
 ## 1. Install the CLI
 
-The CLI runs the review engine from a checkout of this repository. Node.js 20.19+ or 22.12+ and Git are required.
+Node.js 20.19+ or 22.12+ and Git are required. The standalone release archive
+includes the engine; users do not need a repository checkout or backend build.
+
+Once you have a release archive from the publisher:
+
+```bash
+npm install -g ./aipr-cli-1.0.0.tgz
+pullpilot --version
+```
+
+The archive and npm package are not automatically published by building this
+repository. Maintainers can build and install the archive locally:
 
 ```bash
 git clone https://github.com/muhammadshehzaib/Pull_Pilot.git
 cd Pull_Pilot
 npm ci
-npm run cli:build
-npm install -g ./packages/cli
+npm run cli:pack
+npm install -g ./dist/releases/aipr-cli-1.0.0.tgz
 pullpilot --version
 ```
 
-After pulling new changes, run `npm run cli:build` again.
+After pulling new changes, rebuild the archive and reinstall it. See the
+[release guide](../../docs/cli-release.md) for checks and publication steps.
 
 ## 2. Configure a provider (skip for delegated reviews)
 

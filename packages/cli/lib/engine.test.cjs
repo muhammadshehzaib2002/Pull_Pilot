@@ -26,5 +26,5 @@ test('a cloud provider without a key is refused before any request', () => {
 });
 
 test('a missing build explains how to build it', () => {
-  assert.throws(() => engine.loadBackend({ PULLPILOT_BACKEND_DIST: '/nonexistent/dist' }), /npm run build --workspace=apps\/backend/);
+  assert.throws(() => engine.loadBackend({ PULLPILOT_BACKEND_DIST: '/nonexistent/dist' }), /Reinstall the CLI package.*npm run cli:build/);
 });

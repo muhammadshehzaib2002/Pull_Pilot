@@ -1,0 +1,40 @@
+name: Standalone CLI package
+
+on:
+  pull_request:
+    paths:
+      - 'packages/cli/**'
+      - 'apps/backend/src/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'LICENSE'
+      - '.github/workflows/cli-package.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run cli:build
+      - run: npm run cli:test
+      - run: npm run cli:package:test
+      - run: npm run cli:pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pullpilot-cli-${{ matrix.os }}
+          path: dist/releases/*.tgz
+          if-no-files-found: error

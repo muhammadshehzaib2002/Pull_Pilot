@@ -1,0 +1,81 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+const { pack, npmCli } = require('./pack.cjs');
+const { makeRepo, write } = require('../lib/fixtures.cjs');
+
+test('packed CLI installs outside the checkout and reviews with its own engine and scanner workers', { timeout: 180_000 }, t => {
+  const scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'pullpilot-package-')));
+  t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
+  const receipt = pack(path.join(scratch, 'archives'));
+  const files = receipt.files.map(file => file.path);
+  assert.ok(files.includes('LICENSE'));
+  assert.ok(files.includes('dist/engine/services/ai/context-sections.js'));
+  assert.ok(files.includes('dist/engine/services/security/probes/secrets.js'));
+  assert.ok(files.includes('dist/engine/services/security/probes/sast.js'));
+  assert.ok(files.every(file => !/(?:^|\/)(?:\.env[^/]*|node_modules|\.git|fixtures\.cjs)(?:\/|$)|\.test\.[cm]?js$/.test(file)));
+  assert.ok(files.every(file => !file.startsWith('scripts/') && !file.startsWith('apps/')));
+
+  const installRoot = path.join(scratch, 'installation');
+  fs.mkdirSync(installRoot);
+  fs.writeFileSync(path.join(installRoot, 'package.json'), '{"private":true}\n');
+  // No install hooks, backend build, source checkout, database or provider key.
+  execFileSync(process.execPath, [npmCli(), 'install', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund', receipt.archive], {
+    cwd: installRoot, encoding: 'utf8', timeout: 120_000, maxBuffer: 4 * 1024 * 1024,
+  });
+  const installed = path.join(installRoot, 'node_modules/@aipr/cli');
+  assert.ok(!fs.lstatSync(installed).isSymbolicLink(), 'must install the archive, not a workspace link');
+  const shim = path.join(installRoot, 'node_modules/.bin', process.platform === 'win32' ? 'pullpilot.cmd' : 'pullpilot');
+  assert.ok(fs.existsSync(shim), 'npm must expose the pullpilot command');
+  const bin = path.join(installed, 'bin/pullpilot.cjs');
+  const repo = makeRepo(t, { 'app.js': 'module.exports = 1;\n' });
+  write(repo, {
+    'app.js': 'const value = 2;\nmodule.exports = value;\n',
+    'keys.js': 'const key = "AKIA' + 'IOSFODNN7EXAMPLE";\n',
+    'query.js': 'db.query("SELECT * FROM users WHERE id=" + req.query.id);\n',
+    'generated/skip.js': 'IGNORE_THIS_FILE\n',
+    '.aipr.yml': 'ignore:\n  - generated/**\nguidelines:\n  - Preserve tenant isolation\n',
+  });
+  const env = { ...process.env, NODE_PATH: '', NODE_OPTIONS: '', PULLPILOT_BACKEND_DIST: '',
+    PULLPILOT_CONFIG_DIR: path.join(scratch, 'config'), PULLPILOT_PROVIDER: 'CLAUDE',
+    PULLPILOT_API_KEY: 'fixture-not-a-real-key' };
+  const run = args => execFileSync(process.execPath, [bin, ...args], { cwd: repo, env, encoding: 'utf8', timeout: 30_000 });
+  assert.equal(run(['--version']).trim(), require('../package.json').version);
+  assert.match(run(['--help']), /pullpilot review/);
+  const preview = JSON.parse(run(['delegate', 'preview']));
+  assert.ok(preview.files.some(file => file.path === 'app.js'));
+  assert.ok(!preview.files.some(file => file.path === 'generated/skip.js'));
+  assert.match(run(['delegate', 'rules']), /Preserve tenant isolation/);
+  assert.match(run(['delegate', 'diff', '--', 'app.js']), /\+const value = 2/);
+
+  // Exercise the real pipeline with an injected provider, never a remote API.
+  const script = `
+    const assert = require('node:assert/strict');
+    const path = require('node:path');
+    const installed = process.argv[1];
+    const engine = require(path.join(installed, 'lib/engine.cjs'));
+    assert.equal(engine.backendDist(), path.join(installed, 'dist/engine'));
+    const backend = engine.loadBackend();
+    for (const [file, name] of Object.values(engine.PROVIDER_MODULES)) {
+      assert.equal(typeof backend('services/ai/providers/' + file + '.provider.js')[name], 'function');
+    }
+    const { main } = require(path.join(installed, 'lib/main.cjs'));
+    main(['review', '--format', 'json'], {
+      env: process.env, cwd: process.cwd(), stdout: process.stdout, stderr: process.stderr,
+      createProvider: () => ({ analyzeCode: async () => [] }),
+    }).then(code => { process.exitCode = code; });
+  `;
+  const result = JSON.parse(execFileSync(process.execPath, ['-e', script, installed], {
+    cwd: repo, env, encoding: 'utf8', timeout: 30_000, maxBuffer: 4 * 1024 * 1024,
+  }));
+  assert.equal(result.coverage.status, 'COMPLETE');
+  assert.equal(result.failures.length, 0);
+  assert.ok(result.findings.some(finding => finding.source === 'SECRETS' && finding.filePath === 'keys.js'));
+  assert.ok(result.findings.some(finding => finding.source === 'SAST' && finding.filePath === 'query.js'));
+  assert.ok(!result.checks.some(check => check.status === 'DEGRADED'), 'both packaged scanner workers must complete');
+});

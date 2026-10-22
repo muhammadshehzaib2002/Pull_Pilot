@@ -14,14 +14,17 @@ const PROVIDER_MODULES = {
 class EngineError extends Error {}
 
 function backendDist(env = process.env) {
-  return env.PULLPILOT_BACKEND_DIST || path.resolve(__dirname, '../../../apps/backend/dist');
+  if (env.PULLPILOT_BACKEND_DIST) return env.PULLPILOT_BACKEND_DIST;
+  const packaged = path.resolve(__dirname, '../dist/engine');
+  if (fs.existsSync(path.join(packaged, 'services/ai/providers/base.provider.js'))) return packaged;
+  return path.resolve(__dirname, '../../../apps/backend/dist');
 }
 
 /** Returns a require() bound to the compiled backend, or explains how to build it. */
 function loadBackend(env = process.env) {
   const dist = backendDist(env);
   if (!fs.existsSync(path.join(dist, 'services/ai/providers/base.provider.js'))) {
-    throw new EngineError(`Pull Pilot's review engine is not built. Run: npm run build --workspace=apps/backend (looked in ${dist})`);
+    throw new EngineError(`Pull Pilot's review engine is missing. Reinstall the CLI package, or in a source checkout run: npm run cli:build (looked in ${dist})`);
   }
   return file => require(path.join(dist, file));
 }

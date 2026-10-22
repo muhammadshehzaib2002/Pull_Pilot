@@ -19,7 +19,9 @@
     "dev:web": "npm run dev --workspace=apps/web",
     "prisma:push": "node ./apps/backend/node_modules/prisma/build/index.js db push --schema ./apps/backend/prisma/schema.prisma",
     "prisma:generate": "node ./apps/backend/node_modules/prisma/build/index.js generate --schema ./apps/backend/prisma/schema.prisma",
-    "cli:build": "npm run prisma:generate && npm run build --workspace=apps/backend",
+    "cli:build": "npm run build --workspace=packages/cli",
+    "cli:pack": "node packages/cli/scripts/pack.cjs",
+    "cli:package:test": "node --test packages/cli/scripts/package-smoke.test.cjs",
     "cli:test": "npm test --workspace=packages/cli"
   }
 }
