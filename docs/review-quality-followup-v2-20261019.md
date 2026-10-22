@@ -147,3 +147,16 @@ and passed authored delayed-resolution, ordinary-input and empty-input controls.
 Both requests succeeded without retries. This is a single development-pair check,
 not general accuracy evidence; the current Groq adapter differs from the legacy
 adapter used in the archived baseline. Historical results above remain intact.
+
+## Completed domain follow-up - report finalized 2026-10-23
+
+The [97-case follow-up](review-quality-domain-context-20261022.md) attempted the
+entire frozen domain cohort once. It delivered 89 reviews, detected 44/50 known
+bugs and returned six unsupported warnings on five correct controls. Eight
+reviews failed; six of those were bug cases and remain in recall. On 87 cases
+successful in both the cached baseline and current run, target detection was
+43/44 versus 44/44, with six incorrect comments each. The recent partial
+candidate comparison had more current noise (one versus three incorrect
+comments on 32 matched successful cases). Citation reliability, supported-input
+reasoning and provider token budgeting remain open; no general accuracy or
+noise-reduction claim follows from this development set.

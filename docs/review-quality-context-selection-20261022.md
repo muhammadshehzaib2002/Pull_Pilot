@@ -79,4 +79,9 @@ public PR and one stochastic run, using a differently dated cached baseline.
 The audit is Codex-assisted, not blinded independent human validation. Public
 source may have appeared in training. The result does not establish general
 accuracy, prove that context selection alone caused the difference, or replace
-the unfinished broader domain evaluation.
+the broader domain evaluation.
+
+The [97-case domain follow-up](review-quality-domain-context-20261022.md) has
+now completed: 89 successful reviews, eight failures, 44/50 known bugs detected
+and six unsupported warnings. It does not establish a general noise reduction;
+the report separates delivery failures from matched successful comparisons.
