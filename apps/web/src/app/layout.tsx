@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     template: `%s | ${BRAND_NAME}`,
   },
   description:
-    "AI-assisted GitHub pull request reviews with your chosen provider, repository rules and review history. Cloud API key or configured Ollama server required.",
+    "Review GitHub pull requests or local changes with Claude Code or Codex. Delegated local review uses your agent’s model; hosted reviews require a cloud API key or configured Ollama server.",
   keywords: [
     "AI PR reviewer",
     "CodeRabbit alternative",
@@ -46,6 +46,8 @@ export const metadata: Metadata = {
     "pull request automation",
     "AI code auditor",
     "Claude code review",
+    "Codex code review",
+    "local code review before pushing",
     "OpenAI PR reviewer",
     "Gemini code review",
   ],
@@ -70,7 +72,7 @@ export const metadata: Metadata = {
     siteName: `${BRAND_NAME} AI PR Reviewer`,
     title: `${BRAND_NAME} | AI PR Reviewer | ${BRAND_TAGLINE}`,
     description:
-      "AI-assisted GitHub review comments with your configured provider. Cloud API key or operator-configured Ollama server required.",
+      "Review on GitHub or before pushing with Claude Code or Codex. Delegated local review needs no separate Pull Pilot provider API key.",
     images: [
       {
         url: LOGO_PATH,
@@ -84,7 +86,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${BRAND_NAME} | AI PR Reviewer | ${BRAND_TAGLINE}`,
     description:
-      "AI-assisted GitHub reviews with your chosen provider and repository rules. Setup required.",
+      "AI-assisted GitHub and local reviews with Claude Code or Codex. Choose your workflow and verify the findings.",
     images: [LOGO_PATH],
     creator: `@${TWITTER_HANDLE}`,
   },
@@ -120,6 +122,7 @@ const jsonLd = {
         "Provider integrations: OpenAI, Gemini, Claude, xAI Grok, Groq, DeepSeek and Ollama",
         NO_TRAINING_CLAIM,
         "GitHub review comments with read-only suggested fixes",
+        "Local delegated review with Claude Code or Codex using the agent’s model",
         "Declarative .aipr.yml repository configuration",
         "GNU AGPL-3.0 auditable open core",
       ],

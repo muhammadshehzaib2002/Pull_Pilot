@@ -25,16 +25,18 @@ describe('public product claims', () => {
     expect(highlights.textContent).toContain(`${AI_PROVIDERS.length}AI providers`);
     expect(highlights.textContent).not.toMatch(/users|downloads|tasks|\d+K\+|\d+M\+/i);
   });
-  it('switches the hero setup command between tabs', async () => {
-    const user = userEvent.setup(); render(<HomePage />);
-    expect(screen.getByText(/git clone https:\/\/github\.com\/muhammadshehzaib\/Pull_Pilot\.git/)).toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: 'Postgres + Redis' }));
-    expect(screen.getByText('docker compose up -d postgres redis')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Postgres + Redis' })).toHaveAttribute('aria-selected', 'true');
+  it('offers a hosted review path and a public local setup path', () => {
+    const { container } = render(<HomePage />);
+    expect(screen.getByRole('link', { name: 'Review GitHub pull requests' })).toHaveAttribute('href', '#github-setup');
+    expect(container.querySelector('#github-setup')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Review locally with Claude Code or Codex' })).toHaveAttribute('href', '/local-review');
+    expect(screen.getAllByRole('link', { name: 'Set up local review' }).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Local reviews do not include hosted repository context discovery/)).toBeInTheDocument();
   });
   it('explains the cloud-key versus local-server requirement in the FAQ', async () => {
     const user = userEvent.setup(); render(<HomePage />);
     await user.click(screen.getByRole('button', { name: /Do I need my own AI API key/ }));
     expect(await screen.findByText(/Local Ollama needs no key, but the deployment operator must configure/)).toBeInTheDocument();
+    expect(screen.getByText(/needs no separate Pull Pilot provider API key; your agent still needs its normal access/)).toBeInTheDocument();
   });
 });

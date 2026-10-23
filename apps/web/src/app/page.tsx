@@ -1,6 +1,7 @@
 'use client';
 
 import { GitBranch } from 'lucide-react';
+import Link from 'next/link';
 import { GITHUB_APP_INSTALL_URL } from '../utils/constants';
 import { useAuth } from '../lib/useAuth';
 import { Navbar } from '../components/Navbar';
@@ -41,14 +42,15 @@ export default function HomePage() {
         <div className={styles.sectionInner}>
           <div className={styles.cta}>
             <span className={styles.label}>Configure your first review</span>
-            <h2 className={styles.title}>Ready to add AI feedback to your GitHub workflow?</h2>
+            <h2 className={styles.title}>Choose where your next review starts</h2>
             <p className={styles.subtitle} style={{ color: 'rgba(255,255,255,0.7)' }}>
-              Connect your GitHub repository, save your provider configuration, and verify the resulting review findings. Cloud AI usage is billed separately.
+              Install the GitHub App for PR feedback, or review before pushing with Claude Code or Codex. Delegated local review uses your agent’s model; hosted cloud reviews require your own provider key.
             </p>
             <div className={styles.heroButtons} style={{ justifyContent: 'center' }}>
               <a href={GITHUB_APP_INSTALL_URL} target="_blank" rel="noopener noreferrer" className={styles.btnPrimary}>
                 <GitBranch size={18} /> Install GitHub App
               </a>
+              <Link href="/local-review" className={styles.btnGhost}>Set up local review</Link>
             </div>
           </div>
         </div>

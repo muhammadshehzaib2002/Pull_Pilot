@@ -24,6 +24,10 @@ const FAQS = [
     a: 'Your dashboard shows your private review usage and remaining quota. If your monthly quota is reached, private reviews become available again when it resets.',
   },
   {
+    q: 'Can I review before pushing with Claude Code or Codex?',
+    a: 'Yes. Install the local CLI and use delegated review with your coding agent’s model. No separate Pull Pilot provider API key or GitHub App installation is required. Your agent still needs its normal access. Use the local review setup guide for commands and a prompt.',
+  },
+  {
     q: 'Can I use my own OpenAI, Gemini, or Claude API key?',
     a: 'Yes! Navigate to the API Key Vault on your dashboard, enter your API key, and select your preferred provider. Your key is stored with AES-256-GCM encryption.',
   },
@@ -56,6 +60,7 @@ export default function SupportPage() {
         <h1 style={{ fontSize: '2.5rem', marginBottom: '0.5rem', color: '#0f172a' }}>Support Center</h1>
         <p style={{ color: '#64748b', fontSize: '1rem', marginBottom: '3rem' }}>
           Need assistance or have questions about PullPilot? We are here to help.
+          {' '}<Link href="/local-review" style={{ color: '#2563eb' }}>Set up local review with Claude Code or Codex.</Link>
         </p>
 
         {/* Contact Channels */}

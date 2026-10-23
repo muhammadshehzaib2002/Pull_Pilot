@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BRAND_NAME } from '../config/brand';
@@ -10,6 +11,7 @@ import styles from './landing.module.css';
 interface Faq {
   q: string;
   a: string;
+  href?: string;
 }
 
 const FAQS: Faq[] = [
@@ -26,8 +28,13 @@ const FAQS: Faq[] = [
     a: 'Add a `.aipr.yml` file to the root of your repository with an ignore list:\n\n```yaml\nignore:\n  - "dist/**"\n  - "package-lock.json"\n  - "*.min.js"\n```',
   },
   {
+    q: 'Can I review code with Claude Code or Codex before pushing?',
+    href: '/local-review',
+    a: 'Yes. Install the local Pull Pilot CLI and open your project in Claude Code or Codex. Delegated review supplies file selection and rules while your coding agent reviews with its own model. No separate Pull Pilot provider API key or GitHub App installation is needed. Visit the local review guide for setup. Local reviews do not include hosted repository context discovery, dashboard rules, or GitHub comment delivery.',
+  },
+  {
     q: 'Do I need my own AI API key?',
-    a: 'Cloud providers require your own OpenAI, Gemini, Claude, xAI Grok, Groq or DeepSeek key in the API Key Vault. Local Ollama needs no key, but the deployment operator must configure a reachable server and installed model. Stored credentials are encrypted at rest using AES-256-GCM.',
+    a: 'Delegated local review with Claude Code or Codex uses your coding agent’s model and needs no separate Pull Pilot provider API key; your agent still needs its normal access. Hosted reviews and direct CLI reviews using cloud providers require your own provider key. Hosted keys go in the API Key Vault; direct CLI keys are configured locally. Local Ollama needs no key, but the deployment operator must configure a reachable server and installed model. Hosted vault credentials are encrypted at rest using AES-256-GCM.',
   },
 ];
 
@@ -81,6 +88,7 @@ export function FaqAccordion() {
                     transition={{ duration: 0.2, ease: 'easeInOut' }}
                   >
                     <div className={styles.faqAnswer}>{faq.a}</div>
+                    {faq.href && <Link href={faq.href} className={styles.inlineLink}>Open the local review guide →</Link>}
                   </motion.div>
                 )}
               </AnimatePresence>

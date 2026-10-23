@@ -8,7 +8,8 @@ describe('public metadata', () => {
     const html = renderToStaticMarkup(<RootLayout>{null}</RootLayout>);
     const claims = JSON.stringify(metadata) + html;
     expect(claims).not.toMatch(/Claude 5|ChatGPT 5\.6|Gemini 3\.0|DeepSeek R2|GitLab|mergeable patches|1-click/i);
-    expect(claims).toContain('Cloud API key or configured Ollama server required');
+    expect(claims).toContain('hosted reviews require a cloud API key or configured Ollama server');
+    expect(claims).toContain('Local delegated review with Claude Code or Codex');
     expect(claims).toContain('DeepSeek and Ollama');
     const json = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1];
     const app = JSON.parse(json)['@graph'][0];

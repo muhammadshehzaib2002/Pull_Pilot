@@ -1,16 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Copy } from 'lucide-react';
-import { GITHUB_REPO_URL } from '../config/brand';
 import styles from './landing.module.css';
-
-const COMMANDS = [
-  { key: 'clone', label: 'Self-host', cmd: `git clone ${GITHUB_REPO_URL}.git` },
-  { key: 'services', label: 'Postgres + Redis', cmd: 'docker compose up -d postgres redis' },
-  { key: 'rules', label: 'Repo rules', cmd: `printf 'min_severity: medium\\n' > .aipr.yml` },
-];
 
 const GREEN = '#2bde5e';
 const DIM = 'rgba(255,255,255,0.4)';
@@ -49,25 +40,6 @@ function LogLine({ line }: { line: typeof LOG[number] }) {
 }
 
 export function LandingHero() {
-  const [active, setActive] = useState(COMMANDS[0].key);
-  const [toast, setToast] = useState<string | null>(null);
-  const command = COMMANDS.find(c => c.key === active) ?? COMMANDS[0];
-
-  useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 1200);
-    return () => clearTimeout(timer);
-  }, [toast]);
-
-  const copy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setToast('Copied!');
-    } catch {
-      setToast('Copy failed');
-    }
-  };
-
   return (
     <section className={styles.hero}>
       <div className={styles.heroGlow} />
@@ -79,40 +51,20 @@ export function LandingHero() {
         <div className={styles.heroCopy}>
           <div>
             <h1 className={styles.heroTitle}>
-              AI Pull Request Reviews With the Provider You Choose
+              Review code on GitHub or before you push
             </h1>
             <p className={styles.heroText}>
-              Connect a GitHub repository, configure your provider, and receive review comments and a history of findings. Verify suggestions before applying them.
+              Get pull request feedback on GitHub, or review local changes with Claude Code or Codex using the model you already work with.
             </p>
           </div>
 
-          <div style={{ width: '100%', maxWidth: 520 }}>
-            <div className={styles.tabs} role="tablist" aria-label="Setup commands">
-              {COMMANDS.map(c => (
-                <button
-                  key={c.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={c.key === active}
-                  onClick={() => setActive(c.key)}
-                  className={`${styles.tab} ${c.key === active ? styles.tabActive : ''}`}
-                >
-                  {c.label}
-                </button>
-              ))}
-            </div>
-            <div className={styles.commandBox}>
-              <span className={styles.commandText}>{command.cmd}</span>
-              <button type="button" className={styles.copyBtn} onClick={() => copy(command.cmd)} aria-label="Copy command">
-                <Copy size={16} />
-              </button>
-            </div>
-          </div>
-
           <div className={styles.heroButtons}>
-            <Link className={styles.btnPrimary} href="/dashboard">Open dashboard</Link>
-            <a className={styles.btnGhost} href="#use-cases">See setup steps</a>
+            <a className={`${styles.btnPrimary} ${styles.workflowButton}`} href="#github-setup">Review GitHub pull requests</a>
+            <Link className={`${styles.btnGhost} ${styles.workflowButton}`} href="/local-review">Review locally with Claude Code or Codex</Link>
           </div>
+          <p className={styles.subtitle}>
+            Delegated local reviews need no separate Pull Pilot provider API key. Your coding agent needs its normal access. Verify findings before applying fixes.
+          </p>
         </div>
 
         <div className={styles.terminal}>
@@ -135,7 +87,6 @@ export function LandingHero() {
         </div>
       </div>
 
-      {toast && <div className={styles.toast} role="status">{toast}</div>}
     </section>
   );
 }

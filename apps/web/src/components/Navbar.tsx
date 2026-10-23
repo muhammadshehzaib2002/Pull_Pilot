@@ -13,10 +13,11 @@ interface NavbarProps {
 }
 
 const LINKS = [
-  { href: '#why-pullpilot', label: 'Features' },
-  { href: '#demo', label: 'Example' },
-  { href: '#use-cases', label: 'Quick Start' },
-  { href: '#faq', label: 'FAQ' },
+  { href: '/#why-pullpilot', label: 'Features' },
+  { href: '/#demo', label: 'Example' },
+  { href: '/#use-cases', label: 'Quick Start' },
+  { href: '/local-review', label: 'Claude Code & Codex' },
+  { href: '/#faq', label: 'FAQ' },
 ];
 
 function GithubMark() {
