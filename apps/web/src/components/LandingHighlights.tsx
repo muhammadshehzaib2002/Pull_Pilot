@@ -4,9 +4,9 @@ import styles from './landing.module.css';
 /** Product facts only; usage numbers stay out until they can be measured. */
 const STATS = [
   { value: String(AI_PROVIDERS.length), label: 'AI providers', caption: 'Cloud APIs or local Ollama' },
-  { value: '0%', label: 'AI markup', caption: 'Your provider bills you' },
+  { value: 'PR diffs', label: 'Review scope', caption: 'Changes and related context' },
   { value: 'AES-256', label: 'Key encryption', caption: 'GCM, encrypted at rest' },
-  { value: '$0', label: 'Free plan', caption: 'Unlimited public repos' },
+  { value: '.aipr.yml', label: 'Repository rules', caption: 'Guidelines and ignored files' },
   { value: 'AGPL', label: 'Open source', caption: 'Inspect it or self-host' },
 ];
 

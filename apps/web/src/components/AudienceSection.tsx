@@ -9,7 +9,7 @@ const AUDIENCES = [
   {
     icon: User,
     title: 'Solo developers',
-    text: 'Get review comments on your own pull requests. The Free plan covers unlimited public repositories and 50 private reviews a month.',
+    text: 'Get review comments on your own pull requests, with repository rules, related code context, and suggestions to verify.',
   },
   {
     icon: Users,

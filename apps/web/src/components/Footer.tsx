@@ -12,7 +12,7 @@ export function Footer({ dark = false }: { dark?: boolean }) {
         <Link href="/" className={styles.footerBrand}><BrandLogo size={18} mono /><span>{BRAND_NAME}</span></Link>
         <span className={styles.footerCopy}>© {new Date().getFullYear()} {BRAND_NAME}. Open source under AGPL-3.0.</span>
         <nav aria-label="Footer" className={styles.footerLinks}>
-          <Link href="/dashboard">Dashboard</Link><Link href="/pricing">Pricing</Link><Link href="/support">Support</Link>
+          <Link href="/dashboard">Dashboard</Link><Link href="/support">Support</Link>
           <Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><a href={GITHUB_REPO_URL}>GitHub</a>
         </nav>
       </div>
@@ -24,7 +24,7 @@ export function Footer({ dark = false }: { dark?: boolean }) {
       <div><strong>{BRAND_NAME}</strong><p>AI-assisted GitHub review. Configure a provider and verify its findings.</p></div>
       <nav aria-label="Product"><h3>Product</h3><ul>
         <li><Link href="/dashboard">Dashboard</Link></li><li><Link href="/vault">API Key Vault</Link></li>
-        <li><Link href="/pricing">Pricing</Link></li><li><Link href="/support">Support</Link></li>
+        <li><Link href="/support">Support</Link></li>
       </ul></nav>
       <nav aria-label="Providers"><h3>Provider integrations</h3><ul>
         {AI_PROVIDERS.map(provider => <li key={provider.value}><Link href="/vault">{provider.label}</Link></li>)}

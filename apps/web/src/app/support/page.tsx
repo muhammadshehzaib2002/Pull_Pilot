@@ -20,12 +20,8 @@ const FAQS = [
     a: 'Add a .aipr.yml or .github/.aipr.yml file to the root of your repository with an ignore list, e.g.:\n\nignore:\n  - "dist/**"\n  - "package-lock.json"\n  - "*.min.js"',
   },
   {
-    q: 'What is included in the Free Plan?',
-    a: 'The Free Plan includes unlimited automated reviews on public open-source repositories and up to 50 reviews per month on private repositories.',
-  },
-  {
-    q: 'How do I upgrade or cancel my subscription?',
-    a: 'All paid subscriptions are managed securely through Polar. You can upgrade, downgrade, or cancel at any time from the billing page.',
+    q: 'Where can I check my review usage?',
+    a: 'Your dashboard shows your private review usage and remaining quota. If your monthly quota is reached, private reviews become available again when it resets.',
   },
   {
     q: 'Can I use my own OpenAI, Gemini, or Claude API key?',

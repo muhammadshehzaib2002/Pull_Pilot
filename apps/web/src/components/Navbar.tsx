@@ -16,7 +16,6 @@ const LINKS = [
   { href: '#why-pullpilot', label: 'Features' },
   { href: '#demo', label: 'Example' },
   { href: '#use-cases', label: 'Quick Start' },
-  { href: '/pricing', label: 'Pricing' },
   { href: '#faq', label: 'FAQ' },
 ];
 

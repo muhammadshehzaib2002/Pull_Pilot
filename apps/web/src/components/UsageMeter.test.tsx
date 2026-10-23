@@ -66,7 +66,7 @@ describe('UsageMeter component', () => {
       expect(screen.getByText('Free Tier Quota')).toBeInTheDocument();
       expect(screen.getByText(/20 of 50 private reviews used/)).toBeInTheDocument();
       expect(screen.getByText('40%')).toBeInTheDocument();
-      expect(screen.getByText('Upgrade Plan')).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: /upgrade/i })).not.toBeInTheDocument();
     });
   });
 
@@ -90,6 +90,7 @@ describe('UsageMeter component', () => {
     await waitFor(() => {
       expect(screen.getByText(/Monthly private quota reached/i)).toBeInTheDocument();
       expect(screen.getByText('100%')).toBeInTheDocument();
+      expect(screen.queryByText(/\$\d|Upgrade to/i)).not.toBeInTheDocument();
     });
   });
 
@@ -113,7 +114,7 @@ describe('UsageMeter component', () => {
     await waitFor(() => {
       expect(screen.getByText('INDIE Plan Active')).toBeInTheDocument();
       expect(screen.getByText(/Unlimited private & public reviews active/i)).toBeInTheDocument();
-      expect(screen.getByText('Manage Billing')).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: /billing/i })).not.toBeInTheDocument();
     });
   });
 });

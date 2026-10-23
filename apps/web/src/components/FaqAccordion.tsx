@@ -29,22 +29,6 @@ const FAQS: Faq[] = [
     q: 'Do I need my own AI API key?',
     a: 'Cloud providers require your own OpenAI, Gemini, Claude, xAI Grok, Groq or DeepSeek key in the API Key Vault. Local Ollama needs no key, but the deployment operator must configure a reachable server and installed model. Stored credentials are encrypted at rest using AES-256-GCM.',
   },
-  {
-    q: 'So what exactly am I paying $2/month for?',
-    a: 'Only the review engine. Your AI provider bills you directly at their own rate, and we add zero markup. The $2/month (or $10/year) platform fee covers the review pipeline, queue, GitHub App, inline suggestions, .aipr.yml rules, and review history.',
-  },
-  {
-    q: 'What is included in the Free tier?',
-    a: 'The Free tier gives you unlimited reviews on all public open-source repositories and up to 50 reviews per month on private repositories, with zero watermarks or credit cards required.',
-  },
-  {
-    q: 'What is the difference between monthly and annual billing?',
-    a: 'Monthly is $2/month ($24/year). Annual is $10/year — that is just $0.83/month, saving you $14 every year.',
-  },
-  {
-    q: 'How does billing work?',
-    a: 'Paid plans are billed securely through Polar, our merchant of record, which handles payment processing, taxes, and invoicing. You can upgrade, downgrade, or cancel anytime from the billing page. Your AI token usage is billed separately by your AI provider, never through us.',
-  },
 ];
 
 export function FaqAccordion() {

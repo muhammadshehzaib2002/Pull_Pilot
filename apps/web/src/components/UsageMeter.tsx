@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { Sparkles, ArrowUpRight, CheckCircle2, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { Sparkles, CheckCircle2, AlertTriangle, ShieldCheck } from 'lucide-react';
 import { api } from '../lib/api';
 
 interface BillingUsageResponse {
@@ -66,14 +65,6 @@ export function UsageMeter() {
             {plan === 'FREE' ? 'Free Tier Quota' : `${plan} Plan Active`}
           </span>
         </div>
-
-        <Link
-          href="/pricing"
-          className="link-button"
-          style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.8rem' }}
-        >
-          {isFree ? 'Upgrade Plan' : 'Manage Billing'} <ArrowUpRight size={12} />
-        </Link>
       </div>
 
       {isFree ? (
@@ -111,12 +102,12 @@ export function UsageMeter() {
             >
               <AlertTriangle size={14} />
               <span>
-                Monthly private quota reached. Upgrade to <strong>Indie</strong> ($2/mo or $10/yr) for unlimited reviews.
+                Monthly private quota reached. Private reviews will be available again when your monthly quota resets.
               </span>
             </div>
           ) : (
             <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-              Public open-source repositories always have <strong>unlimited free reviews</strong>.
+              Public repository reviews do not use your private review quota.
             </div>
           )}
         </>
