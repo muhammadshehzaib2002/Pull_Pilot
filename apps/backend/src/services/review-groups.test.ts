@@ -7,6 +7,11 @@ const limits = { maxFiles: 2, maxDiffBytes: 12 * 1024, maxGroups: 16 };
 afterEach(() => vi.unstubAllEnvs());
 
 describe('bounded related review groups', () => {
+  it('groups a changed Kotlin caller with its declared Java dependency', () => {
+    const input = [diff('src/web/Route.kt', 'import shop.Payment'), diff('src/shop/Payment.java', 'package shop; class Payment {}'), diff('src/z.java')].join('\n\n');
+    const plan = planReviewGroups(input, [], undefined, limits);
+    expect(plan.groups.some(group => group.paths.includes('src/web/Route.kt') && group.paths.includes('src/shop/Payment.java'))).toBe(true);
+  });
   it('groups changed Python imports ahead of unrelated files', () => {
     const input = [diff('src/routes.py', 'from app.pay import pay'), diff('src/app/pay.py', 'def pay(): pass'), diff('src/z.py')].join('\n\n');
     const plan = planReviewGroups(input, [], undefined, limits);

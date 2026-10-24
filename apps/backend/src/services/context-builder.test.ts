@@ -84,6 +84,18 @@ function sourceFixture(sources: Record<string, string>, changedPaths: string[]) 
 }
 
 describe('buildReviewContext', () => {
+  it('retrieves pinned JVM callers and tests while respecting project boundaries', async () => {
+    const f = sourceFixture({
+      'src/main/java/shop/Payment.java': 'package shop;\nclass Payment {}',
+      'src/main/kotlin/web/Route.kt': 'package web\nimport shop.Payment\nclass Route',
+      'src/test/java/shop/PaymentTest.java': 'package shop;\nimport shop.Payment;\nclass PaymentTest {}',
+      'other/src/main/java/shop/Other.java': 'package shop;\nclass Other {}',
+    }, ['src/main/java/shop/Payment.java']);
+    const result = await buildReviewContext(f.input);
+    expect(result?.files.map(file => file.path)).toEqual(expect.arrayContaining(['src/main/kotlin/web/Route.kt', 'src/test/java/shop/PaymentTest.java']));
+    expect(result?.files.map(file => file.path)).not.toContain('other/src/main/java/shop/Other.java');
+    expect(result?.discovery?.status).toBe('COMPLETE');
+  });
   it('uses a pinned go.mod, retrieves Go callers and avoids nested module guesses', async () => {
     const f = sourceFixture({
       'go.mod': 'module example.com/shop',

@@ -215,6 +215,7 @@ export const CONTEXT_SOURCE_EXTENSIONS = new Set([
   ...JS_CONTEXT_SOURCE_EXTENSIONS,
   '.py', '.pyi',
   '.go',
+  '.java', '.kt',
 ]);
 
 /**

@@ -64,5 +64,8 @@ files independently of automatic import discovery.
 - Chunk 4: Go module/package imports and labelled package neighbours implemented;
   109 focused tests and backend build passed. Platform-dependent/cgo/replacement
   resolution is disclosed as unsupported rather than inferred.
-- Chunks 5–6: pending.
+- Chunk 5: Java/Kotlin qualified/static imports, aliases, declarations and
+  package neighbours implemented; 71 focused tests and backend build passed.
+  Ambiguous symbols and unsupported classpaths are not guessed.
+- Chunk 6: pending.
 - GitHub delivery: plan push rejected with HTTP 403 (account suspended).

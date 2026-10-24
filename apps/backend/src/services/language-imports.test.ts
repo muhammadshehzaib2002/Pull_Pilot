@@ -48,6 +48,46 @@ describe('Python context imports', () => {
   });
 });
 
+describe('Java/Kotlin context imports', () => {
+  const sources = new Map([
+    ['src/main/java/shop/pay/Payment.java', 'package shop.pay;\npublic class Payment { public static void pay() {} }'],
+    ['src/main/java/shop/pay/Store.java', 'package shop.pay;\nclass Store {}'],
+    ['src/main/kotlin/shop/util/Helpers.kt', 'package shop.util\nfun clean() = true'],
+    ['src/main/kotlin/shop/web/Route.kt', 'package shop.web\nimport shop.pay.Payment as P\nimport shop.util.clean\nclass Route'],
+    ['src/test/java/shop/pay/PaymentTest.java', 'package shop.pay;\nimport shop.pay.Payment;\nclass PaymentTest {}'],
+    ['other/src/main/java/shop/pay/Payment.java', 'package shop.pay;\nclass Payment {}'],
+  ]);
+  const parsed = new Map([...sources].map(([path, source]) => [path, inspectFileImports(source, path)]));
+  const index = buildFileIndex([...sources.keys()]);
+  it('extracts qualified and static imports, Kotlin aliases and top-level functions', () => {
+    expect(parsed.get('src/main/kotlin/shop/web/Route.kt')?.specifiers).toEqual(['shop.pay.Payment', 'shop.util.clean']);
+    expect(parsed.get('src/main/kotlin/shop/util/Helpers.kt')?.declarations).toEqual(['clean']);
+    expect(inspectFileImports('import static shop.pay.Payment.pay;\nclass A {}', 'src/A.java').specifiers).toEqual(['shop.pay.Payment.pay']);
+    expect(inspectFileImports('// import fake.Type;\nclass A { String s="import fake.Other;"; }', 'src/A.java').specifiers).toEqual([]);
+  });
+  it('finds declared classes and functions without depending on Kotlin filenames', () => {
+    expect(resolveContextImport('shop.util.clean', 'src/main/kotlin/shop/web/Route.kt', index, null, parsed)).toEqual({ paths: ['src/main/kotlin/shop/util/Helpers.kt'], unsupported: false });
+    expect(resolveContextImport('shop.pay.Payment.pay', 'src/main/kotlin/shop/web/Route.kt', index, null, parsed).paths).toEqual(['src/main/java/shop/pay/Payment.java']);
+  });
+  it('preserves caller/test relationships and labels same-package context separately', () => {
+    const result = selectContextFiles({ changedPaths: ['src/main/java/shop/pay/Payment.java'], contents: sources, indexedImports: parsed, allPaths: [...sources.keys()], aliases: null, maxHops: 1, maxFiles: 10 });
+    expect(result.candidates.find(file => file.path.endsWith('Route.kt'))?.relation).toBe('CALLER');
+    expect(result.candidates.find(file => file.path.endsWith('PaymentTest.java'))?.relation).toBe('TEST');
+    expect(result.candidates.find(file => file.path.endsWith('Store.java'))?.relation).toBe('PACKAGE');
+    expect(result.candidates.map(file => file.path)).not.toContain('other/src/main/java/shop/pay/Payment.java');
+  });
+  it('does not guess ambiguous symbols, wildcard imports or custom classpaths', () => {
+    const duplicates = new Map(parsed);
+    duplicates.set('src/main/kotlin/Other.kt', { ...parsed.get('src/main/java/shop/pay/Payment.java')! });
+    const ambiguous = buildFileIndex([...index.keys(), 'src/main/kotlin/Other.kt']);
+    expect(resolveContextImport('shop.pay.Payment', 'src/main/kotlin/shop/web/Route.kt', ambiguous, null, duplicates)).toEqual({ paths: [], unsupported: true });
+    expect(inspectFileImports('import shop.pay.*;', 'src/A.java').unsupported).toBe(true);
+    expect(inspectFileImports('package shop;\nclass A {}', 'custom/A.java').unsupported).toBe(true);
+    expect(resolveContextImport('java.util.List', 'src/A.java', index, null, parsed).paths).toEqual([]);
+    expect(inspectFileImports('import module java.base;', 'src/A.java').unsupported).toBe(true);
+  });
+});
+
 describe('Go context imports', () => {
   const sources = new Map([
     ['go.mod', 'module example.com/shop\n\ngo 1.23\n'],

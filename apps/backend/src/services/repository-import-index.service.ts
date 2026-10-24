@@ -9,7 +9,7 @@ import { CONTEXT_RETENTION_HOURS, CONTEXT_INDEX_MAX_FILES, CONTEXT_INDEX_MAX_DOW
   CONTEXT_MAX_FILE_BYTES } from '../utils/constants';
 import { withContextSignal, type ContextDiscovery, type DiscoveryReason } from './context-discovery-types';
 
-export const IMPORT_PARSER_VERSION = 3;
+export const IMPORT_PARSER_VERSION = 4;
 export interface IndexedImports extends ImportBundle {}
 export interface ImportCache {
   getMany(repositoryId: string, shas: string[], signal: AbortSignal,
