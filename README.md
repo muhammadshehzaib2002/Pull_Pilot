@@ -60,6 +60,7 @@ Language-specific review guidance and path-scoped owner rules are available behi
 
 - **Automatic PR / push reviews** — receives GitHub App webhooks and queues reviews; PR findings can be posted as inline comments, while push findings are available in the dashboard
 - **Repository context beyond the diff** — indexes imports from eligible changed and unchanged JS/TS files to find dependencies, incoming importers, and related tests. Discovery and prompt limits are separate; partial coverage is disclosed. See [context discovery](docs/context-discovery.md).
+- **Read-only code investigation (opt-in, hosted Claude)** — the reviewer can find files, search source and read numbered lines at the exact review commit before returning findings. Calls and source are bounded, completed turns are checkpointed, and partial investigation is disclosed. See [rollout and limits](docs/hosted-investigation.md).
 - **Grouped AI reviews and file coverage** — reviews related changed files in bounded groups, saves each answer for retries, and shows reviewed, failed, skipped, and pending files in history. See [grouping, limits, and rollout](docs/grouped-review-plan.md).
 - **Repository rules via `.aipr.yml`** — define engineering guidelines ("Never log secrets", "All public functions need explicit return types") and severity thresholds; the reviewer enforces them on every PR and quotes the broken rule in the finding
 - **Multi-provider AI** — pick OpenAI, Gemini, Claude, xAI Grok, Groq, DeepSeek or Ollama per user; switch any time

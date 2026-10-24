@@ -8,6 +8,13 @@ const REASONS: Record<string, string> = {
 };
 type FileCoverage = { path: string; status: 'PENDING' | 'REVIEWED' | 'FAILED' | 'SKIPPED'; reason?: string; groupId?: string };
 const LABELS = { PENDING: 'Not reviewed yet', REVIEWED: 'Reviewed', FAILED: 'Failed', SKIPPED: 'Skipped' };
+const INVESTIGATION_REASONS: Record<string, string> = {
+  TURN_LIMIT: 'Investigation turn limit reached', TOOL_LIMIT: 'Tool request limit reached',
+  SOURCE_LIMIT: 'Source download limit reached', OUTPUT_LIMIT: 'Results truncated to fit the budget',
+  TREE_PARTIAL: 'Repository inventory incomplete', TOOL_UNAVAILABLE: 'A file or tool was unavailable',
+  SEARCH_PARTIAL: 'Some source could not be searched', INTERRUPTED: 'Investigation interrupted',
+};
+type Investigation = { groupId: string; version: 1; status: 'COMPLETE' | 'PARTIAL'; requests: number; toolCalls: number; reasons: string[] };
 
 /** Missing legacy coverage is never inferred from findings or included files. */
 export function ReviewCoverageCard({ report, jobStatus }: { report: unknown; jobStatus?: string }) {
@@ -21,14 +28,26 @@ export function ReviewCoverageCard({ report, jobStatus }: { report: unknown; job
     || !data.files.every(file => file && typeof file === 'object' && typeof file.path === 'string'
       && Object.hasOwn(LABELS, String(file.status)) && (file.reason === undefined || typeof file.reason === 'string'))) return null;
   const files = data.files as FileCoverage[];
+  if (data.investigations !== undefined && (!Array.isArray(data.investigations) || data.investigations.length > 100
+    || !data.investigations.every(item => item && item.version === 1 && typeof item.groupId === 'string'
+      && ['COMPLETE', 'PARTIAL'].includes(item.status) && Number.isSafeInteger(item.requests) && item.requests >= 0 && item.requests <= 5
+      && Number.isSafeInteger(item.toolCalls) && item.toolCalls >= 0 && item.toolCalls <= 12
+      && Array.isArray(item.reasons) && item.reasons.length <= 9 && item.reasons.every((reason: unknown) => typeof reason === 'string' && Object.hasOwn(INVESTIGATION_REASONS, reason))))) return null;
+  const investigations = (data.investigations ?? []) as Investigation[];
+  const partialInvestigation = investigations.some(item => item.status === 'PARTIAL' || item.reasons.length > 0);
   const count = (status: FileCoverage['status']) => files.filter(file => file.status === status).length;
-  const complete = data.status === 'COMPLETE' && files.every(file => file.status === 'REVIEWED' || file.reason === 'IGNORE_RULE');
+  const complete = data.status === 'COMPLETE' && !partialInvestigation && files.every(file => file.status === 'REVIEWED' || file.reason === 'IGNORE_RULE');
   const stopped = ['COMPLETED', 'FAILED', 'CANCELLED', 'TIMEOUT', 'SKIPPED'].includes(jobStatus ?? '');
   const status = complete ? 'Complete within eligible text changes' : data.status === 'IN_PROGRESS' && !stopped ? 'In progress' : 'Incomplete';
   return <section aria-label="AI review coverage" style={{ border: '1px solid var(--border-color)', borderRadius: 12, padding: '1rem', marginBottom: '1rem' }}>
     <strong>AI review coverage: {status}</strong>
     <p>{count('REVIEWED')} reviewed, {count('FAILED')} failed, {count('SKIPPED')} skipped, {count('PENDING')} not reviewed yet. {String(data.completedGroups)} of {String(data.totalGroups)} groups completed.</p>
     <p>Reviewed means the file was supplied in a group with a saved AI answer. It does not mean every bug was found.</p>
+    {investigations.length > 0 && <div aria-label="Code investigation">
+      <strong>Code investigation: {partialInvestigation ? 'Partial' : 'Completed within limits'}</strong>
+      <p>{investigations.reduce((sum, item) => sum + item.requests, 0)} model requests, {investigations.reduce((sum, item) => sum + item.toolCalls, 0)} tool requests. Additional source was background for the changed files; it is not counted as reviewed.</p>
+      {partialInvestigation && <ul>{[...new Set(investigations.flatMap(item => item.reasons))].map(reason => <li key={reason}>{INVESTIGATION_REASONS[reason]}</li>)}</ul>}
+    </div>}
     <details>
       <summary>File details ({files.length})</summary>
       <ul style={{ maxHeight: 280, overflowY: 'auto', overflowWrap: 'anywhere' }}>

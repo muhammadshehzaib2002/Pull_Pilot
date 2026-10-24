@@ -4,6 +4,7 @@ import { DiffFilterService } from './diff-filter.service';
 import { inspectImports, resolveImportSpecifier } from './import-graph.service';
 import type { ReviewContext } from './ai/context-prompt';
 import { AiRequestError, assertReviewSize } from './ai/ai-request-policy';
+import type { InvestigationReport } from './ai/investigation-types';
 
 export type ReviewFileStatus = 'PENDING' | 'REVIEWED' | 'FAILED' | 'SKIPPED';
 export interface ReviewFileCoverage {
@@ -18,6 +19,7 @@ export interface ReviewCoverage {
   totalGroups: number;
   completedGroups: number;
   files: ReviewFileCoverage[];
+  investigations?: Array<InvestigationReport & { groupId: string }>;
 }
 export interface ReviewGroup { id: string; paths: string[]; diff: string }
 export interface ReviewGroupPlan {
@@ -138,5 +140,6 @@ export function coverageForPlan(plan: ReviewGroupPlan): ReviewCoverage {
 export function finishCoverage(coverage: ReviewCoverage): ReviewCoverage {
   const reviewed = coverage.files.filter(file => file.status === 'REVIEWED');
   return { ...coverage, completedGroups: new Set(reviewed.map(file => file.groupId)).size,
-    status: coverage.files.every(file => file.status === 'REVIEWED' || file.reason === 'IGNORE_RULE') ? 'COMPLETE' : 'PARTIAL' };
+    status: coverage.files.every(file => file.status === 'REVIEWED' || file.reason === 'IGNORE_RULE')
+      && !coverage.investigations?.some(item => item.status === 'PARTIAL') ? 'COMPLETE' : 'PARTIAL' };
 }

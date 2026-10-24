@@ -46,6 +46,8 @@ import type { FrozenReview } from '../services/comment-delivery.service';
 import { loadReviewCheckpoint, saveReviewCheckpoint, runPaidReviewStep } from '../services/review-checkpoint.service';
 import { planReviewGroups, type ReviewGroupPlan, type ReviewCoverage } from '../services/review-groups';
 import { runGroupedReview } from '../services/grouped-review.service';
+import { createReviewInvestigationTools } from '../services/review-investigation-tools';
+import { investigationEnabled } from '../services/ai/investigation-types';
 import { resolveGroupRules } from '../services/review-rules/planner';
 import { ruleReceipt, type ResolvedRules, type RuleReceipt } from '../services/review-rules/resolver';
 
@@ -67,6 +69,7 @@ type AnalysisSnapshot = {
   dbRules: { id: string; updatedAt: Date | string }[];
 };
 type GroupedReviewPlan = Omit<AnalysisSnapshot, 'rawSuggestions' | 'reviewCoverage'> & {
+  investigationEnabled?: boolean;
   groupPlan: ReviewGroupPlan;
   reviewContext?: ReviewContext;
   promptGuidelines: string[];
@@ -481,6 +484,7 @@ export const analysisWorker = new Worker(
             context: context ? { discovery: context.discovery, incomplete: context.incomplete,
               treeTruncated: context.treeTruncated, droppedPaths: context.droppedPaths } : undefined,
             filteredDiff, ignoredFiles, includedFiles, provider: vault.provider,
+            investigationEnabled: investigationEnabled(vault.provider) && repoConfig.context.enabled,
             models: reviewModels(),
             dbRules: dbRules.map(r => ({ id: r.id, updatedAt: r.updatedAt })),
           })));
@@ -509,6 +513,22 @@ export const analysisWorker = new Worker(
             return aiDriver.analyzeCode(diff, rules, context, options);
           } },
           context: frozenPlan.reviewContext,
+          ...(frozenPlan.investigationEnabled && frozenPlan.provider === 'CLAUDE' ? {
+            investigationForGroup: (groupId: string) => {
+              const checkAccess = async () => {
+                await assertNotSuperseded();
+                const current = await guard(prisma.repository.findUnique({ where: { id: repositoryId }, select: { userId: true, isActive: true } }));
+                if (!current?.isActive || current.userId !== userId) throw new PermanentJobError('repository-access-revoked', 'Repository access changed during investigation. Start a new review after reconnecting.');
+              };
+              return {
+                execute: createReviewInvestigationTools({ github: ghService, owner, repo, headSha,
+                  ignore: frozenPlan.repoConfig.ignore, beforeRead: checkAccess }),
+                checkpoint: <T>(step: string, run: () => Promise<T>) =>
+                  runPaidReviewStep(jobId, `INVESTIGATION:${groupId}:${step}`, run),
+                beforeTurn: checkAccess,
+              };
+            },
+          } : {}),
           options: { signal: abort.signal, historicalContext: frozenPlan.historicalMemory?.serializedContext,
             feedbackContext: frozenPlan.feedbackAdaptation?.serializedContext },
           beforeGroup: assertNotSuperseded,
@@ -520,7 +540,7 @@ export const analysisWorker = new Worker(
               `AI review: ${coverage.completedGroups}/${coverage.totalGroups} groups completed`, 'ANALYZING');
           },
         }));
-        const { groupPlan: _groupPlan, reviewContext: _reviewContext, promptGuidelines: _guidelines, resolvedRules: _resolvedRules, ...snapshot } = frozenPlan;
+        const { groupPlan: _groupPlan, reviewContext: _reviewContext, promptGuidelines: _guidelines, resolvedRules: _resolvedRules, investigationEnabled: _investigationEnabled, ...snapshot } = frozenPlan;
         analysis = { ...snapshot, rawSuggestions: grouped.findings, reviewCoverage: grouped.coverage };
         await guard(saveReviewCheckpoint(jobId, 'REVIEW', analysis));
       }
@@ -650,7 +670,8 @@ export const analysisWorker = new Worker(
           const summaryBase = [
             '## 🤖 AI PR Review Summary',
             '',
-            reviewCoverage?.status === 'PARTIAL' ? '- **Status**: Audit completed with skipped files' : '- **Status**: Audit completed',
+            reviewCoverage?.investigations?.some(item => item.status === 'PARTIAL') ? '- **Status**: Audit completed with partial code investigation'
+              : reviewCoverage?.status === 'PARTIAL' ? '- **Status**: Audit completed with skipped files' : '- **Status**: Audit completed',
             `- **AI Review Scope**: up to ${MAX_AI_FINDINGS} prioritized model findings${reviewCoverage ? ' per group' : ''}; automated review is not exhaustive. Deterministic checks are reported separately.`,
             `- **Findings**: ${suggestions.length} actionable items flagged (min severity: \`${repoConfig.min_severity}\`)`,
             suggestions.length > 0
@@ -659,6 +680,9 @@ export const analysisWorker = new Worker(
             reviewCoverage
               ? `- **AI Coverage**: ${reviewCoverage.files.filter(f => f.status === 'REVIEWED').length} reviewed, ${reviewCoverage.files.filter(f => f.status === 'FAILED').length} failed, ${reviewCoverage.files.filter(f => f.status === 'SKIPPED').length} skipped; ${reviewCoverage.completedGroups}/${reviewCoverage.totalGroups} groups completed. See dashboard for file details.`
               : `- **Files Reviewed**: ${includedFiles.length} files (${ignoredFiles.length} ignored via \`.aipr.yml\`)`,
+            ...(reviewCoverage?.investigations?.length ? [
+              `- **Code Investigation**: ${reviewCoverage.investigations.reduce((n, item) => n + item.toolCalls, 0)} tool requests; ${reviewCoverage.investigations.filter(item => item.status === 'PARTIAL').length} group(s) partial. Limits/failures: ${[...new Set(reviewCoverage.investigations.flatMap(item => item.reasons))].join(', ') || 'none'}. Background code is not counted as reviewed.`,
+            ] : []),
             ...(ruleEvaluation.checks.length > 0
               ? [
                   `- **Repository Rules**: ${ruleEvaluation.checks.length} checked — ${

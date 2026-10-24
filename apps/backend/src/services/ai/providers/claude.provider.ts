@@ -5,6 +5,7 @@ import { CLAUDE_MODEL } from '../../../utils/constants';
 import { assertAiCompletion, MAX_AI_OUTPUT_TOKENS, parseAiJson, throwAiError } from '../ai-request-policy';
 import { observeUsage, tokenCount } from '../usage';
 import { assertProviderPromptBudget } from '../prompt-budget';
+import { runClaudeInvestigation, INVESTIGATION_TOOLS } from '../claude-investigation';
 
 export class ClaudeProvider extends BaseAiProvider {
   private aiClient: Anthropic;
@@ -16,7 +17,22 @@ export class ClaudeProvider extends BaseAiProvider {
   }
 
   async analyzeCode(diff: string, customRules: string[] = [], context?: ReviewContext, options?: AnalyzeOptions): Promise<AiSuggestion[]> {
-    const request = this.prepareReview('CLAUDE', diff, customRules, context, options);
+    // Reserve tool schemas/transcript space before selecting optional context.
+    const request = this.prepareReview('CLAUDE', diff, customRules, context, options, options?.investigation ? 32 * 1024 : 0);
+    if (options?.investigation) {
+      try {
+        const result = await runClaudeInvestigation({ request, options: options.investigation,
+          complete: async (messages, system, tools, signal) => {
+            const response = await this.aiClient.messages.create({ model: CLAUDE_MODEL, max_tokens: MAX_AI_OUTPUT_TOKENS,
+              system, messages, tools: INVESTIGATION_TOOLS,
+              // This installed SDK predates the documented `none` choice.
+              tool_choice: { type: tools ? 'auto' : 'none' } as Anthropic.MessageCreateParamsNonStreaming['tool_choice'] }, { signal });
+            this.recordUsage(response, request);
+            return response;
+          } });
+        return this.reviewResponse(result.raw, diff, context, result.maxContextChars);
+      } catch (error) { throwAiError('Claude', error); }
+    }
     const parsed = await this.completeJson(request);
     return this.reviewResponse(parsed, diff, context, request.maxContextChars);
   }
@@ -30,21 +46,25 @@ export class ClaudeProvider extends BaseAiProvider {
         system: request.systemPrompt,
         messages: [{ role: 'user', content: request.userPrompt }],
       }, { signal: request.signal });
-      // The installed SDK predates cache fields returned by newer endpoints.
-      const usage = response.usage as typeof response.usage & {
-        cache_read_input_tokens?: number; cache_creation_input_tokens?: number;
-      };
-      const input = tokenCount(usage?.input_tokens);
-      const cached = tokenCount(usage?.cache_read_input_tokens);
-      const written = tokenCount(usage?.cache_creation_input_tokens);
-      observeUsage(request.onUsage, { provider: 'CLAUDE', model: response.model,
-        inputTokens: input === null ? null : input + (cached ?? 0) + (written ?? 0),
-        outputTokens: tokenCount(response.usage?.output_tokens), cachedInputTokens: cached, cacheWriteTokens: written });
+      this.recordUsage(response, request);
       assertAiCompletion('Claude', response.stop_reason);
       const textBlock = response.content.find(b => b.type === 'text');
       const raw = textBlock && 'text' in textBlock ? textBlock.text : '';
       const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
       return parseAiJson(cleaned);
     } catch (error) { throwAiError('Claude', error); }
+  }
+
+  private recordUsage(response: Anthropic.Message, request: JsonCompletionRequest) {
+    // The installed SDK predates cache fields returned by newer endpoints.
+    const usage = response.usage as typeof response.usage & {
+      cache_read_input_tokens?: number; cache_creation_input_tokens?: number;
+    };
+    const input = tokenCount(usage?.input_tokens);
+    const cached = tokenCount(usage?.cache_read_input_tokens);
+    const written = tokenCount(usage?.cache_creation_input_tokens);
+    observeUsage(request.onUsage, { provider: 'CLAUDE', model: response.model,
+      inputTokens: input === null ? null : input + (cached ?? 0) + (written ?? 0),
+      outputTokens: tokenCount(response.usage?.output_tokens), cachedInputTokens: cached, cacheWriteTokens: written });
   }
 }

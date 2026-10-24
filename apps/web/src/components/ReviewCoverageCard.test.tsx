@@ -8,6 +8,15 @@ const report = { version: 1, status: 'PARTIAL', totalGroups: 3, completedGroups:
   { path: 'lock.json', status: 'SKIPPED', reason: 'IGNORE_RULE' },
 ] };
 describe('AI review file coverage', () => {
+  it('discloses partial investigation without counting background source as reviewed', () => {
+    render(<ReviewCoverageCard report={{ version: 1, status: 'COMPLETE', totalGroups: 1, completedGroups: 1,
+      files: [report.files[0]], investigations: [{ version: 1, groupId: 'a', status: 'PARTIAL', requests: 3, toolCalls: 2, reasons: ['SOURCE_LIMIT'] }] }} />);
+    expect(screen.getByText('AI review coverage: Incomplete')).toBeTruthy();
+    expect(screen.getByText('Code investigation: Partial')).toBeTruthy();
+    expect(screen.getByText('Source download limit reached')).toBeTruthy();
+    expect(screen.getByText(/Additional source was background/)).toBeTruthy();
+    expect(screen.getByText(/1 reviewed, 0 failed/)).toBeTruthy();
+  });
   it('distinguishes failed, skipped and unattempted files from reviewed files', () => {
     render(<ReviewCoverageCard report={report} />);
     expect(screen.getByText('AI review coverage: Incomplete')).toBeTruthy();

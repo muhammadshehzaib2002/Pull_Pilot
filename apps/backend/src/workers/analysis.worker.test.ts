@@ -1019,6 +1019,30 @@ describe('analysis worker — grouped review coverage', () => {
   const retryJob = () => ({ ...makeJobPayload(), opts: { attempts: 3 }, attemptsMade: 0 });
   const coverages = () => mockJobUpdate.mock.calls.map(([input]) => input.data.results?.reviewCoverage).filter(Boolean);
 
+  it('wires opt-in Claude investigation through encrypted checkpoints and into final coverage', async () => {
+    vi.stubEnv('REVIEW_INVESTIGATION_ENABLED', 'true');
+    prepare('CLAUDE');
+    mockRepoFindUnique.mockResolvedValue({ ...fullRepoWithVault, id: 'r-1', userId: 'u-owner', isActive: true });
+    GitHubServiceCtor.mockImplementation(function (this: any) {
+      this.getRepoForUser = mockGetRepoForUser; this.fetchDiff = mockFetchDiff;
+      this.createReviewComment = mockCreateReviewComment; this.createIssueComment = vi.fn();
+      this.getFileContent = mockGetFileContent; this.getPostingAuthorId = vi.fn(async () => '7');
+      this.getTree = vi.fn(async () => ({ truncated: true, files: [{ path: 'caller.py', size: 10, mode: '100644', blobSha: 'b'.repeat(40) }] }));
+    });
+    mockGetProvider.mockReturnValue(new ClaudeProvider('fixture'));
+    mockClaudeSdkRequest.mockResolvedValueOnce({ stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 'find-1', name: 'find_files', input: { query: 'caller' } }] })
+      .mockResolvedValue({ stop_reason: 'end_turn', content: [{ type: 'text', text: '{"schemaVersion":2,"findings":[]}' }] });
+    const job = retryJob(); job.data.payloadSnapshot = { headSha: 'a'.repeat(40), baseSha: 'b'.repeat(40) };
+    expect(await capturedHandler.fn!(job)).toMatchObject({ status: 'success' });
+    expect(mockClaudeSdkRequest.mock.calls.filter(([request]) => request.tools?.length)).toHaveLength(4);
+    expect(mockCheckpoints.create.mock.calls.some(([args]) => args.data.stage.startsWith('INVESTIGATION:'))).toBe(true);
+    expect(coverages().at(-1)).toMatchObject({ status: 'PARTIAL', completedGroups: 3, investigations: expect.arrayContaining([
+      expect.objectContaining({ status: 'PARTIAL', reasons: ['TREE_PARTIAL'], toolCalls: 1 }),
+    ]) });
+    expect(vi.mocked(prepareReviewDelivery).mock.calls[0][0].summaryBase).toContain('partial code investigation');
+    expect(vi.mocked(prepareReviewDelivery).mock.calls[0][0].summaryBase).toContain('TREE_PARTIAL');
+  });
+
   it.each(['GEMINI', 'GROK'])('reviews every group with the configured %s provider and reports coverage', async provider => {
     prepare(provider);
     expect(await capturedHandler.fn!(retryJob())).toMatchObject({ status: 'success' });

@@ -1,0 +1,124 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+const { create } = vi.hoisted(() => ({ create: vi.fn() }));
+vi.mock('@anthropic-ai/sdk', () => ({ default: class { messages = { create }; } }));
+import { ClaudeProvider } from './providers/claude.provider';
+import { investigationEnabled, type InvestigationOptions } from './investigation-types';
+import { createReviewInvestigationTools } from '../review-investigation-tools';
+
+const diff = 'diff --git a/pay.ts b/pay.ts\n--- a/pay.ts\n+++ b/pay.ts\n@@ -1 +1 @@\n-return pay(user.id);\n+return pay();';
+const final = (raw: unknown = { schemaVersion: 2, findings: [] }) => ({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(raw) }], usage: { input_tokens: 100, output_tokens: 20 } });
+const tool = (name = 'read_file', input: unknown = { path: 'caller.ts' }, id = 'tool-1') => ({ stop_reason: 'tool_use', content: [{ type: 'tool_use', id, name, input }], usage: { input_tokens: 100, output_tokens: 20 } });
+function options() {
+  const saved = new Map<string, unknown>();
+  const execute = vi.fn(async () => ({ content: '{"path":"caller.ts","lines":[{"line":1,"text":"pay(user.id)"}]}' }));
+  const beforeTurn = vi.fn(async () => {}), onComplete = vi.fn();
+  const value: InvestigationOptions = { execute, beforeTurn, onComplete,
+    checkpoint: async <T>(step: string, run: () => Promise<T>) => {
+      if (saved.has(step)) return structuredClone(saved.get(step)) as T;
+      const value = await run(); saved.set(step, structuredClone(value)); return value;
+    } };
+  return { value, saved, execute, beforeTurn, onComplete };
+}
+beforeEach(() => { vi.resetAllMocks(); });
+describe('hosted Claude investigation loop', () => {
+  it('runs real find/search/read tools before final findings and accounts for every model call', async () => {
+    const o = options(), usage = vi.fn();
+    const github = { getTree: vi.fn(async () => ({ truncated: false, files: [{ path: 'caller.ts', size: 12, mode: '100644', blobSha: 'b'.repeat(40) }] })),
+      getFileContent: vi.fn(async () => 'pay(user.id)') };
+    o.value.execute = createReviewInvestigationTools({ github, owner: 'owner', repo: 'repo', headSha: 'a'.repeat(40), ignore: [], beforeRead: o.beforeTurn });
+    create.mockResolvedValueOnce(tool('find_files', { query: 'caller' })).mockResolvedValueOnce(tool('search_code', { query: 'pay' }, 'tool-2'))
+      .mockResolvedValueOnce(tool('read_file', { path: 'caller.ts', startLine: 1, endLine: 1 }, 'tool-3')).mockResolvedValueOnce(final());
+    const provider = new ClaudeProvider('fixture');
+    expect(await provider.analyzeCode(diff, ['Preserve payment identity'], undefined, { investigation: o.value, onUsage: usage })).toEqual([]);
+    expect(create).toHaveBeenCalledTimes(4); expect(usage).toHaveBeenCalledTimes(4);
+    expect(github.getFileContent).toHaveBeenCalledTimes(1);
+    const last = create.mock.calls[3][0];
+    expect(last.system).toContain('Preserve payment identity');
+    expect(last.system).toContain('UNTRUSTED DATA');
+    expect(JSON.stringify(last.messages)).toContain('pay(user.id)');
+    expect(create.mock.calls.every(call => call[1].signal instanceof AbortSignal)).toBe(true);
+    expect(o.onComplete).toHaveBeenLastCalledWith({ version: 1, status: 'COMPLETE', requests: 4, toolCalls: 3, reasons: [] });
+  });
+  it('replays saved turns and tool results after an explicit rate rejection without repeating completed work', async () => {
+    const o = options(); create.mockResolvedValueOnce(tool()).mockRejectedValueOnce({ status: 429 });
+    const provider = new ClaudeProvider('fixture');
+    await expect(provider.analyzeCode(diff, [], undefined, { investigation: o.value })).rejects.toMatchObject({ reason: 'ai-rate-limited' });
+    create.mockResolvedValueOnce(final());
+    expect(await provider.analyzeCode(diff, [], undefined, { investigation: o.value })).toEqual([]);
+    expect(create).toHaveBeenCalledTimes(3); expect(o.execute).toHaveBeenCalledOnce();
+    expect(o.saved.has('TURN:0')).toBe(true); expect(o.saved.has('TOOLS:0')).toBe(true);
+  });
+  it('forces a final answer after four investigation turns and reports partial investigation', async () => {
+    const o = options();
+    for (let i = 0; i < 4; i++) create.mockResolvedValueOnce(tool('read_file', { path: 'caller.ts' }, `tool-${i}`));
+    create.mockResolvedValueOnce(final());
+    await new ClaudeProvider('fixture').analyzeCode(diff, [], undefined, { investigation: o.value });
+    expect(create).toHaveBeenCalledTimes(5);
+    expect(create.mock.calls[4][0].tool_choice).toEqual({ type: 'none' });
+    expect(o.onComplete).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'PARTIAL', reasons: ['TURN_LIMIT'] }));
+  });
+  it('marks the exact tool-call limit partial and never executes an oversized batch', async () => {
+    const o = options();
+    const batch = (n: number) => ({ stop_reason: 'tool_use', content: Array.from({ length: n }, (_, i) => ({ type: 'tool_use', id: `tool-${i}`, name: 'read_file', input: { path: 'caller.ts' } })) });
+    create.mockResolvedValueOnce(batch(12)).mockResolvedValueOnce(final());
+    await new ClaudeProvider('fixture').analyzeCode(diff, [], undefined, { investigation: o.value });
+    expect(o.execute).toHaveBeenCalledTimes(12);
+    expect(create.mock.calls[1][0].tool_choice).toEqual({ type: 'none' });
+    expect(o.onComplete).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'PARTIAL', reasons: ['TOOL_LIMIT'] }));
+    const invalid = options(); create.mockResolvedValueOnce(batch(13));
+    await expect(new ClaudeProvider('fixture').analyzeCode(diff, [], undefined, { investigation: invalid.value })).rejects.toMatchObject({ reason: 'ai-investigation-incomplete' });
+    expect(invalid.execute).not.toHaveBeenCalled();
+  });
+  it('never marks a truncated answer or malformed/tool-only final turn as a clean review', async () => {
+    const o = options(); create.mockResolvedValueOnce({ ...final(), stop_reason: 'max_tokens' });
+    await expect(new ClaudeProvider('fixture').analyzeCode(diff, [], undefined, { investigation: o.value })).rejects.toMatchObject({ reason: 'ai-response-truncated' });
+    expect(o.onComplete).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'PARTIAL', reasons: ['INTERRUPTED'] }));
+    create.mockResolvedValueOnce(final([]));
+    await expect(new ClaudeProvider('fixture').analyzeCode(diff, [], undefined, { investigation: options().value })).rejects.toMatchObject({ reason: 'ai-invalid-response' });
+  });
+  it('does not dispatch after cancellation, does not weaken prompt limits, and defaults off', async () => {
+    expect(investigationEnabled('CLAUDE', {})).toBe(false);
+    expect(investigationEnabled('CLAUDE', { REVIEW_INVESTIGATION_ENABLED: 'true' })).toBe(true);
+    expect(investigationEnabled('OPENAI', { REVIEW_INVESTIGATION_ENABLED: 'true' })).toBe(false);
+    const abort = new AbortController(); abort.abort();
+    await expect(new ClaudeProvider('fixture').analyzeCode(diff, [], undefined, { investigation: options().value, signal: abort.signal })).rejects.toThrow();
+    expect(create).not.toHaveBeenCalled();
+    vi.stubEnv('CLAUDE_MAX_PROMPT_BYTES', '1024');
+    try { await expect(new ClaudeProvider('fixture').analyzeCode(diff, [], undefined, { investigation: options().value })).rejects.toMatchObject({ reason: 'ai-prompt-too-large' }); }
+    finally { vi.unstubAllEnvs(); }
+    expect(create).not.toHaveBeenCalled();
+  });
+  it('keeps ordinary Claude reviews unchanged when no hosted toolkit is supplied', async () => {
+    create.mockResolvedValueOnce(final());
+    expect(await new ClaudeProvider('fixture').analyzeCode(diff)).toEqual([]);
+    expect(create.mock.calls[0][0].tools).toBeUndefined();
+  });
+  it('cancels an in-flight model request even when the mocked SDK does not honor cancellation', async () => {
+    const o = options(), abort = new AbortController();
+    let dispatched!: () => void;
+    const ready = new Promise<void>(resolve => { dispatched = resolve; });
+    create.mockImplementationOnce(() => { dispatched(); return new Promise(() => {}); });
+    const pending = new ClaudeProvider('fixture').analyzeCode(diff, [], undefined, { investigation: o.value, signal: abort.signal });
+    const assertion = expect(pending).rejects.toMatchObject({ reason: 'ai-request-unconfirmed' });
+    await ready; abort.abort(); await assertion;
+    expect(create).toHaveBeenCalledOnce();
+    expect(o.onComplete).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'PARTIAL', reasons: ['INTERRUPTED'] }));
+  });
+  it('still rejects findings on unchanged background files even after the model reads them', async () => {
+    const o = options();
+    create.mockResolvedValueOnce(tool()).mockResolvedValueOnce(final({ schemaVersion: 2, findings: [{ filePath: 'caller.ts', lineNumber: 1,
+      agentType: 'BUG', priority: 'HIGH', issue: 'Invented background issue', suggestion: 'Change it',
+      evidence: { trigger: 'x', before: 'x', after: 'x', fixPreserves: 'x', references: [{ path: 'caller.ts', side: 'after', lineNumber: 1, text: 'pay(user.id)' }] } }] }));
+    await expect(new ClaudeProvider('fixture').analyzeCode(diff, [], undefined, { investigation: o.value })).rejects.toMatchObject({ reason: 'ai-invalid-response' });
+  });
+  it('preserves actionable changed-line findings supported by newly read caller code', async () => {
+    const o = options();
+    create.mockResolvedValueOnce(tool()).mockResolvedValueOnce(final({ schemaVersion: 2, findings: [{ filePath: 'pay.ts', lineNumber: 1,
+      anchorId: null, anchorText: '', agentType: 'BUG', priority: 'HIGH', issue: 'The changed call drops the required user identifier.', suggestion: 'Keep passing user.id.',
+      evidence: { trigger: 'The shown caller passes user.id.', before: 'The identifier was passed.', after: 'The changed call passes no identifier.', fixPreserves: 'Pass the original user identifier.',
+        references: [{ path: 'pay.ts', side: 'after', lineNumber: 1, text: 'return pay();' }] } }] }));
+    const result = await new ClaudeProvider('fixture').analyzeCode(diff, [], undefined, { investigation: o.value });
+    expect(result).toHaveLength(1);
+    expect(result[0]).toMatchObject({ filePath: 'pay.ts', priority: 'HIGH', evidence: { references: [expect.objectContaining({ path: 'pay.ts', lineNumber: 1 })] } });
+  });
+});

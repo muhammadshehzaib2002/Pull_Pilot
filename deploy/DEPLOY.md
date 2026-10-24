@@ -140,6 +140,13 @@ certbot --nginx -d reviewer.shehzaib.com -d reviewerapi.shehzaib.com
 
 ## Update to a new version
 
+Hosted Claude investigation is optional and defaults off. After deploying the
+updated backend, worker and web, set `REVIEW_INVESTIGATION_ENABLED=true` in
+`.env.prod` and recreate the API/worker containers to enable it for new review
+plans. The repository must also allow context. This can make multiple paid model
+requests per group; see [investigation rollout and limits](../docs/hosted-investigation.md)
+before enabling broadly. No database migration is needed for this feature.
+
 The provider split adds `20261027000000_groq_provider`. Stop all old API and worker instances and
 apply migrations before starting the new backend/worker/frontend together.
 Move any Groq endpoint/model overrides from `GROK_*` to `GROQ_*`; old

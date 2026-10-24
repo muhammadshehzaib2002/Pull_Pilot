@@ -1,5 +1,6 @@
 import type { AnalyzeOptions, AiSuggestion, BaseAiProvider } from './ai/providers/base.provider';
 import type { ReviewContext } from './ai/context-prompt';
+import type { InvestigationOptions, InvestigationReport } from './ai/investigation-types';
 import { AiRequestError } from './ai/ai-request-policy';
 import { runPaidReviewStep } from './review-checkpoint.service';
 import type { ResolvedRules } from './review-rules/resolver';
@@ -13,6 +14,7 @@ interface GroupedReviewInput {
   resolvedRules?: Record<string, ResolvedRules>;
   context?: ReviewContext;
   options?: AnalyzeOptions;
+  investigationForGroup?: (groupId: string) => InvestigationOptions;
   beforeGroup: () => Promise<void>;
   onCoverage: (coverage: ReviewCoverage) => Promise<void>;
 }
@@ -35,10 +37,26 @@ export async function runGroupedReview(input: GroupedReviewInput): Promise<{ fin
     try {
       const resolved = input.resolvedRules?.[group.id];
       if (input.resolvedRules && !resolved) throw new Error('Saved per-file rules are unavailable; start a new review');
-      const result = await runPaidReviewStep(input.jobId, `REVIEW_GROUP:${group.id}`, () =>
-        input.provider.analyzeCode(group.diff, resolved?.ownerRules ?? input.rules, contextForReviewGroup(input.context, group),
-          resolved ? { ...input.options, reviewGuidance: resolved.guidance } : input.options));
-      findings.push(...result);
+      const result = await runPaidReviewStep<AiSuggestion[] | { findings: AiSuggestion[]; investigation?: InvestigationReport }>(input.jobId, `REVIEW_GROUP:${group.id}`, async () => {
+        const investigation = input.investigationForGroup?.(group.id);
+        let report: InvestigationReport | undefined;
+        const options = { ...input.options, ...(resolved ? { reviewGuidance: resolved.guidance } : {}),
+          ...(investigation ? { investigation: { ...investigation, onComplete: (value: InvestigationReport) => {
+            report = value;
+            coverage.investigations = [...(coverage.investigations ?? []).filter(item => item.groupId !== group.id), { ...value, groupId: group.id }];
+            investigation.onComplete?.(value);
+          } } } : {}) };
+        const findings = await input.provider.analyzeCode(group.diff, resolved?.ownerRules ?? input.rules,
+          contextForReviewGroup(input.context, group), options);
+        if (investigation && !report) throw new AiRequestError('ai-investigation-incomplete');
+        return investigation ? { findings, investigation: report } : findings;
+      });
+      if (Array.isArray(result)) findings.push(...result);
+      else {
+        findings.push(...result.findings);
+        if (result.investigation) coverage.investigations = [
+          ...(coverage.investigations ?? []).filter(item => item.groupId !== group.id), { ...result.investigation, groupId: group.id }];
+      }
     } catch (error) {
       for (const file of coverage.files) {
         if (file.groupId === group.id) {

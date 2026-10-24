@@ -32,6 +32,24 @@ function input() {
     beforeGroup: vi.fn(async () => {}), onCoverage: vi.fn(async (value: ReviewCoverage) => { coverage.push(structuredClone(value)); }), coverage };
 }
 describe('grouped paid reviews', () => {
+  it('persists investigation coverage with the group answer and restores it on replay without tools', async () => {
+    const request = input();
+    const report = { version: 1 as const, status: 'PARTIAL' as const, requests: 3, toolCalls: 2, reasons: ['SEARCH_PARTIAL' as const] };
+    const factory = vi.fn(() => ({ execute: vi.fn(), checkpoint: async <T>(_key: string, run: () => Promise<T>) => run(), beforeTurn: vi.fn() }));
+    request.provider.analyzeCode.mockImplementation(async (...args: unknown[]) => {
+      const options = args[3] as { investigation: { onComplete: (value: typeof report) => void } };
+      options.investigation.onComplete(report); return [];
+    });
+    const first = await runGroupedReview({ ...request, investigationForGroup: factory });
+    expect(first.coverage.status).toBe('PARTIAL');
+    expect(first.coverage.investigations).toHaveLength(3);
+    expect(first.coverage.files.every(file => file.status === 'REVIEWED')).toBe(true);
+    factory.mockImplementation(() => { throw new Error('must use saved answer'); });
+    const replay = await runGroupedReview({ ...request, investigationForGroup: factory });
+    expect(replay.coverage).toEqual(first.coverage);
+    expect(request.provider.analyzeCode).toHaveBeenCalledTimes(3);
+    expect(factory).toHaveBeenCalledTimes(3);
+  });
   it('dispatches frozen scoped rules and guidance, reusing paid answers on replay', async () => {
     const request = input();
     const config = { ...DEFAULT_AIPR_CONFIG, review_rules: { version: 1 as const, builtin_packs: true,
