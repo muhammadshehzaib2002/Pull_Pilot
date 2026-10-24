@@ -1,7 +1,7 @@
 # Repository context and unchanged callers
 
-The context engine inspects imports from eligible unchanged JavaScript/TypeScript
-files as well as changed files. This lets a review of `payment.service.ts` include
+The context engine inspects imports from eligible unchanged JavaScript/TypeScript,
+Python, Go, Java and Kotlin files as well as changed files. This lets a review of `payment.service.ts` include
 an unchanged `webhook.ts` that imports it, tests importing either file, and likely
 related tests found by filename within the same package.
 
@@ -54,7 +54,15 @@ Resolved edges are never reused blindly across renames, alias changes, or commit
 
 Repository ignore globs, excluded directories, symlinks, and oversized source
 files are filtered before indexing downloads. Supported source extensions are
-`.ts`, `.tsx`, `.js`, `.jsx`, `.mts`, `.cts`, `.mjs`, and `.cjs`.
+`.ts`, `.tsx`, `.js`, `.jsx`, `.mts`, `.cts`, `.mjs`, `.cjs`, `.py`, `.pyi`,
+`.go`, `.java` and `.kt`. Eligible `go.mod` files are indexed for module identity
+under the same download, byte, encryption and time limits. Ignoring a manifest
+does not erase its inventory-only module boundary.
+
+Parser version 4 caches a bundle of separate language interpretations per blob.
+The file suffix chooses the interpretation after retrieval; identical content
+stored as `.py` and `.ts` cannot share incompatible import edges. Resolution and
+package visibility still use the current tree, never cached resolved paths.
 
 Derived imports follow `CONTEXT_RETENTION_HOURS`, including indefinite retention
 when it is zero. Finite expiry is enforced on reads and by the context sweep.
@@ -117,14 +125,44 @@ generation behavior; the risk scoring formula remains unchanged.
 
 Supported forms include static/type imports, re-exports, literal dynamic imports,
 CommonJS `require`, relative modules, directory indexes, `.js` to `.ts` resolution,
-and simple root aliases from `tsconfig.json` or `packages/tsconfig.json`.
+and simple root aliases from `tsconfig.json` or `packages/tsconfig.json` for JS/TS.
+
+| Language | Automatic relationships | Conservative boundaries |
+| --- | --- | --- |
+| Python | Static `import`, `from ... import`, aliases, comma lists, multiline imports, package initialization, relative imports in concrete packages, conventional root/`src/` layouts | Ambiguous roots are rejected. Dynamic loading, `sys.path`/`__path__` changes, star imports and unsupported relative package layouts reduce coverage. No dependency installation or custom import hooks. |
+| Go | Literal import blocks/aliases, local package files resolved through the nearest pinned `go.mod`, package neighbours | Nested modules remain separate. External modules are not fetched or linked. Missing module identity, replacement/workspace configuration, build tags, platform filename variants, dot imports and cgo reduce coverage; active build targets are not inferred. |
+| Java/Kotlin | Explicit qualified imports, Java static members via their declaring type, Kotlin aliases and top-level declarations, same-package neighbours | Only conventional `src/`, `src/java`, `src/kotlin`, `src/main/{java,kotlin}` and test roots within the same project. Production lookup does not pull in test-only declarations. Ambiguous symbols, wildcard imports, Kotlin receiver/generic functions, scripts, reflection and custom classpaths are unsupported. |
+
+Package neighbours are labeled **same language package (usage not verified)**;
+they do not create inferred caller edges. Import edges describe file/package
+dependencies, not exact symbol calls. Framework dependency injection, overload
+resolution, inheritance dispatch and runtime module loaders are not modeled.
+Related non-JS/TS files retain whole-line context fallback when source sections
+cannot be selected by the TypeScript section parser.
+Each new language adapter retains at most 128 static import specifiers and 256
+top-level declaration names per file. Exceeding these caps marks discovery partial.
+Go package and JVM symbol lookups reuse an inventory scoped to the current tree;
+they do not rescan all repository paths for every individual import.
 
 Nested project configs, JSON-with-comments configs, `extends`/project references,
 computed imports, and unresolved supported local references are disclosed as
-partial resolution. Complete workspace/package-export resolution, other source
-languages, runtime call graphs, and base/head impact analysis for deleted modules
+partial resolution. Complete workspace/package-export resolution, other automatic
+context language adapters, runtime call graphs, and base/head impact analysis for deleted modules
 remain outside this release. Missing/deleted changed source files explicitly
 reduce discovery coverage.
+
+The language expansion needs no additional database migration. Rebuild and deploy
+the backend/worker to use it. Rule packs have their own opt-in rollout; adding a
+checklist does not add an import parser. Local CLI grouping uses available changed
+source; it does not obtain the hosted unchanged-file index or fetch module files.
+Delegated agents can investigate with their own reads or the keyless `context`
+commands. These changes remain in the source candidate until separately released
+on npm; Git commits do not update an installed CLI.
+
+Import syntax references: [Python](https://docs.python.org/3/reference/import.html),
+[Go](https://go.dev/ref/spec#Import_declarations),
+[Java](https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html),
+[Kotlin](https://kotlinlang.org/docs/packages.html).
 
 ## Deploy and validate
 

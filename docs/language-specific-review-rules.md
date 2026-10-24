@@ -71,6 +71,17 @@ call and do not increase the existing group count.
 | Java | java | Null contracts, resource ownership and concurrency |
 | Go | go | Errors, resources, cancellation and channels |
 | Rust | rs | Unsafe boundaries, supported failures and lock lifetime |
+| PHP | php, phtml | Query trust boundaries and resource ownership authorization |
+| Kotlin | kt, kts | Coroutine cancellation and supported nullability |
+| C/C++ | c, h, cc, cpp, cxx, hpp, hxx | Buffer bounds and object lifetime |
+| C# | cs | Async resource lifetime and parameterized queries |
+| Ruby | rb, rake, Rakefile, Gemfile | Shell arguments and model ownership scope |
+| Swift | swift | Actor/UI isolation and optional input contracts |
+| SQL | sql | Migration data compatibility and mutation scope |
+| GraphQL | graphql, gql | Client/schema compatibility and null propagation |
+| Prisma | prisma | Relation deletion lifecycle and constraint scope |
+| Protocol Buffers | proto | Field numbers, wire compatibility and enum identity |
+| Shell | sh, bash | Expansion/operand boundaries and failure flow |
 | Terraform | tf, tfvars, tofu | Exposure and stateful lifecycle changes |
 | GitHub Actions | `.github/workflows/*.{yml,yaml}` | Shell interpolation and privileged execution |
 | Dockerfile | Dockerfile, Dockerfile.*, *.Dockerfile | Stage artifacts and credential persistence |
@@ -81,11 +92,16 @@ Special workflow and manifest mappings take priority over generic YAML/JSON.
 The first matching pack wins; its rules appear once per group with explicit
 target files. Renames use the destination path; deletions retain the original
 path from Git's diff. Unsupported types use shared policy and a fallback reason.
-Shell, SQL, Kotlin and C/C++ packs are deferred.
+These 21 packs include 11 added in the current source candidate. Rebuild/reinstall
+the CLI to use new pack data; they are not added to an existing npm installation
+by pushing Git commits. Publication and production rollout are separate steps.
 
 Each shipped rule has original authored buggy, fixed and non-trigger examples.
 These are fixture data, never executed by the reviewer. Packs are not parsers,
 type checkers or proof of language-wide analysis.
+Automatic context discovery is a separate feature: see the language/limits table
+in [context discovery](context-discovery.md). A PHP checklist, for example, does
+not imply a PHP autoloader or full PHP symbol graph.
 
 ## Inspect and edit
 

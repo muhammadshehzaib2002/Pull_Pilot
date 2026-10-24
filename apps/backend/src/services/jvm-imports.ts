@@ -49,6 +49,22 @@ export function jvmRoot(path: string): { project: string; root: string; test: bo
   return { project: match[1], root: match[1] + match[2], test: match[2].includes('/test/') };
 }
 const jvm = (path: string) => /\.(?:java|kt)$/.test(path);
+interface JvmInventory { parsed: Map<string, SourceImports>; symbols: Map<string, string[]>; packages: Map<string, string[]> }
+const inventories = new WeakMap<Map<string, string>, JvmInventory>();
+function inventory(index: Map<string, string>, parsed: Map<string, SourceImports>): JvmInventory {
+  const previous = inventories.get(index); if (previous?.parsed === parsed) return previous;
+  const result: JvmInventory = { parsed, symbols: new Map(), packages: new Map() };
+  const add = (map: Map<string, string[]>, name: string, file: string) => {
+    const paths = map.get(name) ?? []; paths.push(file); map.set(name, paths);
+  };
+  for (const file of index.keys()) {
+    if (!jvm(file)) continue;
+    const data = parsed.get(file); if (data?.packageName === undefined) continue;
+    add(result.packages, data.packageName, file);
+    for (const name of data.declarations ?? []) add(result.symbols, (data.packageName ? data.packageName + '.' : '') + name, file);
+  }
+  inventories.set(index, result); return result;
+}
 function visible(from: string, to: string): boolean {
   const a = jvmRoot(from), b = jvmRoot(to);
   return Boolean(a && b && a.project === b.project && (a.test || !b.test));
@@ -56,26 +72,22 @@ function visible(from: string, to: string): boolean {
 
 export function resolveJvmImport(specifier: string, path: string, index: Map<string, string>, parsed?: Map<string, SourceImports>): Resolution {
   if (!jvmRoot(path) || !parsed) return { paths: [], unsupported: true };
-  const candidates = [...index.keys()].filter(file => jvm(file) && visible(path, file));
+  const lookup = inventory(index, parsed);
   // A static/nested member can be explained by its declaring top-level type.
   for (let name = specifier; name.includes('.'); name = name.slice(0, name.lastIndexOf('.'))) {
-    const paths = candidates.filter(file => {
-      const data = parsed.get(file); if (!data) return false;
-      return data.declarations?.some(declaration => (data.packageName ? data.packageName + '.' : '') + declaration === name);
-    });
+    const paths = (lookup.symbols.get(name) ?? []).filter(file => visible(path, file));
     if (paths.length) return { paths: paths.length === 1 ? paths : [], unsupported: paths.length > 1 };
   }
   // An unresolved symbol in a known local package is not assumed external.
-  const local = candidates.some(file => {
-    const pkg = parsed.get(file)?.packageName;
-    return pkg && specifier.startsWith(pkg + '.');
-  });
-  return { paths: [], unsupported: local };
+  for (let name = specifier; name.includes('.');) {
+    name = name.slice(0, name.lastIndexOf('.'));
+    if ((lookup.packages.get(name) ?? []).some(file => visible(path, file))) return { paths: [], unsupported: true };
+  }
+  return { paths: [], unsupported: false };
 }
 
 export function jvmPackagePeers(path: string, index: Map<string, string>, parsed: Map<string, SourceImports>): string[] {
   const data = parsed.get(path);
   if (!jvm(path) || data?.packageName === undefined || !jvmRoot(path)) return [];
-  return [...index.keys()].filter(file => file !== path && jvm(file) && visible(path, file)
-    && parsed.get(file)?.packageName === data.packageName);
+  return (inventory(index, parsed).packages.get(data.packageName) ?? []).filter(file => file !== path && visible(path, file));
 }

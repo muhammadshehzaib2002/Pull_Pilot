@@ -67,5 +67,33 @@ files independently of automatic import discovery.
 - Chunk 5: Java/Kotlin qualified/static imports, aliases, declarations and
   package neighbours implemented; 71 focused tests and backend build passed.
   Ambiguous symbols and unsupported classpaths are not guessed.
-- Chunk 6: pending.
-- GitHub delivery: plan push rejected with HTTP 403 (account suspended).
+- Chunk 6: implementation documentation, conservative module boundaries, bounded
+  extraction and per-tree package/symbol lookups completed. Full backend suite:
+  2,732 passed, 84 skipped (136 suites passed, 9 skipped); CLI suite: 56 passed;
+  backend and standalone CLI builds passed; fresh-package installation and
+  scanner/investigation/language smoke test passed outside the checkout.
+- GitHub delivery: each completed chunk is a separate local commit. Pushes to
+  `origin/master` are rejected with HTTP 403: GitHub reports the account suspended.
+  No force push, remote rewrite or alternative-account workaround was attempted.
+- Publication/deployment: not performed. Existing npm installations and VPS
+  processes retain their current behavior until separately released/deployed.
+
+## Validation commands
+
+```powershell
+npm.cmd run test --workspace=backend -- --maxWorkers=3
+npm.cmd run build --workspace=backend
+npm.cmd run cli:build
+npm.cmd run cli:test
+npm.cmd run cli:package:test
+git diff --check
+```
+
+Run CLI tests and package smoke tests sequentially: packing rebuilds the shared
+engine output. Opt-in database/live integration tests remain skipped without
+their explicitly configured test services. All provider tests use mocked calls;
+no paid AI requests or customer credentials are required.
+
+The six commits can be delivered in order by a normal `git push origin master`
+once the existing account's GitHub access is restored. Git preserves their
+separate chunk history even when they are delivered by one later push.

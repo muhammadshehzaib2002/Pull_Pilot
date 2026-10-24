@@ -37,6 +37,8 @@ export interface NeighbourWalkInput {
   maxFiles: number;
   /** Imports from the inventory, independent of selected source bodies. */
   indexedImports?: Map<string, IndexedImports>;
+  /** Inventory-only paths preserve module boundaries even when their contents are excluded. */
+  resolutionPaths?: string[];
 }
 
 export interface NeighbourWalkResult {
@@ -71,6 +73,7 @@ export function selectContextFiles(input: NeighbourWalkInput): NeighbourWalkResu
   const { changedPaths, contents, allPaths, aliases, maxHops, maxFiles } = input;
 
   const fileIndex = buildFileIndex(allPaths);
+  const resolutionIndex = input.resolutionPaths ? buildFileIndex(input.resolutionPaths) : fileIndex;
   const parsed = input.indexedImports ?? new Map([...contents].map(([path, content]) => [path, inspectFileImports(content, path)]));
   const changed = new Set(changedPaths.filter((p) => fileIndex.has(p)));
 
@@ -85,10 +88,10 @@ export function selectContextFiles(input: NeighbourWalkInput): NeighbourWalkResu
     const imports = new Set<string>();
 
     for (const specifier of parsed.get(path)?.specifiers ?? []) {
-      for (const resolved of resolveContextImport(specifier, path, fileIndex, aliases, parsed).paths) {
-      // A file importing itself is a cycle artefact, not a dependency.
-      if (!resolved || resolved === path) continue;
-      imports.add(resolved);
+      for (const resolved of resolveContextImport(specifier, path, resolutionIndex, aliases, parsed).paths) {
+        // A file importing itself is a cycle artefact, not a dependency.
+        if (!fileIndex.has(resolved) || resolved === path) continue;
+        imports.add(resolved);
       }
     }
 

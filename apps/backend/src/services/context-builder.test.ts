@@ -120,6 +120,17 @@ describe('buildReviewContext', () => {
     expect(result?.discovery?.reasons).toContain('UNRESOLVED_IMPORT');
     expect(f.gh.getBlob.mock.calls.map(call => call[2])).not.toContain('go.mod');
   });
+  it('preserves a nested Go module boundary when its manifest is ignored', async () => {
+    const f = sourceFixture({
+      'go.mod': 'module example.com/shop', 'payment/pay.go': 'package payment',
+      'nested/go.mod': 'module example.com/other',
+      'nested/main.go': 'package main\nimport "example.com/shop/payment"',
+    }, ['payment/pay.go']);
+    const result = await buildReviewContext({ ...f.input, ignore: ['nested/go.mod'] });
+    expect(result?.files.map(file => file.path)).not.toContain('nested/main.go');
+    expect(result?.discovery?.reasons).toContain('UNRESOLVED_IMPORT');
+    expect(f.gh.getBlob.mock.calls.map(call => call[2])).not.toContain('nested/go.mod');
+  });
   it('retrieves pinned Python callers while honoring exclusions and partial syntax', async () => {
     const f = sourceFixture({
       'src/app/pay.py': 'def pay(): pass',

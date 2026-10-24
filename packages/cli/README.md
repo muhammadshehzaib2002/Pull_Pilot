@@ -156,6 +156,14 @@ the CLI does not store source or a durable review-completion checkpoint.
 
 ## Language and path rules
 
+The current source candidate contains 21 built-in packs, including PHP, Kotlin,
+C/C++, C#, Ruby, Swift, SQL, GraphQL, Prisma, Protocol Buffers and shell guidance.
+Rebuild/reinstall this candidate to use new pack data; existing npm installations
+are unchanged until a new release is published. Local grouping recognizes supported
+Python/Go/Java/Kotlin import syntax when the necessary changed source is present;
+it does not build the hosted unchanged-file index or infer missing build metadata.
+Delegated Claude Code/Codex agents can read related code themselves.
+
 `pullpilot rules check src/Main.java --format json` inspects the rules for a
 path without calling a model. `pullpilot delegate rules -- src/Main.java`
 supplies the same scoped rules to your coding agent. Without explicit paths,

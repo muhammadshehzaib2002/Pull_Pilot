@@ -104,6 +104,7 @@ export async function buildReviewContext(input: BuildReviewContextInput): Promis
     if (changed.some(path => path.endsWith('.go')) && tree.files.some(file => file.path.endsWith('go.work'))) reasons.add('UNSUPPORTED_RESOLUTION');
     const walk = selectContextFiles({ changedPaths: changed, contents: index.contents,
       indexedImports: index.imports, allPaths: files.map(file => file.path), aliases,
+      resolutionPaths: [...resolutionPaths.keys()],
       maxHops: config.max_hops, maxFiles: Math.max(0, config.max_files - (sourceContext?.fileCount ?? 0)) });
     const selected: ReviewContext['files'] = [];
     const contentSignal = ioSignal();

@@ -49,6 +49,20 @@ test('nothing changed means no AI call and a plain message', async t => {
   assert.equal(provider.calls.length, 0);
 });
 
+test('delegated rules and full-project source groups expose new packs without a provider call', async t => {
+  const dir = makeRepo(t, { 'schema.prisma': 'model User {\n  id String @id\n}\n', '.aipr.yml': 'review_rules:\n  version: 1\n  builtin_packs: true\n' });
+  const provider = fakeProvider();
+  const env = { REVIEW_RULE_PACKS_MODE: 'on', REVIEW_RULE_PACKS_REPOSITORIES: '' };
+  const checked = await cli(t, dir, ['rules', 'check', 'schema.prisma', '--format', 'json'], provider, env);
+  assert.equal(checked.code, 0);
+  assert.match(checked.out, /"prisma"/);
+  const scan = await cli(t, dir, ['scan', '.', '--format', 'json'], provider, env);
+  const group = JSON.parse(scan.out).groups.find(group => group.paths.includes('schema.prisma'));
+  const payload = await cli(t, dir, ['scan', '.', '--group', group.id, '--format', 'json'], provider, env);
+  assert.match(JSON.parse(payload.out).rules, /Pack prisma@1.0.0/);
+  assert.equal(provider.calls.length, 0);
+});
+
 test('files ignored by .aipr.yml are never sent to the AI', async t => {
   const dir = repoWithChange(t, { '.aipr.yml': 'ignore:\n  - "generated/**"\n', 'generated/big.js': 'SECRET_MARKER\n' });
   const { out, provider } = await cli(t, dir, ['review']);

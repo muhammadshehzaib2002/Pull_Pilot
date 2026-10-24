@@ -72,11 +72,9 @@ export function planReviewGroups(diff: string, ignoredFiles: string[] = [], cont
     (context?.changedSource?.filter(file => file.path === chunk.path).map(file => file.content).join('\n') ?? '')
     + '\n' + chunk.diff.split('\n').filter(line => /^[ +]/.test(line) && !line.startsWith('+++')).map(line => line.slice(1)).join('\n'), chunk.path)]));
   for (const chunk of eligible) {
-    const source = (context?.changedSource?.filter(file => file.path === chunk.path).map(file => file.content).join('\n') ?? '')
-      + '\n' + chunk.diff.split('\n').filter(line => /^[ +]/.test(line) && !line.startsWith('+++')).map(line => line.slice(1)).join('\n');
-    for (const specifier of inspectFileImports(source, chunk.path).specifiers) {
+    for (const specifier of parsed.get(chunk.path)?.specifiers ?? []) {
       for (const resolved of resolveContextImport(specifier, chunk.path, index, null, parsed).paths) {
-      if (resolved && resolved !== chunk.path) edges.add(edge(chunk.path, resolved));
+        if (resolved && resolved !== chunk.path) edges.add(edge(chunk.path, resolved));
       }
     }
   }

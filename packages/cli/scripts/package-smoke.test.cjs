@@ -21,6 +21,10 @@ test('packed CLI installs outside the checkout and reviews with its own engine a
   assert.ok(files.includes('dist/engine/services/security/probes/secrets.js'));
   assert.ok(files.includes('dist/engine/services/security/probes/sast.js'));
   assert.ok(files.includes('dist/engine/services/review-rules/packs.js'));
+  assert.ok(files.includes('dist/engine/services/review-rules/language-packs.js'));
+  assert.ok(files.includes('dist/engine/services/language-imports.js'));
+  assert.ok(files.includes('dist/engine/services/go-imports.js'));
+  assert.ok(files.includes('dist/engine/services/jvm-imports.js'));
   assert.ok(files.every(file => !/(?:^|\/)(?:\.env[^/]*|node_modules|\.git|fixtures\.cjs)(?:\/|$)|\.test\.[cm]?js$/.test(file)));
   assert.ok(files.every(file => !file.startsWith('scripts/') && !file.startsWith('apps/')));
 
@@ -81,6 +85,12 @@ test('packed CLI installs outside the checkout and reviews with its own engine a
     const engine = require(path.join(installed, 'lib/engine.cjs'));
     assert.equal(engine.backendDist(), path.join(installed, 'dist/engine'));
     const backend = engine.loadBackend();
+    const language = backend('services/language-imports.js');
+    assert.deepEqual(language.inspectFileImports('from shop.pay import pay', 'app.py').specifiers, ['from|shop.pay|pay']);
+    assert.deepEqual(language.inspectFileImports('package routes\\nimport "example.com/shop/pay"', 'app.go').specifiers, ['example.com/shop/pay']);
+    assert.deepEqual(language.inspectFileImports('import shop.Payment', 'src/Route.kt').specifiers, ['shop.Payment']);
+    const resolver = backend('services/review-rules/resolver.js');
+    assert.deepEqual(resolver.resolveRules(['schema.prisma'], [], { version: 1, builtin_packs: true, scoped: [] }, [], 'on').files[0].packIds, ['prisma']);
     for (const [file, name] of Object.values(engine.PROVIDER_MODULES)) {
       assert.equal(typeof backend('services/ai/providers/' + file + '.provider.js')[name], 'function');
     }

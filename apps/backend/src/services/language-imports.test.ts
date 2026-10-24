@@ -46,6 +46,14 @@ describe('Python context imports', () => {
     expect(importsForPath(bundle, 'main.ts')?.specifiers).toEqual([]);
     expect(importsForPath({ ...bundle, variants: { python: { specifiers: null } as never } }, 'a.py')).toBeUndefined();
   });
+  it('bounds new language import lists and discloses oversized extraction', () => {
+    const source = Array.from({ length: 129 }, (_, n) => `import pkg${n}`).join('\n');
+    const value = inspectFileImports(source, 'a.py');
+    expect(value.specifiers).toHaveLength(128);
+    expect(value.unsupported).toBe(true);
+    expect(importsForPath(inspectImportBundle(source, false), 'a.py')).toEqual(value);
+    expect(inspectFileImports('import sys\nsys.path.insert(0, path)', 'a.py').unsupported).toBe(true);
+  });
 });
 
 describe('Java/Kotlin context imports', () => {
