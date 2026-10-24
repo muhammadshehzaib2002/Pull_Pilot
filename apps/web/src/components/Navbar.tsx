@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Menu, X, GitBranch } from 'lucide-react';
-import { BACKEND_URL, GITHUB_APP_INSTALL_URL } from '../utils/constants';
+import { ChevronRight, Menu, X, Download } from 'lucide-react';
+import { BACKEND_URL } from '../utils/constants';
+import { CLI_RELEASE } from '../config/cli-release';
 import { BRAND_NAME, GITHUB_REPO_URL } from '../config/brand';
 import { BrandLogo } from './BrandLogo';
 import styles from './landing.module.css';
@@ -63,9 +64,9 @@ export function Navbar({ user }: NavbarProps) {
                 <a href={`${BACKEND_URL}/api/auth/github`} className={`${styles.navLink} ${styles.hideOnSmall}`}>
                   Sign In
                 </a>
-                <a href={GITHUB_APP_INSTALL_URL} className={styles.navCta}>
-                  <GitBranch size={15} />
-                  <span>Install App</span>
+                <a href={CLI_RELEASE.downloadUrl} className={styles.navCta}>
+                  <Download size={15} aria-hidden="true" />
+                  <span>Download CLI</span>
                 </a>
               </>
             )}
@@ -83,6 +84,7 @@ export function Navbar({ user }: NavbarProps) {
       {mobileMenuOpen && (
         <div className={styles.drawer} onClick={() => setMobileMenuOpen(false)}>
           <div className={styles.drawerPanel} onClick={e => e.stopPropagation()}>
+            <a href={CLI_RELEASE.downloadUrl} className={styles.drawerLink}>Download Pull Pilot CLI</a>
             {LINKS.map(link => (
               <a key={link.href} href={link.href} onClick={() => setMobileMenuOpen(false)} className={styles.drawerLink}>
                 {link.label}

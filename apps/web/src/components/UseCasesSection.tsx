@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { GITHUB_APP_INSTALL_URL } from '../utils/constants';
+import { CLI_RELEASE } from '../config/cli-release';
 import styles from './landing.module.css';
 
 const STEPS = [
@@ -62,7 +63,7 @@ export function UseCasesSection() {
             </ol>
             <a href={GITHUB_APP_INSTALL_URL} className={`${styles.btnPrimary} ${styles.workflowButton}`}>Install GitHub App</a>
           </article>
-          <article className={styles.workflowCard}>
+          <article className={`${styles.workflowCard} ${styles.localWorkflowCard}`}>
             <div>
               <span className={styles.label}>Before you push</span>
               <h3 className={styles.workflowTitle}>Review locally with Claude Code or Codex</h3>
@@ -83,7 +84,10 @@ export function UseCasesSection() {
               ))}
             </ol>
             <p className={styles.subtitle}>Local reviews do not include hosted repository context discovery, dashboard rules, or GitHub comment delivery.</p>
-            <Link href="/local-review" className={`${styles.btnGhost} ${styles.workflowButton}`}>Set up local review</Link>
+            <div className={styles.heroButtons}>
+              <a href={CLI_RELEASE.downloadUrl} className={`${styles.btnPrimary} ${styles.workflowButton}`}>Download Pull Pilot CLI</a>
+              <Link href="/local-review" className={`${styles.btnGhost} ${styles.workflowButton}`}>Set up local review</Link>
+            </div>
           </article>
         </div>
       </div>

@@ -340,6 +340,74 @@
   letter-spacing: 0.96px;
 }
 
+.agentBadge {
+  display: inline-flex;
+  padding: 7px 12px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(43, 222, 94, 0.4);
+  border-radius: 100px;
+  color: var(--accent);
+  background: rgba(43, 222, 94, 0.09);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.downloadPanel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+  padding: 40px;
+  border: 1px solid rgba(43, 222, 94, 0.45);
+  border-radius: 16px;
+  background: radial-gradient(ellipse at top left, rgba(43, 222, 94, 0.12), transparent 70%), var(--surface);
+}
+
+.downloadCopy,
+.downloadInstall {
+  min-width: 0;
+}
+
+.downloadCopy .title {
+  margin-top: 16px;
+  font-size: 38px;
+  line-height: 44px;
+}
+
+.downloadBenefits {
+  padding-left: 20px;
+  margin: 20px 0;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 26px;
+}
+
+.downloadCopy > .subtitle {
+  margin-top: 16px;
+  font-size: 13px;
+}
+
+.downloadInstall {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.downloadInstall > .label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.downloadInstall p {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 22px;
+}
+
 .heroText {
   margin-top: 16px;
   color: var(--text-muted);
@@ -787,6 +855,11 @@
   margin-top: auto;
 }
 
+.localWorkflowCard {
+  border-color: rgba(43, 222, 94, 0.45);
+  background: rgba(43, 222, 94, 0.05);
+}
+
 .workflowTitle {
   margin: 10px 0 12px;
   font-size: 24px;
@@ -1220,6 +1293,21 @@
 }
 
 @media (max-width: 767px) {
+  .downloadPanel {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 16px;
+    gap: 24px;
+  }
+
+  .downloadCopy .title {
+    font-size: 28px;
+    line-height: 34px;
+  }
+
+  .downloadInstall {
+    padding: 16px;
+  }
+
   .section.guideSection {
     padding-top: 96px;
   }

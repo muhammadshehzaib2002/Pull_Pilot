@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import { Download } from 'lucide-react';
+import { CLI_RELEASE } from '../config/cli-release';
 import styles from './landing.module.css';
 
 const GREEN = '#2bde5e';
@@ -10,15 +12,15 @@ const TAG = '#a78bfa';
 const RUN = '#f472b6';
 const VALUE = '#7ab4ff';
 
-/** Fictional log in the shape of a real review: queue, diff, context, provider, comments. */
+/** Illustrative delegated workflow; the coding agent performs the review. */
 const LOG: { tone: 'cmd' | 'run' | 'ok' | 'rule' | 'text' | 'blank'; text: string; value?: string }[] = [
-  { tone: 'cmd', text: 'git push origin feature/auth-tokens' },
-  { tone: 'run', text: 'Review queued for PR', value: '#42' },
-  { tone: 'ok', text: 'Fetched diff ·', value: '3 files changed' },
-  { tone: 'run', text: 'Building context: imports, callers, tests' },
+  { tone: 'cmd', text: 'pullpilot delegate preview' },
+  { tone: 'ok', text: 'Selected local changes ·', value: '3 files' },
+  { tone: 'cmd', text: 'pullpilot delegate rules -- src/auth/token.ts' },
   { tone: 'ok', text: 'Rules loaded from', value: '.aipr.yml' },
-  { tone: 'run', text: 'Sending to your configured provider' },
-  { tone: 'ok', text: 'Posted', value: '2 inline comments' },
+  { tone: 'cmd', text: 'pullpilot delegate diff -- src/auth/token.ts' },
+  { tone: 'run', text: 'Ask Claude Code or Codex to review the changes' },
+  { tone: 'ok', text: 'Findings appear in your coding agent' },
   { tone: 'blank', text: '' },
   { tone: 'rule', text: '─── src/auth/token.ts:23-26 ───' },
   { tone: 'text', text: 'Use a constant-time comparison for HMAC tokens.' },
@@ -50,6 +52,7 @@ export function LandingHero() {
       <div className={styles.heroInner}>
         <div className={styles.heroCopy}>
           <div>
+            <span className={styles.agentBadge}>Claude Code + Codex · Local reviews</span>
             <h1 className={styles.heroTitle}>
               Review code on GitHub or before you push
             </h1>
@@ -59,18 +62,21 @@ export function LandingHero() {
           </div>
 
           <div className={styles.heroButtons}>
-            <a className={`${styles.btnPrimary} ${styles.workflowButton}`} href="#github-setup">Review GitHub pull requests</a>
-            <Link className={`${styles.btnGhost} ${styles.workflowButton}`} href="/local-review">Review locally with Claude Code or Codex</Link>
+            <a className={`${styles.btnPrimary} ${styles.workflowButton}`} href={CLI_RELEASE.downloadUrl}>
+              <Download size={18} aria-hidden="true" /> Download Pull Pilot CLI
+            </a>
+            <a className={`${styles.btnGhost} ${styles.workflowButton}`} href="#github-setup">Review GitHub pull requests</a>
           </div>
+          <Link className={styles.inlineLink} href="/local-review">Review locally with Claude Code or Codex →</Link>
           <p className={styles.subtitle}>
-            Delegated local reviews need no separate Pull Pilot provider API key. Your coding agent needs its normal access. Verify findings before applying fixes.
+            Download directly. No source checkout or Pull Pilot login needed for local review. Delegated reviews use your agent’s model with no separate provider API key.
           </p>
         </div>
 
         <div className={styles.terminal}>
           <div className={styles.terminalBar}>
-            <span>Terminal</span>
-            <span style={{ color: DIM }}>Example output</span>
+            <span>Local review</span>
+            <span style={{ color: DIM }}>Example workflow</span>
           </div>
           <div className={styles.terminalBody}>
             {LOG.map((line, i) => (
