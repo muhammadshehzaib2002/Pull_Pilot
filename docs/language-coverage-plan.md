@@ -58,4 +58,6 @@ files independently of automatic import discovery.
 ## Progress
 
 - Plan: recorded.
-- Chunks 2–6: pending.
+- Chunk 2: implemented 11 additional packs; 60 resolver tests and backend build passed.
+- Chunks 3–6: pending.
+- GitHub delivery: plan push rejected with HTTP 403 (account suspended).

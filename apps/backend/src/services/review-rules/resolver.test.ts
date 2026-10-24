@@ -18,6 +18,11 @@ describe('per-file review rules', () => {
     ['Dockerfile', 'dockerfile'], ['deploy/Dockerfile.prod', 'dockerfile'], ['infra/main.tf', 'terraform'],
     ['src/main.ts', 'javascript-typescript'], ['src/main.py', 'python'], ['src/Main.java', 'java'],
     ['main.go', 'go'], ['src/main.rs', 'rust'], ['settings.json', 'yaml-json'],
+    ['src/view.phtml', 'php'], ['src/App.kt', 'kotlin'], ['build.gradle.kts', 'kotlin'],
+    ['src/main.c', 'c-cpp'], ['include/api.hpp', 'c-cpp'], ['App.cs', 'csharp'],
+    ['app/user.rb', 'ruby'], ['Rakefile', 'ruby'], ['App.swift', 'swift'],
+    ['migrations/001.sql', 'sql'], ['api.graphql', 'graphql'], ['query.gql', 'graphql'],
+    ['db/schema.prisma', 'prisma'], ['api.proto', 'protobuf'], ['scripts/deploy.sh', 'shell'],
   ])('selects only the specific pack for %s', (path, pack) => {
     const result = select(path);
     expect(result.files[0].packIds).toEqual([pack]);
@@ -76,6 +81,15 @@ describe('per-file review rules', () => {
     })), 'on');
     expect(result.files[0].excludedRuleIds).toHaveLength(20);
     expect(result.files[0].excludedRuleCount).toBe(50);
+  });
+  it('fits all language packs together without dropping owner rules or changing opt-out', () => {
+    const paths = ['a.php', 'a.kt', 'a.cpp', 'a.cs', 'a.rb', 'a.swift', 'a.sql', 'a.graphql', 'a.prisma', 'a.proto', 'a.sh'];
+    const result = resolveRules(paths, ['Keep tenant isolation'], enabled, [], 'on');
+    expect(result.files.every(file => file.packIds.length === 1)).toBe(true);
+    expect(result.promptBytes).toBeLessThanOrEqual(24 * 1024);
+    expect(result.ownerRules).toEqual(['Keep tenant isolation']);
+    expect(resolveRules(paths, [], { ...enabled, builtin_packs: false }, [], 'on').guidance).toBe('');
+    expect(resolveRules(paths, [], enabled, [], 'off').guidance).toBe('');
   });
   it('requires reviewed buggy, fixed and non-trigger examples for every pack and bounded guidance', () => {
     const ids = new Set<string>();

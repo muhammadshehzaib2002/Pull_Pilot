@@ -1,3 +1,5 @@
+import { LANGUAGE_PACKS } from './language-packs';
+
 /** Original Pull Pilot review guidance. Examples are data, never executed. */
 export interface ReviewRule {
   id: string;
@@ -131,6 +133,7 @@ export const RULE_PACKS: RulePack[] = [
       'let value = map.get(&request.key).ok_or(Error::NotFound)?;',
       'a constant known-present key is established immediately before lookup'),
   ]),
+  ...LANGUAGE_PACKS,
   pack('yaml-json', ['**/*.{yaml,yml,json,json5}'], [
     rule('config-consumer-contract', 'Compare changed keys, types, units and defaults with the supplied consumer/schema. Unknown consumers or personal formatting preferences do not establish a defect.',
       'The supplied consumer requires a numeric timeout but config supplies text.',
