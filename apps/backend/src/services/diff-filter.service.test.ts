@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { DiffFilterService } from './diff-filter.service';
 import { AiPrConfig, DEFAULT_AIPR_CONFIG } from './config.service';
+import { collectAddedLines } from './diff-lines';
+import { reviewAnchors } from './ai/review-anchors';
 
 describe('DiffFilterService', () => {
   it('returns no file chunks for empty or whitespace-only input', () => {
@@ -37,6 +39,50 @@ index 3333333..4444444 100644
     expect(chunks[0].filename).toBe('src/index.ts');
     expect(chunks[1].filename).toBe('dist/bundle.js');
     expect(chunks[2].filename).toBe('package-lock.json');
+  });
+
+  it.each([
+    [String.raw`"a/src/caf\303\251.ts" "b/src/caf\303\251.ts"`, 'src/café.ts'],
+    [String.raw`"a/src/\360\237\232\200.ts" "b/src/\360\237\232\200.ts"`, 'src/🚀.ts'],
+    [String.raw`a/old.ts "b/src/caf\303\251.ts"`, 'src/café.ts'],
+    [String.raw`"a/src/caf\303\251.ts" b/new.ts`, 'new.ts'],
+    [String.raw`"a/src/café\tname.ts" "b/src/café\tname.ts"`, 'src/café\tname.ts'],
+    [String.raw`"a/a\"b\\c\n.ts" "b/a\"b\\c\n.ts"`, 'a"b\\c\n.ts'],
+    ['a/src/my file.ts b/src/my file.ts', 'src/my file.ts'],
+  ])('decodes the Git destination path in %s', (header, filename) => {
+    const diff = `diff --git ${header}\n@@ -0,0 +10 @@\n+changed();`;
+    expect(DiffFilterService.splitDiffByFile(diff)).toEqual([{ filename, content: diff }]);
+    expect(collectAddedLines(diff)).toEqual([{ filename, lineNumber: 10, text: 'changed();' }]);
+  });
+
+  it('keeps quoted files separate from ordinary neighbors and applies ignores to decoded paths', () => {
+    const quoted = String.raw`diff --git "a/private/caf\303\251.ts" "b/private/caf\303\251.ts"` + '\n@@ -0,0 +1 @@\n+privateSource();';
+    const before = 'diff --git a/src/before.ts b/src/before.ts\n@@ -0,0 +1 @@\n+before();';
+    const after = 'diff --git a/src/after.ts b/src/after.ts\n@@ -0,0 +1 @@\n+after();';
+    const diff = [before, quoted, after].join('\n');
+    expect(DiffFilterService.splitDiffByFile(diff).map(chunk => chunk.filename)).toEqual(['src/before.ts', 'private/café.ts', 'src/after.ts']);
+    const filtered = DiffFilterService.filterDiff(diff, { ...DEFAULT_AIPR_CONFIG, ignore: ['private/café.ts'] });
+    expect(filtered.ignoredFiles).toEqual(['private/café.ts']);
+    expect(filtered.includedFiles).toEqual(['src/before.ts', 'src/after.ts']);
+    expect(filtered.filteredDiff).not.toContain('privateSource');
+    expect(collectAddedLines(filtered.filteredDiff).map(line => line.filename)).toEqual(['src/before.ts', 'src/after.ts']);
+  });
+
+  it('builds verified comment anchors with the decoded original filename', () => {
+    const diff = String.raw`diff --git "a/src/caf\303\251.ts" "b/src/caf\303\251.ts"` + '\n@@ -0,0 +12 @@\n+changed();';
+    expect([...reviewAnchors(diff).values()]).toEqual([
+      expect.objectContaining({ filePath: 'src/café.ts', lineNumber: 12, text: 'changed();' }),
+    ]);
+  });
+
+  it('handles CRLF headers and isolates malformed quoted headers from neighboring files', () => {
+    const header = String.raw`diff --git "a/caf\303\251.ts" "b/caf\303\251.ts"`;
+    expect(DiffFilterService.splitDiffByFile(header + '\r\n@@ -0,0 +1 @@\r\n+x')[0].filename).toBe('café.ts');
+    const diff = 'diff --git a/good.ts b/good.ts\n@@ -0,0 +1 @@\n+good();\n' +
+      String.raw`diff --git "a/bad\q.ts" "b/bad\q.ts"` + '\n@@ -0,0 +1 @@\n+unknown();';
+    const chunks = DiffFilterService.splitDiffByFile(diff);
+    expect(chunks.map(chunk => chunk.filename)).toEqual(['good.ts', 'unknown']);
+    expect(chunks[0].content).not.toContain('unknown();');
   });
 
   it('filters out ignored files according to config', () => {

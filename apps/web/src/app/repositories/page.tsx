@@ -1,13 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { GitBranch, Plus, Trash2, Play, ExternalLink, History, ShieldCheck } from 'lucide-react';
+import { GitBranch, Plus, Trash2, Play, ArrowUpRight, History, ShieldCheck, Terminal, ChevronRight, KeyRound, GitPullRequest, Check, LoaderCircle } from 'lucide-react';
 import { Sidebar } from '../../components/Sidebar';
 import { Pagination } from '../../components/Pagination';
 import { useAuth } from '../../lib/useAuth';
-import { AuthUnavailable } from '../../components/AuthUnavailable';
 import { api, type PaginationMeta } from '../../lib/api';
+import { GITHUB_APP_INSTALL_URL } from '../../utils/constants';
+import styles from './repositories.module.css';
 
 export const ROUTES = {
   HISTORY: '/history',
@@ -23,6 +24,7 @@ interface Repository {
   webhookId: string | null;
   isActive: boolean;
   createdAt: string;
+  installation?: { id: string } | null;
 }
 
 export default function RepositoriesPage() {
@@ -41,13 +43,12 @@ export default function RepositoriesPage() {
   const [auditMode, setAuditMode] = useState<'branch' | 'pr'>('branch');
   const [branchName, setBranchName] = useState('main');
 
-  async function refresh(targetPage = page) {
-    try {
-      const res = await api<{
+  const refresh = useCallback((targetPage: number) => {
+    return api<{
         repositories: Repository[];
         pagination: PaginationMeta;
         activeCount: number;
-      }>(`/api/repositories?page=${targetPage}&limit=50`);
+      }>(`/api/repositories?page=${targetPage}&limit=50`).then(res => {
       setRepos(res.repositories);
       setLoadError('');
       setPagination(res.pagination);
@@ -57,17 +58,16 @@ export default function RepositoriesPage() {
       if (res.repositories.length === 0 && res.pagination.page > res.pagination.totalPages) {
         setPage(res.pagination.totalPages);
       }
-    } catch {
+    }).catch(() => {
       setLoadError('Repositories could not be loaded. Please retry.');
-    } finally {
+    }).finally(() => {
       setLoadingRepos(false);
-    }
-  }
+    });
+  }, []);
 
   useEffect(() => {
-    if (user) refresh(page);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, page]);
+    if (user) void refresh(page);
+  }, [user, page, refresh]);
 
   function goToPage(next: number) {
     setLoadingRepos(true);
@@ -116,7 +116,7 @@ export default function RepositoriesPage() {
     try {
       await api(`/api/repositories/${id}`, { method: 'DELETE' });
       setMessage({ kind: 'ok', text: `Disconnected ${name}.` });
-      await refresh();
+      await refresh(page);
     } catch (err) {
       setMessage({ kind: 'err', text: (err as { error?: string }).error || 'Failed to disconnect.' });
     } finally {
@@ -128,9 +128,9 @@ export default function RepositoriesPage() {
     setBusy(true);
     setMessage(null);
     try {
-      let body: any = {};
+      let body: { pullNumber?: number; branch?: string } = {};
       if (auditMode === 'pr') {
-        if (!prNumber.trim()) {
+        if (!prNumber.trim() || !Number.isSafeInteger(Number(prNumber)) || Number(prNumber) < 1) {
           setMessage({ kind: 'err', text: 'Please enter a valid Pull Request number.' });
           setBusy(false);
           return;
@@ -161,229 +161,146 @@ export default function RepositoriesPage() {
     }
   }
 
-  if (authError && !user) return <AuthUnavailable error={authError} retry={retryAuth} />;
-
-  if (authLoading || !user) {
-    return (
-      <div className="dashboard-grid">
-        <Sidebar user={null} />
-        <main className="main-content" style={{ maxWidth: 900 }}>
-          <header style={{ marginBottom: '2.5rem' }}>
-            <div className="skeleton" style={{ width: 220, height: 36, marginBottom: '0.75rem', borderRadius: 8 }} />
-            <div className="skeleton" style={{ width: 380, height: 16, maxWidth: '90%' }} />
-          </header>
-
-          <div className="glass-card" style={{ marginBottom: '2rem', padding: '1.5rem' }}>
-            <div className="skeleton" style={{ width: 180, height: 20, marginBottom: '1.25rem' }} />
-            <div style={{ display: 'flex', gap: '0.75rem' }}>
-              <div className="skeleton" style={{ flex: 1, height: 42, borderRadius: 8 }} />
-              <div className="skeleton" style={{ width: 110, height: 42, borderRadius: 8 }} />
-            </div>
-          </div>
-
-          <div className="skeleton" style={{ width: 120, height: 16, marginBottom: '1rem' }} />
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-            <RepositorySkeleton />
-            <RepositorySkeleton />
-            <RepositorySkeleton />
-          </div>
-        </main>
-      </div>
-    );
-  }
+  const waiting = authLoading || !user;
 
   return (
-    <div className="dashboard-grid">
-      <Sidebar user={user} />
-      <main className="main-content" style={{ maxWidth: 900 }}>
-        <header style={{ marginBottom: '2.5rem' }}>
-          <h1 className="page-title">Repositories</h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>
-            Connect a repository to review every pull request and push automatically.
-          </p>
+    <div className={`dashboard-grid ${styles.page}`}>
+      <Sidebar user={user ?? null} theme="dark" />
+      <main className={styles.main}>
+        <div className={styles.breadcrumb}>
+          <span>Workspace</span><ChevronRight size={12} aria-hidden="true" /><span>Repositories</span>
+          <Link href="/local-review" className={styles.topLink}>Review locally <ArrowUpRight size={13} aria-hidden="true" /></Link>
+        </div>
+        <header className={styles.header}>
+          <div>
+            <span className={styles.eyebrow}><span className={styles.dot} /> YOUR CODE, CONNECTED</span>
+            <h1>Repositories<span className={styles.titleDot}>.</span></h1>
+            <p>Bring your repositories together. Catch issues before they become part of your codebase.</p>
+          </div>
+          <Link href={ROUTES.HISTORY} className={styles.secondaryButton}><History size={15} aria-hidden="true" /> Review history</Link>
         </header>
 
-        <form onSubmit={add} className="glass-card" style={{ marginBottom: '2rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-            <Plus size={16} />
-            <h3 className="card-title">Connect a repository</h3>
-          </div>
-
-          <div style={{ display: 'flex', gap: '0.75rem' }}>
-            <input
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="owner/repo, e.g. vercel/next.js"
-              className="text-input"
-              style={{ flex: 1 }}
-            />
-            <button type="submit" disabled={busy} className="btn-primary">
-              <Plus size={16} /> {busy ? 'Connecting…' : 'Connect'}
-            </button>
-          </div>
-        </form>
-
-        {loadError && <div role="alert">{loadError} <button type="button" onClick={() => {
-          setLoadingRepos(true); void refresh();
-        }}>Retry repositories</button></div>}
-
-        {message && (
-          <div className={message.kind === 'ok' ? 'flash flash-ok' : 'flash flash-err'} style={{ marginBottom: '1.5rem' }}>
-            {message.text}
-          </div>
-        )}
-
-        <div className="section-label" style={{ marginBottom: '1rem' }}>
-          {loadingRepos ? (
-            <div className="skeleton" style={{ width: 120, height: 16 }} />
-          ) : (
-            loadError ? 'Connection count unavailable' : `Connected (${activeCount})`
-          )}
-        </div>
-
-        {loadingRepos ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-            <RepositorySkeleton />
-            <RepositorySkeleton />
-          </div>
-        ) : repos.length === 0 && !loadError ? (
-          <div className="glass-card" style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-secondary)' }}>
-            <GitBranch size={20} style={{ marginBottom: '0.75rem' }} />
-            <p>No repositories connected yet.</p>
+        {authError && !user ? (
+          <div role="alert" className={styles.error}>
+            <p>{authError}</p>
+            <button type="button" className={styles.secondaryButton} onClick={retryAuth}>Retry session check</button>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-            {repos.map((r) => (
-              <div key={r.id} className="glass-card" style={{ opacity: r.isActive ? 1 : 0.5 }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
-                    <GitBranch size={18} color="var(--text-secondary)" />
-                    <div style={{ minWidth: 0 }}>
-                      <div className="mono" style={{ fontWeight: 600, fontSize: '0.9rem' }}>{r.fullName}</div>
-                      <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                        {r.isActive
-                          ? r.webhookId
-                            ? `Active · webhook ${r.webhookId}`
-                            : 'Active · manual audits only'
-                          : 'Inactive'} · Added {new Date(r.createdAt).toLocaleDateString()}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'flex', gap: '0.5rem' }}>
-                    <a
-                      href={`https://github.com/${r.fullName}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-secondary"
-                      title="View on GitHub"
-                    >
-                      <ExternalLink size={14} />
-                    </a>
-                    {r.isActive && (
-                      <>
-                        <Link
-                          href={`/rules?repo=${r.id}`}
-                          className="btn-secondary"
-                          title="Engineering Rules"
-                        >
-                          <ShieldCheck size={14} /> Rules
-                        </Link>
-                        <Link
-                          href={ROUTES.HISTORY}
-                          className="btn-secondary"
-                          title="View Review Findings"
-                        >
-                          <History size={14} /> Findings
-                        </Link>
-                        <button onClick={() => setTriggerOpen(triggerOpen === r.id ? null : r.id)} className="btn-secondary">
-                          <Play size={14} /> Audit
-                        </button>
-                        <button onClick={() => disconnect(r.id, r.fullName)} disabled={busy} className="btn-secondary">
-                          <Trash2 size={14} />
-                        </button>
-                      </>
-                    )}
-                  </div>
+          <>
+            {message && <div role={message.kind === 'ok' ? 'status' : 'alert'} className={message.kind === 'ok' ? styles.notice : styles.error}>{message.kind === 'ok' && <Check size={16} aria-hidden="true" />}{message.text}</div>}
+            <div className={styles.contentGrid}>
+              <section className={styles.repositories} aria-labelledby="repositories-heading">
+                <div className={styles.sectionHeading}>
+                  <div><h2 id="repositories-heading">Your repositories</h2><p>Manage connections, review rules, and findings.</p></div>
+                  <span className={styles.count}>{waiting || loadingRepos ? 'Loading…' : loadError ? 'Connection count unavailable' : `Connected (${activeCount})`}</span>
                 </div>
-
-                {triggerOpen === r.id && (
-                  <div style={{ marginTop: '1.25rem', paddingTop: '1.25rem', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-                      <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                        Select Audit Target
-                      </span>
-                      <div style={{ display: 'flex', gap: '0.4rem', background: 'rgba(255, 255, 255, 0.05)', padding: '0.2rem', borderRadius: '6px' }}>
-                        <button
-                          type="button"
-                          onClick={() => setAuditMode('branch')}
-                          className={auditMode === 'branch' ? 'btn-primary' : 'btn-secondary'}
-                          style={{ fontSize: '0.78rem', padding: '0.3rem 0.75rem' }}
-                        >
-                          Branch (main / master)
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setAuditMode('pr')}
-                          className={auditMode === 'pr' ? 'btn-primary' : 'btn-secondary'}
-                          style={{ fontSize: '0.78rem', padding: '0.3rem 0.75rem' }}
-                        >
-                          Pull Request
-                        </button>
-                      </div>
-                    </div>
-
-                    {auditMode === 'branch' ? (
-                      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                        <input
-                          type="text"
-                          value={branchName}
-                          onChange={(e) => setBranchName(e.target.value)}
-                          placeholder="Branch name, e.g. main or master"
-                          className="text-input"
-                          style={{ flex: 1 }}
-                        />
-                        <button onClick={() => triggerAudit(r.id)} disabled={busy} className="btn-primary" style={{ whiteSpace: 'nowrap' }}>
-                          <Play size={14} /> Audit Branch
-                        </button>
-                      </div>
-                    ) : (
-                      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                        <input
-                          type="number"
-                          value={prNumber}
-                          onChange={(e) => setPrNumber(e.target.value)}
-                          placeholder="Pull request number, e.g. 1"
-                          className="text-input"
-                          style={{ flex: 1 }}
-                        />
-                        <button onClick={() => triggerAudit(r.id)} disabled={busy} className="btn-primary" style={{ whiteSpace: 'nowrap' }}>
-                          <Play size={14} /> Queue PR Audit
-                        </button>
-                      </div>
-                    )}
-
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                      {auditMode === 'branch'
-                        ? 'Audits the latest commit diff on the branch (auto-detects main or master).'
-                        : 'Audits all code changes within the specified GitHub Pull Request.'}
-                    </div>
+                {loadError && !waiting ? (
+                  <div role="alert" className={styles.error}><p>{loadError}</p><button type="button" className={styles.secondaryButton} onClick={() => { setLoadingRepos(true); void refresh(page); }}>Retry repositories</button></div>
+                ) : waiting || loadingRepos ? (
+                  <div className={styles.repoList} aria-label="Loading repositories" aria-busy="true"><RepositorySkeleton /><RepositorySkeleton /></div>
+                ) : repos.length === 0 ? (
+                  <div className={styles.empty}>
+                    <div className={styles.emptyIcon}><GitBranch size={25} aria-hidden="true" /></div>
+                    <h3>No repositories connected yet.</h3>
+                    <p>Your next code review starts here. Connect a repository and give every change a second look.</p>
+                    <a href="#connect-repository" className={styles.primaryButton}><Plus size={15} aria-hidden="true" /> Connect your first repository</a>
+                  </div>
+                ) : (
+                  <div className={styles.repoList}>
+                    {repos.map(r => {
+                      const automatic = Boolean(r.webhookId || r.installation);
+                      return (
+                        <article key={r.id} className={styles.repoCard}>
+                          <div className={styles.repoTop}>
+                            <div className={styles.repoIdentity}>
+                              <div className={styles.repoIcon}><GitBranch size={19} aria-hidden="true" /></div>
+                              <div className={styles.repoName}>
+                                <h3><a href={`https://github.com/${r.fullName}`} target="_blank" rel="noopener noreferrer" title="View on GitHub">{r.fullName}<ArrowUpRight size={13} aria-hidden="true" /></a></h3>
+                                <p>Added {new Date(r.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+                              </div>
+                            </div>
+                            <span className={r.isActive ? styles.status : styles.inactive}><span className={styles.dot} />{r.isActive ? 'Connected' : 'Disconnected'}</span>
+                          </div>
+                          <div className={styles.repoDetails}>
+                            <span><GitPullRequest size={13} aria-hidden="true" />{r.isActive ? automatic ? 'Automatic PR & push reviews' : 'Manual reviews' : 'Reconnect to resume reviews'}</span>
+                            {r.isActive && <span><ShieldCheck size={13} aria-hidden="true" /> Repository rules</span>}
+                          </div>
+                          <div className={styles.repoActions}>
+                            {r.isActive ? (
+                              <>
+                                <Link href={`/rules?repo=${r.id}`} className={styles.actionButton} title="Engineering Rules"><ShieldCheck size={14} aria-hidden="true" /> Rules</Link>
+                                <Link href={ROUTES.HISTORY} className={styles.actionButton} title="View Review Findings"><History size={14} aria-hidden="true" /> Findings</Link>
+                                <button type="button" onClick={() => setTriggerOpen(triggerOpen === r.id ? null : r.id)} className={styles.runButton} disabled={busy} aria-expanded={triggerOpen === r.id} aria-controls={`audit-${r.id}`}><Play size={13} aria-hidden="true" /> Run review</button>
+                                <button type="button" onClick={() => disconnect(r.id, r.fullName)} disabled={busy} className={styles.removeButton} aria-label={`Disconnect ${r.fullName}`} title="Disconnect repository"><Trash2 size={14} aria-hidden="true" /></button>
+                              </>
+                            ) : (
+                              <button type="button" className={styles.actionButton} onClick={() => { setFullName(r.fullName); document.getElementById('repository-name')?.focus(); }}>Reconnect repository <ArrowUpRight size={13} aria-hidden="true" /></button>
+                            )}
+                          </div>
+                          {triggerOpen === r.id && r.isActive && (
+                            <div id={`audit-${r.id}`} className={styles.auditPanel}>
+                              <div className={styles.auditHeading}>
+                                <h4>Choose what to review</h4>
+                                <div className={styles.tabs} role="group" aria-label="Review target">
+                                  <button type="button" onClick={() => setAuditMode('branch')} aria-pressed={auditMode === 'branch'}>Branch</button>
+                                  <button type="button" onClick={() => setAuditMode('pr')} aria-pressed={auditMode === 'pr'}>Pull request</button>
+                                </div>
+                              </div>
+                              <label className={styles.fieldLabel} htmlFor={`target-${r.id}`}>{auditMode === 'branch' ? 'Branch name' : 'Pull request number'}</label>
+                              <div className={styles.auditInputRow}>
+                                <input id={`target-${r.id}`} type={auditMode === 'branch' ? 'text' : 'number'} min={auditMode === 'pr' ? 1 : undefined} value={auditMode === 'branch' ? branchName : prNumber} onChange={e => auditMode === 'branch' ? setBranchName(e.target.value) : setPrNumber(e.target.value)} placeholder={auditMode === 'branch' ? 'e.g. main or master' : 'e.g. 42'} className={styles.input} />
+                                <button type="button" onClick={() => triggerAudit(r.id)} disabled={busy} className={styles.primaryButton}>{busy ? <LoaderCircle size={14} className="spin" aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}{auditMode === 'branch' ? 'Audit Branch' : 'Queue PR Audit'}</button>
+                              </div>
+                              <p className={styles.help}>{auditMode === 'branch' ? 'Reviews the latest commit diff on this branch.' : 'Reviews the changes in this GitHub pull request.'}</p>
+                            </div>
+                          )}
+                        </article>
+                      );
+                    })}
                   </div>
                 )}
-              </div>
-            ))}
-          </div>
+                {!waiting && !loadError && <Pagination page={page} totalPages={pagination?.totalPages ?? 1} total={pagination?.total} noun="repositories" busy={loadingRepos} onChange={goToPage} />}
+                <section className={styles.localReview} aria-labelledby="local-review-heading">
+                  <div className={styles.localCopy}>
+                    <span className={styles.eyebrow}><Terminal size={13} aria-hidden="true" /> BEFORE YOU PUSH</span>
+                    <h2 id="local-review-heading">Great reviews start locally.</h2>
+                    <p>Use Pull Pilot with Claude Code or Codex, right where you write code. Delegated review uses your agent’s model.</p>
+                    <Link href="/local-review" className={styles.localLink}>Set up local review <ArrowUpRight size={15} aria-hidden="true" /></Link>
+                  </div>
+                  <div className={styles.terminal} aria-label="Local review example">
+                    <div className={styles.terminalBar}><span /><span /><span /><small>your terminal</small></div>
+                    <code><span>$</span> pullpilot delegate preview</code>
+                    <p>Start with your local Git changes.</p>
+                    <span className={styles.agentTags}>Claude Code <span>+</span> Codex</span>
+                  </div>
+                </section>
+              </section>
+              <aside className={styles.connectColumn} aria-label="Repository setup">
+                <form id="connect-repository" onSubmit={add} className={styles.connectCard}>
+                  <span className={styles.panelIcon}><Plus size={20} aria-hidden="true" /></span>
+                  <h2>Connect a repository</h2>
+                  <p>Add your GitHub repository to start reviewing pull requests and pushes.</p>
+                  <label className={styles.fieldLabel} htmlFor="repository-name">Repository</label>
+                  <input id="repository-name" value={fullName} onChange={e => setFullName(e.target.value)} placeholder="owner/repository" className={styles.input} autoCapitalize="none" autoCorrect="off" spellCheck={false} required disabled={busy || waiting} aria-describedby="repository-help" />
+                  <p id="repository-help" className={styles.help}>For example, vercel/next.js</p>
+                  <button type="submit" disabled={busy || waiting} className={styles.primaryButton}>{busy ? <LoaderCircle size={15} className="spin" aria-hidden="true" /> : <Plus size={15} aria-hidden="true" />}{busy ? 'Connecting…' : 'Connect repository'}</button>
+                  <div className={styles.divider}><span>or use the GitHub App</span></div>
+                  <a href={GITHUB_APP_INSTALL_URL} className={styles.secondaryButton}><GitBranch size={15} aria-hidden="true" /> Install GitHub App <ArrowUpRight size={13} aria-hidden="true" /></a>
+                  <div className={styles.providerNote}><KeyRound size={15} aria-hidden="true" /><p>Choose your review provider in the <Link href={ROUTES.VAULT}>API Key Vault</Link>.</p></div>
+                </form>
+                <div className={styles.stepsCard}>
+                  <span className={styles.eyebrow}>FROM CODE TO CONFIDENCE</span>
+                  <ol>
+                    <li><span>01</span><div><h3>Connect your code</h3><p>Add a repository or install the GitHub App.</p></div></li>
+                    <li><span>02</span><div><h3>Make the rules yours</h3><p>Set review guidelines for your team.</p></div></li>
+                    <li><span>03</span><div><h3>Review every change</h3><p>Get feedback on pull requests and pushes.</p></div></li>
+                  </ol>
+                </div>
+              </aside>
+            </div>
+          </>
         )}
-
-        <Pagination
-          page={page}
-          totalPages={pagination?.totalPages ?? 1}
-          total={pagination?.total}
-          noun="repositories"
-          busy={loadingRepos}
-          onChange={goToPage}
-        />
+        <footer className={styles.footer}><span>Pull Pilot <span>/</span> A second look at every change.</span><Link href="/support">Need a hand? <ArrowUpRight size={12} aria-hidden="true" /></Link></footer>
       </main>
     </div>
   );
@@ -391,20 +308,13 @@ export default function RepositoriesPage() {
 
 function RepositorySkeleton() {
   return (
-    <div className="glass-card skeleton-card-container" style={{ padding: '1.25rem 1.5rem' }}>
-      <div className="skeleton-row-container" style={{ flex: 1 }}>
-        <div className="skeleton skeleton-icon-sm" />
-        <div className="skeleton-col-group">
-          <div className="skeleton skeleton-line-lg" />
-          <div className="skeleton skeleton-line-md" />
-        </div>
+    <div className={styles.repoCard} aria-hidden="true">
+      <div className={styles.repoIdentity}>
+        <div className="skeleton" style={{ width: 40, height: 40, borderRadius: 10 }} />
+        <div className={styles.skeletonLines}><div className="skeleton" style={{ width: '75%', height: 16 }} /><div className="skeleton" style={{ width: '45%', height: 12 }} /></div>
       </div>
-      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexShrink: 0 }}>
-        <div className="skeleton" style={{ width: 34, height: 32, borderRadius: 8 }} />
-        <div className="skeleton" style={{ width: 88, height: 32, borderRadius: 8 }} />
-        <div className="skeleton" style={{ width: 72, height: 32, borderRadius: 8 }} />
-        <div className="skeleton" style={{ width: 34, height: 32, borderRadius: 8 }} />
-      </div>
+      <div className="skeleton" style={{ width: '85%', height: 12, margin: '24px 0' }} />
+      <div className="skeleton" style={{ width: 200, height: 32 }} />
     </div>
   );
 }

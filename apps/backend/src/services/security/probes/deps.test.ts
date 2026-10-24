@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { scanDependencies } from './deps';
 import { OsvClient } from '../osv-client';
 
-function npmDiff(added: string[], removed: string[] = []): string {
+function npmDiff(added: string[], removed: string[] = [], section = 'dependencies'): string {
   const lines = [
     'diff --git a/package.json b/package.json',
     '--- a/package.json',
@@ -10,7 +10,7 @@ function npmDiff(added: string[], removed: string[] = []): string {
     '@@ -1,1 +1,1 @@',
     ' {',
     '   "name": "app",',
-    '   "dependencies": {',
+    `   "${section}": {`,
   ];
   for (const r of removed) lines.push(`-    ${r}`);
   for (const a of added) lines.push(`+    ${a}`);
@@ -132,6 +132,21 @@ describe('dependencies probe — known-vulnerable ranges (offline registry)', ()
 });
 
 describe('dependencies probe — introduced and bumped dependencies', () => {
+  it.each(['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'])('checks vulnerable packages in %s', async section => {
+    const seen: Array<{ name: string; version: string; ecosystem: string }> = [];
+    const result = await scanDependencies(npmDiff(['"example-package": "1.2.3",'], [], section), {
+      osv: osvClientReturning(() => [{ id: 'GHSA-SECTION-TEST', summary: 'Test advisory', database_specific: { severity: 'HIGH' } }], seen),
+    });
+    expect(seen).toEqual([{ name: 'example-package', version: '1.2.3', ecosystem: 'npm' }]);
+    expect(result.findings).toContainEqual(expect.objectContaining({ filePath: 'package.json', ruleKey: 'deps-vulnerable', priority: 'HIGH' }));
+  });
+
+  it.each(['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'])('retains the correct introduction classification for %s', async section => {
+    const result = await scanDependencies(npmDiff(['"commander": "9.0.0",'], [], section));
+    const finding = result.findings.find(f => f.ruleKey === 'deps-introduced');
+    expect(finding?.issue).toContain(section === 'devDependencies' ? '(dev)' : '(runtime)');
+  });
+
   it('notes newly introduced safe runtime dependencies as INFO', async () => {
     const findings = (await scanDependencies(npmDiff(['"commander": "^9.0.0",']))).findings;
     expect(findings.some((f) => f.ruleKey === 'deps-introduced' && f.priority === 'INFO')).toBe(true);
@@ -158,6 +173,59 @@ describe('dependencies probe — introduced and bumped dependencies', () => {
 });
 
 describe('dependencies probe — npm lockfiles', () => {
+  it.each([
+    ['node_modules/transitive-vuln', 'transitive-vuln'],
+    ['node_modules/parent/node_modules/@scope/transitive', '@scope/transitive'],
+  ])('checks a middle-of-file version update for %s without the packages header', async (packagePath, name) => {
+    const seen: Array<{ name: string; version: string; ecosystem: string }> = [];
+    const lockfileDiff = [
+      'diff --git a/package-lock.json b/package-lock.json',
+      '--- a/package-lock.json', '+++ b/package-lock.json',
+      '@@ -500,4 +500,4 @@',
+      `     "${packagePath}": {`,
+      '-      "version": "1.2.2",', '+      "version": "1.2.3",',
+      '       "resolved": "https://registry.example/package.tgz"', '     },',
+    ].join('\n');
+    const result = await scanDependencies('', { lockfileDiff,
+      osv: osvClientReturning(() => [{ id: 'GHSA-MIDDLE-TEST', summary: 'Test advisory', database_specific: { severity: 'HIGH' } }], seen),
+    });
+    expect(seen).toEqual([{ name, version: '1.2.3', ecosystem: 'npm' }]);
+    expect(result.findings).toContainEqual(expect.objectContaining({ filePath: 'package-lock.json', lineNumber: 501, ruleKey: 'deps-vulnerable' }));
+    expect(result.checks[0].status).toBe('FAIL');
+  });
+
+  it('does not reuse a package from a previous hunk when the next hunk lacks its package key', async () => {
+    const seen: Array<{ name: string; version: string; ecosystem: string }> = [];
+    await scanDependencies('', {
+      lockfileDiff: npmLockDiff('node_modules/first', '1.2.3') + '\n' + [
+        '@@ -900,2 +900,2 @@', '-      "version": "3.0.0",', '+      "version": "4.0.0",',
+      ].join('\n'),
+      osv: osvClientReturning(() => [], seen),
+    });
+    expect(seen).toEqual([{ name: 'first', version: '1.2.3', ecosystem: 'npm' }]);
+  });
+
+  it('does not assign a sibling object or nested metadata version to the preceding package', async () => {
+    const seen: Array<{ name: string; version: string; ecosystem: string }> = [];
+    await scanDependencies('', { lockfileDiff: lockfileDiff('package-lock.json', [
+      '    "node_modules/first": {', '      "version": "1.2.3",',
+      '      "metadata": { "version": "8.0.0" },',
+      '      "nested": {', '        "version": "7.0.0"', '      }', '    },',
+      '    "": {', '      "version": "9.0.0"', '    }',
+    ], ['"packages": {']), osv: osvClientReturning(() => [], seen) });
+    expect(seen).toEqual([{ name: 'first', version: '1.2.3', ecosystem: 'npm' }]);
+  });
+
+  it('does not inherit a removed package key for an unidentifiable added version', async () => {
+    const seen: Array<{ name: string; version: string; ecosystem: string }> = [];
+    await scanDependencies('', { lockfileDiff: [
+      'diff --git a/package-lock.json b/package-lock.json', '@@ -1,3 +1,2 @@',
+      ' "packages": {', '-    "node_modules/removed": {',
+      '-      "version": "1.0.0"', '+      "version": "2.0.0"',
+    ].join('\n'), osv: osvClientReturning(() => [], seen) });
+    expect(seen).toEqual([]);
+  });
+
   it('checks newly resolved transitive packages against OSV', async () => {
     const seen: Array<{ name: string; version: string; ecosystem: string }> = [];
     const result = await scanDependencies('', {

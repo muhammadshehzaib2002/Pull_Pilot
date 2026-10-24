@@ -5,6 +5,26 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const engine = require('./engine.cjs');
 const { PROVIDERS } = require('./config.cjs');
+const { makeRepo, run, write } = require('./fixtures.cjs');
+const git = require('./git.cjs');
+const delegate = require('./delegate.cjs');
+
+test('actual Git-quoted filenames keep their identity through delegated preview, ignores and scoped diffs', t => {
+  const dir = makeRepo(t, { 'src/café.ts': 'before\n', 'private/账单.ts': 'before\n', 'src/plain.ts': 'before\n' });
+  run(dir, ['config', 'core.quotepath', 'true']);
+  write(dir, { 'src/café.ts': 'unicodeChange();\n', 'private/账单.ts': 'privateChange();\n', 'src/plain.ts': 'plainChange();\n' });
+  const collected = git.workspaceDiff(dir);
+  assert.match(collected.diff, /\\303\\251/);
+  const backend = engine.loadBackend();
+  const aiprConfig = { ...backend('services/config.service.js').DEFAULT_AIPR_CONFIG, ignore: ['private/**'] };
+  const args = { backend, collected, aiprConfig, rulesFile: null, env: {} };
+  const preview = delegate.preview(args);
+  assert.deepEqual(preview.files.map(file => file.path), ['src/café.ts', 'src/plain.ts']);
+  assert.deepEqual(preview.ignored, ['private/账单.ts']);
+  const scoped = delegate.filteredDiff({ ...args, paths: ['src/café.ts'] });
+  assert.match(scoped, /unicodeChange/);
+  assert.doesNotMatch(scoped, /plainChange|privateChange/);
+});
 
 test('every configurable provider loads from the compiled backend', () => {
   const backend = engine.loadBackend();

@@ -20,6 +20,46 @@ const SEVERITY_RANKS: Record<SeverityLevel, number> = {
   critical: SEVERITY_RANK.CRITICAL,
 };
 
+const GIT_ESCAPES: Record<string, number> = {
+  a: 7, b: 8, t: 9, n: 10, v: 11, f: 12, r: 13, '"': 34, '\\': 92,
+};
+
+/** Git quotes paths using C escapes and octal UTF-8 bytes, not JSON escapes. */
+function decodeGitPath(raw: string): string | null {
+  if (!raw.startsWith('"')) return raw;
+  const bytes: number[] = [];
+  for (let i = 1; i < raw.length - 1; i++) {
+    if (raw[i] === '\\') {
+      const escape = raw[++i];
+      if (/[0-7]/.test(escape)) {
+        const octal = raw.slice(i, i + 3);
+        if (!/^[0-3][0-7]{2}$/.test(octal)) return null;
+        bytes.push(parseInt(octal, 8));
+        i += 2;
+      } else {
+        const byte = GIT_ESCAPES[escape];
+        if (byte === undefined) return null;
+        bytes.push(byte);
+      }
+    } else {
+      const character = String.fromCodePoint(raw.codePointAt(i)!);
+      bytes.push(...Buffer.from(character, 'utf8'));
+      i += character.length - 1;
+    }
+  }
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bytes)); }
+  catch { return null; }
+}
+
+function filenameFromGitHeader(header: string): string {
+  // Quoting is independent on each side of a rename. Unquoted paths may have spaces.
+  const paths = /^diff --git ("(?:[^"\\]|\\.)*"|a\/.+?) ("(?:[^"\\]|\\.)*"|b\/.+)$/.exec(header.replace(/\r$/, ''));
+  if (!paths) return 'unknown';
+  const before = decodeGitPath(paths[1]);
+  const after = decodeGitPath(paths[2]);
+  return before?.startsWith('a/') && after?.startsWith('b/') && after.length > 2 ? after.slice(2) : 'unknown';
+}
+
 export class DiffFilterService {
   /**
    * Parses a combined unified diff string into distinct per-file chunks.
@@ -27,16 +67,16 @@ export class DiffFilterService {
   public static splitDiffByFile(rawDiff: string): { filename: string; content: string }[] {
     if (!rawDiff.trim()) return [];
     const fileChunks: { filename: string; content: string }[] = [];
-    // Unified diff files start with "diff --git a/... b/..."
-    const diffFileDelimiter = /^diff --git a\/(.+?) b\/(.+?)$/gm;
+    // Keep every file boundary, including an unrecognized header, so its hunks
+    // can never be attributed to the preceding recognized file.
+    const diffFileDelimiter = /^diff --git .+$/gm;
 
     const matches: { filename: string; index: number }[] = [];
     let match: RegExpExecArray | null;
 
     while ((match = diffFileDelimiter.exec(rawDiff)) !== null) {
-      // match[2] is the destination filename 'b/...'
       matches.push({
-        filename: match[2],
+        filename: filenameFromGitHeader(match[0]),
         index: match.index,
       });
     }

@@ -103,7 +103,7 @@ function parsePackageJson(lines: ParsedLine[]): ManifestDependency[] {
   let section: 'dependencies' | 'devDependencies' | 'peerDependencies' | 'optionalDependencies' | null = null;
 
   for (const { text, added } of lines) {
-    const sectionMatch = /^"((?:dev|peer|optional)?dependencies)"\s*:\s*\{/.exec(text);
+    const sectionMatch = /^"(dependencies|devDependencies|peerDependencies|optionalDependencies)"\s*:\s*\{/.exec(text);
     if (sectionMatch) {
       section = sectionMatch[1] as NonNullable<typeof section>;
       continue;
@@ -550,6 +550,8 @@ function parseLockfileDiff(diff: string): DependencyCandidate[] {
 
 interface HunkLine {
   added: boolean;
+  removed: boolean;
+  hunk: number;
   text: string;
   lineNumber: number;
 }
@@ -559,17 +561,19 @@ function chunkHunkLines(content: string): HunkLine[] {
   const lines: HunkLine[] = [];
   let inHunk = false;
   let newLine = 0;
+  let hunkIndex = 0;
   for (const raw of content.split('\n')) {
     const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(raw);
     if (hunk) {
       newLine = Number(hunk[1]);
+      hunkIndex += 1;
       inHunk = true;
       continue;
     }
     if (!inHunk || raw.startsWith('\\')) continue;
     const prefix = raw[0];
     if (prefix !== '+' && prefix !== '-' && prefix !== ' ') continue;
-    lines.push({ added: prefix === '+', text: raw.slice(1), lineNumber: newLine });
+    lines.push({ added: prefix === '+', removed: prefix === '-', hunk: hunkIndex, text: raw.slice(1), lineNumber: newLine });
     if (prefix !== '-') newLine += 1;
   }
   return lines;
@@ -586,26 +590,57 @@ function isConcreteVersion(version: string): boolean {
 
 /**
  * package-lock.json v2/v3. The package key may be context (for a version-only
- * update), so track it across each hunk rather than requiring the key to be new.
+ * update). Each hunk must identify its own package; the top-level packages
+ * header is usually outside the diff. Only read the package's direct version.
  */
 function parseNpmLockDiff(chunk: LockfileChunk): DependencyCandidate[] {
   const candidates: DependencyCandidate[] = [];
   const filename = chunk.filename;
-  let inPackages = false;
   let packageName: string | null = null;
+  let packageIndent = 0;
+  let depth = 0;
+  let hunk = -1;
 
   for (const line of chunkHunkLines(chunk.content)) {
+    if (line.hunk !== hunk) {
+      hunk = line.hunk;
+      packageName = null;
+      depth = 0;
+    }
+    // Follow the resulting file, not object keys/closing braces being removed.
+    if (line.removed) continue;
     const text = line.text;
-    if (/^\s*"packages"\s*:\s*\{/.test(text)) inPackages = true;
-    const packageKey = /^\s*"(node_modules\/.+)"\s*:\s*\{/.exec(text);
-    if (inPackages && packageKey) packageName = npmNameFromLockPath(packageKey[1]);
+    const packageKey = /^(\s*)"(node_modules\/.+)"\s*:\s*\{/.exec(text);
+    if (packageKey && (!packageName || packageKey[1].length <= packageIndent)) {
+      packageName = npmNameFromLockPath(packageKey[2]);
+      packageIndent = packageKey[1].length;
+      depth = 0;
+    }
+    if (!packageName) continue;
 
     const version = /^\s*"version"\s*:\s*"(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?)"/.exec(text);
-    if (inPackages && line.added && packageName && version) {
+    if (depth === 1 && line.added && version) {
       candidates.push(lockCandidate(filename, 'npm', packageName, version[1], lockAnchor(filename, line)));
     }
+    depth += jsonNestingDelta(text);
+    if (depth <= 0) packageName = null;
   }
   return candidates;
+}
+
+/** JSON nesting, ignoring braces/brackets inside escaped string values. */
+function jsonNestingDelta(text: string): number {
+  let depth = 0, quoted = false, escaped = false;
+  for (const character of text) {
+    if (quoted) {
+      if (escaped) escaped = false;
+      else if (character === '\\') escaped = true;
+      else if (character === '"') quoted = false;
+    } else if (character === '"') quoted = true;
+    else if (character === '{' || character === '[') depth++;
+    else if (character === '}' || character === ']') depth--;
+  }
+  return depth;
 }
 
 /**

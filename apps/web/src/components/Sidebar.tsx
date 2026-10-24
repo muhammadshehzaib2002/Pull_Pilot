@@ -12,6 +12,7 @@ import { BRAND_NAME } from '../config/brand';
 interface SidebarProps {
   user: AuthUser | null;
   isConnected?: boolean;
+  theme?: 'light' | 'dark';
 }
 
 interface NavItem {
@@ -28,7 +29,7 @@ const NAV: NavItem[] = [
   { href: '/vault', label: 'API Key Vault', Icon: Key },
 ];
 
-export function Sidebar({ user, isConnected }: SidebarProps) {
+export function Sidebar({ user, isConnected, theme = 'light' }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [logoutError, setLogoutError] = useState<string | null>(null);
@@ -61,13 +62,13 @@ export function Sidebar({ user, isConnected }: SidebarProps) {
           cursor: 'pointer',
         }}
       >
-        <BrandLogo size={24} />
-        <span style={{ fontWeight: 700, fontSize: '0.95rem', letterSpacing: '-0.02em', color: '#0f172a' }}>
+        <BrandLogo size={24} mono={theme === 'dark'} />
+        <span style={{ fontWeight: 700, fontSize: '0.95rem', letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>
           {BRAND_NAME}
         </span>
       </Link>
 
-      <nav style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+      <nav aria-label="Main navigation" style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
         {NAV.map(({ href, label, Icon }) => {
           const active = pathname?.startsWith(href);
           return (
