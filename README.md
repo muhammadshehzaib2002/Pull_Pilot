@@ -4,10 +4,19 @@ An AI-powered GitHub Pull Request reviewer. Connect a repo, drop in an AI API ke
 
 Supports **OpenAI**, **Google Gemini**, **Anthropic Claude**, **xAI Grok**, **Groq**, **DeepSeek**, and operator-configured **Ollama** out of the box.
 
-**Review before pushing:** download the [standalone CLI v1.1.0](https://gitlab.com/muhammadshehzaib/pull_pilot/-/releases/cli-v1.1.0),
+**Review before pushing:** install [Pull Pilot from npm](https://www.npmjs.com/package/pullpilot),
 then follow the [local setup guide](https://reviewer.shehzaib.com/local-review).
+
+```sh
+npm install -g pullpilot
+pullpilot --version
+```
+
+In Windows PowerShell, use `npm.cmd install -g pullpilot` and `pullpilot.cmd --version`.
 Delegated review uses Claude Code or Codex with no separate Pull Pilot provider
-API key. No backend checkout, database or build is needed to install the archive.
+API key. No backend checkout, database or build is needed to install the CLI.
+The verified [v1.1.0 archive](https://gitlab.com/muhammadshehzaib/pull_pilot/-/releases/cli-v1.1.0)
+remains available as an alternative.
 Use `pullpilot scan . --format json` to prepare a full-project audit, including
 unchanged files. Your coding agent reads each bounded source group and performs
 the review; the CLI reports selected and skipped files without claiming they

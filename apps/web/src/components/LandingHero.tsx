@@ -1,8 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Download } from 'lucide-react';
-import { CLI_RELEASE } from '../config/cli-release';
+import { Terminal } from 'lucide-react';
 import styles from './landing.module.css';
 
 const GREEN = '#2bde5e';
@@ -62,14 +61,14 @@ export function LandingHero() {
           </div>
 
           <div className={styles.heroButtons}>
-            <a className={`${styles.btnPrimary} ${styles.workflowButton}`} href={CLI_RELEASE.downloadUrl}>
-              <Download size={18} aria-hidden="true" /> Download Pull Pilot CLI
-            </a>
+            <Link className={`${styles.btnPrimary} ${styles.workflowButton}`} href="/local-review#install-cli">
+              <Terminal size={18} aria-hidden="true" /> Install Pull Pilot CLI
+            </Link>
             <a className={`${styles.btnGhost} ${styles.workflowButton}`} href="#github-setup">Review GitHub pull requests</a>
           </div>
           <Link className={styles.inlineLink} href="/local-review">Review locally with Claude Code or Codex →</Link>
           <p className={styles.subtitle}>
-            Download directly. No source checkout or Pull Pilot login needed for local review. Delegated reviews use your agent’s model with no separate provider API key.
+            Install with one npm command. No source checkout or Pull Pilot login needed for local review. Delegated reviews use your agent’s model with no separate provider API key.
           </p>
         </div>
 

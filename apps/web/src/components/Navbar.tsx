@@ -2,9 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Menu, X, Download } from 'lucide-react';
+import { ChevronRight, Menu, X, Terminal } from 'lucide-react';
 import { BACKEND_URL } from '../utils/constants';
-import { CLI_RELEASE } from '../config/cli-release';
 import { BRAND_NAME, GITHUB_REPO_URL } from '../config/brand';
 import { BrandLogo } from './BrandLogo';
 import styles from './landing.module.css';
@@ -64,10 +63,10 @@ export function Navbar({ user }: NavbarProps) {
                 <a href={`${BACKEND_URL}/api/auth/github`} className={`${styles.navLink} ${styles.hideOnSmall}`}>
                   Sign In
                 </a>
-                <a href={CLI_RELEASE.downloadUrl} className={styles.navCta}>
-                  <Download size={15} aria-hidden="true" />
-                  <span>Download CLI</span>
-                </a>
+                <Link href="/local-review#install-cli" className={styles.navCta}>
+                  <Terminal size={15} aria-hidden="true" />
+                  <span>Install CLI</span>
+                </Link>
               </>
             )}
             <button
@@ -86,7 +85,7 @@ export function Navbar({ user }: NavbarProps) {
       {mobileMenuOpen && (
         <div className={styles.drawer} onClick={() => setMobileMenuOpen(false)}>
           <div id="public-navigation-menu" className={styles.drawerPanel} onClick={e => e.stopPropagation()}>
-            <a href={CLI_RELEASE.downloadUrl} className={styles.drawerLink}>Download Pull Pilot CLI</a>
+            <Link href="/local-review#install-cli" onClick={() => setMobileMenuOpen(false)} className={styles.drawerLink}>Install Pull Pilot CLI</Link>
             {LINKS.map(link => (
               <a key={link.href} href={link.href} onClick={() => setMobileMenuOpen(false)} className={styles.drawerLink}>
                 {link.label}

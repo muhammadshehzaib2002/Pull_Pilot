@@ -18,9 +18,15 @@ npm run cli:package:test
 npm run cli:pack
 ```
 
-The current candidate is `pullpilot@1.1.1`. Preparing an archive does not publish
-it to npm. The website continues to link the verified GitLab 1.1.0 release until
-the new registry release is published and verified.
+`pullpilot@1.1.1` was published to the public npm registry on 2026-10-24.
+Anonymous metadata and tarball downloads, the `latest` tag, archive integrity,
+and a fresh global installation outside the checkout were verified. Version/help,
+delegated file selection and full-project scan groups passed using the registry
+installation, without AI requests. The tarball SHA-256 is
+`7ed5a3356ef964a493657345539dd95c87cf4740c716d97e92fe6e447a427070`.
+The website now features `npm install -g pullpilot`; the independently verified
+GitLab 1.1.0 archive remains an alternative. This source update still needs the
+normal frontend deployment before it appears on the production website.
 
 The last command creates `dist/releases/pullpilot-1.1.1.tgz` and `SHA256SUMS`. The `prepack` hook
 rebuilds the engine from source each time. `files` in `packages/cli/package.json`

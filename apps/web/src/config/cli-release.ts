@@ -1,4 +1,13 @@
-/** Pin the website to a verified release; do not point visitors at CI artifacts. */
+/** Verified public npm release; archive fallback below has its own version. */
+export const CLI_NPM_RELEASE = {
+  name: 'pullpilot',
+  version: '1.1.1',
+  packageUrl: 'https://www.npmjs.com/package/pullpilot',
+  installCommand: 'npm install -g pullpilot',
+  powershellInstallCommand: 'npm.cmd install -g pullpilot',
+} as const;
+
+/** Keep the independently verified archive available as an alternative. */
 const version = '1.1.0';
 const tag = `cli-v${version}`;
 const filename = `aipr-cli-${version}.tgz`;

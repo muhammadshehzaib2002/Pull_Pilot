@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { GITHUB_APP_INSTALL_URL } from '../utils/constants';
-import { CLI_RELEASE } from '../config/cli-release';
 import styles from './landing.module.css';
 
 const STEPS = [
@@ -71,7 +70,7 @@ export function UseCasesSection() {
             </div>
             <ol className={styles.steps} style={{ listStyle: 'none', padding: 0 }}>
               {[
-                ['Download and install the CLI', 'Download the standalone package and install it with npm. No source checkout, build, database, or Redis service is needed to run local reviews.'],
+                ['Install the CLI from npm', 'Run npm install -g pullpilot. No source checkout, build, database, or Redis service is needed to run local reviews.'],
                 ['Open your project in Claude Code or Codex', 'Use delegated review so your coding agent reviews with its own model. No separate Pull Pilot provider API key is needed.'],
                 ['Review your changes before pushing', 'Review workspace changes, a commit, or a branch comparison. Pull Pilot supplies file selection and rules; your agent investigates and reports findings.'],
               ].map(([title, text], index) => (
@@ -85,7 +84,7 @@ export function UseCasesSection() {
             </ol>
             <p className={styles.subtitle}>Local reviews do not include hosted repository context discovery, dashboard rules, or GitHub comment delivery.</p>
             <div className={styles.heroButtons}>
-              <a href={CLI_RELEASE.downloadUrl} className={`${styles.btnPrimary} ${styles.workflowButton}`}>Download Pull Pilot CLI</a>
+              <Link href="/local-review#install-cli" className={`${styles.btnPrimary} ${styles.workflowButton}`}>Install Pull Pilot CLI</Link>
               <Link href="/local-review" className={`${styles.btnGhost} ${styles.workflowButton}`}>Set up local review</Link>
             </div>
           </article>

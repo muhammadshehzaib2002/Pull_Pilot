@@ -11,17 +11,20 @@ Local reviews do not include the GitHub App's repository context discovery or da
 
 ## 1. Install the CLI
 
-Node.js 20.19+ or 22.12+ and Git are required. The standalone release archive
+Node.js 20.19+ or 22.12+ and Git are required. The [npm package](https://www.npmjs.com/package/pullpilot)
 includes the engine; users do not need a repository checkout or backend build.
 
-Download the archive and `SHA256SUMS` from the matching
-[GitLab CLI release](https://gitlab.com/muhammadshehzaib/pull_pilot/-/releases).
-From your download folder:
-
 ```bash
-npm install -g ./aipr-cli-1.1.0.tgz
+npm install -g pullpilot
 pullpilot --version
 ```
+
+In Windows PowerShell use `npm.cmd install -g pullpilot` and `pullpilot.cmd --version`.
+If the older `@aipr/cli` installation occupies the command, uninstall it with
+`npm.cmd uninstall -g @aipr/cli`, then install `pullpilot`.
+The older verified [v1.1.0 archive](https://gitlab.com/muhammadshehzaib/pull_pilot/-/releases/cli-v1.1.0)
+is still available; download it and its `SHA256SUMS`, check the hash, then run
+`npm install -g ./aipr-cli-1.1.0.tgz` from the download folder.
 
 For a CLI-only workflow in Claude Code or Codex, follow the
 [local review guide](https://reviewer.shehzaib.com/local-review); an agent plugin
