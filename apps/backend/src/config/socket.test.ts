@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { io, type Socket } from 'socket.io-client';
+import type { Socket as ServerSocket } from 'socket.io';
 import { SocketService } from './socket';
 import { AuthService } from '../services/auth.service';
 import prisma from './prisma';
@@ -35,6 +36,34 @@ function connect(token?: string): Promise<Socket> {
 }
 
 describe('live socket customer isolation', () => {
+  it('safely disconnects a session that expires after authentication and keeps other users connected', async () => {
+    const token = AuthService.issueToken({ userId: 'alice', githubId: '7' });
+    // Session verification includes an async database lookup. Advance the
+    // clock only after it succeeds, before Socket.IO calls the connection listener.
+    const auth = await AuthService.verifySession(token);
+    const expires = (AuthService.verifyToken(token) as typeof auth & { exp: number }).exp;
+    const socket = {
+      data: { auth, sessionToken: token },
+      join: vi.fn(), disconnect: vi.fn(), on: vi.fn(),
+    };
+    const onConnection = socketServer.listeners('connection')[0]!;
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(expires * 1000);
+    try {
+      expect(() => onConnection(socket as unknown as ServerSocket)).not.toThrow();
+      expect(socket.disconnect).toHaveBeenCalledExactlyOnceWith(true);
+      expect(socket.join).not.toHaveBeenCalled();
+      expect(socket.on).not.toHaveBeenCalled();
+    } finally {
+      clock.mockRestore();
+    }
+
+    const bob = await connect(AuthService.issueToken({ userId: 'bob', githubId: '8' }));
+    const update = new Promise<any>(resolve => { bob.once('job-update:job-b', resolve); });
+    await SocketService.emitStatus('bob', 'job-b', 'still connected', 'ANALYZING');
+    expect(await update).toMatchObject({ message: 'still connected', status: 'ANALYZING' });
+    expect(bob.connected).toBe(true);
+  });
+
   it('rejects a revoked session and disconnects a connected session before delivering private updates', async () => {
     const token = AuthService.issueToken({ userId: 'alice', githubId: '7' });
     const connected = await connect(token);

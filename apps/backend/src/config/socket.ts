@@ -49,11 +49,19 @@ export class SocketService {
     });
 
     this.io.on('connection', (socket) => {
+      let expires: number;
+      try {
+        // The token can expire while verifySession awaits the database. Never
+        // let a second verification failure escape Socket.IO's event listener.
+        expires = (AuthService.verifyToken(socket.data.sessionToken) as AuthTokenPayload & { exp: number }).exp;
+      } catch {
+        socket.disconnect(true);
+        return;
+      }
       const auth = socket.data.auth as AuthTokenPayload;
       // One room per user, so workers can emit to the job owner only.
       socket.join(`user:${auth.userId}`);
       socket.join(`session:${socket.data.sessionHash}`);
-      const expires = (AuthService.verifyToken(socket.data.sessionToken) as AuthTokenPayload & { exp: number }).exp;
       const expiration = setTimeout(() => socket.disconnect(true), Math.max(0, expires * 1000 - Date.now()));
       expiration.unref();
       console.log(`⚡ Websocket Client Connected: ${socket.id} (user ${auth.userId})`);
