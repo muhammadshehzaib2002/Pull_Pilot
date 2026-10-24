@@ -28,6 +28,19 @@ function fixture() {
 }
 
 describe('bounded import indexing', () => {
+  it('shares a blob download without sharing language interpretations, including warm cache', async () => {
+    const f = fixture();
+    f.input.files = ['main.py', 'main.ts'].map(path => ({ path, blobSha: 'same', size: 40, mode: '100644' }));
+    f.getBlob.mockResolvedValue('import app.payment');
+    const cold = await buildImportIndex(f.input);
+    expect(cold.imports.get('main.py')?.specifiers).toEqual(['app.payment']);
+    expect(cold.imports.get('main.ts')?.specifiers).toEqual([]);
+    expect(f.getBlob).toHaveBeenCalledOnce();
+    f.getBlob.mockClear();
+    const warm = await buildImportIndex(f.input);
+    expect(warm.imports).toEqual(cold.imports);
+    expect(f.getBlob).not.toHaveBeenCalled();
+  });
   it('caches empty import lists and avoids all warm indexing downloads', async () => {
     const f = fixture();
     const cold = await buildImportIndex(f.input);

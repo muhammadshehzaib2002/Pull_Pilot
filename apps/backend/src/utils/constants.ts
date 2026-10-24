@@ -208,8 +208,12 @@ export const CONTEXT_RETAIN_INDEFINITELY = CONTEXT_RETENTION_HOURS <= 0;
 export const CONTEXT_SWEEP_ENABLED = process.env.CONTEXT_SWEEP_ENABLED !== 'false';
 
 /** File extensions parsed for import edges and symbol occurrences. */
-export const CONTEXT_SOURCE_EXTENSIONS = new Set([
+export const JS_CONTEXT_SOURCE_EXTENSIONS = new Set([
   '.ts', '.tsx', '.js', '.jsx', '.mts', '.cts', '.mjs', '.cjs',
+]);
+export const CONTEXT_SOURCE_EXTENSIONS = new Set([
+  ...JS_CONTEXT_SOURCE_EXTENSIONS,
+  '.py', '.pyi',
 ]);
 
 /**

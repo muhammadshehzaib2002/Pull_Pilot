@@ -3,7 +3,7 @@ export type DiscoveryReason = 'TREE_UNAVAILABLE' | 'TREE_TRUNCATED' | 'FILE_LIMI
   | 'UNSUPPORTED_RESOLUTION' | 'MISSING_CHANGED_FILE' | 'CONTENT_UNAVAILABLE'
   | 'CACHE_UNAVAILABLE' | 'OVERSIZED_FILE' | 'UNRESOLVED_IMPORT';
 
-/** COMPLETE is scoped to eligible JS/TS files and supported static resolution. */
+/** COMPLETE is scoped to eligible files and supported static resolution. */
 export interface ContextDiscovery {
   version: 1;
   status: 'COMPLETE' | 'PARTIAL' | 'UNAVAILABLE';

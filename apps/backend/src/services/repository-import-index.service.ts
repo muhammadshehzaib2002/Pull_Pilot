@@ -1,7 +1,7 @@
 import prisma from '../config/prisma';
 import { EncryptionService } from './encryption.service';
 import { RepositoryContextCache } from './repository-context-cache.service';
-import { inspectImports } from './import-graph.service';
+import { inspectImportBundle, importsForPath, type ImportBundle } from './language-imports';
 import { isBarrelFile } from './context-retrieval.service';
 import type { GitHubService, RepoTreeEntry } from './github.service';
 import { CONTEXT_RETENTION_HOURS, CONTEXT_INDEX_MAX_FILES, CONTEXT_INDEX_MAX_DOWNLOADS,
@@ -9,8 +9,8 @@ import { CONTEXT_RETENTION_HOURS, CONTEXT_INDEX_MAX_FILES, CONTEXT_INDEX_MAX_DOW
   CONTEXT_MAX_FILE_BYTES } from '../utils/constants';
 import { withContextSignal, type ContextDiscovery, type DiscoveryReason } from './context-discovery-types';
 
-export const IMPORT_PARSER_VERSION = 1;
-export interface IndexedImports { specifiers: string[]; barrel: boolean; unsupported: boolean }
+export const IMPORT_PARSER_VERSION = 2;
+export interface IndexedImports extends ImportBundle {}
 export interface ImportCache {
   getMany(repositoryId: string, shas: string[], signal: AbortSignal,
     onHit?: (sha: string, value: IndexedImports) => void): Promise<Map<string, IndexedImports>>;
@@ -103,7 +103,8 @@ export async function buildImportIndex(input: {
     const missing: RepoTreeEntry[] = [];
     for (const file of files) {
       const value = cached.get(file.blobSha);
-      if (value) { imports.set(file.path, value); coverage.importCacheHits++; }
+      const parsed = value && importsForPath(value, file.path);
+      if (parsed) { imports.set(file.path, parsed); coverage.importCacheHits++; }
       else missing.push(file);
     }
     // Share work when two paths reference the same bytes.
@@ -138,7 +139,7 @@ export async function buildImportIndex(input: {
         }
         if (content === null) { reasons.add('FILE_UNAVAILABLE'); return null; }
         if (Buffer.byteLength(content, 'utf8') > CONTEXT_MAX_FILE_BYTES) { reasons.add('OVERSIZED_FILE'); return null; }
-        const value: IndexedImports = { ...inspectImports(content), barrel: isBarrelFile(content) };
+        const value = inspectImportBundle(content, isBarrelFile(content));
         if (signal.aborted) return null;
         try { await withContextSignal(input.importCache.put(input.repositoryId, file.blobSha, value), signal); }
         catch { if (!signal.aborted) reasons.add('CACHE_UNAVAILABLE'); }
@@ -155,7 +156,8 @@ export async function buildImportIndex(input: {
       const batch = missing.slice(i, i + limits.concurrency);
       await Promise.all(batch.map(async file => {
         const result = await read(file);
-        if (result) { imports.set(file.path, result.value); contents.set(file.path, result.content); }
+        const parsed = result && importsForPath(result.value, file.path);
+        if (result && parsed) { imports.set(file.path, parsed); contents.set(file.path, result.content); }
       }));
     }
   } finally {

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { posix } from 'node:path';
 import { DiffFilterService } from './diff-filter.service';
-import { inspectImports, resolveImportSpecifier } from './import-graph.service';
+import { inspectFileImports, resolveContextImport } from './language-imports';
 import type { ReviewContext } from './ai/context-prompt';
 import { AiRequestError, assertReviewSize } from './ai/ai-request-policy';
 import type { InvestigationReport } from './ai/investigation-types';
@@ -71,9 +71,10 @@ export function planReviewGroups(diff: string, ignoredFiles: string[] = [], cont
   for (const chunk of eligible) {
     const source = (context?.changedSource?.filter(file => file.path === chunk.path).map(file => file.content).join('\n') ?? '')
       + '\n' + chunk.diff.split('\n').filter(line => /^[ +]/.test(line) && !line.startsWith('+++')).map(line => line.slice(1)).join('\n');
-    for (const specifier of inspectImports(source).specifiers) {
-      const resolved = resolveImportSpecifier(specifier, chunk.path, index);
+    for (const specifier of inspectFileImports(source, chunk.path).specifiers) {
+      for (const resolved of resolveContextImport(specifier, chunk.path, index).paths) {
       if (resolved && resolved !== chunk.path) edges.add(edge(chunk.path, resolved));
+      }
     }
   }
   const relation = (a: string, b: string) => edges.has(edge(a, b)) ? 100

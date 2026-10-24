@@ -2,7 +2,8 @@ import picomatch from 'picomatch';
 import type { GitHubService } from './github.service';
 import { RepositoryContextCache } from './repository-context-cache.service';
 import { selectContextFiles } from './context-retrieval.service';
-import { buildFileIndex, parsePathAliases, resolveImportSpecifier, type PathAliases } from './import-graph.service';
+import { buildFileIndex, parsePathAliases, type PathAliases } from './import-graph.service';
+import { resolveContextImport } from './language-imports';
 import { buildImportIndex, RepositoryImportCache, type ImportCache, type IndexLimits } from './repository-import-index.service';
 import { withContextSignal, type ContextDiscovery, type DiscoveryReason } from './context-discovery-types';
 import type { ContextConfig } from './config.service';
@@ -98,10 +99,7 @@ export async function buildReviewContext(input: BuildReviewContextInput): Promis
     // Ignored targets do not contribute edges, but are not resolution failures.
     const resolutionPaths = buildFileIndex(tree.files.filter(file => RepositoryContextCache.isContextCandidate(file.path, 0)).map(file => file.path));
     for (const [path, entry] of index.imports) for (const specifier of entry.specifiers) {
-      const ext = specifier.slice(specifier.lastIndexOf('.'));
-      if ((specifier.startsWith('.') && (!/\.[^/]+$/.test(specifier) || CONTEXT_SOURCE_EXTENSIONS.has(ext))) || specifier.startsWith('@/')) {
-        if (!resolveImportSpecifier(specifier, path, resolutionPaths, aliases)) reasons.add('UNRESOLVED_IMPORT');
-      }
+      if (resolveContextImport(specifier, path, resolutionPaths, aliases).unsupported) reasons.add('UNRESOLVED_IMPORT');
     }
     const walk = selectContextFiles({ changedPaths: changed, contents: index.contents,
       indexedImports: index.imports, allPaths: files.map(file => file.path), aliases,

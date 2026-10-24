@@ -7,6 +7,11 @@ const limits = { maxFiles: 2, maxDiffBytes: 12 * 1024, maxGroups: 16 };
 afterEach(() => vi.unstubAllEnvs());
 
 describe('bounded related review groups', () => {
+  it('groups changed Python imports ahead of unrelated files', () => {
+    const input = [diff('src/routes.py', 'from app.pay import pay'), diff('src/app/pay.py', 'def pay(): pass'), diff('src/z.py')].join('\n\n');
+    const plan = planReviewGroups(input, [], undefined, limits);
+    expect(plan.groups.some(group => group.paths.includes('src/routes.py') && group.paths.includes('src/app/pay.py'))).toBe(true);
+  });
   it('keeps a source/test pair together ahead of an unrelated nearby file', () => {
     const input = [diff('src/payment.service.ts'), diff('src/000.ts'), diff('src/__tests__/payment.service.test.ts')].join('\n\n');
     const plan = planReviewGroups(input, ['package-lock.json'], undefined, limits);

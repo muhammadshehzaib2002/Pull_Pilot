@@ -1,10 +1,9 @@
 import {
-  extractImports,
-  resolveImportSpecifier,
   buildFileIndex,
   parsePathAliases,
   type PathAliases,
 } from './import-graph.service';
+import { inspectFileImports, resolveContextImport } from './language-imports';
 import { isTestPath, matchesRelated } from './test-gap/test-discovery.service';
 import type { IndexedImports } from './repository-import-index.service';
 
@@ -84,11 +83,12 @@ export function selectContextFiles(input: NeighbourWalkInput): NeighbourWalkResu
   for (const path of readable) {
     const imports = new Set<string>();
 
-    for (const specifier of input.indexedImports?.get(path)?.specifiers ?? extractImports(contents.get(path) ?? '')) {
-      const resolved = resolveImportSpecifier(specifier, path, fileIndex, aliases);
+    for (const specifier of input.indexedImports?.get(path)?.specifiers ?? inspectFileImports(contents.get(path) ?? '', path).specifiers) {
+      for (const resolved of resolveContextImport(specifier, path, fileIndex, aliases).paths) {
       // A file importing itself is a cycle artefact, not a dependency.
       if (!resolved || resolved === path) continue;
       imports.add(resolved);
+      }
     }
 
     forward.set(path, [...imports]);

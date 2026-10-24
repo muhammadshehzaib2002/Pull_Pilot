@@ -84,6 +84,20 @@ function sourceFixture(sources: Record<string, string>, changedPaths: string[]) 
 }
 
 describe('buildReviewContext', () => {
+  it('retrieves pinned Python callers while honoring exclusions and partial syntax', async () => {
+    const f = sourceFixture({
+      'src/app/pay.py': 'def pay(): pass',
+      'src/routes.py': 'from app.pay import pay',
+      'src/private.py': 'from app.pay import pay',
+      'src/dynamic.py': 'importlib.import_module(name)',
+    }, ['src/app/pay.py']);
+    const result = await buildReviewContext({ ...f.input, ignore: ['src/private.py'] });
+    expect(result?.files.map(file => file.path)).toContain('src/routes.py');
+    expect(result?.files.map(file => file.path)).not.toContain('src/private.py');
+    expect(result?.discovery?.reasons).toContain('UNSUPPORTED_RESOLUTION');
+    expect(f.gh.getTree).toHaveBeenCalledWith('acme', 'widget', 'deadbeef', expect.any(AbortSignal));
+    expect(f.gh.getBlob.mock.calls.map(call => call[2])).not.toContain('src/private.py');
+  });
   it('reuses indexed head source and shares the file limit with related callers and tests', async () => {
     const f = sourceFixture({
       'src/payment.ts': 'export const pay = 1;',

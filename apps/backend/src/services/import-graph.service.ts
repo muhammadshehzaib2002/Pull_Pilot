@@ -1,6 +1,6 @@
 import { inspectImports } from './import-extraction';
 export { inspectImports } from './import-extraction';
-import { CONTEXT_SOURCE_EXTENSIONS } from '../utils/constants';
+import { JS_CONTEXT_SOURCE_EXTENSIONS } from '../utils/constants';
 
 /** A resolved import: the raw specifier plus the repo path it points at. */
 export interface ResolvedImport {
@@ -105,12 +105,12 @@ function lookup(base: string, fileIndex: Map<string, string>): string | null {
   const exact = fileIndex.get(clean);
   if (exact) return exact;
 
-  for (const ext of CONTEXT_SOURCE_EXTENSIONS) {
+  for (const ext of JS_CONTEXT_SOURCE_EXTENSIONS) {
     const withExt = fileIndex.get(`${clean}${ext}`);
     if (withExt) return withExt;
   }
 
-  for (const ext of CONTEXT_SOURCE_EXTENSIONS) {
+  for (const ext of JS_CONTEXT_SOURCE_EXTENSIONS) {
     const asIndex = fileIndex.get(`${clean}/index${ext}`);
     if (asIndex) return asIndex;
   }
