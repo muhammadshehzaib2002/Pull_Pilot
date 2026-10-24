@@ -117,7 +117,11 @@ function loadRepoConfig(root, backend) {
   const { ConfigService, DEFAULT_AIPR_CONFIG, CONFIG_CANDIDATE_PATHS } = backend('services/config.service.js');
   for (const candidate of CONFIG_CANDIDATE_PATHS) {
     const file = path.join(root, candidate);
-    if (fs.existsSync(file)) return { config: ConfigService.parseConfigYaml(fs.readFileSync(file, 'utf8')), source: candidate };
+    if (fs.existsSync(file)) {
+      const relative = path.relative(fs.realpathSync(root), fs.realpathSync(file));
+      if (relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) throw new EngineError('Rules file must stay inside the Git repository.');
+      return { config: ConfigService.parseConfigYaml(fs.readFileSync(file, 'utf8')), source: candidate };
+    }
   }
   return { config: { ...DEFAULT_AIPR_CONFIG }, source: null };
 }

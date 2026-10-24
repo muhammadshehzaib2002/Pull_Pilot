@@ -4,12 +4,14 @@ const config = require('./config.cjs');
 const git = require('./git.cjs');
 const engine = require('./engine.cjs');
 const delegate = require('./delegate.cjs');
+const scan = require('./scan.cjs');
 const { formatText, formatJson } = require('./format.cjs');
 const { version } = require('../package.json');
 
 const HELP = `pullpilot ${version} — Pull Pilot code review on your machine
 
 Usage:
+  pullpilot scan [path] [--group <id>] [--format text|json]  full-project audit with your coding agent
   pullpilot review [target] [--format text|json] [--audience human|agent] [--timeout <minutes>]
   pullpilot llm test
   pullpilot rules check <path> [--format text|json]  inspect selection without calling a model
@@ -19,6 +21,7 @@ Usage:
   pullpilot delegate preview [target]     files to review, as JSON
   pullpilot delegate diff [target] [-- <path>...]
   pullpilot delegate rules                review instructions for Claude Code / Codex / Cursor
+  pullpilot delegate scan [path]          alias for full-project scan (no provider key)
 
 Target (default: staged, unstaged and untracked changes):
   --commit, -c <ref>                      one commit against its parent
@@ -30,7 +33,7 @@ or the provider's own key variable (ANTHROPIC_API_KEY, OPENAI_API_KEY, ...).
 
 class UsageError extends Error {}
 
-const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout' };
+const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--path': 'scanPath', '--group': 'group' };
 
 function parseArgs(argv) {
   const positional = [];
@@ -150,6 +153,7 @@ async function runLlmTest(io) {
 
 function runDelegate(positional, options, paths, io) {
   const [action] = positional;
+  if (action === 'scan') return runScan(positional.slice(1), options, paths, io);
   const { backend, root, aiprConfig, rulesFile } = prepare(io);
   if (action === 'rules') {
     const targets = [...positional.slice(1), ...paths];
@@ -164,6 +168,17 @@ function runDelegate(positional, options, paths, io) {
   }
   if (action === 'diff') { io.stdout.write(delegate.filteredDiff({ backend, collected, aiprConfig, paths })); return 0; }
   throw new UsageError('Usage: pullpilot delegate preview|diff|rules');
+}
+
+function runScan(positional, options, paths, io) {
+  if (positional.length > 1 || paths.length || (positional.length && options.scanPath)) throw new UsageError('Usage: pullpilot scan [path] [--group <id>] [--format text|json]');
+  if (options.commit || options.from || options.to || options.timeout || options.audience) throw new UsageError('scan reviews current full files; Git diff targets, --timeout and --audience do not apply.');
+  if (options.format && !['text', 'json'].includes(options.format)) throw new UsageError('--format must be text or json.');
+  const prepared = prepare(io);
+  const result = scan.plan({ ...prepared, cwd: io.cwd, target: options.scanPath || positional[0] || '.', env: io.env });
+  const payload = options.group ? scan.group({ ...prepared, ...result, env: io.env, id: options.group }) : result.manifest;
+  io.stdout.write(options.format === 'json' ? JSON.stringify(payload, null, 2) + '\n' : scan.formatText(payload));
+  return 0;
 }
 
 function runRules(positional, options, io) {
@@ -194,6 +209,8 @@ async function main(argv, io) {
     if (options.version) { io.stdout.write(`${version}\n`); return 0; }
     const [command, ...rest] = positional;
     if (options.help || !command || command === 'help') { io.stdout.write(HELP); return 0; }
+    if (command === 'scan') return runScan(rest, options, paths, io);
+    if ((options.scanPath || options.group) && !(command === 'delegate' && rest[0] === 'scan')) throw new UsageError('--path and --group apply only to scan.');
     if (command === 'review') return await runReview(options, io);
     if (command === 'config') return await runConfig(rest, io);
     if (command === 'rules') return runRules(rest, options, io);

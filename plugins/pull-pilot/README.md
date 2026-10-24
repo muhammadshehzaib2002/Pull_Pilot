@@ -19,7 +19,7 @@ Download the archive and `SHA256SUMS` from the matching
 From your download folder:
 
 ```bash
-npm install -g ./aipr-cli-1.0.0.tgz
+npm install -g ./aipr-cli-1.1.0.tgz
 pullpilot --version
 ```
 
@@ -33,7 +33,7 @@ git clone https://gitlab.com/muhammadshehzaib/pull_pilot.git pull-pilot
 cd pull-pilot
 npm ci --ignore-scripts
 npm run cli:pack
-npm install -g ./dist/releases/aipr-cli-1.0.0.tgz
+npm install -g ./dist/releases/aipr-cli-1.1.0.tgz
 pullpilot --version
 ```
 
@@ -62,7 +62,7 @@ Run inside Claude Code:
 /plugin install pull-pilot@pull-pilot
 ```
 
-This adds `/pull-pilot:review` and `/pull-pilot:delegate-review`. Both accept `--commit <ref>` or `--from <base> --to <branch>`.
+This adds `/pull-pilot:review` and `/pull-pilot:delegate-review`, accepting `--commit <ref>` or `--from <base> --to <branch>`, plus `/pull-pilot:scan [path]` for full-project audits.
 
 ### Codex
 
@@ -76,6 +76,7 @@ Open `/plugins`, install and enable **Pull Pilot**, then start a new task, for e
 ```text
 @Pull Pilot review my current changes
 @Pull Pilot review this branch against main
+@Pull Pilot scan this entire project, including unchanged files
 ```
 
 ### Cursor
@@ -86,12 +87,18 @@ Copy the whole `plugins/pull-pilot/` directory to `~/.cursor/plugins/local/pull-
 
 ```text
 pullpilot review [--commit <ref> | --from <base> --to <branch>] [--format text|json] [--audience human|agent] [--timeout <minutes>]
+pullpilot scan [path] [--group <id>] [--format text|json]
 pullpilot llm test
 pullpilot config set|get|unset <key> | show | path
 pullpilot delegate preview|diff|rules [target] [-- <path>...]
 ```
 
 Exit codes: `0` success (findings or not), `1` a review step failed, `2` bad usage. `--format json` is suitable for scripts and CI.
+
+For `scan`, exit 0 means a manifest or source group was prepared, not that an
+audit finished. The host agent reads each group, follows its full-file rules,
+and reports findings and reviewed/skipped/pending coverage. No separate provider
+key is required. See [scan selection and limits](../../packages/cli/README.md#audit-the-full-project-with-your-coding-agent).
 
 `delegate rules` accepts the same review target, or explicit paths after `--`.
 For each related group, request `pullpilot delegate rules <same target> -- <path>...`

@@ -65,6 +65,7 @@ async function publish({ env = process.env, fetchImpl = fetch,
       `Download ${filename} and SHA256SUMS below. Requires Git and Node.js 20.19+ on the Node 20 line, or 22.12+.\n\n` +
       '```sh\nnpm install -g ./' + filename + '\npullpilot --version\n```\n\n' +
       'Delegated reviews use Claude Code or Codex with no separate Pull Pilot provider key. Direct cloud reviews require provider configuration. ' +
+      'Full-project delegated audits use `pullpilot scan .`: select current files, read each bounded source group with its full-file rules, and let your coding agent report findings and coverage. Scan preparation does not call a model or claim completed review. ' +
       'No database, Redis, backend checkout or install-time build is required.\n\n' +
       'Local reviews do not include hosted context discovery, dashboard rules, whole-file Semgrep, or GitHub comment delivery. ' +
       'Review suggestions require verification. Licensed AGPL-3.0-only; engine TypeScript source and LICENSE are included. ' +

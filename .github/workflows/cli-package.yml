@@ -31,6 +31,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run cli:build
       - run: npm run cli:test
+      - run: npm run cli:release:test
       - run: npm run cli:package:test
       - run: npm run cli:pack
       - uses: actions/upload-artifact@v4

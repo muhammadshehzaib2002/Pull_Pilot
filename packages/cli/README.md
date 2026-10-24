@@ -6,12 +6,12 @@ package includes the review engine and scanner workers; users need Node.js
 
 ## Install a release archive
 
-Download `aipr-cli-1.0.0.tgz` and `SHA256SUMS` from the matching
+Download `aipr-cli-1.1.0.tgz` and `SHA256SUMS` from the matching
 [GitLab CLI release](https://gitlab.com/muhammadshehzaib/pull_pilot/-/releases),
 then run from your download folder:
 
 ```sh
-npm install -g ./aipr-cli-1.0.0.tgz
+npm install -g ./aipr-cli-1.1.0.tgz
 pullpilot --version
 ```
 
@@ -57,6 +57,49 @@ also depends on the host agent following the supplied rules and reading context.
 
 Exit codes: 0 means completion, including reviews with findings; 1 means a
 review or setup failure; 2 means invalid command usage.
+
+## Audit the full project with your coding agent
+
+CLI 1.1.0 adds full-file scan preparation, including unchanged files:
+
+```sh
+pullpilot scan . --format json
+pullpilot scan src --format json
+pullpilot scan src --group <id> --format json
+```
+
+Run this from a Git repository. `--path src` is an alternative to a positional
+path. `pullpilot delegate scan` is an alias. Use `pullpilot.cmd` and `npm.cmd`
+in Windows PowerShell if script execution is disabled.
+
+Ask Claude Code or Codex to read every returned group with the same path, follow
+its full-file rules, investigate related code, and report findings plus a
+reviewed/skipped/pending checklist. Group requests include scoped owner rules,
+enabled language packs and original numbered source. No provider is constructed,
+no model is called by the CLI, and no provider API key is needed. `scan` does not
+run the direct-review security scanners or publish GitHub comments.
+
+The manifest's `READY_FOR_AGENT` and `NOT_REVIEWED` states mean preparation only.
+Exit 0 means preparation succeeded; it does not mean the project was reviewed or
+found clean. The coding agent performs the audit. Default diff-review commands
+retain their existing meaning and do not inspect unchanged files.
+
+Selection uses current tracked files plus non-ignored untracked files, including
+projects with no commits yet. Git-ignored untracked files are not enumerated.
+Repository ignore rules apply. Generated/dependency directories, environment and
+credential files, symlinks, binary/non-UTF-8 files, empty/deleted/unreadable files
+and oversized files are explicitly skipped. Scan paths must remain inside the
+repository; submodule directories are not recursively scanned.
+
+Limits: 2,000 selected files, 256 KiB maximum raw file size, 16 MiB total raw
+source, and groups of at most six files in one directory and 64 KiB of numbered
+source. A whole file must fit a group; content is never silently truncated.
+Every enumerated omission has a reason in `files`. The agent must disclose
+remaining groups and exclusions when reporting coverage.
+
+Group IDs bind file paths, exact byte hashes, configuration and CLI version.
+Use a new manifest if source or rules change. This is a stateless workflow:
+the CLI does not store source or a durable review-completion checkpoint.
 
 ## Language and path rules
 

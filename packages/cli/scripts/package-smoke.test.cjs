@@ -15,6 +15,7 @@ test('packed CLI installs outside the checkout and reviews with its own engine a
   const receipt = pack(path.join(scratch, 'archives'));
   const files = receipt.files.map(file => file.path);
   assert.ok(files.includes('LICENSE'));
+  assert.ok(files.includes('lib/scan.cjs'));
   assert.ok(files.includes('dist/engine/services/ai/context-sections.js'));
   assert.ok(files.includes('dist/engine/services/security/probes/secrets.js'));
   assert.ok(files.includes('dist/engine/services/security/probes/sast.js'));
@@ -59,6 +60,13 @@ test('packed CLI installs outside the checkout and reviews with its own engine a
   assert.equal(inspected.configurationSource, 'working-tree');
   assert.equal(inspected.files[0].path, 'src/Main.java');
   assert.match(run(['delegate', 'diff', '--', 'app.js']), /\+const value = 2/);
+  const audit = JSON.parse(run(['scan', '.', '--format', 'json']));
+  assert.equal(audit.execution, 'DELEGATED');
+  assert.equal(audit.coverage.reviewed, 0);
+  const appGroup = audit.groups.find(group => group.paths.includes('app.js'));
+  const source = JSON.parse(run(['scan', '.', '--group', appGroup.id, '--format', 'json']));
+  assert.match(source.files.find(file => file.path === 'app.js').numberedSource, /1 \| const value = 2/);
+  assert.match(source.rules, /including unchanged lines/);
 
   // Exercise the real pipeline with an injected provider, never a remote API.
   const script = `

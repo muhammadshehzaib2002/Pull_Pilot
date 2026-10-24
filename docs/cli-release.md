@@ -18,7 +18,7 @@ npm run cli:package:test
 npm run cli:pack
 ```
 
-The last command creates `dist/releases/aipr-cli-1.0.0.tgz` and `SHA256SUMS`. The `prepack` hook
+The last command creates `dist/releases/aipr-cli-1.1.0.tgz` and `SHA256SUMS`. The `prepack` hook
 rebuilds the engine from source each time. `files` in `packages/cli/package.json`
 restricts the archive to the executable, runtime CLI files, engine, README and
 license. Build scripts, tests, credentials and server deployment files are not
@@ -45,13 +45,13 @@ dependencies without lifecycle scripts, builds the CLI, runs unit, publisher and
 external-install smoke checks, packs it, and publishes using `CI_JOB_TOKEN`.
 No personal token or AI provider key is needed in CI.
 
-For version 1.0.0, commit and push the release source, then create the matching
+For version 1.1.0, commit and push the release source, then create the matching
 tag on that verified commit:
 
 ```sh
-git tag -a cli-v1.0.0 -m "Pull Pilot CLI 1.0.0"
+git tag -a cli-v1.1.0 -m "Pull Pilot CLI 1.1.0"
 git push gitlab master
-git push gitlab cli-v1.0.0
+git push gitlab cli-v1.1.0
 ```
 
 The project needs an available GitLab runner and an enabled package registry.
@@ -61,8 +61,8 @@ It checks both files through anonymous downloads before creating the release.
 Published bytes and release source commits cannot be replaced by this script;
 use a new version if either differs. Matching retries reuse existing uploads.
 
-Release page: `https://gitlab.com/muhammadshehzaib/pull_pilot/-/releases/cli-v1.0.0`.
-Direct asset paths are `/aipr-cli-1.0.0.tgz` and `/SHA256SUMS` below that page's
+Release page: `https://gitlab.com/muhammadshehzaib/pull_pilot/-/releases/cli-v1.1.0`.
+Direct asset paths are `/aipr-cli-1.1.0.tgz` and `/SHA256SUMS` below that page's
 `downloads/` path. Only put the download button on the website after verifying
 those URLs without authentication. A queued/failed pipeline is not a published
 release. Download the final hosted archive and check its SHA-256 before release
@@ -80,7 +80,7 @@ Upload the checked archive to a GitHub Release or another distribution location
 you control. Users download it and run:
 
 ```sh
-npm install -g ./aipr-cli-1.0.0.tgz
+npm install -g ./aipr-cli-1.1.0.tgz
 pullpilot --version
 ```
 

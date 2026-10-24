@@ -25,6 +25,7 @@ export class DiffFilterService {
    * Parses a combined unified diff string into distinct per-file chunks.
    */
   public static splitDiffByFile(rawDiff: string): { filename: string; content: string }[] {
+    if (!rawDiff.trim()) return [];
     const fileChunks: { filename: string; content: string }[] = [];
     // Unified diff files start with "diff --git a/... b/..."
     const diffFileDelimiter = /^diff --git a\/(.+?) b\/(.+?)$/gm;

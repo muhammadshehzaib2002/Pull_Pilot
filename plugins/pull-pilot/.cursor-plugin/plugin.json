@@ -1,7 +1,7 @@
 {
   "name": "pull-pilot",
   "displayName": "Pull Pilot",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Pull Pilot AI code review on Git diffs: workspace changes, commits and branch ranges, following your .aipr.yml.",
   "author": {
     "name": "Shehzaib"
@@ -9,8 +9,17 @@
   "homepage": "https://github.com/muhammadshehzaib/Pull_Pilot",
   "repository": "https://github.com/muhammadshehzaib/Pull_Pilot",
   "license": "AGPL-3.0-only",
-  "keywords": ["code-review", "cursor", "pull-pilot", "ai-review", "git-diff"],
+  "keywords": [
+    "code-review",
+    "cursor",
+    "pull-pilot",
+    "ai-review",
+    "git-diff"
+  ],
   "category": "developer-tools",
-  "tags": ["review", "quality"],
+  "tags": [
+    "review",
+    "quality"
+  ],
   "skills": "../skills/"
 }

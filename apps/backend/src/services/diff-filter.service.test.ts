@@ -3,6 +3,11 @@ import { DiffFilterService } from './diff-filter.service';
 import { AiPrConfig, DEFAULT_AIPR_CONFIG } from './config.service';
 
 describe('DiffFilterService', () => {
+  it('returns no file chunks for empty or whitespace-only input', () => {
+    expect(DiffFilterService.splitDiffByFile('')).toEqual([]);
+    expect(DiffFilterService.splitDiffByFile(' \r\n\t')).toEqual([]);
+    expect(DiffFilterService.splitDiffByFile('unrecognized nonempty diff')[0].filename).toBe('unknown');
+  });
   const sampleDiff = `diff --git a/src/index.ts b/src/index.ts
 index 1234567..89abcdef 100644
 --- a/src/index.ts

@@ -9,7 +9,7 @@
       "name": "pull-pilot",
       "source": "./plugins/pull-pilot/claude-code",
       "description": "Review workspace changes, a commit or a branch with Pull Pilot's review rules and your .aipr.yml.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "license": "AGPL-3.0-only"
     }
   ]

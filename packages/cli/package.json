@@ -1,6 +1,6 @@
 {
   "name": "@aipr/cli",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "AGPL-3.0-only",
   "description": "Run Pull Pilot reviews locally and from Claude Code, Codex and Cursor",
   "repository": {
@@ -13,7 +13,7 @@
   "publishConfig": { "access": "public" },
   "files": [
     "bin/", "lib/main.cjs", "lib/config.cjs", "lib/delegate.cjs",
-    "lib/engine.cjs", "lib/format.cjs", "lib/git.cjs", "dist/engine/", "LICENSE", "README.md"
+    "lib/engine.cjs", "lib/format.cjs", "lib/git.cjs", "lib/scan.cjs", "dist/engine/", "LICENSE", "README.md"
   ],
   "bin": {
     "pullpilot": "bin/pullpilot.cjs"
@@ -24,7 +24,7 @@
   "scripts": {
     "build": "node scripts/build.cjs",
     "prepack": "npm run build",
-    "test": "node --test lib/config.test.cjs lib/engine.test.cjs lib/git.test.cjs lib/main.test.cjs"
+    "test": "node --test lib/config.test.cjs lib/engine.test.cjs lib/git.test.cjs lib/main.test.cjs lib/scan.test.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.30.1",
