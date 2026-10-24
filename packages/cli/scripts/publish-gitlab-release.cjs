@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
-const { version } = require('../package.json');
+const { name, version } = require('../package.json');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
 async function publish({ env = process.env, fetchImpl = fetch,
@@ -18,7 +18,7 @@ async function publish({ env = process.env, fetchImpl = fetch,
   assert.equal(new URL(api).protocol, 'https:', 'GitLab API must use HTTPS');
   const base = `${api}/projects/${env.CI_PROJECT_ID}`;
   const auth = env.CI_JOB_TOKEN ? { 'JOB-TOKEN': env.CI_JOB_TOKEN } : { 'PRIVATE-TOKEN': env.GITLAB_TOKEN };
-  const filename = `aipr-cli-${version}.tgz`;
+  const filename = `${name.replace(/^@/, '').replace('/', '-')}-${version}.tgz`;
   const archive = fs.readFileSync(path.join(directory, filename));
   const checksums = fs.readFileSync(path.join(directory, 'SHA256SUMS'));
   assert.equal(checksums.toString('utf8'), `${digest(archive)}  ${filename}\n`, 'Archive checksum does not match SHA256SUMS');

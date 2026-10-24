@@ -1,6 +1,6 @@
 {
-  "name": "@aipr/cli",
-  "version": "1.1.0",
+  "name": "pullpilot",
+  "version": "1.1.1",
   "license": "AGPL-3.0-only",
   "description": "Run Pull Pilot reviews locally and from Claude Code, Codex and Cursor",
   "repository": {
@@ -10,7 +10,8 @@
   },
   "homepage": "https://reviewer.shehzaib.com/local-review",
   "bugs": "https://gitlab.com/muhammadshehzaib/pull_pilot/-/issues",
-  "publishConfig": { "access": "public" },
+  "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" },
+  "keywords": ["code-review", "pull-request", "claude-code", "codex", "git", "ai"],
   "files": [
     "bin/", "lib/main.cjs", "lib/config.cjs", "lib/delegate.cjs",
     "lib/engine.cjs", "lib/format.cjs", "lib/git.cjs", "lib/scan.cjs", "dist/engine/", "LICENSE", "README.md"

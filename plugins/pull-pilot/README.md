@@ -33,7 +33,7 @@ git clone https://gitlab.com/muhammadshehzaib/pull_pilot.git pull-pilot
 cd pull-pilot
 npm ci --ignore-scripts
 npm run cli:pack
-npm install -g ./dist/releases/aipr-cli-1.1.0.tgz
+npm install -g ./dist/releases/pullpilot-1.1.1.tgz
 pullpilot --version
 ```
 

@@ -25,14 +25,14 @@ test('packed CLI installs outside the checkout and reviews with its own engine a
 
   const installRoot = path.join(scratch, 'installation');
   fs.mkdirSync(installRoot);
-  fs.writeFileSync(path.join(installRoot, 'package.json'), '{"private":true}\n');
   // No install hooks, backend build, source checkout, database or provider key.
-  execFileSync(process.execPath, [npmCli(), 'install', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund', receipt.archive], {
+  execFileSync(process.execPath, [npmCli(), 'install', '--global', '--prefix', installRoot, '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund', receipt.archive], {
     cwd: installRoot, encoding: 'utf8', timeout: 120_000, maxBuffer: 4 * 1024 * 1024,
   });
-  const installed = path.join(installRoot, 'node_modules/@aipr/cli');
+  const { name } = require('../package.json');
+  const installed = path.join(installRoot, process.platform === 'win32' ? '' : 'lib', 'node_modules', ...name.split('/'));
   assert.ok(!fs.lstatSync(installed).isSymbolicLink(), 'must install the archive, not a workspace link');
-  const shim = path.join(installRoot, 'node_modules/.bin', process.platform === 'win32' ? 'pullpilot.cmd' : 'pullpilot');
+  const shim = path.join(installRoot, process.platform === 'win32' ? '' : 'bin', process.platform === 'win32' ? 'pullpilot.cmd' : 'pullpilot');
   assert.ok(fs.existsSync(shim), 'npm must expose the pullpilot command');
   const bin = path.join(installed, 'bin/pullpilot.cjs');
   const repo = makeRepo(t, { 'app.js': 'module.exports = 1;\n' });

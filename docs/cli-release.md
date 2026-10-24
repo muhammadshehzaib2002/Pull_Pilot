@@ -18,7 +18,11 @@ npm run cli:package:test
 npm run cli:pack
 ```
 
-The last command creates `dist/releases/aipr-cli-1.1.0.tgz` and `SHA256SUMS`. The `prepack` hook
+The current candidate is `pullpilot@1.1.1`. Preparing an archive does not publish
+it to npm. The website continues to link the verified GitLab 1.1.0 release until
+the new registry release is published and verified.
+
+The last command creates `dist/releases/pullpilot-1.1.1.tgz` and `SHA256SUMS`. The `prepack` hook
 rebuilds the engine from source each time. `files` in `packages/cli/package.json`
 restricts the archive to the executable, runtime CLI files, engine, README and
 license. Build scripts, tests, credentials and server deployment files are not
@@ -92,17 +96,72 @@ repository context discovery or dashboard rules from this packaging change.
 
 ## Publish to npm when ready
 
-The manifest retains the existing package name, `@aipr/cli`; publishing needs
-an npm account authorized for the `@aipr` scope. Scope ownership and name
-availability have not been established by these local checks. Choose an owned
-scope before publication if needed, and update the lockfile and installation
-instructions to match. Keep the `pullpilot` executable name.
+The package is now named `pullpilot`, and the executable remains `pullpilot`.
+The old `@aipr/cli` name required ownership of an unverified npm organization.
+The public registry returned 404 for `pullpilot` during preparation; that is
+not a reservation or a guarantee npm will accept the first publication.
 
-From `packages/cli`, inspect `npm pack --dry-run`, then publish the verified
-archive with public access after authenticating with npm. Once published,
-users can install `@aipr/cli` by name. Update documentation with the actual
-published version and release URL; do not describe an unpublished package as
-available on the registry.
+### First publication (PowerShell)
+
+1. Create an npm account at https://www.npmjs.com/signup, verify the email and
+   enable two-factor authentication in npm's account settings.
+2. Sign in on the publishing machine. Keep credentials and verification codes
+   in npm's own login flow, not in this repository or chat:
+
+```powershell
+npm.cmd login --registry=https://registry.npmjs.org/
+npm.cmd whoami --registry=https://registry.npmjs.org/
+```
+
+3. From the repository root, run the checks above, pack the archive, then
+   inspect npm's publication preview:
+
+```powershell
+npm.cmd publish .\dist\releases\pullpilot-1.1.1.tgz --dry-run --access public --registry=https://registry.npmjs.org/
+```
+
+4. Publish the same verified archive. This command is the actual public write:
+
+```powershell
+npm.cmd publish .\dist\releases\pullpilot-1.1.1.tgz --access public --registry=https://registry.npmjs.org/
+```
+
+Finish npm's authentication/2FA challenge if requested. A successful dry run
+does not verify login, name acceptance or publishing permission. Never use
+`--force` to replace an existing release; increment the version and repack.
+
+5. Confirm the public version, download it from npm and repeat the global
+   installation smoke check outside the checkout before changing the website:
+
+```powershell
+npm.cmd view pullpilot@1.1.1 name version dist.integrity --registry=https://registry.npmjs.org/
+npm.cmd install -g pullpilot
+pullpilot.cmd --version
+```
+
+Then update the homepage and local setup guide to lead with
+`npm install -g pullpilot` (PowerShell: `npm.cmd install -g pullpilot`), linking
+https://www.npmjs.com/package/pullpilot. Keep the existing verified archive as
+an alternative. Until publication is confirmed, keep the live installation
+instructions pointing at the working archive.
+
+If upgrading a global archive installed under the old `@aipr/cli` package
+name, first run `npm.cmd uninstall -g @aipr/cli`, then install `pullpilot`.
+Both packages expose the same command, so npm can otherwise report `EEXIST`.
+
+### Later releases
+
+Increment `packages/cli/package.json`, refresh the root lockfile, run the checks,
+and publish the newly named archive. The GitLab archive publisher derives its
+filename from the current package name; the next GitLab asset will be
+`pullpilot-1.1.1.tgz`, not the old `aipr-cli-*` filename. Old release URLs stay
+unchanged. Update tag and filename examples above when creating a new release.
+
+After the first manual publication, npm supports GitLab.com shared-runner
+trusted publishing using OIDC. Configure it in npm's package settings for this
+GitLab namespace/project and `.gitlab-ci.yml` before adding an npm publish job.
+The existing GitLab release job uploads archives only; it does not publish to
+npm. See https://docs.npmjs.com/trusted-publishers/ for current CLI requirements.
 
 GitLab release publication does not create an npm publication, GitHub Release,
 official plugin directory listing or GitHub Marketplace listing. Those are separate release

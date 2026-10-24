@@ -4,14 +4,25 @@ Review local Git changes from your terminal, Claude Code or Codex. The release
 package includes the review engine and scanner workers; users need Node.js
 20.19+ or 22.12+ and Git, with no backend checkout, database or build step.
 
-## Install a release archive
-
-Download `aipr-cli-1.1.0.tgz` and `SHA256SUMS` from the matching
-[GitLab CLI release](https://gitlab.com/muhammadshehzaib/pull_pilot/-/releases),
-then run from your download folder:
+## Install from npm
 
 ```sh
-npm install -g ./aipr-cli-1.1.0.tgz
+npm install -g pullpilot
+pullpilot --version
+```
+
+In Windows PowerShell, use `npm.cmd install -g pullpilot` and
+`pullpilot.cmd --version` when script execution is disabled. Installation needs
+no provider API key. Claude Code/Codex delegated reviews use your agent's model.
+
+## Install a release archive instead
+
+Download the `.tgz` archive and `SHA256SUMS` from a published
+[GitLab CLI release](https://gitlab.com/muhammadshehzaib/pull_pilot/-/releases),
+then install the exact downloaded filename. For the 1.1.1 package:
+
+```sh
+npm install -g ./pullpilot-1.1.1.tgz
 pullpilot --version
 ```
 

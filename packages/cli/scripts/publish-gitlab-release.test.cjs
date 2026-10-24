@@ -6,13 +6,13 @@ const os = require('node:os');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { publish } = require('./publish-gitlab-release.cjs');
-const { version } = require('../package.json');
+const { name, version } = require('../package.json');
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
 function fixture(t) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'pullpilot-release-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
-  const filename = `aipr-cli-${version}.tgz`, archive = Buffer.from('fixture archive');
+  const filename = `${name.replace(/^@/, '').replace('/', '-')}-${version}.tgz`, archive = Buffer.from('fixture archive');
   fs.writeFileSync(path.join(directory, filename), archive);
   fs.writeFileSync(path.join(directory, 'SHA256SUMS'), `${sha256(archive)}  ${filename}\n`);
   const env = { CI_COMMIT_TAG: `cli-v${version}`, CI_COMMIT_SHA: 'a'.repeat(40), CI_PROJECT_ID: '123', CI_JOB_TOKEN: 'fixture-token' };
