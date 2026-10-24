@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { Terminal } from 'lucide-react';
+import { CLI_NPM_RELEASE } from '../config/cli-release';
+import { CopyCodeBlock } from './CopyCodeBlock';
 import styles from './landing.module.css';
 
 const GREEN = '#2bde5e';
@@ -60,10 +61,11 @@ export function LandingHero() {
             </p>
           </div>
 
+          <div>
+            <CopyCodeBlock label="Install with npm" text={CLI_NPM_RELEASE.installCommand} />
+            <p className={styles.codeLabel}>PowerShell: <code>{CLI_NPM_RELEASE.powershellInstallCommand}</code></p>
+          </div>
           <div className={styles.heroButtons}>
-            <Link className={`${styles.btnPrimary} ${styles.workflowButton}`} href="/local-review#install-cli">
-              <Terminal size={18} aria-hidden="true" /> Install Pull Pilot CLI
-            </Link>
             <a className={`${styles.btnGhost} ${styles.workflowButton}`} href="#github-setup">Review GitHub pull requests</a>
           </div>
           <Link className={styles.inlineLink} href="/local-review">Review locally with Claude Code or Codex →</Link>

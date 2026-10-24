@@ -24,8 +24,9 @@ and a fresh global installation outside the checkout were verified. Version/help
 delegated file selection and full-project scan groups passed using the registry
 installation, without AI requests. The tarball SHA-256 is
 `7ed5a3356ef964a493657345539dd95c87cf4740c716d97e92fe6e447a427070`.
-The website now features `npm install -g pullpilot`; the independently verified
-GitLab 1.1.0 archive remains an alternative. This source update still needs the
+The website features copyable `npm install -g pullpilot` commands. Archive
+downloads and source builds are documented here for maintainers rather than
+offered in the website setup flow. This source update still needs the
 normal frontend deployment before it appears on the production website.
 
 The last command creates `dist/releases/pullpilot-1.1.1.tgz` and `SHA256SUMS`. The `prepack` hook
@@ -147,8 +148,8 @@ pullpilot.cmd --version
 
 Then update the homepage and local setup guide to lead with
 `npm install -g pullpilot` (PowerShell: `npm.cmd install -g pullpilot`), linking
-https://www.npmjs.com/package/pullpilot. Keep the existing verified archive as
-an alternative. Until publication is confirmed, keep the live installation
+https://www.npmjs.com/package/pullpilot in the release documentation. Keep archive
+alternatives in maintainer documentation. Until publication is confirmed, keep the live installation
 instructions pointing at the working archive.
 
 If upgrading a global archive installed under the old `@aipr/cli` package

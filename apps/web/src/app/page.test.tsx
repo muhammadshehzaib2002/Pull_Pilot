@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 vi.mock('../lib/useAuth', () => ({ useAuth: () => ({ user: null, loading: false }) }));
 import HomePage from './page';
 import { AI_PROVIDERS } from '../config/ai-providers';
-import { CLI_NPM_RELEASE, CLI_RELEASE } from '../config/cli-release';
+import { CLI_NPM_RELEASE } from '../config/cli-release';
 
 describe('public product claims', () => {
   it('shows supported providers and required setup without fabricated endorsements or guarantees', () => {
@@ -34,10 +34,10 @@ describe('public product claims', () => {
     expect(screen.getByRole('heading', { name: 'Catch issues before you push' })).toBeInTheDocument();
     const installs = screen.getAllByRole('link', { name: 'Install Pull Pilot CLI' });
     expect(installs.length).toBeGreaterThan(1);
-    for (const link of installs) expect(link).toHaveAttribute('href', '/local-review#install-cli');
-    expect(screen.getByRole('link', { name: 'View Pull Pilot on npm' })).toHaveAttribute('href', CLI_NPM_RELEASE.packageUrl);
+    for (const link of installs) expect(['/local-review#install-cli', '#local-review-install']).toContain(link.getAttribute('href'));
+    expect(container.querySelector('#local-review-install')).toBeInTheDocument();
     expect(screen.getByText(`${CLI_NPM_RELEASE.installCommand} pullpilot --version`)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Alternative: download archive/ })).toHaveAttribute('href', CLI_RELEASE.downloadUrl);
+    expect(container.querySelector('a[href*="/downloads/"], a[href$=".tgz"]')).toBeNull();
     expect(screen.getAllByRole('link', { name: 'Set up local review' }).length).toBeGreaterThan(0);
     expect(screen.getByText(/Local reviews do not include hosted repository context discovery/)).toBeInTheDocument();
   });

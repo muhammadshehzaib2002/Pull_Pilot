@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Terminal } from 'lucide-react';
-import { CLI_NPM_RELEASE, CLI_RELEASE } from '../config/cli-release';
+import { CLI_NPM_RELEASE } from '../config/cli-release';
 import { CopyCodeBlock } from './CopyCodeBlock';
 import styles from './landing.module.css';
 
@@ -18,19 +18,18 @@ export function LocalReviewDownload() {
             <li>Review changes or audit a full project, including unchanged files.</li>
           </ul>
           <div className={styles.heroButtons}>
-            <a href={CLI_NPM_RELEASE.packageUrl} className={`${styles.btnPrimary} ${styles.workflowButton}`}>
-              <Terminal size={18} aria-hidden="true" /> View Pull Pilot on npm
+            <a href="#local-review-install" className={`${styles.btnPrimary} ${styles.workflowButton}`}>
+              <Terminal size={18} aria-hidden="true" /> Install Pull Pilot CLI
             </a>
             <Link href="/local-review" className={styles.btnGhost}>Claude Code &amp; Codex setup</Link>
           </div>
           <p className={styles.subtitle}>npm v{CLI_NPM_RELEASE.version} · Git and Node.js required · Your coding agent needs its normal access.</p>
         </div>
-        <div className={styles.downloadInstall}>
+        <div id="local-review-install" className={styles.downloadInstall}>
           <span className={styles.label}><Terminal size={18} aria-hidden="true" /> Install → Open your project → Review</span>
-          <p>Open a terminal and install from npm:</p>
+          <p>Copy this command and paste it into your terminal:</p>
           <CopyCodeBlock label="Install Pull Pilot" text={`${CLI_NPM_RELEASE.installCommand}\npullpilot --version`} />
           <p>Then open your project in Claude Code or Codex and follow the <Link href="/local-review" className={styles.inlineLink}>delegated review guide</Link>.</p>
-          <a href={CLI_RELEASE.downloadUrl} className={styles.inlineLink}>Alternative: download archive v{CLI_RELEASE.version} →</a>
           <p>In PowerShell, use <code>npm.cmd</code> and <code>pullpilot.cmd</code> if script execution is blocked.</p>
         </div>
       </div>

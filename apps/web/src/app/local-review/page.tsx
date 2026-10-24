@@ -4,7 +4,7 @@ import { Navbar } from '../../components/Navbar';
 import { Footer } from '../../components/Footer';
 import { CopyCodeBlock } from '../../components/CopyCodeBlock';
 import { absoluteUrl } from '../../config/brand';
-import { CLI_NPM_RELEASE, CLI_RELEASE } from '../../config/cli-release';
+import { CLI_NPM_RELEASE } from '../../config/cli-release';
 import styles from '../../components/landing.module.css';
 
 export const metadata: Metadata = {
@@ -19,13 +19,6 @@ export const metadata: Metadata = {
 };
 
 const INSTALL = `${CLI_NPM_RELEASE.installCommand}
-pullpilot --version`;
-
-const BUILD_FROM_SOURCE = `git clone --branch cli-v${CLI_RELEASE.version} --depth 1 https://gitlab.com/muhammadshehzaib/pull_pilot.git pull-pilot
-cd pull-pilot
-npm ci --ignore-scripts
-npm run cli:pack
-npm install -g ./dist/releases/${CLI_RELEASE.filename}
 pullpilot --version`;
 
 const PROMPT = `Use Pull Pilot to review my current Git changes before I push.
@@ -58,7 +51,6 @@ export default function LocalReviewPage() {
       <main className={`${styles.section} ${styles.guideSection}`}>
         <div className={styles.guideBody}>
           <div>
-            <Link href="/" className={styles.inlineLink}>← Back to Pull Pilot</Link>
             <p className={styles.label}>Before you push</p>
             <h1 className={styles.title}>Review locally with Claude Code or Codex</h1>
             <p>Pull Pilot selects your changes or full project files and supplies review rules. Your coding agent investigates the code and reviews with its own model.</p>
@@ -68,10 +60,7 @@ export default function LocalReviewPage() {
           <section aria-labelledby="install-cli" className={styles.step}>
             <div>
               <h2 id="install-cli">1. Install the local CLI</h2>
-              <p>Install Git and Node.js 20.19+ on the Node 20 line, or Node.js 22.12+. Install Pull Pilot from npm with one command. It includes the review engine, so you do not need to clone or build Pull Pilot.</p>
-            </div>
-            <div className={styles.heroButtons}>
-              <a href={CLI_NPM_RELEASE.packageUrl} className={`${styles.btnPrimary} ${styles.workflowButton}`}>Pull Pilot v{CLI_NPM_RELEASE.version} on npm</a>
+              <p>With Git and Node.js 20.19+ on the Node 20 line, or Node.js 22.12+ installed, copy the command below and paste it into your terminal.</p>
             </div>
             <CopyCodeBlock label="Windows PowerShell installation commands" text={`${CLI_NPM_RELEASE.powershellInstallCommand}\npullpilot.cmd --version`} />
             <CopyCodeBlock label="macOS or Linux installation commands" text={INSTALL} />
@@ -80,23 +69,6 @@ export default function LocalReviewPage() {
               <summary>Upgrading from the old @aipr/cli package?</summary>
               <p>The old package uses the same command name. Remove it first if npm reports that <code>pullpilot</code> already exists, then install the published package.</p>
               <CopyCodeBlock label="Replace the old CLI (PowerShell)" text={`npm.cmd uninstall -g @aipr/cli\n${CLI_NPM_RELEASE.powershellInstallCommand}`} />
-            </details>
-            <details>
-              <summary>Alternative: download the v{CLI_RELEASE.version} archive</summary>
-              <p>This older verified release is available as a standalone download. Keep the <code>.tgz</code> file as downloaded; do not extract it.</p>
-              <p><a href={CLI_RELEASE.downloadUrl} className={styles.inlineLink}>Download CLI v{CLI_RELEASE.version} (.tgz)</a> · <a href={CLI_RELEASE.releaseUrl} className={styles.inlineLink}>Archive release notes</a> · <a href={CLI_RELEASE.checksumUrl} className={styles.inlineLink}>Download SHA256SUMS</a></p>
-              <p>Open a terminal in the download folder and check the hash before installing.</p>
-              <p>Compare this output with the archive’s entry in the downloaded <code>SHA256SUMS</code> file.</p>
-              <CopyCodeBlock label="Expected archive SHA-256" text={CLI_RELEASE.sha256} />
-              <CopyCodeBlock label="PowerShell checksum command" text={`Get-FileHash ./${CLI_RELEASE.filename} -Algorithm SHA256`} />
-              <CopyCodeBlock label="macOS or Linux checksum command" text={`shasum -a 256 ./${CLI_RELEASE.filename}`} />
-              <CopyCodeBlock label="Install the archive (PowerShell)" text={`npm.cmd install -g ./${CLI_RELEASE.filename}\npullpilot.cmd --version`} />
-              <CopyCodeBlock label="Install the archive (macOS or Linux)" text={`npm install -g ./${CLI_RELEASE.filename}\npullpilot --version`} />
-            </details>
-            <details>
-              <summary>Prefer to build from source?</summary>
-              <p>These commands build the older v{CLI_RELEASE.version} archive release from its source tag.</p>
-              <CopyCodeBlock label="Build from source commands" text={BUILD_FROM_SOURCE} />
             </details>
           </section>
 
@@ -122,7 +94,7 @@ export default function LocalReviewPage() {
           <section aria-labelledby="full-project-scan" className={styles.step}>
             <div>
               <h2 id="full-project-scan">Audit the whole project, including unchanged files</h2>
-              <p>CLI 1.1.0 adds full-project scan preparation. Paste this prompt into Claude Code or Codex to have your agent review each selected source group with its full-file rules.</p>
+              <p>Paste this prompt into Claude Code or Codex to have your agent review each selected source group with its full-file rules.</p>
             </div>
             <CopyCodeBlock label="Full-project audit prompt" text={SCAN_PROMPT} />
             <CopyCodeBlock label="Full-project scan preparation (PowerShell)" text={'pullpilot.cmd scan . --format json'} />
