@@ -15,7 +15,7 @@ export function LocalReviewDownload() {
           <ul className={styles.downloadBenefits}>
             <li>Review with your coding agent’s own model.</li>
             <li>No separate Pull Pilot provider API key for delegated review.</li>
-            <li>Review local changes, a commit, or a branch before pushing.</li>
+            <li>Review changes or audit a full project, including unchanged files.</li>
           </ul>
           <div className={styles.heroButtons}>
             <a href={CLI_RELEASE.downloadUrl} className={`${styles.btnPrimary} ${styles.workflowButton}`}>
@@ -31,7 +31,7 @@ export function LocalReviewDownload() {
           <CopyCodeBlock label="Install Pull Pilot" text={`npm install -g ./${CLI_RELEASE.filename}\npullpilot --version`} />
           <p>Then open your project in Claude Code or Codex and follow the <Link href="/local-review" className={styles.inlineLink}>delegated review guide</Link>.</p>
           <a href={CLI_RELEASE.checksumUrl} className={styles.inlineLink}>Download SHA-256 checksums →</a>
-          <p>In PowerShell, use <code>npm.cmd</code> if script execution blocks <code>npm</code>.</p>
+          <p>In PowerShell, use <code>npm.cmd</code> and <code>pullpilot.cmd</code> if script execution is blocked.</p>
         </div>
       </div>
     </section>
