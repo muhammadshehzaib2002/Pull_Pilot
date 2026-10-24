@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Check, Copy } from 'lucide-react';
 import styles from './landing.module.css';
 
 export function CopyCodeBlock({ label, text }: { label: string; text: string }) {
@@ -25,7 +26,15 @@ export function CopyCodeBlock({ label, text }: { label: string; text: string }) 
     <div>
       <div className={styles.copyHeader}>
         <span className={styles.codeLabel}>{label}</span>
-        <button type="button" className={styles.btnGhost} onClick={copy} aria-label={`Copy ${label}`}>Copy</button>
+        <button
+          type="button"
+          className={`${styles.btnGhost} ${styles.copyButton}`}
+          onClick={copy}
+          aria-label={`Copy ${label}`}
+          title={status === 'Copied' ? 'Copied' : 'Copy to clipboard'}
+        >
+          {status === 'Copied' ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+        </button>
       </div>
       <pre className={styles.codeBlock}><code>{text}</code></pre>
       <span role="status" className={styles.codeLabel}>{status}</span>

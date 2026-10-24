@@ -1606,12 +1606,7 @@ button {
   align-items: center;
   gap: 0.25rem;
   margin-bottom: 0.35rem;
-  transition: color 0.15s ease;
-}
-
-.eh-card-title-btn:hover {
-  color: var(--brand-primary);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .eh-card-title-text {
