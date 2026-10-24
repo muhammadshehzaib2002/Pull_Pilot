@@ -14,20 +14,24 @@ Local reviews do not include the GitHub App's repository context discovery or da
 Node.js 20.19+ or 22.12+ and Git are required. The standalone release archive
 includes the engine; users do not need a repository checkout or backend build.
 
-Once you have a release archive from the publisher:
+Download the archive and `SHA256SUMS` from the matching
+[GitLab CLI release](https://gitlab.com/muhammadshehzaib/pull_pilot/-/releases).
+From your download folder:
 
 ```bash
 npm install -g ./aipr-cli-1.0.0.tgz
 pullpilot --version
 ```
 
-The archive and npm package are not automatically published by building this
-repository. Maintainers can build and install the archive locally:
+For a CLI-only workflow in Claude Code or Codex, follow the
+[local review guide](https://reviewer.shehzaib.com/local-review); an agent plugin
+is optional. Building locally does not publish a release. Maintainers can build
+and install the archive from source:
 
 ```bash
-git clone https://github.com/muhammadshehzaib/Pull_Pilot.git
-cd Pull_Pilot
-npm ci
+git clone https://gitlab.com/muhammadshehzaib/pull_pilot.git pull-pilot
+cd pull-pilot
+npm ci --ignore-scripts
 npm run cli:pack
 npm install -g ./dist/releases/aipr-cli-1.0.0.tgz
 pullpilot --version

@@ -5,11 +5,11 @@
   "description": "Run Pull Pilot reviews locally and from Claude Code, Codex and Cursor",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/muhammadshehzaib/Pull_Pilot.git",
+    "url": "git+https://gitlab.com/muhammadshehzaib/pull_pilot.git",
     "directory": "packages/cli"
   },
-  "homepage": "https://github.com/muhammadshehzaib/Pull_Pilot/tree/main/packages/cli",
-  "bugs": "https://github.com/muhammadshehzaib/Pull_Pilot/issues",
+  "homepage": "https://reviewer.shehzaib.com/local-review",
+  "bugs": "https://gitlab.com/muhammadshehzaib/pull_pilot/-/issues",
   "publishConfig": { "access": "public" },
   "files": [
     "bin/", "lib/main.cjs", "lib/config.cjs", "lib/delegate.cjs",

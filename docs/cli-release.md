@@ -18,7 +18,7 @@ npm run cli:package:test
 npm run cli:pack
 ```
 
-The last command creates `dist/releases/aipr-cli-1.0.0.tgz`. The `prepack` hook
+The last command creates `dist/releases/aipr-cli-1.0.0.tgz` and `SHA256SUMS`. The `prepack` hook
 rebuilds the engine from source each time. `files` in `packages/cli/package.json`
 restricts the archive to the executable, runtime CLI files, engine, README and
 license. Build scripts, tests, credentials and server deployment files are not
@@ -37,6 +37,44 @@ Windows and Linux and uploads each archive as a workflow artifact. Adding that
 workflow does not execute it locally or publish a release.
 
 ## Share without npm publication
+
+### GitLab tagged release
+
+The root `.gitlab-ci.yml` runs only for `cli-vX.Y.Z` tags. Its job installs
+dependencies without lifecycle scripts, builds the CLI, runs unit, publisher and
+external-install smoke checks, packs it, and publishes using `CI_JOB_TOKEN`.
+No personal token or AI provider key is needed in CI.
+
+For version 1.0.0, commit and push the release source, then create the matching
+tag on that verified commit:
+
+```sh
+git tag -a cli-v1.0.0 -m "Pull Pilot CLI 1.0.0"
+git push gitlab master
+git push gitlab cli-v1.0.0
+```
+
+The project needs an available GitLab runner and an enabled package registry.
+Track the tag pipeline until it succeeds. The publisher uploads the archive and
+checksum file to the generic package registry and adds release asset links.
+It checks both files through anonymous downloads before creating the release.
+Published bytes and release source commits cannot be replaced by this script;
+use a new version if either differs. Matching retries reuse existing uploads.
+
+Release page: `https://gitlab.com/muhammadshehzaib/pull_pilot/-/releases/cli-v1.0.0`.
+Direct asset paths are `/aipr-cli-1.0.0.tgz` and `/SHA256SUMS` below that page's
+`downloads/` path. Only put the download button on the website after verifying
+those URLs without authentication. A queued/failed pipeline is not a published
+release. Download the final hosted archive and check its SHA-256 before release
+sign-off; CI runs installation smoke checks outside the checkout as well.
+
+To run the publisher locally with an API-scoped token already in the environment,
+set `GITLAB_TOKEN`, `CI_PROJECT_ID`, `CI_COMMIT_TAG` and `CI_COMMIT_SHA`, then run
+`node packages/cli/scripts/publish-gitlab-release.cjs`. Never put a token in a
+command argument, URL, source file or release description. Git push credentials
+with repository-only scope are insufficient for release API publication.
+
+### Other distribution locations
 
 Upload the checked archive to a GitHub Release or another distribution location
 you control. Users download it and run:
@@ -66,7 +104,7 @@ users can install `@aipr/cli` by name. Update documentation with the actual
 published version and release URL; do not describe an unpublished package as
 available on the registry.
 
-This work does not create an npm publication, GitHub Release, official plugin
-directory listing or GitHub Marketplace listing. Those are separate release
+GitLab release publication does not create an npm publication, GitHub Release,
+official plugin directory listing or GitHub Marketplace listing. Those are separate release
 steps. GitHub Marketplace also requires a deployed App and its own listing
 requirements; making a CLI archive does not deploy the service.

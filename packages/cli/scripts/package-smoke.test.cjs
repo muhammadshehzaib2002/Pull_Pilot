@@ -45,7 +45,10 @@ test('packed CLI installs outside the checkout and reviews with its own engine a
   const env = { ...process.env, NODE_PATH: '', NODE_OPTIONS: '', PULLPILOT_BACKEND_DIST: '',
     PULLPILOT_CONFIG_DIR: path.join(scratch, 'config'), PULLPILOT_PROVIDER: 'CLAUDE',
     PULLPILOT_API_KEY: 'fixture-not-a-real-key' };
-  const run = args => execFileSync(process.execPath, [bin, ...args], { cwd: repo, env, encoding: 'utf8', timeout: 30_000 });
+  const delegatedEnv = { ...env, PULLPILOT_PROVIDER: '', PULLPILOT_API_KEY: '',
+    OPENAI_API_KEY: '', GEMINI_API_KEY: '', GOOGLE_API_KEY: '', ANTHROPIC_API_KEY: '',
+    XAI_API_KEY: '', GROK_API_KEY: '', GROQ_API_KEY: '', DEEPSEEK_API_KEY: '' };
+  const run = args => execFileSync(process.execPath, [bin, ...args], { cwd: repo, env: delegatedEnv, encoding: 'utf8', timeout: 30_000 });
   assert.equal(run(['--version']).trim(), require('../package.json').version);
   assert.match(run(['--help']), /pullpilot review/);
   const preview = JSON.parse(run(['delegate', 'preview']));

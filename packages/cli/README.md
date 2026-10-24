@@ -6,7 +6,9 @@ package includes the review engine and scanner workers; users need Node.js
 
 ## Install a release archive
 
-Download `aipr-cli-1.0.0.tgz` from the publisher's release, then run:
+Download `aipr-cli-1.0.0.tgz` and `SHA256SUMS` from the matching
+[GitLab CLI release](https://gitlab.com/muhammadshehzaib/pull_pilot/-/releases),
+then run from your download folder:
 
 ```sh
 npm install -g ./aipr-cli-1.0.0.tgz
@@ -14,8 +16,10 @@ pullpilot --version
 ```
 
 This repository can produce that archive with `npm ci` and `npm run cli:pack`.
-It is written to `dist/releases/`. A built archive can be shared directly;
-the package is not yet claimed to be published on npm or a plugin directory.
+It is written to `dist/releases/` together with its SHA-256 checksum file.
+The release archive does not require publication to npm or a plugin directory.
+Use the [local setup guide](https://reviewer.shehzaib.com/local-review) for the
+delegated-review prompt and installation steps.
 
 ## Review with your coding agent
 
@@ -29,7 +33,7 @@ pullpilot delegate rules
 pullpilot delegate diff -- src/example.js
 ```
 
-See the repository's [plugin installation guide](https://github.com/muhammadshehzaib/Pull_Pilot/blob/main/plugins/pull-pilot/README.md)
+See the repository's [plugin installation guide](https://gitlab.com/muhammadshehzaib/pull_pilot/-/blob/master/plugins/pull-pilot/README.md)
 for the Claude Code and Codex plugins.
 
 ## Review with a configured provider
@@ -65,7 +69,7 @@ Built-in packs require both `REVIEW_RULE_PACKS_MODE=on` and the repository's
 `review_rules: {version: 1, builtin_packs: true}` configuration. Mode `shadow`
 records candidate selection without changing pack guidance sent to the model;
 default mode is `off`. Scoped owner rules still apply in every mode. See
-[supported packs, examples and rollout](https://github.com/muhammadshehzaib/Pull_Pilot/blob/master/docs/language-specific-review-rules.md).
+[supported packs, examples and rollout](https://gitlab.com/muhammadshehzaib/pull_pilot/-/blob/master/docs/language-specific-review-rules.md).
 
 ## Maintainer checks
 

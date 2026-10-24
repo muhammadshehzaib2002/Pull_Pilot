@@ -22,6 +22,7 @@
     "cli:build": "npm run build --workspace=packages/cli",
     "cli:pack": "node packages/cli/scripts/pack.cjs",
     "cli:package:test": "node --test packages/cli/scripts/package-smoke.test.cjs",
+    "cli:release:test": "node --test packages/cli/scripts/publish-gitlab-release.test.cjs",
     "cli:test": "npm test --workspace=packages/cli"
   }
 }

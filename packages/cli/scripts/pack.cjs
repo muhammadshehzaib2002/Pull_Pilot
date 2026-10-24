@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const { createHash } = require('node:crypto');
 
 function npmCli() {
   const candidates = [process.env.npm_execpath,
@@ -25,6 +26,9 @@ function pack(destination) {
 
 if (require.main === module) {
   const result = pack(path.resolve(__dirname, '../../../dist/releases'));
+  const sha256 = createHash('sha256').update(fs.readFileSync(result.archive)).digest('hex');
+  fs.writeFileSync(path.join(path.dirname(result.archive), 'SHA256SUMS'), `${sha256}  ${result.filename}\n`);
   console.log(`Created ${result.archive} (${result.size} bytes; ${result.files.length} files)`);
+  console.log(`SHA-256: ${sha256}`);
 }
 module.exports = { pack, npmCli };
