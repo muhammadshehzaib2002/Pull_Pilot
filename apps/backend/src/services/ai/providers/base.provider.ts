@@ -38,7 +38,7 @@ export { normalizeSuggestions } from '../finding-taxonomy';
  * its worker slot occupied until the SDK's own socket timeout.
  */
 export interface AnalyzeOptions {
-  /** Hosted, explicitly enabled read-only investigation. Only Claude supports it. */
+  /** Explicitly enabled read-only investigation; credentials remain provider-specific. */
   investigation?: InvestigationOptions;
   /** Frozen per-group investigation guidance, separate from binding owner rules. */
   reviewGuidance?: string;

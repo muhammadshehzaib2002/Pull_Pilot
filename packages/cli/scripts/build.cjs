@@ -24,6 +24,7 @@ const entries = [
   'services/ai/review-anchors.ts', 'services/security/run-probes.ts',
   'services/security/risk-engine.ts',
   'services/review-rules/planner.ts',
+  'services/review-investigation-tools.ts',
   // These are reached through runIsolatedProbe's deliberately bounded dispatch.
   'services/security/probes/sast.ts', 'services/security/probes/secrets.ts',
 ];

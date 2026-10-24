@@ -1,6 +1,6 @@
 /** Deployment opt-in only. Repository prompts cannot enable this capability. */
 export const investigationEnabled = (provider: string, env = process.env) =>
-  provider === 'CLAUDE' && env.REVIEW_INVESTIGATION_ENABLED === 'true';
+  ['OPENAI', 'GEMINI', 'CLAUDE', 'GROK', 'GROQ', 'DEEPSEEK', 'OLLAMA'].includes(provider) && env.REVIEW_INVESTIGATION_ENABLED === 'true';
 
 export type InvestigationReason = 'TURN_LIMIT' | 'TOOL_LIMIT' | 'SOURCE_LIMIT' | 'OUTPUT_LIMIT' |
   'TREE_PARTIAL' | 'TOOL_UNAVAILABLE' | 'SEARCH_PARTIAL' | 'INTERRUPTED';

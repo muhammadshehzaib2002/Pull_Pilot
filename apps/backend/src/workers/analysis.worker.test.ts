@@ -1019,6 +1019,20 @@ describe('analysis worker — grouped review coverage', () => {
   const retryJob = () => ({ ...makeJobPayload(), opts: { attempts: 3 }, attemptsMade: 0 });
   const coverages = () => mockJobUpdate.mock.calls.map(([input]) => input.data.results?.reviewCoverage).filter(Boolean);
 
+  it.each(['OPENAI', 'GEMINI', 'GROK', 'GROQ', 'DEEPSEEK', 'OLLAMA'])('supplies the opted-in investigation interface to %s without borrowing another provider', async provider => {
+    vi.stubEnv('REVIEW_INVESTIGATION_ENABLED', 'true'); prepare(provider);
+    mockAnalyzeCode.mockImplementation(async (_diff, _rules, _context, options) => {
+      expect(options.investigation.execute).toBeTypeOf('function');
+      expect(options.investigation.checkpoint).toBeTypeOf('function');
+      options.investigation.onComplete({ version: 1, status: 'COMPLETE', requests: 1, toolCalls: 0, reasons: [] });
+      return [];
+    });
+    const job = retryJob(); job.data.payloadSnapshot = { headSha: 'a'.repeat(40), baseSha: 'b'.repeat(40) };
+    expect(await capturedHandler.fn!(job)).toMatchObject({ status: 'success' });
+    expect(mockGetProvider).toHaveBeenCalledWith(provider, 'sk-decrypted');
+    expect(coverages().at(-1).investigations).toHaveLength(3);
+  });
+
   it('wires opt-in Claude investigation through encrypted checkpoints and into final coverage', async () => {
     vi.stubEnv('REVIEW_INVESTIGATION_ENABLED', 'true');
     prepare('CLAUDE');

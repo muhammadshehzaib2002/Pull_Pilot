@@ -16,6 +16,7 @@ test('packed CLI installs outside the checkout and reviews with its own engine a
   const files = receipt.files.map(file => file.path);
   assert.ok(files.includes('LICENSE'));
   assert.ok(files.includes('lib/scan.cjs'));
+  assert.ok(files.includes('lib/investigation.cjs'));
   assert.ok(files.includes('dist/engine/services/ai/context-sections.js'));
   assert.ok(files.includes('dist/engine/services/security/probes/secrets.js'));
   assert.ok(files.includes('dist/engine/services/security/probes/sast.js'));
@@ -67,6 +68,10 @@ test('packed CLI installs outside the checkout and reviews with its own engine a
   const source = JSON.parse(run(['scan', '.', '--group', appGroup.id, '--format', 'json']));
   assert.match(source.files.find(file => file.path === 'app.js').numberedSource, /1 \| const value = 2/);
   assert.match(source.rules, /including unchanged lines/);
+  const context = JSON.parse(run(['context', 'read', 'app.js', '--start-line', '1', '--end-line', '1']));
+  assert.equal(context.data.lines[0].text, 'const value = 2;');
+  const found = JSON.parse(run(['context', 'find', 'skip.js']));
+  assert.deepEqual(found.data.paths, []);
 
   // Exercise the real pipeline with an injected provider, never a remote API.
   const script = `
@@ -80,9 +85,14 @@ test('packed CLI installs outside the checkout and reviews with its own engine a
       assert.equal(typeof backend('services/ai/providers/' + file + '.provider.js')[name], 'function');
     }
     const { main } = require(path.join(installed, 'lib/main.cjs'));
-    main(['review', '--format', 'json'], {
+    main(['review', '--investigate', '--format', 'json'], {
       env: process.env, cwd: process.cwd(), stdout: process.stdout, stderr: process.stderr,
-      createProvider: () => ({ analyzeCode: async () => [] }),
+      createProvider: () => ({ analyzeCode: async (_diff, _rules, _context, options) => {
+        const context = await options.investigation.execute('read_file', { path: 'app.js' }, options.signal);
+        assert.match(context.content, /const value = 2/);
+        options.investigation.onComplete({ version: 1, status: 'COMPLETE', requests: 2, toolCalls: 1, reasons: [] });
+        return [];
+      } }),
     }).then(code => { process.exitCode = code; });
   `;
   const result = JSON.parse(execFileSync(process.execPath, ['-e', script, installed], {

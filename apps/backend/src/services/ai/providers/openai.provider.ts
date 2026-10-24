@@ -4,6 +4,7 @@ import { type ReviewContext } from '../context-prompt';
 import { AiRequestError, assertAiCompletion, MAX_AI_OUTPUT_TOKENS, parseAiJson, throwAiError } from '../ai-request-policy';
 import { observeUsage, tokenCount } from '../usage';
 import { assertProviderPromptBudget } from '../prompt-budget';
+import { runOpenAiInvestigation, completeOpenAiResponse } from '../openai-investigation';
 
 export class OpenAiProvider extends BaseAiProvider {
   private aiClient: OpenAI;
@@ -15,13 +16,23 @@ export class OpenAiProvider extends BaseAiProvider {
   }
 
   async analyzeCode(diff: string, customRules: string[] = [], context?: ReviewContext, options?: AnalyzeOptions): Promise<AiSuggestion[]> {
-    const request = this.prepareReview('OPENAI', diff, customRules, context, options);
+    const request = this.prepareReview('OPENAI', diff, customRules, context, options, options?.investigation ? 32 * 1024 : 0);
+    if (options?.investigation) {
+      const result = await runOpenAiInvestigation({ client: this.aiClient, model: process.env.OPENAI_MODEL || 'gpt-4o', request, options: options.investigation });
+      return this.reviewResponse(result.raw, diff, context, result.maxContextChars);
+    }
     const parsed = await this.completeJson(request);
     return this.reviewResponse(parsed, diff, context, request.maxContextChars);
   }
 
   protected async completeJson(request: JsonCompletionRequest): Promise<unknown> {
     try {
+      if (process.env.OPENAI_MODEL) {
+        const response = await completeOpenAiResponse({ client: this.aiClient, model: process.env.OPENAI_MODEL,
+          messages: [{ role: 'user', content: request.userPrompt }], system: request.systemPrompt, request, signal: request.signal });
+        if (response.stop_reason !== 'end_turn') throw new AiRequestError('ai-invalid-response');
+        return parseAiJson(response.content.filter(block => block.type === 'text').map(block => block.text).join('\n'));
+      }
       assertProviderPromptBudget('OPENAI', request.systemPrompt, request.userPrompt);
       const response = await this.aiClient.chat.completions.create({
         model: 'gpt-4o',

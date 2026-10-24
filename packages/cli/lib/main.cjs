@@ -12,9 +12,12 @@ const HELP = `pullpilot ${version} — Pull Pilot code review on your machine
 
 Usage:
   pullpilot scan [path] [--group <id>] [--format text|json]  full-project audit with your coding agent
-  pullpilot review [target] [--format text|json] [--audience human|agent] [--timeout <minutes>]
+  pullpilot review [target] [--investigate] [--format text|json] [--audience human|agent] [--timeout <minutes>]
   pullpilot llm test
   pullpilot rules check <path> [--format text|json]  inspect selection without calling a model
+  pullpilot context find <keyword>              find eligible context files (no model call)
+  pullpilot context search <text> [--path <dir>] search source for your coding agent
+  pullpilot context read <path> [--start-line N --end-line N]  read numbered source
   pullpilot config set <key> <value>      keys: ${config.KEYS.join(', ')}  (use "-" to paste a secret)
   pullpilot config get|unset <key>
   pullpilot config show | path
@@ -33,7 +36,7 @@ or the provider's own key variable (ANTHROPIC_API_KEY, OPENAI_API_KEY, ...).
 
 class UsageError extends Error {}
 
-const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--path': 'scanPath', '--group': 'group' };
+const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--path': 'scanPath', '--group': 'group', '--start-line': 'startLine', '--end-line': 'endLine' };
 
 function parseArgs(argv) {
   const positional = [];
@@ -44,6 +47,7 @@ function parseArgs(argv) {
     if (arg === '--') { paths.push(...argv.slice(i + 1)); break; }
     if (arg === '--help' || arg === '-h') { options.help = true; continue; }
     if (arg === '--version' || arg === '-v') { options.version = true; continue; }
+    if (arg === '--investigate') { options.investigate = true; continue; }
     const [flag, inline] = arg.startsWith('--') && arg.includes('=') ? [arg.slice(0, arg.indexOf('=')), arg.slice(arg.indexOf('=') + 1)] : [arg, undefined];
     if (FLAGS[flag]) {
       const value = inline ?? argv[++i];
@@ -134,8 +138,10 @@ async function runReview(options, io) {
   const collected = git.collectDiff(root, options);
   const { settings, provider, model } = buildProvider(io, backend);
   const progress = audience === 'human' && format === 'text' ? message => io.stderr.write(`• ${message}\n`) : () => {};
+  const signal = AbortSignal.timeout(minutes * 60_000);
+  const investigation = options.investigate ? require('./investigation.cjs').createLocalInvestigation({ backend, root, collected, aiprConfig, signal }) : undefined;
   const result = await engine.reviewDiff({ backend, provider, diff: collected.diff, aiprConfig,
-    signal: AbortSignal.timeout(minutes * 60_000), env: io.env, onProgress: progress });
+    signal, env: io.env, onProgress: progress, investigationForGroup: investigation ? () => investigation.forGroup() : undefined });
   const payload = { collected, result, provider: settings.provider, model, rulesFile };
   io.stdout.write(format === 'json' ? formatJson(payload) : formatText(payload));
   return result.failures.length ? 1 : 0;
@@ -149,6 +155,23 @@ async function runLlmTest(io) {
   await provider.analyzeCode(sample, [], undefined, { signal: AbortSignal.timeout(90_000) });
   io.stdout.write(`OK: ${settings.provider} answered with a valid review.\n`);
   return 0;
+}
+
+async function runContext(positional, options, io) {
+  const [action, value] = positional;
+  const names = { find: 'find_files', search: 'search_code', read: 'read_file' };
+  if (!Object.hasOwn(names, action) || !value || positional.length !== 2) throw new UsageError('Usage: pullpilot context find|search|read <value>');
+  const { backend, root, aiprConfig } = prepare(io);
+  const collected = git.collectDiff(root, options), signal = AbortSignal.timeout(30000);
+  const tools = require('./investigation.cjs').createLocalInvestigation({ backend, root, aiprConfig, collected, signal }).forGroup();
+  const input = action === 'read' ? { path: value,
+    ...(options.startLine !== undefined ? { startLine: Number(options.startLine) } : {}),
+    ...(options.endLine !== undefined ? { endLine: Number(options.endLine) } : {}) }
+    : { query: value, ...(options.scanPath ? { pathPrefix: options.scanPath } : {}) };
+  const result = await tools.execute(names[action], input, signal);
+  // JSON includes partial/error status; this command never claims files reviewed.
+  io.stdout.write(result.isError ? JSON.stringify({ error: result.content, partial: true, reason: result.reason }) + '\n' : result.content + '\n');
+  return result.isError ? 1 : 0;
 }
 
 function runDelegate(positional, options, paths, io) {
@@ -209,9 +232,13 @@ async function main(argv, io) {
     if (options.version) { io.stdout.write(`${version}\n`); return 0; }
     const [command, ...rest] = positional;
     if (options.help || !command || command === 'help') { io.stdout.write(HELP); return 0; }
+    if (options.investigate && command !== 'review') throw new UsageError('--investigate applies only to review.');
+    if ((options.startLine !== undefined || options.endLine !== undefined) && !(command === 'context' && rest[0] === 'read')) throw new UsageError('Line ranges apply only to context read.');
     if (command === 'scan') return runScan(rest, options, paths, io);
-    if ((options.scanPath || options.group) && !(command === 'delegate' && rest[0] === 'scan')) throw new UsageError('--path and --group apply only to scan.');
+    if ((options.scanPath || options.group) && !(command === 'delegate' && rest[0] === 'scan')
+      && !(command === 'context' && rest[0] === 'search' && !options.group)) throw new UsageError('--path and --group apply only to scan; context search also accepts --path.');
     if (command === 'review') return await runReview(options, io);
+    if (command === 'context') return await runContext(positional.slice(1), options, io);
     if (command === 'config') return await runConfig(rest, io);
     if (command === 'rules') return runRules(rest, options, io);
     if (command === 'llm' && rest[0] === 'test') return await runLlmTest(io);

@@ -29,7 +29,12 @@ downloads and source builds are documented here for maintainers rather than
 offered in the website setup flow. This source update still needs the
 normal frontend deployment before it appears on the production website.
 
-The last command creates `dist/releases/pullpilot-1.1.1.tgz` and `SHA256SUMS`. The `prepack` hook
+The current **unpublished 1.2.0 candidate** adds all-provider investigation,
+`review --investigate`, keyless agent `context` commands and selectable OpenAI
+Responses/Codex API models. npm 1.1.1 remains the verified public release until
+the candidate is separately published and verified. See [investigation](hosted-investigation.md).
+
+The last command creates `dist/releases/pullpilot-1.2.0.tgz` and `SHA256SUMS`. The `prepack` hook
 rebuilds the engine from source each time. `files` in `packages/cli/package.json`
 restricts the archive to the executable, runtime CLI files, engine, README and
 license. Build scripts, tests, credentials and server deployment files are not
@@ -108,7 +113,7 @@ The old `@aipr/cli` name required ownership of an unverified npm organization.
 The public registry returned 404 for `pullpilot` during preparation; that is
 not a reservation or a guarantee npm will accept the first publication.
 
-### First publication (PowerShell)
+### Publish the current candidate (PowerShell)
 
 1. Create an npm account at https://www.npmjs.com/signup, verify the email and
    enable two-factor authentication in npm's account settings.
@@ -124,13 +129,13 @@ npm.cmd whoami --registry=https://registry.npmjs.org/
    inspect npm's publication preview:
 
 ```powershell
-npm.cmd publish .\dist\releases\pullpilot-1.1.1.tgz --dry-run --access public --registry=https://registry.npmjs.org/
+npm.cmd publish .\dist\releases\pullpilot-1.2.0.tgz --dry-run --access public --registry=https://registry.npmjs.org/
 ```
 
 4. Publish the same verified archive. This command is the actual public write:
 
 ```powershell
-npm.cmd publish .\dist\releases\pullpilot-1.1.1.tgz --access public --registry=https://registry.npmjs.org/
+npm.cmd publish .\dist\releases\pullpilot-1.2.0.tgz --access public --registry=https://registry.npmjs.org/
 ```
 
 Finish npm's authentication/2FA challenge if requested. A successful dry run
@@ -141,7 +146,7 @@ does not verify login, name acceptance or publishing permission. Never use
    installation smoke check outside the checkout before changing the website:
 
 ```powershell
-npm.cmd view pullpilot@1.1.1 name version dist.integrity --registry=https://registry.npmjs.org/
+npm.cmd view pullpilot@1.2.0 name version dist.integrity --registry=https://registry.npmjs.org/
 npm.cmd install -g pullpilot
 pullpilot.cmd --version
 ```
@@ -161,7 +166,7 @@ Both packages expose the same command, so npm can otherwise report `EEXIST`.
 Increment `packages/cli/package.json`, refresh the root lockfile, run the checks,
 and publish the newly named archive. The GitLab archive publisher derives its
 filename from the current package name; the next GitLab asset will be
-`pullpilot-1.1.1.tgz`, not the old `aipr-cli-*` filename. Old release URLs stay
+`pullpilot-1.2.0.tgz`, not the old `aipr-cli-*` filename. Old release URLs stay
 unchanged. Update tag and filename examples above when creating a new release.
 
 After the first manual publication, npm supports GitLab.com shared-runner

@@ -1,19 +1,34 @@
-# Hosted code investigation (first rollout)
+# Code investigation across providers and local workflows
 
-The opt-in Claude reviewer can request additional repository information while
+Every configured provider can request additional repository information while
 reviewing a group, rather than relying only on preselected JS/TS import context.
-This is implemented with Claude's native tool-use messages. The existing diff,
+Provider adapters share one bounded loop. The existing diff,
 rules, related context and final changed-line evidence checks remain in force.
+
+| Provider | Tool protocol |
+| --- | --- |
+| OpenAI, including configured Codex API models | Responses function calls; reasoning items retained |
+| Claude | Native tool-use/tool-result blocks |
+| Gemini | Native function calls/responses; thought signatures retained |
+| Grok, Groq, DeepSeek | OpenAI-compatible Chat Completions tools |
+| Ollama / compatible local server | OpenAI-compatible Chat Completions tools |
+
+Support depends on the chosen model and endpoint supporting tools. An explicit
+unsupported-tools rejection fails clearly; there is no silent single-pass retry
+or claim that investigation ran. Existing provider credentials and endpoint
+validation remain in force. Tests use mocked SDK responses only.
 
 ## Enable
 
 Set `REVIEW_INVESTIGATION_ENABLED=true` in the worker deployment environment.
 The production Compose file passes it to both API and worker containers. It is
 false by default. The saved review plan freezes this choice for that job; old
-plans and providers other than `CLAUDE` retain single-pass review. The repository
+plans retain their saved single-pass choice. The repository
 must also have `context.enabled: true` in its effective `.aipr.yml` configuration.
-Use the existing Claude key in the user's vault. Delegated local reviews and the
-published npm package are not changed or republished by this backend rollout.
+Use the user's existing provider vault settings. Ollama uses its configured
+server/model without a cloud API key. Set `OPENAI_MODEL` to an available
+Responses-compatible model ID to select a Codex API model; blank retains gpt-4o.
+This uses OpenAI API access, never Codex subscription tokens.
 
 Deploy backend, worker and web together; there is no database migration. Cancel
 in-flight investigations if an immediate stop is needed. Disabling the flag
@@ -22,11 +37,11 @@ affects newly planned jobs, not the frozen choices of jobs already in progress.
 ## Flow
 
 1. Existing grouping and owner-rule resolution freeze the input.
-2. Claude receives the diff, context and three tools: `find_files`, `search_code`
+2. The selected model receives the diff, context and three tools: `find_files`, `search_code`
    and `read_file`.
 3. The worker executes read-only requests against the exact frozen HEAD SHA.
 4. Each tool result is sent back as an untrusted native tool-result message.
-5. Claude returns the usual schemaVersion 2 findings. Only assigned changed
+5. The model returns the usual schemaVersion 2 findings. Only assigned changed
    lines may be cited as finding references. Additional code is background.
 6. Existing finding normalization, evidence validation and comment delivery run.
 
@@ -83,6 +98,45 @@ Fresh downloads are capped per attempt; a retry may need to read files again for
 new tool calls. No raw source, prompt, key or upstream error is added to logs or
 numeric coverage. Other tools are unavailable even if repository text requests them.
 
+## Local CLI and keyless Codex/Claude Code
+
+These commands are new in the **1.2.0 source candidate**, not the already
+published npm 1.1.1 release. Build/package this source or publish 1.2.0 before
+instructing users to run them. The published release has not been overwritten.
+
+For a configured provider (including tool-capable local Ollama models):
+
+```sh
+pullpilot review --investigate --format json
+pullpilot review --from main --to HEAD --investigate
+```
+
+The flag is explicit to avoid adding requests/cost to ordinary local reviews.
+The repository's `context.enabled: false` opt-out also blocks local investigation
+and keyless context reads until the owner enables it.
+Commit and range context reads use the resolved target's Git blobs, never newer
+workspace contents. Workspace context uses bounded regular-file reads, respects
+Git ignores and repository policy, checks for symlinks/escape paths, and stops
+if the working-tree diff changes. Local transcripts/receipts are memory-only,
+not stored in a database or written to disk. Source read/cache ceilings are
+shared across the invocation; model conversation limits apply per group.
+
+Codex, Claude Code and other terminal-capable coding agents can use their own
+model access with **no separate provider key**:
+
+```sh
+pullpilot context find payment
+pullpilot context search processPayment --path src
+pullpilot context read src/payment.ts --start-line 10 --end-line 80
+```
+
+The agent chooses follow-up investigations itself. These commands execute no
+model requests and return JSON with partial/error indicators; they enforce the
+same read-only policy. Pass the same `--commit` or `--from/--to` flags as the
+review. `delegate rules` supplies this workflow automatically. Existing
+`scan ... --group ...` still supplies full-file audit groups; context reads are
+additional background, not proof that files were reviewed.
+
 ## Verification and rollout
 
 Mocked tests cover the provider-to-tool-to-final-review path, exact SHA reads,
@@ -94,4 +148,7 @@ API usage, false positives and latency. No accuracy improvement is claimed from
 the mocked tests alone. Enable on a small worker deployment first and monitor
 partial reasons, GitHub API pressure and model usage.
 
-Provider contract: [Claude client tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools).
+Provider contracts: [OpenAI function calling](https://developers.openai.com/api/docs/guides/function-calling),
+[Claude client tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools),
+[Gemini functions](https://ai.google.dev/gemini-api/docs/function-calling),
+[Ollama compatibility](https://docs.ollama.com/api/openai-compatibility).

@@ -5,6 +5,7 @@ export const MAX_AI_OUTPUT_TOKENS = 8192;
 export const MAX_AI_FINDINGS = 10;
 
 const messages = {
+  'ai-tools-unsupported': 'The selected model or endpoint does not support the investigation tool protocol. Select a tool-capable model, or explicitly disable investigation for an ordinary review. No investigation was claimed.',
   'ai-investigation-incomplete': 'The AI investigation stopped without a complete final review. No clean review was recorded. Check review coverage before retrying manually.',
   'ai-review-group-limit': 'This change needs more AI review groups than the configured limit. No groups were dispatched. Split the PR or ask the deployment administrator to adjust REVIEW_MAX_GROUPS.',
   'ai-invalid-configuration': 'The AI provider endpoint is misconfigured. Each provider requires its own endpoint settings and credentials. Contact the deployment administrator before starting another review.',

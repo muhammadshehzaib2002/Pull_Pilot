@@ -49,7 +49,7 @@ function createProvider(settings, backend, env = process.env) {
 
 /** Best-effort model label for output; the provider decides the real model. */
 function modelLabel(settings, env = process.env) {
-  if (settings.provider === 'OPENAI') return 'gpt-4o';
+  if (settings.provider === 'OPENAI') return env.OPENAI_MODEL || settings.model || 'gpt-4o';
   const variable = MODEL_ENV[settings.provider];
   return (variable && env[variable]) || settings.model || 'provider default';
 }
@@ -62,7 +62,7 @@ function severityRank(backend) {
  * Same pipeline as the server worker, minus GitHub delivery, dashboard rules and
  * repository context discovery: filter, security probes, grouped AI review, merge.
  */
-async function reviewDiff({ backend, provider, diff, aiprConfig, signal, env = process.env, onProgress = () => {} }) {
+async function reviewDiff({ backend, provider, diff, aiprConfig, signal, env = process.env, onProgress = () => {}, investigationForGroup }) {
   const { DiffFilterService } = backend('services/diff-filter.service.js');
   const { runSecurityProbes } = backend('services/security/run-probes.js');
   const { deduplicate } = backend('services/ai/finding-dedup.service.js');
@@ -89,8 +89,16 @@ async function reviewDiff({ backend, provider, diff, aiprConfig, signal, env = p
     onProgress(`Reviewing ${group.paths.join(', ')} (${index + 1}/${plan.groups.length})`);
     try {
       const resolved = resolvedRules[group.id];
+      const investigation = investigationForGroup?.(group.id);
+      let report;
       const found = await provider.analyzeCode(group.diff, resolved.ownerRules,
-        grouping.contextForReviewGroup(undefined, group), { signal, reviewGuidance: resolved.guidance });
+        grouping.contextForReviewGroup(undefined, group), { signal, reviewGuidance: resolved.guidance,
+          ...(investigation ? { investigation: { ...investigation, onComplete: value => {
+            report = value;
+            coverage.investigations = [...(coverage.investigations || []), { ...value, groupId: group.id }];
+          } } } : {}) });
+      await investigation?.beforeTurn();
+      if (investigation && !report) throw new Error('The selected provider did not complete the investigation protocol.');
       modelFindings.push(...found);
       for (const file of coverage.files) if (file.groupId === group.id) file.status = 'REVIEWED';
     } catch (error) {

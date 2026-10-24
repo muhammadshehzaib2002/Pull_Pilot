@@ -4,6 +4,7 @@ import { type ReviewContext } from '../context-prompt';
 import { AiRequestError, assertAiCompletion, MAX_AI_OUTPUT_TOKENS, parseAiJson, throwAiError } from '../ai-request-policy';
 import { observeUsage, tokenCount } from '../usage';
 import { assertProviderPromptBudget } from '../prompt-budget';
+import { runGeminiInvestigation } from '../gemini-investigation';
 
 export class GeminiProvider extends BaseAiProvider {
   private aiClient: GoogleGenerativeAI;
@@ -14,7 +15,11 @@ export class GeminiProvider extends BaseAiProvider {
   }
 
   async analyzeCode(diff: string, customRules: string[] = [], context?: ReviewContext, options?: AnalyzeOptions): Promise<AiSuggestion[]> {
-    const request = this.prepareReview('GEMINI', diff, customRules, context, options);
+    const request = this.prepareReview('GEMINI', diff, customRules, context, options, options?.investigation ? 32 * 1024 : 0);
+    if (options?.investigation) {
+      const result = await runGeminiInvestigation({ client: this.aiClient, model: process.env.GEMINI_MODEL || 'gemini-2.5-flash', request, options: options.investigation });
+      return this.reviewResponse(result.raw, diff, context, result.maxContextChars);
+    }
     const parsed = await this.completeJson(request);
     return this.reviewResponse(parsed, diff, context, request.maxContextChars);
   }

@@ -23,11 +23,12 @@ test('invalid keys, providers and URLs are refused without writing', t => {
   assert.equal(fs.existsSync(config.configPath(env)), false);
 });
 
-test('a model cannot be set for OpenAI, whose model is fixed', t => {
+test('an OpenAI Responses model can be selected for API review', t => {
   const env = { PULLPILOT_CONFIG_DIR: tempConfigDir(t) };
   config.setValue('provider', 'OPENAI', env);
-  assert.throws(() => config.setValue('model', 'gpt-5', env), /fixed model/);
-  assert.equal(config.readConfig(env).model, undefined);
+  assert.equal(config.setValue('model', 'configured-codex-model', env), 'configured-codex-model');
+  assert.equal(config.resolveSettings(env).model, 'configured-codex-model');
+  assert.equal(config.readConfig(env).model, 'configured-codex-model');
 });
 
 test('environment overrides the file, PULLPILOT_API_KEY first', t => {

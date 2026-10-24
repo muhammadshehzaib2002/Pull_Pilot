@@ -13,9 +13,9 @@ const KEY_ENV = {
   GROK: ['XAI_API_KEY', 'GROK_API_KEY'], GROQ: ['GROQ_API_KEY'], DEEPSEEK: ['DEEPSEEK_API_KEY'], OLLAMA: [],
 };
 
-/** Backend variable that sets each provider's model; OpenAI's model is fixed in the backend. */
+/** Backend variable that sets each provider's model. */
 const MODEL_ENV = {
-  OPENAI: null, GEMINI: 'GEMINI_MODEL', CLAUDE: 'CLAUDE_MODEL', GROK: 'GROK_MODEL',
+  OPENAI: 'OPENAI_MODEL', GEMINI: 'GEMINI_MODEL', CLAUDE: 'CLAUDE_MODEL', GROK: 'GROK_MODEL',
   GROQ: 'GROQ_MODEL', DEEPSEEK: 'DEEPSEEK_MODEL', OLLAMA: 'OLLAMA_MODEL',
 };
 

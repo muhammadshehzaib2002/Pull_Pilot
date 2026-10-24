@@ -75,7 +75,7 @@ type GroupedReviewPlan = Omit<AnalysisSnapshot, 'rawSuggestions' | 'reviewCovera
   promptGuidelines: string[];
   resolvedRules?: Record<string, ResolvedRules>;
 };
-const reviewModels = () => ({ openai: 'gpt-4o', claude: CLAUDE_MODEL, grok: GROK_MODEL,
+const reviewModels = () => ({ openai: process.env.OPENAI_MODEL || 'gpt-4o', claude: CLAUDE_MODEL, grok: GROK_MODEL,
   groq: GROQ_MODEL, deepseek: DEEPSEEK_MODEL, ollama: OLLAMA_MODEL,
   gemini: process.env.GEMINI_MODEL || 'gemini-2.5-flash' });
 type CompletedAnalysis = { artifact: FrozenReview; summaryBase: string; reviewedDiff: string };
@@ -513,7 +513,7 @@ export const analysisWorker = new Worker(
             return aiDriver.analyzeCode(diff, rules, context, options);
           } },
           context: frozenPlan.reviewContext,
-          ...(frozenPlan.investigationEnabled && frozenPlan.provider === 'CLAUDE' ? {
+          ...(frozenPlan.investigationEnabled ? {
             investigationForGroup: (groupId: string) => {
               const checkAccess = async () => {
                 await assertNotSuperseded();

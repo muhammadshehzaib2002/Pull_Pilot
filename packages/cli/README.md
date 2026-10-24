@@ -19,10 +19,10 @@ no provider API key. Claude Code/Codex delegated reviews use your agent's model.
 
 Download the `.tgz` archive and `SHA256SUMS` from a published
 [GitLab CLI release](https://gitlab.com/muhammadshehzaib/pull_pilot/-/releases),
-then install the exact downloaded filename. For the 1.1.1 package:
+then install the exact downloaded filename. For the 1.2.0 source candidate:
 
 ```sh
-npm install -g ./pullpilot-1.1.1.tgz
+npm install -g ./pullpilot-1.2.0.tgz
 pullpilot --version
 ```
 
@@ -49,17 +49,59 @@ for the Claude Code and Codex plugins.
 
 ## Review with a configured provider
 
+The following investigation/context commands are new in the 1.2.0 source
+candidate. They are not in the published npm 1.1.1 release until 1.2.0 is published.
+
 ```sh
 pullpilot config set provider CLAUDE
 pullpilot config set api_key -
 pullpilot review
 pullpilot review --from main --to HEAD --format json
+pullpilot review --investigate --format json
 ```
 
 Paste the provider key at the prompt. Other providers are OPENAI, GEMINI,
 GROK, GROQ, DEEPSEEK and OLLAMA. Ollama uses `model` and `ollama_url` settings
 instead of a provider key. `pullpilot llm test` sends a small live test review
 to the configured provider.
+
+`--investigate` lets the selected model find files, search literal source and
+read numbered lines while reviewing. Every provider supports the protocol;
+the chosen model/server must support tools. Unsupported tools fail clearly,
+without silently retrying as an ordinary review. Additional requests can add
+cost and latency. Source/exclusion limits and incomplete investigation appear
+in text output and JSON coverage.
+
+For a tool-capable model already available on your Ollama server:
+
+```sh
+pullpilot config set provider OLLAMA
+pullpilot config set model qwen3
+pullpilot config set ollama_url http://localhost:11434/v1
+pullpilot review --investigate
+```
+
+No cloud API key is needed for local Ollama. For OpenAI, `pullpilot config set
+model <available-model-id>` selects a Responses-compatible model, including
+Codex API models your API account can access. This uses your API credentials;
+it does not use Codex subscription sign-in tokens. Delegated Codex reviews use
+the coding agent's own access and need no separate provider key.
+
+### Keyless investigation for Claude Code and Codex
+
+Your coding agent can investigate through these bounded commands:
+
+```sh
+pullpilot context find payment
+pullpilot context search processPayment --path src
+pullpilot context read src/payment.ts --start-line 10 --end-line 80
+```
+
+Use the same `--commit` or `--from/--to` flags as the review. Context commands
+return JSON and never call a model or require a provider key. Repository ignores,
+sensitive-file exclusions and limits apply. For full-project scans, these commands
+can supply additional background; the agent still reports reviewed/skipped/pending
+coverage itself. In PowerShell use `pullpilot.cmd`.
 
 Local reviews honor `.aipr.yml` and run diff-based security checks. They do not
 include the hosted GitHub App's repository context discovery, dashboard rules,

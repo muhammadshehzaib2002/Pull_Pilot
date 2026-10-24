@@ -1,5 +1,5 @@
 import picomatch from 'picomatch';
-import type { GitHubService, RepoTreeEntry } from './github.service';
+import type { GitHubService, RepoTreeEntry, RepoTreeResult } from './github.service';
 import { SCANNER_SOURCE_EXTENSIONS, CONTEXT_EXCLUDED_SEGMENTS } from '../utils/constants';
 import { withContextSignal } from './context-discovery-types';
 import type { InvestigationReason, InvestigationToolResult } from './ai/investigation-types';
@@ -20,12 +20,23 @@ export function createReviewInvestigationTools(input: {
   beforeRead(): Promise<void>;
 }) {
   if (!/^[a-f0-9]{40}$/i.test(input.headSha)) throw new Error('Investigation requires an exact commit SHA');
+  return createRepositoryInvestigationTools({ snapshot: input.headSha, ignore: input.ignore, beforeRead: input.beforeRead,
+    getTree: signal => input.github.getTree(input.owner, input.repo, input.headSha, signal),
+    getFileContent: (path, signal) => input.github.getFileContent(input.owner, input.repo, path, input.headSha, signal) });
+}
+
+/** The same policy/limits work over hosted exact-HEAD reads and local snapshots. */
+export function createRepositoryInvestigationTools(input: {
+  snapshot: string; ignore: string[]; beforeRead(): Promise<void>;
+  getTree(signal: AbortSignal): Promise<RepoTreeResult | null>;
+  getFileContent(path: string, signal: AbortSignal): Promise<string | null>;
+}) {
   const ignored = picomatch(input.ignore, { dot: true });
   let inventory: RepoTreeEntry[] | undefined, treePartial = false, downloads = 0, sourceBytes = 0;
   const bodies = new Map<string, string | null>();
   async function files(signal: AbortSignal) {
     if (inventory) return inventory;
-    const tree = await withContextSignal(input.github.getTree(input.owner, input.repo, input.headSha, signal), signal);
+    const tree = await withContextSignal(input.getTree(signal), signal);
     if (!tree) throw new Error('inventory unavailable');
     treePartial = tree.truncated || tree.files.length > 10000;
     inventory = tree.files.slice(0, 10000).filter(file => safePath(file.path)
@@ -41,7 +52,7 @@ export function createReviewInvestigationTools(input: {
     if (bodies.has(file.path)) return bodies.get(file.path)!;
     if (downloads >= MAX_DOWNLOADS || sourceBytes + file.size > MAX_SOURCE_BYTES) return undefined;
     downloads++;
-    const content = await withContextSignal(input.github.getFileContent(input.owner, input.repo, file.path, input.headSha, signal), signal);
+    const content = await withContextSignal(input.getFileContent(file.path, signal), signal);
     if (content === null || content.includes('\0') || Buffer.byteLength(content, 'utf8') > MAX_FILE_BYTES) {
       bodies.set(file.path, null); return null;
     }
@@ -50,7 +61,7 @@ export function createReviewInvestigationTools(input: {
     bodies.set(file.path, content); return content;
   }
   function result(data: unknown, reason?: InvestigationReason): InvestigationToolResult {
-    return { content: JSON.stringify({ headSha: input.headSha, data, partial: Boolean(reason), ...(reason ? { reason } : {}) }),
+    return { content: JSON.stringify({ snapshot: input.snapshot, data, partial: Boolean(reason), ...(reason ? { reason } : {}) }),
       ...(reason ? { partial: true, reason } : {}) };
   }
   function bounded(lines: unknown[], next: unknown) {

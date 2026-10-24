@@ -36,7 +36,7 @@ git clone https://gitlab.com/muhammadshehzaib/pull_pilot.git pull-pilot
 cd pull-pilot
 npm ci --ignore-scripts
 npm run cli:pack
-npm install -g ./dist/releases/pullpilot-1.1.1.tgz
+npm install -g ./dist/releases/pullpilot-1.2.0.tgz
 pullpilot --version
 ```
 

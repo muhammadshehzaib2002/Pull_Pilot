@@ -79,7 +79,7 @@ describe('hosted Claude investigation loop', () => {
   it('does not dispatch after cancellation, does not weaken prompt limits, and defaults off', async () => {
     expect(investigationEnabled('CLAUDE', {})).toBe(false);
     expect(investigationEnabled('CLAUDE', { REVIEW_INVESTIGATION_ENABLED: 'true' })).toBe(true);
-    expect(investigationEnabled('OPENAI', { REVIEW_INVESTIGATION_ENABLED: 'true' })).toBe(false);
+    expect(investigationEnabled('OPENAI', { REVIEW_INVESTIGATION_ENABLED: 'true' })).toBe(true);
     const abort = new AbortController(); abort.abort();
     await expect(new ClaudeProvider('fixture').analyzeCode(diff, [], undefined, { investigation: options().value, signal: abort.signal })).rejects.toThrow();
     expect(create).not.toHaveBeenCalled();

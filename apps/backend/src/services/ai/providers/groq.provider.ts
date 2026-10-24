@@ -6,6 +6,7 @@ import { AiRequestError, assertAiCompletion, MAX_AI_OUTPUT_TOKENS, parseAiJson, 
 import { observeUsage, tokenCount } from '../usage';
 import { assertProviderPromptBudget } from '../prompt-budget';
 import { assertProviderEndpoint } from '../provider-endpoint';
+import { runChatInvestigation } from '../chat-investigation';
 
 export class GroqProvider extends BaseAiProvider {
   private aiClient: OpenAI;
@@ -18,7 +19,11 @@ export class GroqProvider extends BaseAiProvider {
   }
 
   async analyzeCode(diff: string, customRules: string[] = [], context?: ReviewContext, options?: AnalyzeOptions): Promise<AiSuggestion[]> {
-    const request = this.prepareReview('GROQ', diff, customRules, context, options);
+    const request = this.prepareReview('GROQ', diff, customRules, context, options, options?.investigation ? 32 * 1024 : 0);
+    if (options?.investigation) {
+      const result = await runChatInvestigation({ provider: 'GROQ', label: 'Groq', client: this.aiClient, model: GROQ_MODEL, request, options: options.investigation });
+      return this.reviewResponse(result.raw, diff, context, result.maxContextChars);
+    }
     const parsed = await this.completeJson(request);
     return this.reviewResponse(parsed, diff, context, request.maxContextChars);
   }
