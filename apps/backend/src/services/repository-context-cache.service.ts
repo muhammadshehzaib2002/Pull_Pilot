@@ -54,6 +54,9 @@ export class RepositoryContextCache {
     const dirs = segments.slice(0, -1);
     if (dirs.some((s) => s.startsWith('.') && s !== '.' && s !== '..')) return false;
 
+    // Pinned module identity is parsed under the same cache/download budget.
+    if (segments.at(-1) === 'go.mod') return true;
+
     const dot = path.lastIndexOf('.');
     if (dot === -1) return false;
     return CONTEXT_SOURCE_EXTENSIONS.has(path.slice(dot).toLowerCase());

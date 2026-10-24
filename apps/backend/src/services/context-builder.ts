@@ -99,8 +99,9 @@ export async function buildReviewContext(input: BuildReviewContextInput): Promis
     // Ignored targets do not contribute edges, but are not resolution failures.
     const resolutionPaths = buildFileIndex(tree.files.filter(file => RepositoryContextCache.isContextCandidate(file.path, 0)).map(file => file.path));
     for (const [path, entry] of index.imports) for (const specifier of entry.specifiers) {
-      if (resolveContextImport(specifier, path, resolutionPaths, aliases).unsupported) reasons.add('UNRESOLVED_IMPORT');
+      if (resolveContextImport(specifier, path, resolutionPaths, aliases, index.imports).unsupported) reasons.add('UNRESOLVED_IMPORT');
     }
+    if (changed.some(path => path.endsWith('.go')) && tree.files.some(file => file.path.endsWith('go.work'))) reasons.add('UNSUPPORTED_RESOLUTION');
     const walk = selectContextFiles({ changedPaths: changed, contents: index.contents,
       indexedImports: index.imports, allPaths: files.map(file => file.path), aliases,
       maxHops: config.max_hops, maxFiles: Math.max(0, config.max_files - (sourceContext?.fileCount ?? 0)) });

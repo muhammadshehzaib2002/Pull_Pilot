@@ -47,3 +47,41 @@ describe('Python context imports', () => {
     expect(importsForPath({ ...bundle, variants: { python: { specifiers: null } as never } }, 'a.py')).toBeUndefined();
   });
 });
+
+describe('Go context imports', () => {
+  const sources = new Map([
+    ['go.mod', 'module example.com/shop\n\ngo 1.23\n'],
+    ['payment/pay.go', 'package payment\nfunc Pay() {}'],
+    ['payment/store.go', 'package payment\nfunc Save() {}'],
+    ['payment/pay_test.go', 'package payment\nfunc TestPay() {}'],
+    ['routes/main.go', 'package routes\nimport p "example.com/shop/payment"\nfunc Run() { p.Pay() }'],
+    ['nested/go.mod', 'module example.com/other'],
+    ['nested/main.go', 'package main\nimport "example.com/shop/payment"'],
+  ]);
+  const index = buildFileIndex([...sources.keys()]);
+  const parsed = new Map([...sources].map(([path, content]) => [path, inspectFileImports(content, path)]));
+  it('extracts import blocks and aliases without reading comments or strings', () => {
+    const result = inspectFileImports('package p\n// import "fake"\nimport (\n f "fmt"\n _ `net/http/pprof`\n)\nvar s = `import "nope"`', 'a.go');
+    expect(result.specifiers).toEqual(['fmt', 'net/http/pprof']);
+    expect(result.packageName).toBe('p');
+    expect(result.unsupported).toBe(false);
+  });
+  it('resolves all production files of a package using the nearest pinned module', () => {
+    expect(resolveContextImport('example.com/shop/payment', 'routes/main.go', index, null, parsed)).toEqual({ paths: ['payment/pay.go', 'payment/store.go'], unsupported: false });
+    expect(resolveContextImport('example.com/shop/payment', 'nested/main.go', index, null, parsed).paths).toEqual([]);
+    expect(resolveContextImport('fmt', 'routes/main.go', index, null, parsed).paths).toEqual([]);
+    expect(resolveContextImport('example.com/shop/payment', 'routes/main.go', index, null, new Map()).unsupported).toBe(true);
+  });
+  it('selects callers and labels implicit package neighbours without claiming usage', () => {
+    const result = selectContextFiles({ changedPaths: ['payment/pay.go'], contents: sources, indexedImports: parsed, allPaths: [...sources.keys()], aliases: null, maxHops: 1, maxFiles: 10 });
+    expect(result.candidates.find(file => file.path === 'routes/main.go')?.relation).toBe('CALLER');
+    expect(result.candidates.find(file => file.path === 'payment/store.go')).toMatchObject({ relation: 'PACKAGE', reasons: ['same language package (usage not verified)'] });
+    expect(result.candidates.map(file => file.path)).not.toContain('nested/main.go');
+  });
+  it('discloses build constraints, cgo, dot imports and replacement directives', () => {
+    expect(inspectFileImports('package p', 'a_linux_amd64.go').unsupported).toBe(true);
+    for (const source of ['//go:build linux\npackage p', 'package p\nimport "C"', 'package p\nimport . "fmt"']) expect(inspectFileImports(source, 'a.go').unsupported).toBe(true);
+    expect(inspectFileImports('module example.com/p\nreplace example.com/dep => ../dep', 'go.mod').unsupported).toBe(true);
+    expect(inspectFileImports('module ../outside', 'go.mod').moduleName).toBeUndefined();
+  });
+});

@@ -61,5 +61,8 @@ files independently of automatic import discovery.
 - Chunk 2: implemented 11 additional packs; 60 resolver tests and backend build passed.
 - Chunk 3: Python imports, conservative resolution, forward/reverse context,
   grouping and language-safe blob cache implemented; 149 focused tests passed.
-- Chunks 4–6: pending.
+- Chunk 4: Go module/package imports and labelled package neighbours implemented;
+  109 focused tests and backend build passed. Platform-dependent/cgo/replacement
+  resolution is disclosed as unsupported rather than inferred.
+- Chunks 5–6: pending.
 - GitHub delivery: plan push rejected with HTTP 403 (account suspended).

@@ -9,7 +9,7 @@ import { CONTEXT_RETENTION_HOURS, CONTEXT_INDEX_MAX_FILES, CONTEXT_INDEX_MAX_DOW
   CONTEXT_MAX_FILE_BYTES } from '../utils/constants';
 import { withContextSignal, type ContextDiscovery, type DiscoveryReason } from './context-discovery-types';
 
-export const IMPORT_PARSER_VERSION = 2;
+export const IMPORT_PARSER_VERSION = 3;
 export interface IndexedImports extends ImportBundle {}
 export interface ImportCache {
   getMany(repositoryId: string, shas: string[], signal: AbortSignal,
@@ -89,7 +89,9 @@ export async function buildImportIndex(input: {
   // cached work and use their download slots for previously missing blobs.
   const changed = new Set(input.changedPaths);
   const dirs = input.changedPaths.map(path => path.slice(0, path.lastIndexOf('/') + 1));
-  const priority = (path: string) => changed.has(path) ? 0 : dirs.some(dir => path.startsWith(dir)) ? 1 : 2;
+  const priority = (path: string) => changed.has(path) ? 0
+    : path.endsWith('go.mod') && input.changedPaths.some(file => file.endsWith('.go') && (path === 'go.mod' || file.startsWith(path.slice(0, -6)))) ? 1
+    : dirs.some(dir => path.startsWith(dir)) ? 1 : 2;
   const files = [...input.files].sort((a, b) => priority(a.path) - priority(b.path) || a.path.localeCompare(b.path)).slice(0, limits.maxFiles);
   if (files.length < input.files.length) reasons.add('FILE_LIMIT');
   try {

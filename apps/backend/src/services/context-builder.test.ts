@@ -84,6 +84,30 @@ function sourceFixture(sources: Record<string, string>, changedPaths: string[]) 
 }
 
 describe('buildReviewContext', () => {
+  it('uses a pinned go.mod, retrieves Go callers and avoids nested module guesses', async () => {
+    const f = sourceFixture({
+      'go.mod': 'module example.com/shop',
+      'payment/pay.go': 'package payment\nfunc Pay() {}',
+      'routes/main.go': 'package routes\nimport "example.com/shop/payment"',
+      'other/go.mod': 'module example.com/other',
+      'other/main.go': 'package main\nimport "example.com/shop/payment"',
+    }, ['payment/pay.go']);
+    const result = await buildReviewContext(f.input);
+    expect(result?.files.map(file => file.path)).toContain('routes/main.go');
+    expect(result?.files.map(file => file.path)).not.toContain('other/main.go');
+    expect(f.gh.getBlob.mock.calls.map(call => call[2])).toContain('go.mod');
+    expect(result?.discovery?.status).toBe('COMPLETE');
+  });
+  it('does not resolve Go module imports when manifest policy excludes module identity', async () => {
+    const f = sourceFixture({
+      'go.mod': 'module example.com/shop', 'payment/pay.go': 'package payment',
+      'routes/main.go': 'package routes\nimport "example.com/shop/payment"',
+    }, ['payment/pay.go']);
+    const result = await buildReviewContext({ ...f.input, ignore: ['go.mod'] });
+    expect(result?.files.map(file => file.path)).not.toContain('routes/main.go');
+    expect(result?.discovery?.reasons).toContain('UNRESOLVED_IMPORT');
+    expect(f.gh.getBlob.mock.calls.map(call => call[2])).not.toContain('go.mod');
+  });
   it('retrieves pinned Python callers while honoring exclusions and partial syntax', async () => {
     const f = sourceFixture({
       'src/app/pay.py': 'def pay(): pass',

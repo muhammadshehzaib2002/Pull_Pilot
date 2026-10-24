@@ -1,12 +1,14 @@
 import { posix } from 'node:path';
 import { inspectImports } from './import-extraction';
 import { resolveImportSpecifier, type PathAliases } from './import-graph.service';
+import { inspectGoImports, inspectGoModule, resolveGoImport, goPackagePeers } from './go-imports';
 
-export interface SourceImports { specifiers: string[]; unsupported: boolean; barrel: boolean }
+export interface SourceImports { specifiers: string[]; unsupported: boolean; barrel: boolean; packageName?: string; moduleName?: string }
 export interface ImportBundle extends SourceImports { variants?: Record<string, SourceImports> }
 export interface Resolution { paths: string[]; unsupported: boolean }
 const extension = (path: string) => posix.extname(path).toLowerCase();
-export const contextLanguage = (path: string) => ['.py', '.pyi'].includes(extension(path)) ? 'python' : 'javascript';
+export const contextLanguage = (path: string) => posix.basename(path) === 'go.mod' ? 'go-module'
+  : extension(path) === '.go' ? 'go' : ['.py', '.pyi'].includes(extension(path)) ? 'python' : 'javascript';
 
 /** Mask Python comments and strings without changing line boundaries. */
 function pythonCode(source: string): string {
@@ -44,16 +46,28 @@ export function inspectPythonImports(source: string): SourceImports {
 
 /** Cache a language-independent bundle: equal blobs can have different suffixes. */
 export function inspectImportBundle(source: string, barrel: boolean): ImportBundle {
-  return { ...inspectImports(source), barrel, variants: { python: inspectPythonImports(source) } };
+  return { ...inspectImports(source), barrel, variants: { python: inspectPythonImports(source), go: inspectGoImports(source), 'go-module': inspectGoModule(source) } };
 }
 export function importsForPath(bundle: ImportBundle, path: string): SourceImports | undefined {
   const language = contextLanguage(path);
   const value = language === 'javascript' ? bundle : bundle.variants?.[language];
-  return value && Array.isArray(value.specifiers) && value.specifiers.every(s => typeof s === 'string')
-    && typeof value.unsupported === 'boolean' && typeof value.barrel === 'boolean' ? value : undefined;
+  const valid = value && Array.isArray(value.specifiers) && value.specifiers.every(s => typeof s === 'string')
+    && typeof value.unsupported === 'boolean' && typeof value.barrel === 'boolean'
+    && (value.packageName === undefined || typeof value.packageName === 'string')
+    && (value.moduleName === undefined || typeof value.moduleName === 'string');
+  return valid ? sourcePathConstraints(value, path) : undefined;
+}
+function sourcePathConstraints(value: SourceImports, path: string): SourceImports {
+  const platform = /_(?:aix|android|darwin|dragonfly|freebsd|illumos|ios|js|linux|netbsd|openbsd|plan9|solaris|wasip1|windows|386|amd64|arm|arm64|loong64|mips|mipsle|mips64|mips64le|ppc64|ppc64le|riscv64|s390x|wasm)(?:_[a-z0-9]+)?(?:_test)?\.go$/;
+  return platform.test(path) ? { ...value, unsupported: true } : value;
 }
 export function inspectFileImports(source: string, path: string): SourceImports {
-  return contextLanguage(path) === 'python' ? inspectPythonImports(source) : { ...inspectImports(source), barrel: false };
+  switch (contextLanguage(path)) {
+    case 'python': return inspectPythonImports(source);
+    case 'go': return sourcePathConstraints(inspectGoImports(source), path);
+    case 'go-module': return inspectGoModule(source);
+    default: return { ...inspectImports(source), barrel: false };
+  }
 }
 
 function safeJoin(root: string, value: string): string | null {
@@ -108,9 +122,14 @@ function resolvePython(specifier: string, path: string, index: Map<string, strin
   return { paths: unique[0] ?? [], unsupported: Boolean(relative && !unique.length) };
 }
 
-export function resolveContextImport(specifier: string, path: string, index: Map<string, string>, aliases: PathAliases | null = null): Resolution {
+export function resolveContextImport(specifier: string, path: string, index: Map<string, string>, aliases: PathAliases | null = null, parsed?: Map<string, SourceImports>): Resolution {
   if (contextLanguage(path) === 'python') return resolvePython(specifier, path, index);
+  if (contextLanguage(path) === 'go') return resolveGoImport(specifier, path, index, parsed);
   const target = resolveImportSpecifier(specifier, path, index, aliases);
   const expected = specifier.startsWith('.') && !/\.(?:css|scss|json|svg|png)$/.test(specifier) || specifier.startsWith('@/');
   return { paths: target ? [target] : [], unsupported: !target && expected };
+}
+
+export function packagePeers(path: string, index: Map<string, string>, parsed: Map<string, SourceImports>): string[] {
+  return goPackagePeers(path, index, parsed);
 }

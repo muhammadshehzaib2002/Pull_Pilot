@@ -3,7 +3,7 @@ import {
   parsePathAliases,
   type PathAliases,
 } from './import-graph.service';
-import { inspectFileImports, resolveContextImport } from './language-imports';
+import { inspectFileImports, resolveContextImport, packagePeers } from './language-imports';
 import { isTestPath, matchesRelated } from './test-gap/test-discovery.service';
 import type { IndexedImports } from './repository-import-index.service';
 
@@ -20,7 +20,7 @@ export interface ContextCandidate {
   inDegree: number;
   /** True when the file only re-exports other modules and holds no logic. */
   isBarrel: boolean;
-  relation?: 'TEST' | 'CALLER' | 'DEPENDENCY' | 'TRANSITIVE' | 'LIKELY_TEST';
+  relation?: 'TEST' | 'CALLER' | 'DEPENDENCY' | 'TRANSITIVE' | 'LIKELY_TEST' | 'PACKAGE';
 }
 
 /** Inputs needed to walk out from the changed files. */
@@ -71,6 +71,7 @@ export function selectContextFiles(input: NeighbourWalkInput): NeighbourWalkResu
   const { changedPaths, contents, allPaths, aliases, maxHops, maxFiles } = input;
 
   const fileIndex = buildFileIndex(allPaths);
+  const parsed = input.indexedImports ?? new Map([...contents].map(([path, content]) => [path, inspectFileImports(content, path)]));
   const changed = new Set(changedPaths.filter((p) => fileIndex.has(p)));
 
   // Indexed imports contribute edges even when the source body has not been
@@ -83,8 +84,8 @@ export function selectContextFiles(input: NeighbourWalkInput): NeighbourWalkResu
   for (const path of readable) {
     const imports = new Set<string>();
 
-    for (const specifier of input.indexedImports?.get(path)?.specifiers ?? inspectFileImports(contents.get(path) ?? '', path).specifiers) {
-      for (const resolved of resolveContextImport(specifier, path, fileIndex, aliases).paths) {
+    for (const specifier of parsed.get(path)?.specifiers ?? []) {
+      for (const resolved of resolveContextImport(specifier, path, fileIndex, aliases, parsed).paths) {
       // A file importing itself is a cycle artefact, not a dependency.
       if (!resolved || resolved === path) continue;
       imports.add(resolved);
@@ -103,6 +104,13 @@ export function selectContextFiles(input: NeighbourWalkInput): NeighbourWalkResu
   }
 
   const hops = walkBfs(changed, forward, reverse, maxHops);
+  const packageMatched = new Set<string>();
+  for (const [source, hop] of [...hops]) {
+    if (hop >= maxHops) continue;
+    for (const peer of packagePeers(source, fileIndex, parsed)) {
+      if (!hops.has(peer)) { hops.set(peer, hop + 1); packageMatched.add(peer); }
+    }
+  }
   const nameMatched = new Set<string>();
   if (input.indexedImports && maxHops > 0) {
     const tests = allPaths.filter(isTestPath);
@@ -125,11 +133,12 @@ export function selectContextFiles(input: NeighbourWalkInput): NeighbourWalkResu
     candidates.push({
       path,
       hops: hop,
-      reasons: nameMatched.has(path) ? ['likely related test by filename and package (coverage not verified)'] : describeRelations(path, changed, forward, reverse),
+      reasons: packageMatched.has(path) ? ['same language package (usage not verified)']
+        : nameMatched.has(path) ? ['likely related test by filename and package (coverage not verified)'] : describeRelations(path, changed, forward, reverse),
       changedReach: countChangedReach(path, changed, forward, reverse),
       inDegree: reverse.get(path)?.size ?? 0,
       isBarrel: input.indexedImports?.get(path)?.barrel ?? isBarrelFile(contents.get(path) ?? ''),
-      relation: nameMatched.has(path) ? 'LIKELY_TEST' : isTestPath(path) ? 'TEST'
+      relation: packageMatched.has(path) ? 'PACKAGE' : nameMatched.has(path) ? 'LIKELY_TEST' : isTestPath(path) ? 'TEST'
         : (forward.get(path) ?? []).some(target => changed.has(target)) ? 'CALLER'
         : [...(reverse.get(path) ?? [])].some(from => changed.has(from)) ? 'DEPENDENCY' : 'TRANSITIVE',
     });
