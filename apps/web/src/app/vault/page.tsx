@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { Key, ShieldCheck, Trash2, Save } from 'lucide-react';
 import { Sidebar } from '../../components/Sidebar';
+import { WorkspaceLoading } from '../../components/WorkspaceLoading';
+import { WorkspaceHeader } from '../../components/WorkspaceHeader';
 import { useAuth } from '../../lib/useAuth';
 import { AuthUnavailable } from '../../components/AuthUnavailable';
 import { api } from '../../lib/api';
@@ -81,21 +83,16 @@ export default function VaultPage() {
   if (authError && !user) return <AuthUnavailable error={authError} retry={retryAuth} />;
 
   if (authLoading || !user) {
-    return <div style={{ padding: '3rem', color: 'var(--text-secondary)' }}>Loading…</div>;
+    return <WorkspaceLoading />;
   }
 
   return (
     <div className="dashboard-grid">
       <Sidebar user={user} />
-      <main className="main-content" style={{ maxWidth: 720 }}>
-        <header style={{ marginBottom: '2.5rem' }}>
-          <h1 className="page-title">
-            API Key Vault
-          </h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>
-            Your provider key is encrypted with AES-256-GCM before it is stored.
-          </p>
-        </header>
+      <main className="main-content main-content-form">
+        <WorkspaceHeader title="API Key Vault" eyebrow="YOUR PROVIDER, YOUR CHOICE">
+          Your provider key is encrypted with AES-256-GCM before it is stored.
+        </WorkspaceHeader>
 
         {vaultLoad === 'loading' && <p role="status">Loading your saved key…</p>}
         {vaultLoad === 'error' && <div className="glass-card" role="alert">

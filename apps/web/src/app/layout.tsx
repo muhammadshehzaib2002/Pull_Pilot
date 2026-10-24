@@ -13,6 +13,7 @@ import {
   absoluteUrl,
 } from "../config/brand";
 import "./globals.css";
+import "./workspace.css";
 import { NO_TRAINING_CLAIM } from "../config/privacy";
 import { ANALYTICS_SCRIPT_SRC, ANALYTICS_WEBSITE_ID } from "../config/analytics";
 

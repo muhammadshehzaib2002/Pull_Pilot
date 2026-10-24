@@ -1,6 +1,5 @@
-import Link from 'next/link';
-import { ArrowLeft, ShieldCheck } from 'lucide-react';
-import { BrandLogo } from '../../components/BrandLogo';
+import { ShieldCheck } from 'lucide-react';
+import { PublicPageShell } from '../../components/PublicPageShell';
 import { BRAND_NAME } from '../../config/brand';
 import { CODE_RETAIN_INDEFINITELY, retentionWindow } from '../../config/privacy';
 
@@ -12,30 +11,14 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#ffffff' }}>
-      {/* Floating Header */}
-      <header className="nav-pill-wrapper">
-        <nav className="nav-pill-container" style={{ position: 'relative' }}>
-          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', textDecoration: 'none' }}>
-            <BrandLogo size={28} />
-            <span style={{ fontSize: '0.84rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#0f172a' }}>
-              {BRAND_NAME}
-            </span>
-          </Link>
-          <Link href="/" className="btn-secondary-pill" style={{ fontSize: '0.84rem', padding: '0.45rem 1rem' }}>
-            <ArrowLeft size={14} /> Back to Home
-          </Link>
-        </nav>
-      </header>
-
-      <main className="legal-container">
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: '#10b981', marginBottom: '1rem' }}>
+    <PublicPageShell>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent)', marginBottom: '1rem' }}>
           <ShieldCheck size={18} />
-          <span className="section-label" style={{ color: '#10b981' }}>Data Privacy & Trust</span>
+          <span className="section-label" style={{ color: 'var(--accent)' }}>Data Privacy & Trust</span>
         </div>
 
-        <h1 style={{ fontSize: '2.5rem', marginBottom: '0.5rem', color: '#0f172a' }}>Privacy Policy</h1>
-        <p style={{ color: '#64748b', fontSize: '0.92rem', marginBottom: '2.5rem' }}>
+        <h1 className="public-page-title">Privacy Policy</h1>
+        <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginBottom: '2.5rem' }}>
           Last updated: September 1, 2026 • Effective immediately
         </p>
 
@@ -109,10 +92,9 @@ export default function PrivacyPage() {
 
           <h2>6. Contact Us</h2>
           <p>
-            If you have questions about this privacy policy or our data security practices, please contact us at <a href="mailto:privacy@shehzaib.com" style={{ color: '#2563eb', textDecoration: 'underline' }}>privacy@shehzaib.com</a>.
+            If you have questions about this privacy policy or our data security practices, please contact us at <a href="mailto:privacy@shehzaib.com" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>privacy@shehzaib.com</a>.
           </p>
         </div>
-      </main>
-    </div>
+    </PublicPageShell>
   );
 }

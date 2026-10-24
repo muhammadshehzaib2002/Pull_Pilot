@@ -29,7 +29,7 @@ const NAV: NavItem[] = [
   { href: '/vault', label: 'API Key Vault', Icon: Key },
 ];
 
-export function Sidebar({ user, isConnected, theme = 'light' }: SidebarProps) {
+export function Sidebar({ user, isConnected, theme = 'dark' }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [logoutError, setLogoutError] = useState<string | null>(null);
@@ -52,6 +52,7 @@ export function Sidebar({ user, isConnected, theme = 'light' }: SidebarProps) {
     <aside className="sidebar">
       <Link
         href="/dashboard"
+        className="sidebar-brand"
         style={{
           marginBottom: '2rem',
           padding: '0 0.75rem',
@@ -68,7 +69,7 @@ export function Sidebar({ user, isConnected, theme = 'light' }: SidebarProps) {
         </span>
       </Link>
 
-      <nav aria-label="Main navigation" style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+      <nav className="sidebar-nav" aria-label="Main navigation" style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
         {NAV.map(({ href, label, Icon }) => {
           const active = pathname?.startsWith(href);
           return (
@@ -77,6 +78,7 @@ export function Sidebar({ user, isConnected, theme = 'light' }: SidebarProps) {
               href={href}
               className="nav-link"
               data-active={active ? 'true' : 'false'}
+              aria-current={active ? 'page' : undefined}
             >
               <Icon size={16} strokeWidth={2} />
               <span>{label}</span>
@@ -85,7 +87,7 @@ export function Sidebar({ user, isConnected, theme = 'light' }: SidebarProps) {
         })}
       </nav>
 
-      <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+      <div className="sidebar-account" style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
         {typeof isConnected === 'boolean' && (
           <div className="status-badge" style={{ gap: '8px' }}>
             <div
@@ -104,6 +106,7 @@ export function Sidebar({ user, isConnected, theme = 'light' }: SidebarProps) {
             )}
             <div style={{ overflow: 'hidden' }}>
               <div
+                className="sidebar-username"
                 style={{
                   fontWeight: 500,
                   fontSize: '0.85rem',

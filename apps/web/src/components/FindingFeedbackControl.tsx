@@ -241,7 +241,7 @@ export function FindingFeedbackControl({
           </span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.35rem' }}>
           <button
             type="button"
             id={`accept-btn-${findingId}`}
@@ -374,7 +374,7 @@ export function FindingFeedbackControl({
           <div style={{ fontSize: '0.75rem', fontWeight: 600, marginBottom: '0.4rem', color: 'var(--text-primary)' }}>
             Select Rejection Reason:
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.35rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))', gap: '0.35rem' }}>
             {REJECTION_REASONS.map((r) => (
               <label
                 key={r.value}
@@ -432,7 +432,7 @@ export function FindingFeedbackControl({
                 borderRadius: '4px',
                 border: 'none',
                 background: 'var(--danger, #ef4444)',
-                color: '#fff',
+                color: 'var(--on-primary)',
                 cursor: saving ? 'default' : 'pointer',
               }}
             >

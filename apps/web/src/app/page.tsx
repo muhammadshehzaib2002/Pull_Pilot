@@ -62,7 +62,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <Footer dark />
+      <Footer />
     </div>
   );
 }

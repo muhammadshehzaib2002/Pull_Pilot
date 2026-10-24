@@ -5,6 +5,8 @@ import io from 'socket.io-client';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Terminal, Activity, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Sidebar } from '../../components/Sidebar';
+import { WorkspaceLoading } from '../../components/WorkspaceLoading';
+import { WorkspaceHeader } from '../../components/WorkspaceHeader';
 import { UsageMeter } from '../../components/UsageMeter';
 import { EngineeringHealth } from '../../components/EngineeringHealth';
 import { useAuth } from '../../lib/useAuth';
@@ -72,7 +74,7 @@ export default function DashboardPage() {
   if (authError && !user) return <AuthUnavailable error={authError} retry={retryAuth} />;
 
   if (authLoading || !user) {
-    return <div style={{ padding: '3rem', color: 'var(--text-secondary)' }}>Loading…</div>;
+    return <WorkspaceLoading />;
   }
 
   return (
@@ -80,17 +82,14 @@ export default function DashboardPage() {
       <Sidebar user={user} isConnected={isConnected} />
 
       <main className="main-content">
-        <header style={{ marginBottom: '1.75rem' }}>
-          <h1 className="page-title">Engineering Health</h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>
-            Evidence-backed PR trends, review activity, and usage across your connected repositories.
-          </p>
-        </header>
+        <WorkspaceHeader title="Engineering Health" eyebrow="YOUR WORKSPACE, AT A GLANCE">
+          Evidence-backed PR trends, review activity, and usage across your connected repositories.
+        </WorkspaceHeader>
 
         <UsageMeter />
         <EngineeringHealth key={user.id} refreshKey={healthRefresh} />
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: '2rem' }}>
+        <div className="dashboard-activity-grid">
           <div>
             <div style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary)' }}>
               <Terminal size={16} strokeWidth={2} />
@@ -99,7 +98,7 @@ export default function DashboardPage() {
 
             <div className="glass-card" style={{ minHeight: '500px', padding: '1rem' }}>
               {logs.length === 0 && (
-                <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-secondary)' }}>
+                <div className="workspace-empty">
                   <Activity size={20} strokeWidth={2} style={{ opacity: 0.25, marginBottom: '1rem' }} />
                   <p>No activity yet — reviews stream here in real time.</p>
                 </div>

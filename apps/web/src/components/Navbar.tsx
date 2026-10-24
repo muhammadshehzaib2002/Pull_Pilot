@@ -74,6 +74,8 @@ export function Navbar({ user }: NavbarProps) {
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className={styles.navToggle}
               aria-label="Toggle Navigation Menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="public-navigation-menu"
             >
               {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
@@ -83,7 +85,7 @@ export function Navbar({ user }: NavbarProps) {
 
       {mobileMenuOpen && (
         <div className={styles.drawer} onClick={() => setMobileMenuOpen(false)}>
-          <div className={styles.drawerPanel} onClick={e => e.stopPropagation()}>
+          <div id="public-navigation-menu" className={styles.drawerPanel} onClick={e => e.stopPropagation()}>
             <a href={CLI_RELEASE.downloadUrl} className={styles.drawerLink}>Download Pull Pilot CLI</a>
             {LINKS.map(link => (
               <a key={link.href} href={link.href} onClick={() => setMobileMenuOpen(false)} className={styles.drawerLink}>

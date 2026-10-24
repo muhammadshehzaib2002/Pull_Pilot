@@ -8,7 +8,7 @@
   --surface: rgba(255, 255, 255, 0.04);
   --mono: Menlo, Monaco, var(--font-jetbrains), monospace;
   min-height: 100vh;
-  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   display: flex;
   flex-direction: column;

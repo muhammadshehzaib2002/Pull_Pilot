@@ -128,8 +128,12 @@ export function RepositoryInsightsPanel({
       <div
         className="glass-card repository-insights-panel"
         data-testid="repository-insights-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Repository insights"
         style={{
           width: '100%',
+          padding: 0,
           maxWidth: '850px',
           maxHeight: '90vh',
           backgroundColor: 'var(--surface, #ffffff)',
@@ -142,27 +146,19 @@ export function RepositoryInsightsPanel({
         }}
       >
         {/* Header */}
-        <div
-          style={{
-            padding: '1.25rem 1.5rem',
-            borderBottom: '1px solid var(--border)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            background: 'var(--bg-subtle, #f8fafc)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+        <div className="repository-insights-header">
+          <div className="repository-insights-identity">
             <div
               style={{
                 width: 38,
                 height: 38,
+                flexShrink: 0,
                 borderRadius: '10px',
                 background: 'var(--brand-gradient)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#fff',
+                color: 'var(--on-primary)',
               }}
             >
               <Brain size={20} />
@@ -178,7 +174,7 @@ export function RepositoryInsightsPanel({
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <div className="repository-insights-actions">
             <button
               type="button"
               disabled={refreshing || loading}
@@ -202,6 +198,7 @@ export function RepositoryInsightsPanel({
               <button
                 type="button"
                 aria-label="Close"
+                className="repository-insights-close"
                 onClick={onClose}
                 style={{
                   background: 'none',
@@ -218,7 +215,7 @@ export function RepositoryInsightsPanel({
         </div>
 
         {/* Content body */}
-        <div style={{ padding: '1.5rem', overflowY: 'auto', flex: 1 }}>
+        <div className="repository-insights-body" style={{ overflowY: 'auto', flex: 1 }}>
           {loading ? (
             <div style={{ textAlign: 'center', padding: '3rem 0', color: 'var(--text-muted)' }}>
               <Loader2 size={32} className="spin" style={{ margin: '0 auto 0.75rem' }} />
@@ -272,7 +269,7 @@ export function RepositoryInsightsPanel({
                   onClick={handleToggleEnabled}
                   style={{
                     padding: '6px 14px',
-                    borderRadius: '999px',
+                    borderRadius: '7px',
                     fontSize: '0.8rem',
                     fontWeight: 600,
                     cursor: toggling ? 'default' : 'pointer',
@@ -280,7 +277,7 @@ export function RepositoryInsightsPanel({
                     backgroundColor: data.historicalIntelligenceEnabled
                       ? 'var(--success, #10b981)'
                       : 'var(--text-muted, #94a3b8)',
-                    color: '#fff',
+                    color: 'var(--on-primary)',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '6px',

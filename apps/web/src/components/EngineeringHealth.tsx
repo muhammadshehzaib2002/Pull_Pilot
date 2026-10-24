@@ -142,7 +142,7 @@ export function RiskChart({ points }: { points: RiskPoint[] }) {
                 cx={x(i)}
                 cy={160 - p.averageRisk * 1.3}
                 r="4.5"
-                fill="#ffffff"
+                fill="var(--surface)"
                 stroke="var(--brand-primary)"
                 strokeWidth="2.5"
                 className="eh-chart-dot"

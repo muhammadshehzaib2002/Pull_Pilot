@@ -135,7 +135,7 @@ export default function LocalReviewPage() {
           </section>
         </div>
       </main>
-      <Footer dark />
+      <Footer />
     </div>
   );
 }

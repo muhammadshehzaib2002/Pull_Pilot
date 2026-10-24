@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { GitBranch, Plus, Trash2, Play, ArrowUpRight, History, ShieldCheck, Terminal, ChevronRight, KeyRound, GitPullRequest, Check, LoaderCircle } from 'lucide-react';
+import { GitBranch, Plus, Trash2, Play, ArrowUpRight, History, ShieldCheck, Terminal, KeyRound, GitPullRequest, Check, LoaderCircle } from 'lucide-react';
 import { Sidebar } from '../../components/Sidebar';
+import { WorkspaceHeader } from '../../components/WorkspaceHeader';
 import { Pagination } from '../../components/Pagination';
 import { useAuth } from '../../lib/useAuth';
 import { api, type PaginationMeta } from '../../lib/api';
@@ -166,19 +167,10 @@ export default function RepositoriesPage() {
   return (
     <div className={`dashboard-grid ${styles.page}`}>
       <Sidebar user={user ?? null} theme="dark" />
-      <main className={styles.main}>
-        <div className={styles.breadcrumb}>
-          <span>Workspace</span><ChevronRight size={12} aria-hidden="true" /><span>Repositories</span>
-          <Link href="/local-review" className={styles.topLink}>Review locally <ArrowUpRight size={13} aria-hidden="true" /></Link>
-        </div>
-        <header className={styles.header}>
-          <div>
-            <span className={styles.eyebrow}><span className={styles.dot} /> YOUR CODE, CONNECTED</span>
-            <h1>Repositories<span className={styles.titleDot}>.</span></h1>
-            <p>Bring your repositories together. Catch issues before they become part of your codebase.</p>
-          </div>
-          <Link href={ROUTES.HISTORY} className={styles.secondaryButton}><History size={15} aria-hidden="true" /> Review history</Link>
-        </header>
+      <main className="main-content">
+        <WorkspaceHeader title="Repositories" eyebrow="YOUR CODE, CONNECTED" action={<Link href={ROUTES.HISTORY} className={styles.secondaryButton}><History size={15} aria-hidden="true" /> Review history</Link>}>
+          Bring your repositories together. Catch issues before they become part of your codebase.
+        </WorkspaceHeader>
 
         {authError && !user ? (
           <div role="alert" className={styles.error}>

@@ -1,9 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeft, HelpCircle, Mail, MessageSquare, BookOpen, ExternalLink } from 'lucide-react';
-import { BrandLogo } from '../../components/BrandLogo';
-import { BRAND_NAME } from '../../config/brand';
+import { HelpCircle, Mail, MessageSquare, BookOpen, ExternalLink } from 'lucide-react';
+import { PublicPageShell } from '../../components/PublicPageShell';
 import { codeRetentionFaq } from '../../config/privacy';
 
 const FAQS = [
@@ -35,40 +34,24 @@ const FAQS = [
 
 export default function SupportPage() {
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#ffffff' }}>
-      {/* Floating Header */}
-      <header className="nav-pill-wrapper">
-        <nav className="nav-pill-container" style={{ position: 'relative' }}>
-          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', textDecoration: 'none' }}>
-            <BrandLogo size={28} />
-            <span style={{ fontSize: '0.84rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#0f172a' }}>
-              {BRAND_NAME}
-            </span>
-          </Link>
-          <Link href="/" className="btn-secondary-pill" style={{ fontSize: '0.84rem', padding: '0.45rem 1rem' }}>
-            <ArrowLeft size={14} /> Back to Home
-          </Link>
-        </nav>
-      </header>
-
-      <main className="legal-container">
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: '#2563eb', marginBottom: '1rem' }}>
+    <PublicPageShell wide>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent)', marginBottom: '1rem' }}>
           <HelpCircle size={18} />
-          <span className="section-label" style={{ color: '#2563eb' }}>Help & Documentation</span>
+          <span className="section-label" style={{ color: 'var(--accent)' }}>Help & Documentation</span>
         </div>
 
-        <h1 style={{ fontSize: '2.5rem', marginBottom: '0.5rem', color: '#0f172a' }}>Support Center</h1>
-        <p style={{ color: '#64748b', fontSize: '1rem', marginBottom: '3rem' }}>
+        <h1 className="public-page-title">Support Center</h1>
+        <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', marginBottom: '3rem' }}>
           Need assistance or have questions about PullPilot? We are here to help.
-          {' '}<Link href="/local-review" style={{ color: '#2563eb' }}>Set up local review with Claude Code or Codex.</Link>
+          {' '}<Link href="/local-review" style={{ color: 'var(--accent)' }}>Set up local review with Claude Code or Codex.</Link>
         </p>
 
         {/* Contact Channels */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.25rem', marginBottom: '4rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', gap: '1.25rem', marginBottom: '4rem' }}>
           <div className="glass-card">
-            <Mail size={22} color="#2563eb" style={{ marginBottom: '0.75rem' }} />
+            <Mail size={22} color="var(--accent)" style={{ marginBottom: '0.75rem' }} />
             <h3 className="card-title" style={{ marginBottom: '0.25rem' }}>Email Support</h3>
-            <p style={{ color: '#64748b', fontSize: '0.88rem', marginBottom: '1rem' }}>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginBottom: '1rem' }}>
               Direct email support with our engineering team.
             </p>
             <a href="mailto:support@shehzaib.com" className="btn-secondary" style={{ fontSize: '0.82rem', display: 'inline-block' }}>
@@ -77,9 +60,9 @@ export default function SupportPage() {
           </div>
 
           <div className="glass-card">
-            <MessageSquare size={22} color="#2563eb" style={{ marginBottom: '0.75rem' }} />
+            <MessageSquare size={22} color="var(--accent)" style={{ marginBottom: '0.75rem' }} />
             <h3 className="card-title" style={{ marginBottom: '0.25rem' }}>GitHub Issues</h3>
-            <p style={{ color: '#64748b', fontSize: '0.88rem', marginBottom: '1rem' }}>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginBottom: '1rem' }}>
               Report bugs or request features on GitHub.
             </p>
             <a
@@ -94,9 +77,9 @@ export default function SupportPage() {
           </div>
 
           <div className="glass-card">
-            <BookOpen size={22} color="#2563eb" style={{ marginBottom: '0.75rem' }} />
+            <BookOpen size={22} color="var(--accent)" style={{ marginBottom: '0.75rem' }} />
             <h3 className="card-title" style={{ marginBottom: '0.25rem' }}>Repository Guide</h3>
-            <p style={{ color: '#64748b', fontSize: '0.88rem', marginBottom: '1rem' }}>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginBottom: '1rem' }}>
               Configuration recipes and sample .aipr.yml.
             </p>
             <a
@@ -113,21 +96,20 @@ export default function SupportPage() {
 
         {/* FAQs */}
         <div>
-          <h2 style={{ fontSize: '1.75rem', marginBottom: '1.5rem', color: '#0f172a' }}>Frequently Asked Questions</h2>
+          <h2 style={{ fontSize: '1.75rem', marginBottom: '1.5rem', color: 'var(--text-primary)' }}>Frequently Asked Questions</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             {FAQS.map((faq, idx) => (
               <div key={idx} className="glass-card" style={{ padding: '1.5rem' }}>
-                <h3 style={{ fontSize: '1.05rem', fontWeight: 600, marginBottom: '0.5rem', color: '#0f172a' }}>
+                <h3 style={{ fontSize: '1.05rem', fontWeight: 600, marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
                   {faq.q}
                 </h3>
-                <p style={{ color: '#64748b', fontSize: '0.92rem', whiteSpace: 'pre-line', lineHeight: 1.6 }}>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', whiteSpace: 'pre-line', lineHeight: 1.6 }}>
                   {faq.a}
                 </p>
               </div>
             ))}
           </div>
         </div>
-      </main>
-    </div>
+    </PublicPageShell>
   );
 }

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ShieldCheck, Trash2, Save, Pencil, X } from 'lucide-react';
 import { Sidebar } from '../../components/Sidebar';
+import { WorkspaceHeader } from '../../components/WorkspaceHeader';
 import { useAuth } from '../../lib/useAuth';
 import { AuthUnavailable } from '../../components/AuthUnavailable';
 import { api } from '../../lib/api';
@@ -285,7 +286,7 @@ export default function EngineeringRulesPage() {
     return (
       <div className="dashboard-grid">
         <Sidebar user={null} />
-        <main className="main-content" style={{ maxWidth: 860 }}>
+        <main className="main-content main-content-form">
           <header style={{ marginBottom: '2.5rem' }}>
             <div className="skeleton" style={{ width: 240, height: 36, marginBottom: '0.75rem', borderRadius: 8 }} />
             <div className="skeleton" style={{ width: 420, height: 16, maxWidth: '90%' }} />
@@ -302,14 +303,10 @@ export default function EngineeringRulesPage() {
   return (
     <div className="dashboard-grid">
       <Sidebar user={user} />
-      <main className="main-content" style={{ maxWidth: 860 }}>
-        <header style={{ marginBottom: '2.5rem' }}>
-          <h1 className="page-title">Engineering Rules</h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>
-            Repository-specific rules, stored in your account instead of <code className="mono">.aipr.yml</code>.
-            Pattern rules are checked against every added line; model rules are handed to the AI reviewer.
-          </p>
-        </header>
+      <main className="main-content main-content-form">
+        <WorkspaceHeader title="Engineering Rules" eyebrow="YOUR TEAM, YOUR STANDARDS">
+          Repository-specific rules, stored in your account instead of <code className="mono">.aipr.yml</code>. Pattern rules are checked against every added line; model rules are handed to the AI reviewer.
+        </WorkspaceHeader>
 
         <div className="glass-card" style={{ marginBottom: '1.5rem' }}>
           {reposLoading && <p role="status">Loading repositories…</p>}
@@ -363,7 +360,7 @@ export default function EngineeringRulesPage() {
             )}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <div className="form-grid">
             <label className="field">
               <span className="field-label">Rule name</span>
               <input
@@ -448,7 +445,7 @@ export default function EngineeringRulesPage() {
             </label>
           )}
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <div className="form-grid">
             <label className="field">
               <span className="field-label">Severity</span>
               <select

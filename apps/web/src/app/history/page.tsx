@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { History, GitPullRequest, GitCommit, Brain, CheckCircle2, XCircle, Loader2, ChevronRight, Copy, Check, Sparkles } from 'lucide-react';
 import { Sidebar } from '../../components/Sidebar';
+import { WorkspaceHeader } from '../../components/WorkspaceHeader';
 import { Pagination } from '../../components/Pagination';
 import { useAuth } from '../../lib/useAuth';
 import { AuthUnavailable } from '../../components/AuthUnavailable';
@@ -293,12 +294,9 @@ export default function HistoryPage() {
     <div className="dashboard-grid">
       <Sidebar user={user} />
       <main className="main-content">
-        <header className="page-header-container">
-          <h1 className="page-title">History</h1>
-          <p className="page-header-subtitle">
-            Every review across your connected repositories, filterable by repo or pull request.
-          </p>
-        </header>
+        <WorkspaceHeader title="History" eyebrow="EVERY REVIEW, IN ONE PLACE">
+          Every review across your connected repositories, filterable by repo or pull request.
+        </WorkspaceHeader>
 
         {detailError && <p role="alert">{detailError}</p>}
         {reposError && <div role="alert">{reposError} <button type="button" onClick={() => {
