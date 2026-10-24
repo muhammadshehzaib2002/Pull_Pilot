@@ -4,6 +4,7 @@ import { Navbar } from '../../components/Navbar';
 import { Footer } from '../../components/Footer';
 import { CopyCodeBlock } from '../../components/CopyCodeBlock';
 import { absoluteUrl } from '../../config/brand';
+import { CLI_RELEASE } from '../../config/cli-release';
 import styles from '../../components/landing.module.css';
 
 export const metadata: Metadata = {
@@ -17,11 +18,14 @@ export const metadata: Metadata = {
   },
 };
 
-const INSTALL = `git clone https://gitlab.com/muhammadshehzaib/pull_pilot.git pull-pilot
+const INSTALL = `npm install -g ./${CLI_RELEASE.filename}
+pullpilot --version`;
+
+const BUILD_FROM_SOURCE = `git clone --branch cli-v${CLI_RELEASE.version} --depth 1 https://gitlab.com/muhammadshehzaib/pull_pilot.git pull-pilot
 cd pull-pilot
 npm ci --ignore-scripts
 npm run cli:pack
-npm install -g ./dist/releases/aipr-cli-1.0.0.tgz
+npm install -g ./dist/releases/${CLI_RELEASE.filename}
 pullpilot --version`;
 
 const PROMPT = `Use Pull Pilot to review my current Git changes before I push.
@@ -51,16 +55,34 @@ export default function LocalReviewPage() {
           <section aria-labelledby="install-cli" className={styles.step}>
             <div>
               <h2 id="install-cli">1. Install the local CLI</h2>
-              <p>Install Git and Node.js 20.19+ on the Node 20 line, or Node.js 22.12+. The current installation path builds a standalone archive from source; these commands do not assume a published npm package.</p>
+              <p>Install Git and Node.js 20.19+ on the Node 20 line, or Node.js 22.12+. Download the standalone package below. It includes the review engine, so you do not need to clone or build Pull Pilot.</p>
             </div>
+            <div className={styles.heroButtons}>
+              <a href={CLI_RELEASE.downloadUrl} className={`${styles.btnPrimary} ${styles.workflowButton}`}>Download CLI v{CLI_RELEASE.version} (.tgz)</a>
+              <a href={CLI_RELEASE.releaseUrl} className={styles.btnGhost}>Release notes</a>
+            </div>
+            <p><a href={CLI_RELEASE.checksumUrl} className={styles.inlineLink}>Download SHA256SUMS</a> to check the archive’s SHA-256 hash before installing. Keep the <code>.tgz</code> file as downloaded; do not extract it.</p>
+            <p>Open a terminal in the folder containing <code>{CLI_RELEASE.filename}</code>, then run:</p>
             <CopyCodeBlock label="CLI installation commands" text={INSTALL} />
             <p>Run these commands in a terminal. In PowerShell, if script execution blocks npm, use <code>npm.cmd</code> in place of <code>npm</code>. Local reviews run without PostgreSQL, Redis, or a running Pull Pilot backend.</p>
+            <details>
+              <summary>Check the download’s SHA-256 hash</summary>
+              <p>Compare this output with the archive’s entry in the downloaded <code>SHA256SUMS</code> file.</p>
+              <CopyCodeBlock label="Expected archive SHA-256" text={CLI_RELEASE.sha256} />
+              <CopyCodeBlock label="PowerShell checksum command" text={`Get-FileHash ./${CLI_RELEASE.filename} -Algorithm SHA256`} />
+              <CopyCodeBlock label="macOS or Linux checksum command" text={`shasum -a 256 ./${CLI_RELEASE.filename}`} />
+            </details>
+            <details>
+              <summary>Prefer to build from source?</summary>
+              <p>These commands build the same tagged release from source instead of installing the download.</p>
+              <CopyCodeBlock label="Build from source commands" text={BUILD_FROM_SOURCE} />
+            </details>
           </section>
 
           <section aria-labelledby="open-project" className={styles.step}>
             <div>
               <h2 id="open-project">2. Open the project you want reviewed</h2>
-              <p>Open your own Git repository in Claude Code or Codex. Use the repository you want to review, rather than the Pull Pilot source folder used for installation.</p>
+              <p>Open your own Git repository in Claude Code or Codex. Run review commands from that project’s root directory.</p>
             </div>
             <CopyCodeBlock label="Check local review setup" text={'pullpilot --version\npullpilot delegate preview'} />
             <p>The preview lists changed files and exclusions. You can add a <code>.aipr.yml</code> file to your project for guidelines and ignored paths.</p>

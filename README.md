@@ -4,6 +4,11 @@ An AI-powered GitHub Pull Request reviewer. Connect a repo, drop in an AI API ke
 
 Supports **OpenAI**, **Google Gemini**, **Anthropic Claude**, **xAI Grok**, **Groq**, **DeepSeek**, and operator-configured **Ollama** out of the box.
 
+**Review before pushing:** download the [standalone CLI v1.0.0](https://gitlab.com/muhammadshehzaib/pull_pilot/-/releases/cli-v1.0.0),
+then follow the [local setup guide](https://reviewer.shehzaib.com/local-review).
+Delegated review uses Claude Code or Codex with no separate Pull Pilot provider
+API key. No backend checkout, database or build is needed to install the archive.
+
 The [review-quality benchmark](benchmarks/README.md) contains 192 paired buggy/fixed
 changes, including reconstructions from six pinned public bug-fix PRs. It supports
 offline scanners, live AI runs, usage/cost accounting, explicit finding adjudication,
@@ -21,7 +26,7 @@ See the [customer safety and capacity verification](docs/customer-safety-capacit
 for checked isolation boundaries, test results, and outstanding launch requirements.
 
 <p align="center">
-  <a href="https://github.com/muhammadshehzaib/Pull_Pilot"><img src="https://img.shields.io/badge/Source-GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"></a>
+  <a href="https://gitlab.com/muhammadshehzaib/pull_pilot"><img src="https://img.shields.io/badge/Source-GitLab-FC6D26?style=for-the-badge&logo=gitlab&logoColor=white" alt="Source on GitLab"></a>
 </p>
 
 <p align="center">

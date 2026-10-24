@@ -70,7 +70,7 @@ export function UseCasesSection() {
             </div>
             <ol className={styles.steps} style={{ listStyle: 'none', padding: 0 }}>
               {[
-                ['Install the local CLI', 'Use Node.js and Git to build and install Pull Pilot. The guide includes the commands; no database or Redis service is needed to run local reviews.'],
+                ['Download and install the CLI', 'Download the standalone package and install it with npm. No source checkout, build, database, or Redis service is needed to run local reviews.'],
                 ['Open your project in Claude Code or Codex', 'Use delegated review so your coding agent reviews with its own model. No separate Pull Pilot provider API key is needed.'],
                 ['Review your changes before pushing', 'Review workspace changes, a commit, or a branch comparison. Pull Pilot supplies file selection and rules; your agent investigates and reports findings.'],
               ].map(([title, text], index) => (
