@@ -366,6 +366,54 @@ describe('analysis worker — durable delivery entry', () => {
 });
 
 describe('analysis worker — happy path', () => {
+  it('retries a config download failure before reading code or dispatching AI, then applies the recovered policy', async () => {
+    mockRepoFindUnique.mockResolvedValue(fullRepoWithVault);
+    const error = new Error('GitHub file download unavailable');
+    mockGetFileContent.mockRejectedValueOnce(error).mockResolvedValueOnce(
+      'ignore:\n  - private/**\nguidelines:\n  - Require input validation\ncontext:\n  enabled: false\nsecurity:\n  enabled: false',
+    );
+    const job = { ...makeJobPayload(), opts: { attempts: 3 }, attemptsMade: 0 };
+    await expect(capturedHandler.fn!(job)).rejects.toBe(error);
+    expect(mockGetFileContent).toHaveBeenCalledOnce();
+    expect(mockGetFileContent).toHaveBeenCalledWith('octo', 'cat', '.aipr.yml', 'base-sha');
+    expect(mockFetchDiff).not.toHaveBeenCalled();
+    expect(mockGetProvider).not.toHaveBeenCalled();
+    expect(mockAnalyzeCode).not.toHaveBeenCalled();
+    expect(mockCheckpoints.create).not.toHaveBeenCalled();
+    expect(mockCreateReviewComment).not.toHaveBeenCalled();
+    expect(mockJobUpdate).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: 'RETRYING' }) }));
+
+    mockFetchDiff.mockResolvedValueOnce(
+      'diff --git a/private/payment.ts b/private/payment.ts\n@@ -0,0 +1 @@\n+privateSource();\n' +
+      'diff --git a/src/public.ts b/src/public.ts\n@@ -0,0 +1 @@\n+publicSource();',
+    );
+    mockAnalyzeCode.mockResolvedValueOnce([]);
+    await expect(capturedHandler.fn!({ ...job, attemptsMade: 1 })).resolves.toMatchObject({ status: 'success' });
+    expect(mockAnalyzeCode).toHaveBeenCalledOnce();
+    expect(mockAnalyzeCode.mock.calls[0][0]).toContain('publicSource');
+    expect(mockAnalyzeCode.mock.calls[0][0]).not.toContain('privateSource');
+    expect(mockAnalyzeCode.mock.calls[0][1]).toContain('Require input validation');
+    expect(mockJobUpdate.mock.calls.at(-1)![0].data.results.ignoredFiles).toEqual(['private/payment.ts']);
+  });
+
+  it('waits for a config-fetch rate limit without dispatching AI or spending a failed attempt', async () => {
+    mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
+    const retryAt = Date.now() + 120_000;
+    mockGetFileContent.mockRejectedValueOnce({ retryAt });
+    const moveToDelayed = vi.fn().mockResolvedValue(undefined);
+    await expect(capturedHandler.fn!({ ...makeJobPayload(), opts: { attempts: 3 }, attemptsMade: 0, moveToDelayed }, 'claim-token'))
+      .rejects.toMatchObject({ name: 'DelayedError' });
+    expect(moveToDelayed).toHaveBeenCalledWith(retryAt, 'claim-token');
+    expect(mockGetFileContent).toHaveBeenCalledOnce();
+    expect(mockFetchDiff).not.toHaveBeenCalled();
+    expect(mockGetProvider).not.toHaveBeenCalled();
+    expect(mockAnalyzeCode).not.toHaveBeenCalled();
+    expect(mockCreateReviewComment).not.toHaveBeenCalled();
+    expect(mockCheckpoints.create).not.toHaveBeenCalled();
+    expect(mockJobUpdate.mock.calls.map(call => call[0].data.status)).not.toContain('RETRYING');
+    expect(mockJobUpdate.mock.calls.map(call => call[0].data.status)).not.toContain('FAILED');
+  });
+
   it.each([['DEEPSEEK', 'deepseek', 'deepseek-flash', 'sk-decrypted'], ['OLLAMA', 'ollama', 'qwen2.5-coder:7b', '']])('uses %s configuration, including a keyless local server', async (provider, name, model, key) => {
     const vault = { ...fullRepoWithVault.user.vault, provider };
     mockRepoFindUnique.mockResolvedValueOnce({ user: { vault } });

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { ConfigService, DEFAULT_AIPR_CONFIG, SEVERITY_LEVELS } from './config.service';
+import { ConfigService, CONFIG_CANDIDATE_PATHS, DEFAULT_AIPR_CONFIG, SEVERITY_LEVELS } from './config.service';
+import type { GitHubService } from './github.service';
 
 describe('ConfigService', () => {
   it('parses valid .aipr.yml string into AiPrConfig object', () => {
@@ -80,6 +81,38 @@ min_severity: "invalid_level"
     const config = await ConfigService.fetchRepoConfig(mockGhService, 'owner', 'repo', 'main');
     expect(config.min_severity).toBe('critical');
     expect(config.ignore).toEqual(['tests/**']);
+  });
+
+  it('uses defaults only after every config candidate is confirmed missing', async () => {
+    const getFileContent = vi.fn(async () => null);
+    const config = await ConfigService.fetchRepoConfig({ getFileContent } as unknown as GitHubService, 'owner', 'repo', 'base-sha');
+    expect(config).toEqual(DEFAULT_AIPR_CONFIG);
+    expect(getFileContent.mock.calls).toEqual(CONFIG_CANDIDATE_PATHS.map(path => ['owner', 'repo', path, 'base-sha']));
+  });
+
+  it('reads the next candidate after a missing file, preserving the pinned ref', async () => {
+    const getFileContent = vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce('ignore:\n  - private/**');
+    const config = await ConfigService.fetchRepoConfig({ getFileContent } as unknown as GitHubService, 'owner', 'repo', 'base-sha');
+    expect(config.ignore).toEqual(['private/**']);
+    expect(getFileContent.mock.calls).toEqual([
+      ['owner', 'repo', '.aipr.yml', 'base-sha'],
+      ['owner', 'repo', '.aipr.yaml', 'base-sha'],
+    ]);
+  });
+
+  it('honors an empty config file instead of trying lower-priority locations', async () => {
+    const getFileContent = vi.fn().mockResolvedValueOnce('').mockResolvedValue('min_severity: critical');
+    await expect(ConfigService.fetchRepoConfig({ getFileContent } as unknown as GitHubService, 'owner', 'repo', 'base-sha')).resolves.toEqual(DEFAULT_AIPR_CONFIG);
+    expect(getFileContent).toHaveBeenCalledOnce();
+  });
+
+  it.each([0, 1, 3])('stops on a config download failure at candidate %i instead of using defaults or lower-priority rules', async index => {
+    const error = new Error('GitHub unavailable');
+    const getFileContent = vi.fn().mockResolvedValue('ignore: []');
+    for (let i = 0; i < index; i++) getFileContent.mockResolvedValueOnce(null);
+    getFileContent.mockRejectedValueOnce(error);
+    await expect(ConfigService.fetchRepoConfig({ getFileContent } as unknown as GitHubService, 'owner', 'repo', 'base-sha')).rejects.toBe(error);
+    expect(getFileContent).toHaveBeenCalledTimes(index + 1);
   });
 });
 

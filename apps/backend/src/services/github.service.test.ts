@@ -90,6 +90,8 @@ import { GitHubService } from './github.service';
 import { Octokit } from '@octokit/rest';
 import { RepositoryAccessError } from '../errors/repository-access.error';
 import { PermanentJobError } from '../errors/permanent-job.error';
+import { ConfigService } from './config.service';
+import { GitHubRateLimitError } from './review-backoff';
 
 describe('GitHubService', () => {
   let svc: GitHubService;
@@ -433,12 +435,15 @@ describe('GitHubService', () => {
   });
 
   describe('getFileContent()', () => {
+    beforeEach(() => { mockGetContent.mockReset(); });
+
     it('decodes base64 content returned by Octokit', async () => {
       const rawText = 'version: 1\nmin_severity: "high"';
       const base64Content = Buffer.from(rawText).toString('base64');
       mockGetContent.mockResolvedValueOnce({
         data: {
           type: 'file',
+          encoding: 'base64',
           content: base64Content,
         },
       });
@@ -450,6 +455,7 @@ describe('GitHubService', () => {
         repo: 'repo',
         path: '.aipr.yml',
         ref: 'main',
+        request: { timeout: 10_000 },
       });
     });
 
@@ -457,6 +463,44 @@ describe('GitHubService', () => {
       mockGetContent.mockRejectedValueOnce({ status: 404, message: 'Not Found' });
       const content = await svc.getFileContent('owner', 'repo', '.aipr.yml');
       expect(content).toBeNull();
+    });
+
+    it('also recognizes a missing file reported in response.status', async () => {
+      mockGetContent.mockRejectedValueOnce({ response: { status: 404 } });
+      await expect(svc.getFileContent('owner', 'repo', '.aipr.yml')).resolves.toBeNull();
+    });
+
+    it.each([401, 403, 500, 503, undefined])('fails closed on download errors (status=%s) without exposing upstream text', async status => {
+      mockGetContent.mockRejectedValueOnce(Object.assign(new Error('private upstream response'), { status }));
+      await expect(svc.getFileContent('owner', 'repo', '.aipr.yml')).rejects.toThrow('Failed to retrieve file from GitHub API');
+    });
+
+    it.each([403, 429])('preserves rate-limit backoff on status %i', async status => {
+      const retryAt = Math.ceil((Date.now() + 120_000) / 1000) * 1000;
+      mockGetContent.mockRejectedValueOnce({ status, response: { headers: { 'retry-after': new Date(retryAt).toUTCString() } } });
+      const error = await svc.getFileContent('owner', 'repo', '.aipr.yml').catch(error => error);
+      expect(error).toBeInstanceOf(GitHubRateLimitError);
+      expect(error.retryAt).toBe(retryAt);
+    });
+
+    it('never substitutes lower-priority rules when the actual GitHub config download fails', async () => {
+      mockGetContent.mockRejectedValueOnce({ status: 503 }).mockResolvedValueOnce({ data: {
+        type: 'file', encoding: 'base64', content: Buffer.from('ignore: []').toString('base64'),
+      } });
+      await expect(ConfigService.fetchRepoConfig(svc, 'owner', 'repo', 'base-sha')).rejects.toThrow('Failed to retrieve file from GitHub API');
+      expect(mockGetContent).toHaveBeenCalledOnce();
+    });
+
+    it.each([{ type: 'dir' }, { type: 'file', encoding: 'none', content: '' }])('rejects an unusable successful response rather than reporting a missing file: %j', async data => {
+      mockGetContent.mockResolvedValueOnce({ data });
+      await expect(svc.getFileContent('owner', 'repo', '.aipr.yml')).rejects.toThrow('Failed to retrieve file from GitHub API');
+    });
+
+    it('accepts a genuinely empty file and passes cancellation to a bounded request', async () => {
+      const signal = new AbortController().signal;
+      mockGetContent.mockResolvedValueOnce({ data: { type: 'file', encoding: 'base64', content: '' } });
+      await expect(svc.getFileContent('owner', 'repo', '.aipr.yml', 'base-sha', signal)).resolves.toBe('');
+      expect(mockGetContent).toHaveBeenCalledWith(expect.objectContaining({ request: { signal, timeout: 10_000 } }));
     });
   });
 

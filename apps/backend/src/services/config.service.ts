@@ -242,7 +242,8 @@ export class ConfigService {
 
   /**
    * Fetches .aipr.yml (or candidate locations) from the target repository at a given ref.
-   * If none exist, returns the default configuration.
+   * If none exist, returns defaults. A failed download stops the review so the
+   * queue can retry without discarding the owner's exclusions or review rules.
    */
   public static async fetchRepoConfig(
     ghService: GitHubService,
@@ -251,15 +252,10 @@ export class ConfigService {
     ref?: string
   ): Promise<AiPrConfig> {
     for (const configPath of CONFIG_CANDIDATE_PATHS) {
-      try {
-        const rawContent = await ghService.getFileContent(owner, repo, configPath, ref);
-        if (rawContent) {
-          console.log(`📄 Loaded repository config from: ${configPath} (${owner}/${repo})`);
-          return this.parseConfigYaml(rawContent);
-        }
-      } catch (error) {
-        if (error instanceof ReviewRulesConfigError) throw error;
-        // Try next candidate
+      const rawContent = await ghService.getFileContent(owner, repo, configPath, ref);
+      if (rawContent !== null) {
+        console.log(`📄 Loaded repository config from: ${configPath} (${owner}/${repo})`);
+        return this.parseConfigYaml(rawContent);
       }
     }
 

@@ -381,7 +381,8 @@ export class GitHubService {
 
   /**
    * Fetches raw content of a file from a repository at a specific branch/ref.
-   * Returns null if the file does not exist (404).
+   * Only a confirmed 404 means missing. Other failures must remain retryable,
+   * especially when the caller is loading repository policy.
    */
   async getFileContent(owner: string, repo: string, path: string, ref?: string, signal?: AbortSignal): Promise<string | null> {
     try {
@@ -390,20 +391,23 @@ export class GitHubService {
         repo,
         path,
         ...(ref ? { ref } : {}),
-        ...(signal ? { request: { signal, timeout: 10_000 } } : {}),
+        request: { timeout: 10_000, ...(signal ? { signal } : {}) },
       });
 
-      if ('content' in response.data && typeof response.data.content === 'string') {
+      if ('content' in response.data && response.data.encoding === 'base64' && typeof response.data.content === 'string') {
         return Buffer.from(response.data.content, 'base64').toString('utf-8');
       }
-      return null;
-    } catch (err: any) {
-      if (err.status === 404 || err?.response?.status === 404) {
+    } catch (error) {
+      const retryAt = githubRateLimitRetryAt(error);
+      if (retryAt !== undefined) throw new GitHubRateLimitError(retryAt);
+      const err = error as { status?: number; response?: { status?: number } } | null;
+      if (err?.status === 404 || err?.response?.status === 404) {
         return null;
       }
-      console.warn(`⚠️ Failed to retrieve ${path} from ${owner}/${repo}:`, err.message);
-      return null;
     }
+    // Do not expose upstream response bodies or request credentials in worker logs.
+    // Successful responses without usable content are also not proof of absence.
+    throw new Error('Failed to retrieve file from GitHub API');
   }
 
   /**
