@@ -5,6 +5,17 @@ the saved state or regenerate its report.
 
 ## Current result
 
+Claude Code now has a separate subscription adapter:
+`npm.cmd run benchmark:aacr:claude`. Read the Claude section of [README.md](README.md)
+for installation, sign-in, a two-PR smoke run, continuation and public reports.
+It does not read `.env.benchmark` or use API-key fallback. Disable account-level
+extra usage in Claude for a subscription-only spending boundary. No live Claude
+reviews were run during implementation: this machine had no saved Claude login.
+Mocked tests and a zero-inference plan validate the adapter; live integration
+and subscription metadata acceptance still need confirmation with a signed-in CLI.
+Claude starts a separate cohort and **must not reuse the Codex v6 checkpoint**.
+The Codex state below remains its own authoritative result.
+
 - Workflow: **Codex-plan delegated fixed-context baseline**, model `gpt-6.1-sol`.
 - Uses existing ChatGPT/Codex CLI sign-in; API-key fallback is disabled.
 - Pinned Alibaba evaluation input: **196 PRs**, 50 repositories, 10 languages.

@@ -1,14 +1,14 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 const {read,sha,writeJson,cliArgs}=require('../pr-scale/common.cjs');
-const {summary}=require('./codex.cjs');
+const {summary,CODEX}=require('./codex.cjs');
 const {validateLock}=require('../pr-scale/freeze.cjs');
-function buildReport({dataset,manifest,lock,run}){
+function buildReport({dataset,manifest,lock,run},agent=CODEX){
  validateLock(lock);
- if(sha(run.cohort)!==run.cohortHash||run.cohort.authentication!=='chatgpt'||run.cohort.apiKeyFallback!==false||run.cohort.workflow!=='CODEX_PLAN_DELEGATED_FIXED_CONTEXT')throw Error('Invalid Codex plan cohort');
+ if(sha(run.cohort)!==run.cohortHash||run.cohort.authentication!==agent.authentication||run.cohort.apiKeyFallback!==false||run.cohort.workflow!==agent.workflow)throw Error('Invalid subscription plan cohort');
  if(run.status==='RUNNING')throw Error('Wait for the active run to finish before publishing');
  if(run.cohort.datasetSha256!==lock.datasetSha256||sha(dataset.upstream)!==sha(lock.upstream)||run.planned.some(p=>!lock.cases.some(c=>c.id===p.caseId&&c.snapshotSha256===p.snapshotSha256)))throw Error('Report input identity changed');
- const value=summary(dataset,manifest,run),unconfirmedSessions=run.sessionsStarted-value.meteredSessions;
+ const value=summary(dataset,manifest,run,agent),unconfirmedSessions=run.sessionsStarted-value.meteredSessions;
  const {inputTokens,outputTokens,remainingPlanAllowance,...fields}=value;
  return {...fields,status:run.stopReason||run.results.some(r=>['ERROR','UNCONFIRMED','STARTED','PARTIAL'].includes(r.status))?'PARTIAL':run.status,executionStatus:run.status,
   upstream:dataset.upstream,runArtifactSha256:sha(run),inputDatasetSha256:lock.datasetSha256,

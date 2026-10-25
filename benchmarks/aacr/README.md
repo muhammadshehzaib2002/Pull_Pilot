@@ -11,6 +11,88 @@ Checkpoints and prepared source remain local and Git-ignored; a fresh clone
 cannot resume from published summaries alone. Matching and accuracy scores are
 still pending.
 
+## Use your Claude Code subscription (no .env.benchmark)
+
+The separate Claude Code adapter uses your saved **Claude subscription login**.
+It does not load `.env.benchmark`, use an Anthropic API key, or fall back to an API
+provider. It runs the same frozen PR inputs through PullPilot's production
+grouping, rules, prompts and evidence validation. Claude results remain separate
+from Codex results and from hosted API runs. Claude cannot resume a Codex checkpoint.
+
+Install the official Claude Code CLI (version **2.1.248 or newer**) and sign in:
+
+```powershell
+npm.cmd install -g @anthropic-ai/claude-code
+claude.cmd auth login
+```
+
+Choose your Claude subscription account, rather than Console/API billing. If you
+want usage restricted to your subscription allowance, **disable extra usage in
+your Claude account before running**. The runner does not enable extra usage,
+purchase credits, or switch providers. Your account's existing extra usage
+settings still apply to Claude CLI calls.
+
+From the project root, first validate the plan without any model calls:
+
+```powershell
+npm.cmd run benchmark:aacr:claude -- --mode plan --model sonnet --max-cases 2 --max-sessions 4 --out .benchmark-runs/aacr-claude-plan-v1
+```
+
+Then start a small live run using your Claude allowance:
+
+```powershell
+npm.cmd run benchmark:aacr:claude -- --mode live --model sonnet --max-cases 2 --max-sessions 4 --out .benchmark-runs/aacr-claude-live-v1
+```
+
+`sonnet` is a moving CLI alias. For repeatable comparisons, replace it with an
+exact model ID available on your plan. The requested model, CLI version, prompt
+hashes and actual model identifiers reported by the CLI are saved in private
+receipts. There is no fallback model. On Windows the runner discovers a native
+`claude.exe`, including the official npm installation; use `--claude <absolute
+path to claude.exe>` for a custom install. It launches directly, without a shell.
+
+Each selected PR can require several review groups. The cap counts **groups**,
+not PRs; each group can use up to three Claude turns. The runner uses an isolated
+temporary folder with no repository files or reference answers, disables tools
+other than the structured-output formatter, and ignores user/project
+customizations. Managed administrator policies still apply. A rejected or
+invalid response does not count as a successful empty review.
+
+Unlike Codex, this adapter has no verified public API for reading live remaining
+Claude allowance. It rechecks subscription login before dispatch, stops on
+CLI-reported limits, and records allowance as unknown. Check your Claude usage
+page before a large batch. Timed-out/failed sessions are retained without
+automatic replay. Token counts include cache reads and writes; no API dollar
+charge or remaining allowance is inferred.
+
+Expand the cohort while reusing completed Claude groups and preserving all
+attempted sessions:
+
+```powershell
+npm.cmd run benchmark:aacr:claude -- --mode live --model sonnet --max-cases 10 --max-sessions 20 --continue-from .benchmark-runs/aacr-claude-live-v1/claude-run.json --out .benchmark-runs/aacr-claude-live-v2
+```
+
+Keep the same exact model, CLI, prompt contract, source and lockfile. Changing
+them requires a new cohort. A fresh clone needs the prepared input store; follow
+the import/preparation steps below, or restore the same private frozen objects.
+No provider credentials are needed to review already prepared inputs. Initial
+source preparation may need separate Git/GitHub authentication or public downloads.
+
+Generate a shareable report without another model call:
+
+```powershell
+npm.cmd run benchmark:aacr:claude:report -- --run .benchmark-runs/aacr-claude-live-v1/claude-run.json --out .benchmark-runs/aacr-claude-public-v1
+```
+
+Only deliberately publish `claude-status.v1.json` and `claude-status.v1.md` after
+reviewing them. Keep run folders, source stores, judge packets and credentials
+private. Candidate findings remain **unadjudicated** until a separate evaluation;
+there is no accuracy claim. This fixed-context adapter does not test the hosted
+investigation tool loop.
+
+Official references: [Claude CLI options](https://code.claude.com/docs/en/cli-reference),
+[programmatic runs and structured output](https://code.claude.com/docs/en/headless).
+
 ## Use your Codex plan allowance
 
 The [first saved Codex smoke report](codex-status.v1.md) completed four PRs in

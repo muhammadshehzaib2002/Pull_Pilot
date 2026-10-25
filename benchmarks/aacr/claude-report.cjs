@@ -1,0 +1,16 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const {read,writeJson,cliArgs}=require('../pr-scale/common.cjs');
+const {buildReport:buildSubscriptionReport}=require('./codex-report.cjs');
+const {CLAUDE}=require('./claude.cjs');
+function buildReport(inputs){return buildSubscriptionReport(inputs,CLAUDE);}
+function markdown(value){return `# Claude Code subscription benchmark\n\nModel requested: **${value.model}**. CLI: **${value.cliVersion??'not run'}**. Uses Claude subscription sign-in; provider API-key fallback is disabled. Results are separate from Codex and hosted API cohorts.\n\n| Coverage | PRs |\n| --- | ---: |\n| Available in pinned input | ${value.availablePRs} |\n| Prepared | ${value.preparedPRs} |\n| Planned | ${value.plannedPRs} |\n| Completed | ${value.completedPRs} |\n| Failed | ${value.failedPRs} |\n| Skipped | ${value.skippedPRs} |\n| Prepared and pending | ${value.pendingPreparedPRs} |\n| Source unavailable | ${value.coverage.filter(c=>c.inputStatus!=='FROZEN').length} |\n\nStatus: **${value.status}**. Stop reason: **${value.stopReason??'all planned inputs processed'}**.\n\nSessions started: **${value.sessionsStarted}**. Metered: **${value.meteredSessions}**. Unconfirmed: **${value.unconfirmedSessions}**. Reported input tokens (including cache reads/writes): **${value.reportedInputTokens}**. Reported output tokens: **${value.reportedOutputTokens}**. Unconfirmed usage is unknown, not zero. No dollar charge or remaining subscription allowance is inferred.\n\nCandidate findings: **${value.candidateReports}**, all unadjudicated. Precision, recall and F1 are unavailable. This is a fixed-context review of frozen PR changes, not the hosted investigation loop or a full-project audit.\n\nClaude account-level extra usage settings still apply. The runner does not enable extra usage or purchase credits; disable extra usage in Claude before running for a subscription-only spending boundary. It stops on CLI-reported limits and the configured session cap.\n\nSee claude-status.v1.json for coverage, normalized findings and provenance. Prompts, reference answers, model reasoning, credentials, authentication metadata and quota snapshots stay private. Failed or uncertain sessions are not automatically replayed.\n`;}
+function main(){
+ const opts=cliArgs(process.argv.slice(2),['run','store','out']);if(!opts.run||!opts.out)throw Error('Require --run claude-run.json --out report-directory');
+ const store=path.resolve(opts.store??'.benchmark-datasets/aacr');
+ const value=buildReport({dataset:read(path.join(store,'dataset.json')),manifest:read(path.join(store,'preparation.json')),lock:read(path.join(store,'lock.json')),run:read(opts.run)});
+ fs.mkdirSync(opts.out,{recursive:true});writeJson(path.join(opts.out,'claude-status.v1.json'),value);fs.writeFileSync(path.join(opts.out,'claude-status.v1.md'),markdown(value));
+ console.log(JSON.stringify({completedPRs:value.completedPRs,failedPRs:value.failedPRs,pendingPreparedPRs:value.pendingPreparedPRs,candidateReports:value.candidateReports,stopReason:value.stopReason}));
+}
+if(require.main===module)try{main();}catch{console.error('Claude report stopped; check saved cohort and input hashes.');process.exitCode=1;}
+module.exports={buildReport,markdown};
