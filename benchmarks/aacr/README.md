@@ -3,6 +3,14 @@
 This integration runs PullPilot's production review core on Alibaba's published
 AACR-Bench commit pairs. It is separate from our custom 1,000-PR collection.
 
+**Latest restart instructions:** [HANDOFF.md](HANDOFF.md). The expanded Codex
+run stopped at its plan limit with **57 completed reviews, 20 timed-out reviews,
+29 prepared PRs pending, and 43 unadjudicated candidate findings**. See the
+[expanded report](codex-status.v2.md) and [full coverage](codex-status.v2.json).
+Checkpoints and prepared source remain local and Git-ignored; a fresh clone
+cannot resume from published summaries alone. Matching and accuracy scores are
+still pending.
+
 ## Use your Codex plan allowance
 
 The [first saved Codex smoke report](codex-status.v1.md) completed four PRs in
@@ -77,7 +85,7 @@ when any review failed, even if every planned PR was processed.
 Publish the latest authoritative continuation without making any model calls:
 
 ```powershell
-npm.cmd run benchmark:aacr:codex:report -- --run .benchmark-runs/aacr-codex-live-v5/codex-run.json --out benchmarks/aacr
+npm.cmd run benchmark:aacr:codex:report -- --run .benchmark-runs/aacr-codex-live-v6/codex-run.json --out benchmarks/aacr
 ```
 
 The report refuses an active run and verifies frozen input/cohort hashes. It
