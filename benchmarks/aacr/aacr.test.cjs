@@ -5,6 +5,7 @@ const {selection,makeLock,byRepository}=require('./prepare.cjs');const {exportRe
 const {runPaired}=require('../pr-scale/run.cjs');
 const {runGitNetwork}=require('./git-network.cjs');
 const {publicHttp}=require('../pr-scale/http.cjs');
+const {buildStatus}=require('./status.cjs');
 function temporary(t){const dir=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'pullpilot-aacr-')));t.after(()=>{assert.equal(path.dirname(dir),fs.realpathSync(os.tmpdir()));fs.rmSync(dir,{recursive:true,force:true});});return dir;}
 const row=()=>({githubPrUrl:'https://github.com/a/b/pull/1',project_main_language:'TypeScript',source_commit:'a'.repeat(40),target_commit:'b'.repeat(40),comments:[{path:'app.ts',note:'This must never reach the model',side:'left',from_line:1,to_line:1,category:'Code Defect',context:'Repo'}]});
 function fixture(t){
@@ -124,4 +125,13 @@ test('timeout cleanup removes its own new shallow lock and preserves preexisting
  await assert.rejects(runGitNetwork(['fetch'],{cwd},{timeoutMs:5,execute,terminate:()=>true}),error=>error.reason==='GIT_FETCH_TIMEOUT');assert.equal(fs.existsSync(lock),false);
  fs.writeFileSync(lock,'preexisting');
  await assert.rejects(runGitNetwork(['fetch'],{cwd},{timeoutMs:5,execute:()=>({pid:12345}),terminate:()=>true}),error=>error.reason==='GIT_FETCH_TIMEOUT');assert.equal(fs.readFileSync(lock,'utf8'),'preexisting');
+});
+test('public status preserves failed unmetered requests as unknown cost and rejects double-counted runs',t=>{
+ const f=fixture(t),cohort={providerName:'GROQ',model:'test-model',mode:'live',pricing:{models:{}}};
+ const run={id:'test-run',cohort,cohortHash:sha(cohort),status:'PARTIAL',stopReason:'UNCONFIRMED_COST',results:[{caseId:f.item.id,variant:'baseline',snapshotSha256:f.lock.cases[0].snapshotSha256,status:'ERROR',reason:'ai-invalid-request',httpStatus:413,groups:[{status:'DISPATCH_RESERVED',reservation:1}],usage:[],findings:[]}]};
+ const opts={...f,runs:[run],manifest:{summary:{total:1,frozen:1,errors:0,pending:0},cases:[{id:f.item.id,status:'FROZEN'}]}};
+ const value=buildStatus(opts),model=value.models['GROQ:test-model'];
+ assert.equal(model.entireRunPriceUpperBoundUsd,null);assert.equal(model.reportedInputTokens,null);assert.equal(model.precision,null);
+ assert.equal(value.coverage[0].reviews['GROQ:test-model'].baseline,'ERROR');assert.equal(value.coverage[0].reviews['GROQ:test-model'].investigation,'PENDING');
+ assert.throws(()=>buildStatus({...opts,runs:[run,run]}),/Overlapping/);
 });

@@ -22,7 +22,8 @@ function buildStatus({dataset,manifest,lock,runs,store}){
    const reported=spendBound(result.usage,run.cohort.pricing);if(reported!==null)group.reportedTokenPriceUpperBoundUsd=(group.reportedTokenPriceUpperBoundUsd??0)+reported;
    const entire=resultSpendBound(result,run.cohort.pricing);if(entire===null)group.entireRunPriceUpperBoundUsd=null;else if(group.entireRunPriceUpperBoundUsd!==null)group.entireRunPriceUpperBoundUsd+=entire;
    group.candidateReports+=result.findings.length;
-   trials.push({model,caseId:result.caseId,variant:result.variant,status:result.status,reason:result.reason??null,httpStatus:result.httpStatus??null,matchesCurrentInput,snapshotSha256:result.snapshotSha256,candidateReports:result.findings.length});
+   trials.push({model,caseId:result.caseId,variant:result.variant,status:result.status,reason:result.reason??null,httpStatus:result.httpStatus??null,matchesCurrentInput,snapshotSha256:result.snapshotSha256,candidateReports:result.findings.length,
+    usage:result.usage.map(({provider,model,inputTokens,outputTokens,cachedInputTokens,cacheWriteTokens})=>({provider,model,inputTokens,outputTokens,cachedInputTokens,cacheWriteTokens}))});
    for(const finding of result.findings)candidates.push({model,variant:result.variant,repository:item.repository,prUrl:item.url,headSha:item.headSha,
     file:finding.filePath,line:finding.lineNumber,severity:finding.priority,issue:finding.issue,suggestedFix:finding.suggestion,verification:'UNADJUDICATED',matchesCurrentInput});
   }

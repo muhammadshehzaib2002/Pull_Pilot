@@ -1,0 +1,4147 @@
+{
+  "schemaVersion": 1,
+  "status": "PARTIAL_PROVIDER_LIMITS_NO_FINAL_QUALITY_SCORE",
+  "upstream": {
+    "repository": "alibaba/aacr-bench",
+    "commit": "ee9d7fef70ef31acea2ff7ae316ce0a9575fe4df",
+    "path": "dataset/positive_samples.json",
+    "sha256": "02c8561f1c3994a26f427d479b2a3f6e6c8e6858161fbc903b45248fa2cb2097",
+    "advertisedPRs": 200,
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/alibaba/aacr-bench/blob/ee9d7fef70ef31acea2ff7ae316ce0a9575fe4df/LICENSE"
+  },
+  "dataset": {
+    "advertisedPRs": 200,
+    "actualPRs": 196,
+    "repositories": 50,
+    "languages": [
+      "C",
+      "C#",
+      "C++",
+      "Go",
+      "Java",
+      "JavaScript",
+      "PHP",
+      "Python",
+      "Rust",
+      "TypeScript"
+    ],
+    "referenceComments": 1506,
+    "annotationWarnings": 1
+  },
+  "preparation": {
+    "total": 196,
+    "frozen": 106,
+    "errors": 90,
+    "pending": 0
+  },
+  "preparedDatasetSha256": "19c8a2307902fca84fe12f5c8cd26ad79d2632576868c6bae07acd67e77c277f",
+  "models": {
+    "GEMINI:gemini-2.5-flash": {
+      "runs": [
+        {
+          "id": "74e09a11-17d7-4bb9-850d-be3d41dabb6a",
+          "cohortHash": "b96325bc2ceb6ee1b6eede920a043a1a94d00c093899e466067b8fe27a5af2e2",
+          "artifactSha256": "86e91d723b570a1f9c58304045a92293601da3374553f8f788e3cb6f1911f4de",
+          "status": "FINISHED",
+          "stopReason": null
+        },
+        {
+          "id": "6b39bdca-6120-4410-9fdc-045a803072b6",
+          "cohortHash": "3502505d9e8931f143969f4d8982f3691678e3e864fa71921a5bc53446056540",
+          "artifactSha256": "4daf45ea5fa3735965f406a5f39aadc83313c811a4cbdc73601c231ccb20918b",
+          "status": "PARTIAL",
+          "stopReason": "UNCONFIRMED_COST"
+        }
+      ],
+      "recordedTrials": 11,
+      "recordedPRs": [
+        "symfony__symfony@647870557cf275de666557e552e11e9a295b9d4a",
+        "laravel__framework@0a5238acfc4ca99c363283bf3bb16e20905f2a39",
+        "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
+        "ppy__osu@87697a72e333d1468a35d4a3fec388319cc16e2a",
+        "ClickHouse__ClickHouse@73ecc7d809300ed1c29e1078712c531ebddcb181",
+        "mudler__LocalAI@e466450c007539a2b1e4d2951c6756ff004a2b52"
+      ],
+      "statuses": {
+        "COMPLETE": 6,
+        "PARTIAL": 2,
+        "ERROR": 3
+      },
+      "reasons": {
+        "ai-response-truncated": 2,
+        "ai-rate-limited": 1
+      },
+      "observedUsageResponses": 26,
+      "reportedInputTokens": 385343,
+      "reportedOutputTokens": 61914,
+      "reportedTokenPriceUpperBoundUsd": 0.2703879,
+      "entireRunPriceUpperBoundUsd": null,
+      "candidateReports": 9,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "GROQ:openai/gpt-oss-120b": {
+      "runs": [
+        {
+          "id": "dfdb27cc-abbe-4ba6-902b-3d33924c7f20",
+          "cohortHash": "423abb20e54d7d75f13ad06d63ee5e9b3a306cf674585f990dcb2701ac7b5267",
+          "artifactSha256": "3633642d6bb0fe3e8c20d8951ba97cbca99628ae61c09f8a7e5860f9844209bd",
+          "status": "PARTIAL",
+          "stopReason": "UNCONFIRMED_COST"
+        }
+      ],
+      "recordedTrials": 1,
+      "recordedPRs": [
+        "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21"
+      ],
+      "statuses": {
+        "ERROR": 1
+      },
+      "reasons": {
+        "ai-invalid-request": 1
+      },
+      "observedUsageResponses": 0,
+      "reportedInputTokens": null,
+      "reportedOutputTokens": null,
+      "reportedTokenPriceUpperBoundUsd": null,
+      "entireRunPriceUpperBoundUsd": null,
+      "candidateReports": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    }
+  },
+  "trials": [
+    {
+      "model": "GEMINI:gemini-2.5-flash",
+      "caseId": "symfony__symfony@647870557cf275de666557e552e11e9a295b9d4a",
+      "variant": "baseline",
+      "status": "COMPLETE",
+      "reason": null,
+      "httpStatus": null,
+      "matchesCurrentInput": false,
+      "snapshotSha256": "2db8836e5a5efa23fa39a38fcf8c6c5464c9d55cdf8c6783c26311637f7dbdc0",
+      "candidateReports": 0,
+      "usage": [
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 19488,
+          "outputTokens": 948,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ]
+    },
+    {
+      "model": "GEMINI:gemini-2.5-flash",
+      "caseId": "symfony__symfony@647870557cf275de666557e552e11e9a295b9d4a",
+      "variant": "investigation",
+      "status": "COMPLETE",
+      "reason": null,
+      "httpStatus": null,
+      "matchesCurrentInput": false,
+      "snapshotSha256": "2db8836e5a5efa23fa39a38fcf8c6c5464c9d55cdf8c6783c26311637f7dbdc0",
+      "candidateReports": 0,
+      "usage": [
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 3958,
+          "outputTokens": 846,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ]
+    },
+    {
+      "model": "GEMINI:gemini-2.5-flash",
+      "caseId": "laravel__framework@0a5238acfc4ca99c363283bf3bb16e20905f2a39",
+      "variant": "investigation",
+      "status": "PARTIAL",
+      "reason": null,
+      "httpStatus": null,
+      "matchesCurrentInput": true,
+      "snapshotSha256": "e0407aa420953cc3983f781c90cc79fbab0544b5485ab2bfea0300e61e04854b",
+      "candidateReports": 0,
+      "usage": [
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 3582,
+          "outputTokens": 1618,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        },
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 3697,
+          "outputTokens": 912,
+          "cachedInputTokens": 1983,
+          "cacheWriteTokens": 0
+        }
+      ]
+    },
+    {
+      "model": "GEMINI:gemini-2.5-flash",
+      "caseId": "laravel__framework@0a5238acfc4ca99c363283bf3bb16e20905f2a39",
+      "variant": "baseline",
+      "status": "COMPLETE",
+      "reason": null,
+      "httpStatus": null,
+      "matchesCurrentInput": true,
+      "snapshotSha256": "e0407aa420953cc3983f781c90cc79fbab0544b5485ab2bfea0300e61e04854b",
+      "candidateReports": 0,
+      "usage": [
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 7881,
+          "outputTokens": 925,
+          "cachedInputTokens": 2025,
+          "cacheWriteTokens": 0
+        }
+      ]
+    },
+    {
+      "model": "GEMINI:gemini-2.5-flash",
+      "caseId": "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
+      "variant": "baseline",
+      "status": "ERROR",
+      "reason": "ai-response-truncated",
+      "httpStatus": null,
+      "matchesCurrentInput": true,
+      "snapshotSha256": "d12ae50da7fea625e8d03623d42176c2c9c4d84da59f04c7bd2e9933405a329e",
+      "candidateReports": 0,
+      "usage": [
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 17635,
+          "outputTokens": 8177,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ]
+    },
+    {
+      "model": "GEMINI:gemini-2.5-flash",
+      "caseId": "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
+      "variant": "investigation",
+      "status": "ERROR",
+      "reason": "ai-response-truncated",
+      "httpStatus": null,
+      "matchesCurrentInput": true,
+      "snapshotSha256": "d12ae50da7fea625e8d03623d42176c2c9c4d84da59f04c7bd2e9933405a329e",
+      "candidateReports": 0,
+      "usage": [
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 11443,
+          "outputTokens": 8188,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ]
+    },
+    {
+      "model": "GEMINI:gemini-2.5-flash",
+      "caseId": "ppy__osu@87697a72e333d1468a35d4a3fec388319cc16e2a",
+      "variant": "investigation",
+      "status": "COMPLETE",
+      "reason": null,
+      "httpStatus": null,
+      "matchesCurrentInput": true,
+      "snapshotSha256": "949cc53df97fd06def47ecb25f95dd27f66fcb53510b41bc70dc22f95cda032f",
+      "candidateReports": 0,
+      "usage": [
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 4258,
+          "outputTokens": 1430,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ]
+    },
+    {
+      "model": "GEMINI:gemini-2.5-flash",
+      "caseId": "ppy__osu@87697a72e333d1468a35d4a3fec388319cc16e2a",
+      "variant": "baseline",
+      "status": "COMPLETE",
+      "reason": null,
+      "httpStatus": null,
+      "matchesCurrentInput": true,
+      "snapshotSha256": "949cc53df97fd06def47ecb25f95dd27f66fcb53510b41bc70dc22f95cda032f",
+      "candidateReports": 0,
+      "usage": [
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 8821,
+          "outputTokens": 2032,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ]
+    },
+    {
+      "model": "GEMINI:gemini-2.5-flash",
+      "caseId": "ClickHouse__ClickHouse@73ecc7d809300ed1c29e1078712c531ebddcb181",
+      "variant": "baseline",
+      "status": "COMPLETE",
+      "reason": null,
+      "httpStatus": null,
+      "matchesCurrentInput": true,
+      "snapshotSha256": "8fe83b90dcc7569ae4c8297dd052c5200ad97a472a0bd8d2ee17faf9644a3f69",
+      "candidateReports": 4,
+      "usage": [
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 21975,
+          "outputTokens": 5516,
+          "cachedInputTokens": 2039,
+          "cacheWriteTokens": 0
+        },
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 24629,
+          "outputTokens": 2543,
+          "cachedInputTokens": 2040,
+          "cacheWriteTokens": 0
+        },
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 24178,
+          "outputTokens": 5299,
+          "cachedInputTokens": 2040,
+          "cacheWriteTokens": 0
+        },
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 17128,
+          "outputTokens": 4674,
+          "cachedInputTokens": 2037,
+          "cacheWriteTokens": 0
+        }
+      ]
+    },
+    {
+      "model": "GEMINI:gemini-2.5-flash",
+      "caseId": "ClickHouse__ClickHouse@73ecc7d809300ed1c29e1078712c531ebddcb181",
+      "variant": "investigation",
+      "status": "PARTIAL",
+      "reason": null,
+      "httpStatus": null,
+      "matchesCurrentInput": true,
+      "snapshotSha256": "8fe83b90dcc7569ae4c8297dd052c5200ad97a472a0bd8d2ee17faf9644a3f69",
+      "candidateReports": 5,
+      "usage": [
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 11156,
+          "outputTokens": 2251,
+          "cachedInputTokens": 1974,
+          "cacheWriteTokens": 0
+        },
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 11261,
+          "outputTokens": 47,
+          "cachedInputTokens": 9109,
+          "cacheWriteTokens": 0
+        },
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 12802,
+          "outputTokens": 87,
+          "cachedInputTokens": 10990,
+          "cacheWriteTokens": 0
+        },
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 14137,
+          "outputTokens": 1660,
+          "cachedInputTokens": 12843,
+          "cacheWriteTokens": 0
+        },
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 13806,
+          "outputTokens": 2523,
+          "cachedInputTokens": 1988,
+          "cacheWriteTokens": 0
+        },
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 13920,
+          "outputTokens": 1752,
+          "cachedInputTokens": 10993,
+          "cacheWriteTokens": 0
+        },
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 13355,
+          "outputTokens": 2245,
+          "cachedInputTokens": 1986,
+          "cacheWriteTokens": 0
+        },
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 6305,
+          "outputTokens": 481,
+          "cachedInputTokens": 1921,
+          "cacheWriteTokens": 0
+        }
+      ]
+    },
+    {
+      "model": "GEMINI:gemini-2.5-flash",
+      "caseId": "mudler__LocalAI@e466450c007539a2b1e4d2951c6756ff004a2b52",
+      "variant": "investigation",
+      "status": "ERROR",
+      "reason": "ai-rate-limited",
+      "httpStatus": null,
+      "matchesCurrentInput": true,
+      "snapshotSha256": "40f9af883cca35e97fc898c644336a8cca3f60f94a157726ba473f72f33c1f73",
+      "candidateReports": 0,
+      "usage": [
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 23413,
+          "outputTokens": 1727,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        },
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 23629,
+          "outputTokens": 2924,
+          "cachedInputTokens": 2012,
+          "cacheWriteTokens": 0
+        },
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 25282,
+          "outputTokens": 357,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        },
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 23767,
+          "outputTokens": 1112,
+          "cachedInputTokens": 2012,
+          "cacheWriteTokens": 0
+        },
+        {
+          "provider": "GEMINI",
+          "model": "gemini-2.5-flash",
+          "inputTokens": 23837,
+          "outputTokens": 1640,
+          "cachedInputTokens": 22143,
+          "cacheWriteTokens": 0
+        }
+      ]
+    },
+    {
+      "model": "GROQ:openai/gpt-oss-120b",
+      "caseId": "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
+      "variant": "baseline",
+      "status": "ERROR",
+      "reason": "ai-invalid-request",
+      "httpStatus": 413,
+      "matchesCurrentInput": true,
+      "snapshotSha256": "d12ae50da7fea625e8d03623d42176c2c9c4d84da59f04c7bd2e9933405a329e",
+      "candidateReports": 0,
+      "usage": []
+    }
+  ],
+  "coverage": [
+    {
+      "caseId": "FreeCAD__FreeCAD@a050e422e23ce3eaee960b75ceff236b34f369b9",
+      "repository": "FreeCAD/FreeCAD",
+      "prNumber": 19411,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@eb761fd69cf1fb9c674e385bb1d419814526ba5a",
+      "repository": "FreeCAD/FreeCAD",
+      "prNumber": 21257,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@82fef4a22503dd3affdd39e7120b6f71e9423f86",
+      "repository": "FreeCAD/FreeCAD",
+      "prNumber": 22744,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@ec3da2e93e3fd8f69f113ca14abf892dfb86c11b",
+      "repository": "FreeCAD/FreeCAD",
+      "prNumber": 20612,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_FILE_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@a440ff7e4138c20ed2ac66977a199ebbf295e493",
+      "repository": "FreeCAD/FreeCAD",
+      "prNumber": 18688,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_FILE_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@f8cd64328c49510285490dfd9872253ce7a53040",
+      "repository": "FreeCAD/FreeCAD",
+      "prNumber": 22235,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@290bdc79d1ad92669431458a62205d694522586e",
+      "repository": "FreeCAD/FreeCAD",
+      "prNumber": 20336,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@870d7f5385af5d377994479ce6ad017465bdad3d",
+      "repository": "FreeCAD/FreeCAD",
+      "prNumber": 20825,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@39c5968bdc6c0b20d94d4a629cd43eafee1e56d0",
+      "repository": "FreeCAD/FreeCAD",
+      "prNumber": 19977,
+      "language": "C++",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@699b45c086f53858897aa8c688bbedaf570c644f",
+      "repository": "FreeCAD/FreeCAD",
+      "prNumber": 20156,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@e59692501d1a08e7306189fed5c31b02553f7746",
+      "repository": "FreeCAD/FreeCAD",
+      "prNumber": 19426,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "microsoft__typescript-go@ae447d3b2a6db00072941e1992a09981b6096061",
+      "repository": "microsoft/typescript-go",
+      "prNumber": 1354,
+      "language": "Go",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "microsoft__typescript-go@b970689fe86e0b6ef4f5285b18343ddf16b294eb",
+      "repository": "microsoft/typescript-go",
+      "prNumber": 831,
+      "language": "Go",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "microsoft__typescript-go@892b4a3f6b701352047ceb019fc0683ab1146bb3",
+      "repository": "microsoft/typescript-go",
+      "prNumber": 1446,
+      "language": "Go",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "microsoft__typescript-go@1a84d8d5705df98fd1e1f81d9d3115a7a203509d",
+      "repository": "microsoft/typescript-go",
+      "prNumber": 691,
+      "language": "Go",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "microsoft__typescript-go@45c0de96a08812aff07974b859bc2327e7fe25ed",
+      "repository": "microsoft/typescript-go",
+      "prNumber": 1000,
+      "language": "Go",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "microsoft__typescript-go@100dbc5127e723c4108efc02a179d9aec5fce32a",
+      "repository": "microsoft/typescript-go",
+      "prNumber": 698,
+      "language": "Go",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "PowerShell__PowerShell@ec952ce3b70c87885ed756ffca2bec128f07c51b",
+      "repository": "PowerShell/PowerShell",
+      "prNumber": 24910,
+      "language": "C#",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "PowerShell__PowerShell@ea07b93a40f64274505e3a070c1fd91684ff2959",
+      "repository": "PowerShell/PowerShell",
+      "prNumber": 25780,
+      "language": "C#",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "libsdl-org__SDL@15267271865f73c996719238425f1604fc2fa205",
+      "repository": "libsdl-org/SDL",
+      "prNumber": 12964,
+      "language": "C",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "libsdl-org__SDL@96dfef35c4b0b89f2f8d9c2ecc4f5e3a25d3e7a0",
+      "repository": "libsdl-org/SDL",
+      "prNumber": 12718,
+      "language": "C",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "gofr-dev__gofr@c1a26ade6db7da96622c9bdca7674ef7094c122f",
+      "repository": "gofr-dev/gofr",
+      "prNumber": 1681,
+      "language": "Go",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "gofr-dev__gofr@49ab39432cf4892ee84569099b8065dfe45fae92",
+      "repository": "gofr-dev/gofr",
+      "prNumber": 1617,
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "gofr-dev__gofr@b9cdcbb2b9fc78499d15d51ffbb7c861592b0efe",
+      "repository": "gofr-dev/gofr",
+      "prNumber": 1325,
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "gofr-dev__gofr@dc0b3e630423b72cb9b2f273fdc18a5c11d12984",
+      "repository": "gofr-dev/gofr",
+      "prNumber": 1355,
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "gofr-dev__gofr@2c0c0997cad66a1ee1e47f95db6a830394157c00",
+      "repository": "gofr-dev/gofr",
+      "prNumber": 1395,
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "gofr-dev__gofr@5e284aec0447be34c96a252e959067c8bcd9cd4c",
+      "repository": "gofr-dev/gofr",
+      "prNumber": 1696,
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "comfyanonymous__ComfyUI@4936d01872b8719ede33f9a11dc8e898c33d39e4",
+      "repository": "comfyanonymous/ComfyUI",
+      "prNumber": 7952,
+      "language": "Python",
+      "inputStatus": "ERROR",
+      "inputReason": "PINNED_COMMIT_UNAVAILABLE",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "comfyanonymous__ComfyUI@4dcd698e489da69294ee01de0350a9a02e3e4b41",
+      "repository": "comfyanonymous/ComfyUI",
+      "prNumber": 8446,
+      "language": "Python",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "comfyanonymous__ComfyUI@0bb60235132cc72daea81427107a40ba1ccb5ddf",
+      "repository": "comfyanonymous/ComfyUI",
+      "prNumber": 6033,
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "comfyanonymous__ComfyUI@cfc312296c0b9f255bba6b4b2789ac7bbc66a7cb",
+      "repository": "comfyanonymous/ComfyUI",
+      "prNumber": 9560,
+      "language": "Python",
+      "inputStatus": "ERROR",
+      "inputReason": "PINNED_COMMIT_UNAVAILABLE",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "comfyanonymous__ComfyUI@b55c2247654476fbc744e572ba7a834fd9378745",
+      "repository": "comfyanonymous/ComfyUI",
+      "prNumber": 6542,
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "mrdoob__three.js@b55b9e97f6d0f5829e4d8fc364949e72b0d9e98c",
+      "repository": "mrdoob/three.js",
+      "prNumber": 31402,
+      "language": "JavaScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "mrdoob__three.js@7388f600209ce8a98f7211cd0e93a170b6e98d61",
+      "repository": "mrdoob/three.js",
+      "prNumber": 30076,
+      "language": "JavaScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "mrdoob__three.js@96ab0720fc65368e32ee3f2389cb192f96d8adff",
+      "repository": "mrdoob/three.js",
+      "prNumber": 30750,
+      "language": "JavaScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "CherryHQ__cherry-studio@83a25941859179b635105c9b4fd79d5542e3701e",
+      "repository": "CherryHQ/cherry-studio",
+      "prNumber": 5540,
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "CherryHQ__cherry-studio@5644b00b87e07fa1acd84d4ec93f9f2fb1205090",
+      "repository": "CherryHQ/cherry-studio",
+      "prNumber": 5637,
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "opencv__opencv@e3e45c86baa3c51def49961f5d77201ee97e4385",
+      "repository": "opencv/opencv",
+      "prNumber": 26815,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "opencv__opencv@e546382fc1cbb61a7679c0511303729844a70111",
+      "repository": "opencv/opencv",
+      "prNumber": 27297,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "opencv__opencv@79afad939ecfaa332af0541db473fa94f8f425b6",
+      "repository": "opencv/opencv",
+      "prNumber": 27284,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "nextcloud__server@51b5ea92ccb5f4683b0f52840a01031e1ed0baa3",
+      "repository": "nextcloud/server",
+      "prNumber": 52846,
+      "language": "PHP",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "lvgl__lvgl@9cce37c219f95701fecc44f74595aa9c6effbdba",
+      "repository": "lvgl/lvgl",
+      "prNumber": 8164,
+      "language": "C",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "lvgl__lvgl@4a57db33476f1caf3e85726a6b1e189c68c1f36b",
+      "repository": "lvgl/lvgl",
+      "prNumber": 8129,
+      "language": "C",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "lvgl__lvgl@e526b2a1faa4672eeb3610b466ecc25b1abb220b",
+      "repository": "lvgl/lvgl",
+      "prNumber": 8689,
+      "language": "C",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "lvgl__lvgl@a0067e3984cc95bb3ed0dce9abb664ee6a01a199",
+      "repository": "lvgl/lvgl",
+      "prNumber": 7602,
+      "language": "C",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "cline__cline@419534ccd4241fc11827741eb0d76ba0c9d21277",
+      "repository": "cline/cline",
+      "prNumber": 5177,
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "cline__cline@f098af0f52bf1cdb7eb561c380caef5746b58d40",
+      "repository": "cline/cline",
+      "prNumber": 5955,
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "cline__cline@d0a8db831cbe657faf792f00c0e3325de0b75fb4",
+      "repository": "cline/cline",
+      "prNumber": 4676,
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "cline__cline@7d18fb9df620c61420c6939df22fb6f7af836bb2",
+      "repository": "cline/cline",
+      "prNumber": 2347,
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "repository": "cline/cline",
+      "prNumber": 4786,
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "cline__cline@ca7f02b8cf8cd36d832a63e1c9ad892356c7df66",
+      "repository": "cline/cline",
+      "prNumber": 5524,
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "cline__cline@cb4d5c90460885942cbbae0298b95f4ee5682086",
+      "repository": "cline/cline",
+      "prNumber": 1808,
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "browser-use__browser-use@0b21e50ca640581ecd46990475c8b223eaa05045",
+      "repository": "browser-use/browser-use",
+      "prNumber": 1482,
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "browser-use__browser-use@aab7b3bb54e2b15ee3b32ad7de74c91fc8b22f52",
+      "repository": "browser-use/browser-use",
+      "prNumber": 857,
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "browser-use__browser-use@72f1585f9add5b72e829eaee3b5bff684e0b08d3",
+      "repository": "browser-use/browser-use",
+      "prNumber": 3172,
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "electron__electron@c4864570586f4c2f019797d3b0a9c4c76e93396b",
+      "repository": "electron/electron",
+      "prNumber": 46982,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "electron__electron@6084595c5608226e961d251bfb5ec138de8022ca",
+      "repository": "electron/electron",
+      "prNumber": 47361,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "electron__electron@100ad244b742d221ad129e96bef934e8128403a9",
+      "repository": "electron/electron",
+      "prNumber": 46660,
+      "language": "C++",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "electron__electron@2cc56562e22cd36c70f0b632c3297d62c3c58b06",
+      "repository": "electron/electron",
+      "prNumber": 45671,
+      "language": "C++",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "nodejs__node@b2255442712cb6db83d112deb6ba61197d06a5f3",
+      "repository": "nodejs/node",
+      "prNumber": 56185,
+      "language": "JavaScript",
+      "inputStatus": "ERROR",
+      "inputReason": "PINNED_COMMIT_UNAVAILABLE",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "nodejs__node@e8b6c183d46c41b2992c4f5cafceb7f9c6f8710d",
+      "repository": "nodejs/node",
+      "prNumber": 57691,
+      "language": "JavaScript",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "sveltejs__svelte@4bf1f915d3374721f8a1655b1a151c1c423b1a3c",
+      "repository": "sveltejs/svelte",
+      "prNumber": 15250,
+      "language": "JavaScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "sveltejs__svelte@44bec4c8b172a47ff300f754463555bbb694bb05",
+      "repository": "sveltejs/svelte",
+      "prNumber": 16232,
+      "language": "JavaScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+      "repository": "alibaba/spring-ai-alibaba",
+      "prNumber": 869,
+      "language": "Java",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@4bc73055c7b33f53433d9725eab5010b85a59632",
+      "repository": "alibaba/spring-ai-alibaba",
+      "prNumber": 903,
+      "language": "Java",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@77ea28a234023019ddda3f4a5f7a81b3514d3eb8",
+      "repository": "google-gemini/gemini-cli",
+      "prNumber": 4828,
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@d64b61ef89f01ecdc0e095a995d47522245a0065",
+      "repository": "google-gemini/gemini-cli",
+      "prNumber": 8797,
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@e7ed0a410ae510cda8b53ea20f3d758bd90a0f00",
+      "repository": "google-gemini/gemini-cli",
+      "prNumber": 4163,
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@4c150ab4befb2a727b493d732d8d3d01f388e492",
+      "repository": "google-gemini/gemini-cli",
+      "prNumber": 5793,
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@c6e624883852318b71baa2a060c933bb5de591ef",
+      "repository": "google-gemini/gemini-cli",
+      "prNumber": 9177,
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@6fd82699700fc19ea30a7b29a059f392ccfbb2cc",
+      "repository": "google-gemini/gemini-cli",
+      "prNumber": 5819,
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@0fa1bd7ac417366f321ed2554caeaef550321959",
+      "repository": "google-gemini/gemini-cli",
+      "prNumber": 8154,
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+      "repository": "infiniflow/ragflow",
+      "prNumber": 7151,
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "infiniflow__ragflow@a63caa1087852ada98964678be26b7c4d8363af6",
+      "repository": "infiniflow/ragflow",
+      "prNumber": 6691,
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "infiniflow__ragflow@705123406ec7cd5eb1f9be26f6c5c31357aeffc9",
+      "repository": "infiniflow/ragflow",
+      "prNumber": 6553,
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "infiniflow__ragflow@2d06022b78536bd22a0fd83f38804f39aa34cce8",
+      "repository": "infiniflow/ragflow",
+      "prNumber": 5065,
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "appwrite__appwrite@710b8bda565c411ecb23e8b670d0ba7f45d2b3f3",
+      "repository": "appwrite/appwrite",
+      "prNumber": 9999,
+      "language": "PHP",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "laravel__framework@0a5238acfc4ca99c363283bf3bb16e20905f2a39",
+      "repository": "laravel/framework",
+      "prNumber": 56591,
+      "language": "PHP",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "COMPLETE",
+          "investigation": "PARTIAL"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "laravel__framework@180c25ff94ae2dff26d2ca5f8bf779af1e8fc8c2",
+      "repository": "laravel/framework",
+      "prNumber": 54226,
+      "language": "PHP",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "valkey-io__valkey@866fa4a4c9635bae6f0a6b59a78954083ff5ff1a",
+      "repository": "valkey-io/valkey",
+      "prNumber": 2141,
+      "language": "C",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "valkey-io__valkey@36f37c0bafa72c091a9a3725b9a026a056130892",
+      "repository": "valkey-io/valkey",
+      "prNumber": 1889,
+      "language": "C",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "valkey-io__valkey@1379171021c18b009fa02c42088e82caf0e33203",
+      "repository": "valkey-io/valkey",
+      "prNumber": 2059,
+      "language": "C",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "valkey-io__valkey@ecb3abd53e891861ce996506689336b6442ec8fb",
+      "repository": "valkey-io/valkey",
+      "prNumber": 1651,
+      "language": "C",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "valkey-io__valkey@8b2137d6cd7c8b898352b8bcb035402958d92707",
+      "repository": "valkey-io/valkey",
+      "prNumber": 1485,
+      "language": "C",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "facebook__react@b045f18e378341876ee69e729fc855cab501c3cd",
+      "repository": "facebook/react",
+      "prNumber": 32499,
+      "language": "JavaScript",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "facebook__react@be58f26f9a6e579d8df36d901a59249d9ac1393f",
+      "repository": "facebook/react",
+      "prNumber": 33059,
+      "language": "JavaScript",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "mudler__LocalAI@e466450c007539a2b1e4d2951c6756ff004a2b52",
+      "repository": "mudler/LocalAI",
+      "prNumber": 4577,
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "ERROR"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "bitcoin__bitcoin@724546e28a5778e1c3f5100406ed7237f76aab55",
+      "repository": "bitcoin/bitcoin",
+      "prNumber": 31886,
+      "language": "C++",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "bitcoin__bitcoin@4ba2e480ffa0b77113953bee4ff5c9349e277e7e",
+      "repository": "bitcoin/bitcoin",
+      "prNumber": 31405,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "bitcoin__bitcoin@e98c51fcce9ae3f441a416cab32a5c85756c6c64",
+      "repository": "bitcoin/bitcoin",
+      "prNumber": 32425,
+      "language": "C++",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+      "repository": "wavetermdev/waveterm",
+      "prNumber": 1793,
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "repository": "wavetermdev/waveterm",
+      "prNumber": 1755,
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "wavetermdev__waveterm@4b7637fb17fb0f937d67f12a63f3f370a3343117",
+      "repository": "wavetermdev/waveterm",
+      "prNumber": 1998,
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "n8n-io__n8n@ebe680fbcacd9210aa219ab01d98012ac1d6faae",
+      "repository": "n8n-io/n8n",
+      "prNumber": 20210,
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "n8n-io__n8n@61fc500fee842539e2a5011303147fdf5df0cd96",
+      "repository": "n8n-io/n8n",
+      "prNumber": 15057,
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "n8n-io__n8n@93216919462181f52d6994f8f20a9a478716545f",
+      "repository": "n8n-io/n8n",
+      "prNumber": 13323,
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "n8n-io__n8n@c8d45ad42aebf937a8347aa32a84ca63416bfdd4",
+      "repository": "n8n-io/n8n",
+      "prNumber": 20344,
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "n8n-io__n8n@f523897785e1a45484b31c9bb16e66e060553601",
+      "repository": "n8n-io/n8n",
+      "prNumber": 20188,
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "n8n-io__n8n@77ece2e572096e6ad267e7f9363ebbf9f8ba46e8",
+      "repository": "n8n-io/n8n",
+      "prNumber": 15362,
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "microsoft__PowerToys@c1cedce10cfe7436da12580ea231d5837520ef69",
+      "repository": "microsoft/PowerToys",
+      "prNumber": 40814,
+      "language": "C#",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "immich-app__immich@91b3b6aebd3a02a4ac158b21ce469138df893178",
+      "repository": "immich-app/immich",
+      "prNumber": 14777,
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "immich-app__immich@966c3f22d034c230a14bb21b02627ef6d00eec68",
+      "repository": "immich-app/immich",
+      "prNumber": 17124,
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "immich-app__immich@5f4759196534661bd332085514878d0efbb7ce84",
+      "repository": "immich-app/immich",
+      "prNumber": 17535,
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "immich-app__immich@9032c7e021872a913e28de2e79bd9ab9806e7413",
+      "repository": "immich-app/immich",
+      "prNumber": 18043,
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "immich-app__immich@7e2009f038cbf3f26403af6582af3cf8ba91672f",
+      "repository": "immich-app/immich",
+      "prNumber": 14874,
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "immich-app__immich@d38f1f55f42d600d05058e70d6ccee9679623591",
+      "repository": "immich-app/immich",
+      "prNumber": 16893,
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "immich-app__immich@b7a12558bc8e69c9c96b9a5b12f61f94689ea0e3",
+      "repository": "immich-app/immich",
+      "prNumber": 17879,
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "vllm-project__vllm@075f1b5b8015e343f25b45d36ccff571cb39739b",
+      "repository": "vllm-project/vllm",
+      "prNumber": 12608,
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "vllm-project__vllm@a800045d0e2473ce173865edb83967cd210dec4c",
+      "repository": "vllm-project/vllm",
+      "prNumber": 15998,
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "vllm-project__vllm@6217b0c46176fa51196d862e02e1b3722eefa4de",
+      "repository": "vllm-project/vllm",
+      "prNumber": 24425,
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "vllm-project__vllm@3fe18934d7f33b98812d7402463fe171c24efc77",
+      "repository": "vllm-project/vllm",
+      "prNumber": 19756,
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "vllm-project__vllm@134705b1474ddcfac234a0a01313874f7c8b59bc",
+      "repository": "vllm-project/vllm",
+      "prNumber": 17425,
+      "language": "Python",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "astral-sh__uv@61b521f4e9a1e8bdba760394740814f25cc108c2",
+      "repository": "astral-sh/uv",
+      "prNumber": 12941,
+      "language": "Rust",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "astral-sh__uv@ed57db2b34c2a7a955b2dc76583dce7ace02e628",
+      "repository": "astral-sh/uv",
+      "prNumber": 11088,
+      "language": "Rust",
+      "inputStatus": "ERROR",
+      "inputReason": "PINNED_COMMIT_UNAVAILABLE",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "dbeaver__dbeaver@ed40132dcb3c6ab5502056b7de0e47c0858ec016",
+      "repository": "dbeaver/dbeaver",
+      "prNumber": 38239,
+      "language": "Java",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "dbeaver__dbeaver@dc67ca7cf486ceaf45559318cdcbca193847188d",
+      "repository": "dbeaver/dbeaver",
+      "prNumber": 36789,
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "dbeaver__dbeaver@bc3ac7bb47092a934b344791d8aa3a1c41e6c8f7",
+      "repository": "dbeaver/dbeaver",
+      "prNumber": 37564,
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "dbeaver__dbeaver@8224826969254a49e68e025cae82d3cf1574de38",
+      "repository": "dbeaver/dbeaver",
+      "prNumber": 38915,
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "filamentphp__filament@d47632c0583bac481d4ce7cc9b6b1711d0f8e0fc",
+      "repository": "filamentphp/filament",
+      "prNumber": 15267,
+      "language": "PHP",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "filamentphp__filament@912f080f3bf9873c1d059bcb9df485e3d8939220",
+      "repository": "filamentphp/filament",
+      "prNumber": 15756,
+      "language": "PHP",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "filamentphp__filament@77874d0c3782a257101c3fb578144a6950f3dc9c",
+      "repository": "filamentphp/filament",
+      "prNumber": 15181,
+      "language": "PHP",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "filamentphp__filament@871ec75815e1f92da141e9aef80f287f7779dfe7",
+      "repository": "filamentphp/filament",
+      "prNumber": 15217,
+      "language": "PHP",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "dotnet__aspnetcore@0ce67cdee87e9fee014ba95c11e8e36b8913041c",
+      "repository": "dotnet/aspnetcore",
+      "prNumber": 61006,
+      "language": "C#",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "dotnet__aspnetcore@742f022e92563bd6fb87d1c752f25fd14e1b2a43",
+      "repository": "dotnet/aspnetcore",
+      "prNumber": 62734,
+      "language": "C#",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "dotnet__aspnetcore@2f372e8ff137aa24114269576fc1912f12ff5402",
+      "repository": "dotnet/aspnetcore",
+      "prNumber": 62936,
+      "language": "C#",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "repository": "dotnet/aspnetcore",
+      "prNumber": 59322,
+      "language": "C#",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "microsoft__semantic-kernel@a712b62f7804121730a95d34195cad365eb350b7",
+      "repository": "microsoft/semantic-kernel",
+      "prNumber": 11361,
+      "language": "C#",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "kestra-io__kestra@0ec45f028467c99d8d1efeee6c201210d9433e6d",
+      "repository": "kestra-io/kestra",
+      "prNumber": 7191,
+      "language": "Java",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "kestra-io__kestra@3c2a2765fcd06d7fe127e362ddc9a706d4073047",
+      "repository": "kestra-io/kestra",
+      "prNumber": 7381,
+      "language": "Java",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "kestra-io__kestra@06e7c6e48e22420da5bb0bf3188bc00f73974c9a",
+      "repository": "kestra-io/kestra",
+      "prNumber": 6844,
+      "language": "Java",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "juspay__hyperswitch@5e0fa17a5e9e977daa4b896e1dfc2de61f526113",
+      "repository": "juspay/hyperswitch",
+      "prNumber": 8063,
+      "language": "Rust",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "juspay__hyperswitch@59ec03ceef191dcada50380ec20cd843b80a87b6",
+      "repository": "juspay/hyperswitch",
+      "prNumber": 7353,
+      "language": "Rust",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "juspay__hyperswitch@0231de6ae6795ef7fa85e5ab87b6fe46a4955333",
+      "repository": "juspay/hyperswitch",
+      "prNumber": 9130,
+      "language": "Rust",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@5fb6ee38d2d7d2fc6e1a67005b12d3b9aaac418f",
+      "repository": "ClickHouse/ClickHouse",
+      "prNumber": 80345,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@40a4654d7b114f1d42f48680d57007ae80897cd1",
+      "repository": "ClickHouse/ClickHouse",
+      "prNumber": 73546,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@36ea28ab28fd93258143ab4312e60e2b5e244843",
+      "repository": "ClickHouse/ClickHouse",
+      "prNumber": 75218,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@fd6ba0c19048b6a546188661d1092c6c76a72796",
+      "repository": "ClickHouse/ClickHouse",
+      "prNumber": 85266,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "PINNED_COMMIT_UNAVAILABLE",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@cc962559c45fcee9706d86c6425d48e794676a67",
+      "repository": "ClickHouse/ClickHouse",
+      "prNumber": 74070,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "PINNED_COMMIT_UNAVAILABLE",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@73ecc7d809300ed1c29e1078712c531ebddcb181",
+      "repository": "ClickHouse/ClickHouse",
+      "prNumber": 85873,
+      "language": "C++",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "COMPLETE",
+          "investigation": "PARTIAL"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@314352043db0170026d11475bcaf67c7bb4fc311",
+      "repository": "ClickHouse/ClickHouse",
+      "prNumber": 82441,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@f9987c89a4cfaa95269385f24323dc6f44cda6e9",
+      "repository": "ClickHouse/ClickHouse",
+      "prNumber": 80597,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@79224f240cf020f73a9f492ce293d046fc0b7949",
+      "repository": "ClickHouse/ClickHouse",
+      "prNumber": 74715,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@f9d51faa7cba634f38a711494003d404946b05de",
+      "repository": "ClickHouse/ClickHouse",
+      "prNumber": 80391,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@3eee8866fb55acab61eaba6dc9eebd847f483913",
+      "repository": "ClickHouse/ClickHouse",
+      "prNumber": 75474,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@d67628cd7e7aeeba2a60bea273c5cfc08714120c",
+      "repository": "ClickHouse/ClickHouse",
+      "prNumber": 72920,
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "elastic__elasticsearch@5e318eba16c2327289af2e96b9c099ec7469acfa",
+      "repository": "elastic/elasticsearch",
+      "prNumber": 132077,
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "elastic__elasticsearch@bef908cb3aaf20210b267551df1210ad881722c5",
+      "repository": "elastic/elasticsearch",
+      "prNumber": 118183,
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "elastic__elasticsearch@e355340162f24705db5e48ea2cf0a867490ae001",
+      "repository": "elastic/elasticsearch",
+      "prNumber": 124403,
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "elastic__elasticsearch@5e604e492648a95f7adef067aeb2b9fc2ca4a206",
+      "repository": "elastic/elasticsearch",
+      "prNumber": 133365,
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "elastic__elasticsearch@a3bac5f2d4020183019a47d8d64c08123f7ec25d",
+      "repository": "elastic/elasticsearch",
+      "prNumber": 119759,
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "elastic__elasticsearch@902352ac82dfa1d0b0a54ef7f0d86d6733691ba5",
+      "repository": "elastic/elasticsearch",
+      "prNumber": 118998,
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "elastic__elasticsearch@761281a81a4002518df11ee62e5b9e34355c8778",
+      "repository": "elastic/elasticsearch",
+      "prNumber": 120546,
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "elastic__elasticsearch@2adcb2d510ac8667f771842572c4b2c8bcaf2992",
+      "repository": "elastic/elasticsearch",
+      "prNumber": 127697,
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "elastic__elasticsearch@a9973f67256e21340a8b00039531e69b724d0856",
+      "repository": "elastic/elasticsearch",
+      "prNumber": 118626,
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "elastic__elasticsearch@4d9b96f4ac1af0cb871f1d3b77169f9f1e83d194",
+      "repository": "elastic/elasticsearch",
+      "prNumber": 123744,
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "elastic__elasticsearch@a6a4623f4a0216b515a8cb323110305504431459",
+      "repository": "elastic/elasticsearch",
+      "prNumber": 118895,
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "elastic__elasticsearch@dc8943ff2d735c9cd71adef644378ca2850db34f",
+      "repository": "elastic/elasticsearch",
+      "prNumber": 133945,
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "elastic__elasticsearch@10d682d9aa4b1c2976e1db769ba04cb15256da9e",
+      "repository": "elastic/elasticsearch",
+      "prNumber": 126376,
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "elastic__elasticsearch@e38d20c726cffb1ef9563d3146951a5356596464",
+      "repository": "elastic/elasticsearch",
+      "prNumber": 125732,
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "openai__codex@8c952af20fe791cc0c5d0a59089d3329968b4373",
+      "repository": "openai/codex",
+      "prNumber": 3212,
+      "language": "Rust",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "repository": "ollama/ollama",
+      "prNumber": 9379,
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "ollama__ollama@498792c9be023ebfdaa1e0dbc6ac85c0ff8c75b1",
+      "repository": "ollama/ollama",
+      "prNumber": 9654,
+      "language": "Go",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_DIFF_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "ollama__ollama@0b52f186fb4af8fa7d4f6a71967f922eb6b69cdc",
+      "repository": "ollama/ollama",
+      "prNumber": 10135,
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "ollama__ollama@2ed14f2a28867c017426b41a9ff6bfc52c981a43",
+      "repository": "ollama/ollama",
+      "prNumber": 9746,
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "ollama__ollama@b6002f6b6c69370f8c18a9e6c1cafa8463273a6b",
+      "repository": "ollama/ollama",
+      "prNumber": 12185,
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "ollama__ollama@c2d08dd67a9bcf15e52a2f15b1fad888afffcd32",
+      "repository": "ollama/ollama",
+      "prNumber": 8938,
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "mpv-player__mpv@0729afe8d7067f0e4d69000309ec6f3e24ac3926",
+      "repository": "mpv-player/mpv",
+      "prNumber": 15828,
+      "language": "C",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "mpv-player__mpv@0b0330fa9d5d70c78f36e1010a3b826fa7046387",
+      "repository": "mpv-player/mpv",
+      "prNumber": 16061,
+      "language": "C",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "repository": "mpv-player/mpv",
+      "prNumber": 16164,
+      "language": "C",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "mpv-player__mpv@ff45a8103e3c5ec3e786b950b4852c2750de936f",
+      "repository": "mpv-player/mpv",
+      "prNumber": 16090,
+      "language": "C",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "ppy__osu@87697a72e333d1468a35d4a3fec388319cc16e2a",
+      "repository": "ppy/osu",
+      "prNumber": 31232,
+      "language": "C#",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "COMPLETE",
+          "investigation": "COMPLETE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "ppy__osu@748ab3d4863f6ea4bf6a3fffccb50e5cd616937b",
+      "repository": "ppy/osu",
+      "prNumber": 33423,
+      "language": "C#",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "keycloak__keycloak@1463502078ae277b3613e02429ecafde921b892b",
+      "repository": "keycloak/keycloak",
+      "prNumber": 41672,
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "PINNED_COMMIT_UNAVAILABLE",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "keycloak__keycloak@2373a483fdeead9f1b5e815015349c6871de8c3a",
+      "repository": "keycloak/keycloak",
+      "prNumber": 37465,
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "PINNED_COMMIT_UNAVAILABLE",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "keycloak__keycloak@460f8008f86d3fa8f62da63e26d8bdc306af60b2",
+      "repository": "keycloak/keycloak",
+      "prNumber": 35645,
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "PINNED_COMMIT_UNAVAILABLE",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "keycloak__keycloak@79dbba9b179015cfd599ebac63112e34c9d724af",
+      "repository": "keycloak/keycloak",
+      "prNumber": 36457,
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "PINNED_COMMIT_UNAVAILABLE",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "keycloak__keycloak@04ad5d530007517b60e2bf8706542556078d17f7",
+      "repository": "keycloak/keycloak",
+      "prNumber": 40283,
+      "language": "Java",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "keycloak__keycloak@805c204a9dbfb5b8128de8f70c9f3fbd6d6583f9",
+      "repository": "keycloak/keycloak",
+      "prNumber": 38723,
+      "language": "Java",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "keycloak__keycloak@21d4538b6f69a47dbd25571ea39a5d2a6fa788ef",
+      "repository": "keycloak/keycloak",
+      "prNumber": 37504,
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "PINNED_COMMIT_UNAVAILABLE",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "bluewave-labs__Checkmate@29e03a6294edfe43b49eba20fe49099cef601d34",
+      "repository": "bluewave-labs/Checkmate",
+      "prNumber": 1897,
+      "language": "JavaScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "bluewave-labs__Checkmate@32b54ddf11ea27b8ed85d2139fe38e0dcb7f3d43",
+      "repository": "bluewave-labs/Checkmate",
+      "prNumber": 2883,
+      "language": "JavaScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "symfony__symfony@647870557cf275de666557e552e11e9a295b9d4a",
+      "repository": "symfony/symfony",
+      "prNumber": 60956,
+      "language": "PHP",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "symfony__symfony@942f8fa5384d34f2b5c9bd1b73a169d8fd049fd5",
+      "repository": "symfony/symfony",
+      "prNumber": 61601,
+      "language": "PHP",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "symfony__symfony@2b9721f04744fb213808f754ac98cd563384b3e5",
+      "repository": "symfony/symfony",
+      "prNumber": 60342,
+      "language": "PHP",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "linera-io__linera-protocol@024925dfbeff5daaecdd2cd733cda2825eff1bb7",
+      "repository": "linera-io/linera-protocol",
+      "prNumber": 3075,
+      "language": "Rust",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "linera-io__linera-protocol@3535ddb83de7dfae5db1732a7f1535031d31380a",
+      "repository": "linera-io/linera-protocol",
+      "prNumber": 4639,
+      "language": "Rust",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "linera-io__linera-protocol@8fb32bb8a463a3b19e291426f83833027739f868",
+      "repository": "linera-io/linera-protocol",
+      "prNumber": 3151,
+      "language": "Rust",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "timescale__timescaledb@f84194cb231ad14a2f03b5ead75e99d64826972f",
+      "repository": "timescale/timescaledb",
+      "prNumber": 8138,
+      "language": "C",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
+      "repository": "timescale/timescaledb",
+      "prNumber": 7935,
+      "language": "C",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "ERROR",
+          "investigation": "ERROR"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "ERROR",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "timescale__timescaledb@5ab9b1295e6bdce4834005e3738074b3a844eeb4",
+      "repository": "timescale/timescaledb",
+      "prNumber": 7632,
+      "language": "C",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_DIFF_LIMIT",
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "caseId": "timescale__timescaledb@7148e5c7d90c9da819a8ca77b79664fac300ca60",
+      "repository": "timescale/timescaledb",
+      "prNumber": 7915,
+      "language": "C",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "unionlabs__union@d840723278f1d4cecc02ac540385725a1c54ca84",
+      "repository": "unionlabs/union",
+      "prNumber": 3414,
+      "language": "Rust",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "langflow-ai__langflow@bcfe6f9ded091cd360b3212b6e9f5a58cbcdac5e",
+      "repository": "langflow-ai/langflow",
+      "prNumber": 6044,
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "langflow-ai__langflow@b1cbdbad29eb3fe3895de1663b2e77b3943b1aef",
+      "repository": "langflow-ai/langflow",
+      "prNumber": 5388,
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "langflow-ai__langflow@9513d152197e5336fbc00eb6b891f1ffb25ad62d",
+      "repository": "langflow-ai/langflow",
+      "prNumber": 5896,
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    },
+    {
+      "caseId": "langflow-ai__langflow@623929065f9ae45792afce2eb3185dad353df78e",
+      "repository": "langflow-ai/langflow",
+      "prNumber": 6652,
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "reviews": {
+        "GEMINI:gemini-2.5-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        }
+      }
+    }
+  ],
+  "candidates": [
+    {
+      "model": "GEMINI:gemini-2.5-flash",
+      "variant": "baseline",
+      "repository": "ClickHouse/ClickHouse",
+      "prUrl": "https://github.com/ClickHouse/ClickHouse/pull/85873",
+      "headSha": "73ecc7d809300ed1c29e1078712c531ebddcb181",
+      "file": "src/Functions/base64Encode.cpp",
+      "line": 26,
+      "severity": "MEDIUM",
+      "issue": "The documentation for `base64Encode` incorrectly describes the `plaintext` argument as being \"to decode\" rather than \"to encode\".",
+      "suggestedFix": "Update the argument description for `plaintext` in `base64Encode` from \"Plaintext column or constant to decode.\" to \"Plaintext column or constant to encode.\" to accurately reflect the function's operation.",
+      "verification": "UNADJUDICATED",
+      "matchesCurrentInput": true
+    },
+    {
+      "model": "GEMINI:gemini-2.5-flash",
+      "variant": "baseline",
+      "repository": "ClickHouse/ClickHouse",
+      "prUrl": "https://github.com/ClickHouse/ClickHouse/pull/85873",
+      "headSha": "73ecc7d809300ed1c29e1078712c531ebddcb181",
+      "file": "src/Functions/base64URLDecode.cpp",
+      "line": 27,
+      "severity": "MEDIUM",
+      "issue": "The documentation for `base64URLDecode` incorrectly describes the `encoded` argument as being \"to encode\" rather than \"to decode\".",
+      "suggestedFix": "Update the argument description for `encoded` in `base64URLDecode` from \"String column or constant to encode.\" to \"String column or constant to decode.\" to accurately reflect the function's operation.",
+      "verification": "UNADJUDICATED",
+      "matchesCurrentInput": true
+    },
+    {
+      "model": "GEMINI:gemini-2.5-flash",
+      "variant": "baseline",
+      "repository": "ClickHouse/ClickHouse",
+      "prUrl": "https://github.com/ClickHouse/ClickHouse/pull/85873",
+      "headSha": "73ecc7d809300ed1c29e1078712c531ebddcb181",
+      "file": "src/Functions/empty.cpp",
+      "line": 198,
+      "severity": "MEDIUM",
+      "issue": "Newly added string-specific function documentation for `empty` and `notEmpty` is not registered, causing generic documentation to be displayed for string inputs.",
+      "suggestedFix": "Ensure that the string-specific documentation (`documentation_empty_string` and `documentation_not_empty_string`) is correctly associated with the `empty` and `notEmpty` function overloads for string arguments in `FunctionFactory::registerFunction`.",
+      "verification": "UNADJUDICATED",
+      "matchesCurrentInput": true
+    },
+    {
+      "model": "GEMINI:gemini-2.5-flash",
+      "variant": "baseline",
+      "repository": "ClickHouse/ClickHouse",
+      "prUrl": "https://github.com/ClickHouse/ClickHouse/pull/85873",
+      "headSha": "73ecc7d809300ed1c29e1078712c531ebddcb181",
+      "file": "tests/queries/0_stateless/02415_all_new_functions_must_have_version_information.reference",
+      "line": 85,
+      "severity": "MEDIUM",
+      "issue": "The function 'concat' has been removed from the reference list of functions expected to lack version information, but no corresponding addition of 'FunctionDocumentation::IntroducedIn' was found in its source.",
+      "suggestedFix": "Verify that 'concat' (and other functions removed from this reference file, like 'concatAssumeInjective', 'decodeHTMLComponent', 'encodeXMLComponent', 'endsWith', 'endsWithUTF8') now have proper 'FunctionDocumentation::IntroducedIn' added in their respective source files. If not, either add the documentation or revert their removal from this reference file to ensure the test correctly identifies undocumented functions.",
+      "verification": "UNADJUDICATED",
+      "matchesCurrentInput": true
+    },
+    {
+      "model": "GEMINI:gemini-2.5-flash",
+      "variant": "investigation",
+      "repository": "ClickHouse/ClickHouse",
+      "prUrl": "https://github.com/ClickHouse/ClickHouse/pull/85873",
+      "headSha": "73ecc7d809300ed1c29e1078712c531ebddcb181",
+      "file": "src/Functions/base64Decode.cpp",
+      "line": 44,
+      "severity": "MEDIUM",
+      "issue": "The `base64Decode` function is incorrectly categorized as 'String'. Base64 is an encoding scheme, and placing it under the 'String' category misrepresents its primary purpose.",
+      "suggestedFix": "Change the category of `base64Decode` back to `FunctionDocumentation::Category::Encoding` to accurately reflect its nature as an encoding/decoding function.",
+      "verification": "UNADJUDICATED",
+      "matchesCurrentInput": true
+    },
+    {
+      "model": "GEMINI:gemini-2.5-flash",
+      "variant": "investigation",
+      "repository": "ClickHouse/ClickHouse",
+      "prUrl": "https://github.com/ClickHouse/ClickHouse/pull/85873",
+      "headSha": "73ecc7d809300ed1c29e1078712c531ebddcb181",
+      "file": "src/Functions/base64URLDecode.cpp",
+      "line": 42,
+      "severity": "MEDIUM",
+      "issue": "The `base64URLDecode` function is incorrectly categorized as 'String'. Base64 URL-safe decoding is an encoding scheme, and placing it under the 'String' category misrepresents its primary purpose.",
+      "suggestedFix": "Change the category of `base64URLDecode` back to `FunctionDocumentation::Category::Encoding` to accurately reflect its nature as an encoding/decoding function.",
+      "verification": "UNADJUDICATED",
+      "matchesCurrentInput": true
+    },
+    {
+      "model": "GEMINI:gemini-2.5-flash",
+      "variant": "investigation",
+      "repository": "ClickHouse/ClickHouse",
+      "prUrl": "https://github.com/ClickHouse/ClickHouse/pull/85873",
+      "headSha": "73ecc7d809300ed1c29e1078712c531ebddcb181",
+      "file": "src/Functions/concatWithSeparator.cpp",
+      "line": 193,
+      "severity": "MEDIUM",
+      "issue": "The documentation for `concatWithSeparator` states that the function returns `NULL` if any argument is `NULL`, but the `ReturnedValue` type is declared as `String` (non-nullable).",
+      "suggestedFix": "Update the `ReturnedValue` type for `concatWithSeparator` to `Nullable(String)` to align with the described behavior.",
+      "verification": "UNADJUDICATED",
+      "matchesCurrentInput": true
+    },
+    {
+      "model": "GEMINI:gemini-2.5-flash",
+      "variant": "investigation",
+      "repository": "ClickHouse/ClickHouse",
+      "prUrl": "https://github.com/ClickHouse/ClickHouse/pull/85873",
+      "headSha": "73ecc7d809300ed1c29e1078712c531ebddcb181",
+      "file": "src/Functions/concatWithSeparator.cpp",
+      "line": 223,
+      "severity": "MEDIUM",
+      "issue": "The documentation for `concatWithSeparatorAssumeInjective` states that the function returns `NULL` if any argument is `NULL`, but the `ReturnedValue` type is declared as `String` (non-nullable).",
+      "suggestedFix": "Update the `ReturnedValue` type for `concatWithSeparatorAssumeInjective` to `Nullable(String)` to align with the described behavior.",
+      "verification": "UNADJUDICATED",
+      "matchesCurrentInput": true
+    },
+    {
+      "model": "GEMINI:gemini-2.5-flash",
+      "variant": "investigation",
+      "repository": "ClickHouse/ClickHouse",
+      "prUrl": "https://github.com/ClickHouse/ClickHouse/pull/85873",
+      "headSha": "73ecc7d809300ed1c29e1078712c531ebddcb181",
+      "file": "src/Functions/empty.cpp",
+      "line": 236,
+      "severity": "LOW",
+      "issue": "New FunctionDocumentation objects `documentation_empty_string` and `documentation_not_empty_string` are declared but not used in the function registration calls, resulting in dead code.",
+      "suggestedFix": "Update the `factory.registerFunction` calls to use the string-specific documentation objects if they are intended to be used, or remove the unused declarations if they are not needed.",
+      "verification": "UNADJUDICATED",
+      "matchesCurrentInput": true
+    }
+  ],
+  "limitations": [
+    "Provider runs are separate; no combined accuracy score.",
+    "Candidate reports are not confirmed defects and can overlap across review modes.",
+    "Output limits, failed requests, unavailable source and pending trials remain visible.",
+    "Reported token-price bounds are not invoices; unknown charges remain unknown.",
+    "Original two-PR smoke and accounting continuations span different orchestration cohorts.",
+    "Precision/recall/F1 require verified reference matching and category/denominator alignment."
+  ]
+}

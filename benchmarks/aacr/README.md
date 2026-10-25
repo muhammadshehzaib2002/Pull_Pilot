@@ -3,6 +3,33 @@
 This integration runs PullPilot's production review core on Alibaba's published
 AACR-Bench commit pairs. It is separate from our custom 1,000-PR collection.
 
+## Saved partial results
+
+See [the live-run report](evaluation-status.v1.md),
+[all 196 PRs and model coverage](evaluation-status.v1.json), and
+[the 106 prepared input identities](prepared-lock.v1.json).
+The remaining 90 source preparations failed or exceeded collection limits;
+that is not proof those PRs are permanently unavailable upstream.
+Source bodies and Git caches remain local and ignored. The prepared lock is a
+provenance record, not an offline source distribution.
+
+Both AI runs are stopped. Gemini returned 26 metered responses and then rate
+limited; Groq rejected its first request with HTTP 413. Nine candidate reports
+were recorded across review modes and remain unadjudicated. Precision, recall
+and F1 remain unavailable. Dollar amounts are approved stopping thresholds and
+local reservations, not verified charges, money transfers or bank holds.
+
+The account used is the provider account associated with the existing benchmark
+API key. No bank/card details, billing balances or invoices were accessed.
+Free-tier versus paid billing was not verified. The Groq key's process-local
+alias did not change any `.env` file.
+
+The report can be rebuilt locally, without any model calls:
+
+```powershell
+npm.cmd run benchmark:aacr:status -- --runs .benchmark-runs/aacr-gemini-smoke-v2/run.json,.benchmark-runs/aacr-gemini-ready-v2/run.json,.benchmark-runs/aacr-groq-ready-v1/run.json --out benchmarks/aacr
+```
+
 ## Exact dataset version
 
 The upstream repository advertises 200 PRs. The pinned **evaluation input**
