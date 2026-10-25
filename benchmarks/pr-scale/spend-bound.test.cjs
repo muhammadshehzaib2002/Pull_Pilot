@@ -16,3 +16,10 @@ test('unknown billed input/output, cache creation or rates still stop spending',
  for(const item of [{...usage(),inputTokens:null},{...usage(),outputTokens:null},{...usage(),cacheWriteTokens:null},{...usage(),cacheWriteTokens:1}])assert.equal(spendBound([item],rates),null);
  assert.equal(spendBound([usage()],{models:{}}),null);assert.equal(spendBound([],rates),null);
 });
+test('Gemini truncated responses are priced from usage without treating failed delivery as success',()=>{
+ const result={status:'ERROR',reason:'ai-response-truncated',groups:[{status:'DISPATCH_RESERVED',reservation:5}],usage:[usage()]};
+ assert.equal(resultSpendBound(result,rates),.0082164);assert.equal(result.status,'ERROR');
+ assert.equal(resultSpendBound({...result,reason:'ai-request-unconfirmed'},rates),null);
+ assert.equal(resultSpendBound({...result,usage:[{...usage(),provider:'OPENAI'}]},rates),null);
+ assert.equal(resultSpendBound({status:'ERROR',groups:[],usage:[]},rates),0);
+});

@@ -13,9 +13,25 @@ function spendBound(usage,rates){
   value+=(item.inputTokens*inputRate+item.outputTokens*rate.outputPerMillion)/1000000;
  }return value;
 }
+function confirmedRequests(result){
+ if(!Array.isArray(result.groups)||!Array.isArray(result.usage))return null;
+ if(!result.groups.length)return !result.usage.length&&['ERROR','SKIPPED'].includes(result.status)?0:null;
+ let completed=0;
+ for(const [index,group] of result.groups.entries()){
+  if(group.status==='COMPLETE'&&Number.isSafeInteger(group.requests)&&group.requests>0){completed+=group.requests;continue;}
+  // Gemini records usage BEFORE checking response termination/JSON. These
+  // response-level failures stop the turn immediately, unlike an unconfirmed
+  // network failure. Keep the ERROR; only reconcile its observed paid responses.
+  const observed=result.usage.length-completed;
+  if(index===result.groups.length-1&&group.status==='DISPATCH_RESERVED'&&result.status==='ERROR'
+   &&['ai-response-truncated','ai-response-blocked','ai-invalid-response'].includes(result.reason)
+   &&result.usage.every(u=>u.provider==='GEMINI')&&Number.isSafeInteger(group.reservation)&&observed>0&&observed<=group.reservation)return result.usage.length;
+  return null;
+ }
+ return completed===result.usage.length?completed:null;
+}
 function resultSpendBound(result,rates){
- if(!Array.isArray(result.groups)||result.groups.some(g=>g.status!=='COMPLETE'||!Number.isSafeInteger(g.requests)||g.requests<1)
-  ||result.usage.length!==result.groups.reduce((n,g)=>n+g.requests,0))return null;
+ const requests=confirmedRequests(result);if(requests===null)return null;if(requests===0)return 0;
  return spendBound(result.usage,rates);
 }
-module.exports={spendBound,resultSpendBound};
+module.exports={spendBound,resultSpendBound,confirmedRequests};

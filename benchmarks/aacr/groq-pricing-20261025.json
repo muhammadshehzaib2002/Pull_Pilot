@@ -1,0 +1,13 @@
+{
+  "source": "https://console.groq.com/docs/model/openai/gpt-oss-120b",
+  "asOf": "2026-10-25",
+  "currency": "USD",
+  "tier": "Standard paid text; estimates only, not invoices",
+  "models": {
+    "GROQ:openai/gpt-oss-120b": {
+      "inputPerMillion": 0.15,
+      "outputPerMillion": 0.6,
+      "cachedInputPerMillion": 0.075
+    }
+  }
+}

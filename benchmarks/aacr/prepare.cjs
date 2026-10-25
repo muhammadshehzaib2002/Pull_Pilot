@@ -23,7 +23,7 @@ async function byRepository(items,concurrency,operation){
   for(let group;(group=queues.shift());)for(const item of group)await operation(item);
  }));
 }
-async function prepare({store,limit=2,caseId,concurrency=4,prepareRepo=prepareRepository}){
+async function prepare({store,limit=2,caseId,concurrency=4,reasons,prepareRepo=prepareRepository}){
  if(!Number.isSafeInteger(limit)||limit<1||limit>1000)throw Error('Invalid preparation limit');
  const dataset=read(path.join(store,'dataset.json')),filename=path.join(store,'preparation.json');
  const manifest=fs.existsSync(filename)?read(filename):{schemaVersion:1,upstream:dataset.upstream,datasetSha256:sha(dataset),cases:selection(dataset.instances).map(({referenceComments,...item})=>({...item,status:'PENDING'}))};
@@ -33,7 +33,7 @@ async function prepare({store,limit=2,caseId,concurrency=4,prepareRepo=prepareRe
   for(const item of manifest.cases){if(item.snapshotSha256)item.previousSnapshotSha256=item.snapshotSha256;delete item.snapshotSha256;delete item.reason;item.status='PENDING';}
  }
  if(caseId&&!manifest.cases.some(i=>i.id===caseId))throw Error('Unknown case');
- const selected=manifest.cases.filter(i=>i.status!=='FROZEN'&&(!caseId||i.id===caseId)).slice(0,limit);
+ const selected=manifest.cases.filter(i=>i.status!=='FROZEN'&&(!caseId||i.id===caseId)&&(!reasons||reasons.includes(i.reason))).slice(0,limit);
  const save=()=>{manifest.summary={total:manifest.cases.length,frozen:manifest.cases.filter(i=>i.status==='FROZEN').length,errors:manifest.cases.filter(i=>i.status==='ERROR').length,pending:manifest.cases.filter(i=>i.status==='PENDING').length};writeJson(filename,manifest);const lock=makeLock(manifest,store);if(lock)writeJson(path.join(store,'lock.json'),lock);};
  save();await byRepository(selected,concurrency,async item=>{
   console.log('Preparing '+item.repository+' PR #'+item.prNumber);
@@ -43,6 +43,6 @@ async function prepare({store,limit=2,caseId,concurrency=4,prepareRepo=prepareRe
  });
  return manifest;
 }
-async function main(){const opts=cliArgs(process.argv.slice(2),['store','limit','case','concurrency']);const value=await prepare({store:path.resolve(opts.store??'.benchmark-datasets/aacr'),limit:Number(opts.limit??2),caseId:opts.case,concurrency:Number(opts.concurrency??4)});console.log(JSON.stringify(value.summary,null,2));if(value.summary.errors)process.exitCode=2;}
+async function main(){const opts=cliArgs(process.argv.slice(2),['store','limit','case','concurrency','retry-reasons']);const value=await prepare({store:path.resolve(opts.store??'.benchmark-datasets/aacr'),limit:Number(opts.limit??2),caseId:opts.case,concurrency:Number(opts.concurrency??4),reasons:opts['retry-reasons']?.split(',')});console.log(JSON.stringify(value.summary,null,2));if(value.summary.errors)process.exitCode=2;}
 if(require.main===module)main().catch(error=>{console.error(error.message);process.exitCode=1;});
 module.exports={selection,makeLock,prepare,byRepository};

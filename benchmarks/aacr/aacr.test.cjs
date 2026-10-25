@@ -1,9 +1,10 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
-const {normalize,importDataset}=require('./dataset.cjs');const {git,repositoryDirectory,snapshotFromGit,gitSource}=require('./git-source.cjs');
+const {normalize,importDataset}=require('./dataset.cjs');const {git,repositoryDirectory,snapshotFromGit,gitSource,ensureChangedBlobs}=require('./git-source.cjs');
 const {selection,makeLock,byRepository}=require('./prepare.cjs');const {exportReview,nextBatch}=require('./run.cjs');const {sha,putObject}=require('../pr-scale/common.cjs');
 const {runPaired}=require('../pr-scale/run.cjs');
 const {runGitNetwork}=require('./git-network.cjs');
+const {publicHttp}=require('../pr-scale/http.cjs');
 function temporary(t){const dir=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'pullpilot-aacr-')));t.after(()=>{assert.equal(path.dirname(dir),fs.realpathSync(os.tmpdir()));fs.rmSync(dir,{recursive:true,force:true});});return dir;}
 const row=()=>({githubPrUrl:'https://github.com/a/b/pull/1',project_main_language:'TypeScript',source_commit:'a'.repeat(40),target_commit:'b'.repeat(40),comments:[{path:'app.ts',note:'This must never reach the model',side:'left',from_line:1,to_line:1,category:'Code Defect',context:'Repo'}]});
 function fixture(t){
@@ -44,6 +45,13 @@ test('Git source can read beyond initial 24 bodies, excludes symlinks, and rejec
  await assert.rejects(source.github.getFileContent('a','b','app.ts',f.item.baseSha),/outside/);
  assert.match(f.snapshot.diff,/-export const value = 1/);assert.match(f.snapshot.diff,/\+export const value = 2/);
 });
+test('additional cached source never expands or invalidates a frozen review namespace',async t=>{
+ const f=fixture(t),snapshot={...f.snapshot,inventory:f.snapshot.inventory.filter(file=>file.path!=='z29.ts'),availability:{...f.snapshot.availability,treeTruncated:true}};
+ const source=gitSource(f.store,snapshot),tree=await source.github.getTree('a','b',snapshot.headSha);
+ assert.equal(tree.files.some(file=>file.path==='z29.ts'),false);
+ assert.equal(await source.github.getFileContent('a','b','z29.ts',snapshot.headSha),null);
+ assert.match(await source.github.getFileContent('a','b','app.ts',snapshot.headSha),/value = 2/);
+});
 test('range preparation excludes unrelated base-branch commits using the true common ancestor',t=>{
  const f=fixture(t);git(f.directory,['checkout','--quiet','--detach',f.item.baseSha]);
  fs.writeFileSync(path.join(f.directory,'unrelated.ts'),'export const unrelated = true;\n');git(f.directory,['add','unrelated.ts']);
@@ -52,6 +60,17 @@ test('range preparation excludes unrelated base-branch commits using the true co
  const snapshot=snapshotFromGit(f.directory,{...f.item,baseSha:sourceCommit});
  assert.equal(snapshot.baseSha,f.item.baseSha);assert.equal(snapshot.provenance.sourceCommit,sourceCommit);
  assert.equal(snapshot.changedPaths.includes('unrelated.ts'),false);assert.equal(snapshot.diff.includes('unrelated.ts'),false);
+});
+test('a missing large changed blob is reconstructed only from hash-verified pinned raw text',async t=>{
+ const f=fixture(t);const large='export const value = 1;\n'.repeat(4000),updated=large.replace('value = 1','value = 2');
+ const commit=message=>git(f.directory,['-c','user.name=Benchmark Test','-c','user.email=benchmark@example.invalid','commit','--quiet','-am',message]);
+ fs.writeFileSync(path.join(f.directory,'large.ts'),large);git(f.directory,['add','large.ts']);commit('large base');const baseSha=git(f.directory,['rev-parse','HEAD']).toString().trim();
+ fs.writeFileSync(path.join(f.directory,'large.ts'),updated);commit('small edit');const headSha=git(f.directory,['rev-parse','HEAD']).toString().trim();
+ const blob=git(f.directory,['rev-parse',headSha+':large.ts']).toString().trim(),objectFile=path.join(f.directory,'.git','objects',blob.slice(0,2),blob.slice(2));
+ assert.ok(path.resolve(objectFile).startsWith(f.directory+path.sep));fs.unlinkSync(objectFile);
+ await ensureChangedBlobs(f.directory,{...f.item,headSha},baseSha,{text:async url=>{assert.ok(url.includes('/'+headSha+'/large.ts'));return updated;}});
+ assert.equal(git(f.directory,['cat-file','blob',blob]).toString(),updated);
+ fs.unlinkSync(objectFile);await assert.rejects(ensureChangedBlobs(f.directory,{...f.item,headSha},baseSha,{text:async()=> 'wrong body'}),error=>error.reason==='BLOB_IDENTITY_MISMATCH');
 });
 test('production paired mock runs use Git context without reference leakage and retain pending dataset coverage',async t=>{
  const f=fixture(t);let prompts='';const {mockProvider}=require('../pr-scale/run.cjs');const mock=mockProvider(f.backend);
@@ -93,4 +112,16 @@ test('Git network timeout kills the owned process tree before recording a timeou
  const child={pid:12345};
  await assert.rejects(runGitNetwork(['fetch'],{}, {timeoutMs:5,execute:(_command,_args,options)=>{optionsSeen=options;return child;},terminate:value=>{assert.equal(value,child);terminated=true;}}),error=>error.reason==='GIT_FETCH_TIMEOUT');
  assert.equal(terminated,true);assert.equal(optionsSeen.timeout,0);
+});
+test('bounded public raw reads preserve binary identity through the local cache',async t=>{
+ const store=temporary(t),expected=Buffer.from([0,255,10,128]);let calls=0;
+ const http=publicHttp({store,maxBytes:8,fetchImpl:async()=>{calls++;return new Response(expected);}}),url='https://raw.githubusercontent.com/a/b/'+'a'.repeat(40)+'/asset.png';
+ assert.deepEqual(await http.bytes(url),expected);assert.deepEqual(await http.bytes(url),expected);assert.equal(calls,1);
+});
+test('timeout cleanup removes its own new shallow lock and preserves preexisting locks',async t=>{
+ const store=temporary(t),cwd=path.join(store,'repo.git');fs.mkdirSync(cwd);const lock=path.join(cwd,'shallow.lock');
+ const execute=()=>{fs.writeFileSync(lock,'own fetch');return {pid:12345};};
+ await assert.rejects(runGitNetwork(['fetch'],{cwd},{timeoutMs:5,execute,terminate:()=>true}),error=>error.reason==='GIT_FETCH_TIMEOUT');assert.equal(fs.existsSync(lock),false);
+ fs.writeFileSync(lock,'preexisting');
+ await assert.rejects(runGitNetwork(['fetch'],{cwd},{timeoutMs:5,execute:()=>({pid:12345}),terminate:()=>true}),error=>error.reason==='GIT_FETCH_TIMEOUT');assert.equal(fs.readFileSync(lock,'utf8'),'preexisting');
 });

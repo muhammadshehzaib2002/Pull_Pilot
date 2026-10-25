@@ -85,8 +85,12 @@ paths, oversized inputs, binary/non-UTF-8 files and truncated inventories can
 reduce coverage. Original source license notices stay with their snapshots;
 the dataset's Apache license does not relicense repository source.
 Bounded fetches omit blobs larger than 64 KiB. Git reads disable implicit lazy
-network fetches; a required changed blob that was omitted is recorded as
-`REVIEW_BLOB_LIMIT`. This can exclude a large file with a small edit. Unavailable
+network fetches. Missing changed blobs can be reconstructed from exact-ref public
+raw bytes, up to 2 MiB per blob, only after verifying their Git blob SHA. This
+lets a large file with a small edit produce a bounded diff; large bodies do not
+become available to the AI's 64-KiB source reader. Binary bytes retain their
+identity and produce Git's normal binary-diff representation. Larger/unavailable
+changed blobs remain `REVIEW_BLOB_LIMIT`. Unavailable
 cases stay in the 196-PR coverage rather than being replaced by easier PRs.
 
 ## Plan and mock workflow validation
@@ -184,6 +188,29 @@ This command requires the approved live credentials and an already prepared
 cohort; it cannot make unavailable PRs reviewable. The maximum request reservation
 is a safety limit, not a prediction of token use. A new approval is required
 before increasing the user-approved total spending threshold.
+
+As more source inputs become available, save a new lock and use
+`--continue-from` with a new output directory. Append-only cohort extension
+requires unchanged runner/source/model/pricing/configuration and preserves every
+old input hash, completed/failed receipt, and the original spending ledger.
+Previously charged failures are not automatically repeated. Coverage inherited
+from different orchestration cohorts remains ineligible for controlled quality
+claims. A following continuation carries the first disjoint batch's original
+evidence automatically; it does not reset the original USD threshold.
+
+The user subsequently authorized **Groq GPT-OSS 120B with a $3 stopping threshold**,
+reserving $2 of the original $5 for the paused Gemini run. The credential named
+`GROK_API_KEY` has Groq's format. `--credential-alias GROK_API_KEY` is an explicit,
+GROQ-only, format-checked, process-local mapping; it never sends that key to xAI
+or rewrites an env file. The Groq cohort has its own output directory, rates and
+model identity. Do not combine model scores. The conservative Gemini reservation
+and its assumptions are recorded in `gemini-spend-reservation.v1.json`.
+
+Confirmed Gemini response-level failures (truncation, blocked response, invalid
+JSON) have usage recorded before validation. Their known token-price bound can
+be accounted for while delivery remains ERROR. Transport/rate-limit failures
+with unconfirmed dispatch usage still pause the model run; they are never counted
+as successful or priced as zero. Pricing a failure does not retry its request.
 
 ## Validation
 

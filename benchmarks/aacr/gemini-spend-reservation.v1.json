@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "status": "PAUSED_ON_PROVIDER_RATE_LIMIT",
+  "provider": "GEMINI",
+  "model": "gemini-2.5-flash",
+  "observedResponses": 26,
+  "observedInputTokens": 385343,
+  "observedOutputTokens": 61914,
+  "observedTokenPriceUpperBoundUsd": 0.2703879,
+  "unconfirmedGroupMaximumRequests": 5,
+  "modelMaximumInputTokens": 1048576,
+  "configuredMaximumOutputTokensPerRequest": 8192,
+  "unconfirmedGroupPriceUpperBoundUsd": 1.675264,
+  "combinedConservativeUpperBoundUsd": 1.9456519,
+  "reservedUsd": 2,
+  "totalUserApprovedUsd": 5,
+  "otherProviderApprovedThresholdUsd": 3,
+  "limitsSource": "https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash",
+  "pricingSource": "https://ai.google.dev/gemini-api/docs/pricing#gemini-2.5-flash",
+  "note": "A reservation, not an invoice or a claim that a rejected 429 request was charged. All five uncertain request slots are reserved at full model input capacity and the configured output limit. The installed Google SDK performs one fetch per call; production investigation permits at most five calls per group, with no paid external tools or cache writes enabled. No further Gemini dispatches are authorized by the Groq continuation."
+}

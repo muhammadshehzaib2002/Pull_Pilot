@@ -35,7 +35,10 @@ async function runPaired({lock,store,out,backend,provider,mode='mock',model='moc
  const runFile=path.join(out,'run.json');fs.mkdirSync(out,{recursive:true});
  let run=fs.existsSync(runFile)?read(runFile):{schemaVersion:1,id:crypto.randomUUID(),cohort,cohortHash,startedAt:new Date().toISOString(),planned,requestsChargedUpperBound:0,results:[],scope:'Paired review core over frozen source: baseline prepared context versus production discovery plus bounded investigation. No queues, GitHub delivery or customer data.',qualityEligible:mode==='live'};
  if(priorRun&&!fs.existsSync(runFile)){
-  if(sha(priorRun.cohort)!==priorRun.cohortHash||['datasetSha256','implementationSha256','lockfileSha256','mode','providerName','model','contextRecipe','rules','timeoutMs','pricing','config'].some(key=>sha(priorRun.cohort[key])!==sha(cohort[key])))throw new Error('Continuation changes review inputs, model or production implementation');
+  if(sha(priorRun.cohort)!==priorRun.cohortHash||['implementationSha256','lockfileSha256','mode','providerName','model','contextRecipe','rules','timeoutMs','pricing','config'].some(key=>sha(priorRun.cohort[key])!==sha(cohort[key])))throw new Error('Continuation changes review inputs, model or production implementation');
+  const financialLedger=value=>value?Object.fromEntries(['runId','cohortHash','upperBoundUsd','approvedTotalUsd','evidenceFile'].map(key=>[key,value[key]])):null;
+  if(priorRun.cohort.datasetSha256!==cohort.datasetSha256&&(['runnerSha256','sourceRecipe'].some(key=>priorRun.cohort[key]!==cohort[key])||sha(financialLedger(priorRun.cohort.precedingSpend))!==sha(financialLedger(precedingSpend))))throw new Error('Dataset extension must preserve runner, source and spending ledger');
+  if(!priorRun.planned.every(old=>planned.some(p=>p.caseId===old.caseId&&p.variant===old.variant&&p.snapshotSha256===old.snapshotSha256)))throw new Error('Continuation must preserve every previously planned input');
   const seen=new Set();
   for(const previous of priorRun.results){
    const key=previous.caseId+':'+previous.variant;
@@ -107,7 +110,7 @@ async function runPaired({lock,store,out,backend,provider,mode='mock',model='moc
    result.findings=deduplicate(bindFindingAnchors([...modelFindings,...scan.findings],filtered.filteredDiff));
    result.status=plan.groups.length?'COMPLETE':'SKIPPED';
    if(result.coverage.status!=='COMPLETE'||scan.checks.some(c=>c.status==='DEGRADED'))result.status='PARTIAL';
-  }catch(error){result.status=error instanceof BudgetStop?'BUDGET_STOP':'ERROR';result.reason=error.reason??'BENCHMARK_CASE_ERROR';if(error instanceof BudgetStop)run.stopReason=error.reason;}
+  }catch(error){result.status=error instanceof BudgetStop?'BUDGET_STOP':'ERROR';result.reason=error.reason??'BENCHMARK_CASE_ERROR';if(Number.isInteger(error.status)&&error.status>=400&&error.status<=599)result.httpStatus=error.status;if(error instanceof BudgetStop)run.stopReason=error.reason;}
   result.durationMs=performance.now()-started;result.costUsd=estimateCost(result.usage,rates);result.spendUpperBoundUsd=resultSpendBound(result,rates);save();if(run.stopReason)break;
  }
  run.status=!run.stopReason&&run.results.length===run.planned.length?'FINISHED':'PARTIAL';run.finishedAt=new Date().toISOString();save();return run;

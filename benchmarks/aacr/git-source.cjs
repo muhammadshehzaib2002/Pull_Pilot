@@ -4,6 +4,7 @@ const {execFileSync}=require('node:child_process');const {runGitNetwork}=require
 const {safeRepo,safePath,exactSha,excluded,sensitive,sourceLanguage,sha,read,writeJson}=require('../pr-scale/common.cjs');
 const {validateSnapshot}=require('../pr-scale/snapshot-adapter.cjs');
 const {publicHttp}=require('../pr-scale/http.cjs');const publicClients=new Map();
+const changedBlobClients=new Map();
 const MAX_FILE=65536,MAX_TREE=10000;
 function repositoryDirectory(store,repository){if(!safeRepo(repository))throw Error('Invalid repository');return path.resolve(store,'repos',repository.replace('/','__')+'.git');}
 function gitOptions(directory,maxBuffer=16*1024*1024){
@@ -62,7 +63,31 @@ async function prepareRepository(store,item){
  if(!fs.existsSync(path.join(directory,'HEAD')))git(directory,['init','--quiet','--bare','.']);
  if(git(directory,['rev-parse','--is-bare-repository']).toString().trim()!=='true')throw Error('Benchmark cache must be bare');
  const base=await ensureMergeBase(directory,item,store);
- await ensureCommit(directory,item.repository,item.headSha);await ensureCommit(directory,item.repository,base);return directory;
+ await ensureCommit(directory,item.repository,item.headSha);await ensureCommit(directory,item.repository,base);
+ if(!changedBlobClients.has(store))changedBlobClients.set(store,publicHttp({store:path.join(store,'changed-blobs'),maxRequests:1,maxNetworkRequests:1000,maxBytes:2*1024*1024}));
+ await ensureChangedBlobs(directory,item,base,changedBlobClients.get(store));return directory;
+}
+async function ensureChangedBlobs(directory,item,baseSha,http){
+ const raw=git(directory,['diff','--raw','--abbrev=40','--no-renames','-z',baseSha,item.headSha,'--']).toString('utf8').split('\0');
+ const changes=[];for(let i=0;i<raw.length&&raw[i];i+=2){const parts=raw[i].split(' '),name=raw[i+1];
+  if(!raw[i].startsWith(':')||!safePath(name)||sensitive(name))throw Object.assign(Error('Unsafe changed path'),{reason:'UNSAFE_CHANGED_PATH'});
+  changes.push({name,oldMode:parts[0].slice(1),newMode:parts[1],oldSha:parts[2],newSha:parts[3]});
+ }
+ if(changes.length>100)throw Object.assign(Error('Production changed-file limit'),{reason:'REVIEW_FILE_LIMIT'});
+ const sizes=objectSizes(directory,changes.flatMap(c=>[c.oldSha,c.newSha]));
+ for(const change of changes)for(const [id,mode,ref] of [[change.oldSha,change.oldMode,baseSha],[change.newSha,change.newMode,item.headSha]]){
+  if(/^0+$/.test(id)||sizes.get(id)!==null)continue;
+  if(!['100644','100755'].includes(mode))throw Object.assign(Error('Unsupported changed object'),{reason:'REVIEW_BLOB_LIMIT'});
+  // Large bodies are only used to reconstruct Git's bounded diff. Production
+  // context/tool reads still exclude files over 64KiB. No target code executes.
+  const url=`https://raw.githubusercontent.com/${item.repository}/${ref}/`+change.name.split('/').map(encodeURIComponent).join('/');
+  const bytes=http.bytes?await http.bytes(url):Buffer.from(await http.text(url));
+  if(!Buffer.isBuffer(bytes)||bytes.length>2*1024*1024)throw Object.assign(Error('Changed blob exceeds reconstruction limit'),{reason:'REVIEW_BLOB_LIMIT'});
+  const actual=crypto.createHash('sha1').update(Buffer.concat([Buffer.from(`blob ${bytes.length}\0`),bytes])).digest('hex');
+  if(actual!==id)throw Object.assign(Error('Pinned raw blob identity mismatch'),{reason:'BLOB_IDENTITY_MISMATCH'});
+  const written=git(directory,['hash-object','-w','--stdin'],1024,bytes).toString().trim();if(written!==id)throw Error('Git object write mismatch');
+  sizes.set(id,bytes.length);
+ }
 }
 function inventoryAt(directory,headSha,changedPaths){
  if(!exactSha(headSha))throw Error('Invalid head');
@@ -116,8 +141,10 @@ function snapshotFromGit(directory,item){
 function gitSource(store,snapshot){
  validateSnapshot(snapshot);if(snapshot.sourceKind!=='git-object-v1')throw Error('Expected Git-backed snapshot');
  const directory=repositoryDirectory(store,snapshot.repository);
- const current=inventoryAt(directory,snapshot.headSha,snapshot.changedPaths);
- if(sha(current.inventory)!==sha(snapshot.inventory))throw Error('Pinned Git inventory changed');
+ const current=inventoryAt(directory,snapshot.headSha,snapshot.changedPaths),atHead=new Map(current.entries.map(file=>[file.path,file]));
+ // Extra cached blobs cannot change the frozen allowlist. Verify membership in
+ // the exact head rather than requiring the cache to have no additional source.
+ if(snapshot.inventory.some(file=>{const actual=atHead.get(file.path);return !actual||actual.blobSha!==file.blobSha||actual.mode!==file.mode||actual.size!==file.size;}))throw Error('Pinned Git inventory changed');
  const counters={treeReads:0,sourceReads:0,missingReads:0};const files=new Map(snapshot.inventory.map(f=>[f.path,f]));
  const ensure=(owner,repo,head)=>{if(owner+'/'+repo!==snapshot.repository||head!==snapshot.headSha)throw Error('Read outside pinned review');};
  const read=async(owner,repo,name,head,signal)=>{ensure(owner,repo,head);signal?.throwIfAborted();counters.sourceReads++;
@@ -126,4 +153,4 @@ function gitSource(store,snapshot){
  return {owner,repo,counters,github:{getTree:async(o,r,head,signal)=>{ensure(o,r,head);signal?.throwIfAborted();counters.treeReads++;return {files:snapshot.inventory,truncated:snapshot.availability.treeTruncated};},
   getFileContent:read,getBlob:async(o,r,blob,signal,maxBytes=MAX_FILE)=>{ensure(o,r,snapshot.headSha);signal?.throwIfAborted();const file=snapshot.inventory.find(f=>f.blobSha===blob&&f.size<=maxBytes);return file?read(o,r,file.path,snapshot.headSha,signal):null;}}};
 }
-module.exports={repositoryDirectory,git,ensureCommit,mergeBase,ensureMergeBase,prepareRepository,inventoryAt,readBlob,snapshotFromGit,gitSource};
+module.exports={repositoryDirectory,git,ensureCommit,mergeBase,ensureMergeBase,prepareRepository,ensureChangedBlobs,inventoryAt,readBlob,snapshotFromGit,gitSource};

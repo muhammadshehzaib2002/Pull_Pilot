@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const os=require('node:os');const crypto=require('node:crypto');
-const {sha,putObject,read,writeJson}=require('./common.cjs');const {runPaired,mockProvider}=require('./run.cjs');
+const {sha,putObject,getObject,read,writeJson}=require('./common.cjs');const {runPaired,mockProvider}=require('./run.cjs');
 const backend=file=>require(path.resolve(__dirname,'../../apps/backend/dist',file));
 function fixture(t){
  const store=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'pullpilot-paired-')));t.after(()=>{assert.equal(path.dirname(store),fs.realpathSync(os.tmpdir()));fs.rmSync(store,{recursive:true,force:true});});
@@ -42,4 +42,13 @@ test('explicit continuation never repeats paid receipts and preserves their orig
  assert.equal(calls,0);assert.equal(run.results.length,2);assert.equal(run.cohort.continuationOf.runId,priorRun.id);
  assert.equal(run.results[0].reusedFrom.cohortHash,priorRun.cohortHash);assert.equal(run.qualityEligible,false);
  await assert.rejects(runPaired({...f,out:path.join(f.store,'wrong-model'),mode:'mock',maxRequests:6,priorRun,model:'different'}),/Continuation changes/);
+});
+test('append-only dataset extension reviews new inputs once and refuses a changed source recipe',async t=>{
+ const f=fixture(t),priorRun=await runPaired({...f,mode:'mock',maxRequests:6});
+ const snapshot={...getObject(f.store,f.lock.cases[0].snapshotSha256),caseId:'second'};
+ const {datasetSha256,...data}=f.lock;data.target=2;data.cases=[...data.cases,{...data.cases[0],id:'second',snapshotSha256:putObject(f.store,snapshot)}];
+ const lock={...data,datasetSha256:sha(data)};let calls=0;const mock=mockProvider(backend),provider={analyzeCode:async(...args)=>{calls++;return mock.analyzeCode(...args);}};
+ const run=await runPaired({...f,lock,priorRun,provider,mode:'mock',maxRequests:12,out:path.join(f.store,'extended')});
+ assert.equal(calls,2);assert.equal(run.results.length,4);assert.equal(run.results.filter(r=>r.reusedFrom).length,2);
+ await assert.rejects(runPaired({...f,lock,priorRun,mode:'mock',maxRequests:12,sourceRecipe:'changed',out:path.join(f.store,'bad-extension')}),/extension must preserve/);
 });

@@ -16,7 +16,7 @@ function publicHttp({ store, maxRequests=55, maxNetworkRequests=1600, maxBytes=8
     const api=parsed.hostname==='api.github.com';
     if(networkRequests>=maxNetworkRequests || api && (requests>=maxRequests || remaining===0)) throw new CollectionPause('REQUEST_BUDGET_OR_RATE_LIMIT');
     networkRequests++; if(api) requests++;
-    const response=await fetchImpl(url,{method:'GET',redirect:'error',signal:AbortSignal.timeout(20000),headers:{'User-Agent':'PullPilot-public-quality-benchmark','Accept':json?'application/vnd.github+json':'text/plain','X-GitHub-Api-Version':'2022-11-28'}});
+    const response=await fetchImpl(url,{method:'GET',redirect:'error',signal:AbortSignal.timeout(20000),headers:{'User-Agent':'PullPilot-public-quality-benchmark','Accept':json===true?'application/vnd.github+json':json==='bytes'?'application/octet-stream':'text/plain','X-GitHub-Api-Version':'2022-11-28'}});
     if(api && response.headers.get('x-ratelimit-remaining')!==null) {
       remaining=Number(response.headers.get('x-ratelimit-remaining')); resetAt=response.headers.get('x-ratelimit-reset');
     }
@@ -29,9 +29,9 @@ function publicHttp({ store, maxRequests=55, maxNetworkRequests=1600, maxBytes=8
       bytes+=chunk.length; if(bytes>maxBytes) throw Object.assign(new Error('Response too large'),{reason:'RESPONSE_LIMIT'});
       chunks.push(chunk);
     }
-    const text=Buffer.concat(chunks).toString('utf8'); const value=json?JSON.parse(text):text;
+    const body=Buffer.concat(chunks),text=body.toString('utf8'); const value=json==='bytes'?body.toString('base64'):json?JSON.parse(text):text;
     writeJson(filename,{url,json,value}); return value;
   }
-  return { json:url=>get(url,true), text:url=>get(url,false), receipt:()=>({apiRequests:requests,networkRequests,remaining,resetAt}) };
+  return { json:url=>get(url,true), text:url=>get(url,false), bytes:async url=>Buffer.from(await get(url,'bytes'),'base64'), receipt:()=>({apiRequests:requests,networkRequests,remaining,resetAt}) };
 }
 module.exports={publicHttp,CollectionPause};
