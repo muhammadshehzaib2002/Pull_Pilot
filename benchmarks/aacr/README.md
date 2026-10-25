@@ -13,8 +13,8 @@ that is not proof those PRs are permanently unavailable upstream.
 Source bodies and Git caches remain local and ignored. The prepared lock is a
 provenance record, not an offline source distribution.
 
-Both AI runs are stopped. Gemini returned 26 metered responses and then rate
-limited; Groq rejected its first request with HTTP 413. Nine candidate reports
+All AI runs are stopped. The initial Gemini run returned 26 metered responses
+and then rate limited; Groq rejected its first request with HTTP 413. Nine candidate reports
 were recorded across review modes and remain unadjudicated. Precision, recall
 and F1 remain unavailable. Dollar amounts are approved stopping thresholds and
 local reservations, not verified charges, money transfers or bank holds.
@@ -23,6 +23,15 @@ The account used is the provider account associated with the existing benchmark
 API key. No bank/card details, billing balances or invoices were accessed.
 Free-tier versus paid billing was not verified. The Groq key's process-local
 alias did not change any `.env` file.
+
+The replacement Gemini credential was tested separately with **Gemini 3.8
+Flash**, after the user's explicit model approval. One baseline review completed
+(8,821 input tokens and 18 output tokens, no findings). Two other calls returned
+503 without usage metadata, including that PR's investigation. This is partial
+workflow evidence, not a completed paired evaluation or a quality score.
+See [the updated financial reservation](spend-reservation.v2.json): it carries
+all prior providers and uncertain requests under the original $5 total.
+Actual invoices remain unknown. No further calls are running.
 
 ### Continuing with a replacement Gemini credential
 
@@ -60,7 +69,7 @@ prompts, source bodies or thought signatures. Financial continuity does not
 make mixed cohorts eligible for a controlled accuracy comparison.
 
 ```powershell
-npm.cmd run benchmark:aacr:resume -- --mode plan --model gemini-3.8-flash --rates benchmarks/aacr/gemini-38-pricing-20261025.json --runs .benchmark-runs/aacr-gemini-smoke-v2/run.json,.benchmark-runs/aacr-gemini-ready-v2/run.json,.benchmark-runs/aacr-groq-ready-v1/run.json,.benchmark-runs/aacr-gemini-resume-live-v1/run.json --max-usd 5 --out .benchmark-runs/aacr-gemini38-plan-v1
+npm.cmd run benchmark:aacr:resume -- --mode plan --model gemini-3.8-flash --rates benchmarks/aacr/gemini-38-pricing-20261025.json --runs .benchmark-runs/aacr-gemini-smoke-v2/run.json,.benchmark-runs/aacr-gemini-ready-v2/run.json,.benchmark-runs/aacr-groq-ready-v1/run.json,.benchmark-runs/aacr-gemini-resume-live-v1/run.json,.benchmark-runs/aacr-gemini38-live-v1/run.json,.benchmark-runs/aacr-gemini38-live-v2/run.json --max-usd 5 --out .benchmark-runs/aacr-gemini38-plan-v2
 ```
 
 Use `--mode live` and a **new output directory** only within the approved
@@ -69,11 +78,14 @@ provider/model/budget. For later batches, append this batch's `run.json` to
 The benchmark reads the active Gemini credential directly from ignored
 `.env.benchmark`; it never edits that file or selects commented credentials.
 The new model's dated pricing is in `gemini-38-pricing-20261025.json`.
+The general prior-run accountant reserves every uncertain group slot and can
+therefore conservatively stop even when a more detailed SDK ledger shows fewer
+actual calls. It must not silently reset the budget or treat a 503 as zero cost.
 
 The report can be rebuilt locally, without any model calls:
 
 ```powershell
-npm.cmd run benchmark:aacr:status -- --runs .benchmark-runs/aacr-gemini-smoke-v2/run.json,.benchmark-runs/aacr-gemini-ready-v2/run.json,.benchmark-runs/aacr-groq-ready-v1/run.json --out benchmarks/aacr
+npm.cmd run benchmark:aacr:status -- --runs .benchmark-runs/aacr-gemini-smoke-v2/run.json,.benchmark-runs/aacr-gemini-ready-v2/run.json,.benchmark-runs/aacr-groq-ready-v1/run.json,.benchmark-runs/aacr-gemini-resume-live-v1/run.json,.benchmark-runs/aacr-gemini38-live-v1/run.json,.benchmark-runs/aacr-gemini38-live-v2/run.json --out benchmarks/aacr
 ```
 
 ## Exact dataset version

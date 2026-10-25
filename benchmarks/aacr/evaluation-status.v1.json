@@ -52,25 +52,34 @@
           "artifactSha256": "4daf45ea5fa3735965f406a5f39aadc83313c811a4cbdc73601c231ccb20918b",
           "status": "PARTIAL",
           "stopReason": "UNCONFIRMED_COST"
+        },
+        {
+          "id": "1e645fc1-0e76-4879-a7f4-438d5d23ee9e",
+          "cohortHash": "afbf825128982871b4a7ce844673a0d0302d14945bbd7e6a8ed2753700bac463",
+          "artifactSha256": "cd02cc9cd03cb7eb008b9a87a2e529092fb74f0ddee1c28600cdb1a6ed80138d",
+          "status": "PARTIAL",
+          "stopReason": "UNCONFIRMED_COST"
         }
       ],
-      "recordedTrials": 11,
+      "recordedTrials": 12,
       "recordedPRs": [
         "symfony__symfony@647870557cf275de666557e552e11e9a295b9d4a",
         "laravel__framework@0a5238acfc4ca99c363283bf3bb16e20905f2a39",
         "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
         "ppy__osu@87697a72e333d1468a35d4a3fec388319cc16e2a",
         "ClickHouse__ClickHouse@73ecc7d809300ed1c29e1078712c531ebddcb181",
-        "mudler__LocalAI@e466450c007539a2b1e4d2951c6756ff004a2b52"
+        "mudler__LocalAI@e466450c007539a2b1e4d2951c6756ff004a2b52",
+        "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd"
       ],
       "statuses": {
         "COMPLETE": 6,
         "PARTIAL": 2,
-        "ERROR": 3
+        "ERROR": 4
       },
       "reasons": {
         "ai-response-truncated": 2,
-        "ai-rate-limited": 1
+        "ai-rate-limited": 1,
+        "ai-invalid-request": 1
       },
       "observedUsageResponses": 26,
       "reportedInputTokens": 385343,
@@ -106,6 +115,45 @@
       "reportedInputTokens": null,
       "reportedOutputTokens": null,
       "reportedTokenPriceUpperBoundUsd": null,
+      "entireRunPriceUpperBoundUsd": null,
+      "candidateReports": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "GEMINI:gemini-3.8-flash": {
+      "runs": [
+        {
+          "id": "206fba45-6a72-4e17-af59-04bd91905ad6",
+          "cohortHash": "0093ff3fcc2474bbc2ceb787198d58690071dfca0a325d3c018d34191caedd0e",
+          "artifactSha256": "1d75d5781faa5783e78e41243b2d98bd93b19ba3c9ee600999dbe8b55d614806",
+          "status": "PARTIAL",
+          "stopReason": "UNCONFIRMED_COST"
+        },
+        {
+          "id": "5187785e-d1b8-43a9-b337-b272e07e4202",
+          "cohortHash": "1846d8ec61294a33406d356c95d332823f5df6897cedf329854ebead44ffc9c8",
+          "artifactSha256": "6ea5d359b00901608150c14be579d90cb78422fae091880d98e6132fde76a7d7",
+          "status": "PARTIAL",
+          "stopReason": "UNCONFIRMED_COST"
+        }
+      ],
+      "recordedTrials": 3,
+      "recordedPRs": [
+        "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
+        "ppy__osu@87697a72e333d1468a35d4a3fec388319cc16e2a"
+      ],
+      "statuses": {
+        "ERROR": 2,
+        "COMPLETE": 1
+      },
+      "reasons": {
+        "ai-provider-unavailable": 2
+      },
+      "observedUsageResponses": 1,
+      "reportedInputTokens": 8821,
+      "reportedOutputTokens": 18,
+      "reportedTokenPriceUpperBoundUsd": 0.00668325,
       "entireRunPriceUpperBoundUsd": null,
       "candidateReports": 0,
       "precision": null,
@@ -476,6 +524,63 @@
       "snapshotSha256": "d12ae50da7fea625e8d03623d42176c2c9c4d84da59f04c7bd2e9933405a329e",
       "candidateReports": 0,
       "usage": []
+    },
+    {
+      "model": "GEMINI:gemini-2.5-flash",
+      "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+      "variant": "baseline",
+      "status": "ERROR",
+      "reason": "ai-invalid-request",
+      "httpStatus": 404,
+      "matchesCurrentInput": true,
+      "snapshotSha256": "af8cb3cd893547c31d42d54aa18267bb9b45c53f460a9fd2a62d4c0e552d1cdc",
+      "candidateReports": 0,
+      "usage": []
+    },
+    {
+      "model": "GEMINI:gemini-3.8-flash",
+      "caseId": "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
+      "variant": "baseline",
+      "status": "ERROR",
+      "reason": "ai-provider-unavailable",
+      "httpStatus": 503,
+      "matchesCurrentInput": true,
+      "snapshotSha256": "d12ae50da7fea625e8d03623d42176c2c9c4d84da59f04c7bd2e9933405a329e",
+      "candidateReports": 0,
+      "usage": []
+    },
+    {
+      "model": "GEMINI:gemini-3.8-flash",
+      "caseId": "ppy__osu@87697a72e333d1468a35d4a3fec388319cc16e2a",
+      "variant": "baseline",
+      "status": "COMPLETE",
+      "reason": null,
+      "httpStatus": null,
+      "matchesCurrentInput": true,
+      "snapshotSha256": "949cc53df97fd06def47ecb25f95dd27f66fcb53510b41bc70dc22f95cda032f",
+      "candidateReports": 0,
+      "usage": [
+        {
+          "provider": "GEMINI",
+          "model": "gemini-3.8-flash",
+          "inputTokens": 8821,
+          "outputTokens": 18,
+          "cachedInputTokens": null,
+          "cacheWriteTokens": 0
+        }
+      ]
+    },
+    {
+      "model": "GEMINI:gemini-3.8-flash",
+      "caseId": "ppy__osu@87697a72e333d1468a35d4a3fec388319cc16e2a",
+      "variant": "investigation",
+      "status": "ERROR",
+      "reason": "ai-provider-unavailable",
+      "httpStatus": 503,
+      "matchesCurrentInput": true,
+      "snapshotSha256": "949cc53df97fd06def47ecb25f95dd27f66fcb53510b41bc70dc22f95cda032f",
+      "candidateReports": 0,
+      "usage": []
     }
   ],
   "coverage": [
@@ -492,6 +597,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -512,6 +621,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -528,6 +641,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -548,6 +665,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -564,6 +685,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -584,6 +709,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -600,6 +729,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -620,6 +753,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -636,6 +773,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -656,6 +797,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -672,6 +817,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -692,6 +841,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -708,6 +861,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -728,6 +885,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -744,6 +905,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -764,6 +929,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -780,6 +949,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -800,6 +973,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -816,6 +993,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -836,6 +1017,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -852,6 +1037,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -872,6 +1061,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -888,6 +1081,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -908,6 +1105,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -924,6 +1125,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -944,6 +1149,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -960,6 +1169,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -980,6 +1193,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -996,6 +1213,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -1016,6 +1237,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -1032,6 +1257,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -1052,6 +1281,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -1068,6 +1301,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -1088,6 +1325,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -1104,6 +1345,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -1124,6 +1369,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -1140,6 +1389,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -1160,6 +1413,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -1176,6 +1433,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -1196,6 +1457,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -1212,6 +1477,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -1232,6 +1501,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -1248,6 +1521,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -1268,6 +1545,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -1284,6 +1565,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -1304,6 +1589,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -1320,6 +1609,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -1340,6 +1633,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -1356,6 +1653,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -1376,6 +1677,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -1392,6 +1697,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -1412,6 +1721,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -1428,6 +1741,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -1448,6 +1765,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -1464,6 +1785,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -1484,6 +1809,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -1500,6 +1829,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -1520,6 +1853,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -1536,6 +1873,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -1556,6 +1897,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -1572,6 +1917,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -1592,6 +1941,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -1610,6 +1963,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -1622,10 +1979,14 @@
       "inputReason": null,
       "reviews": {
         "GEMINI:gemini-2.5-flash": {
-          "baseline": "PENDING",
+          "baseline": "ERROR",
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -1646,6 +2007,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -1662,6 +2027,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -1682,6 +2051,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -1698,6 +2071,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -1718,6 +2095,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -1734,6 +2115,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -1754,6 +2139,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -1770,6 +2159,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -1790,6 +2183,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -1806,6 +2203,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -1826,6 +2227,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -1842,6 +2247,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -1862,6 +2271,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -1878,6 +2291,10 @@
           "investigation": "PARTIAL"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -1898,6 +2315,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -1914,6 +2335,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -1934,6 +2359,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -1950,6 +2379,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -1970,6 +2403,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -1986,6 +2423,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -2006,6 +2447,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -2022,6 +2467,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -2042,6 +2491,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -2058,6 +2511,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -2078,6 +2535,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -2094,6 +2555,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -2114,6 +2579,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -2130,6 +2599,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -2150,6 +2623,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -2166,6 +2643,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -2186,6 +2667,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -2202,6 +2687,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -2222,6 +2711,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -2238,6 +2731,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -2258,6 +2755,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -2274,6 +2775,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -2294,6 +2799,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -2310,6 +2819,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -2330,6 +2843,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -2346,6 +2863,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -2366,6 +2887,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -2382,6 +2907,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -2402,6 +2931,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -2418,6 +2951,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -2438,6 +2975,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -2454,6 +2995,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -2474,6 +3019,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -2490,6 +3039,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -2510,6 +3063,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -2526,6 +3083,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -2546,6 +3107,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -2562,6 +3127,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -2582,6 +3151,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -2598,6 +3171,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -2618,6 +3195,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -2634,6 +3215,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -2654,6 +3239,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -2670,6 +3259,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -2690,6 +3283,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -2706,6 +3303,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -2726,6 +3327,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -2742,6 +3347,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -2762,6 +3371,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -2778,6 +3391,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -2798,6 +3415,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -2814,6 +3435,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -2834,6 +3459,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -2850,6 +3479,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -2870,6 +3503,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -2886,6 +3523,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -2906,6 +3547,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -2922,6 +3567,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -2942,6 +3591,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -2958,6 +3611,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -2978,6 +3635,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -2994,6 +3655,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -3014,6 +3679,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -3030,6 +3699,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -3050,6 +3723,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -3066,6 +3743,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -3086,6 +3767,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -3102,6 +3787,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -3122,6 +3811,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -3138,6 +3831,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -3158,6 +3855,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -3174,6 +3875,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -3194,6 +3899,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -3210,6 +3919,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -3230,6 +3943,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -3246,6 +3963,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -3266,6 +3987,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -3282,6 +4007,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -3302,6 +4031,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -3318,6 +4051,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -3338,6 +4075,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -3354,6 +4095,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -3374,6 +4119,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -3390,6 +4139,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -3410,6 +4163,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -3426,6 +4183,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -3446,6 +4207,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -3462,6 +4227,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -3482,6 +4251,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -3498,6 +4271,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -3518,6 +4295,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -3534,6 +4315,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -3554,6 +4339,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "COMPLETE",
+          "investigation": "ERROR"
         }
       }
     },
@@ -3570,6 +4359,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -3590,6 +4383,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -3606,6 +4403,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -3626,6 +4427,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -3642,6 +4447,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -3662,6 +4471,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -3678,6 +4491,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -3698,6 +4515,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -3714,6 +4535,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -3734,6 +4559,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -3750,6 +4579,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -3770,6 +4603,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
         }
       }
     },
@@ -3786,6 +4623,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -3806,6 +4647,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -3822,6 +4667,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -3842,6 +4691,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -3858,6 +4711,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -3878,6 +4735,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "ERROR",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "ERROR",
+          "investigation": "PENDING"
         }
       }
     },
@@ -3894,6 +4755,10 @@
           "investigation": "UNAVAILABLE"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "UNAVAILABLE",
+          "investigation": "UNAVAILABLE"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "UNAVAILABLE",
           "investigation": "UNAVAILABLE"
         }
@@ -3914,6 +4779,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -3930,6 +4799,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -3950,6 +4823,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -3966,6 +4843,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }
@@ -3986,6 +4867,10 @@
         "GROQ:openai/gpt-oss-120b": {
           "baseline": "PENDING",
           "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
         }
       }
     },
@@ -4002,6 +4887,10 @@
           "investigation": "PENDING"
         },
         "GROQ:openai/gpt-oss-120b": {
+          "baseline": "PENDING",
+          "investigation": "PENDING"
+        },
+        "GEMINI:gemini-3.8-flash": {
           "baseline": "PENDING",
           "investigation": "PENDING"
         }

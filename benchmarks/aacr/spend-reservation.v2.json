@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "status": "PAUSED_ON_GEMINI_503",
+  "approvedTotalUsd": 5,
+  "approval": "User moved the unused Groq allocation to Gemini, without increasing the original total, and approved Gemini 3.8 Flash separately.",
+  "priorRuns": [
+    {
+      "runId": "74e09a11-17d7-4bb9-850d-be3d41dabb6a",
+      "cohortHash": "b96325bc2ceb6ee1b6eede920a043a1a94d00c093899e466067b8fe27a5af2e2",
+      "artifactSha256": "86e91d723b570a1f9c58304045a92293601da3374553f8f788e3cb6f1911f4de",
+      "model": "GEMINI:gemini-2.5-flash",
+      "knownTokenBoundUsd": 0.0247043,
+      "uncertainRequestSlots": 0,
+      "uncertainRequestReservationUsd": 0,
+      "upperBoundUsd": 0.0247043,
+      "limits": {
+        "input": 1048576,
+        "output": 8192,
+        "source": "https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash"
+      }
+    },
+    {
+      "runId": "6b39bdca-6120-4410-9fdc-045a803072b6",
+      "cohortHash": "3502505d9e8931f143969f4d8982f3691678e3e864fa71921a5bc53446056540",
+      "artifactSha256": "4daf45ea5fa3735965f406a5f39aadc83313c811a4cbdc73601c231ccb20918b",
+      "model": "GEMINI:gemini-2.5-flash",
+      "knownTokenBoundUsd": 0.2456836,
+      "uncertainRequestSlots": 5,
+      "uncertainRequestReservationUsd": 1.6752639999999999,
+      "upperBoundUsd": 1.9209475999999999,
+      "limits": {
+        "input": 1048576,
+        "output": 8192,
+        "source": "https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash"
+      }
+    },
+    {
+      "runId": "dfdb27cc-abbe-4ba6-902b-3d33924c7f20",
+      "cohortHash": "423abb20e54d7d75f13ad06d63ee5e9b3a306cf674585f990dcb2701ac7b5267",
+      "artifactSha256": "3633642d6bb0fe3e8c20d8951ba97cbca99628ae61c09f8a7e5860f9844209bd",
+      "model": "GROQ:openai/gpt-oss-120b",
+      "knownTokenBoundUsd": 0,
+      "uncertainRequestSlots": 1,
+      "uncertainRequestReservationUsd": 0.0589824,
+      "upperBoundUsd": 0.0589824,
+      "limits": {
+        "input": 131072,
+        "output": 65536,
+        "source": "https://console.groq.com/docs/model/openai/gpt-oss-120b"
+      }
+    },
+    {
+      "runId": "1e645fc1-0e76-4879-a7f4-438d5d23ee9e",
+      "cohortHash": "afbf825128982871b4a7ce844673a0d0302d14945bbd7e6a8ed2753700bac463",
+      "artifactSha256": "cd02cc9cd03cb7eb008b9a87a2e529092fb74f0ddee1c28600cdb1a6ed80138d",
+      "model": "GEMINI:gemini-2.5-flash",
+      "knownTokenBoundUsd": 0,
+      "uncertainRequestSlots": 1,
+      "uncertainRequestReservationUsd": 0.3350528,
+      "upperBoundUsd": 0.3350528,
+      "limits": {
+        "input": 1048576,
+        "output": 8192,
+        "source": "https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash"
+      }
+    },
+    {
+      "runId": "206fba45-6a72-4e17-af59-04bd91905ad6",
+      "cohortHash": "0093ff3fcc2474bbc2ceb787198d58690071dfca0a325d3c018d34191caedd0e",
+      "artifactSha256": "1d75d5781faa5783e78e41243b2d98bd93b19ba3c9ee600999dbe8b55d614806",
+      "model": "GEMINI:gemini-3.8-flash",
+      "knownTokenBoundUsd": 0,
+      "uncertainRequestSlots": 1,
+      "uncertainRequestReservationUsd": 0.817152,
+      "upperBoundUsd": 0.817152,
+      "limits": {
+        "input": 1048576,
+        "output": 8192,
+        "source": "https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash"
+      }
+    }
+  ],
+  "currentRun": {
+    "runId": "5187785e-d1b8-43a9-b337-b272e07e4202",
+    "cohortHash": "1846d8ec61294a33406d356c95d332823f5df6897cedf329854ebead44ffc9c8",
+    "artifactSha256": "6ea5d359b00901608150c14be579d90cb78422fae091880d98e6132fde76a7d7",
+    "model": "gemini-3.8-flash",
+    "requestLedgerSha256": "d1fb9172946b22df395a45e98d781712619e5d5a1a986592517bbe3422812bd2",
+    "requests": [
+      {
+        "index": 1,
+        "state": "METERED",
+        "maximumUsd": 0.817152,
+        "actualTokenBoundUsd": 0.00668325,
+        "inputTokens": 8821,
+        "outputTokens": 18
+      },
+      {
+        "index": 2,
+        "state": "UNCONFIRMED",
+        "maximumUsd": 0.817152,
+        "actualTokenBoundUsd": null,
+        "httpStatus": 503
+      }
+    ],
+    "upperBoundUsd": 0.82383525
+  },
+  "combinedConservativeReservationUsd": 3.98067435,
+  "unreservedAllowanceUsd": 1.0193256499999999,
+  "actualInvoiceUsd": null,
+  "note": "Reservations are not charges. Prior unconfirmed slots use full model capacity; the latest SDK guard records individual calls. Provider billing/free-tier status is unverified. No further calls are running."
+}
