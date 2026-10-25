@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "workflow": "CODEX_PLAN_DELEGATED_FIXED_CONTEXT",
-  "runId": "edc93499-b16a-4f24-bd48-295debac771a",
-  "cohortHash": "2f6b9adbca59e68c63270fe9b0114aa31d68ba4353adb809204ec1c24d6f2e79",
+  "runId": "2f12dc7f-2cde-447e-a94a-27a04f3f1524",
+  "cohortHash": "1e7af056ab32124a97c20b33162a895bc68ef519df9498ca5d74455ef5981f24",
   "status": "PARTIAL",
-  "stopReason": "CODEX_PLAN_LIMIT",
+  "stopReason": null,
   "billingMode": "CHATGPT_CODEX_PLAN",
   "apiKeyFallback": false,
   "model": "gpt-6.1-sol",
@@ -12,11 +12,11 @@
   "availablePRs": 196,
   "preparedPRs": 106,
   "plannedPRs": 106,
-  "attemptedPRs": 77,
-  "completedPRs": 57,
-  "candidateReports": 43,
-  "sessionsStarted": 116,
-  "meteredSessions": 96,
+  "attemptedPRs": 106,
+  "completedPRs": 86,
+  "candidateReports": 68,
+  "sessionsStarted": 178,
+  "meteredSessions": 158,
   "apiCostUsd": null,
   "precision": null,
   "recall": null,
@@ -288,9 +288,30 @@
       "language": "Go",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "pkg/gofr/datasource/pubsub/nats/client.go",
+          "groupId": "bee35cd751d18d9c1748b8ff98e130a777b1bf246918c1e3450fdd203b945918",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/gofr/datasource/pubsub/nats/client_test.go",
+          "groupId": "89524ec46d800204cc3845a38dae92299df8200422f54535b190919caba26e91",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/gofr/datasource/pubsub/nats/connection_manager.go",
+          "groupId": "bee35cd751d18d9c1748b8ff98e130a777b1bf246918c1e3450fdd203b945918",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/gofr/datasource/pubsub/nats/connection_manager_test.go",
+          "groupId": "bee35cd751d18d9c1748b8ff98e130a777b1bf246918c1e3450fdd203b945918",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "gofr-dev__gofr@b9cdcbb2b9fc78499d15d51ffbb7c861592b0efe",
@@ -298,9 +319,35 @@
       "language": "Go",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "docs/advanced-guide/setting-custom-response-headers/page.md",
+          "groupId": "e33d3ec0aeb64d88a6ab191e963af5508de9e0a863a66c3e0c4013f9e611f5f6",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/gofr/handler.go",
+          "groupId": "e33d3ec0aeb64d88a6ab191e963af5508de9e0a863a66c3e0c4013f9e611f5f6",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/gofr/http/responder.go",
+          "groupId": "e33d3ec0aeb64d88a6ab191e963af5508de9e0a863a66c3e0c4013f9e611f5f6",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/gofr/http/responder_test.go",
+          "groupId": "e33d3ec0aeb64d88a6ab191e963af5508de9e0a863a66c3e0c4013f9e611f5f6",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/gofr/http/response/response.go",
+          "groupId": "e33d3ec0aeb64d88a6ab191e963af5508de9e0a863a66c3e0c4013f9e611f5f6",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "gofr-dev__gofr@dc0b3e630423b72cb9b2f273fdc18a5c11d12984",
@@ -331,9 +378,130 @@
       "language": "Go",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "examples/grpc/grpc-server/main_test.go",
+          "groupId": "d7bc7147c855d68f0d969469593d0d1ac86bab2aaf27fce5b5e0490591c3b2f4",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "examples/http-server-using-redis/main_test.go",
+          "groupId": "d7bc7147c855d68f0d969469593d0d1ac86bab2aaf27fce5b5e0490591c3b2f4",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "examples/http-server/main_test.go",
+          "groupId": "318eeb464d97fc18dbdc7cd9a3b26abcc15265e0bb3a4a75bb1d32e481c20a16",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "examples/using-add-rest-handlers/main_test.go",
+          "groupId": "d7bc7147c855d68f0d969469593d0d1ac86bab2aaf27fce5b5e0490591c3b2f4",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "examples/using-cron-jobs/main_test.go",
+          "groupId": "318eeb464d97fc18dbdc7cd9a3b26abcc15265e0bb3a4a75bb1d32e481c20a16",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "examples/using-custom-metrics/main_test.go",
+          "groupId": "318eeb464d97fc18dbdc7cd9a3b26abcc15265e0bb3a4a75bb1d32e481c20a16",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "examples/using-file-bind/main_test.go",
+          "groupId": "318eeb464d97fc18dbdc7cd9a3b26abcc15265e0bb3a4a75bb1d32e481c20a16",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "examples/using-http-service/main_test.go",
+          "groupId": "ae658e27a2f0306e13b99ec6154525804c693584fc3c0d6a1e06a382323bede4",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "examples/using-migrations/main_test.go",
+          "groupId": "ae658e27a2f0306e13b99ec6154525804c693584fc3c0d6a1e06a382323bede4",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "examples/using-publisher/main_test.go",
+          "groupId": "ae658e27a2f0306e13b99ec6154525804c693584fc3c0d6a1e06a382323bede4",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "examples/using-subscriber/main_test.go",
+          "groupId": "ae658e27a2f0306e13b99ec6154525804c693584fc3c0d6a1e06a382323bede4",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "examples/using-web-socket/main_test.go",
+          "groupId": "6cc56fc69ef027962d8b938fca5505fa9d6358165959b5a5f459361ec0c87d05",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "go.mod",
+          "groupId": "d7bc7147c855d68f0d969469593d0d1ac86bab2aaf27fce5b5e0490591c3b2f4",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/gofr/context_test.go",
+          "groupId": "99db8b7e62ea1b145975507b4d14622fc2932e5d6cc824d9b0c056a36afe36e7",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/gofr/datasource/file/ftp/go.mod",
+          "groupId": "99db8b7e62ea1b145975507b4d14622fc2932e5d6cc824d9b0c056a36afe36e7",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/gofr/datasource/file/s3/go.mod",
+          "groupId": "6cc56fc69ef027962d8b938fca5505fa9d6358165959b5a5f459361ec0c87d05",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/gofr/datasource/file/sftp/go.mod",
+          "groupId": "d7bc7147c855d68f0d969469593d0d1ac86bab2aaf27fce5b5e0490591c3b2f4",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/gofr/datasource/file/sftp/go.sum",
+          "groupId": "d7bc7147c855d68f0d969469593d0d1ac86bab2aaf27fce5b5e0490591c3b2f4",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/gofr/external_db_test.go",
+          "groupId": "99db8b7e62ea1b145975507b4d14622fc2932e5d6cc824d9b0c056a36afe36e7",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/gofr/gofr_test.go",
+          "groupId": "99db8b7e62ea1b145975507b4d14622fc2932e5d6cc824d9b0c056a36afe36e7",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/gofr/handler_test.go",
+          "groupId": "318eeb464d97fc18dbdc7cd9a3b26abcc15265e0bb3a4a75bb1d32e481c20a16",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/gofr/testutil/port.go",
+          "groupId": "ae658e27a2f0306e13b99ec6154525804c693584fc3c0d6a1e06a382323bede4",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/gofr/testutil/port_test.go",
+          "groupId": "ae658e27a2f0306e13b99ec6154525804c693584fc3c0d6a1e06a382323bede4",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/gofr/websocket_test.go",
+          "groupId": "318eeb464d97fc18dbdc7cd9a3b26abcc15265e0bb3a4a75bb1d32e481c20a16",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "gofr-dev__gofr@5e284aec0447be34c96a252e959067c8bcd9cd4c",
@@ -913,9 +1081,35 @@
       "language": "TypeScript",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": ".changeset/purple-rings-hide.md",
+          "groupId": "72cf423e24920e6aec409a31d53cb9c90a5ed596b7b15cf727b405f71c3555c8",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/core/controller/models/updateApiConfigurationProto.ts",
+          "groupId": "72cf423e24920e6aec409a31d53cb9c90a5ed596b7b15cf727b405f71c3555c8",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/core/storage/state.ts",
+          "groupId": "d24b5c647c49ff3f8e3da2f448b3d1260223df3686f924894f65707cc5875e84",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "webview-ui/src/components/history/HistoryPreview.tsx",
+          "groupId": "72cf423e24920e6aec409a31d53cb9c90a5ed596b7b15cf727b405f71c3555c8",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "webview-ui/src/components/settings/utils/useApiConfigurationHandlers.ts",
+          "groupId": "72cf423e24920e6aec409a31d53cb9c90a5ed596b7b15cf727b405f71c3555c8",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "cline__cline@7d18fb9df620c61420c6939df22fb6f7af836bb2",
@@ -990,9 +1184,25 @@
       "language": "TypeScript",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": ".changeset/hot-pens-own.md",
+          "groupId": "fa915a2595e0fdd4d37520a91ba8412715418e137d611e4d42c652b9e3ffa250",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/api/providers/deepseek.ts",
+          "groupId": "fa915a2595e0fdd4d37520a91ba8412715418e137d611e4d42c652b9e3ffa250",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/api/providers/openai.ts",
+          "groupId": "fa915a2595e0fdd4d37520a91ba8412715418e137d611e4d42c652b9e3ffa250",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "browser-use__browser-use@0b21e50ca640581ecd46990475c8b223eaa05045",
@@ -1000,9 +1210,35 @@
       "language": "Python",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "browser_use/agent/service.py",
+          "groupId": "eb08240938f1da1ddc5d0a37111c3e0767ec8ff9072aebb5c2654dc8b6dbe8d7",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "browser_use/browser/browser.py",
+          "groupId": "eb08240938f1da1ddc5d0a37111c3e0767ec8ff9072aebb5c2654dc8b6dbe8d7",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "browser_use/browser/chrome.py",
+          "groupId": "eb08240938f1da1ddc5d0a37111c3e0767ec8ff9072aebb5c2654dc8b6dbe8d7",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "examples/custom-functions/file_upload.py",
+          "groupId": "eb08240938f1da1ddc5d0a37111c3e0767ec8ff9072aebb5c2654dc8b6dbe8d7",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tests/test_browser.py",
+          "groupId": "eb08240938f1da1ddc5d0a37111c3e0767ec8ff9072aebb5c2654dc8b6dbe8d7",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "browser-use__browser-use@aab7b3bb54e2b15ee3b32ad7de74c91fc8b22f52",
@@ -1010,9 +1246,65 @@
       "language": "Python",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "browser_use/agent/service.py",
+          "groupId": "9c163b7becf44dd24a2154b0f94a48c5a1fb0ff2affc23a38c1a98aa1ca94baa",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "browser_use/browser/browser.py",
+          "groupId": "9c163b7becf44dd24a2154b0f94a48c5a1fb0ff2affc23a38c1a98aa1ca94baa",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "browser_use/browser/context.py",
+          "groupId": "9c163b7becf44dd24a2154b0f94a48c5a1fb0ff2affc23a38c1a98aa1ca94baa",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "browser_use/browser/dolphin_service.py",
+          "groupId": "9c163b7becf44dd24a2154b0f94a48c5a1fb0ff2affc23a38c1a98aa1ca94baa",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "browser_use/controller/registry/views.py",
+          "groupId": "9c163b7becf44dd24a2154b0f94a48c5a1fb0ff2affc23a38c1a98aa1ca94baa",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "browser_use/controller/service.py",
+          "groupId": "2b637ef4b158ba3354439b37e933bf0a7e5b653556aad91b9c5fbde8df37d86e",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "browser_use/dom/service.py",
+          "groupId": "9c163b7becf44dd24a2154b0f94a48c5a1fb0ff2affc23a38c1a98aa1ca94baa",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "docs/customize/agent-settings.mdx",
+          "groupId": "2b637ef4b158ba3354439b37e933bf0a7e5b653556aad91b9c5fbde8df37d86e",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pyproject.toml",
+          "groupId": "2b637ef4b158ba3354439b37e933bf0a7e5b653556aad91b9c5fbde8df37d86e",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tests/test_attach_chrome.py",
+          "groupId": "2b637ef4b158ba3354439b37e933bf0a7e5b653556aad91b9c5fbde8df37d86e",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tests/test_full_screen.py",
+          "groupId": "2b637ef4b158ba3354439b37e933bf0a7e5b653556aad91b9c5fbde8df37d86e",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "browser-use__browser-use@72f1585f9add5b72e829eaee3b5bff684e0b08d3",
@@ -1020,9 +1312,15 @@
       "language": "Python",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "browser_use/llm/google/chat.py",
+          "groupId": "869aaed65e5f9000eb1b7146f8cd2677bcf014a7a2b063cc3432a314a6561d0e",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "electron__electron@c4864570586f4c2f019797d3b0a9c4c76e93396b",
@@ -1050,9 +1348,15 @@
       "language": "C++",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "shell/browser/ui/file_dialog_linux.cc",
+          "groupId": "3dba58ebe203106c2b4e0c87528bb5ac088b2a2f1ad4f322a8b452ccea18178f",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "electron__electron@2cc56562e22cd36c70f0b632c3297d62c3c58b06",
@@ -1060,9 +1364,20 @@
       "language": "C++",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "shell/browser/serial/serial_chooser_controller.cc",
+          "groupId": "47a1f26ab046f5a778d14ac3ec54e7aa4e6d690a1393555e60ece060347b4839",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "shell/browser/serial/serial_chooser_controller.h",
+          "groupId": "47a1f26ab046f5a778d14ac3ec54e7aa4e6d690a1393555e60ece060347b4839",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "nodejs__node@b2255442712cb6db83d112deb6ba61197d06a5f3",
@@ -1300,9 +1615,45 @@
       "language": "TypeScript",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "packages/cli/src/services/BuiltinCommandLoader.test.ts",
+          "groupId": "faf960f567aa7dfa1a4fa8070e24feca19db8bb13813bb04182a0b814f488170",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "packages/cli/src/services/BuiltinCommandLoader.ts",
+          "groupId": "faf960f567aa7dfa1a4fa8070e24feca19db8bb13813bb04182a0b814f488170",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "packages/cli/src/ui/commands/mcpCommand.test.ts",
+          "groupId": "faf960f567aa7dfa1a4fa8070e24feca19db8bb13813bb04182a0b814f488170",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "packages/cli/src/ui/commands/mcpCommand.ts",
+          "groupId": "faf960f567aa7dfa1a4fa8070e24feca19db8bb13813bb04182a0b814f488170",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "packages/cli/src/ui/commands/promptCommands.ts",
+          "groupId": "1c3d8f6ce95ac13432d8d3ec3f1108d8ececce2206b3cf430616dbcc3766afef",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "packages/core/src/tools/mcp-client.test.ts",
+          "groupId": "752fa5ae5f5cb04a415ff8b208976ad3126bc416752d54076aaa0605ac01c410",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "packages/core/src/tools/mcp-client.ts",
+          "groupId": "752fa5ae5f5cb04a415ff8b208976ad3126bc416752d54076aaa0605ac01c410",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "google-gemini__gemini-cli@d64b61ef89f01ecdc0e095a995d47522245a0065",
@@ -1350,9 +1701,75 @@
       "language": "TypeScript",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "packages/core/src/config/config.ts",
+          "groupId": "053c009f98b2ca65ede08fd79df08ab5b8598b5d3aa084419bded0e681042600",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "packages/core/src/tools/edit.ts",
+          "groupId": "053c009f98b2ca65ede08fd79df08ab5b8598b5d3aa084419bded0e681042600",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "packages/core/src/tools/glob.test.ts",
+          "groupId": "053c009f98b2ca65ede08fd79df08ab5b8598b5d3aa084419bded0e681042600",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "packages/core/src/tools/glob.ts",
+          "groupId": "053c009f98b2ca65ede08fd79df08ab5b8598b5d3aa084419bded0e681042600",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "packages/core/src/tools/grep.test.ts",
+          "groupId": "053c009f98b2ca65ede08fd79df08ab5b8598b5d3aa084419bded0e681042600",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "packages/core/src/tools/grep.ts",
+          "groupId": "6841a476937b666b9fa3affec8f480e0ec56d55f0a98111ce5e13e1b74c9c30f",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "packages/core/src/tools/ls.ts",
+          "groupId": "6841a476937b666b9fa3affec8f480e0ec56d55f0a98111ce5e13e1b74c9c30f",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "packages/core/src/tools/read-file.test.ts",
+          "groupId": "6841a476937b666b9fa3affec8f480e0ec56d55f0a98111ce5e13e1b74c9c30f",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "packages/core/src/tools/read-file.ts",
+          "groupId": "6841a476937b666b9fa3affec8f480e0ec56d55f0a98111ce5e13e1b74c9c30f",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "packages/core/src/tools/read-many-files.test.ts",
+          "groupId": "883e565a81c5901bcd9d1ca86e7b842dbf5125f74817103680360a6b939971ed",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "packages/core/src/tools/read-many-files.ts",
+          "groupId": "883e565a81c5901bcd9d1ca86e7b842dbf5125f74817103680360a6b939971ed",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "packages/core/src/tools/write-file.ts",
+          "groupId": "6841a476937b666b9fa3affec8f480e0ec56d55f0a98111ce5e13e1b74c9c30f",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "packages/core/src/utils/fileUtils.ts",
+          "groupId": "6841a476937b666b9fa3affec8f480e0ec56d55f0a98111ce5e13e1b74c9c30f",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "google-gemini__gemini-cli@4c150ab4befb2a727b493d732d8d3d01f388e492",
@@ -1360,9 +1777,20 @@
       "language": "TypeScript",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "packages/cli/src/config/config.ts",
+          "groupId": "aab138f25d2fbbb57aa29518afb41b81a893cf2d612b248b99398b4abf440ab1",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "packages/cli/src/gemini.tsx",
+          "groupId": "aab138f25d2fbbb57aa29518afb41b81a893cf2d612b248b99398b4abf440ab1",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "google-gemini__gemini-cli@c6e624883852318b71baa2a060c933bb5de591ef",
@@ -1538,9 +1966,25 @@
       "language": "Python",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "agent/component/rewrite.py",
+          "groupId": "5e941a2e7d5d06e4a6a64aa68e0cbc9f105514193c950dbb216bcf32321a04d7",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "web/src/components/api-service/embed-modal/index.less",
+          "groupId": "5e941a2e7d5d06e4a6a64aa68e0cbc9f105514193c950dbb216bcf32321a04d7",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "web/src/components/api-service/embed-modal/index.tsx",
+          "groupId": "5e941a2e7d5d06e4a6a64aa68e0cbc9f105514193c950dbb216bcf32321a04d7",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "appwrite__appwrite@710b8bda565c411ecb23e8b670d0ba7f45d2b3f3",
@@ -1664,9 +2108,15 @@
       "language": "C",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "src/valkey-benchmark.c",
+          "groupId": "44935387bb4166993097780e59557f06870ed02f7e67003397a79a9d56db3fe9",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "valkey-io__valkey@36f37c0bafa72c091a9a3725b9a026a056130892",
@@ -1741,9 +2191,40 @@
       "language": "C",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "src/acl.c",
+          "groupId": "24061ff76a779934b392ea8a1b8a684204d5b7ed8abe5b59af58cb260d58d14e",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/config.c",
+          "groupId": "f9c38fa2f4911e9a8bc6df3aed4a96dd33b559b3711175b88a9dda2c2f5c13bd",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/module.c",
+          "groupId": "f9c38fa2f4911e9a8bc6df3aed4a96dd33b559b3711175b88a9dda2c2f5c13bd",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/server.c",
+          "groupId": "f9c38fa2f4911e9a8bc6df3aed4a96dd33b559b3711175b88a9dda2c2f5c13bd",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/server.h",
+          "groupId": "f9c38fa2f4911e9a8bc6df3aed4a96dd33b559b3711175b88a9dda2c2f5c13bd",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tests/unit/acl.tcl",
+          "groupId": "f9c38fa2f4911e9a8bc6df3aed4a96dd33b559b3711175b88a9dda2c2f5c13bd",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "valkey-io__valkey@8b2137d6cd7c8b898352b8bcb035402958d92707",
@@ -1928,9 +2409,15 @@
       "language": "C++",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "src/bitcoin-cli.cpp",
+          "groupId": "a7fc8725d699175908c3fe7a50022084fda4d512c5da3ba150a09de4909df8d7",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "bitcoin__bitcoin@4ba2e480ffa0b77113953bee4ff5c9349e277e7e",
@@ -1984,9 +2471,75 @@
       "language": "Go",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "cmd/wsh/cmd/wshcmd-run.go",
+          "groupId": "4a77a4b71c0d152721e7af786b7263d7be74dca2f7fc0e6766ab041afc40947c",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "frontend/types/gotypes.d.ts",
+          "groupId": "4a77a4b71c0d152721e7af786b7263d7be74dca2f7fc0e6766ab041afc40947c",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/blockcontroller/blockcontroller.go",
+          "groupId": "1827309b215c8db2c6d5047ea9a6551f81228cbb10f4b6e81283e1b1f5f172f7",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/remote/conncontroller/conncontroller.go",
+          "groupId": "4a77a4b71c0d152721e7af786b7263d7be74dca2f7fc0e6766ab041afc40947c",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/shellexec/shellexec.go",
+          "groupId": "3bd424fa7e5cbe9d0f07732b4d1a6d2f7150fff408e2d5bd725a2873a88db63a",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/util/shellutil/shellutil.go",
+          "groupId": "3bd424fa7e5cbe9d0f07732b4d1a6d2f7150fff408e2d5bd725a2873a88db63a",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/wavebase/wavebase.go",
+          "groupId": "3bd424fa7e5cbe9d0f07732b4d1a6d2f7150fff408e2d5bd725a2873a88db63a",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/waveobj/metaconsts.go",
+          "groupId": "4a77a4b71c0d152721e7af786b7263d7be74dca2f7fc0e6766ab041afc40947c",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/waveobj/metamap.go",
+          "groupId": "4a77a4b71c0d152721e7af786b7263d7be74dca2f7fc0e6766ab041afc40947c",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/waveobj/wtypemeta.go",
+          "groupId": "4a77a4b71c0d152721e7af786b7263d7be74dca2f7fc0e6766ab041afc40947c",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/wshrpc/wshserver/wshserver.go",
+          "groupId": "3bd424fa7e5cbe9d0f07732b4d1a6d2f7150fff408e2d5bd725a2873a88db63a",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/wshutil/wshutil.go",
+          "groupId": "3bd424fa7e5cbe9d0f07732b4d1a6d2f7150fff408e2d5bd725a2873a88db63a",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/wslconn/wslconn.go",
+          "groupId": "3bd424fa7e5cbe9d0f07732b4d1a6d2f7150fff408e2d5bd725a2873a88db63a",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
@@ -2326,9 +2879,30 @@
       "language": "TypeScript",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "server/src/repositories/album.repository.ts",
+          "groupId": "a94e0b559e7af2c8ffc3102ecfa27bfbf9cbe2f589e3596443d474bd1a586080",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/src/repositories/asset.repository.ts",
+          "groupId": "a94e0b559e7af2c8ffc3102ecfa27bfbf9cbe2f589e3596443d474bd1a586080",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/src/services/album.service.ts",
+          "groupId": "a94e0b559e7af2c8ffc3102ecfa27bfbf9cbe2f589e3596443d474bd1a586080",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/test/repositories/asset.repository.mock.ts",
+          "groupId": "a94e0b559e7af2c8ffc3102ecfa27bfbf9cbe2f589e3596443d474bd1a586080",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "immich-app__immich@5f4759196534661bd332085514878d0efbb7ce84",
@@ -2336,9 +2910,105 @@
       "language": "TypeScript",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "server/src/cores/storage.core.ts",
+          "groupId": "1884f651c7bbe552bf7c01c181fd4ece2ee26ded82bd202de97f0b1685166dbe",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/src/database.ts",
+          "groupId": "1884f651c7bbe552bf7c01c181fd4ece2ee26ded82bd202de97f0b1685166dbe",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/src/dtos/asset-response.dto.ts",
+          "groupId": "1884f651c7bbe552bf7c01c181fd4ece2ee26ded82bd202de97f0b1685166dbe",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/src/dtos/person.dto.ts",
+          "groupId": "1884f651c7bbe552bf7c01c181fd4ece2ee26ded82bd202de97f0b1685166dbe",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/src/entities/asset-face.entity.ts",
+          "groupId": "1884f651c7bbe552bf7c01c181fd4ece2ee26ded82bd202de97f0b1685166dbe",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/src/entities/asset.entity.ts",
+          "groupId": "1884f651c7bbe552bf7c01c181fd4ece2ee26ded82bd202de97f0b1685166dbe",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/src/entities/face-search.entity.ts",
+          "groupId": "c287537aa68ec00eb83246f32bc2dffb531d51a5d01b14bd01a72b5f88802a5f",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/src/entities/person.entity.ts",
+          "groupId": "c287537aa68ec00eb83246f32bc2dffb531d51a5d01b14bd01a72b5f88802a5f",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/src/queries/person.repository.sql",
+          "groupId": "c287537aa68ec00eb83246f32bc2dffb531d51a5d01b14bd01a72b5f88802a5f",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/src/repositories/person.repository.ts",
+          "groupId": "6f72d9187cc48dab4ce151110d3b3995b8518af3aa2634d6fa8fd3bd6e444122",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/src/repositories/search.repository.ts",
+          "groupId": "c287537aa68ec00eb83246f32bc2dffb531d51a5d01b14bd01a72b5f88802a5f",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/src/services/metadata.service.ts",
+          "groupId": "c287537aa68ec00eb83246f32bc2dffb531d51a5d01b14bd01a72b5f88802a5f",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/src/services/person.service.spec.ts",
+          "groupId": "3d07868ba6a4e589ff4b4ab3d06f28ed9485ad4fbc60b853a874144d814a2948",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/src/services/person.service.ts",
+          "groupId": "2652a4c01e9eded5027fde397db6f6ec3891fb2f40376109ea36024c42973c09",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/src/utils/database.ts",
+          "groupId": "c287537aa68ec00eb83246f32bc2dffb531d51a5d01b14bd01a72b5f88802a5f",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/test/fixtures/asset.stub.ts",
+          "groupId": "2652a4c01e9eded5027fde397db6f6ec3891fb2f40376109ea36024c42973c09",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/test/fixtures/face.stub.ts",
+          "groupId": "2652a4c01e9eded5027fde397db6f6ec3891fb2f40376109ea36024c42973c09",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/test/fixtures/person.stub.ts",
+          "groupId": "0260384b3ba017f72d5ce7d775b2559d20aa90e5b336ae8f5916f5fdeae9c2e0",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/test/repositories/person.repository.mock.ts",
+          "groupId": "0260384b3ba017f72d5ce7d775b2559d20aa90e5b336ae8f5916f5fdeae9c2e0",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "immich-app__immich@9032c7e021872a913e28de2e79bd9ab9806e7413",
@@ -2501,9 +3171,25 @@
       "language": "Python",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "vllm/model_executor/models/qwen2_vl.py",
+          "groupId": "6990f71aaaf235ce218421abcbd15a8275f71d32b7df27cc909f3e9180d4bcb5",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "vllm/multimodal/processing.py",
+          "groupId": "6990f71aaaf235ce218421abcbd15a8275f71d32b7df27cc909f3e9180d4bcb5",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "vllm/multimodal/profiling.py",
+          "groupId": "6990f71aaaf235ce218421abcbd15a8275f71d32b7df27cc909f3e9180d4bcb5",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "vllm-project__vllm@134705b1474ddcfac234a0a01313874f7c8b59bc",
@@ -2834,9 +3520,60 @@
       "language": "Java",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "core/src/main/java/io/kestra/core/models/tasks/runners/ScriptService.java",
+          "groupId": "fc77b546dcc7803e1ab15954ba10cffa36a2efc1a7a82184c243f0a563240849",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/src/main/java/io/kestra/core/models/tasks/runners/TaskCommands.java",
+          "groupId": "fc77b546dcc7803e1ab15954ba10cffa36a2efc1a7a82184c243f0a563240849",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/src/main/java/io/kestra/core/models/tasks/runners/TaskRunner.java",
+          "groupId": "fc77b546dcc7803e1ab15954ba10cffa36a2efc1a7a82184c243f0a563240849",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/src/main/java/io/kestra/plugin/core/runner/Process.java",
+          "groupId": "fc77b546dcc7803e1ab15954ba10cffa36a2efc1a7a82184c243f0a563240849",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/src/test/java/io/kestra/core/models/tasks/runners/TaskRunnerTest.java",
+          "groupId": "fc77b546dcc7803e1ab15954ba10cffa36a2efc1a7a82184c243f0a563240849",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "script/src/main/java/io/kestra/plugin/scripts/exec/scripts/runners/CommandsWrapper.java",
+          "groupId": "fc77b546dcc7803e1ab15954ba10cffa36a2efc1a7a82184c243f0a563240849",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "script/src/main/java/io/kestra/plugin/scripts/runner/docker/Docker.java",
+          "groupId": "803616b12dcbeac090cbe57b8535502596db9234f32f828390f76744ac8701a4",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "script/src/test/java/io/kestra/plugin/scripts/runners/LogConsumerTest.java",
+          "groupId": "803616b12dcbeac090cbe57b8535502596db9234f32f828390f76744ac8701a4",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tests/src/main/java/io/kestra/core/models/tasks/runners/AbstractTaskRunnerTest.java",
+          "groupId": "b23796fb55dc67c5c53a1522d6e8160ca06fc2ccdd1a805321515a18f64b6538",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tests/src/main/java/io/kestra/core/utils/TestsUtils.java",
+          "groupId": "803616b12dcbeac090cbe57b8535502596db9234f32f828390f76744ac8701a4",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "kestra-io__kestra@06e7c6e48e22420da5bb0bf3188bc00f73974c9a",
@@ -2844,9 +3581,40 @@
       "language": "Java",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "core/src/main/java/io/kestra/core/models/property/Property.java",
+          "groupId": "17033007a1b973e19ec0322015447030407d79bffae767d505f71f2af18bf381",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/src/main/java/io/kestra/core/utils/TruthUtils.java",
+          "groupId": "17033007a1b973e19ec0322015447030407d79bffae767d505f71f2af18bf381",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/src/main/java/io/kestra/plugin/core/execution/Assert.java",
+          "groupId": "17033007a1b973e19ec0322015447030407d79bffae767d505f71f2af18bf381",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/src/main/java/io/kestra/plugin/core/output/OutputValues.java",
+          "groupId": "17033007a1b973e19ec0322015447030407d79bffae767d505f71f2af18bf381",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/src/test/java/io/kestra/plugin/core/execution/AssertTest.java",
+          "groupId": "17033007a1b973e19ec0322015447030407d79bffae767d505f71f2af18bf381",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/src/test/resources/flows/valids/assert.yaml",
+          "groupId": "17033007a1b973e19ec0322015447030407d79bffae767d505f71f2af18bf381",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "juspay__hyperswitch@5e0fa17a5e9e977daa4b896e1dfc2de61f526113",
@@ -3609,9 +4377,55 @@
       "language": "Go",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "cmd/cmd.go",
+          "groupId": "b5012ec2db82d3ee33f3d829cf69b6061a2bdd6a810d74391e1381a46fe86ff7",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/internal/cache/blob/cache.go",
+          "groupId": "b5012ec2db82d3ee33f3d829cf69b6061a2bdd6a810d74391e1381a46fe86ff7",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/internal/cache/blob/chunked.go",
+          "groupId": "b5012ec2db82d3ee33f3d829cf69b6061a2bdd6a810d74391e1381a46fe86ff7",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/internal/cache/blob/digest.go",
+          "groupId": "b5012ec2db82d3ee33f3d829cf69b6061a2bdd6a810d74391e1381a46fe86ff7",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/internal/chunks/chunks.go",
+          "groupId": "b5012ec2db82d3ee33f3d829cf69b6061a2bdd6a810d74391e1381a46fe86ff7",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/internal/client/ollama/registry.go",
+          "groupId": "8a8a9407e8eeb94252093d95b76bbe97aa88739b07c80468bff18d7728b18fe3",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/internal/client/ollama/registry_test.go",
+          "groupId": "b5012ec2db82d3ee33f3d829cf69b6061a2bdd6a810d74391e1381a46fe86ff7",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/internal/registry/server.go",
+          "groupId": "74021f685ae170212c3c0441cc9553997f25337b4c4bd8f57e09acb9811f92ea",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/internal/registry/server_test.go",
+          "groupId": "613ed0eb4f473c8c0f5903c5686bb4543f12a2ab08437fcd691a4083ad326cf0",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "ollama__ollama@b6002f6b6c69370f8c18a9e6c1cafa8463273a6b",
@@ -3619,123 +4433,123 @@
       "language": "Go",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
-      "reason": "CODEX_PLAN_LIMIT",
+      "status": "COMPLETE",
+      "reason": null,
       "files": [
         {
           "path": "kvcache/causal.go",
           "groupId": "cc1cf0b782329449e7ff6cc2e97c8069a14f3da32b899901fcd67ae2c1e5d5ee",
-          "status": "PENDING"
+          "status": "REVIEWED"
         },
         {
           "path": "kvcache/causal_test.go",
           "groupId": "cc1cf0b782329449e7ff6cc2e97c8069a14f3da32b899901fcd67ae2c1e5d5ee",
-          "status": "PENDING"
+          "status": "REVIEWED"
         },
         {
           "path": "kvcache/encoder.go",
           "groupId": "cc1cf0b782329449e7ff6cc2e97c8069a14f3da32b899901fcd67ae2c1e5d5ee",
-          "status": "PENDING"
+          "status": "REVIEWED"
         },
         {
           "path": "kvcache/wrapper.go",
           "groupId": "cc1cf0b782329449e7ff6cc2e97c8069a14f3da32b899901fcd67ae2c1e5d5ee",
-          "status": "PENDING"
+          "status": "REVIEWED"
         },
         {
           "path": "ml/backend.go",
           "groupId": "cc1cf0b782329449e7ff6cc2e97c8069a14f3da32b899901fcd67ae2c1e5d5ee",
-          "status": "PENDING"
+          "status": "REVIEWED"
         },
         {
           "path": "ml/backend/ggml/ggml.go",
           "groupId": "cc1cf0b782329449e7ff6cc2e97c8069a14f3da32b899901fcd67ae2c1e5d5ee",
-          "status": "PENDING"
+          "status": "REVIEWED"
         },
         {
           "path": "model/input/input.go",
           "groupId": "1c1bdaa114f73d970b5232920fd65a5bcd79eb4607a41e4adeba388d4ffc3de1",
-          "status": "PENDING"
+          "status": "REVIEWED"
         },
         {
           "path": "model/model.go",
           "groupId": "1c1bdaa114f73d970b5232920fd65a5bcd79eb4607a41e4adeba388d4ffc3de1",
-          "status": "PENDING"
+          "status": "REVIEWED"
         },
         {
           "path": "model/models/gemma2/model.go",
           "groupId": "1c1bdaa114f73d970b5232920fd65a5bcd79eb4607a41e4adeba388d4ffc3de1",
-          "status": "PENDING"
+          "status": "REVIEWED"
         },
         {
           "path": "model/models/gemma3/model_text.go",
           "groupId": "1c1bdaa114f73d970b5232920fd65a5bcd79eb4607a41e4adeba388d4ffc3de1",
-          "status": "PENDING"
+          "status": "REVIEWED"
         },
         {
           "path": "model/models/gemma3n/model_text.go",
           "groupId": "16d4b83c201e3ae5495ade31759a71ddae3a1d3c2d59475f32e2a1170a5da56b",
-          "status": "PENDING"
+          "status": "REVIEWED"
         },
         {
           "path": "model/models/gptoss/model.go",
           "groupId": "16d4b83c201e3ae5495ade31759a71ddae3a1d3c2d59475f32e2a1170a5da56b",
-          "status": "PENDING"
+          "status": "REVIEWED"
         },
         {
           "path": "model/models/llama/model.go",
           "groupId": "16d4b83c201e3ae5495ade31759a71ddae3a1d3c2d59475f32e2a1170a5da56b",
-          "status": "PENDING"
+          "status": "REVIEWED"
         },
         {
           "path": "model/models/llama4/model.go",
           "groupId": "1c1bdaa114f73d970b5232920fd65a5bcd79eb4607a41e4adeba388d4ffc3de1",
-          "status": "PENDING"
+          "status": "REVIEWED"
         },
         {
           "path": "model/models/llama4/model_text.go",
           "groupId": "1c1bdaa114f73d970b5232920fd65a5bcd79eb4607a41e4adeba388d4ffc3de1",
-          "status": "PENDING"
+          "status": "REVIEWED"
         },
         {
           "path": "model/models/mistral3/model.go",
           "groupId": "16d4b83c201e3ae5495ade31759a71ddae3a1d3c2d59475f32e2a1170a5da56b",
-          "status": "PENDING"
+          "status": "REVIEWED"
         },
         {
           "path": "model/models/mistral3/model_text.go",
           "groupId": "16d4b83c201e3ae5495ade31759a71ddae3a1d3c2d59475f32e2a1170a5da56b",
-          "status": "PENDING"
+          "status": "REVIEWED"
         },
         {
           "path": "model/models/mllama/model.go",
           "groupId": "16d4b83c201e3ae5495ade31759a71ddae3a1d3c2d59475f32e2a1170a5da56b",
-          "status": "PENDING"
+          "status": "REVIEWED"
         },
         {
           "path": "model/models/qwen2/model.go",
           "groupId": "f74a42888f3e1f0ee0404dcdec509459f022f1173b15b14d99ab4de1b9c2c952",
-          "status": "PENDING"
+          "status": "REVIEWED"
         },
         {
           "path": "model/models/qwen25vl/model.go",
           "groupId": "f74a42888f3e1f0ee0404dcdec509459f022f1173b15b14d99ab4de1b9c2c952",
-          "status": "PENDING"
+          "status": "REVIEWED"
         },
         {
           "path": "model/models/qwen25vl/model_text.go",
           "groupId": "f74a42888f3e1f0ee0404dcdec509459f022f1173b15b14d99ab4de1b9c2c952",
-          "status": "PENDING"
+          "status": "REVIEWED"
         },
         {
           "path": "model/models/qwen3/model.go",
           "groupId": "f74a42888f3e1f0ee0404dcdec509459f022f1173b15b14d99ab4de1b9c2c952",
-          "status": "PENDING"
+          "status": "REVIEWED"
         },
         {
           "path": "runner/ollamarunner/runner.go",
           "groupId": "f74a42888f3e1f0ee0404dcdec509459f022f1173b15b14d99ab4de1b9c2c952",
-          "status": "PENDING"
+          "status": "REVIEWED"
         }
       ]
     },
@@ -3745,9 +4559,35 @@
       "language": "Go",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "api/types.go",
+          "groupId": "3fb7f6f3db682ee4f96d47b06f0083967b5f3435d6e3f26817932490b42990ec",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "api/types_test.go",
+          "groupId": "3fb7f6f3db682ee4f96d47b06f0083967b5f3435d6e3f26817932490b42990ec",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "envconfig/config.go",
+          "groupId": "3fb7f6f3db682ee4f96d47b06f0083967b5f3435d6e3f26817932490b42990ec",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "envconfig/config_test.go",
+          "groupId": "3fb7f6f3db682ee4f96d47b06f0083967b5f3435d6e3f26817932490b42990ec",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "llm/memory_test.go",
+          "groupId": "3fb7f6f3db682ee4f96d47b06f0083967b5f3435d6e3f26817932490b42990ec",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "mpv-player__mpv@0729afe8d7067f0e4d69000309ec6f3e24ac3926",
@@ -3898,9 +4738,105 @@
       "language": "Java",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "quarkus/tests/junit5/src/main/java/org/keycloak/it/utils/DockerKeycloakDistribution.java",
+          "groupId": "dc999ef5c70d1a05746a38f03a5d10546963c78cbaa1ea1a5e082fc40c7bb622",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "test-framework/bom/pom.xml",
+          "groupId": "fa0cd0e7be54873ba445c2ec80f43283de9e7ec77510639229c708e7cad688af",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "test-framework/clustering/pom.xml",
+          "groupId": "5a7d534fd4770c2d56190f7ba9fd21f3ec9916a2b68a69ca0707af53fd15c5d1",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "test-framework/clustering/src/main/java/org/keycloak/testframework/ClusteringTestFrameworkExtension.java",
+          "groupId": "fa0cd0e7be54873ba445c2ec80f43283de9e7ec77510639229c708e7cad688af",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "test-framework/clustering/src/main/java/org/keycloak/testframework/annotations/InjectLoadBalancer.java",
+          "groupId": "fa0cd0e7be54873ba445c2ec80f43283de9e7ec77510639229c708e7cad688af",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "test-framework/clustering/src/main/java/org/keycloak/testframework/clustering/LoadBalancer.java",
+          "groupId": "fa0cd0e7be54873ba445c2ec80f43283de9e7ec77510639229c708e7cad688af",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "test-framework/clustering/src/main/java/org/keycloak/testframework/clustering/LoadBalancerSupplier.java",
+          "groupId": "fa0cd0e7be54873ba445c2ec80f43283de9e7ec77510639229c708e7cad688af",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "test-framework/clustering/src/main/java/org/keycloak/testframework/server/ClusteredKeycloakServer.java",
+          "groupId": "fa0cd0e7be54873ba445c2ec80f43283de9e7ec77510639229c708e7cad688af",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "test-framework/clustering/src/main/java/org/keycloak/testframework/server/ClusteredKeycloakServerSupplier.java",
+          "groupId": "5a7d534fd4770c2d56190f7ba9fd21f3ec9916a2b68a69ca0707af53fd15c5d1",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "test-framework/clustering/src/main/resources/META-INF/services/org.keycloak.testframework.TestFrameworkExtension",
+          "groupId": "5a7d534fd4770c2d56190f7ba9fd21f3ec9916a2b68a69ca0707af53fd15c5d1",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "test-framework/core/src/main/java/org/keycloak/testframework/database/AbstractContainerTestDatabase.java",
+          "groupId": "5a7d534fd4770c2d56190f7ba9fd21f3ec9916a2b68a69ca0707af53fd15c5d1",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "test-framework/core/src/main/java/org/keycloak/testframework/server/AbstractKeycloakServerSupplier.java",
+          "groupId": "5a7d534fd4770c2d56190f7ba9fd21f3ec9916a2b68a69ca0707af53fd15c5d1",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "test-framework/pom.xml",
+          "groupId": "5a7d534fd4770c2d56190f7ba9fd21f3ec9916a2b68a69ca0707af53fd15c5d1",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tests/base/pom.xml",
+          "groupId": "f8c43cb137d8bee43a2c8ad707719f02e8dd9ba30c792c9893ffae6e969e6357",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tests/clustering/README.md",
+          "groupId": "dc999ef5c70d1a05746a38f03a5d10546963c78cbaa1ea1a5e082fc40c7bb622",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tests/clustering/pom.xml",
+          "groupId": "dc999ef5c70d1a05746a38f03a5d10546963c78cbaa1ea1a5e082fc40c7bb622",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tests/clustering/src/test/java/org/keycloak/tests/compatibility/MixedVersionClusterTest.java",
+          "groupId": "f8c43cb137d8bee43a2c8ad707719f02e8dd9ba30c792c9893ffae6e969e6357",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tests/clustering/src/test/resources/keycloak-test.properties",
+          "groupId": "f8c43cb137d8bee43a2c8ad707719f02e8dd9ba30c792c9893ffae6e969e6357",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tests/pom.xml",
+          "groupId": "f8c43cb137d8bee43a2c8ad707719f02e8dd9ba30c792c9893ffae6e969e6357",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "keycloak__keycloak@805c204a9dbfb5b8128de8f70c9f3fbd6d6583f9",
@@ -3908,9 +4844,50 @@
       "language": "Java",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": "docs/guides/high-availability/pinned-guides",
+          "groupId": "9e32c35740f2aea1488e4912d1e87df3ae67d9a6273dc6d05eb97a9b6cdb2def",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "docs/guides/operator/basic-deployment.adoc",
+          "groupId": "9e32c35740f2aea1488e4912d1e87df3ae67d9a6273dc6d05eb97a9b6cdb2def",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "docs/guides/operator/installation.adoc",
+          "groupId": "9e32c35740f2aea1488e4912d1e87df3ae67d9a6273dc6d05eb97a9b6cdb2def",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "docs/guides/operator/realm-import.adoc",
+          "groupId": "9e32c35740f2aea1488e4912d1e87df3ae67d9a6273dc6d05eb97a9b6cdb2def",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "docs/guides/server/vault.adoc",
+          "groupId": "9e32c35740f2aea1488e4912d1e87df3ae67d9a6273dc6d05eb97a9b6cdb2def",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "docs/maven-plugin/src/main/java/org/keycloak/guides/maven/Context.java",
+          "groupId": "9e32c35740f2aea1488e4912d1e87df3ae67d9a6273dc6d05eb97a9b6cdb2def",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "docs/maven-plugin/src/main/java/org/keycloak/guides/maven/Guide.java",
+          "groupId": "7b51318574db1fec9264afc69555576de38490cda48376b8eb27926a1f20d805",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "docs/maven-plugin/src/main/java/org/keycloak/guides/maven/GuideParser.java",
+          "groupId": "7b51318574db1fec9264afc69555576de38490cda48376b8eb27926a1f20d805",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "keycloak__keycloak@21d4538b6f69a47dbd25571ea39a5d2a6fa788ef",
@@ -4237,9 +5214,80 @@
       "language": "C",
       "inputStatus": "FROZEN",
       "inputReason": null,
-      "status": "PENDING",
+      "status": "COMPLETE",
       "reason": null,
-      "files": []
+      "files": [
+        {
+          "path": ".unreleased/pr_7915",
+          "groupId": "6d62e9028900769c26c916c7b237d44253fdc5754b9945fe646cdf87d9582727",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "sql/policy_api.sql",
+          "groupId": "4f79daf8863b14cae1f9566de7cd058f7e698f3e3928eb5fce31148e2a7f64e9",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "sql/updates/latest-dev.sql",
+          "groupId": "4f79daf8863b14cae1f9566de7cd058f7e698f3e3928eb5fce31148e2a7f64e9",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "sql/updates/reverse-dev.sql",
+          "groupId": "4f79daf8863b14cae1f9566de7cd058f7e698f3e3928eb5fce31148e2a7f64e9",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tsl/src/bgw_policy/continuous_aggregate_api.c",
+          "groupId": "6d62e9028900769c26c916c7b237d44253fdc5754b9945fe646cdf87d9582727",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tsl/src/bgw_policy/continuous_aggregate_api.h",
+          "groupId": "6d62e9028900769c26c916c7b237d44253fdc5754b9945fe646cdf87d9582727",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tsl/src/bgw_policy/job.c",
+          "groupId": "6d62e9028900769c26c916c7b237d44253fdc5754b9945fe646cdf87d9582727",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tsl/src/bgw_policy/job.h",
+          "groupId": "6d62e9028900769c26c916c7b237d44253fdc5754b9945fe646cdf87d9582727",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tsl/src/bgw_policy/policies_v2.h",
+          "groupId": "6d62e9028900769c26c916c7b237d44253fdc5754b9945fe646cdf87d9582727",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tsl/src/continuous_aggs/refresh.c",
+          "groupId": "4f79daf8863b14cae1f9566de7cd058f7e698f3e3928eb5fce31148e2a7f64e9",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tsl/src/continuous_aggs/refresh.h",
+          "groupId": "4f79daf8863b14cae1f9566de7cd058f7e698f3e3928eb5fce31148e2a7f64e9",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tsl/test/expected/cagg_refresh_policy_incremental.out",
+          "groupId": "4f79daf8863b14cae1f9566de7cd058f7e698f3e3928eb5fce31148e2a7f64e9",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tsl/test/shared/expected/extension.out",
+          "groupId": "c3b7b8b2ebc6cf943872dcfbc5c50ad81580872b0ca223b5aa0c96ac68a81279",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tsl/test/sql/cagg_refresh_policy_incremental.sql",
+          "groupId": "c3b7b8b2ebc6cf943872dcfbc5c50ad81580872b0ca223b5aa0c96ac68a81279",
+          "status": "REVIEWED"
+        }
+      ]
     },
     {
       "caseId": "unionlabs__union@d840723278f1d4cecc02ac540385725a1c54ca84",
@@ -4515,7 +5563,7 @@
       ]
     }
   ],
-  "note": "Uses Codex ChatGPT sign-in, not a Platform API key. Token counts do not reveal remaining plan allowance or a dollar charge. Fixed-context delegated baseline only; no search/read investigation loop, deterministic scanners or hosted queue/delivery. Findings are unadjudicated. Not pooled with hosted API results.",
+  "note": "Uses Codex ChatGPT sign-in, not a Platform API key. Token counts do not reveal remaining plan allowance or a dollar charge. Fixed-context delegated baseline only; no search/read investigation loop, deterministic scanners or hosted queue/delivery. Findings are unadjudicated. Not pooled with other agent or hosted API results.",
   "executionStatus": "PARTIAL",
   "upstream": {
     "repository": "alibaba/aacr-bench",
@@ -4526,22 +5574,22 @@
     "license": "Apache-2.0",
     "licenseUrl": "https://github.com/alibaba/aacr-bench/blob/ee9d7fef70ef31acea2ff7ae316ce0a9575fe4df/LICENSE"
   },
-  "runArtifactSha256": "7f0ce1199838c5973f22d6c5294c91e0eab556b0740bdfcfb6714542998d259f",
+  "runArtifactSha256": "3ba3b84fa157f8bfbee8847ea6f410e7a57d8b14cef2d56d9892056a768b44aa",
   "inputDatasetSha256": "19c8a2307902fca84fe12f5c8cd26ad79d2632576868c6bae07acd67e77c277f",
   "continuationOf": {
-    "runId": "2c921b9c-d2be-4a5b-8069-9247a5679cfe",
-    "cohortHash": "f43bf4f0309a2de06126eb9f7281638c9fd7660093de3cf0f531d4e94a33f304",
-    "artifactSha256": "0e41ea4aae64ff901a0b2051efe08f8e214e62a72d9d6fcf749245ee578fe005"
+    "runId": "edc93499-b16a-4f24-bd48-295debac771a",
+    "cohortHash": "2f6b9adbca59e68c63270fe9b0114aa31d68ba4353adb809204ec1c24d6f2e79",
+    "artifactSha256": "7f0ce1199838c5973f22d6c5294c91e0eab556b0740bdfcfb6714542998d259f"
   },
   "unconfirmedSessions": 20,
-  "reportedInputTokens": 2652161,
-  "reportedOutputTokens": 22179,
+  "reportedInputTokens": 4411357,
+  "reportedOutputTokens": 34451,
   "totalInputTokens": null,
   "totalOutputTokens": null,
   "quotaDetailsPublished": false,
   "skippedPRs": 0,
   "failedPRs": 20,
-  "pendingPreparedPRs": 29,
+  "pendingPreparedPRs": 0,
   "candidates": [
     {
       "caseId": "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
@@ -5696,6 +6744,680 @@
             "side": "after",
             "lineNumber": 52,
             "sourceLineHash": "f2d51f12330334098f9012897aa67999710c127491671f610395f754bdeabd6e"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "bitcoin__bitcoin@724546e28a5778e1c3f5100406ed7237f76aab55",
+      "reviewStatus": "COMPLETE",
+      "filePath": "src/bitcoin-cli.cpp",
+      "lineNumber": 585,
+      "issue": "When details are requested, services points into a temporary std::string destroyed at the end of this declaration. The following strprintf reads dangling storage, causing undefined behavior, corrupted output, or a crash.",
+      "suggestion": "Store the conditional result in an owning std::string so its storage remains alive through the following header formatting call. Preserve the empty suffix when details are not requested.",
+      "agentType": "CORRECTNESS",
+      "priority": "HIGH",
+      "verifiedAnchor": "a1_c7738601a92fc4797c6638572460e624",
+      "evidence": {
+        "version": 2,
+        "trigger": "DetailsRequested() returns true, so strprintf produces a temporary std::string containing the services suffix.",
+        "before": "The report header was formatted directly without retaining a view into a temporary string.",
+        "after": "The temporary is destroyed at the declaration's semicolon; the next statement passes the dangling view to strprintf.",
+        "fixPreserves": "An owning string keeps the detailed services suffix alive during formatting and preserves the empty header suffix when details are disabled.",
+        "references": [
+          {
+            "path": "src/bitcoin-cli.cpp",
+            "side": "after",
+            "lineNumber": 585,
+            "sourceLineHash": "7ddf58fba207512dc6dc487eb5e7b335deda32a61a53b908709e7e2757d85e51"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+      "reviewStatus": "COMPLETE",
+      "filePath": "pkg/blockcontroller/blockcontroller.go",
+      "lineNumber": 401,
+      "issue": "For a local block with cmd:nowsh=true and a configured shell path, shell discovery now returns early, leaving ShellPath empty. The configured shell is no longer passed to StartLocalShellProc.",
+      "suggestion": "Resolve the local shell path regardless of whether WSH is enabled. Keep remote WSH information requests conditional on WSH availability.",
+      "agentType": "CORRECTNESS",
+      "priority": "MEDIUM",
+      "verifiedAnchor": "a1_16c6bbfd53772728c05e8155fe74c348",
+      "evidence": {
+        "version": 2,
+        "trigger": "Local metadata supports cmd:nowsh and term:localshellpath; getConnUnion sets WshEnabled=false when cmd:nowsh=true.",
+        "before": "The local branch applied settings and block shell-path overrides independently of cmd:nowsh.",
+        "after": "The early return leaves connUnion.ShellPath empty, which is assigned to cmdOpts.ShellPath at line 583.",
+        "fixPreserves": "Local shell selection honors block overrides before settings for both WSH-enabled and WSH-disabled blocks; remote WSH requests remain conditional.",
+        "references": [
+          {
+            "path": "pkg/blockcontroller/blockcontroller.go",
+            "side": "after",
+            "lineNumber": 401,
+            "sourceLineHash": "d1d197f00dd738127b0bcd4342e13ed1f75f3d5e5b3ce3ea80a6db67db71b9ed"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+      "reviewStatus": "COMPLETE",
+      "filePath": "pkg/blockcontroller/blockcontroller.go",
+      "lineNumber": 356,
+      "issue": "When reading a command block's env file fails, startup now logs the error and launches without its supplied environment. Previously startup failed, preventing execution with missing or incorrect environment values.",
+      "suggestion": "Propagate environment-resolution errors through makeSwapToken and setupAndStartShellProcess so command execution stops on read failure. Preserve the existing allowance for an absent env file.",
+      "agentType": "CORRECTNESS",
+      "priority": "MEDIUM",
+      "verifiedAnchor": "a1_c492a08a403328333e5f5627161f016b",
+      "evidence": {
+        "version": 2,
+        "trigger": "wsh run stores its current environment in the block env file. resolveEnvMap can return a non-ErrNotExist ReadFile error.",
+        "before": "createCmdStrAndOpts returned the env-file read error, and setupAndStartShellProcess returned before launching.",
+        "after": "makeSwapToken logs the error and returns a token anyway; startup proceeds without the file environment or cmd:env overrides.",
+        "fixPreserves": "Commands receive their supplied environment or fail before execution; fs.ErrNotExist still permits startup, and valid env files retain metadata overrides.",
+        "references": [
+          {
+            "path": "pkg/blockcontroller/blockcontroller.go",
+            "side": "after",
+            "lineNumber": 356,
+            "sourceLineHash": "0654c1b0e17ccdfe976f3b3eda0e98619cac5795aafb639fa430f64e35b32767"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "browser-use__browser-use@0b21e50ca640581ecd46990475c8b223eaa05045",
+      "reviewStatus": "COMPLETE",
+      "filePath": "tests/test_browser.py",
+      "lineNumber": 180,
+      "issue": "The new launch test mocks requests.get, but the browser probes with httpx.AsyncClient.get. It therefore contacts the real localhost port: an existing browser can bypass the launch assertion entirely, while an unused port causes ten retry sleeps.",
+      "suggestion": "Mock the httpx asynchronous probe actually used by the browser. Make the first probe indicate no existing browser and subsequent probes indicate readiness, then explicitly assert that the subprocess launch occurred. This keeps the test deterministic and verifies the custom-port launch behavior.",
+      "agentType": "TESTING",
+      "priority": "MEDIUM",
+      "verifiedAnchor": "a1_3fd49525779980ac6774db4a087efe5d",
+      "evidence": {
+        "version": 2,
+        "trigger": "The added test calls get_playwright_browser(); the supplied implementation probes localhost:9223 through httpx.AsyncClient, which this requests mock does not intercept.",
+        "before": "This custom-port test and its real-network probes were absent.",
+        "after": "The test depends on local services and can pass without invoking the subprocess mock containing the launch-argument assertion.",
+        "fixPreserves": "The test must verify launching a new browser with port 9223 and connecting to that same port without depending on real localhost services.",
+        "references": [
+          {
+            "path": "tests/test_browser.py",
+            "side": "after",
+            "lineNumber": 180,
+            "sourceLineHash": "f7a97f885acc01c90214c559e2d98cd0225154f464bcd81ab6f57425410c7dd3"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "gofr-dev__gofr@b9cdcbb2b9fc78499d15d51ffbb7c861592b0efe",
+      "reviewStatus": "COMPLETE",
+      "filePath": "pkg/gofr/handler.go",
+      "lineNumber": 103,
+      "issue": "When a handler returns Response{Data:nil}, status selection now sees the non-nil wrapper: POST changes from 202 to 201, and an accompanying error changes from its error status to 206.",
+      "suggestion": "Preserve the Response wrapper for metadata serialization, but calculate status using its Data field. Preserve the existing typed-nil handling for errors and the existing status behavior for non-nil payloads.",
+      "agentType": "CORRECTNESS",
+      "priority": "MEDIUM",
+      "evidence": {
+        "version": 2,
+        "trigger": "ServeHTTP receives Response{Data:nil}, either for POST success or with ErrorInvalidRoute; shown status logic distinguishes nil payloads.",
+        "before": "The handler extracted resp.Data before Respond, yielding 202 for POST without data or 404 for ErrorInvalidRoute without data.",
+        "after": "getStatusCode receives a non-nil Response struct, yielding 201 for POST success or 206 for the error.",
+        "fixPreserves": "Metadata and custom headers remain available; nil payload status semantics are restored while non-nil POST and partial-error payloads retain 201 and 206.",
+        "references": [
+          {
+            "path": "pkg/gofr/handler.go",
+            "side": "before",
+            "lineNumber": 103,
+            "sourceLineHash": "cc4cd32bff127457385e68c16262790d1b8c89c0bfe27ef085af425e8d003158"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "gofr-dev__gofr@b9cdcbb2b9fc78499d15d51ffbb7c861592b0efe",
+      "reviewStatus": "COMPLETE",
+      "filePath": "pkg/gofr/http/responder.go",
+      "lineNumber": 32,
+      "issue": "Returning Response without metadata now emits \"metadata\":null instead of omitting the field, changing existing response bodies and contradicting the newly documented optional-field behavior.",
+      "suggestion": "Leave the internal Metadata interface nil when the source metadata is omitted, and assign supplied metadata otherwise. Update the no-metadata test to expect the documented response without a metadata field.",
+      "agentType": "CORRECTNESS",
+      "priority": "MEDIUM",
+      "verifiedAnchor": "a1_9e350a8e4b8b8c022d6490794824d6c9",
+      "evidence": {
+        "version": 2,
+        "trigger": "The added no-metadata test returns Response{Data:\"Hello World from new Server\"}; the documentation requires metadata to be omitted in this case.",
+        "before": "ServeHTTP unwrapped Data, so the JSON response contained only the data field.",
+        "after": "Assigning the nil map to an interface creates a non-nil interface; encoding/json emits metadata:null despite omitempty.",
+        "fixPreserves": "Omitted metadata stays absent and populated metadata remains serialized alongside the unchanged data payload.",
+        "references": [
+          {
+            "path": "pkg/gofr/http/responder.go",
+            "side": "after",
+            "lineNumber": 32,
+            "sourceLineHash": "6c916addc6d92924d885e61b42fc887c467c2388958713100b7870e915be794f"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "kestra-io__kestra@06e7c6e48e22420da5bb0bf3188bc00f73974c9a",
+      "reviewStatus": "COMPLETE",
+      "filePath": "core/src/main/java/io/kestra/plugin/core/output/OutputValues.java",
+      "lineNumber": 54,
+      "issue": "Running the supplied OutputValues example no longer logs taskrun_data: the expression now references `²` instead of the value produced by the preceding task.",
+      "suggestion": "Restore `{{ outputs.output_values.values.taskrun_data }}` so the example reads the output it defines.",
+      "agentType": "CORRECTNESS",
+      "priority": "LOW",
+      "verifiedAnchor": "a1_bac3ba1fbb45f399444441458beb0ecb",
+      "evidence": {
+        "version": 2,
+        "trigger": "Run the full example, which defines values.taskrun_data and then references it from log_values.",
+        "before": "The log expression accessed the taskrun_data entry under the output's values map.",
+        "after": "The expression accesses `²`, which the shown output producer does not define, so it cannot display taskrun_data.",
+        "fixPreserves": "The example continues to render both taskrun_data and execution_data from the preceding task's values map.",
+        "references": [
+          {
+            "path": "core/src/main/java/io/kestra/plugin/core/output/OutputValues.java",
+            "side": "after",
+            "lineNumber": 54,
+            "sourceLineHash": "a71181aed552c19ba3b8e266ff2b12472b3a55251268ca8097efdc8ef814931c"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "ollama__ollama@2ed14f2a28867c017426b41a9ff6bfc52c981a43",
+      "reviewStatus": "COMPLETE",
+      "filePath": "server/internal/cache/blob/chunked.go",
+      "lineNumber": 32,
+      "issue": "When an existing blob is larger than the requested size, writing all replacement chunks leaves the old trailing bytes intact. Successful chunk writes therefore leave a blob with the wrong size and content.",
+      "suggestion": "Ensure an oversized existing blob is reduced to the declared size while preserving support for resuming partially written blobs. The existing copyNamedFile implementation explicitly handles this oversized-file case.",
+      "agentType": "CORRECTNESS",
+      "priority": "MEDIUM",
+      "verifiedAnchor": "a1_8103af21dd78405ad28bd00e77fecdef",
+      "evidence": {
+        "version": 2,
+        "trigger": "An existing file exceeds size, a case explicitly handled by copyNamedFile; Chunked then receives valid chunks covering the requested blob.",
+        "before": "copyNamedFile adds os.O_TRUNC when the existing file is larger than the expected size.",
+        "after": "Chunked opens without truncation, and offset writes covering the expected size cannot remove the old trailing bytes.",
+        "fixPreserves": "The completed blob must have the declared size and content; partial blobs must remain resumable and correctly sized existing blobs may remain cached.",
+        "references": [
+          {
+            "path": "server/internal/cache/blob/chunked.go",
+            "side": "after",
+            "lineNumber": 32,
+            "sourceLineHash": "76f0a712522721fc8c72e715aa93cbce026c91e42c97ccec83f8d92e2acaf64e"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "ollama__ollama@2ed14f2a28867c017426b41a9ff6bfc52c981a43",
+      "reviewStatus": "COMPLETE",
+      "filePath": "server/internal/cache/blob/chunked.go",
+      "lineNumber": 65,
+      "issue": "Closing a Chunker returned for an already cached blob always returns os.ErrInvalid: Chunked returns a nil file for this successful path, but Close unconditionally calls its Close method.",
+      "suggestion": "Return success from Close for the prevalidated cached state, and continue closing and propagating actual file errors for Chunkers that own an open file.",
+      "agentType": "BUG",
+      "priority": "MEDIUM",
+      "verifiedAnchor": "a1_9c394cbd6638b8121fce8b27b3ff3cce",
+      "evidence": {
+        "version": 2,
+        "trigger": "Chunked finds an existing blob of the requested size and returns &Chunker{}; the caller subsequently closes that valid Chunker.",
+        "before": "The existing copyNamedFile cached-file path returns nil without opening or closing a file.",
+        "after": "The new cached Chunker has c.f == nil; (*os.File).Close on nil returns os.ErrInvalid, turning successful cached use into a cleanup error.",
+        "fixPreserves": "Cached blobs require no writes or file cleanup and should succeed; owned files must still be closed with real close errors propagated.",
+        "references": [
+          {
+            "path": "server/internal/cache/blob/chunked.go",
+            "side": "after",
+            "lineNumber": 65,
+            "sourceLineHash": "57baf1ddbb139188f86457bbf533e3755616d27d99d2a309b9e5524f20718a63"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "ollama__ollama@2ed14f2a28867c017426b41a9ff6bfc52c981a43",
+      "reviewStatus": "COMPLETE",
+      "filePath": "server/internal/registry/server.go",
+      "lineNumber": 327,
+      "issue": "When a streaming pull succeeds, the handler closes the response without the previously emitted status:\"success\". Its final update has an empty status, so clients no longer receive an explicit successful completion event.",
+      "suggestion": "Emit a final status:\"success\" object after the final progress update when Pull returns nil. Keep error completion separate so failed pulls never emit success.",
+      "agentType": "CORRECTNESS",
+      "priority": "MEDIUM",
+      "verifiedAnchor": "a1_df5c1afdd1a234dbc053b880423d14cb",
+      "evidence": {
+        "version": 2,
+        "trigger": "A pull request with streaming enabled (including the new default) whose Client.Pull call returns nil.",
+        "before": "Successful streaming pulls ended with a JSON object containing status:\"success\".",
+        "after": "The completion branch emits aggregate progress with an empty Status and returns without emitting success.",
+        "fixPreserves": "Successful streaming pulls retain their explicit completion event; failed pulls retain error reporting, and nonstreaming responses remain a single object.",
+        "references": [
+          {
+            "path": "server/internal/registry/server.go",
+            "side": "before",
+            "lineNumber": 305,
+            "sourceLineHash": "2500fe236f6a5ed7ca332404d605d1b0956b6c3346af6e58776c9e475ac4b258"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "ollama__ollama@2ed14f2a28867c017426b41a9ff6bfc52c981a43",
+      "reviewStatus": "COMPLETE",
+      "filePath": "server/internal/client/ollama/registry.go",
+      "lineNumber": 488,
+      "issue": "If the chunksums request fails before yielding any chunks, Pull only emits a trace event and breaks. No worker records the error, so g.Wait succeeds and Pull proceeds despite not downloading the layer.",
+      "suggestion": "Propagate chunksums enumeration errors through Pull's error result while ensuring already scheduled workers finish before their chunk files are closed. Preserve the original enumeration error rather than treating a trace event as error propagation.",
+      "agentType": "CORRECTNESS",
+      "priority": "HIGH",
+      "verifiedAnchor": "a1_25cfaf6070f6dab4414b93a968afeb8e",
+      "evidence": {
+        "version": 2,
+        "trigger": "A layer at or above the chunking threshold encounters a chunksums request or response error before its first chunk is yielded.",
+        "before": "The large-layer setup request returned its error directly from Pull.",
+        "after": "The iterator error only triggers t.update and break; with no scheduled workers, g.Wait returns nil.",
+        "fixPreserves": "Successful downloads still complete normally; failed enumeration returns an error, and outstanding workers finish before chunk resources close.",
+        "references": [
+          {
+            "path": "server/internal/client/ollama/registry.go",
+            "side": "after",
+            "lineNumber": 488,
+            "sourceLineHash": "14ebe56a5008e7c251101e9e1fdbe281ab0a82bd6fa00a5cef746b9ee0dd31d1"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "keycloak__keycloak@04ad5d530007517b60e2bf8706542556078d17f7",
+      "reviewStatus": "COMPLETE",
+      "filePath": "test-framework/clustering/src/main/java/org/keycloak/testframework/server/ClusteredKeycloakServer.java",
+      "lineNumber": 127,
+      "issue": "If stopping one node throws, stream traversal aborts and all subsequent running nodes are left unstopped. DockerKeycloakDistribution.stop() explicitly propagates stop failures, so a single node failure prevents cluster cleanup.",
+      "suggestion": "Attempt to stop every non-null container even when an earlier stop fails, then propagate the collected failure, retaining additional failures as suppressed exceptions.",
+      "agentType": "BUG",
+      "priority": "MEDIUM",
+      "verifiedAnchor": "a1_8a249c30cfd2bf567e06358963bb26c1",
+      "evidence": {
+        "version": 2,
+        "trigger": "A cluster has multiple running nodes and an earlier node's stop fails; the supplied DockerKeycloakDistribution.stop() wraps and rethrows exceptions.",
+        "before": "The individual distribution's stop attempts its own cleanup in finally; no cluster-wide stop traversal existed.",
+        "after": "The new forEach terminates on the first exception, skipping stop and cleanup for all remaining nodes.",
+        "fixPreserves": "Every owned node receives a stop attempt; failures remain visible to the caller, and successful cluster shutdown still stops every node.",
+        "references": [
+          {
+            "path": "test-framework/clustering/src/main/java/org/keycloak/testframework/server/ClusteredKeycloakServer.java",
+            "side": "after",
+            "lineNumber": 127,
+            "sourceLineHash": "c3464128d3d96abf0c8e5493d7d7716e57e0bcb20e25772175e8c95689d2d883"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "keycloak__keycloak@04ad5d530007517b60e2bf8706542556078d17f7",
+      "reviewStatus": "COMPLETE",
+      "filePath": "tests/clustering/src/test/java/org/keycloak/tests/compatibility/MixedVersionClusterTest.java",
+      "lineNumber": 40,
+      "issue": "Every run with a two-node cluster incurs an unconditional one-minute delay after printing the URLs. No subsequent operation uses that waiting period, so the new test unnecessarily extends suite execution.",
+      "suggestion": "Remove the unconditional sleep. If the test needs to observe a cluster condition, check that condition with a bounded wait and assert the expected result.",
+      "agentType": "PERFORMANCE",
+      "priority": "LOW",
+      "verifiedAnchor": "a1_5ea5bd9c0c07c1b197ac3542619f9237",
+      "evidence": {
+        "version": 2,
+        "trigger": "The new test reaches the sleep whenever loadBalancer.clusterSize() is 2; the preceding assumption skips other cluster sizes.",
+        "before": "This test and its mandatory one-minute delay did not exist.",
+        "after": "Each qualifying test execution waits 60 seconds after its final URL access without performing any further verification.",
+        "fixPreserves": "Removing the sleep preserves both URL accesses for two-node clusters and the existing skip behavior for other cluster sizes.",
+        "references": [
+          {
+            "path": "tests/clustering/src/test/java/org/keycloak/tests/compatibility/MixedVersionClusterTest.java",
+            "side": "after",
+            "lineNumber": 40,
+            "sourceLineHash": "7344485ff90cd66154aa74c8ab58a926e3e0a6657c6567947f68ffb2d1fed948"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "cline__cline@cb4d5c90460885942cbbae0298b95f4ee5682086",
+      "reviewStatus": "COMPLETE",
+      "filePath": "src/api/providers/openai.ts",
+      "lineNumber": 17,
+      "issue": "An existing Azure OpenAI endpoint whose resource or deployment name contains \"deepseek\" now selects the generic OpenAI client, breaking requests that require Azure authentication and API-version handling.",
+      "suggestion": "Distinguish the intended DeepSeek endpoint type from standard Azure OpenAI endpoints rather than matching \"deepseek\" anywhere in the URL. Preserve AzureOpenAI and its configured API version for standard Azure endpoints, including those with DeepSeek-named resources or deployments.",
+      "agentType": "BUG",
+      "priority": "HIGH",
+      "verifiedAnchor": "a1_47a9fc2fc0e36e97041ac68938530978",
+      "evidence": {
+        "version": 2,
+        "trigger": "A configured standard Azure OpenAI URL such as https://deepseek.openai.azure.com contains both \"deepseek\" and \"azure.com\"; the constructor accepts a configurable base URL.",
+        "before": "The URL matched \"azure.com\" and selected AzureOpenAI with azureApiVersion or the default version.",
+        "after": "The earlier \"deepseek\" branch selects OpenAI instead, bypassing Azure-specific request shaping and the configured API version.",
+        "fixPreserves": "Standard Azure endpoints retain Azure request semantics regardless of resource names, while intended DeepSeek endpoints can use the generic client.",
+        "references": [
+          {
+            "path": "src/api/providers/openai.ts",
+            "side": "after",
+            "lineNumber": 17,
+            "sourceLineHash": "bc72bdaddb7c52dc6c86a64abce14618a9d48d257a62469116332223aeaa972d"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "browser-use__browser-use@72f1585f9add5b72e829eaee3b5bff684e0b08d3",
+      "reviewStatus": "COMPLETE",
+      "filePath": "browser_use/llm/google/chat.py",
+      "lineNumber": 202,
+      "issue": "When a caller sets thinking_budget=0 or a positive budget, ainvoke now sends -1 instead. Every explicit numeric budget is ignored, so the request no longer honors the caller's thinking configuration.",
+      "suggestion": "Populate thinking_config_dict from self.thinking_budget as before. Preserve the None guard so callers can omit this override and retain a thinking_config supplied through config.",
+      "agentType": "CORRECTNESS",
+      "priority": "MEDIUM",
+      "verifiedAnchor": "a1_47635efdbf5bb58ed62b5b79b37b9915",
+      "evidence": {
+        "version": 2,
+        "trigger": "ChatGoogle exposes thinking_budget: int | None; invoking with 0 or a positive integer enters the shown non-None branch.",
+        "before": "The request's thinking_budget matched self.thinking_budget, including 0 and positive values.",
+        "after": "All non-None values are replaced with -1 before generate_content receives config.",
+        "fixPreserves": "Explicit budgets, including 0, retain their values; None continues to leave user-provided thinking_config untouched.",
+        "references": [
+          {
+            "path": "browser_use/llm/google/chat.py",
+            "side": "after",
+            "lineNumber": 202,
+            "sourceLineHash": "aef6dd4991f988a8ba08acae6fd116dc52556a7cfaccc51343c672b0880e7968"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "gofr-dev__gofr@2c0c0997cad66a1ee1e47f95db6a830394157c00",
+      "reviewStatus": "COMPLETE",
+      "filePath": "pkg/gofr/context_test.go",
+      "lineNumber": 98,
+      "issue": "The WebSocket test now dials the server immediately after starting app.Run in a goroutine. If the dial runs before the listener starts, it gets connection refused, making the test fail intermittently.",
+      "suggestion": "Wait for the application listener to become ready with a bounded readiness check before dialing, or retain the synchronously started httptest server for the WebSocket connection.",
+      "agentType": "TESTING",
+      "priority": "MEDIUM",
+      "verifiedAnchor": "a1_e52482c63aed13eddfdfe6a31f8a7b57",
+      "evidence": {
+        "version": 2,
+        "trigger": "The shown test executes go app.Run() and then dials its HTTP port without waiting; the new goroutine may not yet have started listening.",
+        "before": "httptest.NewServer started the listener synchronously, and the WebSocket client connected to that server's URL.",
+        "after": "The client connects to the application listener, whose startup is asynchronous, so a valid test run can fail with connection refused.",
+        "fixPreserves": "The test must still connect to the registered /ws handler and verify its WebSocket message, while ensuring the listener is ready before connecting.",
+        "references": [
+          {
+            "path": "pkg/gofr/context_test.go",
+            "side": "after",
+            "lineNumber": 98,
+            "sourceLineHash": "525df8b9db0333e63f2fbf359fbe4d6c7641aaadd5fef02799bcded75a4d407e"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "gofr-dev__gofr@2c0c0997cad66a1ee1e47f95db6a830394157c00",
+      "reviewStatus": "COMPLETE",
+      "filePath": "examples/using-cron-jobs/main_test.go",
+      "lineNumber": 4,
+      "issue": "Running the cron example tests now fails to compile because testutil is imported twice under the same name, preventing all tests in this package from running.",
+      "suggestion": "Remove the newly added duplicate import and retain the existing testutil import at line 9.",
+      "agentType": "CORRECTNESS",
+      "priority": "HIGH",
+      "verifiedAnchor": "a1_33e0a2e2e1990523a2fbe0a93b4408f1",
+      "evidence": {
+        "version": 2,
+        "trigger": "Compiling examples/using-cron-jobs/main_test.go encounters identical testutil imports at new lines 4 and 9.",
+        "before": "The import block contained one testutil import and a separate strconv import.",
+        "after": "Replacing strconv with testutil leaves two imports declaring the same package name, causing a compilation error.",
+        "fixPreserves": "Keeping one testutil import allows NewServerConfigs and other testutil calls to resolve while restoring package compilation.",
+        "references": [
+          {
+            "path": "examples/using-cron-jobs/main_test.go",
+            "side": "after",
+            "lineNumber": 4,
+            "sourceLineHash": "7f992a5130166b9749f15c04fe9e05ce648134224a9e061c5f5fc14c48614114"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "browser-use__browser-use@aab7b3bb54e2b15ee3b32ad7de74c91fc8b22f52",
+      "reviewStatus": "COMPLETE",
+      "filePath": "browser_use/browser/browser.py",
+      "lineNumber": 283,
+      "issue": "With the default Chromium configuration on a machine that has the bundled browser but no Google Chrome installation, browser startup now fails because launch explicitly selects the Chrome channel.",
+      "suggestion": "Preserve bundled Chromium as the default for the builtin-browser path. Select the Chrome channel only through an explicit configuration that requires an installed Chrome browser.",
+      "agentType": "BUG",
+      "priority": "HIGH",
+      "verifiedAnchor": "a1_365325023eb805b0eed449bd0a833efc",
+      "evidence": {
+        "version": 2,
+        "trigger": "BrowserConfig defaults to chromium with no browser_binary_path; _setup_browser therefore selects _setup_builtin_browser. The machine has bundled Chromium but no installed Google Chrome.",
+        "before": "launch omitted channel, allowing the selected browser type to use its bundled executable.",
+        "after": "channel='chrome' selects the installed Google Chrome executable instead, so the default builtin-browser path fails when Chrome is absent.",
+        "fixPreserves": "Default builtin Chromium remains usable with its bundled executable; explicitly configured installed-browser use remains available.",
+        "references": [
+          {
+            "path": "browser_use/browser/browser.py",
+            "side": "after",
+            "lineNumber": 283,
+            "sourceLineHash": "54b76efe81f48354303cec008e38f6151b827aff89cdf29d4f4bc49b072fe5f8"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "gofr-dev__gofr@49ab39432cf4892ee84569099b8065dfe45fae92",
+      "reviewStatus": "COMPLETE",
+      "filePath": "pkg/gofr/datasource/pubsub/nats/client.go",
+      "lineNumber": 83,
+      "issue": "After Connect fails, a caller using CreateTopic while the background retry succeeds can pass checkClient before streamManager is initialized and panic. The retry also writes client fields without synchronization with public methods.",
+      "suggestion": "Initialize the connection and dependent managers before publishing readiness, and synchronize publication and reads of that state. Public methods should return errClientNotConnected until the complete state is available; merely moving the assignment does not resolve the data race.",
+      "agentType": "CORRECTNESS",
+      "priority": "HIGH",
+      "verifiedAnchor": "a1_37e9a3ae3659827a56096cfa849f401c",
+      "evidence": {
+        "version": 2,
+        "trigger": "Connect returns an error and starts retryConnect; a subsequent CreateTopic overlaps retry success and its assignments at lines 83–94.",
+        "before": "The connection manager reference was assigned by Connect itself; the background retry did not publish client-level manager fields.",
+        "after": "The connected manager becomes visible before streamManager is assigned. checkClient can succeed and CreateTopic can dereference an uninitialized manager; accesses also race.",
+        "fixPreserves": "Successful retries must enable operations only after all required managers are initialized, while calls before readiness return the disconnected error.",
+        "references": [
+          {
+            "path": "pkg/gofr/datasource/pubsub/nats/client.go",
+            "side": "after",
+            "lineNumber": 83,
+            "sourceLineHash": "dab86bda6ba89cbb37b3922b4ce5df08985ab5d7a8adfa6f4f4ca3d76dbcd769"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "vllm-project__vllm@3fe18934d7f33b98812d7402463fe171c24efc77",
+      "reviewStatus": "COMPLETE",
+      "filePath": "vllm/multimodal/profiling.py",
+      "lineNumber": 258,
+      "issue": "For Qwen2-VL profiling with multiple items in mm_counts, the shortcut returns a single item's token budget, ignoring the requested count. This underestimates the multimodal token reservation compared with profiling the requested dummy inputs.",
+      "suggestion": "Convert the per-item maxima into totals for the effective modality counts, preserving the default counts used when mm_counts is None and zero counts for disabled modalities. Keep the existing dummy-input fallback for models without precomputed maxima.",
+      "agentType": "CORRECTNESS",
+      "priority": "HIGH",
+      "verifiedAnchor": "a1_9a224a6fc99c2c8911417acfc74a0b8c",
+      "evidence": {
+        "version": 2,
+        "trigger": "get_mm_max_tokens accepts mm_counts; Qwen2-VL supports unlimited image/video items. With two images, the new shortcut still returns image=16384.",
+        "before": "Dummy inputs were generated using seq_len and mm_counts, and their modality token totals were measured through _get_mm_num_tokens.",
+        "after": "The returned mapping is explicitly per item and bypasses mm_counts entirely, so requesting two maximum-sized images gets the same reservation as one.",
+        "fixPreserves": "Reservation must cover all requested items: one image retains its per-item budget, two receive twice that budget, and zero-count modalities reserve no tokens.",
+        "references": [
+          {
+            "path": "vllm/multimodal/profiling.py",
+            "side": "after",
+            "lineNumber": 258,
+            "sourceLineHash": "461949b366cb3f17cfd3c48ab5554a088f0a8c71dcc8cf9f72d5ee5df2cf43e6"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "kestra-io__kestra@3c2a2765fcd06d7fe127e362ddc9a706d4073047",
+      "reviewStatus": "COMPLETE",
+      "filePath": "script/src/main/java/io/kestra/plugin/scripts/exec/scripts/runners/CommandsWrapper.java",
+      "lineNumber": 179,
+      "issue": "With an interpreter such as [\"/bin/sh\", \"-c\"], the wrapper stores the complete invocation in commands, but Process prepends the interpreter and beforeCommands again. The shell receives the wrong command string, so the intended script does not run correctly.",
+      "suggestion": "Assemble the executable argument list exactly once. Keep interpreter, beforeCommands and commands separate until runner rendering, or ensure an already assembled invocation is passed through without prepending those fields again. Preserve joining beforeCommands and script commands into one interpreter argument.",
+      "agentType": "CORRECTNESS",
+      "priority": "HIGH",
+      "verifiedAnchor": "a1_42267b9b2e4ffff21d93647940427126",
+      "evidence": {
+        "version": 2,
+        "trigger": "CommandsWrapper assembles interpreter plus joined script using ScriptService.scriptCommands; Process now calls TaskRunner.renderCommands, which prepends the wrapper's interpreter and beforeCommands.",
+        "before": "Process passed getCommands() directly to ProcessBuilder, without adding another interpreter or beforeCommands.",
+        "after": "For interpreter [/bin/sh, -c] and script 'echo ok', the assembled [/bin/sh, -c, echo ok] gains another [/bin/sh, -c] prefix; the outer shell executes /bin/sh instead of echo ok.",
+        "fixPreserves": "Execute the interpreter once with beforeCommands and commands joined into one script argument; also preserve valid invocations with no beforeCommands.",
+        "references": [
+          {
+            "path": "script/src/main/java/io/kestra/plugin/scripts/exec/scripts/runners/CommandsWrapper.java",
+            "side": "after",
+            "lineNumber": 179,
+            "sourceLineHash": "90764c0102c0d1ec930a76685c14412bec4d05c61aa721fb5dcf007d3d603fef"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "immich-app__immich@966c3f22d034c230a14bb21b02627ef6d00eec68",
+      "reviewStatus": "COMPLETE",
+      "filePath": "server/src/repositories/album.repository.ts",
+      "lineNumber": 167,
+      "issue": "When an album asset is updated twice on the same UTC day, lastModifiedAssetTimestamp now returns the same date for both updates instead of their distinct timestamps. The new date casts also discard the time from startDate and endDate.",
+      "suggestion": "Preserve timestamp precision in the aggregates: compute the maximum updatedAt without casting it to date, and retain the previous full localDateTime values for startDate and endDate. Keep the batched metadata query.",
+      "agentType": "CORRECTNESS",
+      "priority": "MEDIUM",
+      "verifiedAnchor": "a1_eca99399d18ab478ebd58f6f28558e52",
+      "evidence": {
+        "version": 2,
+        "trigger": "An album contains an asset updated at two distinct times on one UTC day. Both shown service methods expose the aggregated lastModifiedAssetTimestamp.",
+        "before": "The service returned the latest asset's full updatedAt; startDate and endDate aggregated full localDateTime values.",
+        "after": "Casting to date removes the time, making distinct same-day updates indistinguishable and truncating the album date bounds.",
+        "fixPreserves": "Retains full timestamp values for same-day updates and midnight boundary cases while preserving batched retrieval, asset counts, and existing start/end aggregation semantics.",
+        "references": [
+          {
+            "path": "server/src/repositories/album.repository.ts",
+            "side": "after",
+            "lineNumber": 167,
+            "sourceLineHash": "48d93fe74562aeb2e48e79ce0444cc01202d58e8c1490b11dfa2633fb8f53c36"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@77ea28a234023019ddda3f4a5f7a81b3514d3eb8",
+      "reviewStatus": "COMPLETE",
+      "filePath": "packages/cli/src/ui/commands/mcpCommand.ts",
+      "lineNumber": 270,
+      "issue": "A disconnected server needing authentication with no tools or prompts now loses the `/mcp auth` hint, hiding the recovery instruction precisely when discovery has returned nothing.",
+      "suggestion": "Preserve the authentication hint in the empty-tools-and-prompts branch, or append it independently whenever the server is disconnected and needsAuthHint is true.",
+      "agentType": "BUG",
+      "priority": "MEDIUM",
+      "verifiedAnchor": "a1_06b7d998d2a6a506fa731ebdc5751212",
+      "evidence": {
+        "version": 2,
+        "trigger": "Server status is DISCONNECTED, needsAuthHint is true, and both serverTools and serverPrompts are empty.",
+        "before": "The no-tools branch appended the authentication command when DISCONNECTED and needsAuthHint were true.",
+        "after": "The new first branch prints only 'No tools or prompts available'; the else-if containing the authentication hint is skipped.",
+        "fixPreserves": "Keep the new empty-state wording and prompt listings while retaining authentication guidance for disconnected servers, including those with zero discovered items.",
+        "references": [
+          {
+            "path": "packages/cli/src/ui/commands/mcpCommand.ts",
+            "side": "after",
+            "lineNumber": 270,
+            "sourceLineHash": "4c415f62a77922629f1c321284c8c88d80efa5deca3e5fdb9e42d06f8274be4a"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@77ea28a234023019ddda3f4a5f7a81b3514d3eb8",
+      "reviewStatus": "COMPLETE",
+      "filePath": "packages/cli/src/ui/commands/promptCommands.ts",
+      "lineNumber": 146,
+      "issue": "When a server returns prompt text containing newlines or quotes, the command submits a JSON string literal instead of that text. Newlines become literal escape sequences and extra quotes are added, altering the prompt sent to the model.",
+      "suggestion": "Submit the validated text directly as the submit_prompt content instead of JSON-stringifying it. Preserve actual newlines, quotes, and backslashes in the server's prompt.",
+      "agentType": "CORRECTNESS",
+      "priority": "MEDIUM",
+      "verifiedAnchor": "a1_f79b0db34e625f44a6e15e9654956ede",
+      "evidence": {
+        "version": 2,
+        "trigger": "A successful server response contains text such as a multiline instruction; the action validates that text and returns submit_prompt.",
+        "before": "This file did not exist, so it introduced no JSON serialization of server prompt text.",
+        "after": "JSON.stringify adds surrounding quotes and escapes embedded newlines, quotes, and backslashes before submission.",
+        "fixPreserves": "Submit the server's text unchanged: plain text stays plain text, and multiline or quoted instructions retain their original characters.",
+        "references": [
+          {
+            "path": "packages/cli/src/ui/commands/promptCommands.ts",
+            "side": "after",
+            "lineNumber": 146,
+            "sourceLineHash": "020e2f412ed8382c5a2ecea27af8b4b1b8260c868b683d67de701a09393968a7"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "keycloak__keycloak@805c204a9dbfb5b8128de8f70c9f3fbd6d6583f9",
+      "reviewStatus": "COMPLETE",
+      "filePath": "docs/maven-plugin/src/main/java/org/keycloak/guides/maven/GuideParser.java",
+      "lineNumber": 81,
+      "issue": "For a guide declaring tileVisible=\"true\" before priority=1, parsing the priority falls through and overwrites tileVisible with false. Visibility therefore depends on attribute order and contradicts the explicit value.",
+      "suggestion": "Add a break after setting priority so only the tileVisible attribute updates visibility. Preserve explicit true/false values regardless of attribute order and leave visibility unset when the attribute is absent.",
+      "agentType": "CORRECTNESS",
+      "priority": "MEDIUM",
+      "verifiedAnchor": "a1_c3ddc5e87b9b27c8fc562d02078cb3e8",
+      "evidence": {
+        "version": 2,
+        "trigger": "A guide element contains tileVisible=\"true\" followed by priority=1; both attributes are accepted by the shown parser.",
+        "before": "The priority case ended the switch without modifying any visibility state.",
+        "after": "The priority match falls through; valueString is null for numeric priority, so Boolean.parseBoolean(null) sets visibility to false.",
+        "fixPreserves": "Priority remains numeric; explicit visibility survives either attribute order, and priority-only guides retain unset visibility.",
+        "references": [
+          {
+            "path": "docs/maven-plugin/src/main/java/org/keycloak/guides/maven/GuideParser.java",
+            "side": "after",
+            "lineNumber": 81,
+            "sourceLineHash": "b44cce461f8a3832c32cd2b5f1c289e79b8fda104befa9f93f3586e4e65c4c18"
           }
         ]
       },
