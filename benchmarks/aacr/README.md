@@ -12,6 +12,50 @@ Checkpoints and prepared source remain local and Git-ignored; a fresh clone
 cannot resume from published summaries alone. Matching and accuracy scores are
 still pending.
 
+## Evaluate the reported findings using your Codex plan
+
+The review run and its reference answers stay frozen. A separate evaluation
+runner checks the 68 existing candidate findings in 49 PRs; it does not rerun
+reviews or change their receipts. This includes candidates saved before some
+reviews timed out, with their incomplete review status retained.
+
+```powershell
+npm.cmd run benchmark:aacr:adjudicate -- --mode plan --model gpt-6.1-sol --max-sessions 60 --run .benchmark-runs/aacr-codex-live-v7/codex-run.json --packet .benchmark-runs/aacr-codex-live-v7/codex-judge-packet.json --out .benchmark-runs/aacr-adjudication-plan-v1
+```
+
+To execute, use `--mode live` and a separate output folder such as
+`.benchmark-runs/aacr-adjudication-live-v1`. If Codex isn't on PATH, pass
+`--codex <absolute path to codex.exe>`. It uses saved ChatGPT sign-in, strips
+provider API credentials, and checks the live plan allowance before each PR.
+No `.env.benchmark` is loaded and there is no API fallback.
+
+The judge receives bounded frozen diff/source and evaluation-only reference
+comments. Each finding becomes `SUPPORTED`, `INCORRECT`, or `UNVERIFIABLE`.
+Decisive judgments need exact citations that local validation checks against the
+source actually supplied to the model. Reference matches must describe the same
+root cause; valid additional findings can have no reference match. Duplicate
+supported findings remain recorded separately from distinct supported issues.
+
+The judge uses the same model as the reviewer and sees reference answers.
+**These are provisional model judgments, not independent human verification or
+official Alibaba scores.** Precision, recall and F1 remain null because missed
+reference issues and reference deduplication are not exhaustively evaluated.
+The dataset's original annotation warnings and limited review coverage still apply.
+
+Each case is checkpointed before dispatch in `adjudication-run.json`. Repeating
+the exact command skips attempted cases, including failed/uncertain ones. A saved
+quota stop remains stopped; do not remove receipts or reset it to force retries.
+Changing model, prompts, input hashes or evaluation implementation requires a new
+cohort, and previous usage/results must be accounted for before any repeat work.
+
+Public-format outputs are `adjudication-status.v1.json` and `.md` in the run
+folder. They contain individual judgments, rationales, source citation hashes,
+reference IDs and provenance, excluding raw reference answers, source excerpts,
+model reasoning, prompts and quota snapshots. Review them before publishing.
+The complete private judge checkpoint is required to reproduce the public report;
+do not publish it. The upstream judge was inspected for context, but this adapter
+does not claim to run Alibaba's evaluation pipeline unchanged.
+
 ## Use your Claude Code subscription (no .env.benchmark)
 
 The separate Claude Code adapter uses your saved **Claude subscription login**.
