@@ -22,6 +22,7 @@
     "benchmark:aacr:resume": "node benchmarks/aacr/resume.cjs",
     "benchmark:aacr:codex": "node benchmarks/aacr/codex.cjs",
     "benchmark:aacr:codex:report": "node benchmarks/aacr/codex-report.cjs",
+    "benchmark:aacr:adjudicate": "node benchmarks/aacr/adjudicate.cjs",
     "benchmark:aacr:claude": "node benchmarks/aacr/claude.cjs",
     "benchmark:aacr:claude:report": "node benchmarks/aacr/claude-report.cjs",
     "benchmark:aacr:test": "node --test benchmarks/aacr/*.test.cjs",

@@ -1,0 +1,26 @@
+{
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "decisions"],
+  "properties": {
+    "schemaVersion": {"type": "integer", "enum": [1]},
+    "decisions": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["findingId", "verdict", "duplicateOf", "matchedReferenceIds", "rationale", "evidence"],
+      "properties": {
+        "findingId": {"type": "string"},
+        "verdict": {"type": "string", "enum": ["SUPPORTED", "INCORRECT", "UNVERIFIABLE"]},
+        "duplicateOf": {"type": ["string", "null"]},
+        "matchedReferenceIds": {"type": "array", "items": {"type": "string"}},
+        "rationale": {"type": "string"},
+        "evidence": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false,
+          "required": ["path", "side", "lineNumber", "text"],
+          "properties": {
+            "path": {"type": "string"}, "side": {"type": "string", "enum": ["before", "after"]},
+            "lineNumber": {"type": "integer"}, "text": {"type": "string"}
+          }
+        }}
+      }
+    }}
+  }
+}
