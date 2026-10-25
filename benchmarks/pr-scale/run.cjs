@@ -21,19 +21,21 @@ function mockProvider(backend) {
  }('');
 }
 function runnerHash(){return sha(fs.readdirSync(__dirname).filter(n=>n.endsWith('.cjs')&&!n.endsWith('.test.cjs')).sort().map(n=>[n,sha(fs.readFileSync(path.join(__dirname,n)))]));}
-async function runPaired({lock,store,out,backend,provider,mode='mock',model='mock:no-model',providerName='MOCK',maxRequests=10,maxCases=50,timeoutMs=180000,rates=null,maxUsd=null,implementationSha256='test',sourceFactory,sourceRecipe='frozen-json-v1',priorRun,precedingSpend=null}) {
+async function runPaired({lock,store,out,backend,provider,mode='mock',model='mock:no-model',providerName='MOCK',maxRequests=10,maxCases=50,timeoutMs=180000,rates=null,maxUsd=null,implementationSha256='test',sourceFactory,sourceRecipe='frozen-json-v1',priorRun,precedingSpend=null,maxRequestSpendUsd=null}) {
  validateLock(lock);if(!['plan','mock','live'].includes(mode))throw new Error('Invalid run mode');
  if(!Number.isSafeInteger(maxRequests)||maxRequests<1||!Number.isSafeInteger(maxCases)||maxCases<1)throw new Error('Invalid benchmark limits');
+ if(maxRequestSpendUsd!==null&&(!Number.isFinite(maxRequestSpendUsd)||maxRequestSpendUsd<=0))throw new Error('Invalid per-request spend reservation');
  if(mode==='live'&&(!provider||!rates||!Number.isFinite(maxUsd)||maxUsd<=0))throw new Error('Live evaluation requires explicit provider, rates and spend threshold');
  if(mode==='live'&&(!/^https:\/\//.test(rates.source??'')||!Number.isFinite(Date.parse(rates.asOf))||!rates.models||!Object.keys(rates.models).length
   ||Object.values(rates.models).some(rate=>!Number.isFinite(rate.inputPerMillion)||rate.inputPerMillion<0||!Number.isFinite(rate.outputPerMillion)||rate.outputPerMillion<0)))throw new Error('Live pricing needs dated provenance and valid model rates before dispatch');
  const config={...backend('services/config.service.js').DEFAULT_AIPR_CONFIG,review_rules:{version:1,builtin_packs:true,scoped:[]},guidelines:[],security:{...backend('services/config.service.js').DEFAULT_AIPR_CONFIG.security,osv:false,semgrep:false}};
  const cohort={datasetSha256:lock.datasetSha256,runnerSha256:runnerHash(),implementationSha256,lockfileSha256:sha(fs.readFileSync(path.join(root,'package-lock.json'))),mode,providerName,model,contextRecipe:'prepared-v1',sourceRecipe,rules:'builtin-on-no-dashboard',timeoutMs,pricing:rates,config,
   spendPolicy:'full-input-no-cache-discount-upper-bound-v1',precedingSpend,...(priorRun?{continuationOf:{runId:priorRun.id,cohortHash:priorRun.cohortHash}}:{})};
+ if(maxRequestSpendUsd!==null)cohort.maxRequestSpendUsd=maxRequestSpendUsd;
  const cohortHash=sha(cohort),selected=lock.cases.slice(0,maxCases);
  const planned=selected.flatMap((item,index)=>(index%2?['investigation','baseline']:['baseline','investigation']).map(variant=>({caseId:item.id,variant,snapshotSha256:item.snapshotSha256,language:item.language})));
  const runFile=path.join(out,'run.json');fs.mkdirSync(out,{recursive:true});
- let run=fs.existsSync(runFile)?read(runFile):{schemaVersion:1,id:crypto.randomUUID(),cohort,cohortHash,startedAt:new Date().toISOString(),planned,requestsChargedUpperBound:0,results:[],scope:'Paired review core over frozen source: baseline prepared context versus production discovery plus bounded investigation. No queues, GitHub delivery or customer data.',qualityEligible:mode==='live'};
+ let run=fs.existsSync(runFile)?read(runFile):{schemaVersion:1,id:crypto.randomUUID(),cohort,cohortHash,startedAt:new Date().toISOString(),planned,requestsChargedUpperBound:0,results:[],scope:'Paired review core over frozen source: baseline prepared context versus production discovery plus bounded investigation. No queues, GitHub delivery or customer data.',qualityEligible:mode==='live'&&!precedingSpend};
  if(priorRun&&!fs.existsSync(runFile)){
   if(sha(priorRun.cohort)!==priorRun.cohortHash||['implementationSha256','lockfileSha256','mode','providerName','model','contextRecipe','rules','timeoutMs','pricing','config'].some(key=>sha(priorRun.cohort[key])!==sha(cohort[key])))throw new Error('Continuation changes review inputs, model or production implementation');
   const financialLedger=value=>value?Object.fromEntries(['runId','cohortHash','upperBoundUsd','approvedTotalUsd','evidenceFile'].map(key=>[key,value[key]])):null;
@@ -91,6 +93,11 @@ async function runPaired({lock,store,out,backend,provider,mode='mock',model='moc
    for(const group of plan.groups){
     const reservation=item.variant==='investigation'?5:1;
     if(run.requestsChargedUpperBound+reservation>maxRequests)throw new BudgetStop('REQUEST_BUDGET');
+    if(mode==='live'&&maxRequestSpendUsd!==null){
+     const costs=run.results.map(r=>r===result&&!r.groups.length&&!r.usage.length?0:resultSpendBound(r,rates));
+     if(costs.some(c=>c===null))throw new BudgetStop('UNCONFIRMED_COST');
+     if(costs.reduce((a,b)=>a+b,0)+reservation*maxRequestSpendUsd>maxUsd)throw new BudgetStop('SPEND_RESERVATION');
+    }
     run.requestsChargedUpperBound+=reservation;result.groups.push({id:group.id,status:'DISPATCH_RESERVED',reservation});save();
     let report;
     const options={signal,reviewGuidance:resolved[group.id].guidance,onPromptBudget:receipt=>{result.promptBudgets.push(receipt);},onUsage:usage=>{result.usage.push(usage);save();}};

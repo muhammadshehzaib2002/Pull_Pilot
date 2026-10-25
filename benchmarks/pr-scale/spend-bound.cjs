@@ -15,7 +15,7 @@ function spendBound(usage,rates){
 }
 function confirmedRequests(result){
  if(!Array.isArray(result.groups)||!Array.isArray(result.usage))return null;
- if(!result.groups.length)return !result.usage.length&&['ERROR','SKIPPED'].includes(result.status)?0:null;
+ if(!result.groups.length)return !result.usage.length&&['ERROR','SKIPPED','BUDGET_STOP'].includes(result.status)?0:null;
  let completed=0;
  for(const [index,group] of result.groups.entries()){
   if(group.status==='COMPLETE'&&Number.isSafeInteger(group.requests)&&group.requests>0){completed+=group.requests;continue;}

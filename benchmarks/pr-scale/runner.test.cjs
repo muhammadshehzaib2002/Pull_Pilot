@@ -52,3 +52,13 @@ test('append-only dataset extension reviews new inputs once and refuses a change
  assert.equal(calls,2);assert.equal(run.results.length,4);assert.equal(run.results.filter(r=>r.reusedFrom).length,2);
  await assert.rejects(runPaired({...f,lock,priorRun,mode:'mock',maxRequests:12,sourceRecipe:'changed',out:path.join(f.store,'bad-extension')}),/extension must preserve/);
 });
+
+test('financial reservations stop before dispatch and keep earlier-provider spending visible',async t=>{
+ const f=fixture(t);let calls=0;
+ const rates={source:'https://example.invalid/rates',asOf:'2026-10-25',models:{'GEMINI:flash':{inputPerMillion:1,outputPerMillion:1}}};
+ const run=await runPaired({...f,mode:'live',providerName:'GEMINI',model:'flash',provider:{analyzeCode:async()=>{calls++;}},
+  rates,maxUsd:.1,maxRequestSpendUsd:.2,precedingSpend:{upperBoundUsd:4.9,approvedTotalUsd:5}});
+ assert.equal(calls,0);assert.equal(run.stopReason,'SPEND_RESERVATION');assert.equal(run.requestsChargedUpperBound,0);
+ assert.equal(run.results[0].groups.length,0);assert.equal(run.results[0].spendUpperBoundUsd,0);assert.equal(run.qualityEligible,false);
+ assert.equal(run.cohort.precedingSpend.upperBoundUsd,4.9);
+});

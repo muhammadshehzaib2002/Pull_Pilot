@@ -24,6 +24,52 @@ API key. No bank/card details, billing balances or invoices were accessed.
 Free-tier versus paid billing was not verified. The Groq key's process-local
 alias did not change any `.env` file.
 
+### Continuing with a replacement Gemini credential
+
+`benchmark:aacr:resume` accepts every authoritative prior `run.json` in a single
+spending ledger. Include different providers too: a replacement key or model
+does not reset the original approval. Do not include both a continuation and
+its parent, since the continuation already carries the parent's paid receipts.
+Missing preceding evidence and duplicate receipts stop the command.
+
+The user subsequently moved the unused Groq allocation to Gemini, retaining
+the **original $5 cumulative threshold**, and approved a separate Gemini 3.8
+Flash cohort. The replacement key passed model metadata lookup for 2.5 Flash,
+but generation and token counting returned 404: Google said that model was no
+longer available to new users. Model listing alone is insufficient preflight.
+The rejected generation is retained with unknown usage, never priced as zero.
+Token counting for 3.8 Flash succeeded. No model scores are pooled.
+
+Before generation, the continuation saves a full-model token-price reservation
+for each earlier unconfirmed request slot, in addition to all observed usage.
+These are deliberately conservative allowances, not provider charges. It skips
+all PRs already attempted with the selected model, including partial/failed
+reviews; it does not automatically replay them even if their source preparation
+later changed. They remain visible in the combined status report.
+
+For new Gemini calls, a benchmark-only SDK wrapper persists a full input-window
+plus configured maximum-output reservation **before each individual call**.
+It releases unused allowance only after receiving valid usage metadata.
+Missing usage or a failed call retains the reservation and stops further calls.
+Insufficient allowance stops before dispatch. This permits bounded multi-turn
+investigation without reserving all five potential calls upfront. Prompts,
+tools, output limits and production response validation are unchanged. No
+retry, account rotation, billable server tool or cache write is introduced.
+Local `request-spend-ledger.json` records metering/reservations without secrets,
+prompts, source bodies or thought signatures. Financial continuity does not
+make mixed cohorts eligible for a controlled accuracy comparison.
+
+```powershell
+npm.cmd run benchmark:aacr:resume -- --mode plan --model gemini-3.8-flash --rates benchmarks/aacr/gemini-38-pricing-20261025.json --runs .benchmark-runs/aacr-gemini-smoke-v2/run.json,.benchmark-runs/aacr-gemini-ready-v2/run.json,.benchmark-runs/aacr-groq-ready-v1/run.json,.benchmark-runs/aacr-gemini-resume-live-v1/run.json --max-usd 5 --out .benchmark-runs/aacr-gemini38-plan-v1
+```
+
+Use `--mode live` and a **new output directory** only within the approved
+provider/model/budget. For later batches, append this batch's `run.json` to
+`--runs` as well. Include it even if it failed or produced no usage metadata.
+The benchmark reads the active Gemini credential directly from ignored
+`.env.benchmark`; it never edits that file or selects commented credentials.
+The new model's dated pricing is in `gemini-38-pricing-20261025.json`.
+
 The report can be rebuilt locally, without any model calls:
 
 ```powershell
