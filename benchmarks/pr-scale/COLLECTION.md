@@ -26,6 +26,12 @@ API requests remaining according to the last response. Successful source reads
 are cached for the next batch; server reset metadata is in pilot-manifest.json.
 No customer credentials or rate-limit workarounds were used.
 
+Those final three requests were subsequently used for separate final-test
+candidate discovery: **88 metadata-only Python PR candidates, zero frozen**.
+`test-manifest.json` records that incomplete, unbalanced pool and the latest
+server receipt with **zero requests remaining**. Final source collection and
+the other language pools remain pending; no final-test model was run.
+
 The v1 lock and 876,821-byte compressed source/notices bundle are portable and
 hash-verified. Restore instructions are in README.md. The manifest can advance;
 the v1 lock/bundle must remain immutable. Publish a v2 lock/bundle for later inputs.

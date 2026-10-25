@@ -13,6 +13,10 @@ The initial pilot manifest contains 150 candidates and 17 frozen PR snapshots
 across 10 languages. The 50-PR pilot is incomplete; the 1,000-PR final holdout has
 not been collected or evaluated. GitHub's unauthenticated request budget paused
 collection. All labels remain `UNADJUDICATED`. No live AI requests were made.
+The separate final-test manifest currently has 88 metadata-only Python
+candidates and zero frozen PRs; it is incomplete and unbalanced. Its last receipt
+reports zero public API requests remaining. This candidate count is not a
+completed 1,000-PR dataset or an accuracy result.
 
 `pilot-inputs.v1.json.gz` is a portable, compressed JSON bundle, not executable
 code. It contains original PR diffs, exact-head source inventory, bounded source

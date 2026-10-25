@@ -82,7 +82,10 @@ implemented runner or downloaded PR is not a completed accuracy evaluation.
   implemented with offline/mock verification.
 - Real data: 150 pilot candidates; 17 frozen PRs across 10 languages. The pilot
   target is 50; the final-test target of 1,000 is not collected or evaluated.
-- Collection paused on its public API request budget. Last receipt reports three
+- Final-test candidate discovery has started: 88 metadata-only Python candidates,
+  zero frozen inputs. This is an incomplete, unbalanced candidate pool, not the
+  final dataset. No model or label evaluation has been performed on these PRs.
+- Collection paused on the public API limit. The final receipt reports zero
   unauthenticated API requests remaining and the server reset timestamp; no
   credential or rate-limit workaround was used.
 - The source bundle is 876,821 bytes and includes all 17 snapshots/notices.
