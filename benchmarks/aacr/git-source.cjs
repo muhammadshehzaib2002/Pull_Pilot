@@ -1,8 +1,9 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const {execFileSync,execFile}=require('node:child_process');const {promisify}=require('node:util');
+const {execFileSync}=require('node:child_process');const {runGitNetwork}=require('./git-network.cjs');
 const {safeRepo,safePath,exactSha,excluded,sensitive,sourceLanguage,sha,read,writeJson}=require('../pr-scale/common.cjs');
 const {validateSnapshot}=require('../pr-scale/snapshot-adapter.cjs');
+const {publicHttp}=require('../pr-scale/http.cjs');const publicClients=new Map();
 const MAX_FILE=65536,MAX_TREE=10000;
 function repositoryDirectory(store,repository){if(!safeRepo(repository))throw Error('Invalid repository');return path.resolve(store,'repos',repository.replace('/','__')+'.git');}
 function gitOptions(directory,maxBuffer=16*1024*1024){
@@ -16,26 +17,43 @@ function objectSizes(directory,ids){
  const lines=git(directory,['cat-file','--batch-check=%(objectname) %(objecttype) %(objectsize)'],16*1024*1024,unique.join('\n')+'\n').toString().trim().split('\n');
  return new Map(lines.map(line=>{const [id,type,size]=line.split(' ');return [id,type==='blob'?Number(size):null];}));
 }
-async function ensureCommit(directory,repository,commit){
+async function ensureCommit(directory,repository,commit,withSource=true){
  if(!exactSha(commit)||!safeRepo(repository))throw Error('Invalid fetch target');
  const receiptFile=path.join(directory,'pullpilot-source-receipts.json'),receipts=fs.existsSync(receiptFile)?read(receiptFile):[];
- try{if(receipts.includes(commit)&&git(directory,['rev-parse','--verify',commit+'^{commit}']).toString().trim()===commit)return;}catch{}
- await promisify(execFile)('git',['--no-replace-objects','-c','credential.helper=','-c','core.hooksPath=',
-  'fetch','--no-tags','--no-recurse-submodules','--depth=1','--filter=blob:limit=65537',`https://github.com/${repository}.git`,commit],{...gitOptions(directory),timeout:120000});
+ try{if((!withSource||receipts.includes(commit))&&git(directory,['rev-parse','--verify',commit+'^{commit}']).toString().trim()===commit)return;}catch{}
+ await runGitNetwork(['--no-replace-objects','-c','credential.helper=','-c','core.hooksPath=',
+  'fetch','--no-tags','--no-recurse-submodules','--depth=1',withSource?'--filter=blob:limit=65537':'--filter=blob:none',`https://github.com/${repository}.git`,commit],gitOptions(directory));
  if(git(directory,['rev-parse','--verify',commit+'^{commit}']).toString().trim()!==commit)throw Error('Fetched commit mismatch');
- if(!receipts.includes(commit)){receipts.push(commit);writeJson(receiptFile,receipts);}
+ if(withSource&&!receipts.includes(commit)){receipts.push(commit);writeJson(receiptFile,receipts);}
+}
+const resolutionKey=item=>item.baseSha+':'+item.headSha;
+function resolution(directory,item){const file=path.join(directory,'pullpilot-comparisons.json');return fs.existsSync(file)?read(file)[resolutionKey(item)]:undefined;}
+function saveResolution(directory,item,baseSha,method){
+ const file=path.join(directory,'pullpilot-comparisons.json'),data=fs.existsSync(file)?read(file):{};
+ data[resolutionKey(item)]={sourceCommit:item.baseSha,headSha:item.headSha,baseSha,method};writeJson(file,data);return baseSha;
 }
 function mergeBase(directory,item){
  try{const bases=git(directory,['merge-base','--all',item.baseSha,item.headSha]).toString().trim().split('\n');
   if(bases.length===1&&exactSha(bases[0]))return bases[0];
  }catch{}return null;
 }
-async function ensureMergeBase(directory,item){
- let base=mergeBase(directory,item);if(base)return base;
+async function ensureMergeBase(directory,item,store){
+ const existing=resolution(directory,item);if(existing&&existing.sourceCommit===item.baseSha&&existing.headSha===item.headSha&&exactSha(existing.baseSha))return existing.baseSha;
+ let base=mergeBase(directory,item);if(base)return saveResolution(directory,item,base,'git-merge-base');
+ // The public compare endpoint resolves full-history ancestry without downloading
+ // it. It gets one shared, bounded anonymous request budget, never a user token.
+ if(store){try{
+  if(!publicClients.has(store))publicClients.set(store,publicHttp({store:path.join(store,'ancestry'),maxRequests:55}));
+  const http=publicClients.get(store),compared=await http.json(`https://api.github.com/repos/${item.repository}/compare/${item.baseSha}...${item.headSha}?per_page=1`);
+  if(compared.base_commit?.sha!==item.baseSha||!exactSha(compared.merge_base_commit?.sha))throw Error('Comparison identity mismatch');
+  writeJson(path.join(store,'ancestry-network-receipt.json'),http.receipt());
+  return saveResolution(directory,item,compared.merge_base_commit.sha,'github-compare-exact-refs');
+ }catch{/* A denied/exhausted API is not permission to borrow credentials. */}}
+ await ensureCommit(directory,item.repository,item.baseSha,false);await ensureCommit(directory,item.repository,item.headSha,false);
  for(const depth of [64,256,1024]){
-  await promisify(execFile)('git',['--no-replace-objects','-c','credential.helper=','-c','core.hooksPath=',
-   'fetch','--no-tags','--no-recurse-submodules','--depth='+depth,'--filter=blob:none',`https://github.com/${item.repository}.git`,item.baseSha,item.headSha],{...gitOptions(directory),timeout:120000});
-  base=mergeBase(directory,item);if(base)return base;
+  await runGitNetwork(['--no-replace-objects','-c','credential.helper=','-c','core.hooksPath=',
+   'fetch','--no-tags','--no-recurse-submodules','--depth='+depth,'--filter=blob:none',`https://github.com/${item.repository}.git`,item.baseSha,item.headSha],gitOptions(directory));
+  base=mergeBase(directory,item);if(base)return saveResolution(directory,item,base,'git-merge-base-bounded-history');
  }
  throw Object.assign(Error('Unique merge-base unavailable within bounded ancestry'),{reason:'MERGE_BASE_UNAVAILABLE'});
 }
@@ -43,8 +61,8 @@ async function prepareRepository(store,item){
  const directory=repositoryDirectory(store,item.repository);fs.mkdirSync(directory,{recursive:true});
  if(!fs.existsSync(path.join(directory,'HEAD')))git(directory,['init','--quiet','--bare','.']);
  if(git(directory,['rev-parse','--is-bare-repository']).toString().trim()!=='true')throw Error('Benchmark cache must be bare');
- await ensureCommit(directory,item.repository,item.baseSha);await ensureCommit(directory,item.repository,item.headSha);
- const base=await ensureMergeBase(directory,item);await ensureCommit(directory,item.repository,base);return directory;
+ const base=await ensureMergeBase(directory,item,store);
+ await ensureCommit(directory,item.repository,item.headSha);await ensureCommit(directory,item.repository,base);return directory;
 }
 function inventoryAt(directory,headSha,changedPaths){
  if(!exactSha(headSha))throw Error('Invalid head');
@@ -67,10 +85,11 @@ function readBlob(directory,file){
  const text=bytes.toString('utf8');return text.includes('\0')||!Buffer.from(text).equals(bytes)?null:text;
 }
 function snapshotFromGit(directory,item){
- for(const ref of [item.baseSha,item.headSha])if(!exactSha(ref)||git(directory,['rev-parse','--verify',ref+'^{commit}']).toString().trim()!==ref)throw Error('Pinned commit unavailable');
  // OCR's range mode uses merge-base(from,to)..to. Retain BOTH upstream refs and
  // the resolved comparison base; never substitute a current branch tip.
- const baseSha=mergeBase(directory,item);if(!baseSha)throw Object.assign(Error('Merge-base unavailable'),{reason:'MERGE_BASE_UNAVAILABLE'});
+ const resolved=resolution(directory,item),baseSha=resolved?.baseSha??mergeBase(directory,item);if(!exactSha(baseSha))throw Object.assign(Error('Merge-base unavailable'),{reason:'MERGE_BASE_UNAVAILABLE'});
+ if(resolved&&(resolved.sourceCommit!==item.baseSha||resolved.headSha!==item.headSha))throw Error('Comparison identity mismatch');
+ for(const ref of [baseSha,item.headSha])if(!exactSha(ref)||git(directory,['rev-parse','--verify',ref+'^{commit}']).toString().trim()!==ref)throw Error('Pinned commit unavailable');
  const changedPaths=git(directory,['diff','--name-only','--no-renames','-z',baseSha,item.headSha,'--']).toString('utf8').split('\0').filter(Boolean);
  if(!changedPaths.length||changedPaths.some(p=>!safePath(p)||sensitive(p)))throw Object.assign(Error('Unsupported changed paths'),{reason:'UNSAFE_CHANGED_PATH'});
  if(changedPaths.length>100)throw Object.assign(Error('Production changed-file limit'),{reason:'REVIEW_FILE_LIMIT'});
@@ -84,7 +103,7 @@ function snapshotFromGit(directory,item){
  const {inventory,eligibleFiles,entries,omittedBlobs}=inventoryAt(directory,item.headSha,changedPaths),contents=Object.create(null);
  // Initial prepared context is bounded. Investigation can read ANY allowed tree blob lazily.
  for(const file of inventory.slice(0,24)){const text=readBlob(directory,file);if(text!==null)contents[file.path]=text;}
- const notices=entries.filter(f=>f.type==='blob'&&f.mode==='100644'&&f.size<=MAX_FILE&&/^(?:LICENSE(?:[.-][\w.-]+)?|COPYING(?:[.-][\w.-]+)?|NOTICE(?:[.-][\w.-]+)?)$/i.test(f.path))
+ const notices=entries.filter(f=>f.type==='blob'&&f.mode==='100644'&&f.size<=MAX_FILE&&/^(?:LICEN[CS]E(?:[.-][\w.-]+)?|COPYING(?:[.-][\w.-]+)?|NOTICE(?:[.-][\w.-]+)?)$/i.test(f.path))
   .slice(0,6).map(f=>({path:f.path,text:readBlob(directory,f)}));
  if(!notices.some(n=>n.text))throw Object.assign(Error('Pinned source license notice unavailable'),{reason:'LICENSE_UNAVAILABLE'});
  return validateSnapshot({schemaVersion:1,sourceKind:'git-object-v1',caseId:item.id,repository:item.repository,prNumber:item.prNumber,language:item.language,
@@ -92,7 +111,7 @@ function snapshotFromGit(directory,item){
   sourceHashes:Object.fromEntries(Object.entries(contents).map(([name,text])=>[name,sha(text)])),notices,
   availability:{treeTruncated:inventory.length<eligibleFiles,eligibleFiles,frozenFiles:Object.keys(contents).length,missingSourceFiles:0,omittedOversizedOrUnavailableBlobs:omittedBlobs,
    selection:'Exact head Git objects; 10000 eligible paths; lazy reads; 64KiB/file; production per-trial discovery/tool limits apply',sourceBytes:Object.values(contents).reduce((n,t)=>n+Buffer.byteLength(t),0)},
-  provenance:{dataset:'AACR-Bench',url:item.url,originalDirection:true,sourceCommit:item.baseSha,targetCommit:item.headSha,comparison:'merge-base(source_commit,target_commit)..target_commit'}});
+  provenance:{dataset:'AACR-Bench',url:item.url,originalDirection:true,sourceCommit:item.baseSha,targetCommit:item.headSha,mergeBaseMethod:resolved?.method??'git-merge-base',comparison:'merge-base(source_commit,target_commit)..target_commit'}});
 }
 function gitSource(store,snapshot){
  validateSnapshot(snapshot);if(snapshot.sourceKind!=='git-object-v1')throw Error('Expected Git-backed snapshot');

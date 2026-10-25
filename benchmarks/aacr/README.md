@@ -68,8 +68,12 @@ Both original refs and the resolved comparison SHA are preserved. A direct
 source-to-head diff can accidentally include unrelated base-branch changes:
 Cline PR 1808 initially produced 314 changed files that way. The original direct
 adapter receipts are retained separately and cannot establish compatible results.
-The corrected adapter fetches bounded ancestry (64, 256, then 1,024 commits) until
-Git resolves one common ancestor. Missing or ambiguous ancestry stays unavailable;
+The corrected adapter first uses available local ancestry, then a bounded public
+GitHub compare lookup on the exact refs, then bounded Git ancestry (64, 256, then
+1,024 commits) until one common ancestor resolves. Public ancestry lookups share
+55 anonymous API requests per process and preserve cache/rate receipts. An
+exhausted/denied API falls back to Git, never to customer credentials.
+Missing or ambiguous ancestry stays unavailable;
 there is no fallback to a different diff or current branch tip. Bounded shallow
 history is a limitation relative to upstream's full clone and must be disclosed.
 The recorded upstream changed-line count is not blindly trusted as measured scope.

@@ -3,11 +3,12 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const {normalize,importDataset}=require('./dataset.cjs');const {git,repositoryDirectory,snapshotFromGit,gitSource}=require('./git-source.cjs');
 const {selection,makeLock,byRepository}=require('./prepare.cjs');const {exportReview,nextBatch}=require('./run.cjs');const {sha,putObject}=require('../pr-scale/common.cjs');
 const {runPaired}=require('../pr-scale/run.cjs');
+const {runGitNetwork}=require('./git-network.cjs');
 function temporary(t){const dir=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'pullpilot-aacr-')));t.after(()=>{assert.equal(path.dirname(dir),fs.realpathSync(os.tmpdir()));fs.rmSync(dir,{recursive:true,force:true});});return dir;}
 const row=()=>({githubPrUrl:'https://github.com/a/b/pull/1',project_main_language:'TypeScript',source_commit:'a'.repeat(40),target_commit:'b'.repeat(40),comments:[{path:'app.ts',note:'This must never reach the model',side:'left',from_line:1,to_line:1,category:'Code Defect',context:'Repo'}]});
 function fixture(t){
  const store=temporary(t),directory=repositoryDirectory(store,'a/b');fs.mkdirSync(directory,{recursive:true});git(directory,['init','--quiet','.']);
- fs.writeFileSync(path.join(directory,'LICENSE'),'MIT\nBenchmark test fixture\n');
+ fs.writeFileSync(path.join(directory,'LICENCE'),'MIT\nBenchmark test fixture\n');
  for(let i=0;i<30;i++)fs.writeFileSync(path.join(directory,`z${String(i).padStart(2,'0')}.ts`),`export const value${i} = ${i};\n`);
  fs.writeFileSync(path.join(directory,'app.ts'),'export const value = 1;\n');git(directory,['add','.']);
  const commit=message=>git(directory,['-c','user.name=Benchmark Test','-c','user.email=benchmark@example.invalid','commit','--quiet','-m',message]);
@@ -86,4 +87,10 @@ test('bounded parallel preparation never mutates one repository from two workers
   await new Promise(resolve=>setTimeout(resolve,5));completed.push(item.id);active--;repositories.delete(item.repository);
  });
  assert.equal(maximum,2);assert.equal(completed.length,4);assert.ok(completed.indexOf(1)<completed.indexOf(3));
+});
+test('Git network timeout kills the owned process tree before recording a timeout',async()=>{
+ let terminated=false,optionsSeen;
+ const child={pid:12345};
+ await assert.rejects(runGitNetwork(['fetch'],{}, {timeoutMs:5,execute:(_command,_args,options)=>{optionsSeen=options;return child;},terminate:value=>{assert.equal(value,child);terminated=true;}}),error=>error.reason==='GIT_FETCH_TIMEOUT');
+ assert.equal(terminated,true);assert.equal(optionsSeen.timeout,0);
 });

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "status": "IMPORTED_UPSTREAM_DATASET",
+  "upstream": {
+    "repository": "alibaba/aacr-bench",
+    "commit": "ee9d7fef70ef31acea2ff7ae316ce0a9575fe4df",
+    "path": "dataset/positive_samples.json",
+    "sha256": "02c8561f1c3994a26f427d479b2a3f6e6c8e6858161fbc903b45248fa2cb2097",
+    "advertisedPRs": 200,
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/alibaba/aacr-bench/blob/ee9d7fef70ef31acea2ff7ae316ce0a9575fe4df/LICENSE"
+  },
+  "normalizedDatasetSha256": "77d5bd334dfb69bfb5b532da9fd54a9feba97b351daf4e9340996b27d2e7b71f",
+  "summary": {
+    "advertisedPRs": 200,
+    "actualPRs": 196,
+    "repositories": 50,
+    "languages": [
+      "C",
+      "C#",
+      "C++",
+      "Go",
+      "Java",
+      "JavaScript",
+      "PHP",
+      "Python",
+      "Rust",
+      "TypeScript"
+    ],
+    "referenceComments": 1506,
+    "annotationWarnings": 1
+  },
+  "note": "Imported references remain separate from review model inputs. This receipt is not a review-quality result."
+}
