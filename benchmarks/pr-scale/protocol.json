@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "id": "pullpilot-multilingual-1000-v1",
+  "seed": "pullpilot-pr-scale-v1",
+  "cutoff": "2026-10-24T23:59:59Z",
+  "pilotTarget": 50,
+  "testTarget": 1000,
+  "maxRepositoryShare": 0.2,
+  "languages": [
+    {
+      "name": "Python",
+      "testTarget": 100,
+      "pilotTarget": 5,
+      "pilotRepositories": [
+        "pallets/flask"
+      ],
+      "testRepositories": [
+        "django/django",
+        "psf/requests",
+        "pydantic/pydantic",
+        "fastapi/fastapi",
+        "pytest-dev/pytest"
+      ]
+    },
+    {
+      "name": "JavaScript",
+      "testTarget": 100,
+      "pilotTarget": 5,
+      "pilotRepositories": [
+        "expressjs/express"
+      ],
+      "testRepositories": [
+        "axios/axios",
+        "webpack/webpack",
+        "lodash/lodash",
+        "koajs/koa",
+        "jashkenas/backbone"
+      ]
+    },
+    {
+      "name": "TypeScript",
+      "testTarget": 100,
+      "pilotTarget": 4,
+      "pilotRepositories": [
+        "colinhacks/zod"
+      ],
+      "testRepositories": [
+        "microsoft/TypeScript",
+        "microsoft/playwright",
+        "reduxjs/redux-toolkit",
+        "trpc/trpc",
+        "vuejs/core"
+      ]
+    },
+    {
+      "name": "Java",
+      "testTarget": 100,
+      "pilotTarget": 4,
+      "pilotRepositories": [
+        "apache/commons-lang"
+      ],
+      "testRepositories": [
+        "google/guava",
+        "apache/kafka",
+        "spring-projects/spring-framework",
+        "junit-team/junit5",
+        "mockito/mockito"
+      ]
+    },
+    {
+      "name": "Go",
+      "testTarget": 100,
+      "pilotTarget": 4,
+      "pilotRepositories": [
+        "spf13/cobra"
+      ],
+      "testRepositories": [
+        "gin-gonic/gin",
+        "go-chi/chi",
+        "stretchr/testify",
+        "prometheus/prometheus",
+        "go-gitea/gitea"
+      ]
+    },
+    {
+      "name": "C#",
+      "testTarget": 100,
+      "pilotTarget": 4,
+      "pilotRepositories": [
+        "serilog/serilog"
+      ],
+      "testRepositories": [
+        "dotnet/runtime",
+        "dotnet/aspnetcore",
+        "dotnet/efcore",
+        "DapperLib/Dapper",
+        "rebus-org/Rebus"
+      ]
+    },
+    {
+      "name": "C++",
+      "testTarget": 100,
+      "pilotTarget": 4,
+      "pilotRepositories": [
+        "fmtlib/fmt"
+      ],
+      "testRepositories": [
+        "nlohmann/json",
+        "catchorg/Catch2",
+        "gabime/spdlog",
+        "google/googletest",
+        "CLIUtils/CLI11"
+      ]
+    },
+    {
+      "name": "PHP",
+      "testTarget": 100,
+      "pilotTarget": 4,
+      "pilotRepositories": [
+        "slimphp/Slim"
+      ],
+      "testRepositories": [
+        "symfony/symfony",
+        "laravel/framework",
+        "sebastianbergmann/phpunit",
+        "guzzle/guzzle",
+        "doctrine/orm"
+      ]
+    },
+    {
+      "name": "Kotlin",
+      "testTarget": 50,
+      "pilotTarget": 4,
+      "pilotRepositories": [
+        "InsertKoinIO/koin"
+      ],
+      "testRepositories": [
+        "JetBrains/kotlin",
+        "Kotlin/kotlinx.coroutines",
+        "ktorio/ktor",
+        "detekt/detekt",
+        "mockk/mockk"
+      ]
+    },
+    {
+      "name": "Rust",
+      "testTarget": 50,
+      "pilotTarget": 4,
+      "pilotRepositories": [
+        "clap-rs/clap"
+      ],
+      "testRepositories": [
+        "tokio-rs/tokio",
+        "serde-rs/serde",
+        "rust-lang/regex",
+        "rayon-rs/rayon",
+        "sharkdp/bat"
+      ]
+    },
+    {
+      "name": "Ruby",
+      "testTarget": 50,
+      "pilotTarget": 4,
+      "pilotRepositories": [
+        "ruby-grape/grape"
+      ],
+      "testRepositories": [
+        "rails/rails",
+        "rspec/rspec-core",
+        "rubocop/rubocop",
+        "sinatra/sinatra",
+        "puma/puma"
+      ]
+    },
+    {
+      "name": "Swift",
+      "testTarget": 50,
+      "pilotTarget": 4,
+      "pilotRepositories": [
+        "apple/swift-argument-parser"
+      ],
+      "testRepositories": [
+        "swiftlang/swift-syntax",
+        "Alamofire/Alamofire",
+        "vapor/vapor",
+        "pointfreeco/swift-composable-architecture",
+        "ReactiveX/RxSwift"
+      ]
+    }
+  ],
+  "limits": {
+    "maxRequests": 55,
+    "maxPagesPerRepository": 2,
+    "maxResponseBytes": 8388608,
+    "maxDiffBytes": 65536,
+    "maxTreeFiles": 1000,
+    "maxSourceFiles": 24,
+    "maxSourceBytes": 1048576,
+    "maxFileBytes": 65536
+  },
+  "licensePolicy": "Preserve pinned repository license texts; unknown licenses remain pending and cannot enter frozen evaluation."
+}
