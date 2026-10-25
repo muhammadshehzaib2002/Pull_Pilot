@@ -60,6 +60,17 @@ authentication, timeout, unexpected tool activity and unconfirmed CLI failures
 stop the run. No fallback is enabled. All unavailable, failed, skipped and
 pending PRs remain in coverage.
 
+The live runner now reads Codex's own plan-limit windows **before each new
+review session**, using the local app-server's read-only
+`account/rateLimits/read` method. It stops before inference when either window
+is exhausted, even if other account credit options exist. It never purchases
+credits, redeems a reset, changes accounts or changes billing settings. Numeric
+limit snapshots stay in the private run checkpoint. A quota lookup can retry
+three times; these retries do not start model reviews. Missing quota data stops
+dispatch. A stop before dispatch can continue later without replaying a review.
+Timed-out or otherwise uncertain model sessions remain failed/unconfirmed and
+are not automatically repeated; a later batch can move on to other PRs.
+
 This first version tests a **delegated fixed-context baseline**: production
 filtering, grouping, rule packs, prompt construction, anchor/evidence validation
 and deduplication, with a separate Codex agent producing the review. It does not

@@ -33,12 +33,13 @@ function fixture(t){
  writeJson(path.join(store,'lock.json'),{...fields,datasetSha256:sha(fields)});writeJson(path.join(store,'dataset.json'),{upstream,instances:[instance]});
  writeJson(path.join(store,'preparation.json'),{summary:{frozen:1},cases:[{id:'case',status:'FROZEN'}]});
  const backend=file=>require(path.resolve(__dirname,'../../apps/backend/dist',file)),auth=async()=>({cliVersion:'test',authentication:'chatgpt',apiKeyFallback:false});
- return {store,snapshot,instance,fields,backend,auth};
+ const limits=async()=>({observedAt:'2026-10-25T00:00:00Z',primary:{usedPercent:10,windowMinutes:300,resetsAt:null},secondary:null,exhausted:false});
+ return {store,snapshot,instance,fields,backend,auth,limits};
 }
 test('delegated run uses production rules without reference leakage and never repeats a failed session',async t=>{
- const {store,backend,auth}=fixture(t);let calls=0;
+ const {store,backend,auth,limits}=fixture(t);let calls=0;
  const execute=async(_binary,_args,{input,cwd})=>{calls++;assert.equal(input.includes('HIDDEN_BENCHMARK_ANSWER'),false);assert.ok(input.includes('software security and correctness reviewer'));assert.deepEqual(fs.readdirSync(cwd),['output-schema.json']);return {exitCode:1,stdout:stream({type:'error',message:'usage limit reached'}),stderr:''};};
- const opts={store,out:path.join(store,'run'),model:'gpt-6.1-sol',mode:'live',backend,execute,auth};
+ const opts={store,out:path.join(store,'run'),model:'gpt-6.1-sol',mode:'live',backend,execute,auth,limits};
  const first=await runCodex(opts);assert.equal(first.stopReason,'CODEX_PLAN_LIMIT');assert.equal(first.completedPRs,0);assert.equal(first.apiKeyFallback,false);
  await runCodex(opts);assert.equal(calls,1);assert.equal(read(path.join(opts.out,'codex-run.json')).results[0].status,'ERROR');
 });
@@ -59,12 +60,14 @@ test('continuation retains paid group receipts and rejects changed models, input
  assert.throws(()=>inheritRun(previous,{...cohort,model:'different'},planned),/review inputs/);
  assert.throws(()=>inheritRun(previous,cohort,[]),/preserve prior/);
  const bad=structuredClone(previous);bad.results[0].groups[0].status='STARTED';assert.throws(()=>inheritRun(bad,cohort,planned),/unconfirmed groups/);
+ const preflightStop=structuredClone(previous);preflightStop.results[0].reason='CODEX_PLAN_LIMIT_UNCONFIRMED';preflightStop.results[0].groups=[];preflightStop.results[0].usage=[];preflightStop.sessionsStarted=0;
+ assert.equal(inheritRun(preflightStop,cohort,planned).results[0].resumePending,true);
 });
 
 test('expanded Codex cohort dispatches only new PRs and keeps cumulative plan sessions',async t=>{
- const {store,backend,auth,snapshot,instance,fields}=fixture(t);let calls=0;
+ const {store,backend,auth,limits,snapshot,instance,fields}=fixture(t);let calls=0;
  const execute=async()=>{calls++;return {exitCode:0,stdout:stream({type:'item.completed',item:{type:'agent_message',text:'{"schemaVersion":2,"findings":[]}'}},{type:'turn.completed',usage:{input_tokens:100,output_tokens:10,cached_input_tokens:0}}),stderr:''};};
- const opts={store,model:'gpt-6.1-sol',mode:'live',backend,auth,execute};
+ const opts={store,model:'gpt-6.1-sol',mode:'live',backend,auth,execute,limits};
  await runCodex({...opts,out:path.join(store,'first'),maxCases:1,maxSessions:1});
  const priorRun=read(path.join(store,'first','codex-run.json'));
  const second={...snapshot,caseId:'second'},hash=putObject(store,second),lock={...fields,cases:[...fields.cases,{id:'second',snapshotSha256:hash,language:'TypeScript'}]};
@@ -73,4 +76,11 @@ test('expanded Codex cohort dispatches only new PRs and keeps cumulative plan se
  const value=await runCodex({...opts,out:path.join(store,'second'),maxCases:2,maxSessions:2,priorRun});
  assert.equal(calls,2);assert.equal(value.completedPRs,2);assert.equal(value.sessionsStarted,2);assert.equal(value.meteredSessions,2);
  const actual=read(path.join(store,'second','codex-run.json'));assert.equal(actual.results[0].reusedFrom.runId,priorRun.id);
+});
+
+test('exhausted Codex allowance stops before inference even if more sessions are allowed',async t=>{
+ const {store,backend,auth}=fixture(t);let calls=0;
+ const value=await runCodex({store,out:path.join(store,'run'),model:'gpt-6.1-sol',mode:'live',backend,auth,
+  limits:async()=>({primary:{usedPercent:100,windowMinutes:300},exhausted:true}),execute:async()=>{calls++;}});
+ assert.equal(value.stopReason,'CODEX_PLAN_LIMIT');assert.equal(calls,0);assert.equal(value.sessionsStarted,0);
 });

@@ -4,6 +4,7 @@ const {read,sha,writeJson,getObject,cliArgs}=require('../pr-scale/common.cjs');
 const {validateLock}=require('../pr-scale/freeze.cjs');
 const {validateSnapshot,preparedContext}=require('../pr-scale/snapshot-adapter.cjs');
 const {launch,execArgs,parseEvents,preflight}=require('./codex-client.cjs');
+const {readPlanLimitsWithRetry}=require('./codex-limits.cjs');
 const root=path.resolve(__dirname,'../..');
 const TASK_PROMPT='Review only the supplied change and context using the following PullPilot rules. No tools, file edits, commits, pushes, web access, or access to benchmark answers. Missing context is a limitation, not proof of a bug. Return the required JSON.\n\n';
 // Audited first smoke adapter, before continuation support. Its only subsequent
@@ -22,8 +23,9 @@ function inheritRun(previous,cohort,planned){
   seen.add(old.caseId);sessions+=old.groups.length;
   if(new Set(old.groups.map(g=>g.id)).size!==old.groups.length||old.status==='STARTED')throw Error('Unconfirmed Codex session cannot be replayed');
   const value=structuredClone(old);value.reusedFrom={runId:previous.id,cohortHash:previous.cohortHash,originalStatus:old.status};
-  if(old.reason==='CODEX_SESSION_BUDGET'){
-   if(old.groups.some(g=>g.status!=='COMPLETE')||old.usage.length!==old.groups.length)throw Error('Budget continuation has unconfirmed groups');
+  const confirmedGroups=old.groups.every(g=>g.status==='COMPLETE')&&old.usage.length===old.groups.length;
+  if(old.reason==='CODEX_SESSION_BUDGET'&&!confirmedGroups)throw Error('Budget continuation has unconfirmed groups');
+  if(confirmedGroups&&['CODEX_SESSION_BUDGET','CODEX_PLAN_LIMIT','CODEX_PLAN_LIMIT_UNCONFIRMED'].includes(old.reason)){
    value.resumePending=true;delete value.reason;value.status='PENDING';
   }
   return value;
@@ -33,7 +35,7 @@ function inheritRun(previous,cohort,planned){
 }
 function summary(dataset,manifest,run){
  const coverage=dataset.instances.map(item=>{const result=run.results.find(r=>r.caseId===item.id),source=manifest.cases.find(c=>c.id===item.id);
-  const undispatched=result?.reason==='CODEX_SESSION_BUDGET'&&!result.groups.length;
+  const undispatched=['CODEX_SESSION_BUDGET','CODEX_PLAN_LIMIT','CODEX_PLAN_LIMIT_UNCONFIRMED'].includes(result?.reason)&&!result.groups.length;
   return {caseId:item.id,repository:item.repository,language:item.language,inputStatus:source?.status??'PENDING',inputReason:source?.reason??null,
    status:undispatched?'PENDING':result?.status??(source?.status==='FROZEN'?'PENDING':'UNAVAILABLE'),reason:result?.reason??null,files:result?.coverage?.files??[]};});
  const usage=run.results.flatMap(r=>r.usage);
@@ -42,10 +44,10 @@ function summary(dataset,manifest,run){
   availablePRs:dataset.instances.length,preparedPRs:manifest.summary.frozen,plannedPRs:run.planned.length,attemptedPRs:run.results.filter(r=>r.groups.length).length,
   completedPRs:run.results.filter(r=>r.status==='COMPLETE').length,candidateReports:run.results.reduce((n,r)=>n+r.findings.length,0),
   sessionsStarted:run.sessionsStarted,meteredSessions:usage.length,inputTokens:usage.reduce((n,u)=>n+u.inputTokens,0),outputTokens:usage.reduce((n,u)=>n+u.outputTokens,0),
-  apiCostUsd:null,remainingPlanAllowance:null,precision:null,recall:null,f1:null,coverage,
+  apiCostUsd:null,remainingPlanAllowance:run.planLimitSnapshots?.at(-1)??null,precision:null,recall:null,f1:null,coverage,
   note:'Uses Codex ChatGPT sign-in, not a Platform API key. Token counts do not reveal remaining plan allowance or a dollar charge. Fixed-context delegated baseline only; no search/read investigation loop, deterministic scanners or hosted queue/delivery. Findings are unadjudicated. Not pooled with hosted API results.'};
 }
-async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',binary=process.platform==='win32'?'codex.exe':'codex',backend,execute=launch,auth=preflight,temporaryRoot=os.tmpdir(),priorRun}){
+async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',binary=process.platform==='win32'?'codex.exe':'codex',backend,execute=launch,auth=preflight,temporaryRoot=os.tmpdir(),priorRun,limits=readPlanLimitsWithRetry}){
  if(!['plan','live'].includes(mode)||![maxCases,maxSessions].every(n=>Number.isSafeInteger(n)&&n>0&&n<=1000))throw Error('Invalid Codex benchmark limits');
  const lock=validateLock(read(path.join(store,'lock.json'))),dataset=read(path.join(store,'dataset.json')),manifest=read(path.join(store,'preparation.json'));
  if(lock.comparisonRecipe!=='merge-base-v1'||sha(lock.upstream)!==sha(dataset.upstream))throw Error('Invalid AACR source identity');
@@ -53,7 +55,7 @@ async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',b
   if(!dataset.instances.some(i=>i.id===item.id&&i.repository===s.repository&&i.headSha===s.headSha&&i.baseSha===(s.provenance?.sourceCommit??s.baseSha)))throw Error('Source dataset association mismatch');}
  const config={...backend('services/config.service.js').DEFAULT_AIPR_CONFIG,review_rules:{version:1,builtin_packs:true,scoped:[]},guidelines:[]};
  const {implementationHash}=require('../run.cjs');
- const recipe=sha(['codex.cjs','codex-client.cjs','codex-output-schema.json'].map(n=>[n,sha(fs.readFileSync(path.join(__dirname,n)))]));
+ const recipe=sha(['codex.cjs','codex-client.cjs','codex-output-schema.json','codex-limits.cjs'].map(n=>[n,sha(fs.readFileSync(path.join(__dirname,n)))]));
  const cohort={workflow:'CODEX_PLAN_DELEGATED_FIXED_CONTEXT',mode,model,datasetSha256:lock.datasetSha256,implementationSha256:implementationHash(),recipe,config,
   reviewInputsSha256:sha([TASK_PROMPT,...['codex-client.cjs','codex-output-schema.json'].map(n=>[n,sha(fs.readFileSync(path.join(__dirname,n)))])]),
   lockfileSha256:sha(fs.readFileSync(path.join(root,'package-lock.json'))),maxCases,maxSessions,authentication:'chatgpt',apiKeyFallback:false,
@@ -89,6 +91,8 @@ async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',b
    for(const group of plan.groups){
     if(result.groups.some(g=>g.id===group.id&&g.status==='COMPLETE'))continue;
     if(run.sessionsStarted>=maxSessions)throw Object.assign(Error('limit'),{reason:'CODEX_SESSION_BUDGET'});
+    const allowance=await limits(binary);run.planLimitSnapshots??=[];run.planLimitSnapshots.push(allowance);save();
+    if(allowance.exhausted)throw Object.assign(Error('CODEX_PLAN_LIMIT'),{reason:'CODEX_PLAN_LIMIT'});
     const temp=fs.realpathSync(fs.mkdtempSync(path.join(temporaryRoot,'pullpilot-codex-')));
     try{
      const schema=path.join(temp,'output-schema.json');fs.copyFileSync(path.join(__dirname,'codex-output-schema.json'),schema);
