@@ -1,0 +1,40 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto');
+const {subscriptionEnv,execArgs,parseEvents,preflight}=require('./codex-client.cjs');
+const {runCodex}=require('./codex.cjs');
+const {sha,putObject,writeJson,read}=require('../pr-scale/common.cjs');
+const stream=(...events)=>events.map(e=>JSON.stringify(e)).join('\n');
+test('Codex child environment excludes all API/provider credentials and inherited routing overrides',()=>{
+ const env=subscriptionEnv({Path:'bin',USERPROFILE:'user',CODEX_HOME:'auth-directory',OPENAI_API_KEY:'secret',CODEX_API_KEY:'secret',GEMINI_API_KEY:'secret',OPENAI_BASE_URL:'bad',CODEX_ACCESS_TOKEN:'secret',CUSTOM_SECRET:'secret'});
+ assert.deepEqual(env,{Path:'bin',USERPROFILE:'user',CODEX_HOME:'auth-directory'});
+ const args=execArgs({model:'gpt-6.1-sol',schema:'schema.json'});
+ for(const setting of ['forced_login_method="chatgpt"','model_provider="openai"','features.shell_tool=false','features.apps=false','features.plugins=false','web_search="disabled"','permissions.benchmark.network.enabled=false'])assert.ok(args.includes(setting));
+ assert.ok(args.includes('--ignore-user-config'));assert.ok(args.includes('--ignore-rules'));assert.equal(args.includes('--dangerously-bypass-approvals-and-sandbox'),false);
+});
+test('preflight rejects API-key authentication without exposing login output',async()=>{
+ const call=auth=>async(_binary,args)=>({exitCode:0,stdout:args[0]==='--version'?'codex-cli 0.164.0':auth,stderr:''});
+ assert.equal((await preflight('codex',call('Logged in using ChatGPT'))).authentication,'chatgpt');
+ await assert.rejects(preflight('codex',call('Logged in using an API key: secret')),e=>e.reason==='CODEX_CHATGPT_LOGIN_REQUIRED'&&!e.message.includes('secret'));
+});
+test('only complete JSON sessions with metered usage become review responses',()=>{
+ const complete={type:'turn.completed',usage:{input_tokens:20,output_tokens:10,cached_input_tokens:0}},message={type:'item.completed',item:{type:'agent_message',text:'{"schemaVersion":2,"findings":[]}'}};
+ const value=parseEvents({exitCode:0,stdout:stream(message,complete)},'model');assert.equal(value.usage[0].inputTokens,20);assert.deepEqual(value.raw.findings,[]);
+ assert.throws(()=>parseEvents({exitCode:1,stdout:stream({type:'error',message:'usage limit reached'}),stderr:''},'model'),e=>e.reason==='CODEX_PLAN_LIMIT');
+ assert.throws(()=>parseEvents({exitCode:0,stdout:stream(message)},'model'),e=>e.reason==='CODEX_REQUEST_FAILED');
+ assert.throws(()=>parseEvents({exitCode:0,stdout:stream({type:'item.started',item:{type:'command_execution'}},message,complete)},'model'),e=>e.reason==='CODEX_UNEXPECTED_TOOL_ACTIVITY');
+});
+test('delegated run uses production rules without reference leakage and never repeats a failed session',async t=>{
+ const store=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'pullpilot-codex-test-')));t.after(()=>{assert.equal(path.dirname(store),fs.realpathSync(os.tmpdir()));fs.rmSync(store,{recursive:true,force:true});});
+ const content='export const value = 2;\n',name='app.ts',blobSha=crypto.createHash('sha1').update(`blob ${Buffer.byteLength(content)}\0`+content).digest('hex');
+ const diff='diff --git a/app.ts b/app.ts\n--- a/app.ts\n+++ b/app.ts\n@@ -1 +1 @@\n-export const value = 1;\n+export const value = 2;\n';
+ const snapshot={schemaVersion:1,caseId:'case',repository:'a/b',headSha:'b'.repeat(40),baseSha:'a'.repeat(40),language:'TypeScript',diff,diffSha256:sha(diff),changedPaths:[name],inventory:[{path:name,blobSha,size:Buffer.byteLength(content),mode:'100644'}],contents:{[name]:content},sourceHashes:{[name]:sha(content)},availability:{treeTruncated:false,missingSourceFiles:0}};
+ const snapshotSha256=putObject(store,snapshot),upstream={sha256:'upstream'},instance={id:'case',repository:'a/b',language:'TypeScript',headSha:snapshot.headSha,baseSha:snapshot.baseSha,referenceComments:[{note:'HIDDEN_BENCHMARK_ANSWER'}]};
+ const fields={schemaVersion:1,split:'external-public-benchmark',upstream,comparisonRecipe:'merge-base-v1',cases:[{id:'case',snapshotSha256,language:'TypeScript'}]};
+ writeJson(path.join(store,'lock.json'),{...fields,datasetSha256:sha(fields)});writeJson(path.join(store,'dataset.json'),{upstream,instances:[instance]});
+ writeJson(path.join(store,'preparation.json'),{summary:{frozen:1},cases:[{id:'case',status:'FROZEN'}]});
+ const backend=file=>require(path.resolve(__dirname,'../../apps/backend/dist',file)),auth=async()=>({cliVersion:'test',authentication:'chatgpt',apiKeyFallback:false});let calls=0;
+ const execute=async(_binary,_args,{input,cwd})=>{calls++;assert.equal(input.includes('HIDDEN_BENCHMARK_ANSWER'),false);assert.ok(input.includes('software security and correctness reviewer'));assert.deepEqual(fs.readdirSync(cwd),['output-schema.json']);return {exitCode:1,stdout:stream({type:'error',message:'usage limit reached'}),stderr:''};};
+ const opts={store,out:path.join(store,'run'),model:'gpt-6.1-sol',mode:'live',backend,execute,auth};
+ const first=await runCodex(opts);assert.equal(first.stopReason,'CODEX_PLAN_LIMIT');assert.equal(first.completedPRs,0);assert.equal(first.apiKeyFallback,false);
+ await runCodex(opts);assert.equal(calls,1);assert.equal(read(path.join(opts.out,'codex-run.json')).results[0].status,'ERROR');
+});

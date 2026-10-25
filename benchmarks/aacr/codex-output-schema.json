@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "findings"],
+  "properties": {
+    "schemaVersion": {"type": "integer", "enum": [2]},
+    "findings": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["filePath", "lineNumber", "anchorId", "anchorText", "agentType", "priority", "issue", "suggestion", "evidence"],
+        "properties": {
+          "filePath": {"type": "string"}, "lineNumber": {"type": "integer"},
+          "anchorId": {"type": ["string", "null"]}, "anchorText": {"type": "string"},
+          "agentType": {"type": "string", "enum": ["SECURITY", "BUG", "CORRECTNESS", "PERFORMANCE", "ARCHITECTURE", "MAINTAINABILITY", "STYLE", "TESTING"]},
+          "priority": {"type": "string", "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"]},
+          "issue": {"type": "string"}, "suggestion": {"type": "string"},
+          "evidence": {
+            "type": "object", "additionalProperties": false,
+            "required": ["trigger", "before", "after", "fixPreserves", "references"],
+            "properties": {
+              "trigger": {"type": "string"}, "before": {"type": "string"}, "after": {"type": "string"}, "fixPreserves": {"type": "string"},
+              "references": {"type": "array", "items": {
+                "type": "object", "additionalProperties": false,
+                "required": ["path", "side", "lineNumber", "text"],
+                "properties": {"path": {"type": "string"}, "side": {"type": "string", "enum": ["before", "after"]}, "lineNumber": {"type": "integer"}, "text": {"type": "string"}}
+              }}
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -20,6 +20,7 @@
     "benchmark:aacr:prepare": "node benchmarks/aacr/prepare.cjs",
     "benchmark:aacr:run": "node benchmarks/aacr/run.cjs",
     "benchmark:aacr:resume": "node benchmarks/aacr/resume.cjs",
+    "benchmark:aacr:codex": "node benchmarks/aacr/codex.cjs",
     "benchmark:aacr:test": "node --test benchmarks/aacr/*.test.cjs",
     "benchmark:aacr:status": "node benchmarks/aacr/status.cjs",
     "benchmark:test:domains": "node --test benchmarks/domains.test.cjs",

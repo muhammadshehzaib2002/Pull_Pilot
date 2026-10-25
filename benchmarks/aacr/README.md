@@ -3,6 +3,63 @@
 This integration runs PullPilot's production review core on Alibaba's published
 AACR-Bench commit pairs. It is separate from our custom 1,000-PR collection.
 
+## Use your Codex plan allowance
+
+The separate delegated baseline can use an existing **ChatGPT-signed-in Codex
+CLI**, rather than an OpenAI Platform API key. It requires an explicit ChatGPT
+login, sets `forced_login_method="chatgpt"` and the OpenAI provider, ignores
+user/project routing configuration, and removes API keys and inherited provider
+endpoint overrides from the child environment. It never loads `.env.benchmark`
+and never falls back to Gemini, OpenAI API billing, or another provider.
+Your account's normal Codex plan limits apply; this does not mean unlimited
+reviews. The runner does not enable purchased credits or automatic top-ups,
+and cannot infer remaining plan allowance or a dollar charge from token counts.
+
+```powershell
+codex.cmd login
+npm.cmd run benchmark:aacr:codex -- --mode plan --model gpt-6.1-sol --max-cases 5 --max-sessions 10 --out .benchmark-runs/aacr-codex-plan-v1
+npm.cmd run benchmark:aacr:codex -- --mode live --model gpt-6.1-sol --max-cases 5 --max-sessions 10 --out .benchmark-runs/aacr-codex-live-v1
+```
+
+On Windows, the runner launches native `codex.exe` without a shell. Use
+`--codex C:\path\to\codex.exe` if it is not on PATH. Use a model available to
+your signed-in account. Starting each code group consumes a Codex session;
+`--max-sessions` is an orchestration bound, not a promised number of remaining
+plan messages. A failed or interrupted session is preserved and is not
+automatically repeated. Quota errors stop the run without changing accounts.
+
+This first version tests a **delegated fixed-context baseline**: production
+filtering, grouping, rule packs, prompt construction, anchor/evidence validation
+and deduplication, with a separate Codex agent producing the review. It does not
+run the hosted investigation loop, deterministic security scanners, queue or
+GitHub delivery. Default Codex agent instructions can also differ from an API
+model session, so results are not pooled with hosted-model cohorts.
+
+The child receives only a group's bounded prompt. Its temporary workspace
+contains only the output schema. Shell execution, web search, apps, plugins,
+hooks and additional agents are disabled; command permissions deny filesystem
+access outside the workspace/minimal runtime and deny command network access.
+No target repository code executes, no files are edited, and no reference
+answers, `.env` files, Git credentials or benchmark stores are given to the
+agent. Raw CLI streams and reasoning are not published or saved by the runner.
+The CLI uses an ephemeral session. Structured usage and locally validated
+findings are saved instead.
+
+Outputs are separate: `codex-run.json`, `codex-summary.json`,
+`codex-coverage.json` (all 196 PRs), and an evaluation-only
+`codex-judge-packet.json` created after review. Model token usage is recorded
+when the CLI reports it; missing usage stays unconfirmed. Precision, recall and
+F1 remain unavailable until findings are independently matched to references.
+
+Implementation chunks: (1) subscription-only adapter and mocked checks;
+(2) five-PR live smoke and preserved coverage; (3) expand only after checking
+the smoke results and remaining Codex allowance. A tool-enabled Codex workflow
+would be evaluated separately from this baseline.
+
+References: [Codex non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode),
+[authentication controls](https://learn.chatgpt.com/docs/config-file/config-reference),
+[permission profiles](https://learn.chatgpt.com/docs/permissions).
+
 ## Saved partial results
 
 See [the live-run report](evaluation-status.v1.md),
