@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto');
 const {subscriptionEnv,execArgs,parseEvents,preflight}=require('./codex-client.cjs');
-const {runCodex}=require('./codex.cjs');
+const {runCodex,summary}=require('./codex.cjs');
 const {sha,putObject,writeJson,read}=require('../pr-scale/common.cjs');
 const stream=(...events)=>events.map(e=>JSON.stringify(e)).join('\n');
 test('Codex child environment excludes all API/provider credentials and inherited routing overrides',()=>{
@@ -37,4 +37,11 @@ test('delegated run uses production rules without reference leakage and never re
  const opts={store,out:path.join(store,'run'),model:'gpt-6.1-sol',mode:'live',backend,execute,auth};
  const first=await runCodex(opts);assert.equal(first.stopReason,'CODEX_PLAN_LIMIT');assert.equal(first.completedPRs,0);assert.equal(first.apiKeyFallback,false);
  await runCodex(opts);assert.equal(calls,1);assert.equal(read(path.join(opts.out,'codex-run.json')).results[0].status,'ERROR');
+});
+
+test('a session-budget stop before dispatch remains pending rather than an attempted review',()=>{
+ const run={id:'run',cohortHash:'hash',cohort:{model:'model'},status:'PARTIAL',stopReason:'CODEX_SESSION_BUDGET',planned:[{caseId:'case'}],sessionsStarted:0,
+  results:[{caseId:'case',status:'ERROR',reason:'CODEX_SESSION_BUDGET',groups:[],findings:[],usage:[]}]};
+ const value=summary({instances:[{id:'case'}]},{summary:{frozen:1},cases:[{id:'case',status:'FROZEN'}]},run);
+ assert.equal(value.attemptedPRs,0);assert.equal(value.coverage[0].status,'PENDING');assert.equal(value.completedPRs,0);
 });

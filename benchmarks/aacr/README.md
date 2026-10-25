@@ -5,6 +5,12 @@ AACR-Bench commit pairs. It is separate from our custom 1,000-PR collection.
 
 ## Use your Codex plan allowance
 
+The [first saved Codex smoke report](codex-status.v1.md) completed four PRs in
+ten metered sessions and recorded two unadjudicated candidate findings. The
+fifth selected PR stayed pending at the local session cap; Codex did not report
+quota exhaustion. [Full coverage and provenance](codex-status.v1.json) remain
+separate from the hosted-provider evaluation.
+
 The separate delegated baseline can use an existing **ChatGPT-signed-in Codex
 CLI**, rather than an OpenAI Platform API key. It requires an explicit ChatGPT
 login, sets `forced_login_method="chatgpt"` and the OpenAI provider, ignores
@@ -27,6 +33,9 @@ your signed-in account. Starting each code group consumes a Codex session;
 `--max-sessions` is an orchestration bound, not a promised number of remaining
 plan messages. A failed or interrupted session is preserved and is not
 automatically repeated. Quota errors stop the run without changing accounts.
+Use a new output directory for a changed cohort or a deliberate fresh run;
+that consumes new plan usage. Expanding this smoke without repeating completed
+reviews needs a receipt-preserving cohort extension, which is not yet included.
 
 This first version tests a **delegated fixed-context baseline**: production
 filtering, grouping, rule packs, prompt construction, anchor/evidence validation

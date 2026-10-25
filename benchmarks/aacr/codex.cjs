@@ -7,12 +7,13 @@ const {launch,execArgs,parseEvents,preflight}=require('./codex-client.cjs');
 const root=path.resolve(__dirname,'../..');
 function summary(dataset,manifest,run){
  const coverage=dataset.instances.map(item=>{const result=run.results.find(r=>r.caseId===item.id),source=manifest.cases.find(c=>c.id===item.id);
+  const undispatched=result?.reason==='CODEX_SESSION_BUDGET'&&!result.groups.length;
   return {caseId:item.id,repository:item.repository,language:item.language,inputStatus:source?.status??'PENDING',inputReason:source?.reason??null,
-   status:result?.status??(source?.status==='FROZEN'?'PENDING':'UNAVAILABLE'),reason:result?.reason??null,files:result?.coverage?.files??[]};});
+   status:undispatched?'PENDING':result?.status??(source?.status==='FROZEN'?'PENDING':'UNAVAILABLE'),reason:result?.reason??null,files:result?.coverage?.files??[]};});
  const usage=run.results.flatMap(r=>r.usage);
  return {schemaVersion:1,workflow:'CODEX_PLAN_DELEGATED_FIXED_CONTEXT',runId:run.id,cohortHash:run.cohortHash,status:run.status,stopReason:run.stopReason??null,
   billingMode:'CHATGPT_CODEX_PLAN',apiKeyFallback:false,model:run.cohort.model,cliVersion:run.cohort.cliVersion??null,
-  availablePRs:dataset.instances.length,preparedPRs:manifest.summary.frozen,plannedPRs:run.planned.length,attemptedPRs:run.results.length,
+  availablePRs:dataset.instances.length,preparedPRs:manifest.summary.frozen,plannedPRs:run.planned.length,attemptedPRs:run.results.filter(r=>r.groups.length).length,
   completedPRs:run.results.filter(r=>r.status==='COMPLETE').length,candidateReports:run.results.reduce((n,r)=>n+r.findings.length,0),
   sessionsStarted:run.sessionsStarted,meteredSessions:usage.length,inputTokens:usage.reduce((n,u)=>n+u.inputTokens,0),outputTokens:usage.reduce((n,u)=>n+u.outputTokens,0),
   apiCostUsd:null,remainingPlanAllowance:null,precision:null,recall:null,f1:null,coverage,

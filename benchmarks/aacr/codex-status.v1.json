@@ -1,0 +1,2268 @@
+{
+  "schemaVersion": 1,
+  "workflow": "CODEX_PLAN_DELEGATED_FIXED_CONTEXT",
+  "runId": "aad7aa4a-9eec-409b-9551-f4c752c8b764",
+  "cohortHash": "38a3bba5cc266aea9739acb9ede8d072824dbdd5b5c4ff4054368d78fb0fcb51",
+  "status": "PARTIAL",
+  "stopReason": "CODEX_SESSION_BUDGET",
+  "billingMode": "CHATGPT_CODEX_PLAN",
+  "apiKeyFallback": false,
+  "model": "gpt-6.1-sol",
+  "cliVersion": "codex-cli 0.164.0-alpha.11.1",
+  "availablePRs": 196,
+  "preparedPRs": 106,
+  "plannedPRs": 5,
+  "attemptedPRs": 4,
+  "completedPRs": 4,
+  "candidateReports": 2,
+  "sessionsStarted": 10,
+  "meteredSessions": 10,
+  "inputTokens": 260343,
+  "outputTokens": 1149,
+  "apiCostUsd": null,
+  "remainingPlanAllowance": null,
+  "precision": null,
+  "recall": null,
+  "f1": null,
+  "coverage": [
+    {
+      "caseId": "FreeCAD__FreeCAD@a050e422e23ce3eaee960b75ceff236b34f369b9",
+      "repository": "FreeCAD/FreeCAD",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@eb761fd69cf1fb9c674e385bb1d419814526ba5a",
+      "repository": "FreeCAD/FreeCAD",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@82fef4a22503dd3affdd39e7120b6f71e9423f86",
+      "repository": "FreeCAD/FreeCAD",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@ec3da2e93e3fd8f69f113ca14abf892dfb86c11b",
+      "repository": "FreeCAD/FreeCAD",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_FILE_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@a440ff7e4138c20ed2ac66977a199ebbf295e493",
+      "repository": "FreeCAD/FreeCAD",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_FILE_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@f8cd64328c49510285490dfd9872253ce7a53040",
+      "repository": "FreeCAD/FreeCAD",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@290bdc79d1ad92669431458a62205d694522586e",
+      "repository": "FreeCAD/FreeCAD",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@870d7f5385af5d377994479ce6ad017465bdad3d",
+      "repository": "FreeCAD/FreeCAD",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@39c5968bdc6c0b20d94d4a629cd43eafee1e56d0",
+      "repository": "FreeCAD/FreeCAD",
+      "language": "C++",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@699b45c086f53858897aa8c688bbedaf570c644f",
+      "repository": "FreeCAD/FreeCAD",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@e59692501d1a08e7306189fed5c31b02553f7746",
+      "repository": "FreeCAD/FreeCAD",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "microsoft__typescript-go@ae447d3b2a6db00072941e1992a09981b6096061",
+      "repository": "microsoft/typescript-go",
+      "language": "Go",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "microsoft__typescript-go@b970689fe86e0b6ef4f5285b18343ddf16b294eb",
+      "repository": "microsoft/typescript-go",
+      "language": "Go",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "microsoft__typescript-go@892b4a3f6b701352047ceb019fc0683ab1146bb3",
+      "repository": "microsoft/typescript-go",
+      "language": "Go",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "microsoft__typescript-go@1a84d8d5705df98fd1e1f81d9d3115a7a203509d",
+      "repository": "microsoft/typescript-go",
+      "language": "Go",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "microsoft__typescript-go@45c0de96a08812aff07974b859bc2327e7fe25ed",
+      "repository": "microsoft/typescript-go",
+      "language": "Go",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "microsoft__typescript-go@100dbc5127e723c4108efc02a179d9aec5fce32a",
+      "repository": "microsoft/typescript-go",
+      "language": "Go",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "PowerShell__PowerShell@ec952ce3b70c87885ed756ffca2bec128f07c51b",
+      "repository": "PowerShell/PowerShell",
+      "language": "C#",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "PowerShell__PowerShell@ea07b93a40f64274505e3a070c1fd91684ff2959",
+      "repository": "PowerShell/PowerShell",
+      "language": "C#",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "libsdl-org__SDL@15267271865f73c996719238425f1604fc2fa205",
+      "repository": "libsdl-org/SDL",
+      "language": "C",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "libsdl-org__SDL@96dfef35c4b0b89f2f8d9c2ecc4f5e3a25d3e7a0",
+      "repository": "libsdl-org/SDL",
+      "language": "C",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "gofr-dev__gofr@c1a26ade6db7da96622c9bdca7674ef7094c122f",
+      "repository": "gofr-dev/gofr",
+      "language": "Go",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "gofr-dev__gofr@49ab39432cf4892ee84569099b8065dfe45fae92",
+      "repository": "gofr-dev/gofr",
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "gofr-dev__gofr@b9cdcbb2b9fc78499d15d51ffbb7c861592b0efe",
+      "repository": "gofr-dev/gofr",
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "gofr-dev__gofr@dc0b3e630423b72cb9b2f273fdc18a5c11d12984",
+      "repository": "gofr-dev/gofr",
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "gofr-dev__gofr@2c0c0997cad66a1ee1e47f95db6a830394157c00",
+      "repository": "gofr-dev/gofr",
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "gofr-dev__gofr@5e284aec0447be34c96a252e959067c8bcd9cd4c",
+      "repository": "gofr-dev/gofr",
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "comfyanonymous__ComfyUI@4936d01872b8719ede33f9a11dc8e898c33d39e4",
+      "repository": "comfyanonymous/ComfyUI",
+      "language": "Python",
+      "inputStatus": "ERROR",
+      "inputReason": "PINNED_COMMIT_UNAVAILABLE",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "comfyanonymous__ComfyUI@4dcd698e489da69294ee01de0350a9a02e3e4b41",
+      "repository": "comfyanonymous/ComfyUI",
+      "language": "Python",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "comfyanonymous__ComfyUI@0bb60235132cc72daea81427107a40ba1ccb5ddf",
+      "repository": "comfyanonymous/ComfyUI",
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "comfyanonymous__ComfyUI@cfc312296c0b9f255bba6b4b2789ac7bbc66a7cb",
+      "repository": "comfyanonymous/ComfyUI",
+      "language": "Python",
+      "inputStatus": "ERROR",
+      "inputReason": "PINNED_COMMIT_UNAVAILABLE",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "comfyanonymous__ComfyUI@b55c2247654476fbc744e572ba7a834fd9378745",
+      "repository": "comfyanonymous/ComfyUI",
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "mrdoob__three.js@b55b9e97f6d0f5829e4d8fc364949e72b0d9e98c",
+      "repository": "mrdoob/three.js",
+      "language": "JavaScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "mrdoob__three.js@7388f600209ce8a98f7211cd0e93a170b6e98d61",
+      "repository": "mrdoob/three.js",
+      "language": "JavaScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "mrdoob__three.js@96ab0720fc65368e32ee3f2389cb192f96d8adff",
+      "repository": "mrdoob/three.js",
+      "language": "JavaScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "CherryHQ__cherry-studio@83a25941859179b635105c9b4fd79d5542e3701e",
+      "repository": "CherryHQ/cherry-studio",
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "CherryHQ__cherry-studio@5644b00b87e07fa1acd84d4ec93f9f2fb1205090",
+      "repository": "CherryHQ/cherry-studio",
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "opencv__opencv@e3e45c86baa3c51def49961f5d77201ee97e4385",
+      "repository": "opencv/opencv",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "opencv__opencv@e546382fc1cbb61a7679c0511303729844a70111",
+      "repository": "opencv/opencv",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "opencv__opencv@79afad939ecfaa332af0541db473fa94f8f425b6",
+      "repository": "opencv/opencv",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "nextcloud__server@51b5ea92ccb5f4683b0f52840a01031e1ed0baa3",
+      "repository": "nextcloud/server",
+      "language": "PHP",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "lvgl__lvgl@9cce37c219f95701fecc44f74595aa9c6effbdba",
+      "repository": "lvgl/lvgl",
+      "language": "C",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "lvgl__lvgl@4a57db33476f1caf3e85726a6b1e189c68c1f36b",
+      "repository": "lvgl/lvgl",
+      "language": "C",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "lvgl__lvgl@e526b2a1faa4672eeb3610b466ecc25b1abb220b",
+      "repository": "lvgl/lvgl",
+      "language": "C",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "lvgl__lvgl@a0067e3984cc95bb3ed0dce9abb664ee6a01a199",
+      "repository": "lvgl/lvgl",
+      "language": "C",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "cline__cline@419534ccd4241fc11827741eb0d76ba0c9d21277",
+      "repository": "cline/cline",
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "cline__cline@f098af0f52bf1cdb7eb561c380caef5746b58d40",
+      "repository": "cline/cline",
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "cline__cline@d0a8db831cbe657faf792f00c0e3325de0b75fb4",
+      "repository": "cline/cline",
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "cline__cline@7d18fb9df620c61420c6939df22fb6f7af836bb2",
+      "repository": "cline/cline",
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "repository": "cline/cline",
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "cline__cline@ca7f02b8cf8cd36d832a63e1c9ad892356c7df66",
+      "repository": "cline/cline",
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "cline__cline@cb4d5c90460885942cbbae0298b95f4ee5682086",
+      "repository": "cline/cline",
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "browser-use__browser-use@0b21e50ca640581ecd46990475c8b223eaa05045",
+      "repository": "browser-use/browser-use",
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "browser-use__browser-use@aab7b3bb54e2b15ee3b32ad7de74c91fc8b22f52",
+      "repository": "browser-use/browser-use",
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "browser-use__browser-use@72f1585f9add5b72e829eaee3b5bff684e0b08d3",
+      "repository": "browser-use/browser-use",
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "electron__electron@c4864570586f4c2f019797d3b0a9c4c76e93396b",
+      "repository": "electron/electron",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "electron__electron@6084595c5608226e961d251bfb5ec138de8022ca",
+      "repository": "electron/electron",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "electron__electron@100ad244b742d221ad129e96bef934e8128403a9",
+      "repository": "electron/electron",
+      "language": "C++",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "electron__electron@2cc56562e22cd36c70f0b632c3297d62c3c58b06",
+      "repository": "electron/electron",
+      "language": "C++",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "nodejs__node@b2255442712cb6db83d112deb6ba61197d06a5f3",
+      "repository": "nodejs/node",
+      "language": "JavaScript",
+      "inputStatus": "ERROR",
+      "inputReason": "PINNED_COMMIT_UNAVAILABLE",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "nodejs__node@e8b6c183d46c41b2992c4f5cafceb7f9c6f8710d",
+      "repository": "nodejs/node",
+      "language": "JavaScript",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "sveltejs__svelte@4bf1f915d3374721f8a1655b1a151c1c423b1a3c",
+      "repository": "sveltejs/svelte",
+      "language": "JavaScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "sveltejs__svelte@44bec4c8b172a47ff300f754463555bbb694bb05",
+      "repository": "sveltejs/svelte",
+      "language": "JavaScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+      "repository": "alibaba/spring-ai-alibaba",
+      "language": "Java",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": "CODEX_SESSION_BUDGET",
+      "files": [
+        {
+          "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/pom.xml",
+          "groupId": "d1682950a01d96ddef4e6117475d201812180e17b209f3343676839e6566112b",
+          "status": "PENDING"
+        },
+        {
+          "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateAutoConfiguration.java",
+          "groupId": "d1682950a01d96ddef4e6117475d201812180e17b209f3343676839e6566112b",
+          "status": "PENDING"
+        },
+        {
+          "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateProperties.java",
+          "groupId": "d1682950a01d96ddef4e6117475d201812180e17b209f3343676839e6566112b",
+          "status": "PENDING"
+        },
+        {
+          "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+          "groupId": "d1682950a01d96ddef4e6117475d201812180e17b209f3343676839e6566112b",
+          "status": "PENDING"
+        }
+      ]
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@4bc73055c7b33f53433d9725eab5010b85a59632",
+      "repository": "alibaba/spring-ai-alibaba",
+      "language": "Java",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@77ea28a234023019ddda3f4a5f7a81b3514d3eb8",
+      "repository": "google-gemini/gemini-cli",
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@d64b61ef89f01ecdc0e095a995d47522245a0065",
+      "repository": "google-gemini/gemini-cli",
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@e7ed0a410ae510cda8b53ea20f3d758bd90a0f00",
+      "repository": "google-gemini/gemini-cli",
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@4c150ab4befb2a727b493d732d8d3d01f388e492",
+      "repository": "google-gemini/gemini-cli",
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@c6e624883852318b71baa2a060c933bb5de591ef",
+      "repository": "google-gemini/gemini-cli",
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@6fd82699700fc19ea30a7b29a059f392ccfbb2cc",
+      "repository": "google-gemini/gemini-cli",
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@0fa1bd7ac417366f321ed2554caeaef550321959",
+      "repository": "google-gemini/gemini-cli",
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+      "repository": "infiniflow/ragflow",
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "infiniflow__ragflow@a63caa1087852ada98964678be26b7c4d8363af6",
+      "repository": "infiniflow/ragflow",
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "infiniflow__ragflow@705123406ec7cd5eb1f9be26f6c5c31357aeffc9",
+      "repository": "infiniflow/ragflow",
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "infiniflow__ragflow@2d06022b78536bd22a0fd83f38804f39aa34cce8",
+      "repository": "infiniflow/ragflow",
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "appwrite__appwrite@710b8bda565c411ecb23e8b670d0ba7f45d2b3f3",
+      "repository": "appwrite/appwrite",
+      "language": "PHP",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "laravel__framework@0a5238acfc4ca99c363283bf3bb16e20905f2a39",
+      "repository": "laravel/framework",
+      "language": "PHP",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "laravel__framework@180c25ff94ae2dff26d2ca5f8bf779af1e8fc8c2",
+      "repository": "laravel/framework",
+      "language": "PHP",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "valkey-io__valkey@866fa4a4c9635bae6f0a6b59a78954083ff5ff1a",
+      "repository": "valkey-io/valkey",
+      "language": "C",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "valkey-io__valkey@36f37c0bafa72c091a9a3725b9a026a056130892",
+      "repository": "valkey-io/valkey",
+      "language": "C",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "valkey-io__valkey@1379171021c18b009fa02c42088e82caf0e33203",
+      "repository": "valkey-io/valkey",
+      "language": "C",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "valkey-io__valkey@ecb3abd53e891861ce996506689336b6442ec8fb",
+      "repository": "valkey-io/valkey",
+      "language": "C",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "valkey-io__valkey@8b2137d6cd7c8b898352b8bcb035402958d92707",
+      "repository": "valkey-io/valkey",
+      "language": "C",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "facebook__react@b045f18e378341876ee69e729fc855cab501c3cd",
+      "repository": "facebook/react",
+      "language": "JavaScript",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "facebook__react@be58f26f9a6e579d8df36d901a59249d9ac1393f",
+      "repository": "facebook/react",
+      "language": "JavaScript",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "mudler__LocalAI@e466450c007539a2b1e4d2951c6756ff004a2b52",
+      "repository": "mudler/LocalAI",
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "COMPLETE",
+      "reason": null,
+      "files": [
+        {
+          "path": "backend/backend.proto",
+          "groupId": "15dde68468c4dc50ce9a08d6788d044de50dd6588ae7d73e38f16b254a04c276",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "backend/cpp/llama/grpc-server.cpp",
+          "groupId": "15dde68468c4dc50ce9a08d6788d044de50dd6588ae7d73e38f16b254a04c276",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/backend/llm.go",
+          "groupId": "15dde68468c4dc50ce9a08d6788d044de50dd6588ae7d73e38f16b254a04c276",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/cli/run.go",
+          "groupId": "15dde68468c4dc50ce9a08d6788d044de50dd6588ae7d73e38f16b254a04c276",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/config/application_config.go",
+          "groupId": "8647ad781fc1c164c7366a6454998bdd859177156c74f041233fe1d56d62fa3b",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/http/endpoints/jina/rerank.go",
+          "groupId": "8647ad781fc1c164c7366a6454998bdd859177156c74f041233fe1d56d62fa3b",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/http/endpoints/localai/tts.go",
+          "groupId": "15dde68468c4dc50ce9a08d6788d044de50dd6588ae7d73e38f16b254a04c276",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/http/endpoints/localai/vad.go",
+          "groupId": "15dde68468c4dc50ce9a08d6788d044de50dd6588ae7d73e38f16b254a04c276",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/http/endpoints/openai/assistant.go",
+          "groupId": "8c96fbeaa29206593b0f68b5222609663185b0438c3fa858546c899647d2ac1b",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/http/endpoints/openai/chat.go",
+          "groupId": "8c96fbeaa29206593b0f68b5222609663185b0438c3fa858546c899647d2ac1b",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/http/endpoints/openai/completion.go",
+          "groupId": "136d432f5779e0734217d4c60479fae3fb4db36b04a302e63156ac682ab41869",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/http/endpoints/openai/edit.go",
+          "groupId": "136d432f5779e0734217d4c60479fae3fb4db36b04a302e63156ac682ab41869",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/http/endpoints/openai/embeddings.go",
+          "groupId": "8c96fbeaa29206593b0f68b5222609663185b0438c3fa858546c899647d2ac1b",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/http/endpoints/openai/files.go",
+          "groupId": "136d432f5779e0734217d4c60479fae3fb4db36b04a302e63156ac682ab41869",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/http/endpoints/openai/image.go",
+          "groupId": "136d432f5779e0734217d4c60479fae3fb4db36b04a302e63156ac682ab41869",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/http/endpoints/openai/inference.go",
+          "groupId": "136d432f5779e0734217d4c60479fae3fb4db36b04a302e63156ac682ab41869",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/http/endpoints/openai/list.go",
+          "groupId": "136d432f5779e0734217d4c60479fae3fb4db36b04a302e63156ac682ab41869",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/http/endpoints/openai/transcription.go",
+          "groupId": "8647ad781fc1c164c7366a6454998bdd859177156c74f041233fe1d56d62fa3b",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/http/routes/openai.go",
+          "groupId": "8647ad781fc1c164c7366a6454998bdd859177156c74f041233fe1d56d62fa3b",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/schema/openai.go",
+          "groupId": "8647ad781fc1c164c7366a6454998bdd859177156c74f041233fe1d56d62fa3b",
+          "status": "REVIEWED"
+        }
+      ]
+    },
+    {
+      "caseId": "bitcoin__bitcoin@724546e28a5778e1c3f5100406ed7237f76aab55",
+      "repository": "bitcoin/bitcoin",
+      "language": "C++",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "bitcoin__bitcoin@4ba2e480ffa0b77113953bee4ff5c9349e277e7e",
+      "repository": "bitcoin/bitcoin",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "bitcoin__bitcoin@e98c51fcce9ae3f441a416cab32a5c85756c6c64",
+      "repository": "bitcoin/bitcoin",
+      "language": "C++",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+      "repository": "wavetermdev/waveterm",
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "repository": "wavetermdev/waveterm",
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "wavetermdev__waveterm@4b7637fb17fb0f937d67f12a63f3f370a3343117",
+      "repository": "wavetermdev/waveterm",
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "n8n-io__n8n@ebe680fbcacd9210aa219ab01d98012ac1d6faae",
+      "repository": "n8n-io/n8n",
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "n8n-io__n8n@61fc500fee842539e2a5011303147fdf5df0cd96",
+      "repository": "n8n-io/n8n",
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "n8n-io__n8n@93216919462181f52d6994f8f20a9a478716545f",
+      "repository": "n8n-io/n8n",
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "n8n-io__n8n@c8d45ad42aebf937a8347aa32a84ca63416bfdd4",
+      "repository": "n8n-io/n8n",
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "n8n-io__n8n@f523897785e1a45484b31c9bb16e66e060553601",
+      "repository": "n8n-io/n8n",
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "n8n-io__n8n@77ece2e572096e6ad267e7f9363ebbf9f8ba46e8",
+      "repository": "n8n-io/n8n",
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "microsoft__PowerToys@c1cedce10cfe7436da12580ea231d5837520ef69",
+      "repository": "microsoft/PowerToys",
+      "language": "C#",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "immich-app__immich@91b3b6aebd3a02a4ac158b21ce469138df893178",
+      "repository": "immich-app/immich",
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "immich-app__immich@966c3f22d034c230a14bb21b02627ef6d00eec68",
+      "repository": "immich-app/immich",
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "immich-app__immich@5f4759196534661bd332085514878d0efbb7ce84",
+      "repository": "immich-app/immich",
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "immich-app__immich@9032c7e021872a913e28de2e79bd9ab9806e7413",
+      "repository": "immich-app/immich",
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "immich-app__immich@7e2009f038cbf3f26403af6582af3cf8ba91672f",
+      "repository": "immich-app/immich",
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "immich-app__immich@d38f1f55f42d600d05058e70d6ccee9679623591",
+      "repository": "immich-app/immich",
+      "language": "TypeScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "immich-app__immich@b7a12558bc8e69c9c96b9a5b12f61f94689ea0e3",
+      "repository": "immich-app/immich",
+      "language": "TypeScript",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "vllm-project__vllm@075f1b5b8015e343f25b45d36ccff571cb39739b",
+      "repository": "vllm-project/vllm",
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "vllm-project__vllm@a800045d0e2473ce173865edb83967cd210dec4c",
+      "repository": "vllm-project/vllm",
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "vllm-project__vllm@6217b0c46176fa51196d862e02e1b3722eefa4de",
+      "repository": "vllm-project/vllm",
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "vllm-project__vllm@3fe18934d7f33b98812d7402463fe171c24efc77",
+      "repository": "vllm-project/vllm",
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "vllm-project__vllm@134705b1474ddcfac234a0a01313874f7c8b59bc",
+      "repository": "vllm-project/vllm",
+      "language": "Python",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "astral-sh__uv@61b521f4e9a1e8bdba760394740814f25cc108c2",
+      "repository": "astral-sh/uv",
+      "language": "Rust",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "astral-sh__uv@ed57db2b34c2a7a955b2dc76583dce7ace02e628",
+      "repository": "astral-sh/uv",
+      "language": "Rust",
+      "inputStatus": "ERROR",
+      "inputReason": "PINNED_COMMIT_UNAVAILABLE",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "dbeaver__dbeaver@ed40132dcb3c6ab5502056b7de0e47c0858ec016",
+      "repository": "dbeaver/dbeaver",
+      "language": "Java",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "dbeaver__dbeaver@dc67ca7cf486ceaf45559318cdcbca193847188d",
+      "repository": "dbeaver/dbeaver",
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "dbeaver__dbeaver@bc3ac7bb47092a934b344791d8aa3a1c41e6c8f7",
+      "repository": "dbeaver/dbeaver",
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "dbeaver__dbeaver@8224826969254a49e68e025cae82d3cf1574de38",
+      "repository": "dbeaver/dbeaver",
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "filamentphp__filament@d47632c0583bac481d4ce7cc9b6b1711d0f8e0fc",
+      "repository": "filamentphp/filament",
+      "language": "PHP",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "filamentphp__filament@912f080f3bf9873c1d059bcb9df485e3d8939220",
+      "repository": "filamentphp/filament",
+      "language": "PHP",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "filamentphp__filament@77874d0c3782a257101c3fb578144a6950f3dc9c",
+      "repository": "filamentphp/filament",
+      "language": "PHP",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "filamentphp__filament@871ec75815e1f92da141e9aef80f287f7779dfe7",
+      "repository": "filamentphp/filament",
+      "language": "PHP",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "dotnet__aspnetcore@0ce67cdee87e9fee014ba95c11e8e36b8913041c",
+      "repository": "dotnet/aspnetcore",
+      "language": "C#",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "dotnet__aspnetcore@742f022e92563bd6fb87d1c752f25fd14e1b2a43",
+      "repository": "dotnet/aspnetcore",
+      "language": "C#",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "dotnet__aspnetcore@2f372e8ff137aa24114269576fc1912f12ff5402",
+      "repository": "dotnet/aspnetcore",
+      "language": "C#",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "repository": "dotnet/aspnetcore",
+      "language": "C#",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "microsoft__semantic-kernel@a712b62f7804121730a95d34195cad365eb350b7",
+      "repository": "microsoft/semantic-kernel",
+      "language": "C#",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "kestra-io__kestra@0ec45f028467c99d8d1efeee6c201210d9433e6d",
+      "repository": "kestra-io/kestra",
+      "language": "Java",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "kestra-io__kestra@3c2a2765fcd06d7fe127e362ddc9a706d4073047",
+      "repository": "kestra-io/kestra",
+      "language": "Java",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "kestra-io__kestra@06e7c6e48e22420da5bb0bf3188bc00f73974c9a",
+      "repository": "kestra-io/kestra",
+      "language": "Java",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "juspay__hyperswitch@5e0fa17a5e9e977daa4b896e1dfc2de61f526113",
+      "repository": "juspay/hyperswitch",
+      "language": "Rust",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "juspay__hyperswitch@59ec03ceef191dcada50380ec20cd843b80a87b6",
+      "repository": "juspay/hyperswitch",
+      "language": "Rust",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "juspay__hyperswitch@0231de6ae6795ef7fa85e5ab87b6fe46a4955333",
+      "repository": "juspay/hyperswitch",
+      "language": "Rust",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@5fb6ee38d2d7d2fc6e1a67005b12d3b9aaac418f",
+      "repository": "ClickHouse/ClickHouse",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@40a4654d7b114f1d42f48680d57007ae80897cd1",
+      "repository": "ClickHouse/ClickHouse",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@36ea28ab28fd93258143ab4312e60e2b5e244843",
+      "repository": "ClickHouse/ClickHouse",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@fd6ba0c19048b6a546188661d1092c6c76a72796",
+      "repository": "ClickHouse/ClickHouse",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "PINNED_COMMIT_UNAVAILABLE",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@cc962559c45fcee9706d86c6425d48e794676a67",
+      "repository": "ClickHouse/ClickHouse",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "PINNED_COMMIT_UNAVAILABLE",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@73ecc7d809300ed1c29e1078712c531ebddcb181",
+      "repository": "ClickHouse/ClickHouse",
+      "language": "C++",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "COMPLETE",
+      "reason": null,
+      "files": [
+        {
+          "path": "src/Functions/base64Decode.cpp",
+          "groupId": "78cb2fb9ae5a7116338d927d7cc13100937b4cf76d1f898d9602e38a755cb048",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/Functions/base64Encode.cpp",
+          "groupId": "78cb2fb9ae5a7116338d927d7cc13100937b4cf76d1f898d9602e38a755cb048",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/Functions/base64URLDecode.cpp",
+          "groupId": "78cb2fb9ae5a7116338d927d7cc13100937b4cf76d1f898d9602e38a755cb048",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/Functions/compareSubstrings.cpp",
+          "groupId": "78cb2fb9ae5a7116338d927d7cc13100937b4cf76d1f898d9602e38a755cb048",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/Functions/concat.cpp",
+          "groupId": "0f4bdaa07579ba030959d978498ba32441436ca8bf8cb376c5d93405bc88d123",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/Functions/concatWithSeparator.cpp",
+          "groupId": "0f4bdaa07579ba030959d978498ba32441436ca8bf8cb376c5d93405bc88d123",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/Functions/convertCharset.cpp",
+          "groupId": "0f4bdaa07579ba030959d978498ba32441436ca8bf8cb376c5d93405bc88d123",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/Functions/decodeHTMLComponent.cpp",
+          "groupId": "e939c5c2237b1ab169cb09a32890f2e918b14869a012e737e7a1b97ebe04945e",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/Functions/decodeXMLComponent.cpp",
+          "groupId": "e939c5c2237b1ab169cb09a32890f2e918b14869a012e737e7a1b97ebe04945e",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/Functions/empty.cpp",
+          "groupId": "e939c5c2237b1ab169cb09a32890f2e918b14869a012e737e7a1b97ebe04945e",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/Functions/encodeXMLComponent.cpp",
+          "groupId": "e939c5c2237b1ab169cb09a32890f2e918b14869a012e737e7a1b97ebe04945e",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/Functions/endsWith.cpp",
+          "groupId": "e939c5c2237b1ab169cb09a32890f2e918b14869a012e737e7a1b97ebe04945e",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/Functions/endsWithUTF8.cpp",
+          "groupId": "e939c5c2237b1ab169cb09a32890f2e918b14869a012e737e7a1b97ebe04945e",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/Functions/extractTextFromHTML.cpp",
+          "groupId": "e202f8b2ec54eeb4f7c0fff5828cba6be0b50a81df3d31fa8051d5742968cdee",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tests/queries/0_stateless/02415_all_new_functions_must_be_documented.reference",
+          "groupId": "0f4bdaa07579ba030959d978498ba32441436ca8bf8cb376c5d93405bc88d123",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tests/queries/0_stateless/02415_all_new_functions_must_have_version_information.reference",
+          "groupId": "e202f8b2ec54eeb4f7c0fff5828cba6be0b50a81df3d31fa8051d5742968cdee",
+          "status": "REVIEWED"
+        }
+      ]
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@314352043db0170026d11475bcaf67c7bb4fc311",
+      "repository": "ClickHouse/ClickHouse",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@f9987c89a4cfaa95269385f24323dc6f44cda6e9",
+      "repository": "ClickHouse/ClickHouse",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@79224f240cf020f73a9f492ce293d046fc0b7949",
+      "repository": "ClickHouse/ClickHouse",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@f9d51faa7cba634f38a711494003d404946b05de",
+      "repository": "ClickHouse/ClickHouse",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@3eee8866fb55acab61eaba6dc9eebd847f483913",
+      "repository": "ClickHouse/ClickHouse",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@d67628cd7e7aeeba2a60bea273c5cfc08714120c",
+      "repository": "ClickHouse/ClickHouse",
+      "language": "C++",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "elastic__elasticsearch@5e318eba16c2327289af2e96b9c099ec7469acfa",
+      "repository": "elastic/elasticsearch",
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "elastic__elasticsearch@bef908cb3aaf20210b267551df1210ad881722c5",
+      "repository": "elastic/elasticsearch",
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "elastic__elasticsearch@e355340162f24705db5e48ea2cf0a867490ae001",
+      "repository": "elastic/elasticsearch",
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "elastic__elasticsearch@5e604e492648a95f7adef067aeb2b9fc2ca4a206",
+      "repository": "elastic/elasticsearch",
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "elastic__elasticsearch@a3bac5f2d4020183019a47d8d64c08123f7ec25d",
+      "repository": "elastic/elasticsearch",
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "elastic__elasticsearch@902352ac82dfa1d0b0a54ef7f0d86d6733691ba5",
+      "repository": "elastic/elasticsearch",
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "elastic__elasticsearch@761281a81a4002518df11ee62e5b9e34355c8778",
+      "repository": "elastic/elasticsearch",
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "elastic__elasticsearch@2adcb2d510ac8667f771842572c4b2c8bcaf2992",
+      "repository": "elastic/elasticsearch",
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "elastic__elasticsearch@a9973f67256e21340a8b00039531e69b724d0856",
+      "repository": "elastic/elasticsearch",
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "elastic__elasticsearch@4d9b96f4ac1af0cb871f1d3b77169f9f1e83d194",
+      "repository": "elastic/elasticsearch",
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "elastic__elasticsearch@a6a4623f4a0216b515a8cb323110305504431459",
+      "repository": "elastic/elasticsearch",
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "elastic__elasticsearch@dc8943ff2d735c9cd71adef644378ca2850db34f",
+      "repository": "elastic/elasticsearch",
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "elastic__elasticsearch@10d682d9aa4b1c2976e1db769ba04cb15256da9e",
+      "repository": "elastic/elasticsearch",
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "elastic__elasticsearch@e38d20c726cffb1ef9563d3146951a5356596464",
+      "repository": "elastic/elasticsearch",
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "openai__codex@8c952af20fe791cc0c5d0a59089d3329968b4373",
+      "repository": "openai/codex",
+      "language": "Rust",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "repository": "ollama/ollama",
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "ollama__ollama@498792c9be023ebfdaa1e0dbc6ac85c0ff8c75b1",
+      "repository": "ollama/ollama",
+      "language": "Go",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_DIFF_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "ollama__ollama@0b52f186fb4af8fa7d4f6a71967f922eb6b69cdc",
+      "repository": "ollama/ollama",
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "ollama__ollama@2ed14f2a28867c017426b41a9ff6bfc52c981a43",
+      "repository": "ollama/ollama",
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "ollama__ollama@b6002f6b6c69370f8c18a9e6c1cafa8463273a6b",
+      "repository": "ollama/ollama",
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "ollama__ollama@c2d08dd67a9bcf15e52a2f15b1fad888afffcd32",
+      "repository": "ollama/ollama",
+      "language": "Go",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "mpv-player__mpv@0729afe8d7067f0e4d69000309ec6f3e24ac3926",
+      "repository": "mpv-player/mpv",
+      "language": "C",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "mpv-player__mpv@0b0330fa9d5d70c78f36e1010a3b826fa7046387",
+      "repository": "mpv-player/mpv",
+      "language": "C",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "repository": "mpv-player/mpv",
+      "language": "C",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "mpv-player__mpv@ff45a8103e3c5ec3e786b950b4852c2750de936f",
+      "repository": "mpv-player/mpv",
+      "language": "C",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_BLOB_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "ppy__osu@87697a72e333d1468a35d4a3fec388319cc16e2a",
+      "repository": "ppy/osu",
+      "language": "C#",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "COMPLETE",
+      "reason": null,
+      "files": [
+        {
+          "path": "osu.Game.Rulesets.Osu/Mods/OsuModSuddenDeath.cs",
+          "groupId": "bd4e120dabb391abe7dfcd53af46401e4a0ad7a41330f0cf50a3d84568203557",
+          "status": "REVIEWED"
+        }
+      ]
+    },
+    {
+      "caseId": "ppy__osu@748ab3d4863f6ea4bf6a3fffccb50e5cd616937b",
+      "repository": "ppy/osu",
+      "language": "C#",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "keycloak__keycloak@1463502078ae277b3613e02429ecafde921b892b",
+      "repository": "keycloak/keycloak",
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "PINNED_COMMIT_UNAVAILABLE",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "keycloak__keycloak@2373a483fdeead9f1b5e815015349c6871de8c3a",
+      "repository": "keycloak/keycloak",
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "PINNED_COMMIT_UNAVAILABLE",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "keycloak__keycloak@460f8008f86d3fa8f62da63e26d8bdc306af60b2",
+      "repository": "keycloak/keycloak",
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "PINNED_COMMIT_UNAVAILABLE",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "keycloak__keycloak@79dbba9b179015cfd599ebac63112e34c9d724af",
+      "repository": "keycloak/keycloak",
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "PINNED_COMMIT_UNAVAILABLE",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "keycloak__keycloak@04ad5d530007517b60e2bf8706542556078d17f7",
+      "repository": "keycloak/keycloak",
+      "language": "Java",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "keycloak__keycloak@805c204a9dbfb5b8128de8f70c9f3fbd6d6583f9",
+      "repository": "keycloak/keycloak",
+      "language": "Java",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "keycloak__keycloak@21d4538b6f69a47dbd25571ea39a5d2a6fa788ef",
+      "repository": "keycloak/keycloak",
+      "language": "Java",
+      "inputStatus": "ERROR",
+      "inputReason": "PINNED_COMMIT_UNAVAILABLE",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "bluewave-labs__Checkmate@29e03a6294edfe43b49eba20fe49099cef601d34",
+      "repository": "bluewave-labs/Checkmate",
+      "language": "JavaScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "bluewave-labs__Checkmate@32b54ddf11ea27b8ed85d2139fe38e0dcb7f3d43",
+      "repository": "bluewave-labs/Checkmate",
+      "language": "JavaScript",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "symfony__symfony@647870557cf275de666557e552e11e9a295b9d4a",
+      "repository": "symfony/symfony",
+      "language": "PHP",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "symfony__symfony@942f8fa5384d34f2b5c9bd1b73a169d8fd049fd5",
+      "repository": "symfony/symfony",
+      "language": "PHP",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "symfony__symfony@2b9721f04744fb213808f754ac98cd563384b3e5",
+      "repository": "symfony/symfony",
+      "language": "PHP",
+      "inputStatus": "ERROR",
+      "inputReason": "GIT_FETCH_TIMEOUT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "linera-io__linera-protocol@024925dfbeff5daaecdd2cd733cda2825eff1bb7",
+      "repository": "linera-io/linera-protocol",
+      "language": "Rust",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "linera-io__linera-protocol@3535ddb83de7dfae5db1732a7f1535031d31380a",
+      "repository": "linera-io/linera-protocol",
+      "language": "Rust",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "linera-io__linera-protocol@8fb32bb8a463a3b19e291426f83833027739f868",
+      "repository": "linera-io/linera-protocol",
+      "language": "Rust",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "timescale__timescaledb@f84194cb231ad14a2f03b5ead75e99d64826972f",
+      "repository": "timescale/timescaledb",
+      "language": "C",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
+      "repository": "timescale/timescaledb",
+      "language": "C",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "COMPLETE",
+      "reason": null,
+      "files": [
+        {
+          "path": "tsl/src/hypercore/hypercore_handler.c",
+          "groupId": "e9448467b6eb9d5df417c5a156dbd76b6441a03b6ad1449ef6adbb1b7ef36a56",
+          "status": "REVIEWED"
+        }
+      ]
+    },
+    {
+      "caseId": "timescale__timescaledb@5ab9b1295e6bdce4834005e3738074b3a844eeb4",
+      "repository": "timescale/timescaledb",
+      "language": "C",
+      "inputStatus": "ERROR",
+      "inputReason": "REVIEW_DIFF_LIMIT",
+      "status": "UNAVAILABLE",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "timescale__timescaledb@7148e5c7d90c9da819a8ca77b79664fac300ca60",
+      "repository": "timescale/timescaledb",
+      "language": "C",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "unionlabs__union@d840723278f1d4cecc02ac540385725a1c54ca84",
+      "repository": "unionlabs/union",
+      "language": "Rust",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "langflow-ai__langflow@bcfe6f9ded091cd360b3212b6e9f5a58cbcdac5e",
+      "repository": "langflow-ai/langflow",
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "langflow-ai__langflow@b1cbdbad29eb3fe3895de1663b2e77b3943b1aef",
+      "repository": "langflow-ai/langflow",
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "langflow-ai__langflow@9513d152197e5336fbc00eb6b891f1ffb25ad62d",
+      "repository": "langflow-ai/langflow",
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    },
+    {
+      "caseId": "langflow-ai__langflow@623929065f9ae45792afce2eb3185dad353df78e",
+      "repository": "langflow-ai/langflow",
+      "language": "Python",
+      "inputStatus": "FROZEN",
+      "inputReason": null,
+      "status": "PENDING",
+      "reason": null,
+      "files": []
+    }
+  ],
+  "note": "Uses Codex ChatGPT sign-in, not a Platform API key. Token counts do not reveal remaining plan allowance or a dollar charge. Fixed-context delegated baseline only; no search/read investigation loop, deterministic scanners or hosted queue/delivery. Findings are unadjudicated. Not pooled with hosted API results.",
+  "runArtifactSha256": "3bdb0d30b3c5f60b3c49ee2bd22b6315102bfbb855bbf340a280324537404622",
+  "upstream": {
+    "repository": "alibaba/aacr-bench",
+    "commit": "ee9d7fef70ef31acea2ff7ae316ce0a9575fe4df",
+    "path": "dataset/positive_samples.json",
+    "sha256": "02c8561f1c3994a26f427d479b2a3f6e6c8e6858161fbc903b45248fa2cb2097",
+    "advertisedPRs": 200,
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/alibaba/aacr-bench/blob/ee9d7fef70ef31acea2ff7ae316ce0a9575fe4df/LICENSE"
+  },
+  "candidates": [
+    {
+      "caseId": "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
+      "filePath": "tsl/src/hypercore/hypercore_handler.c",
+      "lineNumber": 109,
+      "issue": "The helper ignores the requested lock mode. compress_and_swap_heap now acquires AccessShareLock instead of AccessExclusiveLock, allowing concurrent access during a heap swap; deletion and row-lock paths also lose their requested locks.",
+      "suggestion": "Pass mode to table_open so each caller retains its previous locking semantics. Keep the new cache lookup placement and the refreshed HypercoreInfo lookup after opening the relation.",
+      "agentType": "CORRECTNESS",
+      "priority": "HIGH",
+      "verifiedAnchor": "a1_01f37e5bacb86dc4415c2071422577cd",
+      "evidence": {
+        "version": 2,
+        "trigger": "compress_and_swap_heap requests AccessExclusiveLock at new line 2172 while another transaction accesses the compressed relation; the helper always acquires AccessShareLock.",
+        "before": "The swap opened the compressed relation with AccessExclusiveLock, excluding concurrent readers and writers. Mutation and tuple-lock callers also requested their respective stronger modes.",
+        "after": "All callers acquire AccessShareLock, which permits concurrent readers and writers and removes the exclusion previously required by the swap.",
+        "fixPreserves": "Forwarding mode restores each caller's original lock strength, preserves AccessShareLock for scan callers, and retains the cache-lifetime changes.",
+        "references": [
+          {
+            "path": "tsl/src/hypercore/hypercore_handler.c",
+            "side": "after",
+            "lineNumber": 109,
+            "sourceLineHash": "ef5f8f71afa56aac8409424fe1602da48b1b82b9408e704cd1f62629b46710bd"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    },
+    {
+      "caseId": "mudler__LocalAI@e466450c007539a2b1e4d2951c6756ff004a2b52",
+      "filePath": "core/http/endpoints/openai/completion.go",
+      "lineNumber": 173,
+      "issue": "Non-streaming completions with nonzero backend token usage no longer accumulate prompt or completion counts, so the response reports incorrect token usage even when generation succeeds.",
+      "suggestion": "Restore accumulation of tokenUsage.Prompt and tokenUsage.Completion alongside the new timing accumulation. Keep the extraUsage flag limited to exposing timing fields.",
+      "agentType": "CORRECTNESS",
+      "priority": "MEDIUM",
+      "evidence": {
+        "version": 2,
+        "trigger": "A non-streaming completion returns nonzero token counts; core/backend/llm.go populates these from backend replies and ComputeChoices accumulates them.",
+        "before": "Each processed input added its prompt and completion counts to totalTokenUsage before constructing response usage.",
+        "after": "The two token-count additions are replaced by timing additions, while response token counts still read totalTokenUsage.",
+        "fixPreserves": "Ordinary and extra-usage responses retain accurate token totals for single or multiple inputs; optional timing reporting remains available, including when token counts are zero.",
+        "references": [
+          {
+            "path": "core/http/endpoints/openai/completion.go",
+            "side": "before",
+            "lineNumber": 173,
+            "sourceLineHash": "3a407e202fd0656b27389ba7b3a6dcd507b5a1570a206ee0b5812241e8951a50"
+          }
+        ]
+      },
+      "verification": "UNADJUDICATED"
+    }
+  ]
+}
