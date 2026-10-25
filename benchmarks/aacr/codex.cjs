@@ -121,11 +121,11 @@ async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',b
     for(const f of result.coverage.files)if(f.groupId===failed.id){f.status='FAILED';f.reason=result.reason;}}
    // A known response rejected by local evidence validation is a failed review,
    // not a reason to discard the rest of the benchmark or repeat that response.
-   if(!['CODEX_REVIEW_VALIDATION_FAILED','CODEX_INVALID_FINAL_JSON'].includes(result.reason))run.stopReason=result.reason;
+   if(!['CODEX_REVIEW_VALIDATION_FAILED','CODEX_INVALID_FINAL_JSON','CODEX_TIMEOUT_UNCONFIRMED'].includes(result.reason))run.stopReason=result.reason;
   }
   save();
  }
- run.status=run.stopReason?'PARTIAL':'FINISHED';run.finishedAt=new Date().toISOString();save();return summary(dataset,manifest,run);
+ run.status=run.stopReason||run.results.some(r=>['ERROR','UNCONFIRMED','PARTIAL'].includes(r.status))?'PARTIAL':'FINISHED';run.finishedAt=new Date().toISOString();save();return summary(dataset,manifest,run);
 }
 async function main(){
  const opts=cliArgs(process.argv.slice(2),['store','out','mode','model','max-cases','max-sessions','codex','continue-from']);

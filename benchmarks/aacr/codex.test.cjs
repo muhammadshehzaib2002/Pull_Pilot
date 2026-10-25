@@ -84,3 +84,14 @@ test('exhausted Codex allowance stops before inference even if more sessions are
   limits:async()=>({primary:{usedPercent:100,windowMinutes:300},exhausted:true}),execute:async()=>{calls++;}});
  assert.equal(value.stopReason,'CODEX_PLAN_LIMIT');assert.equal(calls,0);assert.equal(value.sessionsStarted,0);
 });
+
+test('a timed-out review stays unconfirmed while later PRs can consume verified remaining plan allowance',async t=>{
+ const {store,backend,auth,limits,snapshot,instance,fields}=fixture(t);const next={...snapshot,caseId:'second'},hash=putObject(store,next);
+ const data={...fields,cases:[...fields.cases,{id:'second',snapshotSha256:hash,language:'TypeScript'}]};
+ writeJson(path.join(store,'lock.json'),{...data,datasetSha256:sha(data)});writeJson(path.join(store,'dataset.json'),{upstream:fields.upstream,instances:[instance,{...instance,id:'second'}]});
+ writeJson(path.join(store,'preparation.json'),{summary:{frozen:2},cases:[{id:'case',status:'FROZEN'},{id:'second',status:'FROZEN'}]});
+ let calls=0;const execute=async()=>++calls===1?{exitCode:1,expired:true,stdout:'',stderr:''}:{exitCode:0,stdout:stream({type:'item.completed',item:{type:'agent_message',text:'{"schemaVersion":2,"findings":[]}'}},{type:'turn.completed',usage:{input_tokens:100,output_tokens:10}}),stderr:''};
+ const value=await runCodex({store,out:path.join(store,'run'),model:'gpt-6.1-sol',mode:'live',maxCases:2,maxSessions:2,backend,auth,limits,execute});
+ assert.equal(calls,2);assert.equal(value.status,'PARTIAL');assert.equal(value.completedPRs,1);assert.equal(value.sessionsStarted,2);assert.equal(value.meteredSessions,1);
+ const run=read(path.join(store,'run','codex-run.json'));assert.equal(run.results[0].reason,'CODEX_TIMEOUT_UNCONFIRMED');assert.equal(run.results[0].groups[0].status,'FAILED');
+});

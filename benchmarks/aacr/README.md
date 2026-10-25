@@ -56,7 +56,7 @@ cohorts remain ineligible for a controlled quality claim.
 
 A known model response rejected by local evidence/JSON validation remains a
 failed review and does not prevent later PRs from being attempted. Quota,
-authentication, timeout, unexpected tool activity and unconfirmed CLI failures
+authentication, unexpected tool activity and other unconfirmed CLI failures
 stop the run. No fallback is enabled. All unavailable, failed, skipped and
 pending PRs remain in coverage.
 
@@ -69,7 +69,22 @@ limit snapshots stay in the private run checkpoint. A quota lookup can retry
 three times; these retries do not start model reviews. Missing quota data stops
 dispatch. A stop before dispatch can continue later without replaying a review.
 Timed-out or otherwise uncertain model sessions remain failed/unconfirmed and
-are not automatically repeated; a later batch can move on to other PRs.
+are not automatically repeated. A terminated three-minute timeout is retained
+as a failed review and the runner can move to another PR after a fresh quota
+check; it never replays that timed-out group. The full cohort remains partial
+when any review failed, even if every planned PR was processed.
+
+Publish the latest authoritative continuation without making any model calls:
+
+```powershell
+npm.cmd run benchmark:aacr:codex:report -- --run .benchmark-runs/aacr-codex-live-v5/codex-run.json --out benchmarks/aacr
+```
+
+The report refuses an active run and verifies frozen input/cohort hashes. It
+publishes coverage, numeric usage, candidate findings and provenance in
+`codex-status.v2.json`/`.md`. Personal quota snapshots, benchmark references,
+raw prompts, model reasoning and credentials are excluded. Unconfirmed sessions
+make whole-run token totals unknown; reported tokens remain separately visible.
 
 This first version tests a **delegated fixed-context baseline**: production
 filtering, grouping, rule packs, prompt construction, anchor/evidence validation
