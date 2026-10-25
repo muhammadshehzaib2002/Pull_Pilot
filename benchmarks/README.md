@@ -1,5 +1,10 @@
 # Review-quality benchmark
 
+For the new original-direction multilingual PR collector and paired
+baseline/investigation runner, see [the 1,000-PR evaluation project](pr-scale/README.md).
+Its initial portable pilot contains 17 unadjudicated PRs, with no live AI quality
+results. It is separate from the authored/reversed-fix corpora described below.
+
 This benchmark measures the **review core** using frozen public/authored inputs.
 It does not measure deployed queue capacity or prove that PullPilot outperforms a
 competitor. The checked-in baseline runs **offline scanners only**, not an AI model.

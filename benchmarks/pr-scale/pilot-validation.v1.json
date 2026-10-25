@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "status": "MOCK_WORKFLOW_VALIDATED_DATASET_PARTIAL",
+  "runId": "a6b5671e-212a-4d2d-a02e-da930714b3f2",
+  "datasetSha256": "71a109f8f8525192d6c92631eb6a9345c7a79524dc4b934f7e56426570526ad7",
+  "implementationSha256": "869e55c8070ee9f9df43764e7c69953bc14dfd5fc93da1993ad14fb0ff3c650d",
+  "runnerSha256": "04ddbb68a415db3fc3cba787d53771a1278290c992931fccef5767196bfe3501",
+  "lockfileSha256": "c5d03e73997e761ca02be229be06309cfc9019cab6d5d548118a835115314ce3",
+  "mode": "mock",
+  "actualModelRequests": 0,
+  "qualityEligible": false,
+  "precision": null,
+  "recall": null,
+  "providerTokens": null,
+  "collection": {
+    "target": 50,
+    "candidates": 150,
+    "frozen": 17,
+    "remainingToTarget": 33,
+    "excluded": 6,
+    "pending": 127,
+    "labelsVerified": 0,
+    "aiReviews": 0,
+    "byLanguage": {
+      "Python": {
+        "candidates": 15,
+        "frozen": 2
+      },
+      "JavaScript": {
+        "candidates": 15,
+        "frozen": 0
+      },
+      "TypeScript": {
+        "candidates": 12,
+        "frozen": 1
+      },
+      "Java": {
+        "candidates": 12,
+        "frozen": 2
+      },
+      "Go": {
+        "candidates": 12,
+        "frozen": 1
+      },
+      "C#": {
+        "candidates": 12,
+        "frozen": 2
+      },
+      "C++": {
+        "candidates": 12,
+        "frozen": 1
+      },
+      "PHP": {
+        "candidates": 12,
+        "frozen": 2
+      },
+      "Kotlin": {
+        "candidates": 12,
+        "frozen": 2
+      },
+      "Rust": {
+        "candidates": 12,
+        "frozen": 2
+      },
+      "Ruby": {
+        "candidates": 12,
+        "frozen": 2
+      },
+      "Swift": {
+        "candidates": 12,
+        "frozen": 0
+      }
+    }
+  },
+  "bundle": {
+    "sha256": "06b9f176667ef899f2b3b90fea7465118d731d9eba3a4df88afc414914395c3e",
+    "bytes": 876821,
+    "cases": 17
+  },
+  "mockTrials": {
+    "planned": 34,
+    "recorded": 34,
+    "baseline": {
+      "complete": 17,
+      "partial": 0
+    },
+    "investigation": {
+      "complete": 6,
+      "partial": 11
+    },
+    "errors": 0
+  },
+  "validation": {
+    "newTests": 18,
+    "legacyBenchmarkTests": 174,
+    "commands": [
+      "npm.cmd run benchmark:pr:test",
+      "npm.cmd run benchmark:test"
+    ]
+  },
+  "remaining": [
+    "Complete 50-PR pilot collection after public API budget reset",
+    "Independent human adjudication",
+    "Explicit provider/model and spending approval for live pilot",
+    "Collect and freeze untouched 1000-PR final dataset",
+    "Paired live evaluation and published adjudicated results",
+    "Restore GitHub account access before pushes"
+  ]
+}

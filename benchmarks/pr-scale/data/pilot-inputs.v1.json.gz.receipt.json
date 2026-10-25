@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "filename": "pilot-inputs.v1.json.gz",
+  "sha256": "06b9f176667ef899f2b3b90fea7465118d731d9eba3a4df88afc414914395c3e",
+  "bytes": 876821,
+  "cases": 17,
+  "datasetSha256": "71a109f8f8525192d6c92631eb6a9345c7a79524dc4b934f7e56426570526ad7",
+  "licenses": "Individual sources retain their original repository license notices, included in each snapshot. No relicensing is asserted.",
+  "groundTruth": "UNADJUDICATED",
+  "aiReviews": 0
+}

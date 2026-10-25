@@ -37,3 +37,8 @@ test('public HTTP caches completed reads and stops on rate limits without loadin
  assert.deepEqual(await http.json('https://api.github.com/repos/a/b'),{ok:true});await http.json('https://api.github.com/repos/a/b');assert.equal(calls,1);
  await assert.rejects(http.json('https://api.github.com/repos/a/c'),/BUDGET_OR_RATE/);await assert.rejects(http.text('https://example.com/secret'),/Unsupported/);
 });
+test('an unavailable repository is recorded without discarding other candidate snapshots',async t=>{
+ const f=fixture(t);f.protocol.languages[0].pilotRepositories.push('missing/repo');
+ const original=f.http.json;f.http.json=async url=>{if(url.includes('/repos/missing/repo/'))throw Object.assign(new Error('not found'),{reason:'HTTP_404'});return original(url);};
+ const result=await collect({...f});assert.equal(result.summary.frozen,2);assert.equal(result.repositories.find(r=>r.repository==='missing/repo').status,'UNAVAILABLE');
+});

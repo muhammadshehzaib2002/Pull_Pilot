@@ -1,8 +1,8 @@
 'use strict';
-const {sha,safePath,safeRepo,exactSha,excluded}=require('./common.cjs');
+const {sha,safePath,safeRepo,exactSha,excluded,sensitive}=require('./common.cjs');
 
 function validateSnapshot(snapshot) {
- if(snapshot.schemaVersion!==1||!safeRepo(snapshot.repository)||!exactSha(snapshot.headSha)||!exactSha(snapshot.baseSha)||typeof snapshot.diff!=='string'||Buffer.byteLength(snapshot.diff)>65536||sha(snapshot.diff)!==snapshot.diffSha256||!Array.isArray(snapshot.inventory)||snapshot.inventory.length>1000||!Array.isArray(snapshot.changedPaths)||snapshot.changedPaths.some(p=>!safePath(p)||excluded(p)))throw new Error('Invalid frozen snapshot');
+ if(snapshot.schemaVersion!==1||!safeRepo(snapshot.repository)||!exactSha(snapshot.headSha)||!exactSha(snapshot.baseSha)||typeof snapshot.diff!=='string'||Buffer.byteLength(snapshot.diff)>65536||sha(snapshot.diff)!==snapshot.diffSha256||!Array.isArray(snapshot.inventory)||snapshot.inventory.length>1000||!Array.isArray(snapshot.changedPaths)||snapshot.changedPaths.some(p=>!safePath(p)||sensitive(p)))throw new Error('Invalid frozen snapshot');
  const paths=new Set();
  for(const file of snapshot.inventory){
   if(!safePath(file.path)||excluded(file.path)||paths.has(file.path)||!exactSha(file.blobSha)||!['100644','100755'].includes(file.mode)||!Number.isSafeInteger(file.size)||file.size<0||file.size>65536)throw new Error('Invalid frozen source inventory');paths.add(file.path);

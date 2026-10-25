@@ -22,7 +22,9 @@ async function discover({protocol,split,manifest,http,save}) {
       if(!state){state={repository,language:language.name,status:'PENDING',pages:0};manifest.repositories.push(state);}
       if(state.status==='DONE') continue;
       for(let page=state.pages+1;page<=protocol.limits.maxPagesPerRepository;page++) {
-        const pulls=await http.json(api(repository)+`/pulls?state=closed&sort=created&direction=desc&per_page=100&page=${page}`);
+        let pulls;
+        try{pulls=await http.json(api(repository)+`/pulls?state=closed&sort=created&direction=desc&per_page=100&page=${page}`);}
+        catch(error){if(error instanceof CollectionPause)throw error;state.status='UNAVAILABLE';state.reason=error.reason??'REPOSITORY_UNAVAILABLE';await save();break;}
         if(!Array.isArray(pulls)) throw new Error('Invalid PR inventory');
         const eligible=pulls.filter(p=>p.merged_at&&!p.draft&&p.state==='closed'&&Number.isFinite(Date.parse(p.merged_at))&&Date.parse(p.merged_at)<=Date.parse(protocol.cutoff)
           &&exactSha(p.base?.sha)&&exactSha(p.head?.sha)&&Number.isSafeInteger(p.number)&&p.number>0&&p.base.repo?.private===false);
@@ -39,7 +41,7 @@ async function discover({protocol,split,manifest,http,save}) {
         if(manifest.cases.filter(c=>c.repository===repository).length>=target||!pulls.length)state.status='DONE';
         await save(); if(state.status==='DONE')break;
       }
-      if(state.status!=='DONE'){state.status='PAGE_LIMIT';await save();}
+      if(!['DONE','UNAVAILABLE'].includes(state.status)){state.status='PAGE_LIMIT';await save();}
     }
   }
 }
@@ -103,7 +105,7 @@ async function collect({protocol,split='pilot',manifestFile,store,http,stage='al
   const manifest=fs.existsSync(manifestFile)?read(manifestFile):initial(protocol,split);
   if(manifest.protocolSha256!==sha(protocol)||manifest.split!==split)throw new Error('Existing manifest belongs to another frozen protocol');
   const save=async()=>{manifest.summary=summary(manifest);writeJson(manifestFile,manifest);};
-  const receipt={startedAt:new Date().toISOString(),stage,status:'RUNNING'};manifest.collectionRuns.push(receipt);await save();
+  const receipt={startedAt:new Date().toISOString(),stage,status:'RUNNING',collectorSha256:sha(['collect.cjs','common.cjs','http.cjs'].map(name=>[name,fs.readFileSync(path.join(__dirname,name),'utf8')]))};manifest.collectionRuns.push(receipt);await save();
   try {
     if(stage!=='snapshot')await discover({protocol,split,manifest,http,save});
     if(stage!=='discover') {
@@ -132,6 +134,8 @@ async function main(argv=process.argv.slice(2)) {
   if(!Number.isSafeInteger(maxRequests)||maxRequests<1||maxRequests>5000||!Number.isSafeInteger(limit)||limit<1||limit>1000)throw new Error('Invalid collection limits');
   const manifest=await collect({protocol,split,store,manifestFile:path.resolve(opts.manifest??path.join(__dirname,split+'-manifest.json')),http:publicHttp({store,maxRequests,maxBytes:protocol.limits.maxResponseBytes}),stage:opts.stage??'all',limit});
   console.log(JSON.stringify({summary:manifest.summary,lastRun:manifest.collectionRuns.at(-1)},null,2));
+  if(manifest.collectionRuns.at(-1).status==='PAUSED')process.exitCode=2;
+  if(manifest.collectionRuns.at(-1).status==='ERROR')process.exitCode=1;
 }
 if(require.main===module)main().catch(()=>{console.error('Collection failed; existing artifacts were preserved.');process.exitCode=1;});
 module.exports={collect,discover,snapshot,diffFor,summary,main};

@@ -32,4 +32,5 @@ test('plan mode calls no provider and changing model/source identity cannot resu
  const run=await runPaired({...f,mode:'plan',provider});assert.equal(run.results.length,0);assert.equal(called,false);
  await assert.rejects(runPaired({...f,mode:'plan',model:'changed'}),/Resume settings/);
  await assert.rejects(runPaired({...f,mode:'live',provider}),/requires explicit/);
+ await assert.rejects(runPaired({...f,mode:'live',provider,rates:{models:{}},maxUsd:1}),/Live pricing/);
 });

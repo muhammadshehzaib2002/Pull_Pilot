@@ -1,6 +1,7 @@
 # Pull Pilot: 1,000-PR evaluation plan
 
-Status: implementation and collection in progress; no live AI run authorized.
+Status: runner and initial portable pilot implemented; collection remains partial.
+No live AI run authorized or executed.
 
 ## Dataset protocol
 
@@ -77,4 +78,31 @@ implemented runner or downloaded PR is not a completed accuracy evaluation.
 ## Progress
 
 - Plan and quota configuration: recorded.
-- Collector, adapters, runner, reports and real pilot collection: pending.
+- Collector, frozen source adapter, paired runner, judging packets and reports:
+  implemented with offline/mock verification.
+- Real data: 150 pilot candidates; 17 frozen PRs across 10 languages. The pilot
+  target is 50; the final-test target of 1,000 is not collected or evaluated.
+- Collection paused on its public API request budget. Last receipt reports three
+  unauthenticated API requests remaining and the server reset timestamp; no
+  credential or rate-limit workaround was used.
+- The source bundle is 876,821 bytes and includes all 17 snapshots/notices.
+  SHA-256: `06b9f176667ef899f2b3b90fea7465118d731d9eba3a4df88afc414914395c3e`.
+- Dataset lock v1: `71a109f8f8525192d6c92631eb6a9345c7a79524dc4b934f7e56426570526ad7`.
+- All 34 simulated trials were attempted: 17 baseline complete, six investigation
+  complete, 11 investigation partial due to bounded frozen evidence. No errors.
+  These are workflow checks; precision, recall and provider tokens remain unknown.
+- GitHub rejects each chunk push with HTTP 403 because the account is suspended.
+  Separate local commits are preserved. No deployment or npm publication occurred.
+
+## Remaining gates
+
+1. Resume candidate/snapshot collection after the public API budget resets;
+   publish a newly versioned lock/bundle when the 50-PR pilot is complete.
+2. Independently audit pilot labels and review scope, and approve a live provider,
+   model and spending limit. Current authorization remains mocked tests only.
+3. Use the live pilot's observed cost and execution failures to validate the
+   runner, then freeze the final test set before any final model execution.
+4. Audit repository/PR overlap with prior development corpora. Complete the
+   1,000-PR collection, blind adjudication and paired live execution before making
+   a 1,000-PR quality claim. Disclose training overlap, sample exclusions and
+   bounded context. Restore GitHub account access before remote delivery.

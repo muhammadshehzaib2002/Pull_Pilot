@@ -24,7 +24,7 @@ function score(lock,run,labels=null){
  validateRun(lock,run);const caseIds=new Set(run.planned.map(p=>p.caseId));const records=new Map(run.results.flatMap(r=>r.findings.map((f,i)=>[findingKey(run,r,i),{result:r,finding:f}])));
  const truths=new Map(),judgments=new Map();const allowed=new Set(['pending','tp','fp','duplicate','additional-tp','non-bug']);
  if(labels){
-  if(labels.runId!==run.id||labels.cohortHash!==run.cohortHash||!Array.isArray(labels.reviewers)||new Set(labels.reviewers).size!==labels.reviewers.length)throw new Error('Label cohort or reviewers invalid');
+  if(labels.runId!==run.id||labels.cohortHash!==run.cohortHash||!Array.isArray(labels.reviewers)||labels.reviewers.some(id=>typeof id!=='string'||!id.trim())||new Set(labels.reviewers).size!==labels.reviewers.length)throw new Error('Label cohort or reviewers invalid');
   const reviewed=people=>Array.isArray(people)&&new Set(people).size>=2&&people.every(id=>labels.reviewers.includes(id));
   for(const truth of labels.truth??[]){
    if(!caseIds.has(truth.caseId)||truths.has(truth.caseId)||!Array.isArray(truth.bugs)||typeof truth.complete!=='boolean')throw new Error('Invalid truth record');

@@ -24,6 +24,8 @@ async function runPaired({lock,store,out,backend,provider,mode='mock',model='moc
  validateLock(lock);if(!['plan','mock','live'].includes(mode))throw new Error('Invalid run mode');
  if(!Number.isSafeInteger(maxRequests)||maxRequests<1||!Number.isSafeInteger(maxCases)||maxCases<1)throw new Error('Invalid benchmark limits');
  if(mode==='live'&&(!provider||!rates||!Number.isFinite(maxUsd)||maxUsd<=0))throw new Error('Live evaluation requires explicit provider, rates and spend threshold');
+ if(mode==='live'&&(!/^https:\/\//.test(rates.source??'')||!Number.isFinite(Date.parse(rates.asOf))||!rates.models||!Object.keys(rates.models).length
+  ||Object.values(rates.models).some(rate=>!Number.isFinite(rate.inputPerMillion)||rate.inputPerMillion<0||!Number.isFinite(rate.outputPerMillion)||rate.outputPerMillion<0)))throw new Error('Live pricing needs dated provenance and valid model rates before dispatch');
  const config={...backend('services/config.service.js').DEFAULT_AIPR_CONFIG,review_rules:{version:1,builtin_packs:true,scoped:[]},guidelines:[],security:{...backend('services/config.service.js').DEFAULT_AIPR_CONFIG.security,osv:false,semgrep:false}};
  const cohort={datasetSha256:lock.datasetSha256,runnerSha256:runnerHash(),implementationSha256,lockfileSha256:sha(fs.readFileSync(path.join(root,'package-lock.json'))),mode,providerName,model,contextRecipe:'prepared-v1',rules:'builtin-on-no-dashboard',timeoutMs,pricing:rates,config};
  const cohortHash=sha(cohort),selected=lock.cases.slice(0,maxCases);

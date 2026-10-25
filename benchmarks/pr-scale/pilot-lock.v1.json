@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "protocolSha256": "0f5bd3036fa923c11475f9353d5d7f42eeb1497f7ca90f7cd8a9271f01e07b10",
+  "split": "pilot",
+  "target": 50,
+  "complete": false,
+  "cases": [
+    {
+      "id": "2e4da1b47e0df6d4d6095ff4",
+      "repository": "clap-rs/clap",
+      "prNumber": 6451,
+      "url": "https://github.com/clap-rs/clap/pull/6451",
+      "language": "Rust",
+      "baseSha": "12e50b3bc855d506cdc07a3bdaece5416e6fc7ba",
+      "headSha": "7cf4891ebafaeff05811c6ab585e690d0dda4828",
+      "snapshotSha256": "ba3886704350d228ae4655dd149f78ffc69a9b4fc5b64d3768c8d8b8db99af80"
+    },
+    {
+      "id": "8f7405c3b7dd7fc855c564f5",
+      "repository": "ruby-grape/grape",
+      "prNumber": 2946,
+      "url": "https://github.com/ruby-grape/grape/pull/2946",
+      "language": "Ruby",
+      "baseSha": "a8f46b276b190a89107e71b17259d4907ba6ca28",
+      "headSha": "9c5457094749d7d6eeca117f748f7c93f0ec2721",
+      "snapshotSha256": "9cb91cfc438d7b30a9701d6a40801ce9177d5203081f8dbf1d07e8a955354fc5"
+    },
+    {
+      "id": "0071cabb348c9027e839293d",
+      "repository": "slimphp/Slim",
+      "prNumber": 3403,
+      "url": "https://github.com/slimphp/Slim/pull/3403",
+      "language": "PHP",
+      "baseSha": "4ad2b759bd99fc2f6a27e41ef203258c78e55a04",
+      "headSha": "23c65ed188e9f673c18f19be47c78ec42eafa438",
+      "snapshotSha256": "44b488183d9e60646bf3c60b033b9da800dbfd144bc91d787ed10ba186ae4049"
+    },
+    {
+      "id": "dfeb0c9984626b0e38647e71",
+      "repository": "spf13/cobra",
+      "prNumber": 2172,
+      "url": "https://github.com/spf13/cobra/pull/2172",
+      "language": "Go",
+      "baseSha": "e94f6d0dd9a5e5738dca6bce03c4b1207ffbc0ec",
+      "headSha": "70ba203b9483a039e2c2e56baf6aafe5b32245d7",
+      "snapshotSha256": "4990663433360df9613fc3f73651efc65af8b4304a6e069559066d01e39b705a"
+    },
+    {
+      "id": "272865a6d0623f120fe63d43",
+      "repository": "colinhacks/zod",
+      "prNumber": 6479,
+      "url": "https://github.com/colinhacks/zod/pull/6479",
+      "language": "TypeScript",
+      "baseSha": "37b015017b17420e81e76555066bdfa39c24cdc5",
+      "headSha": "9319b04a1f15612551e84fb3ecfd8842938ac165",
+      "snapshotSha256": "abd47ee628464ca8851298b6d8c5701588f6083a0f5d7482ef1dd3b6369abfef"
+    },
+    {
+      "id": "7d352897cd58ca01d371b6e0",
+      "repository": "InsertKoinIO/koin",
+      "prNumber": 2437,
+      "url": "https://github.com/InsertKoinIO/koin/pull/2437",
+      "language": "Kotlin",
+      "baseSha": "c21ddc7ca5fb0b5950e762bca94b9a861a221e40",
+      "headSha": "cf26660d578cfa2d11263bbe3670524075070b41",
+      "snapshotSha256": "2cf03fcf60b5951c2510d65722155ff4c8d49e5847cdbb018b26f169b821e1cd"
+    },
+    {
+      "id": "0f814bdc1a19909efcceb4e6",
+      "repository": "apache/commons-lang",
+      "prNumber": 1829,
+      "url": "https://github.com/apache/commons-lang/pull/1829",
+      "language": "Java",
+      "baseSha": "2341c9cd7ed4b7f2e841e165b6077d1aa7a61b17",
+      "headSha": "3095a99cd5c631087cfe2778cd9f1964b8aa9886",
+      "snapshotSha256": "77b6e1067a63992aeece1b138c0d57e45d0f47361b12532e63c03b0e85f0321c"
+    },
+    {
+      "id": "e8de211cfad41345cec8d449",
+      "repository": "ruby-grape/grape",
+      "prNumber": 2942,
+      "url": "https://github.com/ruby-grape/grape/pull/2942",
+      "language": "Ruby",
+      "baseSha": "4423e248c6aa79d71891157e9ca5d3f460d34c19",
+      "headSha": "d26f9c1152a423849fe7a19705e485d854ede3bd",
+      "snapshotSha256": "44e2e0165a5746a4c0a6af3f013f972a4d9bcb506b4a659d915b322059d47144"
+    },
+    {
+      "id": "f993be88d5f67920992d9d14",
+      "repository": "slimphp/Slim",
+      "prNumber": 3426,
+      "url": "https://github.com/slimphp/Slim/pull/3426",
+      "language": "PHP",
+      "baseSha": "e12cb05ca2a14e8f459d019e87a31dc915b80470",
+      "headSha": "6a0ac5031d469ea364b8f10d301d4b0a6c0844bc",
+      "snapshotSha256": "f6b20bd2f924a953af803eef2599f4b5f611124c03a23d194464c9213e554d22"
+    },
+    {
+      "id": "50f9cbd809142d6d88dbac4f",
+      "repository": "fmtlib/fmt",
+      "prNumber": 4893,
+      "url": "https://github.com/fmtlib/fmt/pull/4893",
+      "language": "C++",
+      "baseSha": "21d4cc15c8a2a3536aab5623258ba3b3dae573ce",
+      "headSha": "20da23ce931cf8ab9af417118511326ec065d5fe",
+      "snapshotSha256": "41356839f4ebdae4e353ef736e210dfe4a771c5ff617ac146feaa3341feda05b"
+    },
+    {
+      "id": "880df0494987503c3af04fdd",
+      "repository": "serilog/serilog",
+      "prNumber": 2016,
+      "url": "https://github.com/serilog/serilog/pull/2016",
+      "language": "C#",
+      "baseSha": "df8b84f44f244abc992ba791e78bd4fea647cc0e",
+      "headSha": "74cb5f57aa1cf62dbe59db45443c7385e222ed00",
+      "snapshotSha256": "0a6b5f1fb9a91ce94b4657ee87c4c527df52847ce7800c5a406320632c0b75dc"
+    },
+    {
+      "id": "faa5602b33c9268ac5b71ade",
+      "repository": "apache/commons-lang",
+      "prNumber": 1789,
+      "url": "https://github.com/apache/commons-lang/pull/1789",
+      "language": "Java",
+      "baseSha": "62620f371b9c6ed337854e066d8916e56942d9af",
+      "headSha": "df5c62c1aa10cd141603f09839062f21966cbe65",
+      "snapshotSha256": "e62de87ea192186d9f8cca54577502232807e033c39990da3cc356893ac90a87"
+    },
+    {
+      "id": "a666d080da477fa63384506a",
+      "repository": "serilog/serilog",
+      "prNumber": 2028,
+      "url": "https://github.com/serilog/serilog/pull/2028",
+      "language": "C#",
+      "baseSha": "4bd40f1241057ebeed2062811d4990236be48ba5",
+      "headSha": "effd3d630af3e994f7950d252fcf78cafb708f0c",
+      "snapshotSha256": "cd5e73bc40d9e44a155a2f3d79cacc70603465d61430db75dba76786e916aefe"
+    },
+    {
+      "id": "2b81072d74daa1cdfb7d6144",
+      "repository": "pallets/flask",
+      "prNumber": 6096,
+      "url": "https://github.com/pallets/flask/pull/6096",
+      "language": "Python",
+      "baseSha": "514fc6b3e8402e4c646d5284e97a4f0ab50a7c4b",
+      "headSha": "7203feabf723edae0286ae5dc64fec8ac4c91735",
+      "snapshotSha256": "7586c250a9188c1ca26838505bfba581ec3ca8ae7f67d036b313a642be65f065"
+    },
+    {
+      "id": "79e9729f1439daf72760eaac",
+      "repository": "pallets/flask",
+      "prNumber": 6013,
+      "url": "https://github.com/pallets/flask/pull/6013",
+      "language": "Python",
+      "baseSha": "06ea505ce2b2042af26e96d35ebf159af7c0869d",
+      "headSha": "9368fb3f3c52d74534d14c1bef03c79c103356cd",
+      "snapshotSha256": "a4d9be0dc64fb7f135bd1fa3a0b2cce5fac123bf32574fb72037b9962038acc2"
+    },
+    {
+      "id": "cea7ada0edec5ade7d0572c6",
+      "repository": "InsertKoinIO/koin",
+      "prNumber": 2314,
+      "url": "https://github.com/InsertKoinIO/koin/pull/2314",
+      "language": "Kotlin",
+      "baseSha": "e23673191b9954f8b5660a708f742e307853e3d5",
+      "headSha": "b89f55b6e1eef32651b66d1810bb01d3f126f8bd",
+      "snapshotSha256": "29797deb93594c83c48263530c212666ab93d62ed823abbe28ba86d1748d72e0"
+    },
+    {
+      "id": "3d141782e8624c1fff281500",
+      "repository": "clap-rs/clap",
+      "prNumber": 6413,
+      "url": "https://github.com/clap-rs/clap/pull/6413",
+      "language": "Rust",
+      "baseSha": "0838e824e6d91e49c9c75fa7c5447e05178da560",
+      "headSha": "f181417013e35092a1f097ce44d9c6144acdc40a",
+      "snapshotSha256": "1c11f51e28edeade44061c16964b3e879537c94bd0aca4793fb7d56b620efe9a"
+    }
+  ],
+  "groundTruth": "UNADJUDICATED",
+  "labelPolicy": "No accuracy claims before independent adjudication",
+  "datasetSha256": "71a109f8f8525192d6c92631eb6a9345c7a79524dc4b934f7e56426570526ad7"
+}
