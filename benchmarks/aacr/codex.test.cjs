@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto');
 const {subscriptionEnv,execArgs,parseEvents,preflight}=require('./codex-client.cjs');
-const {runCodex,summary}=require('./codex.cjs');
+const {runCodex,summary,inheritRun}=require('./codex.cjs');
 const {sha,putObject,writeJson,read}=require('../pr-scale/common.cjs');
 const stream=(...events)=>events.map(e=>JSON.stringify(e)).join('\n');
 test('Codex child environment excludes all API/provider credentials and inherited routing overrides',()=>{
@@ -23,7 +23,7 @@ test('only complete JSON sessions with metered usage become review responses',()
  assert.throws(()=>parseEvents({exitCode:0,stdout:stream(message)},'model'),e=>e.reason==='CODEX_REQUEST_FAILED');
  assert.throws(()=>parseEvents({exitCode:0,stdout:stream({type:'item.started',item:{type:'command_execution'}},message,complete)},'model'),e=>e.reason==='CODEX_UNEXPECTED_TOOL_ACTIVITY');
 });
-test('delegated run uses production rules without reference leakage and never repeats a failed session',async t=>{
+function fixture(t){
  const store=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'pullpilot-codex-test-')));t.after(()=>{assert.equal(path.dirname(store),fs.realpathSync(os.tmpdir()));fs.rmSync(store,{recursive:true,force:true});});
  const content='export const value = 2;\n',name='app.ts',blobSha=crypto.createHash('sha1').update(`blob ${Buffer.byteLength(content)}\0`+content).digest('hex');
  const diff='diff --git a/app.ts b/app.ts\n--- a/app.ts\n+++ b/app.ts\n@@ -1 +1 @@\n-export const value = 1;\n+export const value = 2;\n';
@@ -32,7 +32,11 @@ test('delegated run uses production rules without reference leakage and never re
  const fields={schemaVersion:1,split:'external-public-benchmark',upstream,comparisonRecipe:'merge-base-v1',cases:[{id:'case',snapshotSha256,language:'TypeScript'}]};
  writeJson(path.join(store,'lock.json'),{...fields,datasetSha256:sha(fields)});writeJson(path.join(store,'dataset.json'),{upstream,instances:[instance]});
  writeJson(path.join(store,'preparation.json'),{summary:{frozen:1},cases:[{id:'case',status:'FROZEN'}]});
- const backend=file=>require(path.resolve(__dirname,'../../apps/backend/dist',file)),auth=async()=>({cliVersion:'test',authentication:'chatgpt',apiKeyFallback:false});let calls=0;
+ const backend=file=>require(path.resolve(__dirname,'../../apps/backend/dist',file)),auth=async()=>({cliVersion:'test',authentication:'chatgpt',apiKeyFallback:false});
+ return {store,snapshot,instance,fields,backend,auth};
+}
+test('delegated run uses production rules without reference leakage and never repeats a failed session',async t=>{
+ const {store,backend,auth}=fixture(t);let calls=0;
  const execute=async(_binary,_args,{input,cwd})=>{calls++;assert.equal(input.includes('HIDDEN_BENCHMARK_ANSWER'),false);assert.ok(input.includes('software security and correctness reviewer'));assert.deepEqual(fs.readdirSync(cwd),['output-schema.json']);return {exitCode:1,stdout:stream({type:'error',message:'usage limit reached'}),stderr:''};};
  const opts={store,out:path.join(store,'run'),model:'gpt-6.1-sol',mode:'live',backend,execute,auth};
  const first=await runCodex(opts);assert.equal(first.stopReason,'CODEX_PLAN_LIMIT');assert.equal(first.completedPRs,0);assert.equal(first.apiKeyFallback,false);
@@ -44,4 +48,29 @@ test('a session-budget stop before dispatch remains pending rather than an attem
   results:[{caseId:'case',status:'ERROR',reason:'CODEX_SESSION_BUDGET',groups:[],findings:[],usage:[]}]};
  const value=summary({instances:[{id:'case'}]},{summary:{frozen:1},cases:[{id:'case',status:'FROZEN'}]},run);
  assert.equal(value.attemptedPRs,0);assert.equal(value.coverage[0].status,'PENDING');assert.equal(value.completedPRs,0);
+});
+
+test('continuation retains paid group receipts and rejects changed models, inputs or incomplete groups',()=>{
+ const cohort={workflow:'CODEX_PLAN_DELEGATED_FIXED_CONTEXT',mode:'live',model:'model',implementationSha256:'engine',lockfileSha256:'lock',config:{},authentication:'chatgpt',apiKeyFallback:false,cliVersion:'test',reviewInputsSha256:'recipe',maxSessions:2};
+ const planned=[{caseId:'first',snapshotSha256:'snapshot'}];
+ const previous={id:'prior',cohort,cohortHash:sha(cohort),planned,sessionsStarted:1,results:[{caseId:'first',snapshotSha256:'snapshot',status:'ERROR',reason:'CODEX_SESSION_BUDGET',findings:[],usage:[{}],groups:[{id:'group',status:'COMPLETE'}]}]};
+ const next=inheritRun(previous,{...cohort,maxSessions:3},[...planned,{caseId:'second',snapshotSha256:'other'}]);
+ assert.equal(next.sessionsStarted,1);assert.equal(next.results[0].resumePending,true);assert.equal(next.results[0].groups[0].status,'COMPLETE');assert.equal(previous.results[0].status,'ERROR');
+ assert.throws(()=>inheritRun(previous,{...cohort,model:'different'},planned),/review inputs/);
+ assert.throws(()=>inheritRun(previous,cohort,[]),/preserve prior/);
+ const bad=structuredClone(previous);bad.results[0].groups[0].status='STARTED';assert.throws(()=>inheritRun(bad,cohort,planned),/unconfirmed groups/);
+});
+
+test('expanded Codex cohort dispatches only new PRs and keeps cumulative plan sessions',async t=>{
+ const {store,backend,auth,snapshot,instance,fields}=fixture(t);let calls=0;
+ const execute=async()=>{calls++;return {exitCode:0,stdout:stream({type:'item.completed',item:{type:'agent_message',text:'{"schemaVersion":2,"findings":[]}'}},{type:'turn.completed',usage:{input_tokens:100,output_tokens:10,cached_input_tokens:0}}),stderr:''};};
+ const opts={store,model:'gpt-6.1-sol',mode:'live',backend,auth,execute};
+ await runCodex({...opts,out:path.join(store,'first'),maxCases:1,maxSessions:1});
+ const priorRun=read(path.join(store,'first','codex-run.json'));
+ const second={...snapshot,caseId:'second'},hash=putObject(store,second),lock={...fields,cases:[...fields.cases,{id:'second',snapshotSha256:hash,language:'TypeScript'}]};
+ writeJson(path.join(store,'lock.json'),{...lock,datasetSha256:sha(lock)});writeJson(path.join(store,'dataset.json'),{upstream:fields.upstream,instances:[instance,{...instance,id:'second'}]});
+ writeJson(path.join(store,'preparation.json'),{summary:{frozen:2},cases:[{id:'case',status:'FROZEN'},{id:'second',status:'FROZEN'}]});
+ const value=await runCodex({...opts,out:path.join(store,'second'),maxCases:2,maxSessions:2,priorRun});
+ assert.equal(calls,2);assert.equal(value.completedPRs,2);assert.equal(value.sessionsStarted,2);assert.equal(value.meteredSessions,2);
+ const actual=read(path.join(store,'second','codex-run.json'));assert.equal(actual.results[0].reusedFrom.runId,priorRun.id);
 });

@@ -34,8 +34,31 @@ your signed-in account. Starting each code group consumes a Codex session;
 plan messages. A failed or interrupted session is preserved and is not
 automatically repeated. Quota errors stop the run without changing accounts.
 Use a new output directory for a changed cohort or a deliberate fresh run;
-that consumes new plan usage. Expanding this smoke without repeating completed
-reviews needs a receipt-preserving cohort extension, which is not yet included.
+that consumes new plan usage unless the preceding receipts are explicitly
+reused with `--continue-from`.
+
+To extend the original smoke to all 106 prepared PRs without replaying its ten
+completed sessions:
+
+```powershell
+npm.cmd run benchmark:aacr:codex -- --mode live --model gpt-6.1-sol --max-cases 106 --max-sessions 198 --continue-from .benchmark-runs/aacr-codex-live-v1/codex-run.json --out .benchmark-runs/aacr-codex-live-v2
+```
+
+The session cap is **cumulative**, including inherited sessions. Continuation
+validates the prior cohort hash, model, authentication, CLI version, production
+implementation, lockfile, configuration, prompt/client contract and every frozen
+input. Completed groups and findings are copied with their provenance. A local
+session-budget stop can resume at the next group after validating rule receipts
+and group order. Failed/unknown sessions are retained, never automatically
+replayed. The audited first smoke has an explicit legacy recipe migration;
+other unrecognized client/prompt changes are rejected. Different orchestration
+cohorts remain ineligible for a controlled quality claim.
+
+A known model response rejected by local evidence/JSON validation remains a
+failed review and does not prevent later PRs from being attempted. Quota,
+authentication, timeout, unexpected tool activity and unconfirmed CLI failures
+stop the run. No fallback is enabled. All unavailable, failed, skipped and
+pending PRs remain in coverage.
 
 This first version tests a **delegated fixed-context baseline**: production
 filtering, grouping, rule packs, prompt construction, anchor/evidence validation

@@ -5,6 +5,32 @@ const {validateLock}=require('../pr-scale/freeze.cjs');
 const {validateSnapshot,preparedContext}=require('../pr-scale/snapshot-adapter.cjs');
 const {launch,execArgs,parseEvents,preflight}=require('./codex-client.cjs');
 const root=path.resolve(__dirname,'../..');
+const TASK_PROMPT='Review only the supplied change and context using the following PullPilot rules. No tools, file edits, commits, pushes, web access, or access to benchmark answers. Missing context is a limitation, not proof of a bug. Return the required JSON.\n\n';
+// Audited first smoke adapter, before continuation support. Its only subsequent
+// change classified an undispatched session-budget stop as pending in reports.
+const LEGACY_RECIPE='25820fec3bf82fb3470ea57811217fc122ae405b394cc01363baed2d89520db6';
+function inheritRun(previous,cohort,planned){
+ if(sha(previous.cohort)!==previous.cohortHash||!Number.isSafeInteger(previous.sessionsStarted)||previous.sessionsStarted<0)throw Error('Invalid preceding Codex receipts');
+ for(const key of ['workflow','mode','model','implementationSha256','lockfileSha256','config','authentication','apiKeyFallback','cliVersion']){
+  if(sha(previous.cohort[key])!==sha(cohort[key]))throw Error('Continuation changes Codex review inputs or authentication');
+ }
+ if(previous.cohort.reviewInputsSha256!==cohort.reviewInputsSha256&&previous.cohort.recipe!==LEGACY_RECIPE)throw Error('Continuation changes the Codex client or prompt contract');
+ if(cohort.maxSessions<previous.sessionsStarted||!previous.planned.every(old=>planned.some(p=>p.caseId===old.caseId&&p.snapshotSha256===old.snapshotSha256)))throw Error('Continuation must preserve prior frozen inputs and session usage');
+ const seen=new Set();let sessions=0;
+ const results=previous.results.map(old=>{
+  if(seen.has(old.caseId)||!previous.planned.some(p=>p.caseId===old.caseId&&p.snapshotSha256===old.snapshotSha256)||!Array.isArray(old.groups)||!Array.isArray(old.usage)||!Array.isArray(old.findings))throw Error('Invalid preceding Codex result');
+  seen.add(old.caseId);sessions+=old.groups.length;
+  if(new Set(old.groups.map(g=>g.id)).size!==old.groups.length||old.status==='STARTED')throw Error('Unconfirmed Codex session cannot be replayed');
+  const value=structuredClone(old);value.reusedFrom={runId:previous.id,cohortHash:previous.cohortHash,originalStatus:old.status};
+  if(old.reason==='CODEX_SESSION_BUDGET'){
+   if(old.groups.some(g=>g.status!=='COMPLETE')||old.usage.length!==old.groups.length)throw Error('Budget continuation has unconfirmed groups');
+   value.resumePending=true;delete value.reason;value.status='PENDING';
+  }
+  return value;
+ });
+ if(sessions!==previous.sessionsStarted)throw Error('Preceding session ledger mismatch');
+ return {results,sessionsStarted:previous.sessionsStarted};
+}
 function summary(dataset,manifest,run){
  const coverage=dataset.instances.map(item=>{const result=run.results.find(r=>r.caseId===item.id),source=manifest.cases.find(c=>c.id===item.id);
   const undispatched=result?.reason==='CODEX_SESSION_BUDGET'&&!result.groups.length;
@@ -19,7 +45,7 @@ function summary(dataset,manifest,run){
   apiCostUsd:null,remainingPlanAllowance:null,precision:null,recall:null,f1:null,coverage,
   note:'Uses Codex ChatGPT sign-in, not a Platform API key. Token counts do not reveal remaining plan allowance or a dollar charge. Fixed-context delegated baseline only; no search/read investigation loop, deterministic scanners or hosted queue/delivery. Findings are unadjudicated. Not pooled with hosted API results.'};
 }
-async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',binary=process.platform==='win32'?'codex.exe':'codex',backend,execute=launch,auth=preflight,temporaryRoot=os.tmpdir()}){
+async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',binary=process.platform==='win32'?'codex.exe':'codex',backend,execute=launch,auth=preflight,temporaryRoot=os.tmpdir(),priorRun}){
  if(!['plan','live'].includes(mode)||![maxCases,maxSessions].every(n=>Number.isSafeInteger(n)&&n>0&&n<=1000))throw Error('Invalid Codex benchmark limits');
  const lock=validateLock(read(path.join(store,'lock.json'))),dataset=read(path.join(store,'dataset.json')),manifest=read(path.join(store,'preparation.json'));
  if(lock.comparisonRecipe!=='merge-base-v1'||sha(lock.upstream)!==sha(dataset.upstream))throw Error('Invalid AACR source identity');
@@ -29,10 +55,14 @@ async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',b
  const {implementationHash}=require('../run.cjs');
  const recipe=sha(['codex.cjs','codex-client.cjs','codex-output-schema.json'].map(n=>[n,sha(fs.readFileSync(path.join(__dirname,n)))]));
  const cohort={workflow:'CODEX_PLAN_DELEGATED_FIXED_CONTEXT',mode,model,datasetSha256:lock.datasetSha256,implementationSha256:implementationHash(),recipe,config,
-  lockfileSha256:sha(fs.readFileSync(path.join(root,'package-lock.json'))),maxCases,maxSessions,authentication:'chatgpt',apiKeyFallback:false};
+  reviewInputsSha256:sha([TASK_PROMPT,...['codex-client.cjs','codex-output-schema.json'].map(n=>[n,sha(fs.readFileSync(path.join(__dirname,n)))])]),
+  lockfileSha256:sha(fs.readFileSync(path.join(root,'package-lock.json'))),maxCases,maxSessions,authentication:'chatgpt',apiKeyFallback:false,
+  ...(priorRun?{continuationOf:{runId:priorRun.id,cohortHash:priorRun.cohortHash,artifactSha256:sha(priorRun)}}:{})};
  if(mode==='live')Object.assign(cohort,await auth(binary));
  const cohortHash=sha(cohort),file=path.join(out,'codex-run.json');fs.mkdirSync(out,{recursive:true});
- const run=fs.existsSync(file)?read(file):{schemaVersion:1,id:crypto.randomUUID(),cohort,cohortHash,startedAt:new Date().toISOString(),planned:selected.map(c=>({caseId:c.id,snapshotSha256:c.snapshotSha256})),sessionsStarted:0,results:[],qualityEligible:false};
+ const exists=fs.existsSync(file),planned=selected.map(c=>({caseId:c.id,snapshotSha256:c.snapshotSha256}));
+ const run=exists?read(file):{schemaVersion:1,id:crypto.randomUUID(),cohort,cohortHash,startedAt:new Date().toISOString(),planned,sessionsStarted:0,results:[],qualityEligible:false};
+ if(priorRun&&!exists){Object.assign(run,inheritRun(priorRun,cohort,planned));run.continuationNote='Prior receipts reused without replay; different orchestration cohorts remain ineligible for controlled quality claims.';}
  if(run.cohortHash!==cohortHash)throw Error('Codex cohort changed; use a new output directory');
  const save=()=>writeJson(file,run);for(const r of run.results)if(r.status==='STARTED'){r.status='UNCONFIRMED';r.reason='INTERRUPTED_NO_AUTOMATIC_REPLAY';run.stopReason=r.reason;}
  if(mode==='plan'){run.status='PLANNED_ONLY';save();return summary(dataset,manifest,run);}
@@ -42,21 +72,29 @@ async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',b
  const {resolveGroupRules,}=backend('services/review-rules/planner.js'),{ruleReceipt}=backend('services/review-rules/resolver.js');
  const {deduplicate}=backend('services/ai/finding-dedup.service.js');
  for(const item of selected){
-  if(run.stopReason)break;if(run.results.some(r=>r.caseId===item.id))continue;
+  if(run.stopReason)break;let result=run.results.find(r=>r.caseId===item.id);if(result&&!result.resumePending)continue;
   const snapshot=getObject(store,item.snapshotSha256),filtered=DiffFilterService.filterDiff(snapshot.diff,config),context=preparedContext(snapshot,backend,config);
   const plan=grouping.planReviewGroups(filtered.filteredDiff,filtered.ignoredFiles,context),resolved=resolveGroupRules(plan,config,[],undefined,{REVIEW_RULE_PACKS_MODE:'on'});
-  const result={caseId:item.id,snapshotSha256:item.snapshotSha256,status:'STARTED',findings:[],usage:[],groups:[],coverage:grouping.coverageForPlan(plan),ruleReceipts:Object.values(resolved).map(ruleReceipt)};
+  const receipts=Object.values(resolved).map(ruleReceipt);
+  if(result){
+   if(sha(result.ruleReceipts)!==sha(receipts)||result.groups.some((g,index)=>g.status!=='COMPLETE'||g.id!==plan.groups[index]?.id))throw Error('Preceding groups or rules changed');
+   result.coverage=grouping.coverageForPlan(plan);for(const f of result.coverage.files)if(result.groups.some(g=>g.id===f.groupId))f.status='REVIEWED';
+   delete result.resumePending;result.status='STARTED';
+  }else{
+   result={caseId:item.id,snapshotSha256:item.snapshotSha256,status:'STARTED',findings:[],usage:[],groups:[],coverage:grouping.coverageForPlan(plan),ruleReceipts:receipts};run.results.push(result);
+  }
   if(plan.files.some(f=>f.reason==='GROUP_LIMIT'))throw Error('Group limit exceeded');
-  run.results.push(result);save();
+  save();
   try{
    for(const group of plan.groups){
+    if(result.groups.some(g=>g.id===group.id&&g.status==='COMPLETE'))continue;
     if(run.sessionsStarted>=maxSessions)throw Object.assign(Error('limit'),{reason:'CODEX_SESSION_BUDGET'});
     const temp=fs.realpathSync(fs.mkdtempSync(path.join(temporaryRoot,'pullpilot-codex-')));
     try{
      const schema=path.join(temp,'output-schema.json');fs.copyFileSync(path.join(__dirname,'codex-output-schema.json'),schema);
      const provider=new class extends BaseAiProvider{
       async analyzeCode(diff,rules,ctx,options){const request=this.prepareReview('CODEX',diff,rules,ctx,options);
-       const prompt='Review only the supplied change and context using the following PullPilot rules. No tools, file edits, commits, pushes, web access, or access to benchmark answers. Missing context is a limitation, not proof of a bug. Return the required JSON.\n\n'+request.systemPrompt+'\n\n'+request.userPrompt;
+       const prompt=TASK_PROMPT+request.systemPrompt+'\n\n'+request.userPrompt;
        const args=execArgs({model,schema});
        run.sessionsStarted++;result.groups.push({id:group.id,status:'STARTED',promptSha256:sha(prompt),promptBytes:Buffer.byteLength(prompt)});save();
        const response=await execute(binary,args,{cwd:temp,input:prompt,timeoutMs:180000});
@@ -72,18 +110,27 @@ async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',b
      fs.rmSync(temp,{recursive:true,force:true});
     }
    }
-   result.coverage=grouping.finishCoverage(result.coverage);result.status=result.coverage.status==='COMPLETE'?'COMPLETE':'PARTIAL';
-  }catch(error){result.status='ERROR';result.reason=/^CODEX_[A-Z_]+$/.test(error.reason??'')?error.reason:'CODEX_REVIEW_VALIDATION_FAILED';run.stopReason=result.reason;}
+   result.coverage=grouping.finishCoverage(result.coverage);result.status=plan.groups.length?(result.coverage.status==='COMPLETE'?'COMPLETE':'PARTIAL'):'SKIPPED';
+   if(!plan.groups.length)result.reason='NO_REVIEWABLE_TEXT';
+  }catch(error){result.status='ERROR';result.reason=/^CODEX_[A-Z_]+$/.test(error.reason??'')?error.reason:'CODEX_REVIEW_VALIDATION_FAILED';
+   const failed=result.groups.find(g=>g.status==='STARTED');if(failed){failed.status='FAILED';failed.reason=result.reason;
+    for(const f of result.coverage.files)if(f.groupId===failed.id){f.status='FAILED';f.reason=result.reason;}}
+   // A known response rejected by local evidence validation is a failed review,
+   // not a reason to discard the rest of the benchmark or repeat that response.
+   if(!['CODEX_REVIEW_VALIDATION_FAILED','CODEX_INVALID_FINAL_JSON'].includes(result.reason))run.stopReason=result.reason;
+  }
   save();
  }
  run.status=run.stopReason?'PARTIAL':'FINISHED';run.finishedAt=new Date().toISOString();save();return summary(dataset,manifest,run);
 }
 async function main(){
- const opts=cliArgs(process.argv.slice(2),['store','out','mode','model','max-cases','max-sessions','codex']);
+ const opts=cliArgs(process.argv.slice(2),['store','out','mode','model','max-cases','max-sessions','codex','continue-from']);
  if(!opts.out||!opts.model)throw Error('Require --out directory --model Codex-model');
  const {ensureBuilt}=require('../run.cjs');ensureBuilt();const backend=file=>require(path.join(root,'apps/backend/dist',file));
  const store=path.resolve(opts.store??'.benchmark-datasets/aacr'),out=path.resolve(opts.out);
- const value=await runCodex({store,out,model:opts.model,mode:opts.mode??'plan',maxCases:Number(opts['max-cases']??5),maxSessions:Number(opts['max-sessions']??10),binary:opts.codex??(process.platform==='win32'?'codex.exe':'codex'),backend});
+ const priorRun=opts['continue-from']?read(opts['continue-from']):undefined;
+ if(priorRun&&path.resolve(opts['continue-from'])===path.join(out,'codex-run.json'))throw Error('Continuation requires a new output directory');
+ const value=await runCodex({store,out,model:opts.model,mode:opts.mode??'plan',maxCases:Number(opts['max-cases']??5),maxSessions:Number(opts['max-sessions']??10),binary:opts.codex??(process.platform==='win32'?'codex.exe':'codex'),backend,priorRun});
  writeJson(path.join(out,'codex-summary.json'),value);writeJson(path.join(out,'codex-coverage.json'),value.coverage);
  if(value.status!=='PLANNED_ONLY'){
   const run=read(path.join(out,'codex-run.json')),dataset=read(path.join(store,'dataset.json'));
@@ -94,4 +141,4 @@ async function main(){
  console.log(JSON.stringify({...value,coverage:undefined},null,2));if(value.status==='PARTIAL')process.exitCode=2;
 }
 if(require.main===module)main().catch(error=>{console.error(/^CODEX_[A-Z_]+$/.test(error.reason??'')?error.reason:'Codex benchmark stopped; inspect configuration and saved receipts. No API-key fallback was attempted.');process.exitCode=1;});
-module.exports={runCodex,summary};
+module.exports={runCodex,summary,inheritRun};
