@@ -122,6 +122,10 @@ cap. One group may exceed it. Missing usage/rates stop further live dispatches
 instead of being treated as zero cost. Provider-side billing limits are still
 needed for a strict account-level currency ceiling. Token/cost estimates are
 not invoices. Do not publish mock token counts as observed provider usage.
+The stopping calculation uses a separately named conservative spend bound that
+charges all known input at full price if cache metadata is absent; observed cost
+stays unknown. Unconfirmed group dispatches, missing per-request usage, unknown
+input/output counts or cache creation remain unbounded and stop further calls.
 An explicit model name is recorded; a provider-controlled alias may still change
 its underlying version. Preserve any returned model/version metadata and disclose
 unreported alias resolution when publishing a live comparison.

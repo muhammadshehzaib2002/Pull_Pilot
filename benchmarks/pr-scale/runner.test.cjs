@@ -34,3 +34,12 @@ test('plan mode calls no provider and changing model/source identity cannot resu
  await assert.rejects(runPaired({...f,mode:'live',provider}),/requires explicit/);
  await assert.rejects(runPaired({...f,mode:'live',provider,rates:{models:{}},maxUsd:1}),/Live pricing/);
 });
+
+test('explicit continuation never repeats paid receipts and preserves their original cohort',async t=>{
+ const f=fixture(t);const priorRun=await runPaired({...f,mode:'mock',maxRequests:6});
+ let calls=0;const provider={analyzeCode:async()=>{calls++;throw Error('must not replay');}};
+ const run=await runPaired({...f,out:path.join(f.store,'continued'),mode:'mock',maxRequests:6,priorRun,provider});
+ assert.equal(calls,0);assert.equal(run.results.length,2);assert.equal(run.cohort.continuationOf.runId,priorRun.id);
+ assert.equal(run.results[0].reusedFrom.cohortHash,priorRun.cohortHash);assert.equal(run.qualityEligible,false);
+ await assert.rejects(runPaired({...f,out:path.join(f.store,'wrong-model'),mode:'mock',maxRequests:6,priorRun,model:'different'}),/Continuation changes/);
+});

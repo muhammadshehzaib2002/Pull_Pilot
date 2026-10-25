@@ -1,0 +1,194 @@
+# PullPilot on AACR-Bench
+
+This integration runs PullPilot's production review core on Alibaba's published
+AACR-Bench commit pairs. It is separate from our custom 1,000-PR collection.
+
+## Exact dataset version
+
+The upstream repository advertises 200 PRs. The pinned **evaluation input**
+`dataset/positive_samples.json` at commit
+`ee9d7fef70ef31acea2ff7ae316ce0a9575fe4df` actually contains **196 records,
+50 repositories, 10 languages and 1,506 reference comments**. The importer checks
+SHA-256 `02c8561f1c3994a26f427d479b2a3f6e6c8e6858161fbc903b45248fa2cb2097`
+against upstream's published metadata. It never pads the file to 200 or silently
+substitutes Hugging Face comment rows for PR records.
+
+One reference has an invalid line range. The importer preserves it with an
+annotation warning instead of inventing a replacement anchor or dropping its PR.
+The paper's 1,505 curated issues, the repository's total comment rows, and this
+versioned evaluation file are different counts; report the actual input version.
+
+References:
+- [Pinned input metadata](https://github.com/alibaba/aacr-bench/blob/ee9d7fef70ef31acea2ff7ae316ce0a9575fe4df/evaluation/benchmark/AACR-Bench/positive_samples.meta.json)
+- [Official evaluation framework](https://github.com/alibaba/aacr-bench/blob/ee9d7fef70ef31acea2ff7ae316ce0a9575fe4df/evaluation/README.md)
+- [Dataset license](https://github.com/alibaba/aacr-bench/blob/ee9d7fef70ef31acea2ff7ae316ce0a9575fe4df/LICENSE)
+
+## Import and prepare source, with no AI calls
+
+From this repository root:
+
+```powershell
+npm.cmd run benchmark:aacr:import
+npm.cmd run benchmark:aacr:prepare -- --limit 2
+```
+
+The importer retains all references locally in ignored
+`.benchmark-datasets/aacr/dataset.json`. It also emits `instances.jsonl` using
+Alibaba's standard instance/reference field names. The recorded invalid anchor
+may require an upstream correction before a strict external schema validator
+accepts that reference; it is deliberately not silently normalized here.
+
+Preparation fetches exact source/head commits into bare Git caches over public
+HTTPS. It does not check out files, install dependencies, run hooks, execute
+target code, or read production credentials. It uses Git transport rather than
+GitHub's REST API. Network/repository failures remain visible; it does not switch
+accounts or borrow tokens. `--limit` counts pending preparation attempts, not a
+guarantee of successful cases. Default selection is deterministic and interleaves
+languages without using reference findings. Up to four repository groups prepare
+concurrently; PRs sharing a repository are sequential to avoid Git cache races.
+Use `--concurrency 1` for serial preparation. An explicit smoke subset can be
+selected by full case ID:
+
+```powershell
+npm.cmd run benchmark:aacr:prepare -- --case laravel__framework@0a5238acfc4ca99c363283bf3bb16e20905f2a39 --limit 1
+npm.cmd run benchmark:aacr:prepare -- --case symfony__symfony@647870557cf275de666557e552e11e9a295b9d4a --limit 1
+```
+
+These small PHP PRs are convenience smoke cases, not a representative quality
+sample. To attempt the rest of the pinned input, run `--limit 196`. Preparation
+is resumable; frozen cases are reused, failed attempts can be retried, and no
+failed case is replaced by a new PR. Each preparation batch updates `lock.json`;
+copy it to a new versioned lock filename before extending the prepared cohort.
+Use that saved filename with `--lock` and a new run directory to replay a cohort.
+Do not run concurrent preparations against the same store.
+
+Review follows OCR's range interpretation:
+**`merge-base(source_commit, target_commit)..target_commit`**.
+Both original refs and the resolved comparison SHA are preserved. A direct
+source-to-head diff can accidentally include unrelated base-branch changes:
+Cline PR 1808 initially produced 314 changed files that way. The original direct
+adapter receipts are retained separately and cannot establish compatible results.
+The corrected adapter fetches bounded ancestry (64, 256, then 1,024 commits) until
+Git resolves one common ancestor. Missing or ambiguous ancestry stays unavailable;
+there is no fallback to a different diff or current branch tip. Bounded shallow
+history is a limitation relative to upstream's full clone and must be disclosed.
+The recorded upstream changed-line count is not blindly trusted as measured scope.
+See [OCR range implementation](https://github.com/alibaba/open-code-review/blob/main/internal/diff/git.go).
+
+Production input limits still apply: 64 KiB diff, 100 changed files, 64 KiB source
+file, up to 10,000 eligible tree entries. Missing root license notices, unsupported
+paths, oversized inputs, binary/non-UTF-8 files and truncated inventories can
+reduce coverage. Original source license notices stay with their snapshots;
+the dataset's Apache license does not relicense repository source.
+Bounded fetches omit blobs larger than 64 KiB. Git reads disable implicit lazy
+network fetches; a required changed blob that was omitted is recorded as
+`REVIEW_BLOB_LIMIT`. This can exclude a large file with a small edit. Unavailable
+cases stay in the 196-PR coverage rather than being replaced by easier PRs.
+
+## Plan and mock workflow validation
+
+```powershell
+npm.cmd run benchmark:aacr:run -- --mode plan --out .benchmark-runs/aacr-plan-v1
+npm.cmd run benchmark:aacr:run -- --mode mock --max-cases 2 --max-requests 100 --out .benchmark-runs/aacr-mock-v1
+```
+
+Each prepared PR gets **two reviews**: baseline with bounded prepared context,
+and investigation with production discovery plus search/read tools. Investigation
+can read any allowed pinned Git blob lazily, including files outside the initial
+24 prepared bodies. Production per-trial retrieval/tool budgets still apply.
+Automatic import resolution remains language-dependent; tool reads do not imply
+equivalent automatic context support in every language. This tests review-core
+behavior, not hosted queue/delivery or deployed capacity.
+
+Reference comments, defect labels, PR titles and descriptions are **never sent to
+the review model**. The reference file is outside the model's tree/blob namespace.
+The same frozen data, model, rules and limits are used for both variants, but
+discovery can change grouping; this is not an isolated tools-only ablation.
+
+Mock mode uses a simulated provider, not Claude/Codex subscription access, and
+cannot establish accuracy, real latency, cost or token consumption. Every trial
+is marked simulated. A finished run can still contain errors or partial coverage;
+check the coverage, not just process completion.
+
+Outputs:
+- `run.json`: request reservations, model settings, hashes, per-group findings,
+  usage, errors and coverage, using the existing resumable PR runner.
+- `aacr-summary.json`: actual dataset counts and workflow status; accuracy remains
+  null until reference matching is implemented and verified.
+- `aacr-coverage.json`: **every one of the 196 PRs**, including unprepared,
+  unavailable, unattempted, partial and completed cases.
+- `pullpilot-findings.jsonl`: findings without reference answers.
+- `aacr-judge-packet.json`: evaluation-only findings and original references,
+  including categories, context requirements and left/right anchors.
+
+No fuzzy string match or mock judge is presented as a quality score. The
+evaluation packet is not yet a completed integration with Alibaba's semantic
+judge. Align matching, issue categories, duplicate handling and failed/missing
+denominators before comparing published scores. A PullPilot-to-OCR head-to-head
+also requires running both on the same inputs/models and disclosed budgets.
+
+## Real AI evaluation
+
+The user authorized **Gemini 2.5 Flash with a $5 stopping threshold**, starting
+with two PRs. The initial live smoke used five actual requests, 38,606 input and
+5,249 output tokens, and returned no findings. One investigation was partial.
+This is a smoke observation, not an accuracy result.
+A real run uses existing
+benchmark credentials in ignored `.env.benchmark`, never production `.env` or
+customer vaults. The runner supports the same seven providers as PullPilot.
+
+After that decision, the live command requires `--mode live --provider NAME
+--model MODEL --rates pricing.json --max-usd AMOUNT --max-requests COUNT
+--max-cases COUNT --out DIRECTORY`. Pricing must include dated HTTPS provenance
+and per-million input/output model rates. See [budget controls](../pr-scale/README.md#live-execution-is-a-separate-gate).
+The USD threshold is checked after each group and can overshoot by one group;
+it is not a hard billing cap. Interrupted requests are not automatically replayed.
+Changing dataset, model, implementation, source recipe or pricing requires a new
+run directory. Unknown usage/cost remains unknown.
+
+The paid smoke originally stopped because Google omitted cached-token metadata.
+`costUsd` remains unknown in that case. The stopping policy now uses a separate
+conservative `spendUpperBoundUsd`: known input tokens charged at full standard
+input price, including any tokens that might actually get a cache discount;
+known output tokens include thinking. Unknown input/output, cache creation,
+unconfirmed requests or missing usage still stop dispatch. At the checked rates,
+the two-PR smoke's bound is **$0.0247043**, not a claimed invoice. Pricing provenance
+is in `gemini-pricing-20261025.json`.
+
+An explicit `--continue-from prior/run.json` starts a new cohort and reuses
+existing receipts without repeating paid requests. Review inputs, model,
+production implementation, configuration and pricing must match. A completed
+post-response cost stop can be finalized offline from all group receipts.
+Both cohorts remain recorded; mixed orchestration cohorts are ineligible for
+controlled quality comparisons.
+
+For one **disjoint next batch** after preparation, `--exclude-run prior/run.json`
+excludes previously attempted PRs only when the new pinned head and diff hash
+match the paid input, and subtracts all preceding conservative spending
+from `--max-usd`, which remains the approved **cumulative** threshold. It saves
+`batch-lock.json`, preceding-spend provenance, and combined coverage/findings.
+Changed comparison inputs retire the old trial from coverage and require a new
+review; their earlier tokens and spend still count toward the same approval.
+It rejects missing spending evidence and a second nested batch without a full
+ledger. `--continue-from` and `--exclude-run` cannot be combined. For example:
+
+```powershell
+npm.cmd run benchmark:aacr:run -- --mode live --provider GEMINI --model gemini-2.5-flash --rates benchmarks/aacr/gemini-pricing-20261025.json --max-usd 5 --max-requests 2000 --max-cases 196 --exclude-run .benchmark-runs/aacr-gemini-smoke-v2/run.json --out .benchmark-runs/aacr-gemini-full-v1
+```
+
+This command requires the approved live credentials and an already prepared
+cohort; it cannot make unavailable PRs reviewable. The maximum request reservation
+is a safety limit, not a prediction of token use. A new approval is required
+before increasing the user-approved total spending threshold.
+
+## Validation
+
+```powershell
+npm.cmd run benchmark:aacr:test
+npm.cmd run benchmark:pr:test
+```
+
+Tests cover hash rejection, exact commit direction, reference isolation,
+deterministic sampling, lazy reads beyond 24 source files, symlink exclusion,
+cross-commit rejection, and actual production grouping/investigation with a
+simulated provider. They make no paid API calls.

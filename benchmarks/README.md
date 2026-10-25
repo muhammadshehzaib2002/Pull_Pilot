@@ -1,5 +1,9 @@
 # Review-quality benchmark
 
+To evaluate PullPilot on Alibaba's external dataset, see
+[AACR-Bench integration](aacr/README.md). The pinned upstream evaluation file has
+196 PR records; this integration is separate from our custom 1,000-PR dataset.
+
 For the new original-direction multilingual PR collector and paired
 baseline/investigation runner, see [the 1,000-PR evaluation project](pr-scale/README.md).
 Its initial portable pilot contains 17 unadjudicated PRs, with no live AI quality

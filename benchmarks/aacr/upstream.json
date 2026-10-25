@@ -1,0 +1,9 @@
+{
+  "repository": "alibaba/aacr-bench",
+  "commit": "ee9d7fef70ef31acea2ff7ae316ce0a9575fe4df",
+  "path": "dataset/positive_samples.json",
+  "sha256": "02c8561f1c3994a26f427d479b2a3f6e6c8e6858161fbc903b45248fa2cb2097",
+  "advertisedPRs": 200,
+  "license": "Apache-2.0",
+  "licenseUrl": "https://github.com/alibaba/aacr-bench/blob/ee9d7fef70ef31acea2ff7ae316ce0a9575fe4df/LICENSE"
+}

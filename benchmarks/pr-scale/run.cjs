@@ -3,6 +3,7 @@ const fs=require('node:fs');const path=require('node:path');const crypto=require
 const {read,sha,writeJson,getObject,cliArgs}=require('./common.cjs');const {validateLock}=require('./freeze.cjs');
 const {trialContext,investigationForGroup}=require('./snapshot-adapter.cjs');const {estimateCost}=require('../lib.cjs');
 const root=path.resolve(__dirname,'../..');
+const {resultSpendBound}=require('./spend-bound.cjs');
 class BudgetStop extends Error {constructor(reason){super(reason);this.reason=reason;}}
 function mockProvider(backend) {
  const {BaseAiProvider}=backend('services/ai/providers/base.provider.js');const {runInvestigation}=backend('services/ai/investigation-loop.js');
@@ -20,18 +21,40 @@ function mockProvider(backend) {
  }('');
 }
 function runnerHash(){return sha(fs.readdirSync(__dirname).filter(n=>n.endsWith('.cjs')&&!n.endsWith('.test.cjs')).sort().map(n=>[n,sha(fs.readFileSync(path.join(__dirname,n)))]));}
-async function runPaired({lock,store,out,backend,provider,mode='mock',model='mock:no-model',providerName='MOCK',maxRequests=10,maxCases=50,timeoutMs=180000,rates=null,maxUsd=null,implementationSha256='test'}) {
+async function runPaired({lock,store,out,backend,provider,mode='mock',model='mock:no-model',providerName='MOCK',maxRequests=10,maxCases=50,timeoutMs=180000,rates=null,maxUsd=null,implementationSha256='test',sourceFactory,sourceRecipe='frozen-json-v1',priorRun,precedingSpend=null}) {
  validateLock(lock);if(!['plan','mock','live'].includes(mode))throw new Error('Invalid run mode');
  if(!Number.isSafeInteger(maxRequests)||maxRequests<1||!Number.isSafeInteger(maxCases)||maxCases<1)throw new Error('Invalid benchmark limits');
  if(mode==='live'&&(!provider||!rates||!Number.isFinite(maxUsd)||maxUsd<=0))throw new Error('Live evaluation requires explicit provider, rates and spend threshold');
  if(mode==='live'&&(!/^https:\/\//.test(rates.source??'')||!Number.isFinite(Date.parse(rates.asOf))||!rates.models||!Object.keys(rates.models).length
   ||Object.values(rates.models).some(rate=>!Number.isFinite(rate.inputPerMillion)||rate.inputPerMillion<0||!Number.isFinite(rate.outputPerMillion)||rate.outputPerMillion<0)))throw new Error('Live pricing needs dated provenance and valid model rates before dispatch');
  const config={...backend('services/config.service.js').DEFAULT_AIPR_CONFIG,review_rules:{version:1,builtin_packs:true,scoped:[]},guidelines:[],security:{...backend('services/config.service.js').DEFAULT_AIPR_CONFIG.security,osv:false,semgrep:false}};
- const cohort={datasetSha256:lock.datasetSha256,runnerSha256:runnerHash(),implementationSha256,lockfileSha256:sha(fs.readFileSync(path.join(root,'package-lock.json'))),mode,providerName,model,contextRecipe:'prepared-v1',rules:'builtin-on-no-dashboard',timeoutMs,pricing:rates,config};
+ const cohort={datasetSha256:lock.datasetSha256,runnerSha256:runnerHash(),implementationSha256,lockfileSha256:sha(fs.readFileSync(path.join(root,'package-lock.json'))),mode,providerName,model,contextRecipe:'prepared-v1',sourceRecipe,rules:'builtin-on-no-dashboard',timeoutMs,pricing:rates,config,
+  spendPolicy:'full-input-no-cache-discount-upper-bound-v1',precedingSpend,...(priorRun?{continuationOf:{runId:priorRun.id,cohortHash:priorRun.cohortHash}}:{})};
  const cohortHash=sha(cohort),selected=lock.cases.slice(0,maxCases);
  const planned=selected.flatMap((item,index)=>(index%2?['investigation','baseline']:['baseline','investigation']).map(variant=>({caseId:item.id,variant,snapshotSha256:item.snapshotSha256,language:item.language})));
  const runFile=path.join(out,'run.json');fs.mkdirSync(out,{recursive:true});
  let run=fs.existsSync(runFile)?read(runFile):{schemaVersion:1,id:crypto.randomUUID(),cohort,cohortHash,startedAt:new Date().toISOString(),planned,requestsChargedUpperBound:0,results:[],scope:'Paired review core over frozen source: baseline prepared context versus production discovery plus bounded investigation. No queues, GitHub delivery or customer data.',qualityEligible:mode==='live'};
+ if(priorRun&&!fs.existsSync(runFile)){
+  if(sha(priorRun.cohort)!==priorRun.cohortHash||['datasetSha256','implementationSha256','lockfileSha256','mode','providerName','model','contextRecipe','rules','timeoutMs','pricing','config'].some(key=>sha(priorRun.cohort[key])!==sha(cohort[key])))throw new Error('Continuation changes review inputs, model or production implementation');
+  const seen=new Set();
+  for(const previous of priorRun.results){
+   const key=previous.caseId+':'+previous.variant;
+   if(seen.has(key)||!planned.some(p=>p.caseId===previous.caseId&&p.variant===previous.variant&&p.snapshotSha256===previous.snapshotSha256))throw new Error('Invalid continuation result');seen.add(key);
+   const result=structuredClone(previous);result.reusedFrom={runId:priorRun.id,cohortHash:priorRun.cohortHash,originalStatus:previous.status};
+   // A post-response cost stop is finalized offline only if EVERY planned group
+   // has a completed receipt. No incomplete/unknown request is ever replayed.
+   if(result.status==='BUDGET_STOP'&&result.reason==='UNCONFIRMED_COST'&&result.coverage&&result.groups.length>0
+    &&new Set(result.groups.map(g=>g.id)).size===result.groups.length
+    &&result.groups.every(g=>g.status==='COMPLETE')&&result.coverage.files.filter(f=>f.groupId).every(f=>f.status==='REVIEWED'&&result.groups.some(g=>g.id===f.groupId))){
+    result.coverage=backend('services/review-groups.js').finishCoverage(result.coverage);
+    result.status=result.coverage.status==='COMPLETE'&&!result.checks?.some(c=>c.status==='DEGRADED')?'COMPLETE':'PARTIAL';delete result.reason;
+   }
+   run.results.push(result);
+  }
+  run.requestsChargedUpperBound=priorRun.requestsChargedUpperBound;
+  run.qualityEligible=false;
+  run.continuationNote='Reused paid receipts from a different orchestration cohort; inputs/model/production config matched. Inspect both cohorts before interpreting comparisons.';
+ }
  if(run.cohortHash!==cohortHash||sha(run.planned)!==sha(planned))throw new Error('Resume settings, source or implementation changed; use a new output directory');
  run.budgetHistory??=[];run.budgetHistory.push({at:new Date().toISOString(),maxRequests,maxUsd});
  const save=()=>writeJson(runFile,run);
@@ -42,7 +65,7 @@ async function runPaired({lock,store,out,backend,provider,mode='mock',model='moc
  const {DiffFilterService}=backend('services/diff-filter.service.js'),grouping=backend('services/review-groups.js');
  const {resolveGroupRules}=backend('services/review-rules/planner.js'),{ruleReceipt}=backend('services/review-rules/resolver.js');
  const {runSecurityProbes}=backend('services/security/run-probes.js'),{deduplicate}=backend('services/ai/finding-dedup.service.js'),{bindFindingAnchors}=backend('services/ai/review-anchors.js');
- const totalCost=()=>{const costs=run.results.map(r=>estimateCost(r.usage,rates));return costs.every(c=>c!==null)?costs.reduce((a,b)=>a+b,0):null;};
+ const totalCost=()=>{const costs=run.results.map(r=>resultSpendBound(r,rates));return costs.every(c=>c!==null)?costs.reduce((a,b)=>a+b,0):null;};
  run.status='RUNNING';delete run.stopReason;save();
  for(const item of planned){
   if(run.results.some(r=>r.caseId===item.caseId&&r.variant===item.variant))continue;
@@ -54,7 +77,7 @@ async function runPaired({lock,store,out,backend,provider,mode='mock',model='moc
   try{
    const filtered=DiffFilterService.filterDiff(snapshot.diff,config);
    result.ignoredFiles=filtered.ignoredFiles;
-   const trial=await trialContext({snapshot,backend,variant:item.variant,config,signal});
+   const trial=await trialContext({snapshot,backend,variant:item.variant,config,signal,source:sourceFactory?await sourceFactory(snapshot):undefined});
    result.contextDiscovery=trial.context?.discovery??null;
    const plan=grouping.planReviewGroups(filtered.filteredDiff,filtered.ignoredFiles,trial.context);
    result.coverage=grouping.coverageForPlan(plan);
@@ -85,7 +108,7 @@ async function runPaired({lock,store,out,backend,provider,mode='mock',model='moc
    result.status=plan.groups.length?'COMPLETE':'SKIPPED';
    if(result.coverage.status!=='COMPLETE'||scan.checks.some(c=>c.status==='DEGRADED'))result.status='PARTIAL';
   }catch(error){result.status=error instanceof BudgetStop?'BUDGET_STOP':'ERROR';result.reason=error.reason??'BENCHMARK_CASE_ERROR';if(error instanceof BudgetStop)run.stopReason=error.reason;}
-  result.durationMs=performance.now()-started;result.costUsd=estimateCost(result.usage,rates);save();if(run.stopReason)break;
+  result.durationMs=performance.now()-started;result.costUsd=estimateCost(result.usage,rates);result.spendUpperBoundUsd=resultSpendBound(result,rates);save();if(run.stopReason)break;
  }
  run.status=!run.stopReason&&run.results.length===run.planned.length?'FINISHED':'PARTIAL';run.finishedAt=new Date().toISOString();save();return run;
 }

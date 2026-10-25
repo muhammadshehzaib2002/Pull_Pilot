@@ -2,7 +2,8 @@
 const {sha,safePath,safeRepo,exactSha,excluded,sensitive}=require('./common.cjs');
 
 function validateSnapshot(snapshot) {
- if(snapshot.schemaVersion!==1||!safeRepo(snapshot.repository)||!exactSha(snapshot.headSha)||!exactSha(snapshot.baseSha)||typeof snapshot.diff!=='string'||Buffer.byteLength(snapshot.diff)>65536||sha(snapshot.diff)!==snapshot.diffSha256||!Array.isArray(snapshot.inventory)||snapshot.inventory.length>1000||!Array.isArray(snapshot.changedPaths)||snapshot.changedPaths.some(p=>!safePath(p)||sensitive(p)))throw new Error('Invalid frozen snapshot');
+ const maxInventory=snapshot.sourceKind==='git-object-v1'?10000:1000;
+ if(snapshot.schemaVersion!==1||!safeRepo(snapshot.repository)||!exactSha(snapshot.headSha)||!exactSha(snapshot.baseSha)||typeof snapshot.diff!=='string'||Buffer.byteLength(snapshot.diff)>65536||sha(snapshot.diff)!==snapshot.diffSha256||!Array.isArray(snapshot.inventory)||snapshot.inventory.length>maxInventory||!Array.isArray(snapshot.changedPaths)||snapshot.changedPaths.some(p=>!safePath(p)||sensitive(p)))throw new Error('Invalid frozen snapshot');
  const paths=new Set();
  for(const file of snapshot.inventory){
   if(!safePath(file.path)||excluded(file.path)||paths.has(file.path)||!exactSha(file.blobSha)||!['100644','100755'].includes(file.mode)||!Number.isSafeInteger(file.size)||file.size<0||file.size>65536)throw new Error('Invalid frozen source inventory');paths.add(file.path);
@@ -40,9 +41,10 @@ function preparedContext(snapshot,backend,config) {
   changedSource:changed.excerpts,changedSourceIncomplete:changed.incomplete,droppedPaths:[],treeTruncated:snapshot.availability.treeTruncated,
   incomplete:snapshot.availability.missingSourceFiles>0};
 }
-async function trialContext({snapshot,backend,variant,config,signal}) {
+async function trialContext({snapshot,backend,variant,config,signal,source:providedSource}) {
  if(!['baseline','investigation'].includes(variant))throw new Error('Invalid trial variant');
- validateSnapshot(snapshot);const source=snapshotSource(snapshot);
+ if(snapshot.sourceKind==='git-object-v1'&&!providedSource)throw new Error('Git-backed snapshot requires its pinned source adapter');
+ validateSnapshot(snapshot);const source=providedSource??snapshotSource(snapshot);
  if(variant==='baseline')return {context:preparedContext(snapshot,backend,config),source};
  const sources=new Map(),imports=new Map();
  const {buildReviewContext}=backend('services/context-builder.js');
