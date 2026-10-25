@@ -177,7 +177,7 @@
       "testTarget": 50,
       "pilotTarget": 4,
       "pilotRepositories": [
-        "swiftlang/swift-argument-parser"
+        "apple/swift-argument-parser"
       ],
       "testRepositories": [
         "swiftlang/swift-syntax",
