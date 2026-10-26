@@ -21,10 +21,10 @@
             "required": ["trigger", "before", "after", "fixPreserves", "references"],
             "properties": {
               "trigger": {"type": "string"}, "before": {"type": "string"}, "after": {"type": "string"}, "fixPreserves": {"type": "string"},
-              "references": {"type": "array", "items": {
+              "references": {"type": "array", "minItems": 1, "maxItems": 1, "items": {
                 "type": "object", "additionalProperties": false,
-                "required": ["path", "side", "lineNumber", "text"],
-                "properties": {"path": {"type": "string"}, "side": {"type": "string", "enum": ["before", "after"]}, "lineNumber": {"type": "integer"}, "text": {"type": "string"}}
+                "required": ["id"],
+                "properties": {"id": {"type": "string", "pattern": "^e1_[a-f0-9]{32}$"}}
               }}
             }
           }

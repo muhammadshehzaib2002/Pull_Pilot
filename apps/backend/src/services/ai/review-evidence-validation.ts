@@ -3,6 +3,7 @@ import { DiffFilterService } from '../diff-filter.service';
 import { contextPromptBundle, type ReviewContext } from './context-prompt';
 import { AiRequestError, type ReviewValidationCode } from './ai-request-policy';
 import type { FindingEvidence } from './finding-taxonomy';
+import { reviewEvidenceReferences } from './review-evidence-references';
 
 const invalid = (code: ReviewValidationCode): never => { throw new AiRequestError('ai-invalid-response', 'AI', undefined, code); };
 const key = (path: string, side: string, line: number) => JSON.stringify([path, side, line]);
@@ -16,6 +17,7 @@ export function validateReviewEvidence(raw: unknown, findings: unknown[], diff: 
   maxContextChars: number): Array<FindingEvidence | undefined> {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !Object.hasOwn(raw, 'schemaVersion')) return findings.map(() => undefined);
   if ((raw as Record<string, unknown>).schemaVersion !== 2 || !Object.hasOwn(raw, 'findings')) invalid('schema');
+  const catalog = reviewEvidenceReferences(diff);
   const lines = new Map<string, string>();
   const changed = new Set<string>();
   const ambiguous = new Set<string>();
@@ -56,6 +58,14 @@ export function validateReviewEvidence(raw: unknown, findings: unknown[], diff: 
     const references: FindingEvidence['references'] = evidence.references.map(ref => {
       if (!ref || typeof ref !== 'object') return invalid('reference-shape');
       const r = ref as Record<string, unknown>;
+      if (Object.hasOwn(r, 'id')) {
+        // Never fall back to model coordinates if an ID is invalid or mixed
+        // with other fields. Resolve source and coordinates exclusively here.
+        if (Object.keys(r).length !== 1 || typeof r.id !== 'string' || !/^e1_[a-f0-9]{32}$/.test(r.id)) return invalid('reference-shape');
+        const resolved = catalog.get(r.id);
+        if (!resolved) return invalid('reference-not-supplied');
+        return { path: resolved.path, side: resolved.side, lineNumber: resolved.lineNumber, sourceLineHash: hash(resolved.text.trim()) };
+      }
       if (typeof r.path !== 'string' || !safePath(r.path) || !Number.isSafeInteger(r.lineNumber) ||
           !['before', 'after', 'head', 'context'].includes(String(r.side)) ||
           typeof r.text !== 'string' || !r.text.trim() || r.text.length > 1024) return invalid('reference-shape');

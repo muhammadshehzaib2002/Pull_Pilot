@@ -45,6 +45,12 @@ affects newly planned jobs, not the frozen choices of jobs already in progress.
    lines may be cited as finding references. Additional code is background.
 6. Existing finding normalization, evidence validation and comment delivery run.
 
+New prompts label added and removed changed lines with server evidence IDs.
+The model selects one ID; PullPilot resolves its path, side, line and source hash.
+Tool reads supply background and cannot create evidence IDs. Existing saved v2
+coordinate citations remain strictly validated. See the
+[implementation plan and verification](review-evidence-reference-plan.md).
+
 There is no shell execution, file editing, arbitrary URL fetching, test execution
 or model-selected repository/ref. Reads recheck job status and active ownership.
 Files must be regular source/contract/documentation blobs from the same commit's

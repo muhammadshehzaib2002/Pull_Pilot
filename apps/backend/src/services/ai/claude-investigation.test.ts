@@ -4,6 +4,7 @@ vi.mock('@anthropic-ai/sdk', () => ({ default: class { messages = { create }; } 
 import { ClaudeProvider } from './providers/claude.provider';
 import { investigationEnabled, type InvestigationOptions } from './investigation-types';
 import { createReviewInvestigationTools } from '../review-investigation-tools';
+import { reviewEvidenceReferences } from './review-evidence-references';
 
 const diff = 'diff --git a/pay.ts b/pay.ts\n--- a/pay.ts\n+++ b/pay.ts\n@@ -1 +1 @@\n-return pay(user.id);\n+return pay();';
 const final = (raw: unknown = { schemaVersion: 2, findings: [] }) => ({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(raw) }], usage: { input_tokens: 100, output_tokens: 20 } });
@@ -116,7 +117,7 @@ describe('hosted Claude investigation loop', () => {
     create.mockResolvedValueOnce(tool()).mockResolvedValueOnce(final({ schemaVersion: 2, findings: [{ filePath: 'pay.ts', lineNumber: 1,
       anchorId: null, anchorText: '', agentType: 'BUG', priority: 'HIGH', issue: 'The changed call drops the required user identifier.', suggestion: 'Keep passing user.id.',
       evidence: { trigger: 'The shown caller passes user.id.', before: 'The identifier was passed.', after: 'The changed call passes no identifier.', fixPreserves: 'Pass the original user identifier.',
-        references: [{ path: 'pay.ts', side: 'after', lineNumber: 1, text: 'return pay();' }] } }] }));
+        references: [{ id: [...reviewEvidenceReferences(diff).values()].find(ref => ref.side === 'after')!.id }] } }] }));
     const result = await new ClaudeProvider('fixture').analyzeCode(diff, [], undefined, { investigation: o.value });
     expect(result).toHaveLength(1);
     expect(result[0]).toMatchObject({ filePath: 'pay.ts', priority: 'HIGH', evidence: { references: [expect.objectContaining({ path: 'pay.ts', lineNumber: 1 })] } });

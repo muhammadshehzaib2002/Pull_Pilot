@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { reviewAnchors, labelledReviewDiff, normalizeAnchoredSuggestions, bindFindingAnchors } from './review-anchors';
 import { normalizeStoredSuggestions, normalizeSuggestions } from './finding-taxonomy';
 import { deduplicate } from './finding-dedup.service';
+import { reviewEvidenceReferences } from './review-evidence-references';
 
 const diff = ['diff --git a/src/old.ts b/src/new.ts', 'similarity index 80%', 'rename from src/old.ts', 'rename to src/new.ts',
   '--- a/src/old.ts', '+++ b/src/new.ts', '@@ -10,3 +20,4 @@', ' context', '-oldValue()',
@@ -18,8 +19,9 @@ describe('server-generated review locations', () => {
     ]);
     expect(new Set(anchors.map(a => a.id)).size).toBe(4);
     const prompt = labelledReviewDiff(diff);
-    expect(prompt).toContain(`[new 21 anchor ${anchor.id}] const displayName = user.name;`);
-    expect(prompt).toContain('[old 11; no inline anchor] oldValue()');
+    const evidence = [...reviewEvidenceReferences(diff).values()];
+    expect(prompt).toContain(`[new 21 anchor ${anchor.id} evidence ${evidence.find(r => r.side === 'after' && r.lineNumber === 21)!.id}] const displayName = user.name;`);
+    expect(prompt).toContain(`[old 11 evidence ${evidence[0].id}; no inline anchor] oldValue()`);
     expect(prompt).toContain('[new 20; context only] context');
   });
   it('resolves matching evidence to real coordinates instead of trusting a neighbouring line number', () => {

@@ -11,6 +11,7 @@ import { DeepSeekProvider } from './deepseek.provider';
 import { OllamaProvider } from './ollama.provider';
 import { GeminiProvider } from './gemini.provider';
 import { reviewAnchors } from '../review-anchors';
+import { reviewEvidenceReferences } from '../review-evidence-references';
 
 const diff = 'diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -1 +21,2 @@\n-old()\n+const name = user.name;\n+log();';
 const anchor = [...reviewAnchors(diff).values()][0]!;
@@ -33,7 +34,8 @@ describe.each(Object.keys(providers) as ProviderName[])('%s review location cont
     expect(output).toEqual([{ filePath: 'a.ts', lineNumber: 21, agentType: 'BUG', priority: 'HIGH',
       issue: 'Null access', suggestion: 'Guard the user', verifiedAnchor: anchor.id }]);
     const request = name === 'Claude' ? claude.mock.calls[0]![0] : name === 'Gemini' ? gemini.mock.calls[0]![0] : chat.mock.calls[0]![0];
-    expect(JSON.stringify(request)).toContain(`[new 21 anchor ${anchor.id}]`);
+    const evidence = [...reviewEvidenceReferences(diff).values()].find(ref => ref.side === 'after' && ref.lineNumber === 21)!;
+    expect(JSON.stringify(request)).toContain(`[new 21 anchor ${anchor.id} evidence ${evidence.id}]`);
     expect(JSON.stringify(output)).not.toContain('anchorText');
   });
   it('does not trust a valid neighbouring label with mismatched source evidence', async () => {

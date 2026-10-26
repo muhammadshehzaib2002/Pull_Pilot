@@ -14,6 +14,7 @@ import { OllamaProvider } from './ollama.provider';
 import { GeminiProvider } from './gemini.provider';
 import { REVIEW_EVIDENCE_RULES } from '../review-evidence';
 import { REVIEW_REASONING_CHECKS } from '../review-reasoning';
+import { reviewEvidenceReferences } from '../review-evidence-references';
 
 const providers = { OpenAI: OpenAiProvider, Claude: ClaudeProvider, Grok: GrokProvider, Groq: GroqProvider, DeepSeek: DeepSeekProvider, Ollama: OllamaProvider, Gemini: GeminiProvider };
 type ProviderName = keyof typeof providers;
@@ -46,6 +47,25 @@ afterEach(() => vi.restoreAllMocks());
 // These tests verify policy delivery and response compatibility, not model accuracy.
 // Accuracy requires fresh live runs and source/contract adjudication.
 describe.each(Object.keys(providers) as ProviderName[])('%s evidence policy', name => {
+  it('resolves an ID-only removed-guard citation and supplies ID instructions to every provider', async () => {
+    const deletion = 'diff --git a/pay.ts b/pay.ts\n--- a/pay.ts\n+++ b/pay.ts\n@@ -1,2 +1 @@\n-verifySignature();\n pay();';
+    const [ref] = reviewEvidenceReferences(deletion).values();
+    const finding = { filePath: 'pay.ts', lineNumber: 1, anchorId: null, anchorText: '', agentType: 'SECURITY', priority: 'HIGH',
+      issue: 'Forged requests can trigger payment.', suggestion: 'Restore verification.',
+      evidence: { trigger: 'A forged request.', before: 'Verification rejects it.', after: 'Payment executes.',
+        fixPreserves: 'Valid requests still execute.', references: [{ id: ref.id }] } };
+    respond(name, { schemaVersion: 2, findings: [finding] });
+    const result = await new providers[name]('test-key').analyzeCode(deletion);
+    expect(result[0].evidence?.references[0]).toMatchObject({ path: 'pay.ts', side: 'before', lineNumber: 1 });
+    expect(result[0]).not.toHaveProperty('verifiedAnchor');
+    expect(JSON.stringify(result)).not.toContain(ref.id);
+    const { system, user } = prompts(name);
+    expect(system).toContain('the server resolves them');
+    expect(user).toContain(`[old 1 evidence ${ref.id}; no inline anchor] verifySignature();`);
+    finding.evidence.references[0].id = 'e1_' + '0'.repeat(32);
+    respond(name, { schemaVersion: 2, findings: [finding] });
+    await expect(new providers[name]('test-key').analyzeCode(deletion)).rejects.toMatchObject({ validationCode: 'reference-not-supplied' });
+  });
   it('validates v2 evidence through the provider and rejects forged source references', async () => {
     const finding = { filePath: 'a.ts', lineNumber: 1, agentType: 'BUG', priority: 'HIGH', issue: 'The new operation breaks a shown requirement.', suggestion: 'Restore the required guard.',
       evidence: { trigger: 'A supported request.', before: 'The guard rejects it.', after: 'The operation executes.',

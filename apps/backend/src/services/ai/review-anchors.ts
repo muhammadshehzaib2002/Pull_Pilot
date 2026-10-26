@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { collectAddedLines } from '../diff-lines';
 import { DiffFilterService } from '../diff-filter.service';
 import { normalizeSuggestions, type AiSuggestion } from './finding-taxonomy';
+import { evidenceLocationKey, reviewEvidenceReferences } from './review-evidence-references';
 
 const ANCHOR = /^a1_[a-f0-9]{32}$/;
 const safePath = (path: string) => path !== 'unknown' && path !== '/dev/null' && !path.startsWith('/') &&
@@ -29,17 +30,24 @@ export function reviewAnchors(diff: string) {
 export function labelledReviewDiff(diff: string) {
   const anchors = reviewAnchors(diff);
   const byLocation = new Map([...anchors.values()].map(a => [locationKey(a.filePath, a.lineNumber), a]));
+  const evidence = new Map([...reviewEvidenceReferences(diff).values()].map(ref => [evidenceLocationKey(ref.path, ref.side, ref.lineNumber), ref.id]));
   return DiffFilterService.splitDiffByFile(diff).map(chunk => {
+    const path = chunk.filename.replace(/^\.\//, '');
+    const oldPath = /^--- a\/(.+)$/m.exec(chunk.content)?.[1].replace(/\r$/, '') ?? path;
     let oldLine = 0, newLine = 0, inHunk = false;
     return chunk.content.split('\n').map(line => {
       const hunk = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line);
       if (hunk) { oldLine = Number(hunk[1]); newLine = Number(hunk[2]); inHunk = true; return line; }
       if (!inHunk || line.startsWith('\\')) return line;
       if (line.startsWith('+')) {
-        const anchor = byLocation.get(locationKey(chunk.filename.replace(/^\.\//, ''), newLine));
-        return `+ [new ${newLine++}${anchor ? ` anchor ${anchor.id}` : ''}] ${line.slice(1)}`;
+        const anchor = byLocation.get(locationKey(path, newLine));
+        const ref = evidence.get(evidenceLocationKey(path, 'after', newLine));
+        return `+ [new ${newLine++}${anchor ? ` anchor ${anchor.id}` : ''}${ref ? ` evidence ${ref}` : ''}] ${line.slice(1)}`;
       }
-      if (line.startsWith('-')) return `- [old ${oldLine++}; no inline anchor] ${line.slice(1)}`;
+      if (line.startsWith('-')) {
+        const ref = evidence.get(evidenceLocationKey(oldPath, 'before', oldLine));
+        return `- [old ${oldLine++}${ref ? ` evidence ${ref}` : ''}; no inline anchor] ${line.slice(1)}`;
+      }
       oldLine++;
       return `  [new ${newLine++}; context only] ${line.slice(1)}`;
     }).join('\n');
