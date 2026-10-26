@@ -1,0 +1,2667 @@
+{
+  "schemaVersion": 1,
+  "secondOpinion": {
+    "status": "COMPLETE",
+    "method": "first 8 PRs by sha256(\"audit-v1:\"+caseId)",
+    "prs": 8,
+    "findings": 9,
+    "sameVerdict": 8,
+    "sameVerdictAndMatch": 7,
+    "rows": [
+      {
+        "caseId": "kestra-io__kestra@3c2a2765fcd06d7fe127e362ddc9a706d4073047",
+        "findingId": "f0",
+        "first": "SUPPORTED",
+        "second": "SUPPORTED",
+        "sameVerdict": true,
+        "sameMatch": true
+      },
+      {
+        "caseId": "keycloak__keycloak@04ad5d530007517b60e2bf8706542556078d17f7",
+        "findingId": "f0",
+        "first": "SUPPORTED",
+        "second": "SUPPORTED",
+        "sameVerdict": true,
+        "sameMatch": true
+      },
+      {
+        "caseId": "keycloak__keycloak@04ad5d530007517b60e2bf8706542556078d17f7",
+        "findingId": "f1",
+        "first": "SUPPORTED",
+        "second": "SUPPORTED",
+        "sameVerdict": true,
+        "sameMatch": true
+      },
+      {
+        "caseId": "keycloak__keycloak@805c204a9dbfb5b8128de8f70c9f3fbd6d6583f9",
+        "findingId": "f0",
+        "first": "SUPPORTED",
+        "second": "SUPPORTED",
+        "sameVerdict": true,
+        "sameMatch": false
+      },
+      {
+        "caseId": "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+        "findingId": "f0",
+        "first": "SUPPORTED",
+        "second": "SUPPORTED",
+        "sameVerdict": true,
+        "sameMatch": true
+      },
+      {
+        "caseId": "mrdoob__three.js@7388f600209ce8a98f7211cd0e93a170b6e98d61",
+        "findingId": "f0",
+        "first": "SUPPORTED",
+        "second": "SUPPORTED",
+        "sameVerdict": true,
+        "sameMatch": true
+      },
+      {
+        "caseId": "mrdoob__three.js@96ab0720fc65368e32ee3f2389cb192f96d8adff",
+        "findingId": "f0",
+        "first": "UNVERIFIABLE",
+        "second": "UNVERIFIABLE",
+        "sameVerdict": true,
+        "sameMatch": true
+      },
+      {
+        "caseId": "google-gemini__gemini-cli@c6e624883852318b71baa2a060c933bb5de591ef",
+        "findingId": "f0",
+        "first": "SUPPORTED",
+        "second": "SUPPORTED",
+        "sameVerdict": true,
+        "sameMatch": true
+      },
+      {
+        "caseId": "vllm-project__vllm@3fe18934d7f33b98812d7402463fe171c24efc77",
+        "findingId": "f0",
+        "first": "SUPPORTED",
+        "second": "UNVERIFIABLE",
+        "sameVerdict": false,
+        "sameMatch": false
+      }
+    ]
+  },
+  "workflow": "CLAUDE_CODE_SESSION_REFERENCE_ASSISTED_ADJUDICATION_V1",
+  "judgeModel": "claude-opus-5-5",
+  "reviewerModel": "gpt-6.1-sol",
+  "status": "FINISHED",
+  "cohortHash": "37b9686e5f08e3935a7549b7943c45b8cf3cf58b531eaccfd52f7aca3164aa9d",
+  "adjudicationRunSha256": "8f9f7236382dd4c14a0a15a295f1aef8fe8d0fe4c3c29fe4e25ca7064b39cb2e",
+  "reviewReportSha256": "d8a76eb55631171918c67e61d34b646a23f6787a68fdb351493637f5a2e11b41",
+  "sourceRebuild": {
+    "method": "benchmarks/aacr/prepare.cjs into a separate store; Codex group IDs (sha256 of each reviewed diff group) reproduced exactly",
+    "casesVerified": 49,
+    "casesNeeded": 49,
+    "diffVariants": {
+      "abbrev8": 18,
+      "stored": 28,
+      "abbrev9": 3
+    }
+  },
+  "casesJudged": 49,
+  "casesFailedValidation": 0,
+  "casesPending": 0,
+  "allCandidates": {
+    "candidates": 68,
+    "matchesKnownIssue": 29,
+    "additionalValid": 31,
+    "duplicates": 1,
+    "falsePositive": 5,
+    "cannotVerify": 2,
+    "notEvaluated": 0
+  },
+  "completedReviewScope": {
+    "prs": 86,
+    "candidates": 62,
+    "matchesKnownIssue": 28,
+    "additionalValid": 28,
+    "duplicates": 1,
+    "falsePositive": 3,
+    "cannotVerify": 2,
+    "notEvaluated": 0,
+    "referenceCommentsInScope": 587,
+    "matchedReferenceComments": 32
+  },
+  "incompleteReviewScope": {
+    "candidates": 6,
+    "matchesKnownIssue": 1,
+    "additionalValid": 3,
+    "duplicates": 0,
+    "falsePositive": 2,
+    "cannotVerify": 0,
+    "notEvaluated": 0
+  },
+  "provisionalMetrics": {
+    "scope": "86 completed reviews only; 20 failed reviews and 90 source-unavailable PRs excluded; duplicates excluded",
+    "precision": {
+      "decidedOnly": 0.9492,
+      "lowerBound": 0.918,
+      "upperBound": 0.9508
+    },
+    "recall": {
+      "referenceComments": 0.0545
+    },
+    "f1": {
+      "decidedOnly": 0.1031,
+      "lowerBound": 0.1029,
+      "upperBound": 0.1031
+    }
+  },
+  "coverage": {
+    "datasetPRs": 196,
+    "sourceUnavailable": 90,
+    "reviewFailed": 20,
+    "reviewComplete": 86
+  },
+  "findings": [
+    {
+      "caseId": "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "tsl/src/hypercore/hypercore_handler.c",
+      "lineNumber": 109,
+      "issue": "The helper ignores the requested lock mode. compress_and_swap_heap now acquires AccessShareLock instead of AccessExclusiveLock, allowing concurrent access during a heap swap; deletion and row-lock paths also lose their requested locks.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r0"
+      ],
+      "rationale": "The new helper hypercore_open_compressed takes a LOCKMODE parameter but hardcodes AccessShareLock in table_open. Callers that previously requested stronger locks now silently get AccessShareLock: compress_and_swap_heap (was AccessExclusiveLock), index_delete_tuples/tuple_delete/decompress_update_segment (were RowExclusiveLock) and tuple_lock (was RowShareLock). Trigger: a heap swap during compression while another session reads or writes the compressed relation. Consequence: the swap no longer excludes concurrent access, and row-modifying paths hold a weaker table lock than PostgreSQL conventions require. Same root cause as r0.",
+      "evidence": [
+        {
+          "path": "tsl/src/hypercore/hypercore_handler.c",
+          "side": "after",
+          "lineNumber": 106,
+          "sourceLineSha256": "8b7738ed6be29c4e4d258a38dd49068439f6ce7c3bc6ce76959e2dabede52647"
+        },
+        {
+          "path": "tsl/src/hypercore/hypercore_handler.c",
+          "side": "after",
+          "lineNumber": 109,
+          "sourceLineSha256": "cf43a823e818f2d3a13c05134fd538ff7429e0ba4908a4dd92a14cdf2fe95b7e"
+        },
+        {
+          "path": "tsl/src/hypercore/hypercore_handler.c",
+          "side": "before",
+          "lineNumber": 2161,
+          "sourceLineSha256": "155ab108a247df8de011958c7ceb4728591a0d62469031b3d8545759ae8806bd"
+        },
+        {
+          "path": "tsl/src/hypercore/hypercore_handler.c",
+          "side": "after",
+          "lineNumber": 2172,
+          "sourceLineSha256": "16f3aedb8587da9f8b76d32f328444b9f5ddc131fdf02e0e2cbed25fd2a9db61"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "mudler__LocalAI@e466450c007539a2b1e4d2951c6756ff004a2b52",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "core/http/endpoints/openai/completion.go",
+      "lineNumber": 173,
+      "issue": "Non-streaming completions with nonzero backend token usage no longer accumulate prompt or completion counts, so the response reports incorrect token usage even when generation succeeds.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r12"
+      ],
+      "rationale": "In the non-streaming completion loop the diff replaces the `totalTokenUsage.Prompt +=` / `Completion +=` lines with timing accumulation. totalTokenUsage is initialised to zero and nothing else adds Prompt/Completion, yet the response usage is still built from totalTokenUsage.Prompt/Completion. So every non-streaming /completions response reports 0 prompt, completion and total tokens, regardless of the backend's counts. Same root cause as r12.",
+      "evidence": [
+        {
+          "path": "core/http/endpoints/openai/completion.go",
+          "side": "before",
+          "lineNumber": 173,
+          "sourceLineSha256": "d0abb4e0430db006b6566ba9a7a96e8830b6c1963b6f71580cd19b700d451ccd"
+        },
+        {
+          "path": "core/http/endpoints/openai/completion.go",
+          "side": "after",
+          "lineNumber": 183,
+          "sourceLineSha256": "ad7e250157c582d740a2513d09fa436edee5fa571471f21ab0905b749c1600be"
+        },
+        {
+          "path": "core/http/endpoints/openai/completion.go",
+          "side": "after",
+          "lineNumber": 163,
+          "sourceLineSha256": "283b8031e8ad62487fde0174b5bbcf8c85e2a3e4376277f91fe4428219b8945a"
+        },
+        {
+          "path": "core/http/endpoints/openai/completion.go",
+          "side": "after",
+          "lineNumber": 189,
+          "sourceLineSha256": "ef23f564da540d038cc8aa9edf54921c702f7b395f127125780e75aaa9bda706"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+      "lineNumber": 84,
+      "issue": "A JSON request containing text and targetLanguage but omitting optional sourceLanguage now returns null instead of translating. Record deserialization leaves the omitted component null, which the new guard rejects despite the documented zh default.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r3"
+      ],
+      "rationale": "The PR adds a sourceLanguage record component declared required=false with a documented default of zh, but apply() now returns null when sourceLanguage has no text. A tool call / JSON payload that supplies only text and targetLanguage (allowed by the schema) is bound through the canonical record constructor, leaving sourceLanguage null, so the request is silently dropped and null is returned. Before the change the source language was always the constant zh and such calls were translated. No code applies the zh default except the text-only constructor. Same root cause as r3 (optional fields omitted -> silent null instead of defaults).",
+      "evidence": [
+        {
+          "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+          "side": "after",
+          "lineNumber": 84,
+          "sourceLineSha256": "7d9397f7fd8f36aa7b115adccb35f65b15039640697f9f74e52a976014c135ef"
+        },
+        {
+          "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+          "side": "after",
+          "lineNumber": 86,
+          "sourceLineSha256": "26c1bf49c1d66d167c227bfa5542e6847cb9b9d5ef65faa4149dc7239a0dd368"
+        },
+        {
+          "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+          "side": "after",
+          "lineNumber": 141,
+          "sourceLineSha256": "296a0455ed64f2b462cb4f714e0c1d09f615df96ad5705ae3c1fb0c68f56f51a"
+        },
+        {
+          "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+          "side": "after",
+          "lineNumber": 142,
+          "sourceLineSha256": "efcd05cfd58b8e27364602ee07ed5c4bd4fb8ec23ff4ce347700da10489d7821"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "mrdoob__three.js@b55b9e97f6d0f5829e4d8fc364949e72b0d9e98c",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "src/renderers/webgpu/nodes/WGSLNodeBuilder.js",
+      "lineNumber": 1903,
+      "issue": "Existing calls such as compute(node, count, [64]) now throw during shader construction, breaking the previously documented one-dimensional workgroup format.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r7"
+      ],
+      "rationale": "Before the change the workgroup size was documented and defaulted as [64] and was simply joined into @workgroup_size, so one-element arrays worked. The head now throws whenever workgroupSize.length !== 3. Trigger: existing code calling compute(node, count, [64]) (or new ComputeNode(..., [64])), which the unchanged third argument still forwards to ComputeNode.workgroupSize. Consequence: shader building throws 'workgroupSize must have 3 elements' and the compute pass cannot run, a backward-compatibility break. Same root cause as r7 (exact-3-element requirement instead of padding shorter arrays).",
+      "evidence": [
+        {
+          "path": "src/renderers/webgpu/nodes/WGSLNodeBuilder.js",
+          "side": "after",
+          "lineNumber": 1903,
+          "sourceLineSha256": "40d694a6cb0a2adecd04a4b76fc0b8a2a1e4b14a1ee1fdcc84199b06a98e80b2"
+        },
+        {
+          "path": "src/renderers/webgpu/nodes/WGSLNodeBuilder.js",
+          "side": "before",
+          "lineNumber": 1901,
+          "sourceLineSha256": "937df85d31704df9459e2f4d8a9ba35995335722d48dd931ba6829f4913c644b"
+        },
+        {
+          "path": "src/nodes/gpgpu/ComputeNode.js",
+          "side": "before",
+          "lineNumber": 25,
+          "sourceLineSha256": "f0ef61190dcafaf9bd5eb9f3a439e6361feff2b8777675c7c96f9e268d518ac3"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "filamentphp__filament@77874d0c3782a257101c3fb578144a6950f3dc9c",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "packages/actions/src/Exports/Jobs/PrepareCsvExport.php",
+      "lineNumber": 79,
+      "issue": "On PostgreSQL, an export ordered first by the qualified primary key and then another column fails: rejecting the first order preserves collection keys, so the nonempty collection has no index 0.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r2"
+      ],
+      "rationale": "On pgsql the collection is built with reject() and unique(), both of which preserve original keys. If orders[0] is the qualified primary key (e.g. orderBy('posts.id') then orderBy('created_at')), reject drops key 0 and leaves key 1. The new branch only checks non-emptiness, then reads $originalOrders[0]['column'], which hits an undefined key (Laravel turns the warning into an ErrorException / null offset), so export preparation fails. The old code never indexed by position; it only iterated. Reference r2 flags the same positional [0] access on the Collection and recommends first()/shift(), which is the fix for this root cause.",
+      "evidence": [
+        {
+          "path": "packages/actions/src/Exports/Jobs/PrepareCsvExport.php",
+          "side": "after",
+          "lineNumber": 72,
+          "sourceLineSha256": "f6029408d300da62f70a945360fae857a10f152f1d75d53bf2eef651487abfe4"
+        },
+        {
+          "path": "packages/actions/src/Exports/Jobs/PrepareCsvExport.php",
+          "side": "after",
+          "lineNumber": 78,
+          "sourceLineSha256": "ff7a510920de486c0995dc0e8229a26465490c29baeeaea31de8b5bb7faa706f"
+        },
+        {
+          "path": "packages/actions/src/Exports/Jobs/PrepareCsvExport.php",
+          "side": "after",
+          "lineNumber": 79,
+          "sourceLineSha256": "62953673a4faaaa999f05c1562bb9416591d675fe006a543a2e497b9a589c7bb"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "immich-app__immich@d38f1f55f42d600d05058e70d6ccee9679623591",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "web/src/service-worker/index.ts",
+      "lineNumber": 47,
+      "issue": "After an authenticated asset is cached, a later session requesting the same URL receives its bytes without server authorization, exposing private photos across sessions in the same browser.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "The new service worker intercepts every GET to /api/assets/<id>/original|thumbnail and answers from the Cache API keyed only by URL, returning the stored body before any network request. Entries are written on every 200 and are only deleted when a new deployment version activates; nothing clears them on logout or checks the current session. So after user A views a private photo, anyone later using the same browser profile (another account, a logged-out session, or a shared-link viewer whose link was revoked) who requests the same URL gets the bytes with no server authorization check. No reference comment raises this cache-isolation issue.",
+      "evidence": [
+        {
+          "path": "web/src/service-worker/index.ts",
+          "side": "after",
+          "lineNumber": 45,
+          "sourceLineSha256": "3fb8c0b1b1baa87f0bdafa1791bf0501f108294b38ca6e8de0cc8807a5c9b418"
+        },
+        {
+          "path": "web/src/service-worker/index.ts",
+          "side": "after",
+          "lineNumber": 47,
+          "sourceLineSha256": "0614190efbf6b70d50d0f04b60234c7c0b590b06e9021b69b738fbf5c3abf910"
+        },
+        {
+          "path": "web/src/service-worker/index.ts",
+          "side": "after",
+          "lineNumber": 60,
+          "sourceLineSha256": "5c3f76fb426635f23b93869330a7625a2911ae6cd450b519209193c22368cdb0"
+        },
+        {
+          "path": "web/src/service-worker/index.ts",
+          "side": "after",
+          "lineNumber": 12,
+          "sourceLineSha256": "c1c5e970fe20c70f8960d2500e284589d9e7cfe695d6f964c90d83af68c334fc"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "dotnet__aspnetcore@0ce67cdee87e9fee014ba95c11e8e36b8913041c",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "src/Shared/HttpSys/NativeInterop/SocketAddress.cs",
+      "lineNumber": 40,
+      "issue": "IPv4 and IPv6 endpoints with ports above 32767 now return negative port numbers. For example, a valid remote port of 50000 becomes -15536, corrupting endpoint information for common ephemeral client ports.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r2"
+      ],
+      "rationale": "IPAddress.NetworkToHostOrder(short) returns a signed short; the implicit widening to the int return type sign-extends. A client ephemeral port such as 50000 (0xC350) byte-swaps to a short with the high bit set and is returned as -15536. The removed code built the port from two bytes masked to 0..65535, so this is a regression introduced by the change, repeated in the IPv6 GetPort. r2 flags the same (short) cast / ports above 32767 root cause.",
+      "evidence": [
+        {
+          "path": "src/Shared/HttpSys/NativeInterop/SocketAddress.cs",
+          "side": "after",
+          "lineNumber": 40,
+          "sourceLineSha256": "f08b55ea8d62cd7053eb94528e76fc57f01ac6b56a1e77981d3803f7d057b2bc"
+        },
+        {
+          "path": "src/Shared/HttpSys/NativeInterop/SocketAddress.cs",
+          "side": "after",
+          "lineNumber": 62,
+          "sourceLineSha256": "52d063214b222677663ba1fe0776f1afcb41a9175264bc755964915905503dd9"
+        },
+        {
+          "path": "src/Shared/HttpSys/NativeInterop/SocketAddress.cs",
+          "side": "before",
+          "lineNumber": 33,
+          "sourceLineSha256": "b1f3f9f234b4d68c29ed44af3e69e026cffaf9fbe0362f603e859f0d877353c3"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "langflow-ai__langflow@9513d152197e5336fbc00eb6b891f1ffb25ad62d",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "src/backend/base/langflow/graph/vertex/base.py",
+      "lineNumber": 637,
+      "issue": "Calling get_result() on a vertex with a flow_id now deadlocks when transaction logging is reached: get_result() already holds self._lock, and the awaited logger tries to acquire that same non-reentrant asyncio.Lock.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r0"
+      ],
+      "rationale": "get_result() acquires self._lock and awaits _get_result(); both the base and ComponentVertex _get_result now await _log_transaction_async whenever flow_id is truthy, and _log_transaction_async now does `async with self._lock`. asyncio.Lock is not reentrant, so the inner acquire waits forever on the lock its own caller holds. Trigger: any get_result() call on a vertex in a graph with a flow_id (built or unbuilt). Consequence: the build hangs; results, the not-built ValueError and cycle defaults never reach the caller. Before the change the helper was synchronous and did not take the lock. Same root cause as r0.",
+      "evidence": [
+        {
+          "path": "src/backend/base/langflow/graph/vertex/base.py",
+          "side": "after",
+          "lineNumber": 621,
+          "sourceLineSha256": "5ef3d4ffa818ae1fc2233c1aaa38a3e01c784fcb0e777953377968f854b3bb4a"
+        },
+        {
+          "path": "src/backend/base/langflow/graph/vertex/base.py",
+          "side": "after",
+          "lineNumber": 622,
+          "sourceLineSha256": "51b4f2c7a0a714cb1c0d844a5e8e2383b00c4e6b8ed5f8cd37f2968c150ee57e"
+        },
+        {
+          "path": "src/backend/base/langflow/graph/vertex/base.py",
+          "side": "after",
+          "lineNumber": 637,
+          "sourceLineSha256": "3c40beae85f40df68ecfa80306c2e1b1e08d6187a22c3f06c3109d141f589635"
+        },
+        {
+          "path": "src/backend/base/langflow/graph/vertex/base.py",
+          "side": "after",
+          "lineNumber": 683,
+          "sourceLineSha256": "49258cc559ec262a217938008fd9841c941021d4a0f95a928bdfa5fbe1fa2ea3"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "openai__codex@8c952af20fe791cc0c5d0a59089d3329968b4373",
+      "reviewStatus": "ERROR",
+      "findingId": "f0",
+      "filePath": "codex-rs/core/src/client_common.rs",
+      "lineNumber": 202,
+      "issue": "Compiling the core tests fails with E0063: both ResponsesApiRequest test initializers omit the still-required store field, blocking the test suite.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "ResponsesApiRequest still declares `pub(crate) store: bool` (only its doc comment was removed), but the PR deleted `store: true` from both test struct literals in serializes_text_verbosity_when_set and omits_text_when_not_set. Neither literal uses `..Default::default()` and the struct derives only Debug and Serialize, so `cargo test` for codex-core fails with a missing-field error (E0063) and the module's tests cannot run. None of the references describe this; they cover comment style and serde id handling.",
+      "evidence": [
+        {
+          "path": "codex-rs/core/src/client_common.rs",
+          "side": "after",
+          "lineNumber": 128,
+          "sourceLineSha256": "ee1e82cf769a2b840eddc74d69d24fdd74c52d1b44bf1ea2d6343d1a5d6b9cd1"
+        },
+        {
+          "path": "codex-rs/core/src/client_common.rs",
+          "side": "before",
+          "lineNumber": 202,
+          "sourceLineSha256": "b472b567ddd0adcf7c9b167a950600b08efb14be388a13e35556d4ec9cc398da"
+        },
+        {
+          "path": "codex-rs/core/src/client_common.rs",
+          "side": "after",
+          "lineNumber": 190,
+          "sourceLineSha256": "9635603d1d76676bba32d4f48dd2d08f98a7d3051047bb223773a2ba8527c9ad"
+        },
+        {
+          "path": "codex-rs/core/src/client_common.rs",
+          "side": "after",
+          "lineNumber": 219,
+          "sourceLineSha256": "9635603d1d76676bba32d4f48dd2d08f98a7d3051047bb223773a2ba8527c9ad"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "bitcoin__bitcoin@e98c51fcce9ae3f441a416cab32a5c85756c6c64",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "src/init.cpp",
+      "lineNumber": 1599,
+      "issue": "On UNIX-socket builds, a previously supported proxy path such as -proxy=unix:/tmp/tor=socket now fails startup: the filename suffix is interpreted as a network name.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r1"
+      ],
+      "rationale": "Every -proxy value is now split at the LAST '=' unconditionally. Before, the whole -proxy string was passed to IsUnixSocketPath/Proxy, so a unix:<path> whose path contains '=' (e.g. unix:/tmp/tor=socket) worked. Now proxy_str becomes unix:/tmp/tor and net_str becomes 'socket', which matches none of ipv4/ipv6/tor/onion/cjdns, so AppInitMain returns the 'Unrecognized network' InitError and the node refuses to start. CheckHostPortOptions does not catch it because it still sees a unix: prefix. This is a concrete backward-compat regression; r1 describes the same root cause (stripping from the last '=' even when it is part of a unix path) and fix (only strip a recognized network suffix).",
+      "evidence": [
+        {
+          "path": "src/init.cpp",
+          "side": "after",
+          "lineNumber": 1599,
+          "sourceLineSha256": "e0be53b673c9a05200ef252a520d365b7aab4399720aef09079b7c2c052ecc30"
+        },
+        {
+          "path": "src/init.cpp",
+          "side": "after",
+          "lineNumber": 1600,
+          "sourceLineSha256": "303d0100fb5831fa67884d5d621d1fcae84232c3c07b443791451151e584de86"
+        },
+        {
+          "path": "src/init.cpp",
+          "side": "after",
+          "lineNumber": 1636,
+          "sourceLineSha256": "ad60fa9e28512497870565afa243ebd963bbfcbb90a1b19dcdcfe0be9d0dcc60"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "server/create.go",
+      "lineNumber": 58,
+      "issue": "A request with a valid model name but neither from nor files now returns \"unknown type\" instead of the specific missing-source error: normalization converts an absent Files map into a non-nil map and bypasses the missing-source branch.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "Files is `map[string]string json:\"files,omitempty\"`, so an absent field stays nil. The new code always does `files := make(...)` and `r.Files = files`, so r.Files is non-nil even when the client sent no files. With From empty, the handler now goes into the `else if r.Files != nil` branch and calls convertModelFromFiles on an empty map, so the errNeitherFromOrFiles branch can never run. The client gets a conversion error instead of the specific 'neither from or files' message. The exact replacement error comes from detectModelTypeFromFiles, which is not shown, but losing the missing-source error is proven. No reference covers this.",
+      "evidence": [
+        {
+          "path": "server/create.go",
+          "side": "after",
+          "lineNumber": 50,
+          "sourceLineSha256": "b7031b0fa48cf729a47acbf7023cf82db44b480c8dd0588baedd112804e9cde1"
+        },
+        {
+          "path": "server/create.go",
+          "side": "after",
+          "lineNumber": 58,
+          "sourceLineSha256": "7755f089dc4e5a717995edac6421b0ec196323587056f350a60014b0dccb95c8"
+        },
+        {
+          "path": "server/create.go",
+          "side": "after",
+          "lineNumber": 97,
+          "sourceLineSha256": "9add2a18639b68982cdec33a385b483107bf50754b28b3d5c2633ee0ebe0b55f"
+        },
+        {
+          "path": "server/create.go",
+          "side": "after",
+          "lineNumber": 110,
+          "sourceLineSha256": "a35165e14011426dd1dd3e61a62df4b08be380e2dd75c68188a374857e4f008b"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "bluewave-labs__Checkmate@32b54ddf11ea27b8ed85d2139fe38e0dcb7f3d43",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "client/src/Pages/Incidents/Components/IncidentTable/index.jsx",
+      "lineNumber": 28,
+      "issue": "Changing the number of incident rows changes DataTable's hook call sequence: GetTooltip calls useTheme but is invoked directly inside data.map. This violates React's hook ordering and produces hook-order warnings when rows are added.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r2"
+      ],
+      "rationale": "IncidentTable passes GetTooltip, which calls useTheme(), as config.tooltipContent, and DataTable invokes it as a plain function (config.tooltipContent(row)) inside data.map during DataTable's own render. Each row therefore adds a hook call to DataTable, so the hook sequence depends on the row count (empty list vs. N incidents, page changes). This breaks the Rules of Hooks and makes React report a hook-order change in development when the row count changes. r2 describes the same root cause (GetTooltip uses useTheme without being a component, violating the rules of hooks). r1 is only a naming-convention comment.",
+      "evidence": [
+        {
+          "path": "client/src/Pages/Incidents/Components/IncidentTable/index.jsx",
+          "side": "after",
+          "lineNumber": 28,
+          "sourceLineSha256": "716ff4eeced56427cc0347a48395a9cbf3d73c2efaec05cfbce2f14434d3b4eb"
+        },
+        {
+          "path": "client/src/Pages/Incidents/Components/IncidentTable/index.jsx",
+          "side": "after",
+          "lineNumber": 239,
+          "sourceLineSha256": "8ad21deb29adc01cbaa6d54570e10c160257518f1ac59898c4dccdc0ca7d40ca"
+        },
+        {
+          "path": "client/src/Components/Table/index.jsx",
+          "side": "after",
+          "lineNumber": 113,
+          "sourceLineSha256": "bb9e62f4da56fa14468c3b439d08bcbf1d2615df02b838c703f3bbb39c0d103c"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "bluewave-labs__Checkmate@32b54ddf11ea27b8ed85d2139fe38e0dcb7f3d43",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f1",
+      "filePath": "client/src/Pages/Incidents/Components/IncidentTable/index.jsx",
+      "lineNumber": 239,
+      "issue": "When checks is empty and checksCount is 0, the incident table now displays a blank empty-state row instead of \"No data\": the supplied config replaces the default config and omits emptyView.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "DataTable's emptyView default lives only in the default value of the config prop. IncidentTable previously passed no config and so got \"No data\"; it now passes config={{ tooltipContent: GetTooltip }}, which replaces the whole default object. When checks is empty and checksCount is defined (only undefined triggers the GenericFallback at A230), DataTable renders the empty row with {config.emptyView}, which is now undefined, so the table shows a blank row instead of \"No data\". Concrete UI regression introduced by this change; no reference discusses it.",
+      "evidence": [
+        {
+          "path": "client/src/Components/Table/index.jsx",
+          "side": "after",
+          "lineNumber": 43,
+          "sourceLineSha256": "c3b4e4c8767444321ce4d0dec842f8f71223b3346ca5a75765318837d2eaaa65"
+        },
+        {
+          "path": "client/src/Components/Table/index.jsx",
+          "side": "after",
+          "lineNumber": 44,
+          "sourceLineSha256": "25272304a912206629c24f7c0d224f13604f0053c3414d5f199618d7c534fda5"
+        },
+        {
+          "path": "client/src/Components/Table/index.jsx",
+          "side": "after",
+          "lineNumber": 99,
+          "sourceLineSha256": "cb9722c0784de7c875b1dc0e4b6fdb4c5e6bbe40c1c1f8aae9ff789add917f45"
+        },
+        {
+          "path": "client/src/Pages/Incidents/Components/IncidentTable/index.jsx",
+          "side": "after",
+          "lineNumber": 239,
+          "sourceLineSha256": "8ad21deb29adc01cbaa6d54570e10c160257518f1ac59898c4dccdc0ca7d40ca"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "bluewave-labs__Checkmate@32b54ddf11ea27b8ed85d2139fe38e0dcb7f3d43",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f2",
+      "filePath": "server/src/db/mongo/migration/0001_migrateStatusWindowThreshold.js",
+      "lineNumber": 4,
+      "issue": "A stored threshold of 0.005 becomes 0.5 on first startup and 50 on the next. Because migrations run on every connection, converted percentages below 1 are converted again, changing the configured threshold.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "runMigrations() is now awaited inside MongoDB.connect, so the migration runs on every connection/startup, and it selects legacy rows purely by magnitude (statusWindowThreshold < 1) and multiplies by 100 with no completion marker. A legacy fraction below 0.01 (e.g. 0.005, allowed by the plain Number schema field) becomes 0.5 on the first start, still matches $lt: 1, and becomes 50 on the next start. The configured threshold silently changes by 100x, changing when monitors go down/recover. Non-idempotent migration introduced by this PR. r11 only raises running on every connection as a performance concern, not the repeated conversion, so it is not matched.",
+      "evidence": [
+        {
+          "path": "server/src/db/mongo/migration/0001_migrateStatusWindowThreshold.js",
+          "side": "after",
+          "lineNumber": 4,
+          "sourceLineSha256": "059b730d44d0499a40679b81020c8382bd5b71fd7d4e71efe1c3190d388fa561"
+        },
+        {
+          "path": "server/src/db/mongo/migration/0001_migrateStatusWindowThreshold.js",
+          "side": "after",
+          "lineNumber": 6,
+          "sourceLineSha256": "cd20f9025756640254540be728106c153d018b5348500d3b85d5b803e77b0469"
+        },
+        {
+          "path": "server/src/db/mongo/MongoDB.js",
+          "side": "after",
+          "lineNumber": 69,
+          "sourceLineSha256": "3f6ae4c1493c425c4f843631f30af0c1c7f0be2415e65c890bc30b00189a545a"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "bluewave-labs__Checkmate@32b54ddf11ea27b8ed85d2139fe38e0dcb7f3d43",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f3",
+      "filePath": "server/src/service/infrastructure/networkService.js",
+      "lineNumber": 163,
+      "issue": "When both expectedValue and jsonPath are configured, the new expected-value branch always returns before JSON-path processing. Matching now uses the whole payload and ignores the configured path, potentially marking a healthy monitor down.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "Previously, when expectedValue was set the function fell through to the jsonPath branch (JSON check + jmespath evaluation) and kept status = response.ok. Now any truthy expectedValue enters the new block, which compares against the whole payload and returns in both outcomes, so the jsonPath block is unreachable when both are set. For a JSON response the payload is a parsed object: equal is always false, regex tests \"[object Object]\", and include throws. A monitor configured with jsonPath + expectedValue whose selected value matches is therefore reported down with code 500. r21/r24 discuss structure and the string type check, not skipping jsonPath, so they are not matched.",
+      "evidence": [
+        {
+          "path": "server/src/service/infrastructure/networkService.js",
+          "side": "after",
+          "lineNumber": 156,
+          "sourceLineSha256": "7e61d2bcebf015acc02d61f582390ef4f5b0c6e70eca35b9d9e6f2fdf67f5c25"
+        },
+        {
+          "path": "server/src/service/infrastructure/networkService.js",
+          "side": "after",
+          "lineNumber": 158,
+          "sourceLineSha256": "2718b32dd1442e521a8fd93db2ab3c8e1e5448bb7f3c6918d7f24248004f5ea9"
+        },
+        {
+          "path": "server/src/service/infrastructure/networkService.js",
+          "side": "after",
+          "lineNumber": 167,
+          "sourceLineSha256": "912a5e1d08cf2fb3836d08323b9c96b92ab2292a64eced23a39c8351e0012af7"
+        },
+        {
+          "path": "server/src/service/infrastructure/networkService.js",
+          "side": "after",
+          "lineNumber": 171,
+          "sourceLineSha256": "83d7fe78b5ded6f4fe21e27e49d9cae83c28ad6ba46ee2a3f527400a0dc5381f"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "bluewave-labs__Checkmate@32b54ddf11ea27b8ed85d2139fe38e0dcb7f3d43",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f4",
+      "filePath": "server/src/service/infrastructure/networkService.js",
+      "lineNumber": 305,
+      "issue": "A valid container ID prefix that also equals that container's name now produces an ambiguous-match failure. Both matches identify the same container, but counting match types reports the running container as down.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "The ambiguity check counts match methods, not distinct containers. If monitor.url equals a container's name and is also a prefix of that same container's ID, exactNameMatch and partialIdMatch are both set (exactIdMatch is not), matchTypes has two entries, and the function returns status false before inspecting the container, even though both methods identify one container. Before the change a valid prefix just inspected the container. The trigger needs a name that is a hex prefix of its own ID (uncommon but valid), and the consequence is a running container reported down. r27 says the check can never fire, and r28 is about the status overwrite, so neither matches.",
+      "evidence": [
+        {
+          "path": "server/src/service/infrastructure/networkService.js",
+          "side": "after",
+          "lineNumber": 302,
+          "sourceLineSha256": "21f4299ed5ff4a87cc1c896fd80cd6f1b68ceb04b89346ffd60465edc4686e1e"
+        },
+        {
+          "path": "server/src/service/infrastructure/networkService.js",
+          "side": "after",
+          "lineNumber": 303,
+          "sourceLineSha256": "917296e5dd55182e6fc8415415f156382fb8b24b709552d3f9cab3ed8c44931a"
+        },
+        {
+          "path": "server/src/service/infrastructure/networkService.js",
+          "side": "after",
+          "lineNumber": 305,
+          "sourceLineSha256": "3b93dd864650bc47ec7023c64c394c67c413acff5b9ce70e6ace29f1ed2b93e1"
+        },
+        {
+          "path": "server/src/service/infrastructure/networkService.js",
+          "side": "after",
+          "lineNumber": 313,
+          "sourceLineSha256": "daf0584dbeaf85dbb0c605f257d584b149bd7a84b671be680ad637f9a4a2dfb8"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "vllm-project__vllm@075f1b5b8015e343f25b45d36ccff571cb39739b",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "vllm/v1/core/kv_cache_manager.py",
+      "lineNumber": 438,
+      "issue": "A failed allocation with free cached prefix blocks changes their eviction order: a queue [A,B,C] becomes [C,A,B] after touching and undoing A,B. Subsequent allocations evict C first despite the failed request acquiring no blocks.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r2"
+      ],
+      "rationale": "allocate_slots now touches prefix-hit blocks before the capacity check. _touch removes ref_cnt==0 blocks from wherever they sit in the free queue; if the check then fails, _untouch appends them to the tail. A free queue [A,B,C] with hits A,B therefore becomes [C,A,B], so the next _get_new_blocks popleft evicts C instead of A even though the failed request took nothing. The old code checked capacity (subtracting evictable computed blocks) before touching, leaving the queue untouched. A waiting request retried every step keeps reshuffling eviction order. Same root cause as r2 (untouch appends to the end of the free queue, breaking LRU order).",
+      "evidence": [
+        {
+          "path": "vllm/v1/core/kv_cache_manager.py",
+          "side": "after",
+          "lineNumber": 148,
+          "sourceLineSha256": "04f197abfaaaa24d40d6b191f355ef0fb20e757d1c537e7af7d7d52ce7d53aac"
+        },
+        {
+          "path": "vllm/v1/core/kv_cache_manager.py",
+          "side": "after",
+          "lineNumber": 165,
+          "sourceLineSha256": "47ddb101a6d8d3fb2bdfb28215e5e621edc8d5672b17547551e14407915df2ce"
+        },
+        {
+          "path": "vllm/v1/core/kv_cache_manager.py",
+          "side": "after",
+          "lineNumber": 438,
+          "sourceLineSha256": "222ce063d324ffe0e81ed1ffbe97ddd54b1f2397316f17904c0ea7c6125ca02e"
+        },
+        {
+          "path": "vllm/v1/core/kv_cache_manager.py",
+          "side": "after",
+          "lineNumber": 358,
+          "sourceLineSha256": "e267fdc687af0ebbacc2ad2ad9c10af26bc13ab45ef1f10a8af8c0a62cc58135"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "CherryHQ__cherry-studio@5644b00b87e07fa1acd84d4ec93f9f2fb1205090",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "src/renderer/src/middleware/extractReasoningMiddleware.ts",
+      "lineNumber": 95,
+      "issue": "When a text stream ends with a partial tag prefix, such as `answer <` with tagName `think`, the middleware silently drops the trailing `<` because the retained buffer is never flushed.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r9"
+      ],
+      "rationale": "For text 'answer <' with tagName think, getPotentialStartIndex returns the index of the trailing '<' because it is a prefix of '<think>'. The middleware publishes only 'answer ', keeps '<' in buffer and breaks. The TransformStream defines only transform and no flush, so when the source stream closes the buffered '<' (or any partial tag prefix such as '<thi') is never emitted. Consequence: trailing literal text is silently lost from the streamed answer. Same root cause as r9 (no flush of the remaining buffer at stream end).",
+      "evidence": [
+        {
+          "path": "src/renderer/src/middleware/extractReasoningMiddleware.ts",
+          "side": "after",
+          "lineNumber": 82,
+          "sourceLineSha256": "eb4bdbd545c65938ac9116d1a1cac50c88537a9a3a3ab8336cbe7ff897aa7c5d"
+        },
+        {
+          "path": "src/renderer/src/middleware/extractReasoningMiddleware.ts",
+          "side": "after",
+          "lineNumber": 95,
+          "sourceLineSha256": "7918d761bdcf45be6d435f07c7a73aa6e17fd4201d4fe1aaf552ead38c2a6e4f"
+        },
+        {
+          "path": "src/renderer/src/middleware/extractReasoningMiddleware.ts",
+          "side": "after",
+          "lineNumber": 56,
+          "sourceLineSha256": "8b175bda5f375b7bb59850dbfffbeb4da146bf79595a68fdb3b4e0ab5308cace"
+        },
+        {
+          "path": "src/renderer/src/middleware/extractReasoningMiddleware.ts",
+          "side": "after",
+          "lineNumber": 58,
+          "sourceLineSha256": "f9ae5a3703e90a41f03191a23bed01305df3c0369d3f50a2cae50395d2ff3c23"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "CherryHQ__cherry-studio@5644b00b87e07fa1acd84d4ec93f9f2fb1205090",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f1",
+      "filePath": "src/renderer/src/providers/AiProvider/OpenAIProvider.ts",
+      "lineNumber": 534,
+      "issue": "When an ordinary response ends with a partial opening tag such as '<think', the new middleware retains that suffix without flushing it. TEXT_COMPLETE and tool processing receive truncated content.",
+      "verdict": "SUPPORTED",
+      "outcome": "DUPLICATE",
+      "duplicateOf": "f0",
+      "matchedReferenceIds": [
+        "r9"
+      ],
+      "rationale": "OpenAIProvider pipes every content delta through extractReasoningMiddleware. If the final content delta ends with '<think', the middleware buffers that suffix; the following 'finish' chunk is not a text-delta, so it is enqueued immediately, and the buffer is never flushed. The finish case then emits TEXT_COMPLETE with `content` missing the suffix and runs processToolUses on truncated text. Before the change delta.content was appended verbatim. This is the same root cause as f0 (unflushed partial-tag buffer), observed at the provider's TEXT_COMPLETE, so it is marked a duplicate; it also matches r9.",
+      "evidence": [
+        {
+          "path": "src/renderer/src/providers/AiProvider/OpenAIProvider.ts",
+          "side": "after",
+          "lineNumber": 534,
+          "sourceLineSha256": "cca53cff1e5f2818b3a82d0ecb2403cd7fd63cd367f93cb3a814fc112f0850fb"
+        },
+        {
+          "path": "src/renderer/src/providers/AiProvider/OpenAIProvider.ts",
+          "side": "after",
+          "lineNumber": 593,
+          "sourceLineSha256": "f5a93206a7ada9dcc24d7068834357e961140ec43e6f1a7a1c34f39fa88b4b8d"
+        },
+        {
+          "path": "src/renderer/src/middleware/extractReasoningMiddleware.ts",
+          "side": "after",
+          "lineNumber": 59,
+          "sourceLineSha256": "91543c821fd1acfeefb4f3139c0df398f7c3d8882794004cf7248355f18f6a34"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "CherryHQ__cherry-studio@5644b00b87e07fa1acd84d4ec93f9f2fb1205090",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f2",
+      "filePath": "src/renderer/src/providers/AiProvider/OpenAIProvider.ts",
+      "lineNumber": 641,
+      "issue": "Pausing a streaming completion now ends the generator without emitting BLOCK_COMPLETE. Moving finalization into the finish case removes the completion notification previously sent for the accumulated partial response.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "In the head, the pause check lives in openAIChunkToTextDelta and simply breaks, ending the generator without yielding a 'finish' chunk. processToolUses and the BLOCK_COMPLETE onChunk now run only inside case 'finish', so when CHAT_COMPLETION_PAUSED is set mid-stream the consumer loop just ends and neither runs. Before the change the loop broke and execution fell through to processToolUses(content, idx) and the BLOCK_COMPLETE emission with usage/metrics for the partial response. Consequence: a paused (or finish_reason-less) stream never sends BLOCK_COMPLETE, a regression of the previous finalization behavior. No reference describes this root cause.",
+      "evidence": [
+        {
+          "path": "src/renderer/src/providers/AiProvider/OpenAIProvider.ts",
+          "side": "after",
+          "lineNumber": 515,
+          "sourceLineSha256": "5005784eac025f84a0d6fb13629d08e1b790229a93af4912f7e2dcb5e8b749d8"
+        },
+        {
+          "path": "src/renderer/src/providers/AiProvider/OpenAIProvider.ts",
+          "side": "after",
+          "lineNumber": 639,
+          "sourceLineSha256": "3f41db0868e05832dcda727f1dd48a91f23a59e90f0bc493c29e23b1d1d83610"
+        },
+        {
+          "path": "src/renderer/src/providers/AiProvider/OpenAIProvider.ts",
+          "side": "before",
+          "lineNumber": 696,
+          "sourceLineSha256": "9f666a696252a650ff685a7650b1c4ca5ad665ca49c72c4dce60b4a9f4a6d258"
+        },
+        {
+          "path": "src/renderer/src/providers/AiProvider/OpenAIProvider.ts",
+          "side": "before",
+          "lineNumber": 700,
+          "sourceLineSha256": "682dac7cfe7fd8d512ce11ce208a115b16126467c9d94f11ddb080d2fc035548"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "valkey-io__valkey@1379171021c18b009fa02c42088e82caf0e33203",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "src/valkey-benchmark.c",
+      "lineNumber": 2079,
+      "issue": "When --rdma selects an RDMA endpoint and the fcall test runs, function setup still connects over TCP. Setup fails if that endpoint does not accept TCP, preventing the RDMA benchmark from running.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "In standalone mode with --rdma, the PR treats the configured host:port as an RDMA endpoint: getServerConfig and every benchmark client connect with config.rdma. The fcall setup connection, however, hardcodes rdma=0, so valkeyConnectWrapper uses VALKEY_OPTIONS_SET_TCP against that same host:port. Trigger: `valkey-benchmark --rdma -p <rdma-port> -t fcall` where the server's RDMA listener port has no TCP listener (e.g. rdma-port differs from port). Consequence: getValkeyContext fails and the benchmark exits(1) before any RDMA measurement. No reference describes this; r5/r6 are about parameter style and documentation.",
+      "evidence": [
+        {
+          "path": "src/valkey-benchmark.c",
+          "side": "after",
+          "lineNumber": 2079,
+          "sourceLineSha256": "e6174c06c05290c09da82268393e1e6a5f504b2ce5dda8cbf1870354c4062f25"
+        },
+        {
+          "path": "src/valkey-benchmark.c",
+          "side": "after",
+          "lineNumber": 1842,
+          "sourceLineSha256": "5e6aa9899a7da7d6d939969634b86d67d70748ebc4415fbb466a738527ee7f10"
+        },
+        {
+          "path": "src/valkey-benchmark.c",
+          "side": "after",
+          "lineNumber": 661,
+          "sourceLineSha256": "c28a8d05d97a28ca68c829981364e43df48ce04d344efed1d8b7f4f37660d1f2"
+        },
+        {
+          "path": "src/cli_common.c",
+          "side": "after",
+          "lineNumber": 440,
+          "sourceLineSha256": "5f666d9b94aef5783e194143fa478d34d01d6b73c87cd03ced788136f60e6f94"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "comfyanonymous__ComfyUI@b55c2247654476fbc744e572ba7a834fd9378745",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "comfy/clip_model.py",
+      "lineNumber": 108,
+      "issue": "With DirectML enabled and multiple input tokens, the causal mask's upper triangle contains uninitialized values instead of blocking future tokens. Text attention can read future tokens or propagate NaNs, corrupting embeddings.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r0"
+      ],
+      "rationale": "The DirectML branch allocates the causal mask with torch.empty and immediately calls triu_(1) without any fill. triu_(1) only zeroes the diagonal and lower triangle; the upper triangle keeps whatever uninitialized memory torch.empty returned. Before the change the whole tensor was filled with -finfo.max first. Trigger: DirectML enabled and sequence length > 1 (always for CLIP's 77 tokens). Consequence: future-token positions are not masked (or contain garbage/NaN/inf), so the mask added to attention corrupts CLIP text embeddings. Same root cause as r0 (uninitialized DirectML causal mask producing broken generations).",
+      "evidence": [
+        {
+          "path": "comfy/clip_model.py",
+          "side": "after",
+          "lineNumber": 108,
+          "sourceLineSha256": "7b130e3411d80f544b306a7ad704cbf2a75e4286b8b09493bc36c554f32e4243"
+        },
+        {
+          "path": "comfy/clip_model.py",
+          "side": "before",
+          "lineNumber": 107,
+          "sourceLineSha256": "1d051b111278484c2a1deed098419ade0f985d545bdf34c8394455679eb09c31"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@4b7637fb17fb0f937d67f12a63f3f370a3343117",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "pkg/remote/fileshare/s3fs/s3fs.go",
+      "lineNumber": 725,
+      "issue": "Recursive deletion of an S3 prefix containing more than 1,000 objects now sends every key in one DeleteObjects request, exceeding S3's 1,000-key limit. The request fails and no objects are deleted.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "Before, recursive Delete made one ListObjectsV2 call (at most 1,000 keys) and deleted that page. Now listFilesPrefix pages through every result and appends all keys to one slice, which is sent in a single DeleteObjects call. S3's DeleteObjects accepts at most 1,000 keys per request, so for a prefix with more than 1,000 objects the request is rejected and nothing is deleted (e.g. Move of a large directory leaves the source in place and returns an error). r11 is about a suspected merge-leftover return statement, a different issue.",
+      "evidence": [
+        {
+          "path": "pkg/remote/fileshare/s3fs/s3fs.go",
+          "side": "after",
+          "lineNumber": 720,
+          "sourceLineSha256": "06adf157aa6d14aec9a6d4fc577e6c0a512145b628bc8131ef97962016c30577"
+        },
+        {
+          "path": "pkg/remote/fileshare/s3fs/s3fs.go",
+          "side": "after",
+          "lineNumber": 725,
+          "sourceLineSha256": "5df3816e67ecdc6720a3a0397e8b9f78455478d7125d33ec6e4bd5ec9b0a6ad3"
+        },
+        {
+          "path": "pkg/remote/fileshare/s3fs/s3fs.go",
+          "side": "after",
+          "lineNumber": 737,
+          "sourceLineSha256": "46af4cf6daa39c6d854fae1dd2797667ab4faaa0c0bf9677e5c05db0c004aa84"
+        },
+        {
+          "path": "pkg/remote/fileshare/s3fs/s3fs.go",
+          "side": "before",
+          "lineNumber": 738,
+          "sourceLineSha256": "32726399475e3fb6af977d47322ceff0fca8772fca1bc86d6e579227e0df6682"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "mrdoob__three.js@7388f600209ce8a98f7211cd0e93a170b6e98d61",
+      "reviewStatus": "ERROR",
+      "findingId": "f0",
+      "filePath": "src/cameras/PerspectiveCamera.js",
+      "lineNumber": 116,
+      "issue": "The new annotations tell callers to pass numbers for minTarget and maxTarget, but getViewBounds calls .set() on both. Following the documented signature throws a TypeError.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r0"
+      ],
+      "rationale": "The diff adds @param {number} for minTarget and maxTarget on getViewBounds, but the body calls minTarget.set(...) and maxTarget.set(...).multiplyScalar(...), i.e. they are Vector2 output targets (getViewSize also passes _minTarget/_maxTarget and calls target.subVectors on them). A caller or type tooling following the new annotation would pass numbers and hit a TypeError (number has no .set). The defect is low severity (documentation), but it is newly introduced by this change and concrete. r0 reports the same wrong {number} type for minTarget/maxTarget and asks for {Vector2}.",
+      "evidence": [
+        {
+          "path": "src/cameras/PerspectiveCamera.js",
+          "side": "after",
+          "lineNumber": 116,
+          "sourceLineSha256": "7e9c83c004372931e46bd04d0e52381072e9762bebf209a9fa9a41482b6d9342"
+        },
+        {
+          "path": "src/cameras/PerspectiveCamera.js",
+          "side": "after",
+          "lineNumber": 117,
+          "sourceLineSha256": "ae31a05877c1a519d0374052cdf09a51f42a00a5778b658c0c1553e422541a16"
+        },
+        {
+          "path": "src/cameras/PerspectiveCamera.js",
+          "side": "after",
+          "lineNumber": 123,
+          "sourceLineSha256": "7d18903130f752635cccdfe8549c242a78524b93dd279ad124430a65425dcc49"
+        },
+        {
+          "path": "src/cameras/PerspectiveCamera.js",
+          "side": "after",
+          "lineNumber": 127,
+          "sourceLineSha256": "6a4ba3b35581e317596401c862cdaaab92987685182d51087b6c33fc14eb6509"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "rag/utils/infinity_conn.py",
+      "lineNumber": 557,
+      "issue": "A string removal request such as {\"remove\": PAGERANK_FLD} now leaves the \"remove\" entry in newValue, so the final database update includes a control key as a column and can fail instead of clearing the field.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r6"
+      ],
+      "rationale": "Before the change the 'remove' branch did `del newValue[k]` first. Now the deletion is only in the else (mapping) branch. For a string request such as {\"remove\": PAGERANK_FLD} the code sets newValue[v] = default but leaves newValue['remove'] = PAGERANK_FLD in place, and that dict is passed unchanged to table_instance.update(filter, newValue). The update therefore tries to write a non-existent 'remove' column, so the request fails instead of resetting the field. Reference r6 describes exactly this: del only in the else block, 'remove' stays and the update targets a non-existent column.",
+      "evidence": [
+        {
+          "path": "rag/utils/infinity_conn.py",
+          "side": "after",
+          "lineNumber": 575,
+          "sourceLineSha256": "81659547571072ddd4c68fdab9885c173778fae99d999d97107a72e5f66d11aa"
+        },
+        {
+          "path": "rag/utils/infinity_conn.py",
+          "side": "after",
+          "lineNumber": 580,
+          "sourceLineSha256": "90a9f05b2af19927a86374301d61bd1b4199f3d670564c684d691d2199717143"
+        },
+        {
+          "path": "rag/utils/infinity_conn.py",
+          "side": "after",
+          "lineNumber": 584,
+          "sourceLineSha256": "a8ccf1127a1a018c7d4971ba85fb607f01bc8ff48140a46fdeecd3fc76cc29cb"
+        },
+        {
+          "path": "rag/utils/infinity_conn.py",
+          "side": "after",
+          "lineNumber": 609,
+          "sourceLineSha256": "1e667f0a698a0ab246d3cfdac583bad7aa79cadff6c14d6387b75e5462b57ea4"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "juspay__hyperswitch@5e0fa17a5e9e977daa4b896e1dfc2de61f526113",
+      "reviewStatus": "ERROR",
+      "findingId": "f0",
+      "filePath": "postman/collection-dir/archipel/Flow Testcases/Happy Cases/Scenario6-Saved card flow/.meta.json",
+      "lineNumber": 7,
+      "issue": "Running Scenario6 loses its saved-card confirmation step: the order now names \"Confirm second\", but the change deletes the existing request and tests without adding the renamed directory. The scenario can no longer exercise that confirmation.",
+      "verdict": "INCORRECT",
+      "outcome": "FALSE_POSITIVE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "The claim that the renamed directory was never added is contradicted by the diff. Alongside deleting the four files under 'Payments - Confirm secod and use saved card', the change adds .event.meta.json, event.test.js, request.json and response.json under 'Payments - Confirm second and use saved card' with the same blob hashes (e.g. index 000000000..c42829b35 for event.test.js, 1bc98ba4a for request.json). The .meta.json order entry therefore resolves to an existing step with the same POST /payments/:id/confirm request and assertions; the collection JSON is renamed consistently too. Nothing is lost.",
+      "evidence": [
+        {
+          "path": "postman/collection-dir/archipel/Flow Testcases/Happy Cases/Scenario6-Saved card flow/.meta.json",
+          "side": "after",
+          "lineNumber": 7,
+          "sourceLineSha256": "e257fc7c8fcf75e59fbfe1b52243592f5eeb4f0969a632284c0cd07a65c8f756"
+        },
+        {
+          "path": "postman/collection-dir/archipel/Flow Testcases/Happy Cases/Scenario6-Saved card flow/Payments - Confirm second and use saved card/request.json",
+          "side": "after",
+          "lineNumber": 48,
+          "sourceLineSha256": "db693b0ed9f738a185df6174520736ba98e55fe3ddefab31270693bb595a5bdd"
+        },
+        {
+          "path": "postman/collection-dir/archipel/Flow Testcases/Happy Cases/Scenario6-Saved card flow/Payments - Confirm second and use saved card/event.test.js",
+          "side": "after",
+          "lineNumber": 2,
+          "sourceLineSha256": "65d005b375e6b15715bfe65fe9774fd556a6efa05fb5a741f6a87ad341357f19"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "juspay__hyperswitch@5e0fa17a5e9e977daa4b896e1dfc2de61f526113",
+      "reviewStatus": "ERROR",
+      "findingId": "f1",
+      "filePath": "postman/collection-dir/archipel/Flow Testcases/Happy Cases/Scenario6-Saved card flow/Payments - Confirm second and use saved card/event.test.js",
+      "lineNumber": 54,
+      "issue": "A 2xx JSON response such as {} passes all registered tests: missing status and connector skip both content assertions, so this new happy-path test can pass without verifying payment success or routing through Archipel.",
+      "verdict": "INCORRECT",
+      "outcome": "FALSE_POSITIVE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "The conditional registration of the status/connector assertions is pre-existing. This file is a pure rename of the old 'Confirm secod' event.test.js: the deleted file had identical content (same blob c42829b35) including the same 'if (jsonData?.status)' and 'if (jsonData?.connector)' guards. The PR only fixes the directory name typo and does not introduce or change the weak assertion behaviour, so it is not a defect introduced by this change.",
+      "evidence": [
+        {
+          "path": "postman/collection-dir/archipel/Flow Testcases/Happy Cases/Scenario6-Saved card flow/Payments - Confirm second and use saved card/event.test.js",
+          "side": "after",
+          "lineNumber": 54,
+          "sourceLineSha256": "8771dc41fc4ca298b385a092fbd1afdf1c6dedcddcab5964fc4665c8809aa295"
+        },
+        {
+          "path": "postman/collection-dir/archipel/Flow Testcases/Happy Cases/Scenario6-Saved card flow/Payments - Confirm secod and use saved card/event.test.js",
+          "side": "before",
+          "lineNumber": 54,
+          "sourceLineSha256": "8771dc41fc4ca298b385a092fbd1afdf1c6dedcddcab5964fc4665c8809aa295"
+        },
+        {
+          "path": "postman/collection-dir/archipel/Flow Testcases/Happy Cases/Scenario6-Saved card flow/Payments - Confirm secod and use saved card/event.test.js",
+          "side": "before",
+          "lineNumber": 65,
+          "sourceLineSha256": "56cd94ae4b7c413b1896f1f43f870141465bb4ee1bd50c1097527be422c74738"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "astral-sh__uv@61b521f4e9a1e8bdba760394740814f25cc108c2",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "crates/uv/tests/it/pip_install.rs",
+      "lineNumber": 572,
+      "issue": "The second authenticated request still matches the original Flask mock. Mounting an identical matcher does not replace it, so the final invocation receives Flask and fails the expected `Audited 1 package` snapshot.",
+      "verdict": "INCORRECT",
+      "outcome": "FALSE_POSITIVE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "The claimed consequence is contradicted by the diff. Even if the earlier Flask mock still wins for the third request, Flask (and jinja2) were already installed by the second invocation, so `pip install -r` of `Flask` with everything satisfied would also print `Audited 1 package`, exactly the expected snapshot. The test would therefore not fail as claimed. At most the update step is ineffective (it may not prove the Jinja2 body was fetched), which is weaker test coverage, not the asserted snapshot failure; the wiremock matching-precedence claim itself is also not shown in the supplied material.",
+      "evidence": [
+        {
+          "path": "crates/uv/tests/it/pip_install.rs",
+          "side": "after",
+          "lineNumber": 551,
+          "sourceLineSha256": "3a81e392242849dc71ab307ec6e096418e15dfec8f6cbdbdc0a3a617012bab47"
+        },
+        {
+          "path": "crates/uv/tests/it/pip_install.rs",
+          "side": "after",
+          "lineNumber": 553,
+          "sourceLineSha256": "1a18c4cf4580f60ee3c0bd98067b4fc70e2a7c72b3980ba714d1bd31feaf02de"
+        },
+        {
+          "path": "crates/uv/tests/it/pip_install.rs",
+          "side": "after",
+          "lineNumber": 584,
+          "sourceLineSha256": "759303947f42d71462879f39009c788cc77f3ddbb87f0d0c559dc7788ab698b2"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "immich-app__immich@9032c7e021872a913e28de2e79bd9ab9806e7413",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "web/src/service-worker/index.ts",
+      "lineNumber": 45,
+      "issue": "SvelteKit data requests such as GET /photos/__data.json match this route expression and receive the root HTML response instead of route data, breaking client-side navigation or data refreshes that require those requests.",
+      "verdict": "UNVERIFIABLE",
+      "outcome": "CANNOT_VERIFY",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "The route regex at line 41 would match a path like /photos/__data.json, and ssr() would answer with the cached '/' document. But the claimed harm needs the app to actually issue SvelteKit __data.json requests, which only happens when routes have server load functions. The supplied material has no routes, svelte.config or adapter setup showing whether such requests exist (the worker serving '/' for every app route suggests an SPA shell). Without that context the trigger cannot be confirmed or refuted.",
+      "evidence": [],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "gofr-dev__gofr@5e284aec0447be34c96a252e959067c8bcd9cd4c",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "pkg/gofr/handler.go",
+      "lineNumber": 73,
+      "issue": "Overlapping HTTP requests sharing a container race on Logger and can log another request's trace ID. If A installs its wrapper, B wraps A's logger, then A finishes before B, B restores A's stale wrapper after completion.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r0",
+        "r1"
+      ],
+      "rationale": "handler holds *container.Container, so every concurrent ServeHTTP mutates the same Logger field with no synchronization (a Go data race). With overlapping requests A and B: B captures A's ContextLogger as origLogger and wraps it; if A returns first it restores the base, then B's deferred restore reinstalls A's wrapper permanently, so later logs carry A's stale trace map. The handler goroutine also re-reads h.container.Logger for logError/panic logging, so it can pick up another request's wrapper and log a foreign trace ID. The old code captured the trace ID per request. r0 (unsynchronized shared-logger overwrite leaking trace IDs) and r1 (goroutine reads h.container.Logger instead of the local ctxLogger) describe the same root cause.",
+      "evidence": [
+        {
+          "path": "pkg/gofr/handler.go",
+          "side": "after",
+          "lineNumber": 71,
+          "sourceLineSha256": "62cb61483cf5c5317971d51f00eb2be4aa4381c430f8f969b25128b794ae4c03"
+        },
+        {
+          "path": "pkg/gofr/handler.go",
+          "side": "after",
+          "lineNumber": 73,
+          "sourceLineSha256": "b24791169bb7b98b305975b409b581fa6048a928672554b4c0e7eca6256856f4"
+        },
+        {
+          "path": "pkg/gofr/handler.go",
+          "side": "after",
+          "lineNumber": 75,
+          "sourceLineSha256": "9c7b4f5f40f5f155daa710123d5af9be0722dfff2cf750161fa3e1dd37e677d1"
+        },
+        {
+          "path": "pkg/gofr/handler.go",
+          "side": "after",
+          "lineNumber": 91,
+          "sourceLineSha256": "91bfe7a6fffbda153266b94f22cbc650591d2b2343c94fdde668e3ae586b1ae6"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "mrdoob__three.js@96ab0720fc65368e32ee3f2389cb192f96d8adff",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "src/geometries/ExtrudeGeometry.js",
+      "lineNumber": 433,
+      "issue": "With bevelEnabled=false, bevelSegments is set to zero, so neither triangulation array is populated. Triangulation now receives an empty contour instead of the shape, preventing generation of the extrusion's end caps.",
+      "verdict": "UNVERIFIABLE",
+      "outcome": "CANNOT_VERIFY",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "The finding depends on an unshown branch that sets bevelSegments to 0 when bevelEnabled is false. The supplied excerpt of ExtrudeGeometry.js starts at line 333 and does not include the options/default handling, so it cannot be confirmed that bevelSegments is 0 for unbeveled extrusions. If bevelSegments were >= 1, the b=0 iteration (t==0) would populate contractedContourVertices and expandedHoleVertices and triangulation would work. Without that assignment in the frozen material the trigger cannot be proven or refuted.",
+      "evidence": [],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "cline__cline@7d18fb9df620c61420c6939df22fb6f7af836bb2",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "src/integrations/editor/DiffViewProvider.ts",
+      "lineNumber": 238,
+      "issue": "Editing an ASCII file to add non-ASCII text loses the new characters: detection selects ASCII, and the final re-encoding replaces unrepresentable characters with question marks.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "open() stores whatever jschardet reports as fileEncoding; for a pure-ASCII file it reports 'ascii'. saveChanges then treats any label other than 'utf8' as needing re-encoding and overwrites the file with iconv.encode(content, 'ascii'), which cannot represent non-ASCII characters and substitutes them. So when Cline adds e.g. a Unicode string to an ASCII source file, the saved file silently loses those characters. Before the change no re-encoding write happened. No reference describes this data-loss path (r2 is generic error handling, r3 is the cast).",
+      "evidence": [
+        {
+          "path": "src/integrations/editor/DiffViewProvider.ts",
+          "side": "after",
+          "lineNumber": 51,
+          "sourceLineSha256": "45e2830578f4ce4f9c8f74035773a0aef4133e5cd83ef51b927103f8a55a7349"
+        },
+        {
+          "path": "src/integrations/editor/DiffViewProvider.ts",
+          "side": "after",
+          "lineNumber": 237,
+          "sourceLineSha256": "4c617b64bce21459b40f0f11c5da6e4b932e6363134822a5ab2cbbe9379646bd"
+        },
+        {
+          "path": "src/integrations/editor/DiffViewProvider.ts",
+          "side": "after",
+          "lineNumber": 238,
+          "sourceLineSha256": "a342f768d64a46d3db86712c3229111d160f5ded668e093943f7fe5516136edf"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "cline__cline@7d18fb9df620c61420c6939df22fb6f7af836bb2",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f1",
+      "filePath": "src/integrations/editor/DiffViewProvider.ts",
+      "lineNumber": 239,
+      "issue": "Saving a detected ASCII or UTF-8 file now overwrites its actual saved whitespace and line endings with comparison-normalized content, removing trailing whitespace/blank lines and forcing a final newline.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "normalizedPostSaveContent is built with EOL replacement, trimEnd() and a forced trailing EOL; it was meant only for comparison and as the model baseline. The new block writes exactly that string back to disk whenever the detected label is not literally 'utf8' (jschardet labels such as 'UTF-8' or 'ascii' also pass). So after a save, trailing blank lines/whitespace are stripped, a final newline is added to files without one, and line endings can be rewritten, changing bytes the user and editor actually saved. No reference covers this.",
+      "evidence": [
+        {
+          "path": "src/integrations/editor/DiffViewProvider.ts",
+          "side": "after",
+          "lineNumber": 213,
+          "sourceLineSha256": "dddb8eb29007ef3c377e24d7654aa020f04898642a588b6fa8ded80c86532beb"
+        },
+        {
+          "path": "src/integrations/editor/DiffViewProvider.ts",
+          "side": "after",
+          "lineNumber": 238,
+          "sourceLineSha256": "a342f768d64a46d3db86712c3229111d160f5ded668e093943f7fe5516136edf"
+        },
+        {
+          "path": "src/integrations/editor/DiffViewProvider.ts",
+          "side": "after",
+          "lineNumber": 239,
+          "sourceLineSha256": "b6f53702d1ed25880e2998017176907c58c75a58f901b3c396c5611ddd83f0d1"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "cline__cline@7d18fb9df620c61420c6939df22fb6f7af836bb2",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f2",
+      "filePath": "src/integrations/misc/extract-text.ts",
+      "lineNumber": 26,
+      "issue": "Attempting to read a very large file now loads the entire file into extension memory before enforcing the 300KB limit, potentially exhausting memory instead of returning the intended size error.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r5",
+        "r4"
+      ],
+      "rationale": "Previously the default branch called getFileSizeInKB (a stat) and threw for files over 300KB before reading. Now fs.readFile loads the whole file into a Buffer first and only then compares byteLength to 300KB. A large text/log file (hundreds of MB) is fully read into extension memory just to be rejected, risking memory pressure or a read failure instead of the intended size error. r5 and r4 describe the same read-before-size-check regression.",
+      "evidence": [
+        {
+          "path": "src/integrations/misc/extract-text.ts",
+          "side": "after",
+          "lineNumber": 26,
+          "sourceLineSha256": "8c472d55975f92d9f0acca7e59e85c81c2080ef1affa7e382f165a1703d87978"
+        },
+        {
+          "path": "src/integrations/misc/extract-text.ts",
+          "side": "after",
+          "lineNumber": 27,
+          "sourceLineSha256": "ccb751d728770656be48717855786e8e47d8f960c14622c548b9d99fb30ab41b"
+        },
+        {
+          "path": "src/integrations/misc/extract-text.ts",
+          "side": "before",
+          "lineNumber": 27,
+          "sourceLineSha256": "ce8dfad1f0e5c64f6ed1b161c6d8584f915cf25cbeb419295d0dbde1a8f37027"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "kestra-io__kestra@0ec45f028467c99d8d1efeee6c201210d9433e6d",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileEmptyFunction.java",
+      "lineNumber": 75,
+      "issue": "Calling fileEmpty on a large authorized internal-storage file loads the entire file and creates a decoded copy merely to return a boolean, potentially exhausting the renderer's heap even when the first character is nonblank.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "fileEmpty reads the entire internal-storage object with readAllBytes and then builds a full UTF-8 String just to call isBlank(). Task outputs in internal storage are unbounded; calling {{ fileEmpty(outputs.x.uri) }} on a multi-hundred-MB file allocates the bytes plus a decoded copy in the renderer's heap, and for a file over ~2GB readAllBytes cannot allocate the array and throws OutOfMemoryError instead of returning false. The answer is decidable after the first non-whitespace character, so this is a real, avoidable resource defect introduced by the new function. No reference comment raises this (r3 is tenant selection, r1/r2/r4 are cosmetic or exception-type).",
+      "evidence": [
+        {
+          "path": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileEmptyFunction.java",
+          "side": "after",
+          "lineNumber": 74,
+          "sourceLineSha256": "fe7b96b1b3f4643732a26d082396869494467d90d09e575ee4994394e1b7261a"
+        },
+        {
+          "path": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileEmptyFunction.java",
+          "side": "after",
+          "lineNumber": 75,
+          "sourceLineSha256": "11307736ad4598f3b563313e168be870ce536e788df076b30cb299ee848ca4df"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "infiniflow__ragflow@705123406ec7cd5eb1f9be26f6c5c31357aeffc9",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "api/apps/api_app.py",
+      "lineNumber": 618,
+      "issue": "A DELETE request containing only valid doc_ids now fails before deleting anything: the empty doc_names lookup returns None, so `doc_id not in doc_ids` raises TypeError and the endpoint returns a server error.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r0"
+      ],
+      "rationale": "The new helper returns None when the query yields no rows (`if not doc_ids: return`), the same emptiness idiom the sibling get_doc_id_by_doc_name relies on. A DELETE with only doc_ids (doc_names defaults to []) gets None back, and `doc_id not in doc_ids` then raises TypeError, caught by the except and returned as a server error. Previously the list comprehension over an empty list produced [], so ID-only deletion worked. Matches r0's root cause (None return breaking the membership/append on doc_ids).",
+      "evidence": [
+        {
+          "path": "api/db/services/document_service.py",
+          "side": "after",
+          "lineNumber": 338,
+          "sourceLineSha256": "a32320a2865a199e922c510649d5deb6b2229c5bb6bd800939b37f7787a317b3"
+        },
+        {
+          "path": "api/db/services/document_service.py",
+          "side": "after",
+          "lineNumber": 339,
+          "sourceLineSha256": "7078765a444909aaa39de5b52ebd66a7193c7062488ad0ab8df09fc2c1dc7df2"
+        },
+        {
+          "path": "api/apps/api_app.py",
+          "side": "after",
+          "lineNumber": 618,
+          "sourceLineSha256": "b1bc7e49d7d5db206708a7596ed476610cf61759b2790f31e5fa376ae62a84b3"
+        },
+        {
+          "path": "api/apps/api_app.py",
+          "side": "after",
+          "lineNumber": 620,
+          "sourceLineSha256": "b179f227fc74e07ad7729b258187ea46e779d9e22563d1dd9e3e2339fd3e0b11"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "src/extension.ts",
+      "lineNumber": 318,
+      "issue": "An auth URI with a mismatched state still reaches handleAuthCallback if the user dismisses the warning without choosing a button. This permits an unsolicited token to be accepted without affirmative consent.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "Before the change every state mismatch returned early. Now a mismatch shows a warning and only returns when the result is exactly \"Cancel\". VS Code's showWarningMessage resolves to undefined when the (non-modal) notification is dismissed or closed without picking a button, so undefined !== \"Cancel\" and execution falls through to handleAuthCallback(token, provider). An attacker-crafted /auth URI with a foreign idToken and wrong state is therefore stored without the user choosing \"Store\". The fix (proceed only on === \"Store\") is correct. References r1/r2/r4 concern nonce reuse/replay and r3 concerns duplicated validation logic, not this consent bypass, so none match.",
+      "evidence": [
+        {
+          "path": "src/extension.ts",
+          "side": "after",
+          "lineNumber": 312,
+          "sourceLineSha256": "eef377cc156a3a8cf1b709d45891d8ff33b89873a7493d0fac298e3d4fe0389c"
+        },
+        {
+          "path": "src/extension.ts",
+          "side": "after",
+          "lineNumber": 318,
+          "sourceLineSha256": "9932b628bbcef7e4bb1154d187c0a6ffb774236ed1f55344527ca1b60ede69b1"
+        },
+        {
+          "path": "src/extension.ts",
+          "side": "after",
+          "lineNumber": 325,
+          "sourceLineSha256": "507786775f475b88340e79a80e052a5733707e05cc2dbc4a2c58c717373b7a03"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "libsdl-org__SDL@96dfef35c4b0b89f2f8d9c2ecc4f5e3a25d3e7a0",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "src/gpu/vulkan/SDL_gpu_vulkan.c",
+      "lineNumber": 5881,
+      "issue": "When allocation of a cycled texture fails, the new transition call receives NULL before the existing failure check, turning the allocation failure into an invalid texture operation.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r1"
+      ],
+      "rationale": "In VULKAN_INTERNAL_CycleActiveTexture the new transition call is placed between CreateTexture and the existing `if (!texture) return;` guard. When texture creation fails (NULL), the NULL pointer is passed to VULKAN_INTERNAL_TextureTransitionToDefaultUsage on the command buffer, which operates on the texture it is given, before the guard that exists precisely to handle that NULL. Allocation failure becomes an invalid texture operation instead of a clean return. Same root cause and fix as r1.",
+      "evidence": [
+        {
+          "path": "src/gpu/vulkan/SDL_gpu_vulkan.c",
+          "side": "after",
+          "lineNumber": 5876,
+          "sourceLineSha256": "e3c7e652949a4354a94473b6527ef0dd3d62db225d2911d631ab4043c390fe3e"
+        },
+        {
+          "path": "src/gpu/vulkan/SDL_gpu_vulkan.c",
+          "side": "after",
+          "lineNumber": 5881,
+          "sourceLineSha256": "f584ac783955ac16decbf727cd9a4b7663c46d37eebdc12f0b6f1efd570c1367"
+        },
+        {
+          "path": "src/gpu/vulkan/SDL_gpu_vulkan.c",
+          "side": "after",
+          "lineNumber": 5885,
+          "sourceLineSha256": "61245989a2d5d767b1104ebf9962a14ba1b01e853c3a54b6a2ae1c10cc21923a"
+        },
+        {
+          "path": "src/gpu/vulkan/SDL_gpu_vulkan.c",
+          "side": "after",
+          "lineNumber": 5887,
+          "sourceLineSha256": "7bf011743b082ed4c185f7be71d43bfb9e1de489b0cd227d2608dbf6f6400b90"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "libsdl-org__SDL@96dfef35c4b0b89f2f8d9c2ecc4f5e3a25d3e7a0",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f1",
+      "filePath": "src/gpu/vulkan/SDL_gpu_vulkan.c",
+      "lineNumber": 10533,
+      "issue": "Repeated submissions without presentation now skip completed-command-buffer cleanup and pending resource destruction. Offscreen workloads can accumulate submitted buffers and released GPU resources until memory is exhausted.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "Before, VULKAN_Submit always polled submitted fences, cleaned completed command buffers and called PerformPendingDestroys on every submit. After, `presenting` is presentDataCount > 0 and the whole cleanup block, including PerformPendingDestroys, is wrapped in `if (presenting)`. A workload that submits without presenting (offscreen/compute, or the texture-init submits this diff adds) no longer reclaims finished command buffers or released resources through submit, so they accumulate until a present happens. r3 is only a brace-style note and r4 is about locking, so neither matches.",
+      "evidence": [
+        {
+          "path": "src/gpu/vulkan/SDL_gpu_vulkan.c",
+          "side": "after",
+          "lineNumber": 10424,
+          "sourceLineSha256": "95fa770877cd6cbfc62f1d89c3598af30f9390832d09ecef9baaca708f65f53c"
+        },
+        {
+          "path": "src/gpu/vulkan/SDL_gpu_vulkan.c",
+          "side": "after",
+          "lineNumber": 10533,
+          "sourceLineSha256": "c07e919a57b4d4def4ebc099732f7719f9596b0a4d90812937745b0126f53bc4"
+        },
+        {
+          "path": "src/gpu/vulkan/SDL_gpu_vulkan.c",
+          "side": "before",
+          "lineNumber": 10549,
+          "sourceLineSha256": "0cdebabd6f4848dceed7e030f818f33eab416af9fd0ba1988a08a760c340327d"
+        },
+        {
+          "path": "src/gpu/vulkan/SDL_gpu_vulkan.c",
+          "side": "after",
+          "lineNumber": 10569,
+          "sourceLineSha256": "70522b367848d1f28f7c8932d79e391b847ca97f4cb4b7a00e7b81bee614af64"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "valkey-io__valkey@36f37c0bafa72c091a9a3725b9a026a056130892",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "src/networking.c",
+      "lineNumber": 2771,
+      "issue": "When a protocol error has at least PROTO_DUMP_LEN buffered bytes, snprintf receives a byte count or query-buffer pointer as its format string. This can crash the server or interpret client-controlled bytes as format directives.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r1"
+      ],
+      "rationale": "In the else branch (query buffer remaining >= PROTO_DUMP_LEN) the new code passes a conditional whose operands are parenthesized comma expressions as snprintf's format argument. A comma expression evaluates to its last operand, so the redacted branch yields the size_t `sdslen(...) - c->qb_pos` and the other yields the pointer `c->querybuf + sdslen(c->querybuf) - PROTO_DUMP_LEN / 2`; the literal format strings and the other arguments are discarded. The format becomes either an integer reinterpreted as a pointer (crash) or client-controlled query bytes (format-string injection), and the redaction intent is lost. This matches r1 (mismatched types and argument structure in the ternary, crash and failed redaction).",
+      "evidence": [
+        {
+          "path": "src/networking.c",
+          "side": "after",
+          "lineNumber": 2771,
+          "sourceLineSha256": "fb29f7620db3c29f81a5a0e0812dd23e68eadabf6df1066c87c1eeddf48bcc49"
+        },
+        {
+          "path": "src/networking.c",
+          "side": "after",
+          "lineNumber": 2772,
+          "sourceLineSha256": "7c04cae862fa763816c31f67d4ba600e8e0b589d8f506b7dc04148bdcce4bdad"
+        },
+        {
+          "path": "src/networking.c",
+          "side": "after",
+          "lineNumber": 2773,
+          "sourceLineSha256": "583259b57cade284b1c6f2880ac0c8d304cb07e3e8bff64d12fd11f126940563"
+        },
+        {
+          "path": "src/networking.c",
+          "side": "after",
+          "lineNumber": 2776,
+          "sourceLineSha256": "6b4de1bf2d46c858da04ccdf377ebcf320c2ea943977addd10850147fd91f579"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "langflow-ai__langflow@bcfe6f9ded091cd360b3212b6e9f5a58cbcdac5e",
+      "reviewStatus": "ERROR",
+      "findingId": "f0",
+      "filePath": "src/backend/base/langflow/serialization/serialization.py",
+      "lineNumber": 89,
+      "issue": "Strings longer than max_length are returned unchanged because primitive dispatch accepts str first. This bypasses the documented string limit, including for nested results serialized by ResultDataResponse.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "_serialize_primitive returns any str unchanged, and _serialize_dispatcher returns that value before reaching the match, so the `case str()` branch calling _serialize_str is unreachable. serialize('a'*N, max_length=3) returns the full string. ResultDataResponse now routes results/outputs/logs/message through serialize, so long strings it used to truncate (old _serialize_and_truncate) are now returned untruncated, contradicting the documented max_length contract and the PR's own tests that assert '...' truncation. References r5 (claims _serialize_str returns None) and r6 (None ambiguity) describe different causes, so no match.",
+      "evidence": [
+        {
+          "path": "src/backend/base/langflow/serialization/serialization.py",
+          "side": "after",
+          "lineNumber": 89,
+          "sourceLineSha256": "b4ef6384669f6f0e0ccd3793eeb12a45076625d0150df0fcbb9abc6e8a94f615"
+        },
+        {
+          "path": "src/backend/base/langflow/serialization/serialization.py",
+          "side": "after",
+          "lineNumber": 131,
+          "sourceLineSha256": "26553193f8f18f5277a4113e02bd13f91c081d15e010ab31ae2a48169a4c7207"
+        },
+        {
+          "path": "src/backend/base/langflow/serialization/serialization.py",
+          "side": "after",
+          "lineNumber": 135,
+          "sourceLineSha256": "4ec816cb7a8444903b9ab5696fbe3f57fdc11386166146415622cbf8da1d5393"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "langflow-ai__langflow@bcfe6f9ded091cd360b3212b6e9f5a58cbcdac5e",
+      "reviewStatus": "ERROR",
+      "findingId": "f1",
+      "filePath": "src/backend/base/langflow/serialization/serialization.py",
+      "lineNumber": 37,
+      "issue": "Serializing a datetime with a non-UTC offset changes its represented instant: 12:00+05:00 becomes 12:00+00:00 instead of 07:00+00:00, violating the helper's UTC conversion contract.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "datetime.replace(tzinfo=utc) relabels the offset without converting, so an aware 12:00+05:00 serializes as 12:00+00:00, a five-hour shift, contrary to the 'Convert datetime to UTC' docstring. The old ResultDataResponse helper had the same line, but this PR makes it the shared serializer for paths that previously used value.isoformat() (serialize_field in log_vertex_build/ResultData, recursive_serialize_or_str in build_output_logs), which preserved the instant. Those paths now store wrong timestamps for any non-UTC aware datetime. No reference covers this.",
+      "evidence": [
+        {
+          "path": "src/backend/base/langflow/serialization/serialization.py",
+          "side": "after",
+          "lineNumber": 37,
+          "sourceLineSha256": "d2c608a2e00facba24c11ed42937a207d38f9ad172868449762512e6acb28191"
+        },
+        {
+          "path": "src/backend/base/langflow/graph/utils.py",
+          "side": "before",
+          "lineNumber": 91,
+          "sourceLineSha256": "e8b7133d8dde4c831a23e963fe9b86f8522b3eca8c4e1bf21c76cdcba0a0cf53"
+        },
+        {
+          "path": "src/backend/base/langflow/graph/utils.py",
+          "side": "after",
+          "lineNumber": 163,
+          "sourceLineSha256": "36e9e70af16da39bc1c90cbb384cbb285bf7cc7c92c2ff58798c4522806f053b"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@c6e624883852318b71baa2a060c933bb5de591ef",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "integration-tests/extensions-install.test.ts",
+      "lineNumber": 52,
+      "issue": "When KEEP_OUTPUT is set, a successful test still deletes its test directory, destroying the artifacts that TestRig.cleanup() deliberately preserves for inspection.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "TestRig.cleanup() only removes the test directory when KEEP_OUTPUT is unset, so the helper intentionally keeps artifacts for inspection. The new test calls rig.cleanup() and then unconditionally rmSync's the same directory with recursive/force. Trigger: run the integration test with KEEP_OUTPUT=true; consequence: the preserved test directory (extension files, outputs) is deleted anyway, defeating the debugging mode. No reference comment addresses this test-file deletion; the references concern runCommand in test-helper.ts.",
+      "evidence": [
+        {
+          "path": "integration-tests/extensions-install.test.ts",
+          "side": "after",
+          "lineNumber": 51,
+          "sourceLineSha256": "af74ac4e49b3aab5f0bb59818980c31ccba2432fc679a7c4b7d044b6845a027e"
+        },
+        {
+          "path": "integration-tests/extensions-install.test.ts",
+          "side": "after",
+          "lineNumber": 52,
+          "sourceLineSha256": "8efed6a644d582d73055f10c1a252f937895a2d66d9b23c2f16dca9b6e2afdf5"
+        },
+        {
+          "path": "integration-tests/test-helper.ts",
+          "side": "after",
+          "lineNumber": 373,
+          "sourceLineSha256": "eabb9651838105d42b72a62fab324700feb9d0209e43dcf16db39d9593e3d93a"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "bitcoin__bitcoin@724546e28a5778e1c3f5100406ed7237f76aab55",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "src/bitcoin-cli.cpp",
+      "lineNumber": 585,
+      "issue": "When details are requested, services points into a temporary std::string destroyed at the end of this declaration. The following strprintf reads dangling storage, causing undefined behavior, corrupted output, or a crash.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r3"
+      ],
+      "rationale": "The conditional `DetailsRequested() ? strprintf(...) : \"\"` has type std::string (prvalue), so a temporary std::string is materialized and the const std::string_view is constructed from it. Lifetime extension does not apply to a string_view member pointer, so the temporary is destroyed at the end of the declaration. The next statement passes `services` to strprintf, reading freed storage: undefined behavior / garbled header or crash, notably when details are requested (-netinfo with a level). Reference r3 describes the identical dangling string_view-from-temporary defect.",
+      "evidence": [
+        {
+          "path": "src/bitcoin-cli.cpp",
+          "side": "after",
+          "lineNumber": 585,
+          "sourceLineSha256": "1e03dd55966f616ae0d480b3c7d275706d3b2e2155dc83781ece6e9a79ce158d"
+        },
+        {
+          "path": "src/bitcoin-cli.cpp",
+          "side": "after",
+          "lineNumber": 586,
+          "sourceLineSha256": "23e634c1ad3c6776784a28f094748306de971b473fa89981d048dcbe70fc8142"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "pkg/blockcontroller/blockcontroller.go",
+      "lineNumber": 401,
+      "issue": "For a local block with cmd:nowsh=true and a configured shell path, shell discovery now returns early, leaving ShellPath empty. The configured shell is no longer passed to StartLocalShellProc.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "For a local block, getConnUnion sets WshEnabled = !cmd:nowsh. getRemoteInfoAndShellType returns early when WshEnabled is false, before the local branch that calls getLocalShellPath, so ShellPath stays empty. The local launch path then sets cmdOpts.ShellPath = connUnion.ShellPath. Before the PR, settings.TermLocalShellPath and the block's term:localshellpath were applied to cmdOpts.ShellPath regardless of cmd:nowsh. Trigger: a local terminal with cmd:nowsh=true and a configured shell path; the configured shell is ignored (ShellType is also left empty). No reference describes this.",
+      "evidence": [
+        {
+          "path": "pkg/blockcontroller/blockcontroller.go",
+          "side": "after",
+          "lineNumber": 401,
+          "sourceLineSha256": "143862e71a8f80be91a631549a7406ebb4810d50417ee81c2e61ece9ddde1b16"
+        },
+        {
+          "path": "pkg/blockcontroller/blockcontroller.go",
+          "side": "after",
+          "lineNumber": 414,
+          "sourceLineSha256": "59ae92065693802db4102f34ea2724872ed1a9ffe935b730ff96a4376fba3af0"
+        },
+        {
+          "path": "pkg/blockcontroller/blockcontroller.go",
+          "side": "after",
+          "lineNumber": 583,
+          "sourceLineSha256": "8e842386a5fa97d3bc8658ae0f845f3f087bc568093b6831111864bdac54d2d5"
+        },
+        {
+          "path": "pkg/blockcontroller/blockcontroller.go",
+          "side": "before",
+          "lineNumber": 471,
+          "sourceLineSha256": "5419b4cdf354f27f363527aaf93bbbad5ba678bf655701a1b12011c1f488a3c7"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f1",
+      "filePath": "pkg/blockcontroller/blockcontroller.go",
+      "lineNumber": 356,
+      "issue": "When reading a command block's env file fails, startup now logs the error and launches without its supplied environment. Previously startup failed, preventing execution with missing or incorrect environment values.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "Before, createCmdStrAndOpts returned `error reading command env file` for any ReadFile error other than fs.ErrNotExist, and setupAndStartShellProcess returned that error, so the cmd block did not start. Now env resolution moved into makeSwapToken, which only logs the resolveEnvMap error and goes on with a nil map, so the process starts without the env-file values and without cmd:env overrides. Trigger: the filestore read fails (e.g. the 2s context times out or a storage error) for a block whose env file holds the environment the command needs; the command silently runs with the wrong environment instead of failing visibly. r0 is about the `==` vs errors.Is comparison, a different root cause.",
+      "evidence": [
+        {
+          "path": "pkg/blockcontroller/blockcontroller.go",
+          "side": "before",
+          "lineNumber": 255,
+          "sourceLineSha256": "b6baea587789b51adf7bad5f4fb989fda2492e2b4271f456fb2b9a682282d31c"
+        },
+        {
+          "path": "pkg/blockcontroller/blockcontroller.go",
+          "side": "after",
+          "lineNumber": 354,
+          "sourceLineSha256": "f456317f33318920705648bb034089f6e9b001c47508f09bd44212231d793492"
+        },
+        {
+          "path": "pkg/blockcontroller/blockcontroller.go",
+          "side": "after",
+          "lineNumber": 356,
+          "sourceLineSha256": "8f89133e592a1cc37068eaa774bf267d4e0e5b14878ab6a1d761efa4dbf163ce"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "browser-use__browser-use@0b21e50ca640581ecd46990475c8b223eaa05045",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "tests/test_browser.py",
+      "lineNumber": 180,
+      "issue": "The new launch test mocks requests.get, but the browser probes with httpx.AsyncClient.get. It therefore contacts the real localhost port: an existing browser can bypass the launch assertion entirely, while an unused port causes ten retry sleeps.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "The new test monkeypatches requests.get, but _setup_user_provided_browser probes the debugging endpoint with httpx.AsyncClient().get, both before launch and in the post-launch retry loop. The requests mock is never consulted, so the test makes real connections to localhost:9223. If something answers 200 there, the method returns via the reuse branch and dummy_create_subprocess_exec (holding the --remote-debugging-port assertion) never runs, so the test passes without verifying the launch. If nothing listens, every probe raises and the retry loop runs all its attempts, making the test environment-dependent and slower. No reference addresses the test's mocking.",
+      "evidence": [
+        {
+          "path": "tests/test_browser.py",
+          "side": "after",
+          "lineNumber": 180,
+          "sourceLineSha256": "5167ae0669df6fa068eb4e19fffb79a8c27ad0be678dc9e56d26e0e3667f4097"
+        },
+        {
+          "path": "browser_use/browser/browser.py",
+          "side": "after",
+          "lineNumber": 200,
+          "sourceLineSha256": "38f58e2068690d642cba52f452ae2c07f4ac7421ff4bddccbb614236f7fab9e4"
+        },
+        {
+          "path": "browser_use/browser/browser.py",
+          "side": "after",
+          "lineNumber": 204,
+          "sourceLineSha256": "76c428892dbac9f9b99832724cf8b4d06fd13a2c68f355157e06d5bd4279473f"
+        },
+        {
+          "path": "browser_use/browser/browser.py",
+          "side": "after",
+          "lineNumber": 241,
+          "sourceLineSha256": "4e14d670466c0375fa8d454757c6117b25d7385f804da1251fba72a5b20f5aa2"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "gofr-dev__gofr@b9cdcbb2b9fc78499d15d51ffbb7c861592b0efe",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "pkg/gofr/handler.go",
+      "lineNumber": 103,
+      "issue": "When a handler returns Response{Data:nil}, status selection now sees the non-nil wrapper: POST changes from 202 to 201, and an accompanying error changes from its error status to 206.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "Before, ServeHTTP replaced result with resp.Data, so getStatusCode saw nil for Response{Data:nil}. Now the Response struct itself is passed to Respond, and getStatusCode/handleSuccess test the whole value: data != nil is true for a struct, so POST returns 201 instead of 202; with an error, isNil(Response{}) is false, so the status becomes 206 Partial Content instead of the error's own code (e.g. 404). Real status-code regression for handlers returning a Response wrapper with no data.",
+      "evidence": [
+        {
+          "path": "pkg/gofr/handler.go",
+          "side": "before",
+          "lineNumber": 103,
+          "sourceLineSha256": "bd8d3ce0808e9fafaf3e292512302beaa60869cb77ebfa1ef95d07fbb04f519e"
+        },
+        {
+          "path": "pkg/gofr/http/responder.go",
+          "side": "after",
+          "lineNumber": 76,
+          "sourceLineSha256": "6e371db28380fe26d53c2ede4fcabc64e88a0e75dd9f2b802ebea20500dafcbb"
+        },
+        {
+          "path": "pkg/gofr/http/responder.go",
+          "side": "after",
+          "lineNumber": 62,
+          "sourceLineSha256": "8cacdbf04ffc597b29702075741576187e76662981ba21d791e3f3965d7db4ce"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "gofr-dev__gofr@b9cdcbb2b9fc78499d15d51ffbb7c861592b0efe",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f1",
+      "filePath": "pkg/gofr/http/responder.go",
+      "lineNumber": 32,
+      "issue": "Returning Response without metadata now emits \"metadata\":null instead of omitting the field, changing existing response bodies and contradicting the newly documented optional-field behavior.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "response.Metadata is interface{}; assigning v.Metadata (a nil map[string]any) makes a non-nil interface holding a nil map, so omitempty does not drop it and encoding/json writes \"metadata\":null. The added test even asserts {\"metadata\":null,...} for a Response without metadata, while the new docs say the field is omitted. Previously such responses produced only {\"data\":...}, so existing clients see a changed body. r1 claims the opposite (that the field is omitted) and asks to match the test, so it is not the same behavior.",
+      "evidence": [
+        {
+          "path": "pkg/gofr/http/responder.go",
+          "side": "after",
+          "lineNumber": 32,
+          "sourceLineSha256": "5be3c276d8f50b595481f816e1f52ee0c90142154e9436d42f14056bb3fe9b39"
+        },
+        {
+          "path": "pkg/gofr/http/responder.go",
+          "side": "after",
+          "lineNumber": 97,
+          "sourceLineSha256": "e0ae662ea3f35768cdb0c33aeec3f9d4bb8bcd228a4fd56b3951d53d94e0b919"
+        },
+        {
+          "path": "pkg/gofr/http/responder_test.go",
+          "side": "after",
+          "lineNumber": 59,
+          "sourceLineSha256": "eab070ad18255bd35d9862efd0ac6a886e315e496c987cc92c8b77671c26c979"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "kestra-io__kestra@06e7c6e48e22420da5bb0bf3188bc00f73974c9a",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "core/src/main/java/io/kestra/plugin/core/output/OutputValues.java",
+      "lineNumber": 54,
+      "issue": "Running the supplied OutputValues example no longer logs taskrun_data: the expression now references `²` instead of the value produced by the preceding task.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r2"
+      ],
+      "rationale": "The diff replaces the documented expression `outputs.output_values.values.taskrun_data` with `outputs.output_values.²`. The example's producer only defines `values.taskrun_data` etc. (Output exposes a `values` map), so the stray superscript character makes the full example reference a nonexistent attribute; a user copying and running this documented flow gets a render failure or no taskrun_data instead of the value. Low severity (docs example) but a real regression introduced by this change. Same root cause as r2.",
+      "evidence": [
+        {
+          "path": "core/src/main/java/io/kestra/plugin/core/output/OutputValues.java",
+          "side": "before",
+          "lineNumber": 54,
+          "sourceLineSha256": "cf1854bd88a79d2de2d6805b4c992fe5dce48a6f44291f238fb70972a9873cc0"
+        },
+        {
+          "path": "core/src/main/java/io/kestra/plugin/core/output/OutputValues.java",
+          "side": "after",
+          "lineNumber": 54,
+          "sourceLineSha256": "e2e99bcd7eb24ffa2285611688bc25ed822d7e9c0c4c2bb0c9e0d3d03fd0f625"
+        },
+        {
+          "path": "core/src/main/java/io/kestra/plugin/core/output/OutputValues.java",
+          "side": "after",
+          "lineNumber": 42,
+          "sourceLineSha256": "c13d295a275a7a3264627075a87b17d5b7a98e4f0bca80fc98a618de75c01bf4"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "ollama__ollama@2ed14f2a28867c017426b41a9ff6bfc52c981a43",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "server/internal/cache/blob/chunked.go",
+      "lineNumber": 32,
+      "issue": "When an existing blob is larger than the requested size, writing all replacement chunks leaves the old trailing bytes intact. Successful chunk writes therefore leave a blob with the wrong size and content.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r2"
+      ],
+      "rationale": "Chunked treats any existing blob whose size differs from the declared size as resumable: it reopens it with O_CREATE|O_WRONLY (no O_TRUNC) and Put writes each chunk through an OffsetWriter at chunk.Start. If the existing file is longer than size, writing every chunk in [0,size) never removes the bytes past size, so the finished blob keeps the wrong length and extra trailing content. Pull does not verify the whole blob afterwards, and each later Pull sees the size mismatch, rewrites the chunks and still leaves the tail, so the corruption never heals. Same root cause as r2 (no truncation when the existing file is larger than size).",
+      "evidence": [
+        {
+          "path": "server/internal/cache/blob/chunked.go",
+          "side": "after",
+          "lineNumber": 29,
+          "sourceLineSha256": "af068fe4d54c1c42dbafecf802a568bbc1ae9be578959236c1da35d2da6c530c"
+        },
+        {
+          "path": "server/internal/cache/blob/chunked.go",
+          "side": "after",
+          "lineNumber": 32,
+          "sourceLineSha256": "a10cbd5efe0fe2c3f3fa677a209e86ae14be353f8bb054bcd6669f064df833aa"
+        },
+        {
+          "path": "server/internal/cache/blob/chunked.go",
+          "side": "after",
+          "lineNumber": 53,
+          "sourceLineSha256": "7423a54ea53893ea9737a43fe9f45cf848e43d7ecf64784d87e84197891b7405"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "ollama__ollama@2ed14f2a28867c017426b41a9ff6bfc52c981a43",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f1",
+      "filePath": "server/internal/cache/blob/chunked.go",
+      "lineNumber": 65,
+      "issue": "Closing a Chunker returned for an already cached blob always returns os.ErrInvalid: Chunked returns a nil file for this successful path, but Close unconditionally calls its Close method.",
+      "verdict": "INCORRECT",
+      "outcome": "FALSE_POSITIVE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "It is true that Close on the pre-validated Chunker calls (*os.File).Close on a nil file, which returns os.ErrInvalid. But the claimed consequence (successful cached use turning into a cleanup error) does not happen in the supplied code: the only caller, Pull, uses `defer chunked.Close()` and discards the return value. Pull also skips layers whose cached size already matches before calling Chunked, so the nil-file path is barely reachable from it. No caller is shown that checks the Close error, so there is no concrete trigger with an observable failure.",
+      "evidence": [
+        {
+          "path": "server/internal/cache/blob/chunked.go",
+          "side": "after",
+          "lineNumber": 65,
+          "sourceLineSha256": "eb65c4bd248b27801c6f5dfac1c9db1f2b778b0b427cdaaab5468fa77861a738"
+        },
+        {
+          "path": "server/internal/client/ollama/registry.go",
+          "side": "after",
+          "lineNumber": 482,
+          "sourceLineSha256": "1106e5a7b6da0e98b1362fa636f0f25b46f4c3b67dcfe8c922fed281e2a81de1"
+        },
+        {
+          "path": "server/internal/client/ollama/registry.go",
+          "side": "after",
+          "lineNumber": 464,
+          "sourceLineSha256": "a6571d9456b7ae775c77406af019de0b3d06c40f5e8f94d091cf9d023d6c0593"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "ollama__ollama@2ed14f2a28867c017426b41a9ff6bfc52c981a43",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f2",
+      "filePath": "server/internal/registry/server.go",
+      "lineNumber": 327,
+      "issue": "When a streaming pull succeeds, the handler closes the response without the previously emitted status:\"success\". Its final update has an empty status, so clients no longer receive an explicit successful completion event.",
+      "verdict": "INCORRECT",
+      "outcome": "FALSE_POSITIVE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "Dropping the streamed \"success\" line is a deliberate, tested protocol change, not an accidental regression. The PR rewrote TestServerPull so a successful streaming pull expects only the final aggregate line `{\"status\":\"\",\"digest\":\"smol\",...}`, and it emits \"success\" only for the new non-streaming mode. The only client shown, cmd PullHandler, renders bars/spinners and never checks for a \"success\" status, so nothing in the supplied material breaks. Whether other external clients need the event is not shown.",
+      "evidence": [
+        {
+          "path": "server/internal/registry/server_test.go",
+          "side": "after",
+          "lineNumber": 213,
+          "sourceLineSha256": "a81da368d28f0fa376de93b54a1c53727d29293f1adc4706af537fb5971f9514"
+        },
+        {
+          "path": "server/internal/registry/server.go",
+          "side": "after",
+          "lineNumber": 266,
+          "sourceLineSha256": "537039987f4ea2dd9ac37092523ddc6b8deb23d6fcdde286b8d4b583e8283f99"
+        },
+        {
+          "path": "server/internal/registry/server.go",
+          "side": "after",
+          "lineNumber": 327,
+          "sourceLineSha256": "93380d47b536c5def03fbd24fb01027164b114a07384bc0906342b1444905d68"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "ollama__ollama@2ed14f2a28867c017426b41a9ff6bfc52c981a43",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f3",
+      "filePath": "server/internal/client/ollama/registry.go",
+      "lineNumber": 488,
+      "issue": "If the chunksums request fails before yielding any chunks, Pull only emits a trace event and breaks. No worker records the error, so g.Wait succeeds and Pull proceeds despite not downloading the layer.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "When r.chunksums yields an error (bad name, failed request, non-200 status, malformed body) before any chunk, Pull only calls t.update with the error and breaks. No goroutine was started for that layer, so nothing returns the error to the errgroup; g.Wait returns nil and Pull goes on to store the manifest and Link the model even though the layer was never downloaded. The old code returned the setup request's error straight from Pull. The result is a model reported as pulled and linked with a missing or incomplete layer. No reference describes this error-propagation gap.",
+      "evidence": [
+        {
+          "path": "server/internal/client/ollama/registry.go",
+          "side": "after",
+          "lineNumber": 487,
+          "sourceLineSha256": "32b232ca14827550eba15d620afc2d00b113040f0c60555dba51a82b6c1dc02d"
+        },
+        {
+          "path": "server/internal/client/ollama/registry.go",
+          "side": "after",
+          "lineNumber": 488,
+          "sourceLineSha256": "c12e0ba2f3ed2ceb07cb9f68b8e07722ce28d98654c24370d3be3a512dd8752e"
+        },
+        {
+          "path": "server/internal/client/ollama/registry.go",
+          "side": "after",
+          "lineNumber": 553,
+          "sourceLineSha256": "0b1195053552c7b1ab4c1cfca873d1e1d1899d57a983ded953a9fa11150f409d"
+        },
+        {
+          "path": "server/internal/client/ollama/registry.go",
+          "side": "before",
+          "lineNumber": 517,
+          "sourceLineSha256": "6d306c6bb4ddf5a84169ccc0f4d18797dc8f7ed708bf7729bb70401ce6e9ce12"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "keycloak__keycloak@04ad5d530007517b60e2bf8706542556078d17f7",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "test-framework/clustering/src/main/java/org/keycloak/testframework/server/ClusteredKeycloakServer.java",
+      "lineNumber": 127,
+      "issue": "If stopping one node throws, stream traversal aborts and all subsequent running nodes are left unstopped. DockerKeycloakDistribution.stop() explicitly propagates stop failures, so a single node failure prevents cluster cleanup.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "ClusteredKeycloakServer.stop() stops nodes via a stream forEach. DockerKeycloakDistribution.stop() catches any exception from keycloakContainer.stop() and rethrows it as a RuntimeException (after only its own cleanup in finally). Trigger: in a multi-node cluster, stopping an earlier node fails (e.g. log fetch or container stop error). Consequence: the RuntimeException aborts forEach, so later nodes never get stop() or cleanupContainer() and their containers are left running after the test. No reference raises this.",
+      "evidence": [
+        {
+          "path": "test-framework/clustering/src/main/java/org/keycloak/testframework/server/ClusteredKeycloakServer.java",
+          "side": "after",
+          "lineNumber": 125,
+          "sourceLineSha256": "ff263d2f650a239d39794077aa525fdaa3ad0e8cceb6982c38bbe25cbfd0a444"
+        },
+        {
+          "path": "test-framework/clustering/src/main/java/org/keycloak/testframework/server/ClusteredKeycloakServer.java",
+          "side": "after",
+          "lineNumber": 127,
+          "sourceLineSha256": "8864bdc0d0c64e384851727350faa4da10bf81a3bd81052950fdf927238fa2d0"
+        },
+        {
+          "path": "quarkus/tests/junit5/src/main/java/org/keycloak/it/utils/DockerKeycloakDistribution.java",
+          "side": "after",
+          "lineNumber": 243,
+          "sourceLineSha256": "1537bcf7cb973be1f16864d57bf0b1bb37a1005c74c407bff5b569e6b38be8af"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "keycloak__keycloak@04ad5d530007517b60e2bf8706542556078d17f7",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f1",
+      "filePath": "tests/clustering/src/test/java/org/keycloak/tests/compatibility/MixedVersionClusterTest.java",
+      "lineNumber": 40,
+      "issue": "Every run with a two-node cluster incurs an unconditional one-minute delay after printing the URLs. No subsequent operation uses that waiting period, so the new test unnecessarily extends suite execution.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "The new test sleeps for a fixed minute after printing two URLs and asserts nothing afterwards. The clustering module is added to tests/pom.xml, its properties default to kc.test.server=cluster, and ClusteredKeycloakServerSupplier defaults to 2 containers, so the assumption passes in the default configuration. Trigger: any build that runs the tests/clustering module. Consequence: each run adds an unconditional 60-second wait that verifies nothing. No reference raises this; r14/r16 concern unrelated POM leftovers.",
+      "evidence": [
+        {
+          "path": "tests/clustering/src/test/java/org/keycloak/tests/compatibility/MixedVersionClusterTest.java",
+          "side": "after",
+          "lineNumber": 37,
+          "sourceLineSha256": "60c92e12d4918fe1b0baf4cb86e65b9ccf4d24c0d873884cd2ae70efc6e95357"
+        },
+        {
+          "path": "tests/clustering/src/test/java/org/keycloak/tests/compatibility/MixedVersionClusterTest.java",
+          "side": "after",
+          "lineNumber": 40,
+          "sourceLineSha256": "458d2f16501323855f61970f74c2415ac255c8eb2efd7095db5dda88983b67d0"
+        },
+        {
+          "path": "test-framework/clustering/src/main/java/org/keycloak/testframework/server/ClusteredKeycloakServerSupplier.java",
+          "side": "after",
+          "lineNumber": 11,
+          "sourceLineSha256": "c608129441c82a22bd11230296f090c743fb4228ed4afadf3225a0eb223572c7"
+        },
+        {
+          "path": "tests/pom.xml",
+          "side": "after",
+          "lineNumber": 40,
+          "sourceLineSha256": "12b958c37c56067d0e918e91c3e5d77f731131a472ec2e439b0880843b0df3b0"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "cline__cline@cb4d5c90460885942cbbae0298b95f4ee5682086",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "src/api/providers/openai.ts",
+      "lineNumber": 17,
+      "issue": "An existing Azure OpenAI endpoint whose resource or deployment name contains \"deepseek\" now selects the generic OpenAI client, breaking requests that require Azure authentication and API-version handling.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r0"
+      ],
+      "rationale": "The new first branch checks the base URL for \"deepseek\" before the \"azure.com\" check. A standard Azure OpenAI base URL whose resource/deployment name contains \"deepseek\" (e.g. https://deepseek.openai.azure.com/...) now matches the first branch and builds a plain OpenAI client, skipping AzureOpenAI and its apiVersion (azureApiVersion or default). Before the change, any azure.com URL got AzureOpenAI. Losing Azure-specific auth/api-version handling breaks such configured endpoints. This is the same root cause as r0 (Azure detection replaced by a URL 'deepseek' check).",
+      "evidence": [
+        {
+          "path": "src/api/providers/openai.ts",
+          "side": "after",
+          "lineNumber": 17,
+          "sourceLineSha256": "122847fe96c9bbf7a8b53217ed7b279ca0762dc2df53f2735057b95894a71ac4"
+        },
+        {
+          "path": "src/api/providers/openai.ts",
+          "side": "after",
+          "lineNumber": 22,
+          "sourceLineSha256": "10f5737b211aef1fad5f550dc4693561b1201045bcc44da472120a70d4cd3078"
+        },
+        {
+          "path": "src/api/providers/openai.ts",
+          "side": "after",
+          "lineNumber": 26,
+          "sourceLineSha256": "22f03879dea3aaf89eef3f76c0a079f0b04d7ab9ee36f97bc1c7e59aacba6c06"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "browser-use__browser-use@72f1585f9add5b72e829eaee3b5bff684e0b08d3",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "browser_use/llm/google/chat.py",
+      "lineNumber": 202,
+      "issue": "When a caller sets thinking_budget=0 or a positive budget, ainvoke now sends -1 instead. Every explicit numeric budget is ignored, so the request no longer honors the caller's thinking configuration.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r0"
+      ],
+      "rationale": "The diff replaces {'thinking_budget': self.thinking_budget} with a hardcoded {'thinking_budget': -1} inside the non-None guard. Any caller setting thinking_budget to 0 (now also the default) or a positive integer enters this branch and the request carries -1 (dynamic thinking) instead of the configured value, so explicit budgets, including disabling thinking with 0, are silently ignored. This is the same root cause as reference r0 (hardcoded -1 overrides user-provided thinking budget). r1 is about removed retry logic and is unrelated.",
+      "evidence": [
+        {
+          "path": "browser_use/llm/google/chat.py",
+          "side": "after",
+          "lineNumber": 78,
+          "sourceLineSha256": "ea5d13061db31dd86599ea6edea706c13795d0f0b2688539f8bfc8e71cf22eb1"
+        },
+        {
+          "path": "browser_use/llm/google/chat.py",
+          "side": "after",
+          "lineNumber": 201,
+          "sourceLineSha256": "97d1241f630df97e9dfcafd01b0719f44bbafc8d4adf37515c78cf68c2fc6e82"
+        },
+        {
+          "path": "browser_use/llm/google/chat.py",
+          "side": "after",
+          "lineNumber": 202,
+          "sourceLineSha256": "9c90b266b50ffc6860e8c58e3be05adca49adbf13284756e6db153403a2313ed"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "gofr-dev__gofr@2c0c0997cad66a1ee1e47f95db6a830394157c00",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "pkg/gofr/context_test.go",
+      "lineNumber": 98,
+      "issue": "The WebSocket test now dials the server immediately after starting app.Run in a goroutine. If the dial runs before the listener starts, it gets connection refused, making the test fail intermittently.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "Previously the test dialed an httptest.NewServer, whose listener exists once NewServer returns. The change removes that server and instead dials the app's own HTTP port right after starting app.Run in a goroutine, with no sleep, retry or readiness wait before websocket.DefaultDialer.Dial, followed by require.NoError. Trigger: the goroutine has not yet bound HTTP_PORT when Dial runs; consequence: connection refused and an intermittent test failure. No reference comment addresses this startup race (r6 concerns ports being reclaimed between GetFreePort calls, a different root cause).",
+      "evidence": [
+        {
+          "path": "pkg/gofr/context_test.go",
+          "side": "after",
+          "lineNumber": 96,
+          "sourceLineSha256": "a2b05ccebcacbb80e68524abe20ffdd8bbfe3bcea09c90a3a773c559605ccd5b"
+        },
+        {
+          "path": "pkg/gofr/context_test.go",
+          "side": "after",
+          "lineNumber": 98,
+          "sourceLineSha256": "15ea98018db98165b86b4de21eefe566d47d9e9e4d6839102713331985f75da7"
+        },
+        {
+          "path": "pkg/gofr/context_test.go",
+          "side": "after",
+          "lineNumber": 101,
+          "sourceLineSha256": "d35531238e7f34fe3f38810c58d463ec918b1db013ccc18696655105b402690c"
+        },
+        {
+          "path": "pkg/gofr/context_test.go",
+          "side": "after",
+          "lineNumber": 102,
+          "sourceLineSha256": "d7e589dbee3f17405f7956cb371d6ea92c5ad2f685178a5a6503e1bf429de20e"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "gofr-dev__gofr@2c0c0997cad66a1ee1e47f95db6a830394157c00",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f1",
+      "filePath": "examples/using-cron-jobs/main_test.go",
+      "lineNumber": 4,
+      "issue": "Running the cron example tests now fails to compile because testutil is imported twice under the same name, preventing all tests in this package from running.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "The diff replaces the strconv import with a second \"gofr.dev/pkg/gofr/testutil\" import while keeping the original one, so the import block declares testutil twice. Go rejects this at compile time (testutil redeclared in this block), so the examples/using-cron-jobs test package no longer builds and Test_UserPurgeCron cannot run. No reference comment covers this duplicate import.",
+      "evidence": [
+        {
+          "path": "examples/using-cron-jobs/main_test.go",
+          "side": "after",
+          "lineNumber": 4,
+          "sourceLineSha256": "def67be2888b7bdd5d6e2096791b3458729cb0a98e20e4588b895e96bc89a6c5"
+        },
+        {
+          "path": "examples/using-cron-jobs/main_test.go",
+          "side": "after",
+          "lineNumber": 9,
+          "sourceLineSha256": "def67be2888b7bdd5d6e2096791b3458729cb0a98e20e4588b895e96bc89a6c5"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "browser-use__browser-use@aab7b3bb54e2b15ee3b32ad7de74c91fc8b22f52",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "browser_use/browser/browser.py",
+      "lineNumber": 283,
+      "issue": "With the default Chromium configuration on a machine that has the bundled browser but no Google Chrome installation, browser startup now fails because launch explicitly selects the Chrome channel.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "The default config is browser_class='chromium' with no browser_binary_path, so _setup_browser goes to _setup_builtin_browser. The PR adds a hardcoded channel='chrome' to launch; in the Playwright/Patchright API this selects the separately installed Google Chrome distribution instead of the bundled Chromium, and launch errors when that distribution is not installed. Trigger: a user who only installed the bundled browser (e.g. `playwright install chromium`) and has no Google Chrome; the default Browser() now fails to start. r0 shares the line but describes a different behaviour (channel being invalid for firefox/webkit), not the missing-Chrome failure on the default Chromium path, so it is not matched.",
+      "evidence": [
+        {
+          "path": "browser_use/browser/browser.py",
+          "side": "after",
+          "lineNumber": 91,
+          "sourceLineSha256": "fd9b44878855297b5a4251ba1c08067c06291635c534044d03decaa59358ca3d"
+        },
+        {
+          "path": "browser_use/browser/browser.py",
+          "side": "after",
+          "lineNumber": 305,
+          "sourceLineSha256": "b356e766f8cb4f1cac94acc5d0dfa20561ce0b95e2d6111493fcb601c584f7db"
+        },
+        {
+          "path": "browser_use/browser/browser.py",
+          "side": "after",
+          "lineNumber": 283,
+          "sourceLineSha256": "6b1a69b4d7af4229cf8256797e48bd51165b97702e6d26165200cebea6ea5bbc"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "gofr-dev__gofr@49ab39432cf4892ee84569099b8065dfe45fae92",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "pkg/gofr/datasource/pubsub/nats/client.go",
+      "lineNumber": 83,
+      "issue": "After Connect fails, a caller using CreateTopic while the background retry succeeds can pass checkClient before streamManager is initialized and panic. The retry also writes client fields without synchronization with public methods.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r1",
+        "r2",
+        "r4"
+      ],
+      "rationale": "When Connect fails it now spawns retryConnect. On a successful retry, c.connManager (already connected, so isConnected() is true) is assigned at line 83 before c.streamManager is set at line 93; if jetStream() fails it stays assigned while streamManager remains nil. checkClient only checks connManager, so a concurrent CreateTopic passes the guard and calls CreateStream on a nil interface, panicking. All these field writes happen in a goroutine with no lock while public methods read them, a data race. Same root cause as r1 (connManager published before full init), r2 (unsynchronized writes -> races/nil deref) and r4 (unsynchronized read in checkClient).",
+      "evidence": [
+        {
+          "path": "pkg/gofr/datasource/pubsub/nats/client.go",
+          "side": "after",
+          "lineNumber": 83,
+          "sourceLineSha256": "1a33a2586fd706abfecb3bd3ce04084724c4412304601b0ee88396fdb52811f9"
+        },
+        {
+          "path": "pkg/gofr/datasource/pubsub/nats/client.go",
+          "side": "after",
+          "lineNumber": 93,
+          "sourceLineSha256": "efce148ab4f4c6c500457a1e1d66c5282c7540307b79ba307b9342db1c33f9ae"
+        },
+        {
+          "path": "pkg/gofr/datasource/pubsub/nats/client.go",
+          "side": "after",
+          "lineNumber": 358,
+          "sourceLineSha256": "c52274ad2e59af5d7e4bec7a12634b2eee954e43797cc3d4c41420af15932bf8"
+        },
+        {
+          "path": "pkg/gofr/datasource/pubsub/nats/client.go",
+          "side": "after",
+          "lineNumber": 301,
+          "sourceLineSha256": "b0e9a3719b611eeee216c18554b7f0e4874c15966d1de4988b476ec43bcd033c"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "vllm-project__vllm@3fe18934d7f33b98812d7402463fe171c24efc77",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "vllm/multimodal/profiling.py",
+      "lineNumber": 258,
+      "issue": "For Qwen2-VL profiling with multiple items in mm_counts, the shortcut returns a single item's token budget, ignoring the requested count. This underestimates the multimodal token reservation compared with profiling the requested dummy inputs.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r3"
+      ],
+      "rationale": "get_mm_max_tokens takes mm_counts (defaulting to get_mm_limits()) and the fallback path builds dummy inputs for that many items and sums every item's embeds per modality. The new early return hands back the raw per-item mapping from get_max_tokens_per_item without consulting mm_counts, so for Qwen2-VL (unlimited image/video items) a request for N items, or the default limit counts, reserves only one item's worth (16384 image / 98304 video). Same method, different meaning depending on the model: the reservation is underestimated whenever more than one item is counted. This is the same root cause as r3 (returns per-modality max without multiplying by counts).",
+      "evidence": [
+        {
+          "path": "vllm/multimodal/profiling.py",
+          "side": "after",
+          "lineNumber": 256,
+          "sourceLineSha256": "a1b8fcaaf62cb2f3cb67a75ba9b88095c95d71b276fef6868c21624a5aa857f1"
+        },
+        {
+          "path": "vllm/multimodal/profiling.py",
+          "side": "after",
+          "lineNumber": 258,
+          "sourceLineSha256": "e5c8cc4f454bd878059e8a45fb32c566a42da11c6178fa7ffa4f024fca210938"
+        },
+        {
+          "path": "vllm/multimodal/profiling.py",
+          "side": "after",
+          "lineNumber": 182,
+          "sourceLineSha256": "75b7f485903001ccde0c06dfeacd7912fae766190510505dce0e84e5f1f6e81b"
+        },
+        {
+          "path": "vllm/multimodal/profiling.py",
+          "side": "after",
+          "lineNumber": 163,
+          "sourceLineSha256": "1629e298e503fa195c518ab3d72204961c3783afe635afbfbd496525dececc11"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "kestra-io__kestra@3c2a2765fcd06d7fe127e362ddc9a706d4073047",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "script/src/main/java/io/kestra/plugin/scripts/exec/scripts/runners/CommandsWrapper.java",
+      "lineNumber": 179,
+      "issue": "With an interpreter such as [\"/bin/sh\", \"-c\"], the wrapper stores the complete invocation in commands, but Process prepends the interpreter and beforeCommands again. The shell receives the wrong command string, so the intended script does not run correctly.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r10"
+      ],
+      "rationale": "CommandsWrapper.run() builds finalCommands via scriptCommands (interpreter + one joined beforeCommands/commands arg) and stores it in this.commands, but leaves interpreter and beforeCommands set, then passes itself to the runner. Process (and Docker) now call TaskRunner.renderCommands, which flattens interpreter + beforeCommands + commands again. With interpreter [/bin/sh,-c] the process gets [/bin/sh,-c,/bin/sh,-c,script], so sh -c runs '/bin/sh' instead of the script; with beforeCommands they are also re-added as stray args. Same root cause as r10 (combined commands stored while interpreter/beforeCommands stay set and the TaskRunner reads them).",
+      "evidence": [
+        {
+          "path": "script/src/main/java/io/kestra/plugin/scripts/exec/scripts/runners/CommandsWrapper.java",
+          "side": "after",
+          "lineNumber": 179,
+          "sourceLineSha256": "f796ca8ffa319c92c7056a5e4d9306170a91eb80f6bf1a488df86579b45fda5e"
+        },
+        {
+          "path": "script/src/main/java/io/kestra/plugin/scripts/exec/scripts/runners/CommandsWrapper.java",
+          "side": "after",
+          "lineNumber": 185,
+          "sourceLineSha256": "0d4c307eac3f9883af952f7295fc0d5f310b5e675bd3fbbd9b15996f9cfc728d"
+        },
+        {
+          "path": "core/src/main/java/io/kestra/core/models/tasks/runners/TaskRunner.java",
+          "side": "after",
+          "lineNumber": 139,
+          "sourceLineSha256": "196fa746e2d04535f428261efe76258a6b2dabfd8fcf354344969ea1d1967f0f"
+        },
+        {
+          "path": "core/src/main/java/io/kestra/plugin/core/runner/Process.java",
+          "side": "after",
+          "lineNumber": 140,
+          "sourceLineSha256": "7b4293ec0818db1044a8e2e6ac32389cc50b5d90cd85ef6f42ec6a5a77666b3f"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "immich-app__immich@966c3f22d034c230a14bb21b02627ef6d00eec68",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "server/src/repositories/album.repository.ts",
+      "lineNumber": 167,
+      "issue": "When an album asset is updated twice on the same UTC day, lastModifiedAssetTimestamp now returns the same date for both updates instead of their distinct timestamps. The new date casts also discard the time from startDate and endDate.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "Before, lastModifiedAssetTimestamp was the full updatedAt of the most recently updated asset, and startDate/endDate were min/max of the raw localDateTime. The new query wraps all three in `(... AT TIME ZONE 'UTC')::date`, so Postgres returns midnight dates. Trigger: an asset in an album is edited again later the same UTC day; the API (both getAll and get) now returns the same lastModifiedAssetTimestamp, so a client comparing it to detect album changes misses the update, and start/end dates lose their time component. References r0 (readability/type annotation) and r1 (redundant `?? undefined`) are stylistic and do not describe this precision loss.",
+      "evidence": [
+        {
+          "path": "server/src/repositories/album.repository.ts",
+          "side": "before",
+          "lineNumber": 140,
+          "sourceLineSha256": "54bf4b414df3164b25df730adc135e0558972ae2dd503b765a8da51a8066a076"
+        },
+        {
+          "path": "server/src/repositories/album.repository.ts",
+          "side": "after",
+          "lineNumber": 166,
+          "sourceLineSha256": "7e9381369fcd8f652e18d0644080abb520c2117233f424a57b0a64d51cb63f0d"
+        },
+        {
+          "path": "server/src/repositories/album.repository.ts",
+          "side": "after",
+          "lineNumber": 167,
+          "sourceLineSha256": "379b9095ad5e665abd51c7396b0743e3310927e38be97dae36e400d3f5388541"
+        },
+        {
+          "path": "server/src/services/album.service.ts",
+          "side": "before",
+          "lineNumber": 70,
+          "sourceLineSha256": "f2d7e4384c7800c66f13d2e0e99419e77a4e9c79c5be4433d288e1b4645652e7"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@77ea28a234023019ddda3f4a5f7a81b3514d3eb8",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "packages/cli/src/ui/commands/mcpCommand.ts",
+      "lineNumber": 270,
+      "issue": "A disconnected server needing authentication with no tools or prompts now loses the `/mcp auth` hint, hiding the recovery instruction precisely when discovery has returned nothing.",
+      "verdict": "SUPPORTED",
+      "outcome": "ADDITIONAL_VALID",
+      "duplicateOf": null,
+      "matchedReferenceIds": [],
+      "rationale": "Before the change, any server with no tools went to the else branch that printed 'No tools available' plus the '/mcp auth <server>' hint when DISCONNECTED && needsAuthHint. Now a new first branch handles tools=0 && prompts=0 and prints only 'No tools or prompts available'; the else-if chain that carries the hint is skipped. A disconnected OAuth server typically has no tools and no prompts (prompts are deleted on error/failed discovery), so the recovery instruction disappears exactly when needed. r4 is about the 'only prompts' case and its stated behaviour (hint missing when there are only prompts) is not what the code does, so it is not matched.",
+      "evidence": [
+        {
+          "path": "packages/cli/src/ui/commands/mcpCommand.ts",
+          "side": "after",
+          "lineNumber": 270,
+          "sourceLineSha256": "ab4ade175af1695f279480325f2c8a44cb8e25a01b6cfaf03f4dd1ecc964951a"
+        },
+        {
+          "path": "packages/cli/src/ui/commands/mcpCommand.ts",
+          "side": "after",
+          "lineNumber": 271,
+          "sourceLineSha256": "9509cd4aeaf92ac0b34a609c7ddd78b3bd5718d202723448e5ae9b04cd92d98f"
+        },
+        {
+          "path": "packages/cli/src/ui/commands/mcpCommand.ts",
+          "side": "after",
+          "lineNumber": 274,
+          "sourceLineSha256": "90faed5a896a0f0e62798ff9bbd4409a7d692cc9efd948e3d580478ef0df01c6"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@77ea28a234023019ddda3f4a5f7a81b3514d3eb8",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f1",
+      "filePath": "packages/cli/src/ui/commands/promptCommands.ts",
+      "lineNumber": 146,
+      "issue": "When a server returns prompt text containing newlines or quotes, the command submits a JSON string literal instead of that text. Newlines become literal escape sequences and extra quotes are added, altering the prompt sent to the model.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r13"
+      ],
+      "rationale": "result.messages[0].content.text is validated as a non-empty string, then returned as submit_prompt content via JSON.stringify. JSON.stringify on a string wraps it in double quotes and escapes newlines, quotes and backslashes, so a multiline or quoted server prompt is submitted as a JSON literal (e.g. \"line1\\nline2\") instead of the original text, altering what the model receives. Nothing in the new code decodes it. r13 reports the same unnecessary JSON.stringify wrapping of the already-string text.",
+      "evidence": [
+        {
+          "path": "packages/cli/src/ui/commands/promptCommands.ts",
+          "side": "after",
+          "lineNumber": 135,
+          "sourceLineSha256": "e2e34a70af2c90e6e3838fda6732512068d0228916c5ee6a1b5574d9c80222b0"
+        },
+        {
+          "path": "packages/cli/src/ui/commands/promptCommands.ts",
+          "side": "after",
+          "lineNumber": 145,
+          "sourceLineSha256": "54b84fcfc6cacc088a9a8af0ac74d9c507cbb48523e15eff0c0011552fc5a49d"
+        },
+        {
+          "path": "packages/cli/src/ui/commands/promptCommands.ts",
+          "side": "after",
+          "lineNumber": 146,
+          "sourceLineSha256": "a6cd0067724cde8643a73636b2c06cc75005d7a58a1368cc7ec1ddf5e57740cc"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    },
+    {
+      "caseId": "keycloak__keycloak@805c204a9dbfb5b8128de8f70c9f3fbd6d6583f9",
+      "reviewStatus": "COMPLETE",
+      "findingId": "f0",
+      "filePath": "docs/maven-plugin/src/main/java/org/keycloak/guides/maven/GuideParser.java",
+      "lineNumber": 81,
+      "issue": "For a guide declaring tileVisible=\"true\" before priority=1, parsing the priority falls through and overwrites tileVisible with false. Visibility therefore depends on attribute order and contradicts the explicit value.",
+      "verdict": "SUPPORTED",
+      "outcome": "MATCHES_KNOWN_ISSUE",
+      "duplicateOf": null,
+      "matchedReferenceIds": [
+        "r9"
+      ],
+      "rationale": "The new tileVisible case was inserted directly after the priority case, which has no break. A priority attribute therefore falls through and calls setTileVisible(Boolean.parseBoolean(valueString)); for an unquoted numeric priority valueString is null, so tileVisible becomes false. Trigger: a guide element with tileVisible=\"true\" before priority=N (attributes are processed in find() order). Consequence: the explicit true is overwritten with false; also any priority-only guide gets tileVisible=false instead of unset. Same root cause as r9 (missing break causing switch fall-through into the tileVisible case).",
+      "evidence": [
+        {
+          "path": "docs/maven-plugin/src/main/java/org/keycloak/guides/maven/GuideParser.java",
+          "side": "after",
+          "lineNumber": 80,
+          "sourceLineSha256": "4c33f20e06fcbae3d510cb874b4da1ccc0c9cd135de191deb209c93d9dbb2e69"
+        },
+        {
+          "path": "docs/maven-plugin/src/main/java/org/keycloak/guides/maven/GuideParser.java",
+          "side": "after",
+          "lineNumber": 81,
+          "sourceLineSha256": "6987666d6cfedcfb47c45574232be9a769b7ec47dcec1e6bf80d06abbd0a7c1a"
+        },
+        {
+          "path": "docs/maven-plugin/src/main/java/org/keycloak/guides/maven/GuideParser.java",
+          "side": "after",
+          "lineNumber": 82,
+          "sourceLineSha256": "ec3c8394900bba70324734d73e911f422997ffeee96d0cf2538598aa18e79f0c"
+        }
+      ],
+      "evaluationStatus": "COMPLETE"
+    }
+  ],
+  "limitations": [
+    "Model judgment by Claude (claude-opus-5-5), reference-assisted; not independent human verification or an official Alibaba score.",
+    "Judge saw bounded frozen source (files over 64 KiB were never included), so some claims stay unverifiable.",
+    "Recall counts raw reference comments, which can be duplicated, stylistic or AI-generated; it understates true recall and is not deduplicated.",
+    "Only 86 of 196 PRs have a completed review; results do not describe the full dataset.",
+    "Judge isolation was by instruction to subagents with tool access, not by the sandboxed CLI adapter; the Claude CLI here (2.1.207) is older than the adapter requires (2.1.248).",
+    "Judges could re-run a citation checker and fix citations before submitting; Codex judging has no such step."
+  ]
+}

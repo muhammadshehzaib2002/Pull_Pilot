@@ -3,6 +3,51 @@
 Read this before continuing the benchmark. No model calls are needed to inspect
 the saved state or regenerate its report.
 
+## Latest: Claude checked Codex's 68 findings (2026-10-26, macOS)
+
+All 68 Codex candidate findings (49 PRs) were judged by Claude (`claude-opus-5-5`,
+Claude Code session subagents, subscription; no API keys, no `.env.benchmark`).
+Public results: [claude-adjudication-status.v1.md](claude-adjudication-status.v1.md)
+and [claude-adjudication-status.v1.json](claude-adjudication-status.v1.json).
+These are **provisional, reference-assisted model judgments**, kept separate
+from the Codex review receipts and from any Codex adjudication cohort.
+
+**Why it was done this way.** This machine had a fresh clone without
+`.benchmark-runs/` or `.benchmark-datasets/`, so `adjudicate.cjs` could not load
+its inputs. Instead, inputs were rebuilt from public sources and proven identical:
+
+- AACR `positive_samples.json` was downloaded at the pinned commit; the SHA-256
+  matches `upstream.json`.
+- Source for the 49 PRs was re-prepared with `prepare.cjs` into a separate store.
+  For **all 49**, the rebuilt diff reproduces Codex's published file-group IDs
+  (sha256 of each reviewed diff group) exactly. The only difference found was the
+  length of short blob IDs in `index` header lines (7/8/9 characters, which depends
+  on the Git cache size); the length Codex saw was recovered per PR.
+- Findings were taken from `codex-status.v2.json` with the report-only fields
+  (`caseId`, `reviewStatus`, `verification`) removed, in the original order.
+- The judge prompt is `adjudicate.cjs`'s `INSTRUCTIONS`, unchanged, plus the same
+  `sourceInput()` payload. Every decision passed `validateDecisions()` (exact
+  source-line citations, duplicate and match rules).
+
+**Differences from the Codex adjudicator, disclosed in the report.** Judges read
+a line-numbered rendering of the same input, could re-run the citation checker
+before submitting, and were isolated by instruction rather than by the sandboxed
+CLI adapter. The local Claude CLI is 2.1.207, below the adapter's 2.1.248, and
+was not updated. Claude has no remaining-allowance API, so none was recorded.
+
+**Private state (Git-ignored):** `.benchmark-runs/aacr-claude-adjudication-v1/`
+holds the scripts (`rebuild-sources.cjs`, `verify-sources.cjs`,
+`build-judge-inputs.cjs`, `report.cjs`), `adjudication-run.json` (cohort,
+batches, per-PR input/prompt hashes, decisions), prompts, decisions, the blind
+second-opinion audit, and the rebuilt store. Regenerate the public report
+without model calls: `node .benchmark-runs/aacr-claude-adjudication-v1/report.cjs`.
+
+**Still open:** 20 timed-out reviews and 90 source-unavailable PRs are outside
+every score. Recall uses raw, non-deduplicated reference comments. No human has
+confirmed the verdicts. Changing the judge model or prompt starts a new cohort.
+
+The Codex state below is unchanged and remains authoritative for the reviews.
+
 ## Current result
 
 Claude Code now has a separate subscription adapter:
@@ -87,7 +132,8 @@ contains inherited receipts. Do not add parent counts again.
 
 ## Matching and scores
 
-Reference matching is **pending**. The evaluation-only references/findings are in:
+A provisional Claude judgment now exists (see the top of this file). A Codex-judged
+cohort from the private packet is still pending. The evaluation-only references/findings are in:
 
 ```text
 .benchmark-runs/aacr-codex-live-v7/codex-judge-packet.json
