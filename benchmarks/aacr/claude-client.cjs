@@ -6,6 +6,8 @@ const {launch:launchProcess,subscriptionEnv:codexEnv,failure}=require('./codex-c
 function subscriptionEnv(env=process.env){
  const value=codexEnv(env);for(const key of Object.keys(value))if(key.toLowerCase()==='codex_home')delete value[key];
  for(const [key,item]of Object.entries(env))if(key.toLowerCase()==='claude_config_dir')value[key]=item;
+ // macOS keeps the subscription login in the Keychain under USER; LOGNAME breaks the lookup.
+ if(typeof env.USER==='string')value.USER=env.USER;
  return {...value,CLAUDE_CODE_SAFE_MODE:'1',CLAUDE_CODE_DISABLE_AUTO_MEMORY:'1',CLAUDE_CODE_DISABLE_BACKGROUND_TASKS:'1',CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC:'1'};
 }
 function isolatedArgs(){return ['--restricted','--safe-mode','--setting-sources','',

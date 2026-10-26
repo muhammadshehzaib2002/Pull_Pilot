@@ -3,7 +3,36 @@
 Read this before continuing the benchmark. No model calls are needed to inspect
 the saved state or regenerate its report.
 
-## Latest: Claude checked Codex's 68 findings (2026-10-26, macOS)
+## Latest: PullPilot + Claude reviewed the 90 leftover PRs (2026-10-26, macOS)
+
+The PRs Codex never completed (20 timeouts + those without source) were reviewed
+by PullPilot's Claude adapter with `claude-sonnet-5-5`, then judged by
+`claude-opus-5-5` with the unchanged `adjudicate.cjs` instructions. Public
+results: [claude-review-status.v1.md](claude-review-status.v1.md) and
+[claude-review-status.v1.json](claude-review-status.v1.json). This is a separate
+cohort; it is **not** pooled with Codex and covers different PRs.
+
+- Source: 110 non-completed PRs re-prepared with `prepare.cjs`; 90 froze, 20 are
+  not reviewable (11 commits gone, 5 diff-limit, 3 file-limit, 1 no licence).
+  ClickHouse needed a 15-minute Git fetch limit (`prepare-long-timeout.cjs`).
+- Store: `.benchmark-runs/aacr-claude-leftovers-store/` (lock lists only those 90;
+  Codex-completed PRs are marked `EXCLUDED`).
+- Review run: `.benchmark-runs/aacr-claude-live-v3/` (continues the 2-PR trial in
+  `-v2`). 88 COMPLETE, 2 PARTIAL only because binary/no-text files were skipped.
+  202 sessions, 7.7M input / 173k output tokens. `-v1` is a failed attempt kept on
+  record: a relative `--claude` path never reached Claude.
+- CLI: a private Claude Code 2.1.310 in `.benchmark-runs/claude-cli/` (the global
+  install is 2.1.207 and needs admin). Pass its absolute path to `--claude`.
+- Fix: `claude-client.cjs` now keeps `USER` for the subprocess. macOS reads the
+  subscription login from the Keychain under it; without it the CLI reports
+  logged-out. `LOGNAME` stays stripped because it breaks the lookup.
+- Judging: `.benchmark-runs/aacr-claude-review-adjudication-v1/`
+  (`node .../report.cjs` regenerates the public report without model calls).
+
+Across both cohorts PullPilot has now reviewed 176 of 196 PRs (86 Codex, 90
+Claude); 20 are not reviewable. Scores are reported per cohort only.
+
+## Earlier: Claude checked Codex's 68 findings (2026-10-26, macOS)
 
 All 68 Codex candidate findings (49 PRs) were judged by Claude (`claude-opus-5-5`,
 Claude Code session subagents, subscription; no API keys, no `.env.benchmark`).

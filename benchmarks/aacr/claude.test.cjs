@@ -10,10 +10,10 @@ const complete={type:'result',subtype:'success',is_error:false,structured_output
  usage:{input_tokens:100,output_tokens:10,cache_read_input_tokens:20,cache_creation_input_tokens:30},modelUsage:{'claude-test':{inputTokens:100}}};
 function response(...events){return {exitCode:0,stdout:stream(...events),stderr:''};}
 test('Claude subprocess drops API credentials, provider routing and nested-agent settings',()=>{
- const env=subscriptionEnv({Path:'bin',USERPROFILE:'home',CLAUDE_CONFIG_DIR:'login-directory',CODEX_HOME:'other',ANTHROPIC_API_KEY:'secret',ANTHROPIC_AUTH_TOKEN:'secret',CLAUDE_CODE_OAUTH_TOKEN:'secret',
+ const env=subscriptionEnv({Path:'bin',USERPROFILE:'home',USER:'mac-user',LOGNAME:'mac-user',CLAUDE_CONFIG_DIR:'login-directory',CODEX_HOME:'other',ANTHROPIC_API_KEY:'secret',ANTHROPIC_AUTH_TOKEN:'secret',CLAUDE_CODE_OAUTH_TOKEN:'secret',
   CLAUDE_CODE_USE_VERTEX:'1',ANTHROPIC_BASE_URL:'bad',NODE_OPTIONS:'bad',CLAUDECODE:'1',HTTP_PROXY:'bad',OPENAI_API_KEY:'secret'});
- assert.equal(env.CLAUDE_CONFIG_DIR,'login-directory');assert.equal(env.Path,'bin');assert.equal(env.USERPROFILE,'home');assert.equal(env.CLAUDE_CODE_SAFE_MODE,'1');
- for(const key of ['CODEX_HOME','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','CLAUDE_CODE_OAUTH_TOKEN','CLAUDE_CODE_USE_VERTEX','ANTHROPIC_BASE_URL','NODE_OPTIONS','CLAUDECODE','HTTP_PROXY','OPENAI_API_KEY'])assert.equal(env[key],undefined);
+ assert.equal(env.CLAUDE_CONFIG_DIR,'login-directory');assert.equal(env.Path,'bin');assert.equal(env.USERPROFILE,'home');assert.equal(env.CLAUDE_CODE_SAFE_MODE,'1');assert.equal(env.USER,'mac-user');
+ for(const key of ['LOGNAME','CODEX_HOME','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','CLAUDE_CODE_OAUTH_TOKEN','CLAUDE_CODE_USE_VERTEX','ANTHROPIC_BASE_URL','NODE_OPTIONS','CLAUDECODE','HTTP_PROXY','OPENAI_API_KEY'])assert.equal(env[key],undefined);
  const args=execArgs({model:'sonnet',schema:path.join(__dirname,'codex-output-schema.json')});
  for(const flag of ['--restricted','--safe-mode','--strict-mcp-config','--disable-slash-commands','--no-session-persistence','--no-chrome','--json-schema','--max-turns'])assert.ok(args.includes(flag));
  assert.equal(args[args.indexOf('--tools')+1],'');assert.equal(args[args.indexOf('--permission-mode')+1],'dontAsk');
