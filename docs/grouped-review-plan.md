@@ -76,9 +76,19 @@ up to 90 seconds kept for delivery); those files are `SKIPPED` with reason
 `REVIEW_TIME_BUDGET`, and saved answers are still reused. Group membership uses relative
 local import hints, source/test names and directory proximity; it is not complete
 symbol resolution. Alias-only and non-JS/TS relationships may rely on filenames
-or directory proximity. Other groups' fetched HEAD excerpts remain separate from
+or directory proximity. A deleted file whose exact blob is added at another path
+(a move that Git did not report as a rename) is grouped with its re-addition when
+the match is unique. Other groups' fetched HEAD excerpts remain separate from
 unchanged background files. Existing provider prompt limits are still enforced;
 grouping does not guarantee that every account's token limit can accept a group.
+
+When a PR has several groups, each request also lists the PR's files outside that
+group with their change type (added, deleted, modified, renamed, moved, or binary),
+so a group does not report a split change as missing. Only paths are listed, as
+quoted untrusted data; they are not source and cannot be cited. The list is placed
+before background context and omitted whole when the provider budget has no room.
+Ignored files are not listed. Benchmark runners pass the same list, so cohorts run
+after this change are not continuations of earlier ones.
 
 Each group can return up to ten prioritized model findings. Optional test-gap
 analysis remains a separate stage. The complete admitted original diff is used

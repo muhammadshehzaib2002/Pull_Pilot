@@ -112,7 +112,7 @@ async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',b
        result.usage.push(...parsed.usage);save();return this.reviewResponse(parsed.raw,diff,ctx,request.maxContextChars);
       }
      }('');
-     const findings=await provider.analyzeCode(group.diff,resolved[group.id].ownerRules,grouping.contextForReviewGroup(context,group),{reviewGuidance:resolved[group.id].guidance});
+     const findings=await provider.analyzeCode(group.diff,resolved[group.id].ownerRules,grouping.contextForReviewGroup(context,group),{reviewGuidance:resolved[group.id].guidance,otherChanges:grouping.otherChangesForGroup?.(plan,group)||undefined});
      result.findings=deduplicate([...result.findings,...findings]);result.groups.at(-1).status='COMPLETE';
      for(const f of result.coverage.files)if(f.groupId===group.id)f.status='REVIEWED';save();
     }finally{

@@ -242,8 +242,10 @@ async function main() {
                 if (plan.files.some(file => file.reason === 'GROUP_LIMIT')) throw new Error('Review group cap exceeded');
                 for (const group of plan.groups) {
                   const selection = resolved?.[group.id];
+                  // Older backend snapshots predate the other-changes list.
+                  const otherChanges = grouping.otherChangesForGroup?.(plan, group) || undefined;
                   const findings = await provider.analyzeCode(group.diff, selection?.ownerRules ?? input.customRules,
-                    grouping.contextForReviewGroup(input.context, group), selection ? { ...options, reviewGuidance: selection.guidance } : options);
+                    grouping.contextForReviewGroup(input.context, group), { ...options, otherChanges, ...(selection ? { reviewGuidance: selection.guidance } : {}) });
                   modelFindings.push(...findings);
                   for (const file of result.reviewCoverage.files) if (file.groupId === group.id) file.status = 'REVIEWED';
                   result.reviewCoverage.completedGroups++;

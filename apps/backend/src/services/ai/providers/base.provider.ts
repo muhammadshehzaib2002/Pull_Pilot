@@ -48,6 +48,8 @@ export interface AnalyzeOptions {
   /** Bounded untrusted historical data; never added to binding system rules. */
   historicalContext?: string;
   feedbackContext?: string;
+  /** Paths/change types of a grouped PR's other files; dropped whole if the budget has no room. */
+  otherChanges?: string;
   /** Numeric request receipt only; never contains source or credentials. */
   onPromptBudget?: (receipt: { limitBytes: number; promptBytes: number; contextBytes: number; contextLimited: boolean }) => void;
 }
@@ -182,8 +184,11 @@ export abstract class BaseAiProvider {
     const limit = promptByteLimit(provider) - reservedBytes;
     const note = context || options?.historicalContext || options?.feedbackContext
       ? '[Optional context is bounded. Missing source alone proves neither a defect nor an invalid input.]\n\n' : '';
-    const bytes = (text: string) => Buffer.byteLength(systemPrompt + note + text + diffPrompt, 'utf8') + 2;
-    if (bytes('') > limit) throw new AiRequestError('ai-prompt-too-large');
+    const base = (text: string) => Buffer.byteLength(systemPrompt + note + text + diffPrompt, 'utf8') + 2;
+    if (base('') > limit) throw new AiRequestError('ai-prompt-too-large');
+    // Small and placed ahead of background context; omitted whole rather than failing the review.
+    const others = options?.otherChanges && base(options.otherChanges + '\n\n') <= limit ? options.otherChanges + '\n\n' : '';
+    const bytes = (text: string) => base(others + text);
     let low = 0, high = MAX_CONTEXT_CHARS, maxContextChars = 0, selected = '';
     // Rendered block boundaries need not be monotone. Retain only verified fits;
     // this deliberately does not claim a globally maximal context selection.
@@ -196,7 +201,7 @@ export abstract class BaseAiProvider {
     for (const value of [options?.historicalContext, options?.feedbackContext]) {
       if (value && value.length <= 4000 && bytes(selected + value + '\n\n') <= limit) selected += value + '\n\n';
     }
-    const userPrompt = note + selected + diffPrompt;
+    const userPrompt = note + others + selected + diffPrompt;
     try { options?.onPromptBudget?.({ limitBytes: limit, promptBytes: Buffer.byteLength(systemPrompt + userPrompt, 'utf8') + 2,
       contextBytes: Buffer.byteLength(selected, 'utf8'), contextLimited: maxContextChars < MAX_CONTEXT_CHARS }); } catch { /* Accounting never changes review delivery. */ }
     return { systemPrompt, userPrompt, signal: options?.signal, onUsage: options?.onUsage, maxContextChars };

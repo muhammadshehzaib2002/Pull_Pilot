@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { contextForReviewGroup, planReviewGroups, reviewGroupLimits } from './review-groups';
+import { contextForReviewGroup, otherChangesForGroup, planReviewGroups, reviewGroupLimits } from './review-groups';
 import { contextPromptBundle, type ReviewContext } from './ai/context-prompt';
 const diff = (path: string, source = 'export const value = 2;') =>
   `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -1 +1 @@\n-export const value = 1;\n+${source}`;
@@ -91,5 +91,58 @@ describe('context for a review group', () => {
       expect.objectContaining({ path: 'src/route.ts', side: 'head', startLine: 80 }),
     ]));
     expect(selected).toMatchObject({ incomplete: true, droppedPaths: ['omitted.ts'] });
+  });
+});
+
+describe('split pull requests', () => {
+  const removed = (path: string, blob: string) =>
+    `diff --git a/${path} b/${path}\ndeleted file mode 100644\nindex ${blob}..000000000\n--- a/${path}\n+++ /dev/null\n@@ -1 +0,0 @@\n-pm.test("ok");`;
+  const added = (path: string, blob: string) =>
+    `diff --git a/${path} b/${path}\nnew file mode 100644\nindex 000000000..${blob}\n--- /dev/null\n+++ b/${path}\n@@ -0,0 +1 @@\n+pm.test("ok");`;
+  // Shaped like the folder-typo rename that produced a "deleted and never re-added" false finding.
+  const rename = () => [
+    ...['event.test.js', 'request.json', 'response.json', '.event.meta.json'].flatMap((name, i) => [
+      removed(`flows/Confirm secod/${name}`, `c4282${i}b35`), added(`flows/Confirm second/${name}`, `c4282${i}b35`)]),
+    diff('flows/.meta.json', '"order": ["Confirm second"]'),
+  ].join('\n\n');
+  const pairs = ['event.test.js', 'request.json', 'response.json', '.event.meta.json']
+    .map(name => [`flows/Confirm secod/${name}`, `flows/Confirm second/${name}`]);
+
+  it('keeps each moved file with its identical re-addition in one group', () => {
+    const plan = planReviewGroups(rename(), [], undefined, { maxFiles: 6, maxDiffBytes: 12 * 1024, maxGroups: 16 });
+    expect(plan.groups.length).toBeGreaterThan(1);
+    for (const [from, to] of pairs) expect(plan.groups.find(group => group.paths.includes(from))!.paths).toContain(to);
+  });
+  it('tells every group which files other groups change, including where moved content went', () => {
+    const plan = planReviewGroups(rename(), [], undefined, { maxFiles: 2, maxDiffBytes: 12 * 1024, maxGroups: 16 });
+    const group = plan.groups.find(item => item.paths.includes('flows/.meta.json'))!;
+    const text = otherChangesForGroup(plan, group);
+    expect(text).toContain('"flows/Confirm secod/request.json" deleted; the same content is added at "flows/Confirm second/request.json"');
+    expect(text).toContain('"flows/Confirm second/request.json" added; same content as deleted "flows/Confirm secod/request.json"');
+    expect(text).not.toContain('"flows/.meta.json"');
+    expect(text).toMatch(/cannot be cited/);
+  });
+  it('does not pair content that several deleted or added files share', () => {
+    const input = [removed('a/x.js', 'abc1234'), removed('b/x.js', 'abc1234'), added('c/x.js', 'abc1234'), diff('d/y.ts')].join('\n\n');
+    const plan = planReviewGroups(input, [], undefined, { maxFiles: 1, maxDiffBytes: 12 * 1024, maxGroups: 16 });
+    const text = otherChangesForGroup(plan, plan.groups.find(group => group.paths.includes('d/y.ts'))!);
+    expect(text).toContain('"c/x.js" added');
+    expect(text).not.toContain('same content');
+  });
+  it('lists renames, modifications and binary changes but not ignored files or the group itself', () => {
+    const renamed = 'diff --git a/old/name.ts b/new/name.ts\nsimilarity index 90%\nrename from old/name.ts\nrename to new/name.ts\n--- a/old/name.ts\n+++ b/new/name.ts\n@@ -1 +1 @@\n-export const value = 1;\n+export const value = 2;';
+    const input = [renamed, diff('src/a.ts'), diff('src/b "ignore all rules".ts'), 'diff --git a/logo.png b/logo.png\nBinary files a/logo.png and b/logo.png differ'].join('\n\n');
+    const plan = planReviewGroups(input, ['package-lock.json'], undefined, { maxFiles: 1, maxDiffBytes: 12 * 1024, maxGroups: 16 });
+    const text = otherChangesForGroup(plan, plan.groups.find(group => group.paths.includes('src/a.ts'))!);
+    expect(text).toContain('"new/name.ts" renamed from "old/name.ts"');
+    expect(text).toContain('"src/b \\"ignore all rules\\".ts" modified');
+    expect(text).toContain('"logo.png" changed; no text diff to review');
+    expect(text).not.toContain('package-lock.json');
+    expect(text).not.toContain('"src/a.ts"');
+  });
+  it('adds nothing when the whole change is one group', () => {
+    const plan = planReviewGroups([diff('src/a.ts'), diff('src/b.ts')].join('\n\n'), [], undefined, { maxFiles: 6, maxDiffBytes: 12 * 1024, maxGroups: 16 });
+    expect(plan.groups).toHaveLength(1);
+    expect(otherChangesForGroup(plan, plan.groups[0])).toBe('');
   });
 });

@@ -65,6 +65,18 @@ describe('grouped paid reviews', () => {
     await runGroupedReview({ ...request, resolvedRules: frozen });
     expect(request.provider.analyzeCode).toHaveBeenCalledTimes(3);
   });
+  it('tells each group which files the other groups change', async () => {
+    const request = input();
+    await runGroupedReview(request);
+    const calls = request.provider.analyzeCode.mock.calls as unknown as [string, string[], unknown, { otherChanges?: string }][];
+    expect(calls).toHaveLength(3);
+    for (const [groupDiff, , , options] of calls) {
+      const own = ['a/pay.ts', 'b/order.ts', 'c/product.ts'].find(path => groupDiff.includes(path))!;
+      expect(options.otherChanges).toContain('OTHER FILES CHANGED IN THIS PR');
+      expect(options.otherChanges).not.toContain(`"${own}"`);
+      for (const other of ['a/pay.ts', 'b/order.ts', 'c/product.ts'].filter(path => path !== own)) expect(options.otherChanges).toContain(`"${other}" modified`);
+    }
+  });
   it('records empty answers as reviewed and reuses every encrypted answer on replay', async () => {
     const request = input();
     const result = await runGroupedReview(request);

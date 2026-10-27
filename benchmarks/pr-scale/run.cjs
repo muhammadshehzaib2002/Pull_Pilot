@@ -102,7 +102,7 @@ async function runPaired({lock,store,out,backend,provider,mode='mock',model='moc
     }
     run.requestsChargedUpperBound+=reservation;result.groups.push({id:group.id,status:'DISPATCH_RESERVED',reservation});save();
     let report;
-    const options={signal,reviewGuidance:resolved[group.id].guidance,onPromptBudget:receipt=>{result.promptBudgets.push(receipt);},onUsage:usage=>{result.usage.push(usage);save();}};
+    const options={signal,reviewGuidance:resolved[group.id].guidance,otherChanges:grouping.otherChangesForGroup?.(plan,group)||undefined,onPromptBudget:receipt=>{result.promptBudgets.push(receipt);},onUsage:usage=>{result.usage.push(usage);save();}};
     if(item.variant==='investigation')options.investigation=investigationForGroup({snapshot,backend,source:trial.source,ignore:config.ignore,signal,onReport:value=>{report=value;}});
     const findings=await provider.analyzeCode(group.diff,resolved[group.id].ownerRules,grouping.contextForReviewGroup(trial.context,group),options);
     if(item.variant==='investigation'&&(!report||!Number.isSafeInteger(report.requests)||report.requests<1||report.requests>5))throw new Error('Provider did not complete bounded investigation protocol');

@@ -4,7 +4,7 @@ import type { InvestigationOptions, InvestigationReport } from './ai/investigati
 import { AiRequestError } from './ai/ai-request-policy';
 import { loadReviewCheckpoint, runPaidReviewStep } from './review-checkpoint.service';
 import type { ResolvedRules } from './review-rules/resolver';
-import { contextForReviewGroup, coverageForPlan, finishCoverage, type ReviewCoverage, type ReviewGroupPlan } from './review-groups';
+import { contextForReviewGroup, coverageForPlan, finishCoverage, otherChangesForGroup, type ReviewCoverage, type ReviewGroupPlan } from './review-groups';
 
 interface GroupedReviewInput {
   jobId: string;
@@ -74,7 +74,8 @@ export async function runGroupedReview(input: GroupedReviewInput): Promise<{ fin
       const result = await runPaidReviewStep<AiSuggestion[] | { findings: AiSuggestion[]; investigation?: InvestigationReport }>(input.jobId, stage, () => withGroupTimeout(Math.min(groupTimeoutMs, remainingMs), input.options?.signal, async signal => {
         const investigation = input.investigationForGroup?.(group.id);
         let report: InvestigationReport | undefined;
-        const options = { ...input.options, signal, ...(resolved ? { reviewGuidance: resolved.guidance } : {}),
+        const otherChanges = otherChangesForGroup(input.plan, group);
+        const options = { ...input.options, signal, ...(otherChanges ? { otherChanges } : {}), ...(resolved ? { reviewGuidance: resolved.guidance } : {}),
           ...(investigation ? { investigation: { ...investigation, onComplete: (value: InvestigationReport) => {
             report = value;
             coverage.investigations = [...(coverage.investigations ?? []).filter(item => item.groupId !== group.id), { ...value, groupId: group.id }];

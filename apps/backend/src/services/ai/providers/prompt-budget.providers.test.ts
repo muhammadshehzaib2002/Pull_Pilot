@@ -16,6 +16,7 @@ import { DeepSeekProvider } from './deepseek.provider';
 import { OllamaProvider } from './ollama.provider';
 import { GeminiProvider } from './gemini.provider';
 import { promptByteLimit } from '../prompt-budget';
+import { BaseAiProvider } from './base.provider';
 const providers = { OPENAI: OpenAiProvider, CLAUDE: ClaudeProvider, GROK: GrokProvider, GROQ: GroqProvider, DEEPSEEK: DeepSeekProvider, OLLAMA: OllamaProvider, GEMINI: GeminiProvider };
 type Name = keyof typeof providers;
 const diff = 'diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -1 +1 @@\n-old()\n+next()';
@@ -111,4 +112,23 @@ it('provider settings may lower the deployment ceiling and invalid values fail c
   for (const value of ['0', '-1', 'NaN', '16000.5', '1000000', '']) {
     vi.stubEnv('GROK_MAX_PROMPT_BYTES', value); expect(() => promptByteLimit('GROK')).toThrow();
   }
+});
+
+describe('other changed files in a grouped PR', () => {
+  class Probe extends BaseAiProvider {
+    async analyzeCode() { return []; }
+    prepare(...args: Parameters<BaseAiProvider['prepareReview']>) { return this.prepareReview(...args); }
+  }
+  const list = '--- OTHER FILES CHANGED IN THIS PR ---\n- "b.ts" added\n--- END OTHER FILES CHANGED IN THIS PR ---';
+  it('places the list before the untrusted diff when it fits', () => {
+    const request = new Probe('').prepare('GROQ', diff, [], undefined, { otherChanges: list });
+    expect(request.userPrompt).toContain(list);
+    expect(request.userPrompt.indexOf(list)).toBeLessThan(request.userPrompt.indexOf('BEGIN_UNTRUSTED_DIFF_'));
+  });
+  it('drops the list rather than failing when only the mandatory prompt fits', () => {
+    const plain = new Probe('').prepare('GROQ', diff, [], undefined, {});
+    vi.stubEnv('AI_MAX_PROMPT_BYTES', String(Buffer.byteLength(plain.systemPrompt + plain.userPrompt, 'utf8') + 2 + 10));
+    const request = new Probe('').prepare('GROQ', diff, [], undefined, { otherChanges: list });
+    expect(request.userPrompt).not.toContain('OTHER FILES CHANGED');
+  });
 });
