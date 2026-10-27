@@ -19,6 +19,7 @@ const INVESTIGATION_REASONS: Record<string, string> = {
 };
 type Investigation = { groupId: string; version: 1; status: 'COMPLETE' | 'PARTIAL'; requests: number; toolCalls: number; reasons: string[] };
 type FindingVerification = { groupId: string; version: 1; status: 'COMPLETE' | 'PARTIAL'; candidates: number; confirmed: number; rejected: number; unverifiable: number };
+type AdditionalReview = { groupId: string; version: 1; status: 'COMPLETE' | 'LIMITED'; requests: number; initialCandidates: number; addedCandidates: number; duplicateCandidates: number };
 
 /** Missing legacy coverage is never inferred from findings or included files. */
 export function ReviewCoverageCard({ report, jobStatus }: { report: unknown; jobStatus?: string }) {
@@ -45,15 +46,27 @@ export function ReviewCoverageCard({ report, jobStatus }: { report: unknown; job
       && item.confirmed + item.rejected + item.unverifiable === item.candidates))) return null;
   const verifications = (data.findingVerifications ?? []) as FindingVerification[];
   const partialVerification = verifications.some(item => item.status === 'PARTIAL' || item.unverifiable > 0);
+  if (data.additionalReviews !== undefined && (!Array.isArray(data.additionalReviews) || data.additionalReviews.length > 100
+    || !data.additionalReviews.every(item => item && item.version === 1 && typeof item.groupId === 'string'
+      && ['COMPLETE', 'LIMITED'].includes(item.status) && [0, 1].includes(item.requests)
+      && ['initialCandidates', 'addedCandidates', 'duplicateCandidates'].every(key => Number.isSafeInteger(item[key]) && item[key] >= 0 && item[key] <= 10)
+      && item.initialCandidates + item.addedCandidates <= 10))) return null;
+  const additional = (data.additionalReviews ?? []) as AdditionalReview[];
+  const additionalLimited = additional.some(item => item.status === 'LIMITED');
   const partialInvestigation = investigations.some(item => item.status === 'PARTIAL' || item.reasons.length > 0);
   const count = (status: FileCoverage['status']) => files.filter(file => file.status === status).length;
-  const complete = data.status === 'COMPLETE' && !partialInvestigation && !partialVerification && files.every(file => file.status === 'REVIEWED' || file.reason === 'IGNORE_RULE');
+  const complete = data.status === 'COMPLETE' && !partialInvestigation && !partialVerification && !additionalLimited && files.every(file => file.status === 'REVIEWED' || file.reason === 'IGNORE_RULE');
   const stopped = ['COMPLETED', 'FAILED', 'CANCELLED', 'TIMEOUT', 'SKIPPED'].includes(jobStatus ?? '');
   const status = complete ? 'Complete within eligible text changes' : data.status === 'IN_PROGRESS' && !stopped ? 'In progress' : 'Incomplete';
   return <section aria-label="AI review coverage" style={{ border: '1px solid var(--border-color)', borderRadius: 12, padding: '1rem', marginBottom: '1rem' }}>
     <strong>AI review coverage: {status}</strong>
     <p>{count('REVIEWED')} reviewed, {count('FAILED')} failed, {count('SKIPPED')} skipped, {count('PENDING')} not reviewed yet. {String(data.completedGroups)} of {String(data.totalGroups)} groups completed.</p>
     <p>Reviewed means the file was supplied in a group with a saved AI answer. It does not mean every bug was found.</p>
+    {additional.length > 0 && <div aria-label="Additional defect search">
+      <strong>Additional defect search: {additionalLimited ? 'Limit reached' : 'Completed within limits'}</strong>
+      <p>{additional.reduce((sum, item) => sum + item.addedCandidates, 0)} extra candidates before verification, from {additional.reduce((sum, item) => sum + item.requests, 0)} additional model requests. This is not proof that every bug was found.</p>
+      {additionalLimited && <p>The finding cap prevented an additional search for some groups.</p>}
+    </div>}
     {verifications.length > 0 && <div aria-label="Finding verification">
       <strong>Finding check: {partialVerification ? 'Incomplete' : 'Completed'}</strong>
       <p>{verifications.reduce((sum, item) => sum + item.confirmed, 0)} confirmed, {verifications.reduce((sum, item) => sum + item.rejected, 0)} rejected, {verifications.reduce((sum, item) => sum + item.unverifiable, 0)} unverifiable by a second model pass. This is not independent verification.</p>

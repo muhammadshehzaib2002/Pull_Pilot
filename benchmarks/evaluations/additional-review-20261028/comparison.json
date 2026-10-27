@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "dc60ed50b14c4181d20546c51b3cd1e664fb7ceb349a9592e47efa4ba3167848",
+  "pilotRunSha256": "203bfdea488c92d2212dc50eda80a95578f27f6766918a3a16e26b7ca872be3f",
+  "corpusSha256": "1e70d0d909de50bc76693e774b26451c785b6783ace9018842162314f48d9d20",
+  "implementationSha256": "673ddf3e5e880a8a295db00c96081193c555a1a6af3782a1645ff54d5ac5a9a1",
+  "runnerSha256": "f69d9d60a430553d4bc41b9d1c0692b9a97b87f34a003f310039b850b44c72cb",
+  "model": "gpt-6.1-sol",
+  "reasoningEffort": "medium",
+  "variants": {
+    "baseline": {
+      "cases": 10,
+      "successfulCases": 10,
+      "failures": 0,
+      "knownBugs": 10,
+      "detectedBugs": 10,
+      "missedBugs": 0,
+      "adjudicationComplete": true,
+      "pendingComments": 0,
+      "confirmedTrueComments": 10,
+      "additionalTrueComments": 0,
+      "falseComments": 0,
+      "duplicateComments": 1,
+      "nonBugComments": 0,
+      "recall": 1,
+      "successfulCaseRecall": 1,
+      "precision": 1,
+      "precisionCountingDuplicatesAsNoise": 0.9090909090909091,
+      "cleanCases": 5,
+      "cleanWithFalseComments": 0,
+      "cleanCaseFalseCommentRate": 0,
+      "durationMs": {
+        "median": 9813.545599999983,
+        "p95": 41025.206799999985
+      },
+      "costUsd": null,
+      "knownCostSubtotalUsd": 0,
+      "casesWithUnknownCost": 10,
+      "distinctKnownBugs": 10,
+      "distinctCases": 10,
+      "attempted": 10,
+      "unattempted": 0,
+      "additionalCandidates": 0,
+      "candidatesRejectedByVerifier": 0
+    },
+    "additional": {
+      "cases": 10,
+      "successfulCases": 10,
+      "failures": 0,
+      "knownBugs": 10,
+      "detectedBugs": 10,
+      "missedBugs": 0,
+      "adjudicationComplete": true,
+      "pendingComments": 0,
+      "confirmedTrueComments": 10,
+      "additionalTrueComments": 0,
+      "falseComments": 0,
+      "duplicateComments": 1,
+      "nonBugComments": 0,
+      "recall": 1,
+      "successfulCaseRecall": 1,
+      "precision": 1,
+      "precisionCountingDuplicatesAsNoise": 0.9090909090909091,
+      "cleanCases": 5,
+      "cleanWithFalseComments": 0,
+      "cleanCaseFalseCommentRate": 0,
+      "durationMs": {
+        "median": 19028.748900000006,
+        "p95": 50610.266
+      },
+      "costUsd": null,
+      "knownCostSubtotalUsd": 0,
+      "casesWithUnknownCost": 10,
+      "distinctKnownBugs": 10,
+      "distinctCases": 10,
+      "attempted": 10,
+      "unattempted": 0,
+      "additionalCandidates": 0,
+      "candidatesRejectedByVerifier": 0
+    }
+  },
+  "limits": {
+    "maxSessions": 44,
+    "maxUsedPercent": 80
+  },
+  "limitations": [
+    "Small authored development panel; not an independent holdout or production accuracy estimate.",
+    "Both variants use the same verifier and occurrence-aware deduplication; only the additional search differs.",
+    "Source/contract labels need explicit adjudication; keywords never assign correctness.",
+    "One stochastic pass per input; no statistical or isolated general accuracy claim.",
+    "Currency cost is unknown. Subscription allowance snapshots and raw receipts remain private."
+  ],
+  "sessions": 40,
+  "usage": {
+    "inputTokens": 565348,
+    "outputTokens": 12978
+  }
+}

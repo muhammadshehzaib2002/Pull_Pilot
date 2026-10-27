@@ -14,6 +14,9 @@ function finding(overrides: Partial<AiSuggestion> = {}): AiSuggestion {
   };
 }
 
+const sharedCause: NonNullable<AiSuggestion['evidence']> = { version: 2, trigger: 'A supplied input.', before: 'Rejected.', after: 'Accepted.',
+  fixPreserves: 'Valid inputs.', references: [{ path: 'src/payment.service.ts', side: 'before', lineNumber: 42, sourceLineHash: 'a'.repeat(64) }] };
+
 describe('fingerprint', () => {
   it('folds code identifiers to a placeholder', () => {
     const a = fingerprint('user.id is not validated');
@@ -31,6 +34,39 @@ describe('fingerprint', () => {
 });
 
 describe('deduplicate', () => {
+  it('keeps repeated defects in sibling functions without inline anchors', () => {
+    const reports = [finding({ lineNumber: 12, issue: 'Valid one-dimensional sizes are rejected.' }),
+      finding({ lineNumber: 72, issue: 'Valid one-dimensional sizes are rejected.' })];
+    expect(deduplicate(reports)).toEqual(reports);
+  });
+  it('keeps separate removed guards even with the same summary location and wording', () => {
+    const evidence = (line: number): NonNullable<AiSuggestion['evidence']> => ({ version: 2, trigger: 'Forged events.', before: 'Rejected.', after: 'Accepted.',
+      fixPreserves: 'Valid events.', references: [{ path: 'src/payment.service.ts', side: 'before', lineNumber: line, sourceLineHash: String(line).padStart(64, '0') }] });
+    const reports = [finding({ lineNumber: 0, evidence: evidence(12) }), finding({ lineNumber: 0, evidence: evidence(72) })];
+    expect(deduplicate(reports)).toEqual(reports);
+  });
+  it('does not fold two different case-sensitive Git paths into the same file', () => {
+    const reports = [finding({ filePath: 'src/Payment.ts' }), finding({ filePath: 'src/payment.ts' })];
+    expect(deduplicate(reports)).toEqual(reports);
+  });
+  it('keeps independent named parameters on the same changed line', () => {
+    const reports = [finding({ issue: '`width` now accepts invalid negative dimensions.' }),
+      finding({ issue: '`height` now accepts invalid negative dimensions.' })];
+    expect(deduplicate(reports)).toEqual(reports);
+  });
+  it('keeps adjacent similar claims without a shared source cause', () => {
+    const reports = [finding({ lineNumber: 42 }), finding({ lineNumber: 43 })];
+    expect(deduplicate(reports)).toEqual(reports);
+  });
+  it('does not let one inline anchor override conflicting changed-source evidence', () => {
+    const first = finding({ verifiedAnchor: 'a1_' + 'b'.repeat(32), evidence: sharedCause });
+    const second = finding({ evidence: { ...sharedCause, references: [{ ...sharedCause.references[0]!, lineNumber: 72 }] } });
+    expect(deduplicate([first, second])).toEqual([first, second]);
+  });
+  it('preserves different dotted fields mentioned on the same changed line', () => {
+    const reports = [finding({ issue: 'user.id is not validated.' }), finding({ issue: 'order.id is not validated.' })];
+    expect(deduplicate(reports)).toEqual(reports);
+  });
   it('returns an empty array untouched', () => {
     expect(deduplicate([])).toEqual([]);
   });
@@ -51,16 +87,16 @@ describe('deduplicate', () => {
     expect(input).toHaveLength(2);
   });
 
-  it('merges the same issue reported on adjacent lines', () => {
+  it('merges adjacent reports when source evidence identifies the same changed cause', () => {
     const input = [
-      finding({ lineNumber: 42 }),
-      finding({ lineNumber: 44, issue: 'Unchecked user.id may be null here' }),
+      finding({ lineNumber: 42, evidence: sharedCause }),
+      finding({ lineNumber: 44, issue: 'Unchecked user.id may be null here', evidence: sharedCause }),
     ];
     expect(deduplicate(input)).toHaveLength(1);
   });
 
   it('keeps the lowest cited line so the reader jumps to the right place', () => {
-    const input = [finding({ lineNumber: 44 }), finding({ lineNumber: 42 })];
+    const input = [finding({ lineNumber: 44, evidence: sharedCause }), finding({ lineNumber: 42, evidence: sharedCause })];
     expect(deduplicate(input)[0].lineNumber).toBe(42);
   });
 
@@ -110,8 +146,8 @@ describe('deduplicate', () => {
 
   it('treats a reworded report of one problem as a duplicate', () => {
     const input = [
-      finding({ issue: 'SQL injection via string concatenation' }),
-      finding({ lineNumber: 43, issue: 'SQL injection caused by string concatenation' }),
+      finding({ issue: 'SQL injection via string concatenation', evidence: sharedCause }),
+      finding({ lineNumber: 43, issue: 'SQL injection caused by string concatenation', evidence: sharedCause }),
     ];
     expect(deduplicate(input)).toHaveLength(1);
   });

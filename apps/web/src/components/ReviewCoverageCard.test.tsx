@@ -8,6 +8,13 @@ const report = { version: 1, status: 'PARTIAL', totalGroups: 3, completedGroups:
   { path: 'lock.json', status: 'SKIPPED', reason: 'IGNORE_RULE' },
 ] };
 describe('AI review file coverage', () => {
+  it('discloses a missed-defect search and its finding cap without claiming exhaustive coverage', () => {
+    render(<ReviewCoverageCard report={{ version: 1, status: 'COMPLETE', totalGroups: 1, completedGroups: 1,
+      files: [report.files[0]], additionalReviews: [{ version: 1, groupId: 'a', status: 'LIMITED', requests: 0, initialCandidates: 10, addedCandidates: 0, duplicateCandidates: 0 }] }} />);
+    expect(screen.getByText('AI review coverage: Incomplete')).toBeTruthy();
+    expect(screen.getByText('Additional defect search: Limit reached')).toBeTruthy();
+    expect(screen.getByText(/not proof that every bug was found/)).toBeTruthy();
+  });
   it('shows the second-pass counts without treating uncertain findings as a clean result', () => {
     render(<ReviewCoverageCard report={{ version: 1, status: 'COMPLETE', totalGroups: 1, completedGroups: 1,
       files: [report.files[0]], findingVerifications: [{ version: 1, groupId: 'a', status: 'PARTIAL', candidates: 3, confirmed: 1, rejected: 1, unverifiable: 1 }] }} />);

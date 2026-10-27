@@ -49,7 +49,7 @@ export function verificationRequest(provider: string, original: JsonCompletionRe
   const payload = JSON.stringify({ candidates: verificationCandidates(findings), investigationSource: extraSources });
   let boundary: string;
   do { boundary = 'UNTRUSTED_CANDIDATES_' + randomUUID(); } while (payload.includes(boundary) || original.userPrompt.includes(boundary));
-  const request = { systemPrompt: FINDING_VERIFICATION_POLICY + (rules.length
+  const request: JsonCompletionRequest = { completionKind: 'finding-verification', systemPrompt: FINDING_VERIFICATION_POLICY + (rules.length
     ? '\nBINDING OWNER RULES:\n' + rules.map(rule => '- ' + rule).join('\n') : ''),
     userPrompt: original.userPrompt + `\nBEGIN_${boundary}\n${payload}\nEND_${boundary}`,
     signal: original.signal, onUsage: original.onUsage };

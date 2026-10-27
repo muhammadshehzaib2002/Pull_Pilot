@@ -1,0 +1,368 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "decisions"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "enum": [
+        1
+      ]
+    },
+    "decisions": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "candidateId",
+              "verdict",
+              "reason",
+              "references",
+              "remedy"
+            ],
+            "properties": {
+              "candidateId": {
+                "type": "string"
+              },
+              "verdict": {
+                "type": "string",
+                "enum": [
+                  "CONFIRMED"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              },
+              "references": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^e1_[a-f0-9]{32}$"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "path",
+                        "side",
+                        "lineNumber",
+                        "text"
+                      ],
+                      "properties": {
+                        "path": {
+                          "type": "string"
+                        },
+                        "side": {
+                          "type": "string",
+                          "enum": [
+                            "before",
+                            "after",
+                            "head",
+                            "context"
+                          ]
+                        },
+                        "lineNumber": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "remedy": {
+                "type": "string",
+                "enum": [
+                  "KEEP"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "candidateId",
+              "verdict",
+              "reason",
+              "references",
+              "remedy",
+              "suggestion",
+              "fixPreserves"
+            ],
+            "properties": {
+              "candidateId": {
+                "type": "string"
+              },
+              "verdict": {
+                "type": "string",
+                "enum": [
+                  "CONFIRMED"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              },
+              "references": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^e1_[a-f0-9]{32}$"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "path",
+                        "side",
+                        "lineNumber",
+                        "text"
+                      ],
+                      "properties": {
+                        "path": {
+                          "type": "string"
+                        },
+                        "side": {
+                          "type": "string",
+                          "enum": [
+                            "before",
+                            "after",
+                            "head",
+                            "context"
+                          ]
+                        },
+                        "lineNumber": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "remedy": {
+                "type": "string",
+                "enum": [
+                  "BEHAVIOR_ONLY"
+                ]
+              },
+              "suggestion": {
+                "type": "string"
+              },
+              "fixPreserves": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "candidateId",
+              "verdict",
+              "reason",
+              "references",
+              "remedy"
+            ],
+            "properties": {
+              "candidateId": {
+                "type": "string"
+              },
+              "verdict": {
+                "type": "string",
+                "enum": [
+                  "REJECTED"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              },
+              "references": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^e1_[a-f0-9]{32}$"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "path",
+                        "side",
+                        "lineNumber",
+                        "text"
+                      ],
+                      "properties": {
+                        "path": {
+                          "type": "string"
+                        },
+                        "side": {
+                          "type": "string",
+                          "enum": [
+                            "before",
+                            "after",
+                            "head",
+                            "context"
+                          ]
+                        },
+                        "lineNumber": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "remedy": {
+                "type": "string",
+                "enum": [
+                  "KEEP"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "candidateId",
+              "verdict",
+              "reason",
+              "references",
+              "remedy"
+            ],
+            "properties": {
+              "candidateId": {
+                "type": "string"
+              },
+              "verdict": {
+                "type": "string",
+                "enum": [
+                  "UNVERIFIABLE"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              },
+              "references": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 0,
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^e1_[a-f0-9]{32}$"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "path",
+                        "side",
+                        "lineNumber",
+                        "text"
+                      ],
+                      "properties": {
+                        "path": {
+                          "type": "string"
+                        },
+                        "side": {
+                          "type": "string",
+                          "enum": [
+                            "before",
+                            "after",
+                            "head",
+                            "context"
+                          ]
+                        },
+                        "lineNumber": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "remedy": {
+                "type": "string",
+                "enum": [
+                  "KEEP"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

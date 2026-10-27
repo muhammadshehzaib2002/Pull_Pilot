@@ -62,6 +62,11 @@ adds usage/latency for nonempty reviews, and exposes unverifiable findings as
 incomplete coverage. It is not independent verification or a measured accuracy
 improvement. See [behavior, rollout and evaluation limits](docs/finding-verification.md).
 
+Repeated defect reports now need a shared source occurrence before they can be
+merged. An optional additional search checks for omitted defects before
+verification; it stays off by default after a capped Codex development comparison
+showed no recall gain. See [implementation and live results](docs/additional-review.md).
+
 Language-specific review guidance and path-scoped owner rules are available behind an opt-in rollout setting. The current source includes 21 packs across source languages, schemas and configuration formats. See [configuration, supported packs and deployment](docs/language-specific-review-rules.md) and the [incremental language expansion plan](docs/language-coverage-plan.md). New source features require a separate CLI release and backend deployment.
 
 - **Automatic PR / push reviews** — receives GitHub App webhooks and queues reviews; PR findings can be posted as inline comments, while push findings are available in the dashboard

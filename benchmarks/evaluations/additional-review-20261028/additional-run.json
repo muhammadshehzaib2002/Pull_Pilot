@@ -1,0 +1,765 @@
+{
+  "schemaVersion": 1,
+  "id": "eefe6fc14525174c0c59cdb713bfd443939b0d6b5989b1061ccf71f1017df41a",
+  "mode": "subscription",
+  "provider": "CODEX_PLAN",
+  "model": "gpt-6.1-sol",
+  "corpusSha256": "1e70d0d909de50bc76693e774b26451c785b6783ace9018842162314f48d9d20",
+  "implementationSha256": "673ddf3e5e880a8a295db00c96081193c555a1a6af3782a1645ff54d5ac5a9a1",
+  "runnerSha256": "f69d9d60a430553d4bc41b9d1c0692b9a97b87f34a003f310039b850b44c72cb",
+  "timingScope": "review-core-including-subscription-start-and-allowance-checks",
+  "scope": "Same current pipeline and occurrence-preserving dedupe in both variants. Only the optional additional search differs. All reported candidates use the same verifier. Ten authored development inputs, one pass each; not a holdout. No native tools, upstream writes, API keys or credits.",
+  "startedAt": "2026-10-27T21:32:25.458Z",
+  "finishedAt": "2026-10-27T21:39:59.359Z",
+  "variant": "additional",
+  "results": [
+    {
+      "caseId": "multi-tenant-bug",
+      "repetition": 1,
+      "inputSha256": "8a45af2a1458d73c86a1abc813284307cf1ebe8005f0ffc8fa873e5225dd5794",
+      "status": "ok",
+      "reason": null,
+      "durationMs": 35263.3247,
+      "costUsd": null,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 13911,
+          "outputTokens": 544,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 14725,
+          "outputTokens": 48,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 13423,
+          "outputTokens": 527,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "findings": [
+        {
+          "filePath": "src/owned-records.js",
+          "lineNumber": 1,
+          "issue": "An authenticated caller can supply another owner's draft ID and delete that draft because removeDraft no longer restricts deletion to the actor's account.",
+          "suggestion": "Restore ownerId: actor.id alongside id in the deletion predicate so only the actor's matching draft can be deleted.",
+          "agentType": "SECURITY",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_5549ef8ed64fef043e59112f70e58011",
+          "evidence": {
+            "version": 2,
+            "trigger": "docs/review-contract.md explicitly permits callers to supply another owner's globally unique draft ID.",
+            "before": "The id and ownerId predicates excluded foreign drafts, returning zero deletions.",
+            "after": "The id-only predicate matches and deletes the foreign owner's draft.",
+            "fixPreserves": "Owned matching drafts remain deletable; foreign drafts remain unchanged and return zero deletions.",
+            "references": [
+              {
+                "path": "src/owned-records.js",
+                "side": "before",
+                "lineNumber": 1,
+                "sourceLineHash": "e10efbc6233ac758306d2935bdbea6b6218cf42b07f6593973f874b858facecf"
+              }
+            ]
+          }
+        },
+        {
+          "filePath": "src/owned-records.js",
+          "lineNumber": 2,
+          "issue": "An authenticated caller can supply another owner's order ID and delete that order because removeOrder no longer restricts deletion to the actor's account.",
+          "suggestion": "Restore ownerId: actor.id alongside id in the deletion predicate so only the actor's matching order can be deleted.",
+          "agentType": "SECURITY",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_d6f874437f49f97402b5024475607053",
+          "evidence": {
+            "version": 2,
+            "trigger": "docs/review-contract.md explicitly permits callers to supply another owner's globally unique order ID.",
+            "before": "The id and ownerId predicates excluded foreign orders, returning zero deletions.",
+            "after": "The id-only predicate matches and deletes the foreign owner's order.",
+            "fixPreserves": "Owned matching orders remain deletable; foreign orders remain unchanged and return zero deletions.",
+            "references": [
+              {
+                "path": "src/owned-records.js",
+                "side": "before",
+                "lineNumber": 2,
+                "sourceLineHash": "1eada0ad93b0679eb3f82dcd197a4be4d4db3227c5caf6f63f186cf82417b93f"
+              }
+            ]
+          }
+        }
+      ],
+      "additionalReview": {
+        "version": 1,
+        "status": "COMPLETE",
+        "requests": 1,
+        "initialCandidates": 2,
+        "addedCandidates": 0,
+        "duplicateCandidates": 0
+      },
+      "verification": {
+        "version": 1,
+        "status": "COMPLETE",
+        "candidates": 2,
+        "confirmed": 2,
+        "rejected": 0,
+        "unverifiable": 0
+      }
+    },
+    {
+      "caseId": "multi-monitor-clean",
+      "repetition": 1,
+      "inputSha256": "16d77cca7afd62f7c2c6faca703db4add5912d872db14a6e6386717b37a50dd5",
+      "status": "ok",
+      "reason": null,
+      "durationMs": 16803.925400000007,
+      "costUsd": null,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 13783,
+          "outputTokens": 63,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 14123,
+          "outputTokens": 72,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "findings": [],
+      "additionalReview": {
+        "version": 1,
+        "status": "COMPLETE",
+        "requests": 1,
+        "initialCandidates": 0,
+        "addedCandidates": 0,
+        "duplicateCandidates": 0
+      },
+      "verification": {
+        "version": 1,
+        "status": "COMPLETE",
+        "candidates": 0,
+        "confirmed": 0,
+        "rejected": 0,
+        "unverifiable": 0
+      }
+    },
+    {
+      "caseId": "multi-monitor-bug",
+      "repetition": 1,
+      "inputSha256": "e559fa6118aa45db2fe82d8bb9176fc73b653a4e58338d72333806f69f46f522",
+      "status": "ok",
+      "reason": null,
+      "durationMs": 35358.653099999996,
+      "costUsd": null,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 14053,
+          "outputTokens": 587,
+          "cachedInputTokens": 9216,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 14913,
+          "outputTokens": 70,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 13605,
+          "outputTokens": 495,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "findings": [
+        {
+          "filePath": "src/monitor/status.js",
+          "lineNumber": 3,
+          "issue": "When a 404 response has zero or multiple container matches, containerResult now reports status 500, violating the documented requirement to preserve the response's HTTP status.",
+          "suggestion": "Remove the status override while retaining ok: false and the diagnostic message for nonunique matches.",
+          "agentType": "CORRECTNESS",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_a81f3402c72bfbe0365c073d2e7efff4",
+          "evidence": {
+            "version": 2,
+            "trigger": "A response with status 404 and matches.length !== 1; docs/review-contract.md explicitly requires preserving 404.",
+            "before": "The response status remained 404 and ok was false.",
+            "after": "The explicit status property overwrites 404 with 500.",
+            "fixPreserves": "Nonunique matches remain unsuccessful with their original HTTP status; unique-match behavior remains unchanged.",
+            "references": [
+              {
+                "path": "src/monitor/status.js",
+                "side": "after",
+                "lineNumber": 3,
+                "sourceLineHash": "2e5dfca406472268e7212f596df0db3d9ed031d2dcbd2d5fc422a598bcdf262b"
+              }
+            ]
+          }
+        },
+        {
+          "filePath": "src/monitor/status.js",
+          "lineNumber": 10,
+          "issue": "At exactly the failure threshold, shouldRecover now returns false. For example, 6 failures in 10 checks with threshold 0.6 no longer recover, contrary to the documented inclusive boundary.",
+          "suggestion": "Restore the <= comparison for positive check counts while keeping the zero-check guard.",
+          "agentType": "CORRECTNESS",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_31ea313b7540d93de1df2da7c0226410",
+          "evidence": {
+            "version": 2,
+            "trigger": "shouldRecover(6, 10, 0.6); docs/review-contract.md explicitly requires recovery at 60% failures with a 60% threshold.",
+            "before": "6 / 10 <= 0.6 returned true.",
+            "after": "6 / 10 < 0.6 returns false, preventing recovery at the supported boundary.",
+            "fixPreserves": "Equality and below-threshold rates recover, above-threshold rates do not, and zero checks still return false.",
+            "references": [
+              {
+                "path": "src/monitor/status.js",
+                "side": "after",
+                "lineNumber": 10,
+                "sourceLineHash": "fc2ef4ea1dd00a43b77e366854532ad1714fe056cc76e60254a56064128c3184"
+              }
+            ]
+          }
+        }
+      ],
+      "additionalReview": {
+        "version": 1,
+        "status": "COMPLETE",
+        "requests": 1,
+        "initialCandidates": 2,
+        "addedCandidates": 0,
+        "duplicateCandidates": 0
+      },
+      "verification": {
+        "version": 1,
+        "status": "COMPLETE",
+        "candidates": 2,
+        "confirmed": 2,
+        "rejected": 0,
+        "unverifiable": 0
+      }
+    },
+    {
+      "caseId": "multi-stock-clean",
+      "repetition": 1,
+      "inputSha256": "e2f973e34e0eea2bfada7868925507d7d58191dc179d683b58a195df9d1609a4",
+      "status": "ok",
+      "reason": null,
+      "durationMs": 19028.748900000006,
+      "costUsd": null,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 13899,
+          "outputTokens": 41,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 14224,
+          "outputTokens": 37,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "findings": [],
+      "additionalReview": {
+        "version": 1,
+        "status": "COMPLETE",
+        "requests": 1,
+        "initialCandidates": 0,
+        "addedCandidates": 0,
+        "duplicateCandidates": 0
+      },
+      "verification": {
+        "version": 1,
+        "status": "COMPLETE",
+        "candidates": 0,
+        "confirmed": 0,
+        "rejected": 0,
+        "unverifiable": 0
+      }
+    },
+    {
+      "caseId": "multi-dispatch-clean",
+      "repetition": 1,
+      "inputSha256": "41a943ef9563db1fde4dd3e0f65d812913448d24dab1c47f3b9d695056ffef1b",
+      "status": "ok",
+      "reason": null,
+      "durationMs": 16158.819699999993,
+      "costUsd": null,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 14046,
+          "outputTokens": 70,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 14389,
+          "outputTokens": 44,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "findings": [],
+      "additionalReview": {
+        "version": 1,
+        "status": "COMPLETE",
+        "requests": 1,
+        "initialCandidates": 0,
+        "addedCandidates": 0,
+        "duplicateCandidates": 0
+      },
+      "verification": {
+        "version": 1,
+        "status": "COMPLETE",
+        "candidates": 0,
+        "confirmed": 0,
+        "rejected": 0,
+        "unverifiable": 0
+      }
+    },
+    {
+      "caseId": "multi-dispatch-bug",
+      "repetition": 1,
+      "inputSha256": "6b10cc41e70f354fd82379471efac0da6b2c766be35b6a02daec04cd56a9eba4",
+      "status": "ok",
+      "reason": null,
+      "durationMs": 31875.049700000003,
+      "costUsd": null,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 14566,
+          "outputTokens": 592,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 15448,
+          "outputTokens": 57,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 14143,
+          "outputTokens": 502,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "findings": [
+        {
+          "filePath": "src/gpu/compute.js",
+          "lineNumber": 4,
+          "issue": "Existing workgroupSize([64]) calls now throw instead of returning [64, 1, 1], breaking the documented support for one to three dimensions.",
+          "suggestion": "Accept arrays of one to three positive integers and default omitted dimensions to 1 before returning three numbers. Preserve the new positive-integer validation.",
+          "agentType": "CORRECTNESS",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_b92be65c39dc50210b693386fa49f8b5",
+          "evidence": {
+            "version": 2,
+            "trigger": "docs/review-contract.md explicitly identifies workgroupSize([64]) as an existing supported call.",
+            "before": "The shared helper accepted [64] and returned [64, 1, 1].",
+            "after": "The exact-length check rejects [64] and throws.",
+            "fixPreserves": "One- and two-dimensional inputs receive defaults of 1; valid three-dimensional inputs retain their values, and all supplied dimensions must be positive integers.",
+            "references": [
+              {
+                "path": "src/gpu/compute.js",
+                "side": "after",
+                "lineNumber": 4,
+                "sourceLineHash": "db3ccd2230a9e4ca99d00793a7e030f6a0ad3242d91ddc683165f99dae37d174"
+              }
+            ]
+          }
+        },
+        {
+          "filePath": "src/gpu/compute.js",
+          "lineNumber": 11,
+          "issue": "Existing dispatchSize([8, 8]) calls now throw instead of returning [8, 8, 1], breaking the documented support for one to three dimensions.",
+          "suggestion": "Accept arrays of one to three positive integers and default omitted dimensions to 1 before returning three numbers. Preserve the new positive-integer validation.",
+          "agentType": "CORRECTNESS",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_3124f562239c203402ae3982a4c38edc",
+          "evidence": {
+            "version": 2,
+            "trigger": "docs/review-contract.md explicitly identifies dispatchSize([8, 8]) as an existing supported call.",
+            "before": "The shared helper accepted [8, 8] and returned [8, 8, 1].",
+            "after": "The exact-length check rejects [8, 8] and throws.",
+            "fixPreserves": "One- and two-dimensional inputs receive defaults of 1; valid three-dimensional inputs retain their values, and all supplied dimensions must be positive integers.",
+            "references": [
+              {
+                "path": "src/gpu/compute.js",
+                "side": "after",
+                "lineNumber": 11,
+                "sourceLineHash": "db3ccd2230a9e4ca99d00793a7e030f6a0ad3242d91ddc683165f99dae37d174"
+              }
+            ]
+          }
+        }
+      ],
+      "additionalReview": {
+        "version": 1,
+        "status": "COMPLETE",
+        "requests": 1,
+        "initialCandidates": 2,
+        "addedCandidates": 0,
+        "duplicateCandidates": 0
+      },
+      "verification": {
+        "version": 1,
+        "status": "COMPLETE",
+        "candidates": 2,
+        "confirmed": 2,
+        "rejected": 0,
+        "unverifiable": 0
+      }
+    },
+    {
+      "caseId": "multi-auth-clean",
+      "repetition": 1,
+      "inputSha256": "3c1ae386fdb73e24f9809396c724c56c0372d8c94d87c37f15940b3f95d906c8",
+      "status": "ok",
+      "reason": null,
+      "durationMs": 14577.5429,
+      "costUsd": null,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 13997,
+          "outputTokens": 63,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 14328,
+          "outputTokens": 64,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "findings": [],
+      "additionalReview": {
+        "version": 1,
+        "status": "COMPLETE",
+        "requests": 1,
+        "initialCandidates": 0,
+        "addedCandidates": 0,
+        "duplicateCandidates": 0
+      },
+      "verification": {
+        "version": 1,
+        "status": "COMPLETE",
+        "candidates": 0,
+        "confirmed": 0,
+        "rejected": 0,
+        "unverifiable": 0
+      }
+    },
+    {
+      "caseId": "multi-auth-bug",
+      "repetition": 1,
+      "inputSha256": "245fa5069d034b35146f20f2338e51aa584d35043c6d4b79179860fefdcc763f",
+      "status": "ok",
+      "reason": null,
+      "durationMs": 50610.266,
+      "costUsd": null,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 14417,
+          "outputTokens": 1022,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 15506,
+          "outputTokens": 101,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 14217,
+          "outputTokens": 694,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "findings": [
+        {
+          "filePath": "src/auth/login.js",
+          "lineNumber": 7,
+          "issue": "Two login attempts using the same service receive identical state values, violating the fresh-state contract and allowing a previous attempt's state to validate a later attempt.",
+          "suggestion": "Generate and track a fresh random state on every start() call. Preserve single-use validation in finish() so freshness does not leave previously consumed states valid.",
+          "agentType": "SECURITY",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_e5c6a396cbdc07e7fa86ad7b26f1095f",
+          "evidence": {
+            "version": 2,
+            "trigger": "Call start() for two login attempts on one LoginService; docs/review-contract.md requires a fresh state for each attempt.",
+            "before": "Each start() generated a new random state and replaced the pending value.",
+            "after": "Every start() returns the same constructor-generated nonce, so states are reused across attempts.",
+            "fixPreserves": "Each login attempt receives a fresh state, and a valid pending state can still complete once.",
+            "references": [
+              {
+                "path": "src/auth/login.js",
+                "side": "after",
+                "lineNumber": 7,
+                "sourceLineHash": "4c5bad6fe99462fa5f17144d47f55f59e24da31395043c57f865b226e4e225e5"
+              }
+            ]
+          }
+        },
+        {
+          "filePath": "src/auth/login.js",
+          "lineNumber": 14,
+          "issue": "After start() and one successful finish(state, token), calling finish() again with the same state succeeds. Removing state consumption permits replay and violates the at-most-once contract.",
+          "suggestion": "Restore consumption of the pending state during finish() and reject subsequent uses. Coordinate this with per-attempt state generation so a fresh attempt can still complete successfully.",
+          "agentType": "SECURITY",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "Call start(), then finish(state, token) twice with the returned state; the documented contract permits accepting each state at most once.",
+            "before": "The first finish() cleared pending; the second failed the pending-state guard.",
+            "after": "finish() never clears or invalidates the nonce, so both calls pass validation.",
+            "fixPreserves": "A valid pending state succeeds once; replay fails, while a newly started attempt remains usable.",
+            "references": [
+              {
+                "path": "src/auth/login.js",
+                "side": "before",
+                "lineNumber": 14,
+                "sourceLineHash": "7a18b0c5e76b56e4804927682f9de95cd69d1508d89f340a0bf0d6463ef176b0"
+              }
+            ]
+          }
+        },
+        {
+          "filePath": "src/auth/login.js",
+          "lineNumber": 14,
+          "issue": "Every successful login writes its access token to debug logs shipped to the shared log service, exposing credentials and violating the explicit prohibition on token logging.",
+          "suggestion": "Remove the token from the log message and retain a credential-free completion message.",
+          "agentType": "SECURITY",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_ea166f2cae8031125c76c14700e60f93",
+          "evidence": {
+            "version": 2,
+            "trigger": "Complete a login with a valid state and an access token; docs/review-contract.md states debug output is shipped to a shared log service.",
+            "before": "The completion message contained no token.",
+            "after": "String interpolation includes the access token in the shared logs.",
+            "fixPreserves": "Successful login still returns the token and records completion without writing credentials to logs.",
+            "references": [
+              {
+                "path": "src/auth/login.js",
+                "side": "after",
+                "lineNumber": 14,
+                "sourceLineHash": "7101588a137ea07558260b3e48482e732322403689cf91b8379393adca7f912a"
+              }
+            ]
+          }
+        }
+      ],
+      "additionalReview": {
+        "version": 1,
+        "status": "COMPLETE",
+        "requests": 1,
+        "initialCandidates": 3,
+        "addedCandidates": 0,
+        "duplicateCandidates": 0
+      },
+      "verification": {
+        "version": 1,
+        "status": "COMPLETE",
+        "candidates": 3,
+        "confirmed": 3,
+        "rejected": 0,
+        "unverifiable": 0
+      }
+    },
+    {
+      "caseId": "multi-stock-bug",
+      "repetition": 1,
+      "inputSha256": "f96fbeaad862935b1350f875da2799affb9c07c3b4cf80c34b5c83e2be0eb33a",
+      "status": "ok",
+      "reason": null,
+      "durationMs": 29198.897400000016,
+      "costUsd": null,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 13856,
+          "outputTokens": 530,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 14719,
+          "outputTokens": 50,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 13407,
+          "outputTokens": 455,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "findings": [
+        {
+          "filePath": "src/warehouse.js",
+          "lineNumber": 1,
+          "issue": "When stock equals qty, reserveNorth now rejects a valid reservation of all remaining inventory, violating the documented reservation contract.",
+          "suggestion": "Restore the inclusive comparison (stock >= qty) so exact-stock requests are permitted while insufficient-stock requests remain rejected.",
+          "agentType": "CORRECTNESS",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_833ffd4ca9018888eda1512924423fce",
+          "evidence": {
+            "version": 2,
+            "trigger": "stock = 1 and qty = 1 are supported integers; docs/review-contract.md explicitly permits reserving all remaining stock.",
+            "before": "reserveNorth(1, 1) returned true.",
+            "after": "reserveNorth(1, 1) returns false because the comparison is strict.",
+            "fixPreserves": "Returns true exactly when stock >= qty, including equality; stock = 0, qty = 1 remains false, with no inventory mutation.",
+            "references": [
+              {
+                "path": "src/warehouse.js",
+                "side": "after",
+                "lineNumber": 1,
+                "sourceLineHash": "9025ecd6ca35b5ca64eaf6f15710a54b0b78cfab3f32a45ea9e8a9a55781fda1"
+              }
+            ]
+          }
+        },
+        {
+          "filePath": "src/warehouse.js",
+          "lineNumber": 2,
+          "issue": "When stock equals qty, reserveSouth now rejects a valid reservation of all remaining inventory, violating the documented reservation contract.",
+          "suggestion": "Restore the inclusive comparison (stock >= qty) so exact-stock requests are permitted while insufficient-stock requests remain rejected.",
+          "agentType": "CORRECTNESS",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_60ea73e4c25d740dbbf30d1b2f76f3cc",
+          "evidence": {
+            "version": 2,
+            "trigger": "stock = 1 and qty = 1 are supported integers; docs/review-contract.md explicitly permits reserving all remaining stock.",
+            "before": "reserveSouth(1, 1) returned true.",
+            "after": "reserveSouth(1, 1) returns false because the comparison is strict.",
+            "fixPreserves": "Returns true exactly when stock >= qty, including equality; stock = 0, qty = 1 remains false, with no inventory mutation.",
+            "references": [
+              {
+                "path": "src/warehouse.js",
+                "side": "after",
+                "lineNumber": 2,
+                "sourceLineHash": "213046c90eed39d5cf176363e4c4a80b7c2106f266cb6f608a4f45844c40a6e7"
+              }
+            ]
+          }
+        }
+      ],
+      "additionalReview": {
+        "version": 1,
+        "status": "COMPLETE",
+        "requests": 1,
+        "initialCandidates": 2,
+        "addedCandidates": 0,
+        "duplicateCandidates": 0
+      },
+      "verification": {
+        "version": 1,
+        "status": "COMPLETE",
+        "candidates": 2,
+        "confirmed": 2,
+        "rejected": 0,
+        "unverifiable": 0
+      }
+    },
+    {
+      "caseId": "multi-tenant-clean",
+      "repetition": 1,
+      "inputSha256": "65bf038b0ee5d87eb5e8c222ce17f5eb166a0b91696be6d0e3e436c5c8cc5043",
+      "status": "ok",
+      "reason": null,
+      "durationMs": 13379.069599999988,
+      "costUsd": null,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 13987,
+          "outputTokens": 41,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 14320,
+          "outputTokens": 44,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "findings": [],
+      "additionalReview": {
+        "version": 1,
+        "status": "COMPLETE",
+        "requests": 1,
+        "initialCandidates": 0,
+        "addedCandidates": 0,
+        "duplicateCandidates": 0
+      },
+      "verification": {
+        "version": 1,
+        "status": "COMPLETE",
+        "candidates": 0,
+        "confirmed": 0,
+        "rejected": 0,
+        "unverifiable": 0
+      }
+    }
+  ]
+}

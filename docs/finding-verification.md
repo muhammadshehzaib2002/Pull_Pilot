@@ -68,8 +68,10 @@ the hosted durable-request guarantee.
 
 ## Scope and evaluation
 
-This step assesses reported candidates. It cannot discover a bug omitted by an
-empty draft, guarantee a safe remedy, or guarantee a correct model verdict.
+This step assesses reported candidates. The verifier itself cannot discover a bug
+omitted by an empty draft, guarantee a safe remedy, or guarantee a correct verdict.
+The separate opt-in [additional search](additional-review.md) can propose further
+candidates, including after an empty draft, before this check.
 Missing context can cause more explicit failures. The checker uses the reviewer's
 provider/model, so errors can be correlated.
 

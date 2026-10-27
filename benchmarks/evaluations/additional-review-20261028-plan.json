@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "workflow": "CODEX_ADDITIONAL_REVIEW_DEVELOPMENT_V1",
+  "model": "gpt-6.1-sol",
+  "reasoningEffort": "medium",
+  "maxSessions": 44,
+  "maxUsedPercent": 80,
+  "authentication": "chatgpt",
+  "apiKeyFallback": false,
+  "corpusSha256": "1e70d0d909de50bc76693e774b26451c785b6783ace9018842162314f48d9d20",
+  "implementationSha256": "673ddf3e5e880a8a295db00c96081193c555a1a6af3782a1645ff54d5ac5a9a1",
+  "runnerSha256": "f69d9d60a430553d4bc41b9d1c0692b9a97b87f34a003f310039b850b44c72cb",
+  "trials": [
+    {
+      "caseId": "multi-tenant-bug",
+      "variant": "additional",
+      "inputSha256": "8a45af2a1458d73c86a1abc813284307cf1ebe8005f0ffc8fa873e5225dd5794"
+    },
+    {
+      "caseId": "multi-tenant-bug",
+      "variant": "baseline",
+      "inputSha256": "8a45af2a1458d73c86a1abc813284307cf1ebe8005f0ffc8fa873e5225dd5794"
+    },
+    {
+      "caseId": "multi-monitor-clean",
+      "variant": "baseline",
+      "inputSha256": "16d77cca7afd62f7c2c6faca703db4add5912d872db14a6e6386717b37a50dd5"
+    },
+    {
+      "caseId": "multi-monitor-clean",
+      "variant": "additional",
+      "inputSha256": "16d77cca7afd62f7c2c6faca703db4add5912d872db14a6e6386717b37a50dd5"
+    },
+    {
+      "caseId": "multi-monitor-bug",
+      "variant": "baseline",
+      "inputSha256": "e559fa6118aa45db2fe82d8bb9176fc73b653a4e58338d72333806f69f46f522"
+    },
+    {
+      "caseId": "multi-monitor-bug",
+      "variant": "additional",
+      "inputSha256": "e559fa6118aa45db2fe82d8bb9176fc73b653a4e58338d72333806f69f46f522"
+    },
+    {
+      "caseId": "multi-stock-clean",
+      "variant": "baseline",
+      "inputSha256": "e2f973e34e0eea2bfada7868925507d7d58191dc179d683b58a195df9d1609a4"
+    },
+    {
+      "caseId": "multi-stock-clean",
+      "variant": "additional",
+      "inputSha256": "e2f973e34e0eea2bfada7868925507d7d58191dc179d683b58a195df9d1609a4"
+    },
+    {
+      "caseId": "multi-dispatch-clean",
+      "variant": "additional",
+      "inputSha256": "41a943ef9563db1fde4dd3e0f65d812913448d24dab1c47f3b9d695056ffef1b"
+    },
+    {
+      "caseId": "multi-dispatch-clean",
+      "variant": "baseline",
+      "inputSha256": "41a943ef9563db1fde4dd3e0f65d812913448d24dab1c47f3b9d695056ffef1b"
+    },
+    {
+      "caseId": "multi-dispatch-bug",
+      "variant": "baseline",
+      "inputSha256": "6b10cc41e70f354fd82379471efac0da6b2c766be35b6a02daec04cd56a9eba4"
+    },
+    {
+      "caseId": "multi-dispatch-bug",
+      "variant": "additional",
+      "inputSha256": "6b10cc41e70f354fd82379471efac0da6b2c766be35b6a02daec04cd56a9eba4"
+    },
+    {
+      "caseId": "multi-auth-clean",
+      "variant": "additional",
+      "inputSha256": "3c1ae386fdb73e24f9809396c724c56c0372d8c94d87c37f15940b3f95d906c8"
+    },
+    {
+      "caseId": "multi-auth-clean",
+      "variant": "baseline",
+      "inputSha256": "3c1ae386fdb73e24f9809396c724c56c0372d8c94d87c37f15940b3f95d906c8"
+    },
+    {
+      "caseId": "multi-auth-bug",
+      "variant": "baseline",
+      "inputSha256": "245fa5069d034b35146f20f2338e51aa584d35043c6d4b79179860fefdcc763f"
+    },
+    {
+      "caseId": "multi-auth-bug",
+      "variant": "additional",
+      "inputSha256": "245fa5069d034b35146f20f2338e51aa584d35043c6d4b79179860fefdcc763f"
+    },
+    {
+      "caseId": "multi-stock-bug",
+      "variant": "baseline",
+      "inputSha256": "f96fbeaad862935b1350f875da2799affb9c07c3b4cf80c34b5c83e2be0eb33a"
+    },
+    {
+      "caseId": "multi-stock-bug",
+      "variant": "additional",
+      "inputSha256": "f96fbeaad862935b1350f875da2799affb9c07c3b4cf80c34b5c83e2be0eb33a"
+    },
+    {
+      "caseId": "multi-tenant-clean",
+      "variant": "additional",
+      "inputSha256": "65bf038b0ee5d87eb5e8c222ce17f5eb166a0b91696be6d0e3e436c5c8cc5043"
+    },
+    {
+      "caseId": "multi-tenant-clean",
+      "variant": "baseline",
+      "inputSha256": "65bf038b0ee5d87eb5e8c222ce17f5eb166a0b91696be6d0e3e436c5c8cc5043"
+    }
+  ],
+  "scope": "Same current pipeline and occurrence-preserving dedupe in both variants. Only the optional additional search differs. All reported candidates use the same verifier. Ten authored development inputs, one pass each; not a holdout. No native tools, upstream writes, API keys or credits."
+}

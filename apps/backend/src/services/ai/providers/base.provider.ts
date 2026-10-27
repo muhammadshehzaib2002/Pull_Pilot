@@ -27,6 +27,7 @@ import { REVIEW_REASONING_CHECKS } from '../review-reasoning';
 import { promptByteLimit } from '../prompt-budget';
 import type { InvestigationOptions } from '../investigation-types';
 import { applyFindingVerification, findingVerificationEnabled, verificationRequest, type FindingVerificationReport } from '../finding-verification';
+import { additionalReviewEnabled, additionalReviewRequest, combineAdditionalFindings, type AdditionalReviewReport } from '../additional-review';
 
 export type { AiSuggestion };
 export { normalizeSuggestions } from '../finding-taxonomy';
@@ -41,9 +42,11 @@ export { normalizeSuggestions } from '../finding-taxonomy';
 export interface AnalyzeOptions {
   /** Freeze the operator setting for durable jobs; omitted uses the deployment default. */
   verifyFindings?: boolean;
-  checkpoint?<T>(step: 'DRAFT' | 'VERIFY', run: () => Promise<T>): Promise<T>;
+  checkAdditionalFindings?: boolean;
+  checkpoint?<T>(step: 'DRAFT' | 'ADDITIONAL' | 'VERIFY', run: () => Promise<T>): Promise<T>;
   beforeRequest?(): Promise<void>;
   onFindingVerification?(report: FindingVerificationReport): void;
+  onAdditionalReview?(report: AdditionalReviewReport): void;
   /** Explicitly enabled read-only investigation; credentials remain provider-specific. */
   investigation?: InvestigationOptions;
   /** Frozen per-group investigation guidance, separate from binding owner rules. */
@@ -62,6 +65,8 @@ export interface AnalyzeOptions {
 
 /** A prompt pair handed to a provider for a JSON-shaped completion. */
 export interface JsonCompletionRequest {
+  /** Structured-output adapters choose a schema without guessing from prompt text. */
+  completionKind?: 'review' | 'finding-verification';
   onUsage?: UsageObserver;
   systemPrompt: string;
   userPrompt: string;
@@ -72,6 +77,7 @@ export interface PreparedReviewRequest extends JsonCompletionRequest {
   maxContextChars: number;
   verificationRules: string[];
   verifyFindings: boolean;
+  checkAdditionalFindings: boolean;
 }
 
 /**
@@ -100,11 +106,34 @@ export abstract class BaseAiProvider {
     return options?.checkpoint ? options.checkpoint('DRAFT', run) : run();
   }
 
-  /** A distinct bounded request checks candidates; no extra request for an empty draft. */
+  /** Optional missed-defect search, then a separate check of the combined candidates. */
   protected async verifiedReviewResponse(provider: string, raw: unknown, diff: string, context: ReviewContext | undefined,
     request: PreparedReviewRequest, options?: AnalyzeOptions, extraSources: SuppliedSource[] = []): Promise<AiSuggestion[]> {
     request.signal?.throwIfAborted();
-    const findings = this.reviewResponse(raw, diff, context, request.maxContextChars);
+    let findings = this.reviewResponse(raw, diff, context, request.maxContextChars);
+    if (request.checkAdditionalFindings) {
+      if (findings.length >= MAX_AI_FINDINGS) {
+        options?.onAdditionalReview?.({ version: 1, status: 'LIMITED', requests: 0, initialCandidates: findings.length, addedCandidates: 0, duplicateCandidates: 0 });
+      } else {
+        const followup = additionalReviewRequest(provider, request, findings, extraSources);
+        const run = async () => {
+          request.signal?.throwIfAborted();
+          await options?.beforeRequest?.();
+          await options?.investigation?.beforeTurn();
+          request.signal?.throwIfAborted();
+          return this.completeJson(followup);
+        };
+        const checkpoint = options?.checkpoint ?? options?.investigation?.checkpoint;
+        const additional = checkpoint ? await checkpoint('ADDITIONAL', run) : await run();
+        request.signal?.throwIfAborted();
+        if (!additional || typeof additional !== 'object' || (additional as { schemaVersion?: unknown }).schemaVersion !== 2) {
+          throw new AiRequestError('ai-invalid-response', 'AI', undefined, 'schema');
+        }
+        const result = combineAdditionalFindings(findings, this.reviewResponse(additional, diff, context, request.maxContextChars));
+        findings = result.findings;
+        options?.onAdditionalReview?.(result.report);
+      }
+    }
     if (!request.verifyFindings) return findings;
     if (!findings.length) {
       options?.onFindingVerification?.({ version: 1, status: 'COMPLETE', candidates: 0, confirmed: 0, rejected: 0, unverifiable: 0 });
@@ -224,6 +253,7 @@ export abstract class BaseAiProvider {
    * then validate citations against that exact selection, locally per request. */
   protected prepareReview(provider: string, diff: string, rules: string[] = [], context?: ReviewContext, options?: AnalyzeOptions, reservedBytes = 0): PreparedReviewRequest {
     const verifyFindings = options?.verifyFindings ?? findingVerificationEnabled();
+    const checkAdditionalFindings = options?.checkAdditionalFindings ?? additionalReviewEnabled();
     const systemPrompt = this.getSystemPrompt(rules) + (options?.reviewGuidance ? '\nFILE-SPECIFIC INVESTIGATION GUIDANCE:\n' + options.reviewGuidance : '');
     const renderedDiff = this.renderReviewDiff(diff);
     // PR content must not be able to impersonate the enclosing boundary.
@@ -253,7 +283,7 @@ export abstract class BaseAiProvider {
     const userPrompt = note + others + selected + diffPrompt;
     try { options?.onPromptBudget?.({ limitBytes: limit, promptBytes: Buffer.byteLength(systemPrompt + userPrompt, 'utf8') + 2,
       contextBytes: Buffer.byteLength(selected, 'utf8'), contextLimited: maxContextChars < MAX_CONTEXT_CHARS }); } catch { /* Accounting never changes review delivery. */ }
-    return { systemPrompt, userPrompt, signal: options?.signal, onUsage: options?.onUsage, maxContextChars, verificationRules: [...rules], verifyFindings };
+    return { systemPrompt, userPrompt, signal: options?.signal, onUsage: options?.onUsage, maxContextChars, verificationRules: [...rules], verifyFindings, checkAdditionalFindings };
   }
 
   protected getSystemPrompt(customRules: string[] = []): string {

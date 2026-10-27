@@ -49,6 +49,7 @@ import { runGroupedReview } from '../services/grouped-review.service';
 import { createReviewInvestigationTools } from '../services/review-investigation-tools';
 import { investigationEnabled } from '../services/ai/investigation-types';
 import { findingVerificationEnabled } from '../services/ai/finding-verification';
+import { additionalReviewEnabled } from '../services/ai/additional-review';
 import { resolveGroupRules } from '../services/review-rules/planner';
 import { ruleReceipt, type ResolvedRules, type RuleReceipt } from '../services/review-rules/resolver';
 
@@ -72,6 +73,7 @@ type AnalysisSnapshot = {
 type GroupedReviewPlan = Omit<AnalysisSnapshot, 'rawSuggestions' | 'reviewCoverage'> & {
   investigationEnabled?: boolean;
   findingVerificationEnabled?: boolean;
+  additionalReviewEnabled?: boolean;
   groupPlan: ReviewGroupPlan;
   reviewContext?: ReviewContext;
   promptGuidelines: string[];
@@ -490,6 +492,7 @@ export const analysisWorker = new Worker(
             filteredDiff, ignoredFiles, includedFiles, provider: vault.provider,
             investigationEnabled: investigationEnabled(vault.provider) && repoConfig.context.enabled,
             findingVerificationEnabled: findingVerificationEnabled(),
+            additionalReviewEnabled: additionalReviewEnabled(),
             models: reviewModels(),
             dbRules: dbRules.map(r => ({ id: r.id, updatedAt: r.updatedAt })),
           })));
@@ -536,6 +539,7 @@ export const analysisWorker = new Worker(
             },
           } : {}),
           options: { signal: abort.signal, verifyFindings: frozenPlan.findingVerificationEnabled ?? false,
+            checkAdditionalFindings: frozenPlan.additionalReviewEnabled ?? false,
             historicalContext: frozenPlan.historicalMemory?.serializedContext,
             feedbackContext: frozenPlan.feedbackAdaptation?.serializedContext },
           beforeGroup: assertNotSuperseded,
@@ -549,7 +553,7 @@ export const analysisWorker = new Worker(
               `AI review: ${coverage.completedGroups}/${coverage.totalGroups} groups completed`, 'ANALYZING');
           },
         }));
-        const { groupPlan: _groupPlan, reviewContext: _reviewContext, promptGuidelines: _guidelines, resolvedRules: _resolvedRules, investigationEnabled: _investigationEnabled, findingVerificationEnabled: _findingVerificationEnabled, ...snapshot } = frozenPlan;
+        const { groupPlan: _groupPlan, reviewContext: _reviewContext, promptGuidelines: _guidelines, resolvedRules: _resolvedRules, investigationEnabled: _investigationEnabled, findingVerificationEnabled: _findingVerificationEnabled, additionalReviewEnabled: _additionalReviewEnabled, ...snapshot } = frozenPlan;
         analysis = { ...snapshot, rawSuggestions: grouped.findings, reviewCoverage: grouped.coverage };
         await guard(saveReviewCheckpoint(jobId, 'REVIEW', analysis));
       }
@@ -682,10 +686,14 @@ export const analysisWorker = new Worker(
             reviewCoverage?.files.some(f => f.status === 'FAILED' || f.reason === 'REVIEW_TIME_BUDGET')
               ? '- **Status**: Partial review: some files could not be reviewed (see AI Coverage)'
               : reviewCoverage?.findingVerifications?.some(item => item.status === 'PARTIAL') ? '- **Status**: Audit completed with incomplete finding verification'
+              : reviewCoverage?.additionalReviews?.some(item => item.status === 'LIMITED') ? '- **Status**: Review completed with the additional search limited by the finding cap'
               : reviewCoverage?.investigations?.some(item => item.status === 'PARTIAL') ? '- **Status**: Audit completed with partial code investigation'
               : reviewCoverage?.status === 'PARTIAL' ? '- **Status**: Audit completed with skipped files' : '- **Status**: Audit completed',
             `- **AI Review Scope**: up to ${MAX_AI_FINDINGS} prioritized model findings${reviewCoverage ? ' per group' : ''}; automated review is not exhaustive. Deterministic checks are reported separately.`,
             `- **Findings**: ${suggestions.length} actionable items flagged (min severity: \`${repoConfig.min_severity}\`)`,
+            ...(reviewCoverage?.additionalReviews?.length ? [
+              `- **Additional Search**: ${reviewCoverage.additionalReviews.reduce((n, item) => n + item.addedCandidates, 0)} extra candidates found before verification. Finding limits are disclosed; this is not proof that every bug was found.`,
+            ] : []),
             ...(reviewCoverage?.findingVerifications?.length ? [
               `- **Finding Check**: ${reviewCoverage.findingVerifications.reduce((n, item) => n + item.confirmed, 0)} confirmed, ${reviewCoverage.findingVerifications.reduce((n, item) => n + item.rejected, 0)} rejected, ${reviewCoverage.findingVerifications.reduce((n, item) => n + item.unverifiable, 0)} unverifiable by a second model pass. This is not independent verification.`,
             ] : []),

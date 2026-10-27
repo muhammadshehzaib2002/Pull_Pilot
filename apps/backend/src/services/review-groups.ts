@@ -6,6 +6,7 @@ import type { ReviewContext } from './ai/context-prompt';
 import { AiRequestError, assertReviewSize } from './ai/ai-request-policy';
 import type { InvestigationReport } from './ai/investigation-types';
 import type { FindingVerificationReport } from './ai/finding-verification';
+import type { AdditionalReviewReport } from './ai/additional-review';
 
 export type ReviewFileStatus = 'PENDING' | 'REVIEWED' | 'FAILED' | 'SKIPPED';
 export interface ReviewFileCoverage {
@@ -22,6 +23,7 @@ export interface ReviewCoverage {
   files: ReviewFileCoverage[];
   investigations?: Array<InvestigationReport & { groupId: string }>;
   findingVerifications?: Array<FindingVerificationReport & { groupId: string }>;
+  additionalReviews?: Array<AdditionalReviewReport & { groupId: string }>;
 }
 export interface ReviewGroup { id: string; paths: string[]; diff: string }
 export interface ReviewGroupPlan {
@@ -202,5 +204,6 @@ export function finishCoverage(coverage: ReviewCoverage): ReviewCoverage {
   return { ...coverage, completedGroups: new Set(reviewed.map(file => file.groupId)).size,
     status: coverage.files.every(file => file.status === 'REVIEWED' || file.reason === 'IGNORE_RULE')
       && !coverage.investigations?.some(item => item.status === 'PARTIAL')
-      && !coverage.findingVerifications?.some(item => item.status === 'PARTIAL') ? 'COMPLETE' : 'PARTIAL' };
+      && !coverage.findingVerifications?.some(item => item.status === 'PARTIAL')
+      && !coverage.additionalReviews?.some(item => item.status === 'LIMITED') ? 'COMPLETE' : 'PARTIAL' };
 }

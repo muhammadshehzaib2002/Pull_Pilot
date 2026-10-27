@@ -97,6 +97,9 @@ async function reviewDiff({ backend, provider, diff, aiprConfig, signal, env = p
           onFindingVerification: value => {
             coverage.findingVerifications = [...(coverage.findingVerifications || []), { ...value, groupId: group.id }];
           },
+          onAdditionalReview: value => {
+            coverage.additionalReviews = [...(coverage.additionalReviews || []), { ...value, groupId: group.id }];
+          },
           ...(investigation ? { investigation: { ...investigation, onComplete: value => {
             report = value;
             coverage.investigations = [...(coverage.investigations || []), { ...value, groupId: group.id }];

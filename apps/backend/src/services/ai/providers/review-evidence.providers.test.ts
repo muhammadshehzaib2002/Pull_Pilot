@@ -17,6 +17,7 @@ import { REVIEW_REASONING_CHECKS } from '../review-reasoning';
 import { reviewEvidenceReferences } from '../review-evidence-references';
 import { verificationCandidates } from '../finding-verification';
 import { normalizeSuggestions } from '../finding-taxonomy';
+import { validateReviewEvidence } from '../review-evidence-validation';
 
 const providers = { OpenAI: OpenAiProvider, Claude: ClaudeProvider, Grok: GrokProvider, Groq: GroqProvider, DeepSeek: DeepSeekProvider, Ollama: OllamaProvider, Gemini: GeminiProvider };
 type ProviderName = keyof typeof providers;
@@ -49,6 +50,26 @@ afterEach(() => vi.restoreAllMocks());
 // These tests verify policy delivery and response compatibility, not model accuracy.
 // Accuracy requires fresh live runs and source/contract adjudication.
 describe.each(Object.keys(providers) as ProviderName[])('%s evidence policy', name => {
+  it('searches for additional defects and verifies the combined candidates through the real adapter', async () => {
+    const reference = { id: [...reviewEvidenceReferences(diff).keys()][0]! };
+    const evidence = { trigger: 'A shown supported request.', before: 'Required behavior is preserved.', after: 'The changed operation violates it.',
+      fixPreserves: 'Keep valid requests working.', references: [reference] };
+    const first = { filePath: 'a.ts', lineNumber: 1, agentType: 'BUG', priority: 'HIGH', issue: 'A supported request now crashes.', suggestion: 'Restore the required check.', evidence };
+    const second = { ...first, agentType: 'SECURITY', issue: 'An attacker-controlled request bypasses authorization.' };
+    const combined = normalizeSuggestions([first, second]);
+    const validated = validateReviewEvidence({ schemaVersion: 2, findings: [first, second] }, [first, second], diff, undefined, 60000);
+    combined.forEach((finding, i) => { finding.evidence = validated[i]; });
+    respond(name, { schemaVersion: 2, findings: [first] });
+    respond(name, { schemaVersion: 2, findings: [second] });
+    respond(name, { schemaVersion: 1, decisions: verificationCandidates(combined).map(candidate => ({ candidateId: candidate.candidateId,
+      verdict: 'CONFIRMED', reason: 'The shown change causes this independent failure.', references: [reference], remedy: 'KEEP' })) });
+    const report = vi.fn();
+    const result = await new providers[name]('test-key').analyzeCode(diff, [], undefined, { checkAdditionalFindings: true, verifyFindings: true, onAdditionalReview: report });
+    expect(result).toHaveLength(2);
+    const calls = name === 'Claude' ? claude.mock.calls : name === 'Gemini' ? gemini.mock.calls : chat.mock.calls;
+    expect(calls).toHaveLength(3);
+    expect(report).toHaveBeenCalledWith(expect.objectContaining({ addedCandidates: 1 }));
+  });
   it('runs a distinct source-backed verification request and retains a confirmed candidate', async () => {
     vi.stubEnv('REVIEW_FINDING_VERIFICATION_ENABLED', 'true');
     try {

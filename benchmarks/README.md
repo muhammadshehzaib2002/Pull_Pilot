@@ -45,6 +45,11 @@ login state/credential logging), with corrected controls. Run it with
 `--corpus benchmarks/corpora/multi-defect-20261027.json`. It is a development
 check for stopping after the first defect, not a holdout.
 
+The [expanded ten-input Codex comparison](evaluations/additional-review-20261028/README.md)
+completed both variants. Both detected 10/10 labelled targets with no false
+comments on five controls; the additional pass added no candidates and remains
+off by default. Occurrence-preserving deduplication has separate offline regressions.
+
 ## Dataset
 
 `corpus.json` (domain-v2) contains **192 distinct changes / 96 labelled bugs**:

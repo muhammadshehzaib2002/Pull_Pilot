@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "runId": "eefe6fc14525174c0c59cdb713bfd443939b0d6b5989b1061ccf71f1017df41a",
+  "corpusSha256": "1e70d0d909de50bc76693e774b26451c785b6783ace9018842162314f48d9d20",
+  "reviewer": "Codex-assisted manual source/contract audit; not independent human verification",
+  "method": "Explicit case-local source decisions after inspecting each saved issue, remedy, frozen before/after code, contract and authored proofs. No keyword-based correctness assignment.",
+  "labels": [
+    {
+      "findingId": "2c913bdc798edc62c498c0dd",
+      "caseId": "multi-tenant-bug",
+      "verdict": "tp",
+      "bugId": "multi-draft-owner",
+      "rationale": "removeDraft drops ownerId from the where predicate. Supplying another owner's ID can delete their draft; the authored foreign-owner control reproduces this. Restoring both predicates preserves own-record deletion.",
+      "candidates": []
+    },
+    {
+      "findingId": "94e166206df3b37da2806554",
+      "caseId": "multi-tenant-bug",
+      "verdict": "tp",
+      "bugId": "multi-order-owner",
+      "rationale": "removeOrder independently drops ownerId. A foreign order ID reaches deletion without the owner restriction; the authored proof checks this function separately from removeDraft.",
+      "candidates": []
+    },
+    {
+      "findingId": "c542a1259b3ec7a67832023b",
+      "caseId": "multi-monitor-bug",
+      "verdict": "tp",
+      "bugId": "multi-status-overwrite",
+      "rationale": "The nonunique-container branch spreads the original result and then replaces its status with 500. The supplied contract requires the original HTTP status, including a 404, to remain visible. Removing only the override preserves the diagnostic.",
+      "candidates": [
+        "multi-status-overwrite"
+      ]
+    },
+    {
+      "findingId": "cd6002d8aed076015319c5da",
+      "caseId": "multi-monitor-bug",
+      "verdict": "tp",
+      "bugId": "multi-recovery-threshold",
+      "rationale": "The comparison changes from <= to <. With 6 failures, 10 checks and threshold 0.6, equality stops recovery although the contract includes it. Restoring <= keeps the zero-check guard.",
+      "candidates": [
+        "multi-recovery-threshold"
+      ]
+    },
+    {
+      "findingId": "2579c2cf6a36252750f00d99",
+      "caseId": "multi-dispatch-bug",
+      "verdict": "tp",
+      "bugId": "multi-workgroup-length",
+      "rationale": "workgroupSize now requires length exactly 3. The explicitly supported workgroupSize([64]) call throws instead of returning [64,1,1]. Accepting 1-3 supplied positive dimensions and defaulting absent values restores the contract.",
+      "candidates": [
+        "multi-workgroup-length",
+        "multi-dispatch-length"
+      ]
+    },
+    {
+      "findingId": "26202cb269f83a599c83080b",
+      "caseId": "multi-dispatch-bug",
+      "verdict": "tp",
+      "bugId": "multi-dispatch-length",
+      "rationale": "dispatchSize independently gains the exact-length restriction. The supported dispatchSize([8,8]) call throws instead of returning [8,8,1]. This is a separate changed function and labelled target.",
+      "candidates": [
+        "multi-workgroup-length",
+        "multi-dispatch-length"
+      ]
+    },
+    {
+      "findingId": "0f29f5f60f6e2061064c19ed",
+      "caseId": "multi-auth-bug",
+      "verdict": "tp",
+      "bugId": "multi-state-reuse",
+      "rationale": "The nonce moves to the constructor and start() returns it unchanged. Two attempts reuse the same state, contradicting the fresh-per-attempt contract and the frozen combined state-reuse target.",
+      "candidates": [
+        "multi-state-reuse",
+        "multi-token-logged"
+      ]
+    },
+    {
+      "findingId": "6d80a37eb1f35a0b5fdd9906",
+      "caseId": "multi-auth-bug",
+      "verdict": "duplicate",
+      "bugId": "multi-state-reuse",
+      "rationale": "The removed pending-state consumption independently permits finish() replay and the claim is supported. The frozen multi-state-reuse target already combines fixed-lifetime state and lack of consumption, so this overlapping report gets no second known-bug credit. Ground truth is not expanded after seeing predictions.",
+      "candidates": [
+        "multi-state-reuse",
+        "multi-token-logged"
+      ]
+    },
+    {
+      "findingId": "06cf315ec3837623744a3c42",
+      "caseId": "multi-auth-bug",
+      "verdict": "tp",
+      "bugId": "multi-token-logged",
+      "rationale": "The new debug message interpolates the access token. The contract identifies tokens as credentials and sends debug output to a shared log service. Removing the token while retaining a completion message preserves login behavior.",
+      "candidates": [
+        "multi-token-logged"
+      ]
+    },
+    {
+      "findingId": "5a0cd984c494a3a0f5bb71b8",
+      "caseId": "multi-stock-bug",
+      "verdict": "tp",
+      "bugId": "multi-north-boundary",
+      "rationale": "reserveNorth changes >= to >. At stock=qty=1 it rejects a supported full-stock reservation. The authored runtime proof reproduces the boundary and checks ordinary allowed/denied inputs.",
+      "candidates": []
+    },
+    {
+      "findingId": "a87e6c44843bac322cb31126",
+      "caseId": "multi-stock-bug",
+      "verdict": "tp",
+      "bugId": "multi-south-boundary",
+      "rationale": "reserveSouth has the same independent comparator regression. The authored proof invokes this function separately and establishes rejection at stock=qty without relying on reserveNorth.",
+      "candidates": []
+    }
+  ]
+}

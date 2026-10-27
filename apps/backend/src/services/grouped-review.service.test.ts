@@ -33,6 +33,17 @@ function input() {
     beforeGroup: vi.fn(async () => {}), onCoverage: vi.fn(async (value: ReviewCoverage) => { coverage.push(structuredClone(value)); }), coverage };
 }
 describe('grouped paid reviews', () => {
+  it('restores additional-search coverage from a saved group without another paid search', async () => {
+    const request = input();
+    request.provider.analyzeCode.mockImplementation(async (...args: unknown[]) => {
+      (args[3] as AnalyzeOptions).onAdditionalReview?.({ version: 1, status: 'COMPLETE', requests: 1, initialCandidates: 1, addedCandidates: 1, duplicateCandidates: 0 });
+      return [];
+    });
+    const first = await runGroupedReview(request), second = await runGroupedReview(request);
+    expect(second.coverage.additionalReviews).toEqual(first.coverage.additionalReviews);
+    expect(first.coverage.additionalReviews).toHaveLength(3);
+    expect(request.provider.analyzeCode).toHaveBeenCalledTimes(3);
+  });
   it('persists finding verification counts and restores them without another model call', async () => {
     const request = input();
     request.provider.analyzeCode.mockImplementation(async (...args: unknown[]) => {

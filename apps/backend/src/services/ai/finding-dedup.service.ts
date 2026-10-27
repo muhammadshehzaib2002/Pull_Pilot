@@ -10,11 +10,32 @@ import { AiSuggestion, FindingCategory, SEVERITY_RANK, normalizeSeverity } from 
  * trying not to be, so findings are merged before they reach GitHub.
  */
 
-/** How close two findings must be to be treated as the same location. */
-const NEARBY_LINE_WINDOW = 3;
-
 function normalizePath(path: string): string {
-  return path.replace(/\\/g, '/').replace(/^\.\//, '').toLowerCase();
+  // Git paths are case-sensitive even when this process runs on Windows.
+  return path.replace(/\\/g, '/').replace(/^\.\//, '');
+}
+
+/** Similar prose does not identify the same occurrence of a repeated defect. */
+function sameOccurrence(a: AiSuggestion, b: AiSuggestion): boolean {
+  if (normalizePath(a.filePath) !== normalizePath(b.filePath)) return false;
+  const subjects = (issue: string) => [...new Set([
+    ...[...issue.matchAll(/`([^`]+)`/g)].map(match => match[1]!.trim()),
+    ...[...issue.matchAll(/\b[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+\b/g)].map(match => match[0]),
+  ])];
+  const aSubjects = subjects(a.issue), bSubjects = subjects(b.issue);
+  // Distinct named parameters on one line can have independent broken guards.
+  if (aSubjects.length && bSubjects.length && !aSubjects.some(subject => bSubjects.includes(subject))) return false;
+  const causes = (finding: AiSuggestion) => (finding.evidence?.references ?? [])
+    .filter(ref => ref.side === 'before' || ref.side === 'after')
+    .map(ref => JSON.stringify([ref.path, ref.side, ref.lineNumber, ref.sourceLineHash]));
+  const left = causes(a), right = causes(b);
+  // Shared unchanged context is never enough to collapse two removed guards.
+  const bothCited = left.length > 0 && right.length > 0;
+  if (bothCited && !left.some(key => right.includes(key))) return false;
+  if (a.verifiedAnchor || b.verifiedAnchor) return a.lineNumber === b.lineNumber &&
+    (!a.verifiedAnchor || !b.verifiedAnchor || a.verifiedAnchor === b.verifiedAnchor);
+  if (bothCited) return true;
+  return a.lineNumber > 0 && b.lineNumber > 0 && a.lineNumber === b.lineNumber;
 }
 
 /**
@@ -118,28 +139,25 @@ export function deduplicate(findings: AiSuggestion[]): AiSuggestion[] {
     const exact = exactKey(finding);
     const loose = looseKey(finding);
 
-    const sameAnchor = (k: AiSuggestion) => !(k.verifiedAnchor || finding.verifiedAnchor) ||
-      (k.filePath === finding.filePath && k.lineNumber === finding.lineNumber &&
-        (!k.verifiedAnchor || !finding.verifiedAnchor || k.verifiedAnchor === finding.verifiedAnchor));
-    const exactHit = kept.findIndex((k) => exactKey(k) === exact && sameAnchor(k));
+    const exactHit = kept.findIndex((k) => exactKey(k) === exact && sameOccurrence(k, finding));
     if (exactHit !== -1) {
       kept[exactHit] = merge(kept[exactHit], finding);
       continue;
     }
 
     const looseHit = byLooseKey.get(loose);
-    if (looseHit !== undefined && sameAnchor(kept[looseHit]!)) {
+    if (looseHit !== undefined && sameOccurrence(kept[looseHit]!, finding)) {
       kept[looseHit] = merge(kept[looseHit], finding);
       continue;
     }
 
-    // Not an exact repeat, but the same file + category within a few lines is
-    // the model reporting one problem across a multi-line block.
+    // Paraphrases need a shared occurrence too. Proximity alone can hide two
+    // adjacent statements or parallel functions with the same real defect.
     const nearby = kept.findIndex((k) => {
-      if (!sameAnchor(k)) return false;
+      if (!sameOccurrence(k, finding)) return false;
       if (normalizePath(k.filePath) !== normalizePath(finding.filePath)) return false;
       if (k.agentType !== finding.agentType) return false;
-      return Math.abs((k.lineNumber || 0) - (finding.lineNumber || 0)) <= NEARBY_LINE_WINDOW;
+      return true;
     });
     if (nearby !== -1 && similarity(kept[nearby].issue, finding.issue) >= SIMILARITY_THRESHOLD) {
       kept[nearby] = merge(kept[nearby], finding);

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "livePlanSha256": "dc60ed50b14c4181d20546c51b3cd1e664fb7ceb349a9592e47efa4ba3167848",
+  "liveImplementationSha256": "673ddf3e5e880a8a295db00c96081193c555a1a6af3782a1645ff54d5ac5a9a1",
+  "replayImplementationSha256": "3cfe25b2265e3953b3f72d1873b79507a534feec9d430bccc762c018cc23efee",
+  "trials": 20,
+  "identicalFindings": true,
+  "modelRequests": 0,
+  "limitation": "Reuses frozen model outputs; confirms final transport/dedupe behavior, not another live accuracy measurement."
+}
