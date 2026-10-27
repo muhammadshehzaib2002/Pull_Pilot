@@ -22,6 +22,32 @@ function options() {
 }
 beforeEach(() => { vi.resetAllMocks(); });
 describe('hosted Claude investigation loop', () => {
+  it('includes actual numbered tool reads in the separate verifier and checkpoints its verdict', async () => {
+    vi.stubEnv('REVIEW_FINDING_VERIFICATION_ENABLED', 'true');
+    try {
+      const o = options();
+      o.value.execute = vi.fn(async () => ({ content: JSON.stringify({ snapshot: 'frozen', data: {
+        path: 'caller.ts', lines: [{ line: 1, text: 'pay(user.id)' }],
+      } }) }));
+      const candidate = { filePath: 'pay.ts', lineNumber: 1, agentType: 'BUG', priority: 'HIGH', issue: 'A hypothetical payment regression.', suggestion: 'Restore the argument.' };
+      const evidence = { trigger: 'A supported request.', before: 'Payment has an identity.', after: 'The argument is removed.',
+        fixPreserves: 'Preserve identity.', references: [{ id: [...reviewEvidenceReferences(diff).keys()][0]! }] };
+      create.mockResolvedValueOnce(tool()).mockResolvedValueOnce(final({ schemaVersion: 2, findings: [{ ...candidate, evidence }] }))
+        .mockImplementationOnce(async request => final({ schemaVersion: 1, decisions: [{
+          candidateId: /"candidateId":"(c1_[a-f0-9]+)"/.exec(request.messages[0].content)![1],
+          verdict: 'REJECTED', reason: 'The supplied caller contradicts the proposed failure.', remedy: 'KEEP',
+          references: [{ path: 'caller.ts', side: 'head', lineNumber: 1, text: 'pay(user.id)' }],
+        }] }));
+      const usage = vi.fn();
+      const provider = new ClaudeProvider('fixture');
+      await expect(provider.analyzeCode(diff, [], undefined, { investigation: o.value, onUsage: usage })).resolves.toEqual([]);
+      expect(JSON.stringify(create.mock.calls[2]![0].messages)).toContain('investigationSource');
+      expect(usage).toHaveBeenCalledTimes(3);
+      expect(o.saved.has('VERIFY')).toBe(true);
+      await expect(provider.analyzeCode(diff, [], undefined, { investigation: o.value })).resolves.toEqual([]);
+      expect(create).toHaveBeenCalledTimes(3);
+    } finally { vi.unstubAllEnvs(); }
+  });
   it('runs real find/search/read tools before final findings and accounts for every model call', async () => {
     const o = options(), usage = vi.fn();
     const github = { getTree: vi.fn(async () => ({ truncated: false, files: [{ path: 'caller.ts', size: 12, mode: '100644', blobSha: 'b'.repeat(40) }] })),

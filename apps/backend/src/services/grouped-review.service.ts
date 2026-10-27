@@ -1,6 +1,7 @@
 import type { AnalyzeOptions, AiSuggestion, BaseAiProvider } from './ai/providers/base.provider';
 import type { ReviewContext } from './ai/context-prompt';
 import type { InvestigationOptions, InvestigationReport } from './ai/investigation-types';
+import type { FindingVerificationReport } from './ai/finding-verification';
 import { AiRequestError } from './ai/ai-request-policy';
 import { loadReviewCheckpoint, runPaidReviewStep } from './review-checkpoint.service';
 import type { ResolvedRules } from './review-rules/resolver';
@@ -71,11 +72,20 @@ export async function runGroupedReview(input: GroupedReviewInput): Promise<{ fin
     try {
       const resolved = input.resolvedRules?.[group.id];
       if (input.resolvedRules && !resolved) throw new Error('Saved per-file rules are unavailable; start a new review');
-      const result = await runPaidReviewStep<AiSuggestion[] | { findings: AiSuggestion[]; investigation?: InvestigationReport }>(input.jobId, stage, () => withGroupTimeout(Math.min(groupTimeoutMs, remainingMs), input.options?.signal, async signal => {
+      const result = await runPaidReviewStep<AiSuggestion[] | { findings: AiSuggestion[]; investigation?: InvestigationReport; verification?: FindingVerificationReport }>(input.jobId, stage, () => withGroupTimeout(Math.min(groupTimeoutMs, remainingMs), input.options?.signal, async signal => {
         const investigation = input.investigationForGroup?.(group.id);
         let report: InvestigationReport | undefined;
+        let verification: FindingVerificationReport | undefined;
         const otherChanges = otherChangesForGroup(input.plan, group);
         const options = { ...input.options, signal, ...(otherChanges ? { otherChanges } : {}), ...(resolved ? { reviewGuidance: resolved.guidance } : {}),
+          checkpoint: <T>(step: 'DRAFT' | 'VERIFY', run: () => Promise<T>) =>
+            runPaidReviewStep(input.jobId, `REVIEW_GROUP:${group.id}:${step}`, run),
+          beforeRequest: async () => { await input.beforeGroup(); await input.options?.beforeRequest?.(); },
+          onFindingVerification: (value: FindingVerificationReport) => {
+            verification = value;
+            coverage.findingVerifications = [...(coverage.findingVerifications ?? []).filter(item => item.groupId !== group.id), { ...value, groupId: group.id }];
+            input.options?.onFindingVerification?.(value);
+          },
           ...(investigation ? { investigation: { ...investigation, onComplete: (value: InvestigationReport) => {
             report = value;
             coverage.investigations = [...(coverage.investigations ?? []).filter(item => item.groupId !== group.id), { ...value, groupId: group.id }];
@@ -84,13 +94,15 @@ export async function runGroupedReview(input: GroupedReviewInput): Promise<{ fin
         const findings = await input.provider.analyzeCode(group.diff, resolved?.ownerRules ?? input.rules,
           contextForReviewGroup(input.context, group), options);
         if (investigation && !report) throw new AiRequestError('ai-investigation-incomplete');
-        return investigation ? { findings, investigation: report } : findings;
+        return investigation || verification ? { findings, ...(report ? { investigation: report } : {}), ...(verification ? { verification } : {}) } : findings;
       }));
       if (Array.isArray(result)) findings.push(...result);
       else {
         findings.push(...result.findings);
         if (result.investigation) coverage.investigations = [
           ...(coverage.investigations ?? []).filter(item => item.groupId !== group.id), { ...result.investigation, groupId: group.id }];
+        if (result.verification) coverage.findingVerifications = [
+          ...(coverage.findingVerifications ?? []).filter(item => item.groupId !== group.id), { ...result.verification, groupId: group.id }];
       }
     } catch (error) {
       // Cancellation, non-AI errors and retryable rejections with a retry left stop

@@ -5,6 +5,7 @@ import { inspectFileImports, resolveContextImport } from './language-imports';
 import type { ReviewContext } from './ai/context-prompt';
 import { AiRequestError, assertReviewSize } from './ai/ai-request-policy';
 import type { InvestigationReport } from './ai/investigation-types';
+import type { FindingVerificationReport } from './ai/finding-verification';
 
 export type ReviewFileStatus = 'PENDING' | 'REVIEWED' | 'FAILED' | 'SKIPPED';
 export interface ReviewFileCoverage {
@@ -20,6 +21,7 @@ export interface ReviewCoverage {
   completedGroups: number;
   files: ReviewFileCoverage[];
   investigations?: Array<InvestigationReport & { groupId: string }>;
+  findingVerifications?: Array<FindingVerificationReport & { groupId: string }>;
 }
 export interface ReviewGroup { id: string; paths: string[]; diff: string }
 export interface ReviewGroupPlan {
@@ -199,5 +201,6 @@ export function finishCoverage(coverage: ReviewCoverage): ReviewCoverage {
   const reviewed = coverage.files.filter(file => file.status === 'REVIEWED');
   return { ...coverage, completedGroups: new Set(reviewed.map(file => file.groupId)).size,
     status: coverage.files.every(file => file.status === 'REVIEWED' || file.reason === 'IGNORE_RULE')
-      && !coverage.investigations?.some(item => item.status === 'PARTIAL') ? 'COMPLETE' : 'PARTIAL' };
+      && !coverage.investigations?.some(item => item.status === 'PARTIAL')
+      && !coverage.findingVerifications?.some(item => item.status === 'PARTIAL') ? 'COMPLETE' : 'PARTIAL' };
 }

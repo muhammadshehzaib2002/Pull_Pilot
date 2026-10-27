@@ -1,0 +1,117 @@
+# Source-backed second pass for candidate findings
+
+The benchmark exposed false alarms caused by missing related changes, unreachable
+execution paths, incorrect runtime assumptions, intentional behavior changes and
+unsafe remediation advice. The provider pipeline now makes a separate model
+request to assess each nonempty set of candidate findings before returning it.
+This is a model cross-check, not independent adjudication or executable proof.
+
+## Behavior
+
+- Enabled by default for all seven API-backed providers and their standalone CLI
+  equivalents. `REVIEW_FINDING_VERIFICATION_ENABLED=false` is an operator-only
+  rollback. Invalid settings fail before dispatch. Repository rules cannot
+  change the setting. New hosted jobs freeze it in their encrypted review plan;
+  historical plans without the field retain the original behavior.
+- Empty drafts make no additional request. A nonempty group makes at most one
+  additional request with the same provider/model, complete supplied diff,
+  selected context, binding owner rules and candidate IDs. Read-only investigation
+  also forwards the actual complete numbered `read_file` excerpts to this pass.
+  Search fragments and unavailable source are not promoted to source evidence.
+- The checker considers causation across related changes, actual enabled callers,
+  supported inputs, observable consequences, intent versus contracts, language
+  semantics and remediation postconditions. It cannot add findings, change issue
+  text or change severity. A valid explicit owner-rule violation does not require
+  an observable runtime failure. Removed security guards remain in scope.
+- Each candidate needs exactly one verdict: `CONFIRMED`, `REJECTED` or
+  `UNVERIFIABLE`. IDs bind decisions to the exact candidate set, including its
+  original evidence. Missing, duplicate and foreign decisions fail validation.
+- Confirmation and rejection require exact references to source actually shown.
+  Confirmations need a changed-line reference. Rejections may use an unchanged
+  caller or contract that contradicts the claim. Unknown IDs, wrong coordinates,
+  omitted lines and conflicting excerpts fail validation. Matching source is
+  necessary but does not prove the model's inference is correct.
+- Unsupported or unsafe fix advice can be replaced with a bounded description of
+  behavior to restore. The defect's identity, severity and source evidence remain;
+  the old fix-preservation explanation is replaced. The replacement is manual
+  advice, not a tested patch or an automatic edit.
+- An unverifiable candidate fails its group with
+  `ai-finding-verification-incomplete`. No candidates from that group are posted,
+  even if some were confirmed. This deliberately trades delivery for uncertainty
+  disclosure; it can reduce delivered recall. Earlier groups retain their durable
+  answers. Later groups can still complete under the existing time limits, and
+  successful groups can be published with partial coverage. A review with no
+  completed groups fails. The job is not presented as clean. It requires an
+  explicitly started follow-up with the missing evidence, not an automatic semantic retry.
+
+## Budgets, receipts and presentation
+
+The additional request adds provider usage and latency. Its real usage flows
+through the existing observer. The complete second request must fit the provider's
+existing prompt-byte budget; source and candidates are never silently truncated.
+Byte limits are not provider token-limit guarantees. Rate limits, response
+truncation and provider failures remain failures; there is no fallback to posting
+the draft.
+
+Hosted drafts and verifier responses have separate encrypted paid-step receipts
+inside the group receipt. A rate-limited verifier can be retried by the existing
+queue policy without generating the already-saved draft again. An unknown outcome
+is never automatically replayed. Access/cancellation checks run again before
+dispatch. Investigation verification is a separate request after its existing
+bounded investigation loop; its usage is not hidden in the investigation count.
+
+Coverage stores numeric confirmed/rejected/unverifiable counts and restores them
+on replay. Dashboard, GitHub summary and CLI text disclose the counts. Rejected
+claims, source text and raw verdicts remain in encrypted hosted checkpoints rather
+than numeric coverage metadata. The local CLI exposes counts but does not provide
+the hosted durable-request guarantee.
+
+## Scope and evaluation
+
+This step assesses reported candidates. It cannot discover a bug omitted by an
+empty draft, guarantee a safe remedy, or guarantee a correct model verdict.
+Missing context can cause more explicit failures. The checker uses the reviewer's
+provider/model, so errors can be correlated.
+
+Existing subscription-only AACR, paired Codex and Claude Code domain benchmark
+adapters call the legacy `reviewResponse` method directly and do not silently
+acquire this pass.
+Their frozen prompts, session budgets, checkpoints and published results remain
+historical evidence. Delegation to an interactive coding agent likewise does not
+constitute an enforced second provider request. A subscription comparison needs a
+separately versioned adapter and preregistered session budget.
+
+Offline tests exercise candidate completeness, exact-source validation, preserved
+security/rule findings, remedy replacement, uncertainty disclosure, real provider
+adapter wiring, tool excerpts, cancellation, separate paid receipts and replay.
+Mock verdicts test the protocol, not model correctness. They do not establish that
+the historical benchmark false positives are now eliminated.
+
+Before claiming an accuracy improvement, freeze a new live cohort with both known
+mistake patterns and unused bug/control pairs. Compare delivered known-bug recall,
+unsupported comments, correct-control false-warning rate, failures, uncertainty,
+latency and total usage. Adjudicate candidates and inspect missed bugs independently.
+Keep all historical failures and do not count a failed or unverifiable control as
+a successful clean review. No live calls, deployment or npm publication accompany
+this implementation.
+
+## Deployment
+
+Build and deploy the backend API and worker together, and deploy the dashboard
+component for the new coverage display. No schema migration is required. The
+production Compose setting defaults to true. Rebuild and separately publish the
+standalone CLI to distribute its shared provider change; the current published
+archive is not updated by editing this checkout.
+
+## Offline verification results
+
+- Backend build passed; full backend suite after integrating GitLab updates:
+  2,823 passed, 84 skipped. The skipped
+  external-service checks do not establish deployed database/queue behavior.
+- Frontend suite: 300 passed; frontend TypeScript check passed.
+- Standalone CLI build passed; full CLI suite: 59 passed.
+- General, AACR and PR-scale benchmark checks: 265 passed.
+- Packed CLI installed outside the checkout and passed the package smoke check
+  with an injected provider and real scanner workers, without model requests.
+- Git whitespace checks passed. No live model requests were made. These results
+  validate implementation behavior, not a reduction in semantic false positives.

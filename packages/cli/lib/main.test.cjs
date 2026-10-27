@@ -41,6 +41,27 @@ test('review prints model findings with location and severity', async t => {
   assert.equal(provider.calls.length, 1);
 });
 
+test('uncertain findings are reported as incomplete rather than a clean review', async t => {
+  const provider = { analyzeCode: async (_diff, _rules, _context, options) => {
+    options.onFindingVerification({ version: 1, status: 'PARTIAL', candidates: 1, confirmed: 0, rejected: 0, unverifiable: 1 });
+    throw new Error('The proposed finding needs caller evidence.');
+  } };
+  const { code, out } = await cli(t, repoWithChange(t), ['review'], provider);
+  assert.notEqual(code, 0);
+  assert.match(out, /No confirmed findings; review is incomplete/);
+  assert.match(out, /0 confirmed, 0 rejected, 1 unverifiable/);
+});
+
+test('review discloses findings rejected in the second model pass', async t => {
+  const provider = { analyzeCode: async (_diff, _rules, _context, options) => {
+    options.onFindingVerification({ version: 1, status: 'COMPLETE', candidates: 1, confirmed: 0, rejected: 1, unverifiable: 0 });
+    return [];
+  } };
+  const { code, out } = await cli(t, repoWithChange(t), ['review'], provider);
+  assert.equal(code, 0);
+  assert.match(out, /0 confirmed, 1 rejected, 0 unverifiable/);
+});
+
 test('nothing changed means no AI call and a plain message', async t => {
   const dir = makeRepo(t, { 'app.js': 'x\n' });
   const { code, out, provider } = await cli(t, dir, ['review']);

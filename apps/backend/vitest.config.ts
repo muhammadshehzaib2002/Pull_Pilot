@@ -6,6 +6,9 @@ export default defineConfig({
     environment: 'node',
     include: ['src/**/*.{test,spec}.ts'],
     env: {
+      // Legacy protocol/transport fixtures exercise the original single-request path.
+      // Dedicated verification tests explicitly enable the production default.
+      REVIEW_FINDING_VERIFICATION_ENABLED: 'false',
       JWT_SECRET: 'unit-test-secret-DO-NOT-USE-IN-PROD',
       ENCRYPTION_KEY: 'unit-test-encryption-key-DO-NOT-USE-IN-PROD',
       FRONTEND_URL: 'http://frontend.test',

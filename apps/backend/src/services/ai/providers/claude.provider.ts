@@ -30,11 +30,11 @@ export class ClaudeProvider extends BaseAiProvider {
             this.recordUsage(response, request);
             return response;
           } });
-        return this.reviewResponse(result.raw, diff, context, result.maxContextChars);
+        return await this.verifiedReviewResponse('CLAUDE', result.raw, diff, context, { ...request, maxContextChars: result.maxContextChars }, options, result.verificationSources);
       } catch (error) { throwAiError('Claude', error); }
     }
-    const parsed = await this.completeJson(request);
-    return this.reviewResponse(parsed, diff, context, request.maxContextChars);
+    const parsed = await this.reviewDraft(request, options);
+    return this.verifiedReviewResponse('CLAUDE', parsed, diff, context, request, options);
   }
 
   protected async completeJson(request: JsonCompletionRequest): Promise<unknown> {

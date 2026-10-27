@@ -22,10 +22,10 @@ export class OllamaProvider extends BaseAiProvider {
     const request = this.prepareReview('OLLAMA', diff, customRules, context, options, options?.investigation ? 32 * 1024 : 0);
     if (options?.investigation) {
       const result = await runChatInvestigation({ provider: 'OLLAMA', label: 'Ollama', client: this.aiClient, model: OLLAMA_MODEL, request, options: options.investigation });
-      return this.reviewResponse(result.raw, diff, context, result.maxContextChars);
+      return this.verifiedReviewResponse('OLLAMA', result.raw, diff, context, { ...request, maxContextChars: result.maxContextChars }, options, result.verificationSources);
     }
-    const parsed = await this.completeJson(request);
-    return this.reviewResponse(parsed, diff, context, request.maxContextChars);
+    const parsed = await this.reviewDraft(request, options);
+    return this.verifiedReviewResponse('OLLAMA', parsed, diff, context, request, options);
   }
 
   protected async completeJson(request: JsonCompletionRequest): Promise<unknown> {

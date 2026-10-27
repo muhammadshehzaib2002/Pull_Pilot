@@ -8,6 +8,17 @@ const report = { version: 1, status: 'PARTIAL', totalGroups: 3, completedGroups:
   { path: 'lock.json', status: 'SKIPPED', reason: 'IGNORE_RULE' },
 ] };
 describe('AI review file coverage', () => {
+  it('shows the second-pass counts without treating uncertain findings as a clean result', () => {
+    render(<ReviewCoverageCard report={{ version: 1, status: 'COMPLETE', totalGroups: 1, completedGroups: 1,
+      files: [report.files[0]], findingVerifications: [{ version: 1, groupId: 'a', status: 'PARTIAL', candidates: 3, confirmed: 1, rejected: 1, unverifiable: 1 }] }} />);
+    expect(screen.getByText('AI review coverage: Incomplete')).toBeTruthy();
+    expect(screen.getByText('Finding check: Incomplete')).toBeTruthy();
+    expect(screen.getByText(/1 confirmed, 1 rejected, 1 unverifiable/)).toBeTruthy();
+    expect(screen.getByText(/must not be treated as a clean result/)).toBeTruthy();
+  });
+  it('rejects invalid verification totals', () => {
+    expect(render(<ReviewCoverageCard report={{ ...report, findingVerifications: [{ version: 1, groupId: 'a', status: 'COMPLETE', candidates: 1, confirmed: 2, rejected: 0, unverifiable: 0 }] }} />).container.textContent).toBe('');
+  });
   it('discloses partial investigation without counting background source as reviewed', () => {
     render(<ReviewCoverageCard report={{ version: 1, status: 'COMPLETE', totalGroups: 1, completedGroups: 1,
       files: [report.files[0]], investigations: [{ version: 1, groupId: 'a', status: 'PARTIAL', requests: 3, toolCalls: 2, reasons: ['SOURCE_LIMIT'] }] }} />);

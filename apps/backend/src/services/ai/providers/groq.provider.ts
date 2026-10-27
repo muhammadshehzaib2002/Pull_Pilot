@@ -22,10 +22,10 @@ export class GroqProvider extends BaseAiProvider {
     const request = this.prepareReview('GROQ', diff, customRules, context, options, options?.investigation ? 32 * 1024 : 0);
     if (options?.investigation) {
       const result = await runChatInvestigation({ provider: 'GROQ', label: 'Groq', client: this.aiClient, model: GROQ_MODEL, request, options: options.investigation });
-      return this.reviewResponse(result.raw, diff, context, result.maxContextChars);
+      return this.verifiedReviewResponse('GROQ', result.raw, diff, context, { ...request, maxContextChars: result.maxContextChars }, options, result.verificationSources);
     }
-    const parsed = await this.completeJson(request);
-    return this.reviewResponse(parsed, diff, context, request.maxContextChars);
+    const parsed = await this.reviewDraft(request, options);
+    return this.verifiedReviewResponse('GROQ', parsed, diff, context, request, options);
   }
 
   protected async completeJson(request: JsonCompletionRequest): Promise<unknown> {

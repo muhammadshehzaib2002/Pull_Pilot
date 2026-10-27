@@ -15,6 +15,8 @@ import { GeminiProvider } from './gemini.provider';
 import { REVIEW_EVIDENCE_RULES } from '../review-evidence';
 import { REVIEW_REASONING_CHECKS } from '../review-reasoning';
 import { reviewEvidenceReferences } from '../review-evidence-references';
+import { verificationCandidates } from '../finding-verification';
+import { normalizeSuggestions } from '../finding-taxonomy';
 
 const providers = { OpenAI: OpenAiProvider, Claude: ClaudeProvider, Grok: GrokProvider, Groq: GroqProvider, DeepSeek: DeepSeekProvider, Ollama: OllamaProvider, Gemini: GeminiProvider };
 type ProviderName = keyof typeof providers;
@@ -47,6 +49,34 @@ afterEach(() => vi.restoreAllMocks());
 // These tests verify policy delivery and response compatibility, not model accuracy.
 // Accuracy requires fresh live runs and source/contract adjudication.
 describe.each(Object.keys(providers) as ProviderName[])('%s evidence policy', name => {
+  it('runs a distinct source-backed verification request and retains a confirmed candidate', async () => {
+    vi.stubEnv('REVIEW_FINDING_VERIFICATION_ENABLED', 'true');
+    try {
+      const finding = { filePath: 'a.ts', lineNumber: 1, agentType: 'BUG', priority: 'HIGH', issue: 'A supported operation now fails.', suggestion: 'Restore the required behavior.' };
+      const candidateId = verificationCandidates(normalizeSuggestions([finding]))[0]!.candidateId;
+      const reference = [...reviewEvidenceReferences(diff).keys()][0]!;
+      respond(name, [finding]);
+      respond(name, { schemaVersion: 1, decisions: [{ candidateId, verdict: 'CONFIRMED', reason: 'The changed operation introduces the failure.', references: [{ id: reference }], remedy: 'KEEP' }] });
+      const usage = vi.fn();
+      const report = vi.fn();
+      await expect(new providers[name]('test-key').analyzeCode(diff, [], undefined, { onUsage: usage, onFindingVerification: report })).resolves.toEqual([finding]);
+      const calls = name === 'Claude' ? claude.mock.calls : name === 'Gemini' ? gemini.mock.calls : chat.mock.calls;
+      expect(calls).toHaveLength(2);
+      expect(JSON.stringify(calls[1]![0])).toContain('checking candidate code-review findings before publication');
+      expect(report).toHaveBeenCalledWith(expect.objectContaining({ confirmed: 1 }));
+    } finally { vi.unstubAllEnvs(); }
+  });
+
+  it('does not publish a candidate rejected with a matching source reference', async () => {
+    vi.stubEnv('REVIEW_FINDING_VERIFICATION_ENABLED', 'true');
+    try {
+      const finding = { filePath: 'a.ts', lineNumber: 1, agentType: 'BUG', priority: 'HIGH', issue: 'A hypothetical issue.', suggestion: 'Change it.' };
+      const candidateId = verificationCandidates(normalizeSuggestions([finding]))[0]!.candidateId;
+      respond(name, [finding]);
+      respond(name, { schemaVersion: 1, decisions: [{ candidateId, verdict: 'REJECTED', reason: 'The shown operation contradicts the candidate claim.', references: [{ id: [...reviewEvidenceReferences(diff).keys()][0]! }], remedy: 'KEEP' }] });
+      await expect(new providers[name]('test-key').analyzeCode(diff)).resolves.toEqual([]);
+    } finally { vi.unstubAllEnvs(); }
+  });
   it('resolves an ID-only removed-guard citation and supplies ID instructions to every provider', async () => {
     const deletion = 'diff --git a/pay.ts b/pay.ts\n--- a/pay.ts\n+++ b/pay.ts\n@@ -1,2 +1 @@\n-verifySignature();\n pay();';
     const [ref] = reviewEvidenceReferences(deletion).values();

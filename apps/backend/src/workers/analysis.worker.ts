@@ -48,6 +48,7 @@ import { planReviewGroups, type ReviewGroupPlan, type ReviewCoverage } from '../
 import { runGroupedReview } from '../services/grouped-review.service';
 import { createReviewInvestigationTools } from '../services/review-investigation-tools';
 import { investigationEnabled } from '../services/ai/investigation-types';
+import { findingVerificationEnabled } from '../services/ai/finding-verification';
 import { resolveGroupRules } from '../services/review-rules/planner';
 import { ruleReceipt, type ResolvedRules, type RuleReceipt } from '../services/review-rules/resolver';
 
@@ -70,6 +71,7 @@ type AnalysisSnapshot = {
 };
 type GroupedReviewPlan = Omit<AnalysisSnapshot, 'rawSuggestions' | 'reviewCoverage'> & {
   investigationEnabled?: boolean;
+  findingVerificationEnabled?: boolean;
   groupPlan: ReviewGroupPlan;
   reviewContext?: ReviewContext;
   promptGuidelines: string[];
@@ -487,6 +489,7 @@ export const analysisWorker = new Worker(
               treeTruncated: context.treeTruncated, droppedPaths: context.droppedPaths } : undefined,
             filteredDiff, ignoredFiles, includedFiles, provider: vault.provider,
             investigationEnabled: investigationEnabled(vault.provider) && repoConfig.context.enabled,
+            findingVerificationEnabled: findingVerificationEnabled(),
             models: reviewModels(),
             dbRules: dbRules.map(r => ({ id: r.id, updatedAt: r.updatedAt })),
           })));
@@ -532,7 +535,8 @@ export const analysisWorker = new Worker(
               };
             },
           } : {}),
-          options: { signal: abort.signal, historicalContext: frozenPlan.historicalMemory?.serializedContext,
+          options: { signal: abort.signal, verifyFindings: frozenPlan.findingVerificationEnabled ?? false,
+            historicalContext: frozenPlan.historicalMemory?.serializedContext,
             feedbackContext: frozenPlan.feedbackAdaptation?.serializedContext },
           beforeGroup: assertNotSuperseded,
           deadlineAt: groupDeadlineAt,
@@ -545,7 +549,7 @@ export const analysisWorker = new Worker(
               `AI review: ${coverage.completedGroups}/${coverage.totalGroups} groups completed`, 'ANALYZING');
           },
         }));
-        const { groupPlan: _groupPlan, reviewContext: _reviewContext, promptGuidelines: _guidelines, resolvedRules: _resolvedRules, investigationEnabled: _investigationEnabled, ...snapshot } = frozenPlan;
+        const { groupPlan: _groupPlan, reviewContext: _reviewContext, promptGuidelines: _guidelines, resolvedRules: _resolvedRules, investigationEnabled: _investigationEnabled, findingVerificationEnabled: _findingVerificationEnabled, ...snapshot } = frozenPlan;
         analysis = { ...snapshot, rawSuggestions: grouped.findings, reviewCoverage: grouped.coverage };
         await guard(saveReviewCheckpoint(jobId, 'REVIEW', analysis));
       }
@@ -677,10 +681,14 @@ export const analysisWorker = new Worker(
             '',
             reviewCoverage?.files.some(f => f.status === 'FAILED' || f.reason === 'REVIEW_TIME_BUDGET')
               ? '- **Status**: Partial review: some files could not be reviewed (see AI Coverage)'
+              : reviewCoverage?.findingVerifications?.some(item => item.status === 'PARTIAL') ? '- **Status**: Audit completed with incomplete finding verification'
               : reviewCoverage?.investigations?.some(item => item.status === 'PARTIAL') ? '- **Status**: Audit completed with partial code investigation'
               : reviewCoverage?.status === 'PARTIAL' ? '- **Status**: Audit completed with skipped files' : '- **Status**: Audit completed',
             `- **AI Review Scope**: up to ${MAX_AI_FINDINGS} prioritized model findings${reviewCoverage ? ' per group' : ''}; automated review is not exhaustive. Deterministic checks are reported separately.`,
             `- **Findings**: ${suggestions.length} actionable items flagged (min severity: \`${repoConfig.min_severity}\`)`,
+            ...(reviewCoverage?.findingVerifications?.length ? [
+              `- **Finding Check**: ${reviewCoverage.findingVerifications.reduce((n, item) => n + item.confirmed, 0)} confirmed, ${reviewCoverage.findingVerifications.reduce((n, item) => n + item.rejected, 0)} rejected, ${reviewCoverage.findingVerifications.reduce((n, item) => n + item.unverifiable, 0)} unverifiable by a second model pass. This is not independent verification.`,
+            ] : []),
             suggestions.length > 0
               ? `- **Breakdown**: ${severityTally(suggestions)}`
               : '- **Breakdown**: no findings',

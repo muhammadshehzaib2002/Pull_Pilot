@@ -4,6 +4,7 @@ import type { InvestigationOptions, InvestigationReport, InvestigationToolResult
 import { AiRequestError, assertAiCompletion, parseAiJson } from './ai-request-policy';
 import { assertProviderPromptBudget } from './prompt-budget';
 import { withContextSignal } from '../context-discovery-types';
+import type { SuppliedSource } from './context-prompt';
 
 export const INVESTIGATION_TOOLS: Anthropic.Tool[] = [
   { name: 'find_files', description: 'Find eligible paths containing a filename/path fragment. Returns up to 30 paths, unavailablePaths and nextCursor. Continue with the same query and returned cursor only if needed. A partial page is not a complete inventory.',
@@ -34,13 +35,14 @@ export async function runInvestigation(input: {
   request: JsonCompletionRequest & { maxContextChars: number };
   options: InvestigationOptions;
   complete(messages: InvestigationMessage[], system: string, tools: boolean, signal: AbortSignal): Promise<InvestigationTurn>;
-}): Promise<{ raw: unknown; maxContextChars: number }> {
+}): Promise<{ raw: unknown; maxContextChars: number; verificationSources: SuppliedSource[] }> {
   const { options } = input;
   const signal = input.request.signal
     ? AbortSignal.any([input.request.signal, AbortSignal.timeout(120000)]) : AbortSignal.timeout(120000);
   const report: InvestigationReport = { version: 1, status: 'PARTIAL', requests: 0, toolCalls: 0, reasons: [] };
   const note = (reason: InvestigationReport['reasons'][number]) => { if (!report.reasons.includes(reason)) report.reasons.push(reason); };
   let resultBytes = 0, completed = false;
+  const verificationSources: SuppliedSource[] = [];
   try {
     const initial = await options.checkpoint('INIT', async () => ({
       system: input.request.systemPrompt + INVESTIGATION_INSTRUCTIONS,
@@ -69,7 +71,7 @@ export async function runInvestigation(input: {
         const raw = parseAiJson(text.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim());
         if (!raw || typeof raw !== 'object' || (raw as { schemaVersion?: unknown }).schemaVersion !== 2) throw new AiRequestError('ai-invalid-response');
         completed = true;
-        return { raw, maxContextChars: initial.maxContextChars };
+        return { raw, maxContextChars: initial.maxContextChars, verificationSources };
       }
       const calls = response.content.filter(block => block.type === 'tool_use');
       if (final || !calls.length || calls.length > 12 - report.toolCalls || new Set(calls.map(call => call.id)).size !== calls.length) throw new AiRequestError('ai-investigation-incomplete');
@@ -97,6 +99,20 @@ export async function runInvestigation(input: {
       });
       // Recompute from durable results too, so replay enforces the same budget.
       if (outputs.length !== calls.length) throw new AiRequestError('ai-request-unconfirmed');
+      // Only complete numbered read_file lines become verification evidence.
+      // Search snippets may be truncated, and file listings prove no source semantics.
+      calls.forEach((call, index) => {
+        if (call.name !== 'read_file' || outputs[index]!.isError) return;
+        try {
+          const args = call.input as { path?: unknown };
+          const data = JSON.parse(outputs[index]!.content).data;
+          if (typeof args.path !== 'string' || data?.path !== args.path || !Array.isArray(data.lines) || !data.lines.length) return;
+          const lines: Array<{ line: number; text: string }> = data.lines;
+          if (!lines.every((line, i) => Number.isSafeInteger(line.line) && line.line >= 1 && typeof line.text === 'string' &&
+              !/[\r\n]/.test(line.text) && (!i || line.line === lines[i - 1]!.line + 1))) return;
+          verificationSources.push({ path: args.path, side: 'head', startLine: lines[0]!.line, content: lines.map(line => line.text).join('\n') });
+        } catch { /* Invalid/missing tool output is not source evidence. */ }
+      });
       report.toolCalls += calls.length;
       for (const output of outputs) {
         for (const reason of output.reasons ?? []) note(reason);

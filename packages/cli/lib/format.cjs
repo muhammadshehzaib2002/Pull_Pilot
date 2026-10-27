@@ -22,7 +22,8 @@ function formatText({ collected, result, provider, model, rulesFile }) {
     return lines.join('\n') + '\n';
   }
   lines.push('');
-  if (!result.findings.length) lines.push('No findings.');
+  if (!result.findings.length) lines.push(result.failures.length || result.coverage?.status === 'PARTIAL'
+    ? 'No confirmed findings; review is incomplete.' : 'No findings.');
   for (const finding of result.findings) {
     lines.push(`[${finding.priority}] ${finding.filePath}:${finding.lineNumber} · ${finding.agentType}${finding.corroborated ? ' · corroborated' : ''}`);
     lines.push(`  ${oneLine(finding.issue)}`);
@@ -34,6 +35,7 @@ function formatText({ collected, result, provider, model, rulesFile }) {
   const skipped = result.coverage ? result.coverage.files.filter(f => f.status === 'SKIPPED' && f.reason !== 'IGNORE_RULE').length : 0;
   lines.push(`Coverage: ${reviewed} reviewed, ${result.ignoredFiles.length} ignored by rules, ${skipped} skipped, ${failed} failed.`);
   for (const report of result.coverage?.investigations ?? []) lines.push(`Investigation: ${report.status} · ${report.requests} model requests, ${report.toolCalls} tool requests${report.reasons.length ? ' · ' + report.reasons.join(', ') : ''}. Background files are not counted as reviewed.`);
+  for (const report of result.coverage?.findingVerifications ?? []) lines.push(`Finding check: ${report.status} · ${report.confirmed} confirmed, ${report.rejected} rejected, ${report.unverifiable} unverifiable by a second model pass.`);
   for (const failure of result.failures) lines.push(`  Failed: ${failure.paths.join(', ')} — ${oneLine(failure.message)}`);
   for (const file of result.coverage?.files ?? []) {
     if (file.status === 'SKIPPED' && file.reason !== 'IGNORE_RULE') lines.push(`  Skipped: ${file.path} — ${file.reason}`);

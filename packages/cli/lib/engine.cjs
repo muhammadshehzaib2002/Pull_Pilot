@@ -94,6 +94,9 @@ async function reviewDiff({ backend, provider, diff, aiprConfig, signal, env = p
       const found = await provider.analyzeCode(group.diff, resolved.ownerRules,
         grouping.contextForReviewGroup(undefined, group), { signal, reviewGuidance: resolved.guidance,
           otherChanges: grouping.otherChangesForGroup(plan, group) || undefined,
+          onFindingVerification: value => {
+            coverage.findingVerifications = [...(coverage.findingVerifications || []), { ...value, groupId: group.id }];
+          },
           ...(investigation ? { investigation: { ...investigation, onComplete: value => {
             report = value;
             coverage.investigations = [...(coverage.investigations || []), { ...value, groupId: group.id }];

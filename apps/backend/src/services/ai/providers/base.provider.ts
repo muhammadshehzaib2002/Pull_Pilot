@@ -4,7 +4,7 @@ import {
   FINDING_CATEGORIES,
   FINDING_SEVERITIES,
 } from '../finding-taxonomy';
-import { type ReviewContext, formatContextForPrompt } from '../context-prompt';
+import { type ReviewContext, type SuppliedSource, formatContextForPrompt } from '../context-prompt';
 import {
   type TestGapInput,
   type TestGapScenario,
@@ -26,6 +26,7 @@ import { validateReviewEvidence } from '../review-evidence-validation';
 import { REVIEW_REASONING_CHECKS } from '../review-reasoning';
 import { promptByteLimit } from '../prompt-budget';
 import type { InvestigationOptions } from '../investigation-types';
+import { applyFindingVerification, findingVerificationEnabled, verificationRequest, type FindingVerificationReport } from '../finding-verification';
 
 export type { AiSuggestion };
 export { normalizeSuggestions } from '../finding-taxonomy';
@@ -38,6 +39,11 @@ export { normalizeSuggestions } from '../finding-taxonomy';
  * its worker slot occupied until the SDK's own socket timeout.
  */
 export interface AnalyzeOptions {
+  /** Freeze the operator setting for durable jobs; omitted uses the deployment default. */
+  verifyFindings?: boolean;
+  checkpoint?<T>(step: 'DRAFT' | 'VERIFY', run: () => Promise<T>): Promise<T>;
+  beforeRequest?(): Promise<void>;
+  onFindingVerification?(report: FindingVerificationReport): void;
   /** Explicitly enabled read-only investigation; credentials remain provider-specific. */
   investigation?: InvestigationOptions;
   /** Frozen per-group investigation guidance, separate from binding owner rules. */
@@ -62,6 +68,12 @@ export interface JsonCompletionRequest {
   signal?: AbortSignal;
 }
 
+export interface PreparedReviewRequest extends JsonCompletionRequest {
+  maxContextChars: number;
+  verificationRules: string[];
+  verifyFindings: boolean;
+}
+
 /**
  * Ceiling on the context block that accompanies a diff.
  *
@@ -78,6 +90,42 @@ export const REVIEW_SEVERITY_GUIDE = 'Severity: CRITICAL requires demonstrated s
 export const REVIEW_SCOPE_GUIDE = 'Choose the category matching the actual defect. Security, correctness, performance and faulty-test regressions remain in scope. Style, architecture, maintenance or coverage advice requires a demonstrated defect or explicit user rule.';
 
 export abstract class BaseAiProvider {
+  protected async reviewDraft(request: JsonCompletionRequest, options?: AnalyzeOptions): Promise<unknown> {
+    const run = async () => {
+      request.signal?.throwIfAborted();
+      await options?.beforeRequest?.();
+      request.signal?.throwIfAborted();
+      return this.completeJson(request);
+    };
+    return options?.checkpoint ? options.checkpoint('DRAFT', run) : run();
+  }
+
+  /** A distinct bounded request checks candidates; no extra request for an empty draft. */
+  protected async verifiedReviewResponse(provider: string, raw: unknown, diff: string, context: ReviewContext | undefined,
+    request: PreparedReviewRequest, options?: AnalyzeOptions, extraSources: SuppliedSource[] = []): Promise<AiSuggestion[]> {
+    request.signal?.throwIfAborted();
+    const findings = this.reviewResponse(raw, diff, context, request.maxContextChars);
+    if (!request.verifyFindings) return findings;
+    if (!findings.length) {
+      options?.onFindingVerification?.({ version: 1, status: 'COMPLETE', candidates: 0, confirmed: 0, rejected: 0, unverifiable: 0 });
+      return findings;
+    }
+    const verification = verificationRequest(provider, request, findings, request.verificationRules, extraSources);
+    const run = async () => {
+      request.signal?.throwIfAborted();
+      await options?.beforeRequest?.();
+      await options?.investigation?.beforeTurn();
+      request.signal?.throwIfAborted();
+      return this.completeJson(verification);
+    };
+    const checkpoint = options?.checkpoint ?? options?.investigation?.checkpoint;
+    const verdicts = checkpoint ? await checkpoint('VERIFY', run) : await run();
+    request.signal?.throwIfAborted();
+    const result = applyFindingVerification(verdicts, findings, diff, context, request.maxContextChars, extraSources);
+    options?.onFindingVerification?.(result.report);
+    if (result.report.unverifiable) throw new AiRequestError('ai-finding-verification-incomplete');
+    return result.findings;
+  }
   protected renderReviewDiff(diff: string) { assertReviewSize(diff); return labelledReviewDiff(diff); }
   protected normalizeReviewFindings(raw: unknown, diff: string) { return normalizeAnchoredSuggestions(raw, diff); }
   protected reviewResponse(raw: unknown, diff: string, context?: ReviewContext, maxContextChars = MAX_CONTEXT_CHARS): AiSuggestion[] {
@@ -174,7 +222,8 @@ export abstract class BaseAiProvider {
 
   /** Keep mandatory rules/diff complete. Fit optional context before dispatch,
    * then validate citations against that exact selection, locally per request. */
-  protected prepareReview(provider: string, diff: string, rules: string[], context?: ReviewContext, options?: AnalyzeOptions, reservedBytes = 0): JsonCompletionRequest & { maxContextChars: number } {
+  protected prepareReview(provider: string, diff: string, rules: string[] = [], context?: ReviewContext, options?: AnalyzeOptions, reservedBytes = 0): PreparedReviewRequest {
+    const verifyFindings = options?.verifyFindings ?? findingVerificationEnabled();
     const systemPrompt = this.getSystemPrompt(rules) + (options?.reviewGuidance ? '\nFILE-SPECIFIC INVESTIGATION GUIDANCE:\n' + options.reviewGuidance : '');
     const renderedDiff = this.renderReviewDiff(diff);
     // PR content must not be able to impersonate the enclosing boundary.
@@ -204,7 +253,7 @@ export abstract class BaseAiProvider {
     const userPrompt = note + others + selected + diffPrompt;
     try { options?.onPromptBudget?.({ limitBytes: limit, promptBytes: Buffer.byteLength(systemPrompt + userPrompt, 'utf8') + 2,
       contextBytes: Buffer.byteLength(selected, 'utf8'), contextLimited: maxContextChars < MAX_CONTEXT_CHARS }); } catch { /* Accounting never changes review delivery. */ }
-    return { systemPrompt, userPrompt, signal: options?.signal, onUsage: options?.onUsage, maxContextChars };
+    return { systemPrompt, userPrompt, signal: options?.signal, onUsage: options?.onUsage, maxContextChars, verificationRules: [...rules], verifyFindings };
   }
 
   protected getSystemPrompt(customRules: string[] = []): string {

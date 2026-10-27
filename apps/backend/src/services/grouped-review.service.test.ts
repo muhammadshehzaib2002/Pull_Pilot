@@ -8,6 +8,7 @@ import { planReviewGroups, type ReviewCoverage } from './review-groups';
 import { AiRequestError } from './ai/ai-request-policy';
 import { resolveGroupRules } from './review-rules/planner';
 import { DEFAULT_AIPR_CONFIG } from './config.service';
+import type { AnalyzeOptions } from './ai/providers/base.provider';
 
 const diff = (path: string) => `diff --git a/${path} b/${path}\n@@ -1 +1 @@\n-const value = 1;\n+const value = 2;`;
 const plan = () => planReviewGroups(['a/pay.ts', 'b/order.ts', 'c/product.ts'].map(path => diff(path)).join('\n\n'), [], undefined,
@@ -32,6 +33,45 @@ function input() {
     beforeGroup: vi.fn(async () => {}), onCoverage: vi.fn(async (value: ReviewCoverage) => { coverage.push(structuredClone(value)); }), coverage };
 }
 describe('grouped paid reviews', () => {
+  it('persists finding verification counts and restores them without another model call', async () => {
+    const request = input();
+    request.provider.analyzeCode.mockImplementation(async (...args: unknown[]) => {
+      (args[3] as AnalyzeOptions).onFindingVerification?.({ version: 1, status: 'COMPLETE', candidates: 2, confirmed: 1, rejected: 1, unverifiable: 0 });
+      return [];
+    });
+    const first = await runGroupedReview(request);
+    const replay = await runGroupedReview(request);
+    expect(first.coverage.findingVerifications).toHaveLength(3);
+    expect(replay.coverage.findingVerifications).toEqual(first.coverage.findingVerifications);
+    expect(request.provider.analyzeCode).toHaveBeenCalledTimes(3);
+  });
+  it('reuses the draft after a rate-limited verifier instead of generating findings again', async () => {
+    const request = input();
+    const draft = vi.fn(async () => []);
+    const verify = vi.fn().mockRejectedValueOnce(new AiRequestError('ai-rate-limited')).mockResolvedValue([]);
+    request.provider.analyzeCode.mockImplementation(async (...args: unknown[]) => {
+      const options = args[3] as AnalyzeOptions;
+      await options.checkpoint!('DRAFT', draft);
+      await options.checkpoint!('VERIFY', verify);
+      return [];
+    });
+    await expect(runGroupedReview(request)).rejects.toMatchObject({ reason: 'ai-rate-limited' });
+    await runGroupedReview(request);
+    expect(draft).toHaveBeenCalledTimes(3);
+    expect(verify).toHaveBeenCalledTimes(4);
+  });
+  it('keeps uncertain verification visible as a failed group with partial coverage', async () => {
+    const request = input();
+    request.provider.analyzeCode.mockImplementationOnce(async (...args: unknown[]) => {
+      (args[3] as AnalyzeOptions).onFindingVerification?.({ version: 1, status: 'PARTIAL', candidates: 1, confirmed: 0, rejected: 0, unverifiable: 1 });
+      throw new AiRequestError('ai-finding-verification-incomplete');
+    });
+    await expect(runGroupedReview(request)).resolves.toMatchObject({ coverage: { status: 'PARTIAL', completedGroups: 2 } });
+    expect(request.coverage.at(-1)).toMatchObject({ status: 'PARTIAL', findingVerifications: [expect.objectContaining({ unverifiable: 1 })] });
+    expect(request.coverage.at(-1)?.files[0]).toMatchObject({ status: 'FAILED', reason: 'ai-finding-verification-incomplete' });
+    await expect(runGroupedReview(request)).resolves.toMatchObject({ coverage: { status: 'PARTIAL', completedGroups: 2 } });
+    expect(request.provider.analyzeCode).toHaveBeenCalledTimes(3);
+  });
   it('persists investigation coverage with the group answer and restores it on replay without tools', async () => {
     const request = input();
     const report = { version: 1 as const, status: 'PARTIAL' as const, requests: 3, toolCalls: 2, reasons: ['SEARCH_PARTIAL' as const] };
