@@ -154,6 +154,8 @@ export const analysisWorker = new Worker(
       );
     };
 
+    // Leave room after the last AI group for test gaps, check writes and posting.
+    const groupDeadlineAt = Date.now() + REVIEW_TIMEOUT_MS - Math.min(90_000, Math.floor(REVIEW_TIMEOUT_MS / 4));
     const deadline = setTimeout(() => {
       superseded = true;
       abort.abort();
@@ -533,6 +535,7 @@ export const analysisWorker = new Worker(
           options: { signal: abort.signal, historicalContext: frozenPlan.historicalMemory?.serializedContext,
             feedbackContext: frozenPlan.feedbackAdaptation?.serializedContext },
           beforeGroup: assertNotSuperseded,
+          deadlineAt: groupDeadlineAt,
           onCoverage: async coverage => {
             await guard(prisma.analysisJob.updateMany({ where: { id: jobId, repositoryId,
               repository: { userId, isActive: true }, status: { in: [...IN_PROGRESS_REVIEW_STATUSES] } },
@@ -671,7 +674,9 @@ export const analysisWorker = new Worker(
           const summaryBase = [
             '## 🤖 AI PR Review Summary',
             '',
-            reviewCoverage?.investigations?.some(item => item.status === 'PARTIAL') ? '- **Status**: Audit completed with partial code investigation'
+            reviewCoverage?.files.some(f => f.status === 'FAILED' || f.reason === 'REVIEW_TIME_BUDGET')
+              ? '- **Status**: Partial review: some files could not be reviewed (see AI Coverage)'
+              : reviewCoverage?.investigations?.some(item => item.status === 'PARTIAL') ? '- **Status**: Audit completed with partial code investigation'
               : reviewCoverage?.status === 'PARTIAL' ? '- **Status**: Audit completed with skipped files' : '- **Status**: Audit completed',
             `- **AI Review Scope**: up to ${MAX_AI_FINDINGS} prioritized model findings${reviewCoverage ? ' per group' : ''}; automated review is not exhaustive. Deterministic checks are reported separately.`,
             `- **Findings**: ${suggestions.length} actionable items flagged (min severity: \`${repoConfig.min_severity}\`)`,

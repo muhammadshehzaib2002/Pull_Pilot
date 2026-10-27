@@ -2,7 +2,7 @@ import type { AnalyzeOptions, AiSuggestion, BaseAiProvider } from './ai/provider
 import type { ReviewContext } from './ai/context-prompt';
 import type { InvestigationOptions, InvestigationReport } from './ai/investigation-types';
 import { AiRequestError } from './ai/ai-request-policy';
-import { runPaidReviewStep } from './review-checkpoint.service';
+import { loadReviewCheckpoint, runPaidReviewStep } from './review-checkpoint.service';
 import type { ResolvedRules } from './review-rules/resolver';
 import { contextForReviewGroup, coverageForPlan, finishCoverage, type ReviewCoverage, type ReviewGroupPlan } from './review-groups';
 
@@ -17,9 +17,31 @@ interface GroupedReviewInput {
   investigationForGroup?: (groupId: string) => InvestigationOptions;
   beforeGroup: () => Promise<void>;
   onCoverage: (coverage: ReviewCoverage) => Promise<void>;
+  /** Epoch ms after which no new group may still be running. */
+  deadlineAt?: number;
+  groupTimeoutMs?: number;
 }
 
-/** Sequential dispatch bounds provider pressure; each receipt survives queue replay. */
+const MIN_GROUP_MS = 30_000;
+/** One slow group fails alone instead of spending the whole review budget. */
+export function reviewGroupTimeoutMs(): number {
+  const parsed = Number(process.env.REVIEW_GROUP_TIMEOUT_MS);
+  return Number.isSafeInteger(parsed) && parsed >= MIN_GROUP_MS ? Math.min(parsed, 10 * 60_000) : 3 * 60_000;
+}
+
+async function withGroupTimeout<T>(limitMs: number, outer: AbortSignal | undefined, run: (signal: AbortSignal) => Promise<T>): Promise<T> {
+  const timer = AbortSignal.timeout(limitMs);
+  const signal = outer ? AbortSignal.any([outer, timer]) : timer;
+  // Providers pass the signal on; the race also covers one that ignores it.
+  const expired = new Promise<never>((_, reject) => timer.addEventListener('abort',
+    () => reject(new AiRequestError('ai-group-timeout')), { once: true }));
+  expired.catch(() => {});
+  try { return await Promise.race([run(signal), expired]); }
+  catch (error) { throw timer.aborted && !outer?.aborted ? new AiRequestError('ai-group-timeout') : error; }
+}
+
+/** Sequential dispatch bounds provider pressure; each receipt survives queue replay.
+ * A group with a final AI failure is disclosed as FAILED and later groups still run. */
 export async function runGroupedReview(input: GroupedReviewInput): Promise<{ findings: AiSuggestion[]; coverage: ReviewCoverage }> {
   const coverage = coverageForPlan(input.plan);
   const publish = () => input.onCoverage(JSON.parse(JSON.stringify(coverage)));
@@ -31,16 +53,26 @@ export async function runGroupedReview(input: GroupedReviewInput): Promise<{ fin
     throw new AiRequestError('ai-review-group-limit');
   }
   const findings: AiSuggestion[] = [];
+  const groupTimeoutMs = input.groupTimeoutMs ?? reviewGroupTimeoutMs();
+  let firstFailure: AiRequestError | undefined;
   for (const group of input.plan.groups) {
     input.options?.signal?.throwIfAborted();
     await input.beforeGroup();
+    const stage = `REVIEW_GROUP:${group.id}` as const;
+    const remainingMs = input.deadlineAt === undefined ? Infinity : input.deadlineAt - Date.now();
+    if (remainingMs < Math.min(MIN_GROUP_MS, groupTimeoutMs) && !(await loadReviewCheckpoint(input.jobId, stage))) {
+      for (const file of coverage.files) if (file.groupId === group.id) { file.status = 'SKIPPED'; file.reason = 'REVIEW_TIME_BUDGET'; }
+      coverage.status = 'PARTIAL';
+      await publish();
+      continue;
+    }
     try {
       const resolved = input.resolvedRules?.[group.id];
       if (input.resolvedRules && !resolved) throw new Error('Saved per-file rules are unavailable; start a new review');
-      const result = await runPaidReviewStep<AiSuggestion[] | { findings: AiSuggestion[]; investigation?: InvestigationReport }>(input.jobId, `REVIEW_GROUP:${group.id}`, async () => {
+      const result = await runPaidReviewStep<AiSuggestion[] | { findings: AiSuggestion[]; investigation?: InvestigationReport }>(input.jobId, stage, () => withGroupTimeout(Math.min(groupTimeoutMs, remainingMs), input.options?.signal, async signal => {
         const investigation = input.investigationForGroup?.(group.id);
         let report: InvestigationReport | undefined;
-        const options = { ...input.options, ...(resolved ? { reviewGuidance: resolved.guidance } : {}),
+        const options = { ...input.options, signal, ...(resolved ? { reviewGuidance: resolved.guidance } : {}),
           ...(investigation ? { investigation: { ...investigation, onComplete: (value: InvestigationReport) => {
             report = value;
             coverage.investigations = [...(coverage.investigations ?? []).filter(item => item.groupId !== group.id), { ...value, groupId: group.id }];
@@ -50,7 +82,7 @@ export async function runGroupedReview(input: GroupedReviewInput): Promise<{ fin
           contextForReviewGroup(input.context, group), options);
         if (investigation && !report) throw new AiRequestError('ai-investigation-incomplete');
         return investigation ? { findings, investigation: report } : findings;
-      });
+      }));
       if (Array.isArray(result)) findings.push(...result);
       else {
         findings.push(...result.findings);
@@ -58,21 +90,28 @@ export async function runGroupedReview(input: GroupedReviewInput): Promise<{ fin
           ...(coverage.investigations ?? []).filter(item => item.groupId !== group.id), { ...result.investigation, groupId: group.id }];
       }
     } catch (error) {
+      // Retryable rejections, cancellation and non-AI errors still stop the review;
+      // a final AI failure only fails its own group.
+      const groupOnly = error instanceof AiRequestError && !error.retryable && !input.options?.signal?.aborted;
       for (const file of coverage.files) {
         if (file.groupId === group.id) {
           file.status = 'FAILED';
           file.reason = error instanceof AiRequestError ? error.reason : 'GROUP_INTERRUPTED';
-        } else if (file.status === 'PENDING') file.reason = 'PREVIOUS_GROUP_FAILED';
+        } else if (!groupOnly && file.status === 'PENDING') file.reason = 'PREVIOUS_GROUP_FAILED';
       }
       coverage.status = 'PARTIAL';
       // A metadata write must not disguise an ambiguous or retryable AI outcome.
       try { await publish(); } catch { /* Successful answers are already checkpointed. */ }
-      throw error;
+      if (!groupOnly) throw error;
+      firstFailure ??= error;
+      continue;
     }
     for (const file of coverage.files) if (file.groupId === group.id) file.status = 'REVIEWED';
     coverage.completedGroups++;
     await publish();
   }
+  // With nothing reviewed there is no partial review to publish.
+  if (coverage.completedGroups === 0 && input.plan.groups.length > 0) throw firstFailure ?? new AiRequestError('ai-group-timeout');
   const complete = finishCoverage(coverage);
   await input.onCoverage(complete);
   return { findings, coverage: complete };

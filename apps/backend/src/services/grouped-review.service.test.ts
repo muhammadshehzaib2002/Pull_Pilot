@@ -3,7 +3,7 @@ const { rows, db } = vi.hoisted(() => ({ rows: new Map<string, any>(), db: {
   findUnique: vi.fn(), create: vi.fn(), upsert: vi.fn(), deleteMany: vi.fn(),
 } }));
 vi.mock('../config/prisma', () => ({ default: { reviewCheckpoint: db } }));
-import { runGroupedReview } from './grouped-review.service';
+import { reviewGroupTimeoutMs, runGroupedReview } from './grouped-review.service';
 import { planReviewGroups, type ReviewCoverage } from './review-groups';
 import { AiRequestError } from './ai/ai-request-policy';
 import { resolveGroupRules } from './review-rules/planner';
@@ -90,9 +90,68 @@ describe('grouped paid reviews', () => {
     const request = input();
     request.provider.analyzeCode.mockRejectedValueOnce(new Error('connection lost'));
     await expect(runGroupedReview(request)).rejects.toThrow('connection lost');
-    await expect(runGroupedReview(request)).rejects.toMatchObject({ reason: 'ai-request-unconfirmed' });
-    expect(request.provider.analyzeCode).toHaveBeenCalledOnce();
     expect(request.coverage.at(-1)?.files.map(file => file.status)).toEqual(['FAILED', 'PENDING', 'PENDING']);
+    // On replay the unconfirmed group stays failed; the other groups still run.
+    const replay = await runGroupedReview(request);
+    expect(replay.coverage.files.map(file => [file.status, file.reason])).toEqual([
+      ['FAILED', 'ai-request-unconfirmed'], ['REVIEWED', undefined], ['REVIEWED', undefined]]);
+    expect(request.provider.analyzeCode).toHaveBeenCalledTimes(3);
+    expect(request.provider.analyzeCode.mock.calls.filter(([text]) => text.includes('a/pay.ts'))).toHaveLength(1);
+  });
+  it('keeps reviewing later groups after a final AI failure and returns their findings', async () => {
+    const request = input();
+    const finding = (issue: string) => ({ filePath: 'x', lineNumber: 1, agentType: 'BUG', priority: 'HIGH', issue, suggestion: 's' });
+    request.provider.analyzeCode.mockResolvedValueOnce([finding('first')] as never)
+      .mockRejectedValueOnce(new AiRequestError('ai-invalid-response', 'Groq'))
+      .mockResolvedValueOnce([finding('third')] as never);
+    const result = await runGroupedReview(request);
+    expect(result.findings.map(f => f.issue)).toEqual(['first', 'third']);
+    expect(result.coverage).toMatchObject({ status: 'PARTIAL', totalGroups: 3, completedGroups: 2 });
+    expect(result.coverage.files.map(file => [file.status, file.reason])).toEqual([
+      ['REVIEWED', undefined], ['FAILED', 'ai-invalid-response'], ['REVIEWED', undefined]]);
+    expect(request.provider.analyzeCode).toHaveBeenCalledTimes(3);
+  });
+  it('fails only the group that exceeds its time limit, even if the provider ignores the signal', async () => {
+    const request = input();
+    let signal: AbortSignal | undefined;
+    request.provider.analyzeCode.mockImplementationOnce(async (...args: unknown[]) => {
+      signal = (args[3] as { signal: AbortSignal }).signal;
+      return new Promise(() => {});
+    });
+    const result = await runGroupedReview({ ...request, groupTimeoutMs: 20 });
+    expect(signal?.aborted).toBe(true);
+    expect(result.coverage.files.map(file => [file.status, file.reason])).toEqual([
+      ['FAILED', 'ai-group-timeout'], ['REVIEWED', undefined], ['REVIEWED', undefined]]);
+    expect(result.coverage.status).toBe('PARTIAL');
+  });
+  it('still fails the review when every group fails', async () => {
+    const request = input();
+    request.provider.analyzeCode.mockRejectedValue(new AiRequestError('ai-response-truncated', 'Claude'));
+    await expect(runGroupedReview(request)).rejects.toMatchObject({ reason: 'ai-response-truncated' });
+    expect(request.provider.analyzeCode).toHaveBeenCalledTimes(3);
+    expect(request.coverage.at(-1)?.files.every(file => file.status === 'FAILED')).toBe(true);
+  });
+  it('skips unstarted groups near the review deadline but still uses saved answers', async () => {
+    const request = input();
+    const deadlineAt = Date.now() + 10 * 60_000;
+    const clock = vi.spyOn(Date, 'now');
+    request.provider.analyzeCode.mockImplementationOnce(async () => { clock.mockReturnValue(deadlineAt - 1000); return []; });
+    try {
+      const result = await runGroupedReview({ ...request, deadlineAt });
+      expect(result.coverage.files.map(file => [file.status, file.reason])).toEqual([
+        ['REVIEWED', undefined], ['SKIPPED', 'REVIEW_TIME_BUDGET'], ['SKIPPED', 'REVIEW_TIME_BUDGET']]);
+      expect(result.coverage.status).toBe('PARTIAL');
+      expect(request.provider.analyzeCode).toHaveBeenCalledOnce();
+      await expect(runGroupedReview({ ...request, deadlineAt: deadlineAt - 5000 })).resolves.toMatchObject({ coverage: { completedGroups: 1 } });
+      expect(request.provider.analyzeCode).toHaveBeenCalledOnce();
+    } finally { clock.mockRestore(); }
+  });
+  it('reads the per-group time limit from deployment settings within safe bounds', () => {
+    for (const [value, expected] of [['', 180_000], ['45000', 45_000], ['1000', 180_000], ['abc', 180_000], ['9999999', 600_000]] as const) {
+      vi.stubEnv('REVIEW_GROUP_TIMEOUT_MS', value);
+      expect(reviewGroupTimeoutMs()).toBe(expected);
+    }
+    vi.unstubAllEnvs();
   });
   it('stops subsequent dispatch after cancellation', async () => {
     const request = input(); const abort = new AbortController();

@@ -5,6 +5,8 @@ const REASONS: Record<string, string> = {
   GROUP_LIMIT: 'Review group limit exceeded; split this PR',
   PREVIOUS_GROUP_FAILED: 'Not run because an earlier group failed',
   GROUP_INTERRUPTED: 'Review interrupted before a saved answer was available',
+  REVIEW_TIME_BUDGET: 'Not run because the review ran out of time',
+  'ai-group-timeout': 'The AI did not answer for this group within its time limit',
 };
 type FileCoverage = { path: string; status: 'PENDING' | 'REVIEWED' | 'FAILED' | 'SKIPPED'; reason?: string; groupId?: string };
 const LABELS = { PENDING: 'Not reviewed yet', REVIEWED: 'Reviewed', FAILED: 'Failed', SKIPPED: 'Skipped' };

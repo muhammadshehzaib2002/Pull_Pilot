@@ -1113,6 +1113,18 @@ describe('analysis worker — grouped review coverage', () => {
     expect(vi.mocked(prepareReviewDelivery).mock.calls[0][0].summaryBase).toContain('Audit completed with skipped files');
   });
 
+  it('posts a labelled partial review when one group fails without a retry', async () => {
+    prepare();
+    mockAnalyzeCode.mockResolvedValueOnce([]).mockRejectedValueOnce(new AiRequestError('ai-group-timeout', 'Gemini'));
+    expect(await capturedHandler.fn!(retryJob())).toMatchObject({ status: 'success' });
+    expect(mockAnalyzeCode).toHaveBeenCalledTimes(3);
+    expect(coverages().at(-1)).toMatchObject({ status: 'PARTIAL', completedGroups: 2 });
+    expect(coverages().at(-1).files.map((file: any) => file.status)).toEqual(['REVIEWED', 'FAILED', 'REVIEWED']);
+    const summary = vi.mocked(prepareReviewDelivery).mock.calls[0][0].summaryBase;
+    expect(summary).toContain('Partial review: some files could not be reviewed');
+    expect(summary).toContain('2 reviewed, 1 failed, 0 skipped; 2/3 groups completed');
+  });
+
   it('refuses to send any groups when the plan exceeds the call cap', async () => {
     prepare();
     mockFetchDiff.mockResolvedValue(Array.from({ length: 17 }, (_, n) => change(`dir${n}/file.ts`)).join('\n\n'));

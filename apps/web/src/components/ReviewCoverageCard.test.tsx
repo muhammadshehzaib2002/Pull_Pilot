@@ -17,6 +17,14 @@ describe('AI review file coverage', () => {
     expect(screen.getByText(/Additional source was background/)).toBeTruthy();
     expect(screen.getByText(/1 reviewed, 0 failed/)).toBeTruthy();
   });
+  it('explains group time-limit failures and files skipped for the review deadline', () => {
+    render(<ReviewCoverageCard report={{ ...report, files: [report.files[0],
+      { path: 'order.ts', status: 'FAILED', groupId: 'b', reason: 'ai-group-timeout' },
+      { path: 'product.ts', status: 'SKIPPED', groupId: 'c', reason: 'REVIEW_TIME_BUDGET' }] }} jobStatus="COMPLETED" />);
+    expect(screen.getByText('AI review coverage: Incomplete')).toBeTruthy();
+    expect(screen.getByText(/did not answer for this group within its time limit/)).toBeTruthy();
+    expect(screen.getByText(/Not run because the review ran out of time/)).toBeTruthy();
+  });
   it('distinguishes failed, skipped and unattempted files from reviewed files', () => {
     render(<ReviewCoverageCard report={report} />);
     expect(screen.getByText('AI review coverage: Incomplete')).toBeTruthy();

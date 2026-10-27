@@ -21,6 +21,7 @@ const messages = {
   'ai-rate-limited': 'The AI provider rate limit was reached. The review can retry after backoff.',
   'ai-provider-unavailable': 'The AI provider is temporarily unavailable. The review can retry after backoff.',
   'ai-request-unconfirmed': 'The AI request failed without a confirmed result. Automatic retries stopped to avoid possible repeated AI charges; check your provider before retrying manually.',
+  'ai-group-timeout': 'The AI did not answer for this review group within its time limit. It was not retried, to avoid repeating AI charges. Split the PR or ask the deployment administrator to adjust REVIEW_GROUP_TIMEOUT_MS.',
 } as const;
 export type AiFailureReason = keyof typeof messages;
 export type ReviewValidationCode = 'parse-json' | 'response-envelope' | 'finding-shape' | 'schema' |
