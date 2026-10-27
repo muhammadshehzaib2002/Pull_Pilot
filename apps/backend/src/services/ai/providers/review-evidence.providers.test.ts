@@ -92,6 +92,9 @@ describe.each(Object.keys(providers) as ProviderName[])('%s evidence policy', na
     const { system, user } = prompts(name);
     expect(system).toContain(REVIEW_EVIDENCE_RULES);
     expect(system).toContain(REVIEW_REASONING_CHECKS);
+    // Real PRs had several defects but usually got one finding or none.
+    expect(system).toContain('one confirmed defect does not end the review');
+    expect(system).toContain('report every supported occurrence as its own finding');
     expect(system).toContain('Never return a top-level array');
     expect(system).toContain('exactly one changed-line reference');
     expect(system).toContain('Return { "schemaVersion": 2, "findings": [] } when no findings exist');

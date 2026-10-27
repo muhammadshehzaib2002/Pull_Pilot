@@ -39,6 +39,12 @@ completed all 20 payment cases after the evidence-ID change, detecting 10/10
 bugs with no comments on correct controls. It uses a different model from the
 earlier Groq run, so it is not a controlled comparison.
 
+`corpora/multi-defect-20261027.json` is a six-case authored panel in which each
+buggy change has two independent defects (twin validation, status/threshold,
+login state/credential logging), with corrected controls. Run it with
+`--corpus benchmarks/corpora/multi-defect-20261027.json`. It is a development
+check for stopping after the first defect, not a holdout.
+
 ## Dataset
 
 `corpus.json` (domain-v2) contains **192 distinct changes / 96 labelled bugs**:

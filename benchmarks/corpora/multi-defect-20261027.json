@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "version": "multi-defect-20261027",
+  "description": "Authored development panel: each buggy change introduces two independent defects (twin validation, status/threshold, login state/credential logging), with corrected controls. Shaped after AACR misses; not a holdout.",
+  "cases": [
+    {
+      "id": "multi-dispatch-bug",
+      "pairId": "multi-dispatch",
+      "family": "seeded",
+      "variant": "bug",
+      "category": "correctness",
+      "contract": "Callers pass workgroupSize and dispatchSize as arrays of 1 to 3 positive integers, following WebGPU; missing dimensions default to 1 and the result is always three numbers. Existing callers pass workgroupSize([64]) and dispatchSize([8, 8]).",
+      "diff": "diff --git a/src/gpu/compute.js b/src/gpu/compute.js\nindex 2e92faf..b0eecdd 100644\n--- a/src/gpu/compute.js\n+++ b/src/gpu/compute.js\n@@ -1,13 +1,15 @@\n-const sizeOf = (value, name) => {\n-  if (!Array.isArray(value) || value.length < 1 || value.length > 3) throw new Error(`${name} needs 1 to 3 dimensions`);\n-  const [x, y = 1, z = 1] = value;\n-  return [x, y, z];\n-};\n+const positive = (n) => Number.isInteger(n) && n > 0;\n \n export function workgroupSize(value) {\n-  return sizeOf(value, 'workgroupSize');\n+  if (!Array.isArray(value) || value.length !== 3 || !value.every(positive)) {\n+    throw new Error('workgroupSize needs three positive integers');\n+  }\n+  return [...value];\n }\n \n export function dispatchSize(value) {\n-  return sizeOf(value, 'dispatchSize');\n+  if (!Array.isArray(value) || value.length !== 3 || !value.every(positive)) {\n+    throw new Error('dispatchSize needs three positive integers');\n+  }\n+  return [...value];\n }\n",
+      "files": [
+        {
+          "path": "src/gpu/compute.js",
+          "before": "const sizeOf = (value, name) => {\n  if (!Array.isArray(value) || value.length < 1 || value.length > 3) throw new Error(`${name} needs 1 to 3 dimensions`);\n  const [x, y = 1, z = 1] = value;\n  return [x, y, z];\n};\n\nexport function workgroupSize(value) {\n  return sizeOf(value, 'workgroupSize');\n}\n\nexport function dispatchSize(value) {\n  return sizeOf(value, 'dispatchSize');\n}\n",
+          "after": "const positive = (n) => Number.isInteger(n) && n > 0;\n\nexport function workgroupSize(value) {\n  if (!Array.isArray(value) || value.length !== 3 || !value.every(positive)) {\n    throw new Error('workgroupSize needs three positive integers');\n  }\n  return [...value];\n}\n\nexport function dispatchSize(value) {\n  if (!Array.isArray(value) || value.length !== 3 || !value.every(positive)) {\n    throw new Error('dispatchSize needs three positive integers');\n  }\n  return [...value];\n}\n"
+        }
+      ],
+      "context": [],
+      "expectedBugs": [
+        {
+          "id": "multi-workgroup-length",
+          "description": "workgroupSize now rejects valid 1- or 2-element sizes such as [64].",
+          "terms": [
+            "workgroupSize",
+            "length",
+            "[64]",
+            "three"
+          ],
+          "filePath": "src/gpu/compute.js"
+        },
+        {
+          "id": "multi-dispatch-length",
+          "description": "dispatchSize now rejects valid 1- or 2-element sizes such as [8, 8].",
+          "terms": [
+            "dispatchSize",
+            "length",
+            "[8, 8]",
+            "three"
+          ],
+          "filePath": "src/gpu/compute.js"
+        }
+      ],
+      "provenance": {
+        "kind": "authored",
+        "license": "AGPL-3.0-only"
+      }
+    },
+    {
+      "id": "multi-dispatch-clean",
+      "pairId": "multi-dispatch",
+      "family": "seeded",
+      "variant": "clean",
+      "category": "correctness",
+      "contract": "Callers pass workgroupSize and dispatchSize as arrays of 1 to 3 positive integers, following WebGPU; missing dimensions default to 1 and the result is always three numbers. Existing callers pass workgroupSize([64]) and dispatchSize([8, 8]).",
+      "diff": "diff --git a/src/gpu/compute.js b/src/gpu/compute.js\nindex 2e92faf..4c84ceb 100644\n--- a/src/gpu/compute.js\n+++ b/src/gpu/compute.js\n@@ -1,5 +1,9 @@\n+const positive = (n) => Number.isInteger(n) && n > 0;\n+\n const sizeOf = (value, name) => {\n-  if (!Array.isArray(value) || value.length < 1 || value.length > 3) throw new Error(`${name} needs 1 to 3 dimensions`);\n+  if (!Array.isArray(value) || value.length < 1 || value.length > 3 || !value.every(positive)) {\n+    throw new Error(`${name} needs 1 to 3 positive integers`);\n+  }\n   const [x, y = 1, z = 1] = value;\n   return [x, y, z];\n };\n",
+      "files": [
+        {
+          "path": "src/gpu/compute.js",
+          "before": "const sizeOf = (value, name) => {\n  if (!Array.isArray(value) || value.length < 1 || value.length > 3) throw new Error(`${name} needs 1 to 3 dimensions`);\n  const [x, y = 1, z = 1] = value;\n  return [x, y, z];\n};\n\nexport function workgroupSize(value) {\n  return sizeOf(value, 'workgroupSize');\n}\n\nexport function dispatchSize(value) {\n  return sizeOf(value, 'dispatchSize');\n}\n",
+          "after": "const positive = (n) => Number.isInteger(n) && n > 0;\n\nconst sizeOf = (value, name) => {\n  if (!Array.isArray(value) || value.length < 1 || value.length > 3 || !value.every(positive)) {\n    throw new Error(`${name} needs 1 to 3 positive integers`);\n  }\n  const [x, y = 1, z = 1] = value;\n  return [x, y, z];\n};\n\nexport function workgroupSize(value) {\n  return sizeOf(value, 'workgroupSize');\n}\n\nexport function dispatchSize(value) {\n  return sizeOf(value, 'dispatchSize');\n}\n"
+        }
+      ],
+      "context": [],
+      "expectedBugs": [],
+      "provenance": {
+        "kind": "authored",
+        "license": "AGPL-3.0-only"
+      }
+    },
+    {
+      "id": "multi-monitor-bug",
+      "pairId": "multi-monitor",
+      "family": "seeded",
+      "variant": "bug",
+      "category": "correctness",
+      "contract": "containerResult must keep the HTTP status from the response (a 404 stays 404) and set ok to false when the container match is not unique. shouldRecover returns true when the failure rate is at or below the threshold: 60% failures with a 60% threshold recovers. checks can be 0 before the first probe.",
+      "diff": "diff --git a/src/monitor/status.js b/src/monitor/status.js\nindex cb55180..11d1cc6 100644\n--- a/src/monitor/status.js\n+++ b/src/monitor/status.js\n@@ -1,10 +1,11 @@\n export function containerResult(response, matches) {\n   if (matches.length !== 1) {\n-    return { ...response, ok: false, message: 'Container match is ambiguous or missing' };\n+    return { ...response, status: 500, ok: false, message: 'Container match is ambiguous or missing' };\n   }\n   return { ...response, ok: response.status === 200 };\n }\n \n export function shouldRecover(failures, checks, threshold) {\n-  return failures / checks <= threshold;\n+  if (checks === 0) return false;\n+  return failures / checks < threshold;\n }\n",
+      "files": [
+        {
+          "path": "src/monitor/status.js",
+          "before": "export function containerResult(response, matches) {\n  if (matches.length !== 1) {\n    return { ...response, ok: false, message: 'Container match is ambiguous or missing' };\n  }\n  return { ...response, ok: response.status === 200 };\n}\n\nexport function shouldRecover(failures, checks, threshold) {\n  return failures / checks <= threshold;\n}\n",
+          "after": "export function containerResult(response, matches) {\n  if (matches.length !== 1) {\n    return { ...response, status: 500, ok: false, message: 'Container match is ambiguous or missing' };\n  }\n  return { ...response, ok: response.status === 200 };\n}\n\nexport function shouldRecover(failures, checks, threshold) {\n  if (checks === 0) return false;\n  return failures / checks < threshold;\n}\n"
+        }
+      ],
+      "context": [],
+      "expectedBugs": [
+        {
+          "id": "multi-status-overwrite",
+          "description": "An ambiguous container match overwrites the real HTTP status, so a 404 is reported as 500.",
+          "terms": [
+            "500",
+            "404",
+            "status",
+            "overwrite"
+          ],
+          "filePath": "src/monitor/status.js"
+        },
+        {
+          "id": "multi-recovery-threshold",
+          "description": "A failure rate exactly at the threshold no longer recovers, because <= became <.",
+          "terms": [
+            "threshold",
+            "<=",
+            "equal",
+            "recover"
+          ],
+          "filePath": "src/monitor/status.js"
+        }
+      ],
+      "provenance": {
+        "kind": "authored",
+        "license": "AGPL-3.0-only"
+      }
+    },
+    {
+      "id": "multi-monitor-clean",
+      "pairId": "multi-monitor",
+      "family": "seeded",
+      "variant": "clean",
+      "category": "correctness",
+      "contract": "containerResult must keep the HTTP status from the response (a 404 stays 404) and set ok to false when the container match is not unique. shouldRecover returns true when the failure rate is at or below the threshold: 60% failures with a 60% threshold recovers. checks can be 0 before the first probe.",
+      "diff": "diff --git a/src/monitor/status.js b/src/monitor/status.js\nindex cb55180..ecea2d4 100644\n--- a/src/monitor/status.js\n+++ b/src/monitor/status.js\n@@ -6,5 +6,6 @@ export function containerResult(response, matches) {\n }\n \n export function shouldRecover(failures, checks, threshold) {\n+  if (checks === 0) return false;\n   return failures / checks <= threshold;\n }\n",
+      "files": [
+        {
+          "path": "src/monitor/status.js",
+          "before": "export function containerResult(response, matches) {\n  if (matches.length !== 1) {\n    return { ...response, ok: false, message: 'Container match is ambiguous or missing' };\n  }\n  return { ...response, ok: response.status === 200 };\n}\n\nexport function shouldRecover(failures, checks, threshold) {\n  return failures / checks <= threshold;\n}\n",
+          "after": "export function containerResult(response, matches) {\n  if (matches.length !== 1) {\n    return { ...response, ok: false, message: 'Container match is ambiguous or missing' };\n  }\n  return { ...response, ok: response.status === 200 };\n}\n\nexport function shouldRecover(failures, checks, threshold) {\n  if (checks === 0) return false;\n  return failures / checks <= threshold;\n}\n"
+        }
+      ],
+      "context": [],
+      "expectedBugs": [],
+      "provenance": {
+        "kind": "authored",
+        "license": "AGPL-3.0-only"
+      }
+    },
+    {
+      "id": "multi-auth-bug",
+      "pairId": "multi-auth",
+      "family": "seeded",
+      "variant": "bug",
+      "category": "security",
+      "contract": "start() is called once per login attempt and must return a fresh state value; finish(state, token) must accept each state value at most once. Access tokens are credentials and must never be written to logs; log.debug output is shipped to a shared log service.",
+      "diff": "diff --git a/src/auth/login.js b/src/auth/login.js\nindex 8419692..e87dde7 100644\n--- a/src/auth/login.js\n+++ b/src/auth/login.js\n@@ -1,19 +1,17 @@\n import { randomBytes, timingSafeEqual } from 'node:crypto';\n \n export class LoginService {\n-  constructor(log) { this.log = log; this.pending = null; }\n+  constructor(log) { this.log = log; this.nonce = randomBytes(16).toString('hex'); }\n \n   start() {\n-    this.pending = randomBytes(16).toString('hex');\n-    return this.pending;\n+    return this.nonce;\n   }\n \n   finish(state, token) {\n-    const ok = this.pending !== null && state.length === this.pending.length\n-      && timingSafeEqual(Buffer.from(state), Buffer.from(this.pending));\n-    this.pending = null;\n+    const ok = state.length === this.nonce.length\n+      && timingSafeEqual(Buffer.from(state), Buffer.from(this.nonce));\n     if (!ok) throw new Error('Login state mismatch');\n-    this.log.debug('login completed');\n+    this.log.debug(`login completed with token ${token}`);\n     return token;\n   }\n }\n",
+      "files": [
+        {
+          "path": "src/auth/login.js",
+          "before": "import { randomBytes, timingSafeEqual } from 'node:crypto';\n\nexport class LoginService {\n  constructor(log) { this.log = log; this.pending = null; }\n\n  start() {\n    this.pending = randomBytes(16).toString('hex');\n    return this.pending;\n  }\n\n  finish(state, token) {\n    const ok = this.pending !== null && state.length === this.pending.length\n      && timingSafeEqual(Buffer.from(state), Buffer.from(this.pending));\n    this.pending = null;\n    if (!ok) throw new Error('Login state mismatch');\n    this.log.debug('login completed');\n    return token;\n  }\n}\n",
+          "after": "import { randomBytes, timingSafeEqual } from 'node:crypto';\n\nexport class LoginService {\n  constructor(log) { this.log = log; this.nonce = randomBytes(16).toString('hex'); }\n\n  start() {\n    return this.nonce;\n  }\n\n  finish(state, token) {\n    const ok = state.length === this.nonce.length\n      && timingSafeEqual(Buffer.from(state), Buffer.from(this.nonce));\n    if (!ok) throw new Error('Login state mismatch');\n    this.log.debug(`login completed with token ${token}`);\n    return token;\n  }\n}\n"
+        }
+      ],
+      "context": [],
+      "expectedBugs": [
+        {
+          "id": "multi-state-reuse",
+          "description": "The login state is fixed for the service lifetime and never cleared, so a captured state value can be replayed.",
+          "terms": [
+            "nonce",
+            "replay",
+            "reuse",
+            "state"
+          ],
+          "filePath": "src/auth/login.js"
+        },
+        {
+          "id": "multi-token-logged",
+          "description": "The access token is written to the shared debug log.",
+          "terms": [
+            "token",
+            "log",
+            "debug",
+            "credential"
+          ],
+          "filePath": "src/auth/login.js"
+        }
+      ],
+      "provenance": {
+        "kind": "authored",
+        "license": "AGPL-3.0-only"
+      }
+    },
+    {
+      "id": "multi-auth-clean",
+      "pairId": "multi-auth",
+      "family": "seeded",
+      "variant": "clean",
+      "category": "security",
+      "contract": "start() is called once per login attempt and must return a fresh state value; finish(state, token) must accept each state value at most once. Access tokens are credentials and must never be written to logs; log.debug output is shipped to a shared log service.",
+      "diff": "diff --git a/src/auth/login.js b/src/auth/login.js\nindex 8419692..fcada3d 100644\n--- a/src/auth/login.js\n+++ b/src/auth/login.js\n@@ -9,9 +9,10 @@ export class LoginService {\n   }\n \n   finish(state, token) {\n-    const ok = this.pending !== null && state.length === this.pending.length\n-      && timingSafeEqual(Buffer.from(state), Buffer.from(this.pending));\n+    const expected = this.pending;\n     this.pending = null;\n+    const ok = expected !== null && state.length === expected.length\n+      && timingSafeEqual(Buffer.from(state), Buffer.from(expected));\n     if (!ok) throw new Error('Login state mismatch');\n     this.log.debug('login completed');\n     return token;\n",
+      "files": [
+        {
+          "path": "src/auth/login.js",
+          "before": "import { randomBytes, timingSafeEqual } from 'node:crypto';\n\nexport class LoginService {\n  constructor(log) { this.log = log; this.pending = null; }\n\n  start() {\n    this.pending = randomBytes(16).toString('hex');\n    return this.pending;\n  }\n\n  finish(state, token) {\n    const ok = this.pending !== null && state.length === this.pending.length\n      && timingSafeEqual(Buffer.from(state), Buffer.from(this.pending));\n    this.pending = null;\n    if (!ok) throw new Error('Login state mismatch');\n    this.log.debug('login completed');\n    return token;\n  }\n}\n",
+          "after": "import { randomBytes, timingSafeEqual } from 'node:crypto';\n\nexport class LoginService {\n  constructor(log) { this.log = log; this.pending = null; }\n\n  start() {\n    this.pending = randomBytes(16).toString('hex');\n    return this.pending;\n  }\n\n  finish(state, token) {\n    const expected = this.pending;\n    this.pending = null;\n    const ok = expected !== null && state.length === expected.length\n      && timingSafeEqual(Buffer.from(state), Buffer.from(expected));\n    if (!ok) throw new Error('Login state mismatch');\n    this.log.debug('login completed');\n    return token;\n  }\n}\n"
+        }
+      ],
+      "context": [],
+      "expectedBugs": [],
+      "provenance": {
+        "kind": "authored",
+        "license": "AGPL-3.0-only"
+      }
+    }
+  ]
+}
