@@ -1125,6 +1125,15 @@ describe('analysis worker — grouped review coverage', () => {
     expect(summary).toContain('2 reviewed, 1 failed, 0 skipped; 2/3 groups completed');
   });
 
+  it('publishes a partial review on the last attempt instead of failing on a rate limit', async () => {
+    prepare();
+    mockAnalyzeCode.mockResolvedValueOnce([]).mockRejectedValueOnce(new AiRequestError('ai-rate-limited', 'Gemini', 429));
+    expect(await capturedHandler.fn!({ ...retryJob(), attemptsMade: 2 })).toMatchObject({ status: 'success' });
+    expect(coverages().at(-1).files.map((file: any) => [file.status, file.reason])).toEqual([
+      ['REVIEWED', undefined], ['FAILED', 'ai-rate-limited'], ['REVIEWED', undefined]]);
+    expect(vi.mocked(prepareReviewDelivery).mock.calls[0][0].summaryBase).toContain('Partial review');
+  });
+
   it('refuses to send any groups when the plan exceeds the call cap', async () => {
     prepare();
     mockFetchDiff.mockResolvedValue(Array.from({ length: 17 }, (_, n) => change(`dir${n}/file.ts`)).join('\n\n'));

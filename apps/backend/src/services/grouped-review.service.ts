@@ -20,6 +20,8 @@ interface GroupedReviewInput {
   /** Epoch ms after which no new group may still be running. */
   deadlineAt?: number;
   groupTimeoutMs?: number;
+  /** No queue retry is left, so a retryable rejection is final for its group. */
+  finalAttempt?: boolean;
 }
 
 const MIN_GROUP_MS = 30_000;
@@ -90,9 +92,10 @@ export async function runGroupedReview(input: GroupedReviewInput): Promise<{ fin
           ...(coverage.investigations ?? []).filter(item => item.groupId !== group.id), { ...result.investigation, groupId: group.id }];
       }
     } catch (error) {
-      // Retryable rejections, cancellation and non-AI errors still stop the review;
-      // a final AI failure only fails its own group.
-      const groupOnly = error instanceof AiRequestError && !error.retryable && !input.options?.signal?.aborted;
+      // Cancellation, non-AI errors and retryable rejections with a retry left stop
+      // the review; any other AI failure only fails its own group.
+      const groupOnly = error instanceof AiRequestError && (!error.retryable || input.finalAttempt === true)
+        && !input.options?.signal?.aborted;
       for (const file of coverage.files) {
         if (file.groupId === group.id) {
           file.status = 'FAILED';

@@ -86,6 +86,23 @@ describe('grouped paid reviews', () => {
     expect(request.provider.analyzeCode).toHaveBeenCalledTimes(4);
     expect(request.provider.analyzeCode.mock.calls.filter(([text]) => text.includes('a/pay.ts'))).toHaveLength(1);
   });
+  it('on the final attempt, fails only the rate-limited group and keeps the saved and later answers', async () => {
+    const request = input();
+    request.provider.analyzeCode.mockResolvedValueOnce([]).mockRejectedValueOnce(new AiRequestError('ai-rate-limited', 'Grok', 429));
+    await expect(runGroupedReview(request)).rejects.toMatchObject({ retryable: true });
+    request.provider.analyzeCode.mockRejectedValueOnce(new AiRequestError('ai-rate-limited', 'Grok', 429));
+    const last = await runGroupedReview({ ...request, finalAttempt: true });
+    expect(last.coverage.files.map(file => [file.status, file.reason])).toEqual([
+      ['REVIEWED', undefined], ['FAILED', 'ai-rate-limited'], ['REVIEWED', undefined]]);
+    expect(last.coverage).toMatchObject({ status: 'PARTIAL', completedGroups: 2 });
+    expect(request.provider.analyzeCode.mock.calls.filter(([text]) => text.includes('a/pay.ts'))).toHaveLength(1);
+  });
+  it('on the final attempt, still fails the review if every group is rate limited', async () => {
+    const request = input();
+    request.provider.analyzeCode.mockRejectedValue(new AiRequestError('ai-provider-unavailable', 'Gemini', 503));
+    await expect(runGroupedReview({ ...request, finalAttempt: true })).rejects.toMatchObject({ reason: 'ai-provider-unavailable' });
+    expect(request.provider.analyzeCode).toHaveBeenCalledTimes(3);
+  });
   it('does not repeat a request with an unknown outcome', async () => {
     const request = input();
     request.provider.analyzeCode.mockRejectedValueOnce(new Error('connection lost'));

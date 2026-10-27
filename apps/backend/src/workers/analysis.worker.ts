@@ -536,6 +536,7 @@ export const analysisWorker = new Worker(
             feedbackContext: frozenPlan.feedbackAdaptation?.serializedContext },
           beforeGroup: assertNotSuperseded,
           deadlineAt: groupDeadlineAt,
+          finalAttempt: Number(job.attemptsMade ?? 0) + 1 >= Number(job.opts?.attempts ?? 1),
           onCoverage: async coverage => {
             await guard(prisma.analysisJob.updateMany({ where: { id: jobId, repositoryId,
               repository: { userId, isActive: true }, status: { in: [...IN_PROGRESS_REVIEW_STATUSES] } },

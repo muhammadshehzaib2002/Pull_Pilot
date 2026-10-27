@@ -22,10 +22,11 @@ the user's configured provider, including Gemini and Grok.
    Checkpoint every group's answer separately. Reuse saved answers after an
    explicit retryable rejection. Preserve the existing rule that an ambiguous
    request must never be automatically sent again.
-4. Persist a file coverage ledger before and after each group. A retryable
-   rejection, cancellation or non-AI error still stops the review and keeps the
-   existing failed/retrying job behavior. A final AI failure (invalid answer,
-   unconfirmed request or group time limit) fails only that group; later groups
+4. Persist a file coverage ledger before and after each group. Cancellation, a
+   non-AI error, or a retryable rejection while a queue retry is left still
+   stops the review and keeps the existing failed/retrying job behavior. A final
+   AI failure (invalid answer, unconfirmed request, group time limit, or a
+   retryable rejection on the last attempt) fails only that group; later groups
    still run and the review is published as **partial**, never as a clean
    review. If every group fails, the review fails as before. Include coverage in
    final PR summaries, the job API, and the history details screen. Keep old jobs readable.
