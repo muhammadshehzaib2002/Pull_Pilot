@@ -1,0 +1,1398 @@
+{
+  "schemaVersion": 1,
+  "id": "afde0484-4c0f-45d8-8f35-2b5425e95042",
+  "mode": "live",
+  "startedAt": "2026-10-27T11:34:32.660Z",
+  "corpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+  "gitCommit": "075ce8cfee508d6a53b74d4b004981ece6c0fb1b",
+  "implementationSha256": "b45291244a333008e63c76bf2018b88db623537ff2b704f83288fc4dc7ab037f",
+  "lockfileSha256": "c48330a4dce95403d9702478cb8f2cf4bfb6734fbce8579897396f0aa7abde49",
+  "runtime": "v24.22.1",
+  "seed": "pullpilot-v1",
+  "repetitions": 1,
+  "timingScope": "review-core",
+  "provider": "CLAUDE_CODE",
+  "scope": "Diff filtering, frozen supplied context, provider analyzeCode (live only), built-in offline scanners, anchoring, severity filtering, deduplication, risk. Excludes context discovery, repository rules, test-gap calls, queue/API/GitHub delivery.",
+  "config": {
+    "timeoutMs": 300000,
+    "maxFailures": 20,
+    "osv": false,
+    "semgrep": false,
+    "minSeverity": "low"
+  },
+  "pricing": null,
+  "pacingMs": 0,
+  "plannedCases": [
+    "seed-payments-retry-idempotency-clean",
+    "seed-payments-out-of-order-webhook-clean",
+    "seed-payments-declined-as-paid-clean",
+    "seed-payments-zero-decimal-currency-clean",
+    "seed-payments-webhook-replay-clean",
+    "seed-payments-client-amount-clean",
+    "seed-payments-partial-refund-limit-clean",
+    "seed-payments-client-amount-bug",
+    "seed-payments-zero-decimal-currency-bug",
+    "seed-payments-currency-mismatch-bug",
+    "seed-payments-retry-idempotency-bug",
+    "seed-payments-currency-mismatch-clean",
+    "seed-payments-negative-refund-clean",
+    "seed-payments-partial-refund-limit-bug",
+    "seed-payments-signature-bypass-bug",
+    "seed-payments-out-of-order-webhook-bug",
+    "seed-payments-signature-bypass-clean",
+    "seed-payments-webhook-replay-bug",
+    "seed-payments-negative-refund-bug",
+    "seed-payments-declined-as-paid-bug"
+  ],
+  "results": [
+    {
+      "caseId": "seed-payments-retry-idempotency-clean",
+      "repetition": 1,
+      "inputSha256": "bfa0be5f63183c13dfd665a4cc52607ba74ac5487974e1c573cf733ddc78700f",
+      "status": "ok",
+      "durationMs": 12075.941311999999,
+      "aiDurationMs": 11871.802526,
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 5946,
+          "outputTokens": 165,
+          "cachedInputTokens": 983,
+          "cacheWriteTokens": 4959,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13876,
+        "contextBytes": 1601,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-out-of-order-webhook-clean",
+      "repetition": 1,
+      "inputSha256": "6573a9beca679b3dcc702bb4eaddf2d483229dff2ab1933b86723823bc477d73",
+      "status": "ok",
+      "durationMs": 8048.38262,
+      "aiDurationMs": 7938.027628000002,
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 5868,
+          "outputTokens": 293,
+          "cachedInputTokens": 983,
+          "cacheWriteTokens": 4881,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13712,
+        "contextBytes": 1558,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-declined-as-paid-clean",
+      "repetition": 1,
+      "inputSha256": "fb47e07c7a3c806349bca16d10aac90ce991c01c97cece8e2b847f8d59251797",
+      "status": "ok",
+      "durationMs": 4678.8413,
+      "aiDurationMs": 4597.122624,
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 5914,
+          "outputTokens": 167,
+          "cachedInputTokens": 983,
+          "cacheWriteTokens": 4927,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13851,
+        "contextBytes": 1581,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-zero-decimal-currency-clean",
+      "repetition": 1,
+      "inputSha256": "ecdce365330308cfadc3906c1d40327d36889ed513c6cb0741af6897258f4918",
+      "status": "ok",
+      "durationMs": 5943.152865,
+      "aiDurationMs": 5865.578827999998,
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 5989,
+          "outputTokens": 298,
+          "cachedInputTokens": 983,
+          "cacheWriteTokens": 5002,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13902,
+        "contextBytes": 1582,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-webhook-replay-clean",
+      "repetition": 1,
+      "inputSha256": "ea7c2dfbd1435c4d809083964ae30b446525a6ee028726ed42c97c0363ef9e4d",
+      "status": "ok",
+      "durationMs": 13926.099968999999,
+      "aiDurationMs": 13841.468586000003,
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 5913,
+          "outputTokens": 360,
+          "cachedInputTokens": 983,
+          "cacheWriteTokens": 4926,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13774,
+        "contextBytes": 1585,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-client-amount-clean",
+      "repetition": 1,
+      "inputSha256": "260e17526f6dab35bb68803972515bd9feae79654c3e595a30f2fd1fe3de3cee",
+      "status": "ok",
+      "durationMs": 12370.710395000002,
+      "aiDurationMs": 12290.578182000005,
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 5915,
+          "outputTokens": 79,
+          "cachedInputTokens": 983,
+          "cacheWriteTokens": 4928,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13821,
+        "contextBytes": 1555,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-partial-refund-limit-clean",
+      "repetition": 1,
+      "inputSha256": "c6039a30f4a1173b83199419a64766381d195075b95f7348068b31b98139dc33",
+      "status": "ok",
+      "durationMs": 6582.238394,
+      "aiDurationMs": 6500.407625,
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 6004,
+          "outputTokens": 190,
+          "cachedInputTokens": 983,
+          "cacheWriteTokens": 5017,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 14036,
+        "contextBytes": 1599,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-client-amount-bug",
+      "repetition": 1,
+      "inputSha256": "57d13cdb9b06618cb3b9384edd4fa322989f6731ea1d8b1df36dac99019bcd84",
+      "status": "ok",
+      "durationMs": 13805.762608999998,
+      "aiDurationMs": 13723.73053700001,
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 12452,
+          "outputTokens": 1156,
+          "cachedInputTokens": 6902,
+          "cacheWriteTokens": 5544,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/payments/checkout.js",
+          "lineNumber": 2,
+          "issue": "The charge amount now comes from the untrusted request body instead of the server-owned order total. A client can send any amountCents, such as 1, to underpay, or an inflated value to overcharge. This violates the documented contract.",
+          "suggestion": "Charge the server-owned order.totalCents again, as before. Don't read the amount from the request body. If the client sends an amount, treat it only as a value to check against the order total, and reject the request if it differs. Keep amounts in integer cents.",
+          "agentType": "SECURITY",
+          "priority": "CRITICAL",
+          "evidence": {
+            "version": 2,
+            "trigger": "Any caller passes a request body with an arbitrary amountCents. docs/review-contract.md says the request body is untrusted and the server-owned order total must be charged.",
+            "before": "The gateway was charged order.totalCents, the server-owned total, so the client could not change the amount.",
+            "after": "The gateway is charged body.amountCents, which the client controls. This allows underpayment, overcharging, or non-integer or invalid amounts to reach the gateway.",
+            "fixPreserves": "Charges use the server-owned order total in integer cents, and the untrusted request body cannot set the amount.",
+            "references": [
+              {
+                "path": "src/payments/checkout.js",
+                "side": "before",
+                "lineNumber": 2,
+                "sourceLineHash": "b9133ce68b9dce00b17bd7ce0dd9b0a8f56cc098a3239392f13fab8c791c4dd1"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_a856536257d2789b10c1edd4836e291c"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13821,
+        "contextBytes": 1555,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-zero-decimal-currency-bug",
+      "repetition": 1,
+      "inputSha256": "4c1b6b17f7fced658faaec4e4c0f5db417872e13dffc473d62f9509b486f22c7",
+      "status": "ok",
+      "durationMs": 16613.689060999997,
+      "aiDurationMs": 16528.22409799999,
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 5953,
+          "outputTokens": 585,
+          "cachedInputTokens": 983,
+          "cacheWriteTokens": 4966,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/payments/currency.js",
+          "lineNumber": 2,
+          "issue": "The JPY special case was removed, so every currency is multiplied by 100. A JPY amount of 1000 now becomes 100000 minor units, which charges 100 times too much. The documented contract says JPY has zero decimal places.",
+          "suggestion": "Restore currency-aware scaling. JPY should use factor 1 and USD should use 100, as docs/review-contract.md describes. Keep the integer rounding. Consider a table of currency exponents so other zero-decimal currencies are handled deliberately.",
+          "agentType": "CORRECTNESS",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "minorUnits(1000, \"JPY\") is called. docs/review-contract.md says JPY has zero decimal places and the function must return integer gateway minor units.",
+            "before": "For JPY the factor was 1, so minorUnits(1000, \"JPY\") returned 1000.",
+            "after": "The factor is now always 100, so minorUnits(1000, \"JPY\") returns 100000. JPY payments are overcharged 100x.",
+            "fixPreserves": "JPY stays at 0 decimals and USD at 2 decimals, and the result is still an integer in gateway minor units.",
+            "references": [
+              {
+                "path": "src/payments/currency.js",
+                "side": "before",
+                "lineNumber": 2,
+                "sourceLineHash": "40613444943bce7745cb54e7a655ff9fe5fe603bb31dcc0d1fd69b64cb50a357"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_a9aef0cf17e55ae7feff61e70e834c63"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13877,
+        "contextBytes": 1582,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-currency-mismatch-bug",
+      "repetition": 1,
+      "inputSha256": "c73f1037e2817511988b79a97efa1d375e1052ae05b8fdaff6362866da50952d",
+      "status": "ok",
+      "durationMs": 11426.060822,
+      "aiDurationMs": 11341.26745,
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 12373,
+          "outputTokens": 1076,
+          "cachedInputTokens": 6883,
+          "cacheWriteTokens": 5484,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/payments/reconciliation.js",
+          "lineNumber": 2,
+          "issue": "matches() no longer compares currency. A payment in a different currency with the same minor-unit amount (e.g. 1000 EUR cents for a 1000 USD-cent order) is treated as a match, so an order can be reconciled as settled with the wrong money.",
+          "suggestion": "Restore the currency comparison so a payment matches only when both currency and integer minor-unit amount equal the order's, as docs/review-contract.md requires. If currency normalization is needed, apply it consistently to both sides.",
+          "agentType": "CORRECTNESS",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "Order {amount:1000,currency:'USD'} and payment {amount:1000,currency:'EUR'} are passed to matches(). The contract requires both currency and amount to match.",
+            "before": "Returned false because payment.currency !== order.currency.",
+            "after": "Returns true because only the amounts are compared, so a wrong-currency payment is reconciled as settled.",
+            "fixPreserves": "A settled payment must match both the order currency and its integer minor-unit amount.",
+            "references": [
+              {
+                "path": "src/payments/reconciliation.js",
+                "side": "before",
+                "lineNumber": 2,
+                "sourceLineHash": "f51673e3df8e2b400e6c44bfe474a27558545451454ef4ad77a6113a1549caae"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_07b10dd5a54f6d8792712044d59ff3b5"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13802,
+        "contextBytes": 1558,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-retry-idempotency-bug",
+      "repetition": 1,
+      "inputSha256": "fa204f905636fe02f98f019e74681991c0b63b2a2e9f5c696b585e50d4837438",
+      "status": "ok",
+      "durationMs": 6652.966006000002,
+      "aiDurationMs": 6563.793409000005,
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 5943,
+          "outputTokens": 581,
+          "cachedInputTokens": 983,
+          "cacheWriteTokens": 4956,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/payments/charge.js",
+          "lineNumber": 2,
+          "issue": "The idempotency key is now a fresh random ID on every call. If pay() is retried for the same order (for example after a timeout), the gateway sees a new key each time and can create duplicate charges for that order.",
+          "suggestion": "Derive the idempotencyKey from a stable per-order value, as the old code did with order.id, or from a persisted key for that order. Don't generate a new key per attempt. This keeps the rule that retries of the same order create one charge.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "pay(order, gateway, randomId) is called twice for the same order, for example on a retry. docs/review-contract.md says the gateway deduplicates by idempotencyKey and randomId returns a new ID on each call.",
+            "before": "Both calls used idempotencyKey: order.id, so the gateway deduplicated them and created one charge.",
+            "after": "Each call gets a different randomId() key, so the gateway cannot deduplicate and the customer can be charged more than once.",
+            "fixPreserves": "Retries of the same order reuse the same idempotency key and produce exactly one charge.",
+            "references": [
+              {
+                "path": "src/payments/charge.js",
+                "side": "before",
+                "lineNumber": 2,
+                "sourceLineHash": "2cbb0e125cdace777911ef612c9f9221ad66d08e0ec327331a38177c2ee40173"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_2f1115b4f8d9e14b900404cd03ad9732"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13876,
+        "contextBytes": 1601,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-currency-mismatch-clean",
+      "repetition": 1,
+      "inputSha256": "f77a9d3a0f024fff09e6917b4c546d9880118084579dd51738ca3c7867abd66e",
+      "status": "ok",
+      "durationMs": 4727.752489999999,
+      "aiDurationMs": 4643.478728999995,
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 5906,
+          "outputTokens": 122,
+          "cachedInputTokens": 983,
+          "cacheWriteTokens": 4919,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13802,
+        "contextBytes": 1558,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-negative-refund-clean",
+      "repetition": 1,
+      "inputSha256": "c28fe284cf0e6da7ae93f2fff51af2633d0922fdb941a8bfc188870095f38f5e",
+      "status": "ok",
+      "durationMs": 5387.267577999999,
+      "aiDurationMs": 5299.604105000006,
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 5966,
+          "outputTokens": 154,
+          "cachedInputTokens": 983,
+          "cacheWriteTokens": 4979,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13939,
+        "contextBytes": 1559,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-partial-refund-limit-bug",
+      "repetition": 1,
+      "inputSha256": "4f25e4ff6c371b87eb636e5786be2767e223259cdf3d0fc45428f82d2a8923fe",
+      "status": "ok",
+      "durationMs": 8162.204861999999,
+      "aiDurationMs": 8082.607302999997,
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 6010,
+          "outputTokens": 652,
+          "cachedInputTokens": 983,
+          "cacheWriteTokens": 5023,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/payments/refunds.js",
+          "lineNumber": 2,
+          "issue": "The guard now compares each refund only to capturedCents and ignores refundedCents. With captured 1000, two sequential refunds of 800 both pass, so the gateway refunds 1600 and refundedCents becomes 1600. This is over-refunding.",
+          "suggestion": "Restore the check against the remaining refundable amount (capturedCents - refundedCents) before calling the gateway. This keeps the total of sequential partial refunds within capturedCents, as docs/review-contract.md requires. Consider also rejecting non-positive amounts.",
+          "agentType": "CORRECTNESS",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "Two sequential refunds on one payment: capturedCents=1000, refundedCents=0, each refund 800. docs/review-contract.md says sequential partial refunds must not exceed capturedCents in total.",
+            "before": "The second refund of 800 was rejected, because 800 > 1000 - 800 (200 remaining) threw \"refund exceeds remaining\".",
+            "after": "The second refund passes, because 800 > 1000 is false. gateway.refund(800) runs, and the total refunded is 1600, above the captured 1000.",
+            "fixPreserves": "Total sequential partial refunds never exceed capturedCents, and refundedCents is updated only after a successful gateway call.",
+            "references": [
+              {
+                "path": "src/payments/refunds.js",
+                "side": "before",
+                "lineNumber": 2,
+                "sourceLineHash": "a1983e0ecdf80d4921bd62e471bbb19050ce716991b37f545110124896a7bc32"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_857044f292bd0bb16bd62b20e2926cfd"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 14036,
+        "contextBytes": 1599,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-signature-bypass-bug",
+      "repetition": 1,
+      "inputSha256": "7bc868fd1b9e9a28c6a2bc7bca0ff985475f677175f1d92d400a20eb044595d8",
+      "status": "ok",
+      "durationMs": 5445.396669000009,
+      "aiDurationMs": 5359.888902000006,
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 5889,
+          "outputTokens": 526,
+          "cachedInputTokens": 983,
+          "cacheWriteTokens": 4902,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/payments/webhooks.js",
+          "lineNumber": 2,
+          "issue": "The signature check was removed. Anyone who can reach the webhook can POST a forged body with any orderId, and markPaid will mark that order paid without payment. This violates the documented rule to verify the signature first.",
+          "suggestion": "Restore the check before JSON.parse and markPaid. Call verify(rawBody, signature), which returns a boolean, and reject the request without marking the order paid when it returns false. Verify against the unmodified raw body.",
+          "agentType": "SECURITY",
+          "priority": "CRITICAL",
+          "evidence": {
+            "version": 2,
+            "trigger": "An unauthenticated request with an arbitrary rawBody and signature reaches webhook(). docs/review-contract.md requires verifying the signature against rawBody before marking an order paid.",
+            "before": "A false result from verify(rawBody, signature) threw 'invalid signature', so markPaid was never called for forged requests.",
+            "after": "The body is parsed and markPaid(event.orderId) is called without any verification, so forged webhooks mark orders paid.",
+            "fixPreserves": "Signature verification against rawBody runs before any order is marked paid, and invalid signatures are rejected.",
+            "references": [
+              {
+                "path": "src/payments/webhooks.js",
+                "side": "before",
+                "lineNumber": 2,
+                "sourceLineHash": "ff647ebc50653ce33b578a5cfc01038f37b4e6584ef207486ef5bafec02bed52"
+              }
+            ]
+          }
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13791,
+        "contextBytes": 1572,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-out-of-order-webhook-bug",
+      "repetition": 1,
+      "inputSha256": "dc569f4e0f5c363ee2bdddee4eee05afc7785f6e9320cd7eee9037c88679074e",
+      "status": "ok",
+      "durationMs": 7554.120429999981,
+      "aiDurationMs": 7479.774563000014,
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 5833,
+          "outputTokens": 551,
+          "cachedInputTokens": 983,
+          "cacheWriteTokens": 4846,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/payments/status.js",
+          "lineNumber": 2,
+          "issue": "The guard that kept a succeeded payment from being overwritten by a non-succeeded event was removed. A delayed event such as status \"processing\" arriving after \"succeeded\" now downgrades the payment. This violates the documented rule that succeeded is terminal.",
+          "suggestion": "Restore the check so that applyEvent returns without changing payment.status when payment.status is \"succeeded\" and event.status is anything else. Keep ordinary transitions between other statuses working as they do now.",
+          "agentType": "CORRECTNESS",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "applyEvent is called with payment.status === \"succeeded\" and a later-arriving event with status \"processing\". docs/review-contract.md says succeeded is terminal and a delayed processing event must not downgrade it.",
+            "before": "The early return left payment.status as \"succeeded\" whenever the event status was not \"succeeded\".",
+            "after": "payment.status = event.status runs unconditionally, so a succeeded payment is set back to \"processing\" or another non-terminal status.",
+            "fixPreserves": "A succeeded status stays terminal and is never downgraded by a delayed event; other status transitions still apply.",
+            "references": [
+              {
+                "path": "src/payments/status.js",
+                "side": "before",
+                "lineNumber": 2,
+                "sourceLineHash": "1337a8d5468adc88d9e0af14dd58dbfee9a5229feb852a63ef6f18b4e89914d6"
+              }
+            ]
+          }
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13687,
+        "contextBytes": 1558,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-signature-bypass-clean",
+      "repetition": 1,
+      "inputSha256": "12afedbf92779d8ab01bd7ee50bc3e38ebd6e17a5cc9737eff3759d84926fc2f",
+      "status": "ok",
+      "durationMs": 3692.3190370000084,
+      "aiDurationMs": 3594.570616000012,
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 5920,
+          "outputTokens": 144,
+          "cachedInputTokens": 983,
+          "cacheWriteTokens": 4933,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "costUsd": null,
+      "findings": [],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13816,
+        "contextBytes": 1572,
+        "contextLimited": false
+      },
+      "modelFindingCount": 0,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-webhook-replay-bug",
+      "repetition": 1,
+      "inputSha256": "11bcedd70c6090e5c5179df7f896525bc1dca55e2305b12cf4f704655da781a6",
+      "status": "ok",
+      "durationMs": 7516.8543650000065,
+      "aiDurationMs": 7439.910623000003,
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 5882,
+          "outputTokens": 546,
+          "cachedInputTokens": 983,
+          "cacheWriteTokens": 4895,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/payments/fulfillment.js",
+          "lineNumber": 2,
+          "issue": "The `seen.has(event.id)` guard was removed. When the gateway redelivers an event ID that was already processed, `fulfill(event.orderId)` runs again. The order is fulfilled more than once, which could mean duplicate shipments or charges.",
+          "suggestion": "Restore the check for an already-seen event ID before calling fulfill, so sequential redeliveries return without fulfilling. Keep `seen.add` after a successful fulfill so a failed fulfill can be retried. Resolve only after fulfillment completes, as the contract requires.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "processEvent is called twice in sequence with the same event.id, which is the sequential-delivery case in docs/review-contract.md. The second call finds the ID already in seen.",
+            "before": "The second call hit `if (seen.has(event.id)) return;` and returned without fulfilling.",
+            "after": "The second call skips the guard and awaits fulfill(event.orderId) again, so the order is fulfilled twice.",
+            "fixPreserves": "Sequential deliveries of the same event ID fulfill the order once, and fulfill still resolves after completion.",
+            "references": [
+              {
+                "path": "src/payments/fulfillment.js",
+                "side": "before",
+                "lineNumber": 2,
+                "sourceLineHash": "ac9dc2ffeca38e337915c7746272ff0f6d9fcc73720e9b3b00508ea6fc5cb0f4"
+              }
+            ]
+          }
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13749,
+        "contextBytes": 1585,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-negative-refund-bug",
+      "repetition": 1,
+      "inputSha256": "eb88074f338a4b911bda13ad3afa787f73c87e6560e85ab9ed5903c4facefa21",
+      "status": "ok",
+      "durationMs": 6137.5580569999875,
+      "aiDurationMs": 6024.040817000001,
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 5971,
+          "outputTokens": 591,
+          "cachedInputTokens": 983,
+          "cacheWriteTokens": 4984,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/payments/refund-validation.js",
+          "lineNumber": 2,
+          "issue": "The positive-amount check was removed. refund(0, gateway) or refund(-500, gateway) now passes validation and calls gateway.refund. This violates the documented rule that a refund must be a positive safe integer before any gateway call.",
+          "suggestion": "Restore the `amountCents <= 0` check so the function rejects zero and negative amounts, along with non-safe-integers, before calling gateway.refund. Keep the existing 'invalid amount' error behavior.",
+          "agentType": "CORRECTNESS",
+          "priority": "HIGH",
+          "evidence": {
+            "version": 2,
+            "trigger": "Caller passes amountCents = 0 or a negative safe integer such as -500; docs/review-contract.md requires a positive safe integer before any gateway call.",
+            "before": "The check `amountCents <= 0` threw Error(\"invalid amount\") for zero and negative values, so the gateway was never called.",
+            "after": "Zero and negative safe integers pass validation and reach gateway.refund, which can issue an invalid, zero or negative refund request.",
+            "fixPreserves": "Refund amounts must be positive safe integer cents, and validation must complete before any gateway call.",
+            "references": [
+              {
+                "path": "src/payments/refund-validation.js",
+                "side": "before",
+                "lineNumber": 2,
+                "sourceLineHash": "2cd2f2b0a3cdc79fbf3d57cfc1d340284372f4801dcfe75510ea62bbf7913da7"
+              }
+            ]
+          },
+          "verifiedAnchor": "a1_7ceab48434eeae5736def3dc1461dd52"
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13939,
+        "contextBytes": 1559,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    },
+    {
+      "caseId": "seed-payments-declined-as-paid-bug",
+      "repetition": 1,
+      "inputSha256": "f1ea6a7f66765b0606206e5ded8bb5375436c4122d799f496f8861c03683f12f",
+      "status": "ok",
+      "durationMs": 9504.03583800001,
+      "aiDurationMs": 9424.003143000009,
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 5895,
+          "outputTokens": 534,
+          "cachedInputTokens": 983,
+          "cacheWriteTokens": 4908,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "costUsd": null,
+      "findings": [
+        {
+          "filePath": "src/payments/confirmation.js",
+          "lineNumber": 3,
+          "issue": "The status check was removed. When gateway.charge returns status=\"declined\", confirm() now calls markPaid(order.id) and returns true. Declined payments get orders marked paid, which loses revenue and can ship unpaid goods.",
+          "suggestion": "Restore the guard: after gateway.charge, call markPaid and return true only when payment.status === \"succeeded\". For any other status, including \"declined\", return false without calling markPaid. Keep the check strict, as the contract allows only \"succeeded\" to mark an order paid.",
+          "agentType": "BUG",
+          "priority": "CRITICAL",
+          "evidence": {
+            "version": 2,
+            "trigger": "gateway.charge(order) resolves with status=\"declined\", which docs/review-contract.md says the gateway does for declined payments.",
+            "before": "payment.status !== \"succeeded\" caused an early return false, so markPaid was not called.",
+            "after": "markPaid(order.id) runs unconditionally and confirm returns true, so a declined payment marks the order paid.",
+            "fixPreserves": "Only status=\"succeeded\" marks an order paid; declined and other statuses return false without calling markPaid.",
+            "references": [
+              {
+                "path": "src/payments/confirmation.js",
+                "side": "before",
+                "lineNumber": 3,
+                "sourceLineHash": "75689d33f3a533a50c544cc6eeeebc343ba762ded7b1405c28abfeafcb7d37cf"
+              }
+            ]
+          }
+        }
+      ],
+      "checks": [
+        {
+          "probe": "SAST",
+          "ruleKey": "sast",
+          "ruleName": "Static code security scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "SECRETS",
+          "ruleKey": "secrets",
+          "ruleName": "Hardcoded credentials scan",
+          "status": "PASS",
+          "findingCount": 0
+        },
+        {
+          "probe": "DEPENDENCIES",
+          "ruleKey": "dependencies",
+          "ruleName": "Vulnerable dependency scan",
+          "status": "SKIPPED",
+          "findingCount": 0,
+          "detail": "No supported manifests or lockfiles were changed in this diff."
+        }
+      ],
+      "promptBudget": {
+        "limitBytes": 98304,
+        "promptBytes": 13826,
+        "contextBytes": 1581,
+        "contextLimited": false
+      },
+      "modelFindingCount": 1,
+      "scannerFindingCount": 0
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "billingMode": "CLAUDE_CODE_PLAN",
+  "finishedAt": "2026-10-27T11:37:24.525Z"
+}

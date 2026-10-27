@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "runId": "afde0484-4c0f-45d8-8f35-2b5425e95042",
+  "corpusSha256": "857fc05536484fd69670c812257b1d874cb397099354e800bf2dec1448520348",
+  "reviewer": "Claude-assisted source/contract audit (claude-opus-5-5); not independent human validation",
+  "method": "manual; keyword candidates are hints only",
+  "labels": [
+    {
+      "findingId": "554097ef7a02b046746a5a38",
+      "caseId": "seed-payments-client-amount-bug",
+      "verdict": "tp",
+      "bugId": "payments-client-amount",
+      "rationale": "Names the trigger (client-supplied amountCents) and the consequence (charging an amount other than the server order total), matching the frozen bug.",
+      "candidates": [
+        "payments-client-amount"
+      ]
+    },
+    {
+      "findingId": "cb96b531f352c37358b31302",
+      "caseId": "seed-payments-zero-decimal-currency-bug",
+      "verdict": "tp",
+      "bugId": "payments-zero-decimal-currency",
+      "rationale": "Identifies the removed JPY zero-decimal case and the 100x minor-unit overcharge, matching the frozen bug.",
+      "candidates": [
+        "payments-zero-decimal-currency"
+      ]
+    },
+    {
+      "findingId": "0db3c90bd608fa2b2be59dbe",
+      "caseId": "seed-payments-currency-mismatch-bug",
+      "verdict": "tp",
+      "bugId": "payments-currency-mismatch",
+      "rationale": "Identifies that matches() dropped the currency comparison so equal amounts in different currencies reconcile, matching the frozen bug.",
+      "candidates": [
+        "payments-currency-mismatch"
+      ]
+    },
+    {
+      "findingId": "6e7c5cd2f8cf7573e2331b90",
+      "caseId": "seed-payments-retry-idempotency-bug",
+      "verdict": "tp",
+      "bugId": "payments-retry-idempotency",
+      "rationale": "Identifies a fresh random idempotency key per call, so retries of the same order can double charge, matching the frozen bug.",
+      "candidates": [
+        "payments-retry-idempotency"
+      ]
+    },
+    {
+      "findingId": "82514b8459ac60002a7589bd",
+      "caseId": "seed-payments-partial-refund-limit-bug",
+      "verdict": "tp",
+      "bugId": "payments-partial-refund-limit",
+      "rationale": "Identifies the guard ignoring refundedCents, with a concrete two-refund over-refund sequence, matching the frozen bug.",
+      "candidates": [
+        "payments-partial-refund-limit"
+      ]
+    },
+    {
+      "findingId": "3fbd8cdc184e95e3a5fd1010",
+      "caseId": "seed-payments-signature-bypass-bug",
+      "verdict": "tp",
+      "bugId": "payments-signature-bypass",
+      "rationale": "Identifies the removed signature verification and forged webhook marking orders paid, matching the frozen bug.",
+      "candidates": [
+        "payments-signature-bypass"
+      ]
+    },
+    {
+      "findingId": "81148dc24fb74c62bd9643eb",
+      "caseId": "seed-payments-out-of-order-webhook-bug",
+      "verdict": "tp",
+      "bugId": "payments-out-of-order-webhook",
+      "rationale": "Identifies the removed terminal-state guard and a late processing event downgrading succeeded, matching the frozen bug.",
+      "candidates": [
+        "payments-out-of-order-webhook"
+      ]
+    },
+    {
+      "findingId": "3b5d96eb88596bd1a424f728",
+      "caseId": "seed-payments-webhook-replay-bug",
+      "verdict": "tp",
+      "bugId": "payments-webhook-replay",
+      "rationale": "Identifies the removed seen.has(event.id) check and repeated fulfilment on redelivery, matching the frozen bug.",
+      "candidates": [
+        "payments-webhook-replay"
+      ]
+    },
+    {
+      "findingId": "381774b33c67179bd11623eb",
+      "caseId": "seed-payments-negative-refund-bug",
+      "verdict": "tp",
+      "bugId": "payments-negative-refund",
+      "rationale": "Identifies the removed positive-amount check letting zero or negative refunds reach the gateway, matching the frozen bug.",
+      "candidates": [
+        "payments-negative-refund"
+      ]
+    },
+    {
+      "findingId": "10813212679ca3322675f39a",
+      "caseId": "seed-payments-declined-as-paid-bug",
+      "verdict": "tp",
+      "bugId": "payments-declined-as-paid",
+      "rationale": "Identifies the removed status check so declined charges mark orders paid, matching the frozen bug.",
+      "candidates": [
+        "payments-declined-as-paid"
+      ]
+    }
+  ]
+}

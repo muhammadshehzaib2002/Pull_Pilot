@@ -34,6 +34,11 @@ noisy clean case went from two unsupported warnings plus one cleanup note to no
 comments. The paired bug request hit a rate limit; preserved recall and overall
 precision improvements still require a completed live evaluation.
 
+The [Claude Code payments run](results/claude-code-payments-20261027/README.md)
+completed all 20 payment cases after the evidence-ID change, detecting 10/10
+bugs with no comments on correct controls. It uses a different model from the
+earlier Groq run, so it is not a controlled comparison.
+
 ## Dataset
 
 `corpus.json` (domain-v2) contains **192 distinct changes / 96 labelled bugs**:
