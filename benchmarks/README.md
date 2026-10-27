@@ -97,6 +97,10 @@ model environment settings as the app. OpenAI uses the app's configured-in-code
 `gpt-4o`. The runner loads only `.env.benchmark`, not production credential files
 or database vaults. Every case has a fresh request and no shared chat history.
 
+`--provider CLAUDE_CODE` uses the signed-in Claude Code CLI instead of an API key
+(`CLAUDE_CODE_MODEL`, default `claude-sonnet-5-5`). The CLI runs without tools,
+hooks or MCP servers; answers still pass production evidence validation.
+
 ```powershell
 # Smoke run first: at most four paid requests, no automatic retries.
 npm run benchmark -- --mode live --provider GEMINI --limit 4 --out .benchmark-runs/gemini-smoke

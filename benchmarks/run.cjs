@@ -181,12 +181,17 @@ async function main() {
         run.scope += ' Uses frozen per-file rule resolution; records rule receipts separately from the source/context input hash.';
       }
     }
-    if (mode === 'live') {
+    if (mode === 'live' && opts.provider?.toUpperCase() === 'CLAUDE_CODE') {
+      // Claude Code subscription sign-in; no provider API key is read or passed on.
+      const model = process.env.CLAUDE_CODE_MODEL || 'claude-sonnet-5-5';
+      provider = require('./claude-code-provider.cjs').claudeCodeProvider(backend('services/ai/providers/base.provider.js').BaseAiProvider, { model });
+      Object.assign(run, { provider: 'CLAUDE_CODE', model, billingMode: 'CLAUDE_CODE_PLAN' });
+    } else if (mode === 'live') {
       const choices = { OPENAI: ['OPENAI_API_KEY', 'openai', 'OpenAi'], GEMINI: ['GEMINI_API_KEY', 'gemini', 'Gemini'],
         CLAUDE: ['ANTHROPIC_API_KEY', 'claude', 'Claude'], GROK: ['GROK_API_KEY', 'grok', 'Grok'],
         GROQ: ['GROQ_API_KEY', 'groq', 'Groq'], DEEPSEEK: ['DEEPSEEK_API_KEY', 'deepseek', 'DeepSeek'], OLLAMA: ['OLLAMA_API_KEY', 'ollama', 'Ollama'] };
       const choice = choices[opts.provider?.toUpperCase()];
-      if (!choice) throw new Error('Live mode requires --provider OPENAI|GEMINI|CLAUDE|GROK|GROQ|DEEPSEEK|OLLAMA');
+      if (!choice) throw new Error('Live mode requires --provider OPENAI|GEMINI|CLAUDE|CLAUDE_CODE|GROK|GROQ|DEEPSEEK|OLLAMA');
       const key = process.env[choice[0]] || (opts.provider.toUpperCase() === 'GEMINI' ? process.env.GOOGLE_API_KEY : opts.provider.toUpperCase() === 'GROK' ? process.env.XAI_API_KEY : null);
       if (!key && opts.provider.toUpperCase() !== 'OLLAMA') throw new Error(`Live mode needs ${choice[0]} in environment or .env.benchmark`);
       const Provider = backend(`services/ai/providers/${choice[1]}.provider.js`)[`${choice[2]}Provider`];
