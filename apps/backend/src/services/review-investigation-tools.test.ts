@@ -38,7 +38,7 @@ describe('exact-HEAD investigation tools', () => {
     const result = await f.run('search_code', { query: '.*' });
     expect(result).toMatchObject({ partial: true, reason: 'SOURCE_LIMIT' });
     expect(JSON.parse(result.content).data.matches).toEqual([]);
-    expect(f.github.getFileContent).toHaveBeenCalledTimes(32);
+    expect(f.github.getFileContent).toHaveBeenCalledTimes(24);
     const partial = fixture({ 'a.ts': 'x' }, { truncated: true });
     expect(await partial.run('find_files', { query: 'a' })).toMatchObject({ partial: true, reason: 'TREE_PARTIAL' });
   });

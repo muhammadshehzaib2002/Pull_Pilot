@@ -522,7 +522,8 @@ export const analysisWorker = new Worker(
               };
               return {
                 execute: createReviewInvestigationTools({ github: ghService, owner, repo, headSha,
-                  ignore: frozenPlan.repoConfig.ignore, beforeRead: checkAccess }),
+                    ignore: frozenPlan.repoConfig.ignore, beforeRead: checkAccess,
+                    preferredPaths: frozenPlan.groupPlan.groups.find(group => group.id === groupId)?.paths ?? [] }),
                 checkpoint: <T>(step: string, run: () => Promise<T>) =>
                   runPaidReviewStep(jobId, `INVESTIGATION:${groupId}:${step}`, run),
                 beforeTurn: checkAccess,

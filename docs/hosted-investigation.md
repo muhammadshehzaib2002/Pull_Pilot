@@ -66,9 +66,23 @@ the JS/TS import graph (including Python, Java, Go, Prisma and schema files).
 - A 10-second timeout for each tool's GitHub work.
 - 10,000 inventory entries, 32 new file downloads and 256 KiB source per attempt;
   individual files must be at most 64 KiB. Repeated reads use an in-memory cache.
+- Broad searches stop at 24 downloads or 192 KiB, preserving eight download slots
+  and 64 KiB for targeted reads. The overall ceilings above do not increase.
+  Searches prioritize assigned changed paths, then files in the same directories.
 - Reads request at most 160 lines. Searches are literal, case-sensitive and
   return at most 30 matches; optional directory narrowing is recommended.
+- File discovery and search pages return `nextCursor`, bound to the snapshot,
+  filtered inventory/order and query. Continue with the same query/prefix only
+  when needed. A `SOURCE_LIMIT` cannot be repaired by repeating the cursor:
+  directly read a known relevant file using the reserved capacity.
+- Truncated source reads return `nextStartLine`. Whole source lines are retained;
+  `omittedLine` discloses a line that cannot fit the page. Missing frozen bodies
+  are labeled unavailable and skipped during search without spending downloads.
+  Snapshot adapters never fetch current source to fill historical gaps.
 - Tool output is at most 8 KiB per call and 24,000 bytes across a conversation.
+  Tools receive the remaining output allowance and can return smaller useful
+  pages. Pagination and previous omissions still leave investigation partial;
+  continuation is not evidence of exhaustive source coverage.
 - Existing provider prompt-byte limits include the tool schemas and conversation.
   Initial context selection reserves 32 KiB for schemas and later messages.
   Mandatory diff/rules are never truncated to make the investigation fit.

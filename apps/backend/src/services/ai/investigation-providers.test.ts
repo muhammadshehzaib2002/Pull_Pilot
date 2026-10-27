@@ -36,7 +36,7 @@ describe.each([
       tool_calls: [{ type: 'function', id: 'read-1', function: { name: 'read_file', arguments: '{"path":"app.ts"}' } }] } }], usage: { prompt_tokens: 100, completion_tokens: 10 } })
       .mockResolvedValueOnce({ model: 'actual', choices: [{ finish_reason: 'stop', message: { content: json } }], usage: { prompt_tokens: 200, completion_tokens: 20 } });
     expect(await new Provider(name === 'OLLAMA' ? '' : 'fixture').analyzeCode(diff, [], undefined, { investigation: tools, onUsage: usage })).toEqual([]);
-    expect(tools.execute).toHaveBeenCalledWith('read_file', { path: 'app.ts' }, expect.any(AbortSignal));
+    expect(tools.execute).toHaveBeenCalledWith('read_file', { path: 'app.ts' }, expect.any(AbortSignal), { maxOutputBytes: 8192 });
     expect(chat.mock.calls[1][0].messages).toEqual(expect.arrayContaining([
       expect.objectContaining({ role: 'assistant', reasoning_content: 'opaque-provider-reasoning' }),
       expect.objectContaining({ role: 'tool', tool_call_id: 'read-1', content: expect.stringContaining('call()') }),

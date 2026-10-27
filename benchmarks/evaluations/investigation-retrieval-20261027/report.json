@@ -1,0 +1,451 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-10-27T07:29:48.054Z",
+  "datasetSha256": "71a109f8f8525192d6c92631eb6a9345c7a79524dc4b934f7e56426570526ad7",
+  "baselineCommit": "ed970eeb014899414bea557e581b7ea374a9cff6",
+  "candidateImplementationSha256": "cd7197554c994c2cad39a446301736be8ff791405d74318dfb659b2c6b7755f9",
+  "scope": "Offline deterministic retrieval trace on frozen 17-PR pilot. For each PR, broad no-match search followed by lines 1-20 of the lexicographically first saved changed source file. Target selection uses paths/availability only. No model, network source fetches or third-party execution. Not a replay of live calls and not bug detection or overall investigation completion.",
+  "frozenPRs": 17,
+  "eligiblePRs": 14,
+  "variants": {
+    "baseline": {
+      "readableTargets": 6,
+      "sourceLookups": 448,
+      "missingLookups": 257
+    },
+    "candidate": {
+      "readableTargets": 14,
+      "sourceLookups": 296,
+      "missingLookups": 0
+    }
+  },
+  "rows": [
+    {
+      "caseId": "2e4da1b47e0df6d4d6095ff4",
+      "snapshotSha256": "ba3886704350d228ae4655dd149f78ffc69a9b4fc5b64d3768c8d8b8db99af80",
+      "target": "clap_derive/src/utils/ty.rs",
+      "variants": {
+        "baseline": {
+          "targetReadable": false,
+          "returnedLines": 0,
+          "searchPartial": true,
+          "searchReasons": [
+            "SOURCE_LIMIT"
+          ],
+          "readReason": "SOURCE_LIMIT",
+          "sourceLookups": 32,
+          "missingLookups": 26
+        },
+        "candidate": {
+          "targetReadable": true,
+          "returnedLines": 20,
+          "searchPartial": true,
+          "searchReasons": [
+            "SEARCH_PARTIAL",
+            "SOURCE_LIMIT"
+          ],
+          "readReason": null,
+          "sourceLookups": 21,
+          "missingLookups": 0
+        }
+      }
+    },
+    {
+      "caseId": "8f7405c3b7dd7fc855c564f5",
+      "snapshotSha256": "9cb91cfc438d7b30a9701d6a40801ce9177d5203081f8dbf1d07e8a955354fc5",
+      "target": "lib/grape/api.rb",
+      "variants": {
+        "baseline": {
+          "targetReadable": true,
+          "returnedLines": 20,
+          "searchPartial": true,
+          "searchReasons": [
+            "SOURCE_LIMIT"
+          ],
+          "readReason": null,
+          "sourceLookups": 32,
+          "missingLookups": 15
+        },
+        "candidate": {
+          "targetReadable": true,
+          "returnedLines": 20,
+          "searchPartial": true,
+          "searchReasons": [
+            "SEARCH_PARTIAL"
+          ],
+          "readReason": null,
+          "sourceLookups": 24,
+          "missingLookups": 0
+        }
+      }
+    },
+    {
+      "caseId": "0071cabb348c9027e839293d",
+      "snapshotSha256": "44b488183d9e60646bf3c60b033b9da800dbfd144bc91d787ed10ba186ae4049",
+      "target": "Slim/App.php",
+      "variants": {
+        "baseline": {
+          "targetReadable": true,
+          "returnedLines": 20,
+          "searchPartial": true,
+          "searchReasons": [
+            "SOURCE_LIMIT"
+          ],
+          "readReason": null,
+          "sourceLookups": 32,
+          "missingLookups": 8
+        },
+        "candidate": {
+          "targetReadable": true,
+          "returnedLines": 20,
+          "searchPartial": true,
+          "searchReasons": [
+            "SEARCH_PARTIAL"
+          ],
+          "readReason": null,
+          "sourceLookups": 24,
+          "missingLookups": 0
+        }
+      }
+    },
+    {
+      "caseId": "dfeb0c9984626b0e38647e71",
+      "snapshotSha256": "4990663433360df9613fc3f73651efc65af8b4304a6e069559066d01e39b705a",
+      "target": "command.go",
+      "variants": {
+        "baseline": {
+          "targetReadable": true,
+          "returnedLines": 20,
+          "searchPartial": true,
+          "searchReasons": [
+            "SOURCE_LIMIT"
+          ],
+          "readReason": null,
+          "sourceLookups": 32,
+          "missingLookups": 8
+        },
+        "candidate": {
+          "targetReadable": true,
+          "returnedLines": 20,
+          "searchPartial": true,
+          "searchReasons": [
+            "SEARCH_PARTIAL",
+            "SOURCE_LIMIT"
+          ],
+          "readReason": null,
+          "sourceLookups": 17,
+          "missingLookups": 0
+        }
+      }
+    },
+    {
+      "caseId": "272865a6d0623f120fe63d43",
+      "snapshotSha256": "abd47ee628464ca8851298b6d8c5701588f6083a0f5d7482ef1dd3b6369abfef",
+      "target": "packages/bench/compile-matrix.ts",
+      "variants": {
+        "baseline": {
+          "targetReadable": true,
+          "returnedLines": 20,
+          "searchPartial": true,
+          "searchReasons": [
+            "SOURCE_LIMIT"
+          ],
+          "readReason": null,
+          "sourceLookups": 32,
+          "missingLookups": 18
+        },
+        "candidate": {
+          "targetReadable": true,
+          "returnedLines": 20,
+          "searchPartial": true,
+          "searchReasons": [
+            "SOURCE_LIMIT"
+          ],
+          "readReason": null,
+          "sourceLookups": 10,
+          "missingLookups": 0
+        }
+      }
+    },
+    {
+      "caseId": "7d352897cd58ca01d371b6e0",
+      "snapshotSha256": "2cf03fcf60b5951c2510d65722155ff4c8d49e5847cdbb018b26f169b821e1cd",
+      "target": "projects/core/koin-core-viewmodel/src/commonTest/kotlin/org/koin/viewmodel/ViewModelQualifiedParamTest.kt",
+      "variants": {
+        "baseline": {
+          "targetReadable": false,
+          "returnedLines": 0,
+          "searchPartial": true,
+          "searchReasons": [
+            "SOURCE_LIMIT"
+          ],
+          "readReason": "SOURCE_LIMIT",
+          "sourceLookups": 32,
+          "missingLookups": 32
+        },
+        "candidate": {
+          "targetReadable": true,
+          "returnedLines": 20,
+          "searchPartial": true,
+          "searchReasons": [
+            "SEARCH_PARTIAL"
+          ],
+          "readReason": null,
+          "sourceLookups": 24,
+          "missingLookups": 0
+        }
+      }
+    },
+    {
+      "caseId": "0f814bdc1a19909efcceb4e6",
+      "snapshotSha256": "77b6e1067a63992aeece1b138c0d57e45d0f47361b12532e63c03b0e85f0321c",
+      "target": null,
+      "variants": {}
+    },
+    {
+      "caseId": "e8de211cfad41345cec8d449",
+      "snapshotSha256": "44e2e0165a5746a4c0a6af3f013f972a4d9bcb506b4a659d915b322059d47144",
+      "target": "lib/grape/router.rb",
+      "variants": {
+        "baseline": {
+          "targetReadable": false,
+          "returnedLines": 0,
+          "searchPartial": true,
+          "searchReasons": [
+            "SOURCE_LIMIT"
+          ],
+          "readReason": "SOURCE_LIMIT",
+          "sourceLookups": 32,
+          "missingLookups": 15
+        },
+        "candidate": {
+          "targetReadable": true,
+          "returnedLines": 20,
+          "searchPartial": true,
+          "searchReasons": [
+            "SEARCH_PARTIAL"
+          ],
+          "readReason": null,
+          "sourceLookups": 24,
+          "missingLookups": 0
+        }
+      }
+    },
+    {
+      "caseId": "f993be88d5f67920992d9d14",
+      "snapshotSha256": "f6b20bd2f924a953af803eef2599f4b5f611124c03a23d194464c9213e554d22",
+      "target": "Slim/Factory/Psr17/NyholmPsr17Factory.php",
+      "variants": {
+        "baseline": {
+          "targetReadable": true,
+          "returnedLines": 20,
+          "searchPartial": true,
+          "searchReasons": [
+            "SOURCE_LIMIT"
+          ],
+          "readReason": null,
+          "sourceLookups": 32,
+          "missingLookups": 13
+        },
+        "candidate": {
+          "targetReadable": true,
+          "returnedLines": 20,
+          "searchPartial": true,
+          "searchReasons": [
+            "SEARCH_PARTIAL"
+          ],
+          "readReason": null,
+          "sourceLookups": 24,
+          "missingLookups": 0
+        }
+      }
+    },
+    {
+      "caseId": "50f9cbd809142d6d88dbac4f",
+      "snapshotSha256": "41356839f4ebdae4e353ef736e210dfe4a771c5ff617ac146feaa3341feda05b",
+      "target": null,
+      "variants": {}
+    },
+    {
+      "caseId": "880df0494987503c3af04fdd",
+      "snapshotSha256": "0a6b5f1fb9a91ce94b4657ee87c4c527df52847ce7800c5a406320632c0b75dc",
+      "target": "src/Serilog/Settings/KeyValuePairs/KeyValuePairSettings.cs",
+      "variants": {
+        "baseline": {
+          "targetReadable": false,
+          "returnedLines": 0,
+          "searchPartial": true,
+          "searchReasons": [
+            "SOURCE_LIMIT"
+          ],
+          "readReason": "SOURCE_LIMIT",
+          "sourceLookups": 32,
+          "missingLookups": 32
+        },
+        "candidate": {
+          "targetReadable": true,
+          "returnedLines": 20,
+          "searchPartial": true,
+          "searchReasons": [
+            "SEARCH_PARTIAL"
+          ],
+          "readReason": null,
+          "sourceLookups": 24,
+          "missingLookups": 0
+        }
+      }
+    },
+    {
+      "caseId": "faa5602b33c9268ac5b71ade",
+      "snapshotSha256": "e62de87ea192186d9f8cca54577502232807e033c39990da3cc356893ac90a87",
+      "target": null,
+      "variants": {}
+    },
+    {
+      "caseId": "a666d080da477fa63384506a",
+      "snapshotSha256": "cd5e73bc40d9e44a155a2f3d79cacc70603465d61430db75dba76786e916aefe",
+      "target": "src/Serilog/Core/Pipeline/ByReferenceStringComparer.cs",
+      "variants": {
+        "baseline": {
+          "targetReadable": false,
+          "returnedLines": 0,
+          "searchPartial": true,
+          "searchReasons": [
+            "SOURCE_LIMIT"
+          ],
+          "readReason": "SOURCE_LIMIT",
+          "sourceLookups": 32,
+          "missingLookups": 15
+        },
+        "candidate": {
+          "targetReadable": true,
+          "returnedLines": 20,
+          "searchPartial": true,
+          "searchReasons": [
+            "SEARCH_PARTIAL"
+          ],
+          "readReason": null,
+          "sourceLookups": 24,
+          "missingLookups": 0
+        }
+      }
+    },
+    {
+      "caseId": "2b81072d74daa1cdfb7d6144",
+      "snapshotSha256": "7586c250a9188c1ca26838505bfba581ec3ca8ae7f67d036b313a642be65f065",
+      "target": "src/flask/app.py",
+      "variants": {
+        "baseline": {
+          "targetReadable": true,
+          "returnedLines": 20,
+          "searchPartial": true,
+          "searchReasons": [
+            "SOURCE_LIMIT"
+          ],
+          "readReason": null,
+          "sourceLookups": 32,
+          "missingLookups": 20
+        },
+        "candidate": {
+          "targetReadable": true,
+          "returnedLines": 20,
+          "searchPartial": true,
+          "searchReasons": [
+            "SOURCE_LIMIT"
+          ],
+          "readReason": null,
+          "sourceLookups": 8,
+          "missingLookups": 0
+        }
+      }
+    },
+    {
+      "caseId": "79e9729f1439daf72760eaac",
+      "snapshotSha256": "a4d9be0dc64fb7f135bd1fa3a0b2cce5fac123bf32574fb72037b9962038acc2",
+      "target": "src/flask/sansio/app.py",
+      "variants": {
+        "baseline": {
+          "targetReadable": false,
+          "returnedLines": 0,
+          "searchPartial": true,
+          "searchReasons": [
+            "SOURCE_LIMIT"
+          ],
+          "readReason": "SOURCE_LIMIT",
+          "sourceLookups": 32,
+          "missingLookups": 12
+        },
+        "candidate": {
+          "targetReadable": true,
+          "returnedLines": 20,
+          "searchPartial": true,
+          "searchReasons": [
+            "SEARCH_PARTIAL"
+          ],
+          "readReason": null,
+          "sourceLookups": 24,
+          "missingLookups": 0
+        }
+      }
+    },
+    {
+      "caseId": "cea7ada0edec5ade7d0572c6",
+      "snapshotSha256": "29797deb93594c83c48263530c212666ab93d62ed823abbe28ba86d1748d72e0",
+      "target": "projects/compose/koin-compose-navigation3/src/androidMain/kotlin/org/koin/androidx/compose/navigation3/ComponentCallbacksExt.kt",
+      "variants": {
+        "baseline": {
+          "targetReadable": false,
+          "returnedLines": 0,
+          "searchPartial": true,
+          "searchReasons": [
+            "SOURCE_LIMIT"
+          ],
+          "readReason": "SOURCE_LIMIT",
+          "sourceLookups": 32,
+          "missingLookups": 11
+        },
+        "candidate": {
+          "targetReadable": true,
+          "returnedLines": 20,
+          "searchPartial": true,
+          "searchReasons": [
+            "SEARCH_PARTIAL"
+          ],
+          "readReason": null,
+          "sourceLookups": 24,
+          "missingLookups": 0
+        }
+      }
+    },
+    {
+      "caseId": "3d141782e8624c1fff281500",
+      "snapshotSha256": "1c11f51e28edeade44061c16964b3e879537c94bd0aca4793fb7d56b620efe9a",
+      "target": "clap_derive/src/attr.rs",
+      "variants": {
+        "baseline": {
+          "targetReadable": false,
+          "returnedLines": 0,
+          "searchPartial": true,
+          "searchReasons": [
+            "SOURCE_LIMIT"
+          ],
+          "readReason": "SOURCE_LIMIT",
+          "sourceLookups": 32,
+          "missingLookups": 32
+        },
+        "candidate": {
+          "targetReadable": true,
+          "returnedLines": 20,
+          "searchPartial": true,
+          "searchReasons": [
+            "SEARCH_PARTIAL"
+          ],
+          "readReason": null,
+          "sourceLookups": 24,
+          "missingLookups": 0
+        }
+      }
+    }
+  ],
+  "withoutEligibleSavedChangedSource": 3
+}

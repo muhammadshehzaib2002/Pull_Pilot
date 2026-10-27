@@ -37,4 +37,18 @@ test('edited source and cancellation reject safely',async()=>{
  const snapshot=fixture();snapshot.contents['src/pay.ts']='newer source';assert.throws(()=>snapshotSource(snapshot),/Invalid frozen source/);
  const stopped=new AbortController();stopped.abort();await assert.rejects(trialContext({snapshot:fixture(),backend,config:config(),variant:'investigation',signal:stopped.signal}));
 });
+
+test('frozen missing bodies remain disclosed without starving available changed-file reads',async()=>{
+ const snapshot=fixture();
+ for(let i=0;i<40;i++)snapshot.inventory.push({path:`a${i}.ts`,blobSha:'c'.repeat(40),size:10,mode:'100644'});
+ snapshot.availability.missingSourceFiles=40;
+ const source=snapshotSource(snapshot),signal=new AbortController().signal;
+ const tools=investigationForGroup({snapshot,backend,source,ignore:['private.ts'],signal});
+ const result=await tools.execute('search_code',{query:'pay'},signal);
+ const data=JSON.parse(result.content).data;
+ assert.ok(data.matches.some(m=>m.path==='src/pay.ts'));
+ assert.equal(data.unavailableFiles,40);assert.equal(result.partial,true);assert.equal(source.counters.missingReads,0);
+ const read=await tools.execute('read_file',{path:'src/pay.ts',startLine:1,endLine:1},signal);
+ assert.match(read.content,/export const pay = 2/);
+});
 module.exports={fixture,backend};

@@ -28,6 +28,15 @@ test('workspace tools read bounded current source but stop when the working tree
   write(f.root, { 'caller.py': 'changed while reviewing\n' });
   await assert.rejects(() => tools.beforeTurn(), /Working tree changed/);
 });
+
+test('local broad search prioritizes the changed file over unrelated paths', async t => {
+ const initial=Object.fromEntries(Array.from({length:40},(_,i)=>[`a${i}.ts`,'const unrelated = 1;\n']));
+ const f=prepare(t,{...initial,'zz.ts':'export const value = 1;\n'});
+ write(f.root,{'zz.ts':'export const value = verifyPayment();\n'});
+ const tools=createLocalInvestigation({...f,collected:git.workspaceDiff(f.root)}).forGroup();
+ const result=await tools.execute('search_code',{query:'verifyPayment'},new AbortController().signal);
+ assert.equal(JSON.parse(result.content).data.matches[0].path,'zz.ts');
+});
 test('commit tools never read sensitive, ignored or symlinked source', async t => {
   const f = prepare(t); write(f.root, { 'secrets.json': 'PRIVATE_KEY', 'private/caller.py': 'PRIVATE_CODE' });
   commitAll(f.root, 'sensitive fixture');

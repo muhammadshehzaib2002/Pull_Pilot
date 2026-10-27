@@ -16,9 +16,11 @@ export interface InvestigationToolResult {
   isError?: boolean;
   partial?: boolean;
   reason?: InvestigationReason;
+  reasons?: InvestigationReason[];
 }
+export interface InvestigationToolBudget { maxOutputBytes: number }
 export interface InvestigationOptions {
-  execute(name: string, input: unknown, signal: AbortSignal): Promise<InvestigationToolResult>;
+  execute(name: string, input: unknown, signal: AbortSignal, budget?: InvestigationToolBudget): Promise<InvestigationToolResult>;
   /** Encrypted per-group receipts, supplied by the hosted worker only. */
   checkpoint<T>(step: string, run: () => Promise<T>): Promise<T>;
   beforeTurn(): Promise<void>;

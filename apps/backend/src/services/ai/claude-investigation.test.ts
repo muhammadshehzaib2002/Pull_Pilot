@@ -58,6 +58,21 @@ describe('hosted Claude investigation loop', () => {
     expect(create.mock.calls[4][0].tool_choice).toEqual({ type: 'none' });
     expect(o.onComplete).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'PARTIAL', reasons: ['TURN_LIMIT'] }));
   });
+  it('passes remaining output space to later tools so useful smaller results survive', async () => {
+    const o = options(); let count = 0;
+    o.value.execute = vi.fn(async (_name, _args, _signal, budget) => {
+      count++;
+      if (count <= 3) { expect(budget?.maxOutputBytes).toBe(8192); return { content: 'x'.repeat(7800) }; }
+      expect(budget?.maxOutputBytes).toBe(600);
+      return { content: 'USEFUL_FINAL_EXCERPT' };
+    });
+    create.mockResolvedValueOnce({ stop_reason: 'tool_use', content: Array.from({ length: 4 }, (_, i) => ({ type: 'tool_use', id: `page-${i}`, name: 'read_file', input: { path: 'caller.ts' } })) })
+      .mockResolvedValueOnce(final());
+    await new ClaudeProvider('fixture').analyzeCode(diff, [], undefined, { investigation: o.value });
+    expect(count).toBe(4);
+    expect(JSON.stringify(create.mock.calls[1][0].messages)).toContain('USEFUL_FINAL_EXCERPT');
+    expect(o.onComplete).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'COMPLETE', reasons: [] }));
+  });
   it('marks the exact tool-call limit partial and never executes an oversized batch', async () => {
     const o = options();
     const batch = (n: number) => ({ stop_reason: 'tool_use', content: Array.from({ length: n }, (_, i) => ({ type: 'tool_use', id: `tool-${i}`, name: 'read_file', input: { path: 'caller.ts' } })) });

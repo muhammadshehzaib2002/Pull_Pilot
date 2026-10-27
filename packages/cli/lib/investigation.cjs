@@ -42,7 +42,9 @@ function createLocalInvestigation({ backend, root, collected, aiprConfig, signal
     return tree;
   }
   const { createRepositoryInvestigationTools } = backend('services/review-investigation-tools.js');
+  const { DiffFilterService } = backend('services/diff-filter.service.js');
   const execute = createRepositoryInvestigationTools({ snapshot, ignore: aiprConfig.ignore, beforeRead: verify,
+    preferredPaths: DiffFilterService.splitDiffByFile(collected.diff).map(chunk => chunk.filename),
     getTree: inventory,
     getFileContent: async relative => {
       const file = byPath.get(relative);

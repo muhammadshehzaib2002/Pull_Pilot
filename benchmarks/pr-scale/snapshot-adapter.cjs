@@ -28,7 +28,7 @@ function snapshotSource(snapshot) {
   const file=snapshot.inventory.find(f=>f.blobSha===blob&&snapshot.contents[f.path]!==undefined);
   if(!file){counters.sourceReads++;counters.missingReads++;return null;}
   const value=await getFileContent(o,r,file.path,snapshot.headSha,signal);return Buffer.byteLength(value)>maxBytes?null:value;}};
- return {github,owner,repo,counters};
+ return {github,owner,repo,counters,knownUnavailablePaths:snapshot.inventory.filter(file=>!Object.hasOwn(snapshot.contents,file.path)).map(file=>file.path)};
 }
 function preparedContext(snapshot,backend,config) {
  const ignored=require('picomatch')(config.ignore,{dot:true});
@@ -57,7 +57,8 @@ async function trialContext({snapshot,backend,variant,config,signal,source:provi
 }
 function investigationForGroup({snapshot,backend,source,ignore,signal,onReport}) {
  const {createReviewInvestigationTools}=backend('services/review-investigation-tools.js');
- const execute=source.investigationExecute??=createReviewInvestigationTools({github:source.github,owner:source.owner,repo:source.repo,headSha:snapshot.headSha,ignore,beforeRead:async()=>{signal.throwIfAborted();}});
+ const execute=source.investigationExecute??=createReviewInvestigationTools({github:source.github,owner:source.owner,repo:source.repo,headSha:snapshot.headSha,ignore,preferredPaths:snapshot.changedPaths,
+  knownUnavailablePaths:source.knownUnavailablePaths,beforeRead:async()=>{signal.throwIfAborted();}});
  const checkpoints=new Map();
  return {execute,beforeTurn:async()=>{signal.throwIfAborted();},checkpoint:async(step,operation)=>{
   if(!checkpoints.has(step))checkpoints.set(step,await operation());return checkpoints.get(step);},onComplete:onReport};
