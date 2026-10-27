@@ -17,17 +17,20 @@ function execArgs({model,schema}){
  return ['exec','--ignore-user-config','--ignore-rules','--ephemeral','--skip-git-repo-check','--json','--color','never',
   '--model',model,'--output-schema',schema,...settings().flatMap(value=>['-c',value]),'-'];
 }
-function launch(binary,args,{env=subscriptionEnv(),cwd,input,timeoutMs=180000}={},execute=execFile){
+function launch(binary,args,{env=subscriptionEnv(),cwd,input,timeoutMs=180000,signal}={},execute=execFile){
  return new Promise(resolve=>{
   let timer,expired=false;
-  const child=execute(binary,args,{cwd,env,encoding:'utf8',windowsHide:true,maxBuffer:8*1024*1024},(error,stdout='',stderr='')=>{
-   clearTimeout(timer);resolve({exitCode:error?Number.isInteger(error.code)?error.code:1:0,expired,stdout,stderr});
-  });
-  if(input!==undefined){child.stdin.on('error',()=>{});child.stdin.end(input);}
-  timer=setTimeout(()=>{expired=true;if(!Number.isSafeInteger(child.pid)||child.pid<1)return;
+  if(signal?.aborted)return resolve({exitCode:1,expired:true,stdout:'',stderr:''});
+  const stop=()=>{expired=true;if(!Number.isSafeInteger(child.pid)||child.pid<1)return;
    if(process.platform==='win32')execFile('taskkill',['/PID',String(child.pid),'/T','/F'],{windowsHide:true},()=>{});
    else child.kill('SIGKILL');
-  },timeoutMs);
+  };
+  const child=execute(binary,args,{cwd,env,encoding:'utf8',windowsHide:true,maxBuffer:8*1024*1024},(error,stdout='',stderr='')=>{
+   clearTimeout(timer);signal?.removeEventListener('abort',stop);resolve({exitCode:error?Number.isInteger(error.code)?error.code:1:0,expired,stdout,stderr});
+  });
+  if(input!==undefined){child.stdin.on('error',()=>{});child.stdin.end(input);}
+  timer=setTimeout(stop,timeoutMs);
+  signal?.addEventListener('abort',stop,{once:true});if(signal?.aborted)stop();
  });
 }
 function failure(reason,usage=[]){return Object.assign(Error(reason),{reason,usage});}

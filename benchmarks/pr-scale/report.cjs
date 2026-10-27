@@ -39,7 +39,7 @@ function score(lock,run,labels=null){
    judgments.set(item.findingId,item);
   }
  }
- const eligible=run.qualityEligible===true&&run.cohort.mode==='live'&&run.results.every(r=>r.simulated===false);
+ const eligible=run.qualityEligible===true&&['live','subscription'].includes(run.cohort.mode)&&run.results.every(r=>r.simulated===false);
  const independentDeclared=Boolean(labels?.blinded&&labels.reviewers?.length>=2);
  function aggregate(planned){
   const results=planned.map(p=>run.results.find(r=>r.caseId===p.caseId&&r.variant===p.variant)).filter(Boolean);

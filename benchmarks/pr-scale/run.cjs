@@ -21,8 +21,9 @@ function mockProvider(backend) {
  }('');
 }
 function runnerHash(){return sha(fs.readdirSync(__dirname).filter(n=>n.endsWith('.cjs')&&!n.endsWith('.test.cjs')).sort().map(n=>[n,sha(fs.readFileSync(path.join(__dirname,n)))]));}
-async function runPaired({lock,store,out,backend,provider,mode='mock',model='mock:no-model',providerName='MOCK',maxRequests=10,maxCases=50,timeoutMs=180000,rates=null,maxUsd=null,implementationSha256='test',sourceFactory,sourceRecipe='frozen-json-v1',priorRun,precedingSpend=null,maxRequestSpendUsd=null}) {
- validateLock(lock);if(!['plan','mock','live'].includes(mode))throw new Error('Invalid run mode');
+async function runPaired({lock,store,out,backend,provider,mode='mock',model='mock:no-model',providerName='MOCK',maxRequests=10,maxCases=50,timeoutMs=180000,rates=null,maxUsd=null,implementationSha256='test',sourceFactory,sourceRecipe='frozen-json-v1',priorRun,precedingSpend=null,maxRequestSpendUsd=null,subscription=null}) {
+ validateLock(lock);if(!['plan','mock','live','subscription'].includes(mode))throw new Error('Invalid run mode');
+ if(mode==='subscription'&&(!provider||providerName!=='CODEX_PLAN'||subscription?.authentication!=='chatgpt'||subscription.apiKeyFallback!==false||rates!==null||maxUsd!==null))throw new Error('Subscription evaluation requires a ChatGPT-only Codex adapter without API pricing');
  if(!Number.isSafeInteger(maxRequests)||maxRequests<1||!Number.isSafeInteger(maxCases)||maxCases<1)throw new Error('Invalid benchmark limits');
  if(maxRequestSpendUsd!==null&&(!Number.isFinite(maxRequestSpendUsd)||maxRequestSpendUsd<=0))throw new Error('Invalid per-request spend reservation');
  if(mode==='live'&&(!provider||!rates||!Number.isFinite(maxUsd)||maxUsd<=0))throw new Error('Live evaluation requires explicit provider, rates and spend threshold');
@@ -32,10 +33,11 @@ async function runPaired({lock,store,out,backend,provider,mode='mock',model='moc
  const cohort={datasetSha256:lock.datasetSha256,runnerSha256:runnerHash(),implementationSha256,lockfileSha256:sha(fs.readFileSync(path.join(root,'package-lock.json'))),mode,providerName,model,contextRecipe:'prepared-v1',sourceRecipe,rules:'builtin-on-no-dashboard',timeoutMs,pricing:rates,config,
   spendPolicy:'full-input-no-cache-discount-upper-bound-v1',precedingSpend,...(priorRun?{continuationOf:{runId:priorRun.id,cohortHash:priorRun.cohortHash}}:{})};
  if(maxRequestSpendUsd!==null)cohort.maxRequestSpendUsd=maxRequestSpendUsd;
+ if(mode==='subscription')cohort.subscription=subscription;
  const cohortHash=sha(cohort),selected=lock.cases.slice(0,maxCases);
  const planned=selected.flatMap((item,index)=>(index%2?['investigation','baseline']:['baseline','investigation']).map(variant=>({caseId:item.id,variant,snapshotSha256:item.snapshotSha256,language:item.language})));
  const runFile=path.join(out,'run.json');fs.mkdirSync(out,{recursive:true});
- let run=fs.existsSync(runFile)?read(runFile):{schemaVersion:1,id:crypto.randomUUID(),cohort,cohortHash,startedAt:new Date().toISOString(),planned,requestsChargedUpperBound:0,results:[],scope:'Paired review core over frozen source: baseline prepared context versus production discovery plus bounded investigation. No queues, GitHub delivery or customer data.',qualityEligible:mode==='live'&&!precedingSpend};
+ let run=fs.existsSync(runFile)?read(runFile):{schemaVersion:1,id:crypto.randomUUID(),cohort,cohortHash,startedAt:new Date().toISOString(),planned,requestsChargedUpperBound:0,results:[],scope:'Paired review core over frozen source: baseline prepared context versus production discovery plus bounded investigation. No queues, GitHub delivery or customer data.',qualityEligible:['live','subscription'].includes(mode)&&!precedingSpend};
  if(priorRun&&!fs.existsSync(runFile)){
   if(sha(priorRun.cohort)!==priorRun.cohortHash||['implementationSha256','lockfileSha256','mode','providerName','model','contextRecipe','rules','timeoutMs','pricing','config'].some(key=>sha(priorRun.cohort[key])!==sha(cohort[key])))throw new Error('Continuation changes review inputs, model or production implementation');
   const financialLedger=value=>value?Object.fromEntries(['runId','cohortHash','upperBoundUsd','approvedTotalUsd','evidenceFile'].map(key=>[key,value[key]])):null;
@@ -117,7 +119,9 @@ async function runPaired({lock,store,out,backend,provider,mode='mock',model='moc
    result.findings=deduplicate(bindFindingAnchors([...modelFindings,...scan.findings],filtered.filteredDiff));
    result.status=plan.groups.length?'COMPLETE':'SKIPPED';
    if(result.coverage.status!=='COMPLETE'||scan.checks.some(c=>c.status==='DEGRADED'))result.status='PARTIAL';
-  }catch(error){result.status=error instanceof BudgetStop?'BUDGET_STOP':'ERROR';result.reason=error.reason??'BENCHMARK_CASE_ERROR';if(Number.isInteger(error.status)&&error.status>=400&&error.status<=599)result.httpStatus=error.status;if(error instanceof BudgetStop)run.stopReason=error.reason;}
+  }catch(error){result.status=error instanceof BudgetStop?'BUDGET_STOP':'ERROR';result.reason=error.reason??'BENCHMARK_CASE_ERROR';if(Number.isInteger(error.status)&&error.status>=400&&error.status<=599)result.httpStatus=error.status;if(error instanceof BudgetStop)run.stopReason=error.reason;
+   if(mode==='subscription'&&(/^CODEX_/.test(result.reason)||['ai-request-unconfirmed','ai-timeout'].includes(result.reason)))run.stopReason=result.reason;
+  }
   result.durationMs=performance.now()-started;result.costUsd=estimateCost(result.usage,rates);result.spendUpperBoundUsd=resultSpendBound(result,rates);save();if(run.stopReason)break;
  }
  run.status=!run.stopReason&&run.results.length===run.planned.length?'FINISHED':'PARTIAL';run.finishedAt=new Date().toISOString();save();return run;

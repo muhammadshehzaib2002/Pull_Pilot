@@ -1,0 +1,15 @@
+{
+  "type": "object", "additionalProperties": false,
+  "required": ["action", "review", "calls"],
+  "properties": {
+    "action": {"type": "string", "enum": ["review", "tools"]},
+    "review": {"type": ["string", "null"], "description": "Final schemaVersion 2 findings JSON, encoded as a string; null when requesting tools."},
+    "calls": {"type": "array", "maxItems": 12, "items": {
+      "type": "object", "additionalProperties": false, "required": ["name", "arguments"],
+      "properties": {
+        "name": {"type": "string", "enum": ["find_files", "search_code", "read_file"]},
+        "arguments": {"type": "string", "description": "JSON object of arguments matching the supplied tool schema."}
+      }
+    }}
+  }
+}

@@ -17,6 +17,17 @@ test('paired mock trials exercise the real investigation loop but are never AI q
  assert.equal(result.requestsChargedUpperBound,3);assert.ok(result.results.every(r=>r.usage.length===0&&r.simulated));
  const count=result.results.length;const resumed=await runPaired({...f,mode:'mock',maxRequests:6});assert.equal(resumed.results.length,count);
 });
+
+test('subscription mode requires explicit ChatGPT-only transport and stops on allowance errors',async t=>{
+ const f=fixture(t);let calls=0;const provider={analyzeCode:async()=>{calls++;throw Object.assign(Error('buffer'),{reason:'CODEX_ALLOWANCE_BUFFER'});}};
+ await assert.rejects(runPaired({...f,mode:'subscription',provider}),/ChatGPT-only/);
+ const run=await runPaired({...f,mode:'subscription',providerName:'CODEX_PLAN',model:'gpt-6.1-sol',provider,
+  subscription:{authentication:'chatgpt',apiKeyFallback:false}});
+ assert.equal(calls,1);assert.equal(run.stopReason,'CODEX_ALLOWANCE_BUFFER');assert.equal(run.status,'PARTIAL');
+ assert.equal(run.results.length,1);assert.equal(run.results[0].simulated,false);assert.equal(run.results[0].costUsd,null);
+ await assert.rejects(runPaired({...f,out:path.join(f.store,'priced'),mode:'subscription',provider,providerName:'CODEX_PLAN',
+  subscription:{authentication:'chatgpt',apiKeyFallback:false},maxUsd:1}),/without API pricing/);
+});
 test('request reservations stop before another model dispatch and disclose unattempted work',async t=>{
  const f=fixture(t);let calls=0;const provider=mockProvider(backend),wrapped={analyzeCode:async(...args)=>{calls++;return provider.analyzeCode(...args);}};
  const run=await runPaired({...f,provider:wrapped,maxRequests:1});assert.equal(calls,1);assert.equal(run.status,'PARTIAL');assert.equal(run.stopReason,'REQUEST_BUDGET');assert.equal(run.planned.length,2);assert.equal(run.results.length,1);
