@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { validateReviewEvidence } from './review-evidence-validation';
+import { reviewSourceIndex, validateReviewEvidence } from './review-evidence-validation';
 import { contextPromptBundle, type ReviewContext } from './context-prompt';
 import { normalizeSuggestions, normalizeStoredSuggestions } from './finding-taxonomy';
 import { deduplicate } from './finding-dedup.service';
 import { normalizeAiError } from './ai-request-policy';
+import { reviewEvidenceReferences } from './review-evidence-references';
 
 const diff = 'diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -1,2 +1,2 @@\n-guard();\n+unsafe();\n same();';
 const citation = { path: 'a.ts', side: 'after', lineNumber: 1, text: 'unsafe();' };
@@ -14,6 +15,54 @@ function check(value = finding(), context?: ReviewContext) {
 }
 
 describe('versioned review evidence', () => {
+  it('resolves an after citation to an exact supplied head line without inventing a changed anchor', () => {
+    const context: ReviewContext = { files: [], droppedPaths: [], treeTruncated: false, incomplete: false,
+      changedSource: [{ path: 'a.ts', startLine: 70, endLine: 70, totalLines: 100, content: 'handleCallback(token);' }] };
+    const index = reviewSourceIndex(diff, context, 60000);
+    const reference = index.resolve({ path: 'a.ts', side: 'after', lineNumber: 70, text: 'handleCallback(token);' });
+    expect(reference).toMatchObject({ path: 'a.ts', side: 'head', lineNumber: 70 });
+    expect(index.isChanged(reference)).toBe(false);
+    const value = finding(); value.evidence.references.push({ path: 'a.ts', side: 'after', lineNumber: 70, text: 'handleCallback(token);' });
+    expect(check(value, context)[0]?.references).toHaveLength(2);
+  });
+  it('resolves a head citation to the same actually added diff line', () => {
+    const index = reviewSourceIndex(diff, undefined, 60000);
+    const reference = index.resolve({ ...citation, side: 'head' });
+    expect(reference.side).toBe('after'); expect(index.isChanged(reference)).toBe(true);
+  });
+  it('does not alias pre-change or unrelated context citations to head source', () => {
+    const context: ReviewContext = { files: [{ path: 'caller.ts', content: 'call();', reasons: ['caller'], hops: 1 }],
+      droppedPaths: [], treeTruncated: false, incomplete: false,
+      changedSource: [{ path: 'a.ts', startLine: 70, endLine: 70, totalLines: 100, content: 'handleCallback(token);' }] };
+    const index = reviewSourceIndex(diff, context, 60000);
+    for (const reference of [
+      { path: 'a.ts', side: 'before', lineNumber: 70, text: 'handleCallback(token);' },
+      { path: 'caller.ts', side: 'after', lineNumber: 1, text: 'call();' },
+      { path: 'a.ts', side: 'after', lineNumber: 71, text: 'handleCallback(token);' },
+      { path: 'a.ts', side: 'after', lineNumber: 70, text: 'inventedCall();' },
+    ]) expect(() => index.resolve(reference)).toThrowError(expect.objectContaining({ validationCode: 'reference-not-supplied' }));
+  });
+  it('rejects contradictory head and after source at the same post-change coordinate', () => {
+    const context: ReviewContext = { files: [], droppedPaths: [], treeTruncated: false, incomplete: false,
+      changedSource: [{ path: 'a.ts', startLine: 1, endLine: 1, totalLines: 2, content: 'different();' }] };
+    const index = reviewSourceIndex(diff, context, 60000);
+    expect(() => index.resolve(citation)).toThrowError(expect.objectContaining({ validationCode: 'reference-not-supplied' }));
+    expect(() => index.resolve({ ...citation, side: 'head', text: 'different();' })).toThrow();
+    const id = [...reviewEvidenceReferences(diff).values()].find(reference => reference.side === 'after')!.id;
+    expect(() => index.resolve({ id })).toThrow();
+  });
+  it('preserves previously valid head provenance when both supplied forms agree', () => {
+    const context: ReviewContext = { files: [], droppedPaths: [], treeTruncated: false, incomplete: false,
+      changedSource: [{ path: 'a.ts', startLine: 1, endLine: 1, totalLines: 2, content: 'unsafe();' }] };
+    const index = reviewSourceIndex(diff, context, 60000);
+    expect(index.resolve({ ...citation, side: 'head' }).side).toBe('head');
+    expect(index.resolve(citation).side).toBe('after');
+  });
+  it('does not accept a post-change line outside the rendered source budget', () => {
+    const context: ReviewContext = { files: [], droppedPaths: [], treeTruncated: false, incomplete: false,
+      changedSource: [{ path: 'a.ts', startLine: 70, endLine: 70, totalLines: 100, content: 'handleCallback(token);' }] };
+    expect(() => reviewSourceIndex(diff, context, 0).resolve({ path: 'a.ts', side: 'after', lineNumber: 70, text: 'handleCallback(token);' })).toThrow();
+  });
   it('exposes only a fixed diagnostic code and retains it through provider normalization', () => {
     const value = finding(); value.evidence.references[0].text = 'PRIVATE_SOURCE_VALUE';
     let rejected: unknown;

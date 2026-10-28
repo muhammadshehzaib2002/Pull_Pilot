@@ -7,6 +7,9 @@ import { reviewEvidenceReferences } from './review-evidence-references';
 
 const invalid = (code: ReviewValidationCode): never => { throw new AiRequestError('ai-invalid-response', 'AI', undefined, code); };
 const key = (path: string, side: string, line: number) => JSON.stringify([path, side, line]);
+// Diff "after" and numbered "head" excerpts describe the same post-change file.
+// Keep before/context namespaces separate and retain the actual supplied side.
+const sourceKey = (path: string, side: string, line: number) => key(path, side === 'head' ? 'after' : side, line);
 const hash = (line: string) => createHash('sha256').update(line).digest('hex');
 const safePath = (path: string) => Boolean(path) && path.length <= 1024 && !path.startsWith('/') &&
   !/[\\\x00-\x1f]/.test(path) && !path.split('/').some(part => part === '..' || part === '.');
@@ -16,13 +19,16 @@ export function reviewSourceIndex(diff: string, context: ReviewContext | undefin
   extraSources: import('./context-prompt').SuppliedSource[] = []) {
   const catalog = reviewEvidenceReferences(diff);
   const lines = new Map<string, string>();
+  const suppliedSides = new Map<string, Set<FindingEvidence['references'][number]['side']>>();
   const changed = new Set<string>();
   const ambiguous = new Set<string>();
-  const add = (path: string, side: string, number: number, text: string, isChanged = false) => {
+  const add = (path: string, side: FindingEvidence['references'][number]['side'], number: number, text: string, isChanged = false) => {
     if (!safePath(path) || !Number.isSafeInteger(number) || number < 1) return;
-    const id = key(path, side, number), normalized = text.trim();
+    const id = sourceKey(path, side, number), normalized = text.trim();
     if (lines.has(id) && lines.get(id) !== normalized) ambiguous.add(id);
     lines.set(id, normalized);
+    if (!suppliedSides.has(id)) suppliedSides.set(id, new Set());
+    suppliedSides.get(id)!.add(side);
     if (isChanged) changed.add(id);
   };
   for (const chunk of DiffFilterService.splitDiffByFile(diff)) {
@@ -49,17 +55,21 @@ export function reviewSourceIndex(diff: string, context: ReviewContext | undefin
       if (Object.keys(r).length !== 1 || typeof r.id !== 'string' || !/^e1_[a-f0-9]{32}$/.test(r.id)) return invalid('reference-shape');
       const resolved = catalog.get(r.id);
       if (!resolved) return invalid('reference-not-supplied');
+      if (ambiguous.has(sourceKey(resolved.path, resolved.side, resolved.lineNumber))) return invalid('reference-not-supplied');
       return { path: resolved.path, side: resolved.side, lineNumber: resolved.lineNumber, sourceLineHash: hash(resolved.text.trim()) };
     }
     if (typeof r.path !== 'string' || !safePath(r.path) || !Number.isSafeInteger(r.lineNumber) ||
         !['before', 'after', 'head', 'context'].includes(String(r.side)) ||
         typeof r.text !== 'string' || !r.text.trim() || r.text.length > 1024) return invalid('reference-shape');
-    const id = key(r.path, String(r.side), r.lineNumber as number);
+    const id = sourceKey(r.path, String(r.side), r.lineNumber as number);
     if (ambiguous.has(id) || lines.get(id) !== r.text.trim()) return invalid('reference-not-supplied');
-    return { path: r.path, side: r.side as FindingEvidence['references'][number]['side'],
+    const requestedSide = r.side as FindingEvidence['references'][number]['side'];
+    const actualSides = suppliedSides.get(id)!;
+    const side = actualSides.has(requestedSide) ? requestedSide : actualSides.has('after') ? 'after' : 'head';
+    return { path: r.path, side,
       lineNumber: r.lineNumber as number, sourceLineHash: hash(r.text.trim()) };
   };
-  return { resolve, isChanged: (ref: FindingEvidence['references'][number]) => changed.has(key(ref.path, ref.side, ref.lineNumber)) };
+  return { resolve, isChanged: (ref: FindingEvidence['references'][number]) => changed.has(sourceKey(ref.path, ref.side, ref.lineNumber)) };
 }
 
 /** Legacy responses remain compatible; declared v2 must carry valid evidence.
