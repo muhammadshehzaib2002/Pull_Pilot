@@ -17,3 +17,8 @@ REMEDIATION POSTCONDITIONS:
 - An unsupported hypothetical input is not a defect merely because a defensive remedy can be written. If unseen APIs or requirements determine the fix, give a bounded behavioral recommendation for manual review instead of inventing replacement code.
 - If you cannot establish a code example preserves the required behavior, omit the example and describe the behavior to restore. Retain a supported defect even when its implementation fix is uncertain. Do not present an unverified fallback as safe; an empty result, swallowed exception or skipped side effect can violate the contract despite avoiding a crash.
 `;
+
+/** Security patterns real reviews missed; a changed line introducing one is reportable from its own semantics. */
+export const REVIEW_SECURITY_CHECKS = `
+OFTEN-MISSED SECURITY DEFECTS: secrets or personal data logged or returned; untrusted data built into SQL, shell, paths or templates; path checks without normalization or "\\" handling; authorizing one tenant or resource but using another; reused one-time nonces or codes; wrapping unsigned subtraction or unchecked length sums; predictable randomness for security. Trust-boundary input is attacker-controlled, so a changed line introducing one is reportable without the full caller chain.
+`;

@@ -49,8 +49,9 @@ async function withGroupTimeout<T>(limitMs: number, outer: AbortSignal | undefin
 
 /** Sequential dispatch bounds provider pressure; each receipt survives queue replay.
  * A group with a final AI failure is disclosed as FAILED and later groups still run. */
-export async function runGroupedReview(input: GroupedReviewInput): Promise<{ findings: AiSuggestion[]; coverage: ReviewCoverage }> {
+export async function runGroupedReview(input: GroupedReviewInput): Promise<{ findings: AiSuggestion[]; possible: AiSuggestion[]; coverage: ReviewCoverage }> {
   const coverage = coverageForPlan(input.plan);
+  const possibleFindings: AiSuggestion[] = [];
   const publish = () => input.onCoverage(JSON.parse(JSON.stringify(coverage)));
   await input.beforeGroup();
   await publish();
@@ -76,11 +77,12 @@ export async function runGroupedReview(input: GroupedReviewInput): Promise<{ fin
     try {
       const resolved = input.resolvedRules?.[group.id];
       if (input.resolvedRules && !resolved) throw new Error('Saved per-file rules are unavailable; start a new review');
-      const result = await runPaidReviewStep<AiSuggestion[] | { findings: AiSuggestion[]; investigation?: InvestigationReport; verification?: FindingVerificationReport; additionalReview?: AdditionalReviewReport }>(input.jobId, stage, () => withGroupTimeout(Math.min(groupTimeoutMs, remainingMs), input.options?.signal, async signal => {
+      const result = await runPaidReviewStep<AiSuggestion[] | { findings: AiSuggestion[]; possible?: AiSuggestion[]; investigation?: InvestigationReport; verification?: FindingVerificationReport; additionalReview?: AdditionalReviewReport }>(input.jobId, stage, () => withGroupTimeout(Math.min(groupTimeoutMs, remainingMs), input.options?.signal, async signal => {
         const investigation = input.investigationForGroup?.(group.id);
         let report: InvestigationReport | undefined;
         let verification: FindingVerificationReport | undefined;
         let additionalReview: AdditionalReviewReport | undefined;
+        let possible: AiSuggestion[] = [];
         const otherChanges = otherChangesForGroup(input.plan, group);
         const projectConventions = input.discoveredRules?.length ? formatConventions(input.discoveredRules, group.paths) : '';
         const options = { ...input.options, signal, ...(otherChanges ? { otherChanges } : {}), ...(resolved ? { reviewGuidance: resolved.guidance } : {}),
@@ -93,6 +95,7 @@ export async function runGroupedReview(input: GroupedReviewInput): Promise<{ fin
             coverage.findingVerifications = [...(coverage.findingVerifications ?? []).filter(item => item.groupId !== group.id), { ...value, groupId: group.id }];
             input.options?.onFindingVerification?.(value);
           },
+          onPossibleFindings: (value: AiSuggestion[]) => { possible = value; },
           onAdditionalReview: (value: AdditionalReviewReport) => {
             additionalReview = value;
             coverage.additionalReviews = [...(coverage.additionalReviews ?? []).filter(item => item.groupId !== group.id), { ...value, groupId: group.id }];
@@ -106,12 +109,13 @@ export async function runGroupedReview(input: GroupedReviewInput): Promise<{ fin
         const findings = await input.provider.analyzeCode(group.diff, resolved?.ownerRules ?? input.rules,
           contextForReviewGroup(input.context, group), options);
         if (investigation && !report) throw new AiRequestError('ai-investigation-incomplete');
-        return investigation || verification || additionalReview ? { findings, ...(report ? { investigation: report } : {}),
+        return investigation || verification || additionalReview || possible.length ? { findings, ...(possible.length ? { possible } : {}), ...(report ? { investigation: report } : {}),
           ...(verification ? { verification } : {}), ...(additionalReview ? { additionalReview } : {}) } : findings;
       }));
       if (Array.isArray(result)) findings.push(...result);
       else {
         findings.push(...result.findings);
+        if (result.possible) possibleFindings.push(...result.possible);
         if (result.investigation) coverage.investigations = [
           ...(coverage.investigations ?? []).filter(item => item.groupId !== group.id), { ...result.investigation, groupId: group.id }];
         if (result.verification) coverage.findingVerifications = [
@@ -145,5 +149,5 @@ export async function runGroupedReview(input: GroupedReviewInput): Promise<{ fin
   if (coverage.completedGroups === 0 && input.plan.groups.length > 0) throw firstFailure ?? new AiRequestError('ai-group-timeout');
   const complete = finishCoverage(coverage);
   await input.onCoverage(complete);
-  return { findings, coverage: complete };
+  return { findings, possible: possibleFindings, coverage: complete };
 }

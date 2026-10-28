@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BaseAiProvider, type AnalyzeOptions, type JsonCompletionRequest } from './providers/base.provider';
 import type { ReviewContext } from './context-prompt';
 import type { AiSuggestion } from './finding-taxonomy';
-import { applyFindingVerification, findingVerificationEnabled, verificationCandidates, verificationRequest } from './finding-verification';
+import { applyFindingVerification, findingVerificationEnabled, possibleFindingsEnabled, verificationCandidates, verificationRequest } from './finding-verification';
 import { reviewEvidenceReferences } from './review-evidence-references';
 
 const diff = 'diff --git a/pay.ts b/pay.ts\n--- a/pay.ts\n+++ b/pay.ts\n@@ -1,2 +1 @@\n-verifySignature();\n pay();';
@@ -128,14 +128,37 @@ describe('separate verification request', () => {
     await expect(provider.analyzeCode(diff, [], undefined, { verifyFindings: false })).resolves.toEqual([finding]);
     expect(provider.requests).toHaveLength(2);
   });
-  it('fails explicitly when the verifier cannot decide or returns an incomplete response', async () => {
+  it('publishes confirmed findings and keeps an undecided one as worth a look', async () => {
+    const other: AiSuggestion = { ...finding, issue: 'A replayed callback can pay the same order twice.' };
+    const [first, second] = verificationCandidates([finding, other]).map(candidate => candidate.candidateId);
     const provider = new ScriptedProvider('unused');
-    provider.responses = [[finding], envelope(decision(finding, { verdict: 'UNVERIFIABLE', references: [], reason: 'Missing required caller.' }))];
-    const onFindingVerification = vi.fn();
-    await expect(provider.analyzeCode(diff, [], context, { onFindingVerification })).rejects.toMatchObject({ reason: 'ai-finding-verification-incomplete', retryable: false });
-    expect(onFindingVerification).toHaveBeenCalledWith(expect.objectContaining({ unverifiable: 1, status: 'PARTIAL' }));
+    provider.responses = [[finding, other], envelope({ ...decision(), candidateId: first },
+      { ...decision(other, { verdict: 'UNVERIFIABLE', references: [], reason: 'Missing required caller.' }), candidateId: second })];
+    const onPossibleFindings = vi.fn(), onFindingVerification = vi.fn();
+    const result = await provider.analyzeCode(diff, [], context, { onPossibleFindings, onFindingVerification });
+    expect(result.map(item => item.issue)).toEqual([finding.issue]);
+    expect(onPossibleFindings).toHaveBeenCalledWith([{ ...other, confidence: 'POSSIBLE', uncertainty: 'Missing required caller.' }]);
+    expect(onFindingVerification).toHaveBeenCalledWith(expect.objectContaining({ confirmed: 1, unverifiable: 1, status: 'PARTIAL' }));
+  });
+  it('fails the group when the operator switches worth-a-look off, and on an incomplete response', async () => {
+    const provider = new ScriptedProvider('unused');
+    const undecided = () => [[finding], envelope(decision(finding, { verdict: 'UNVERIFIABLE', references: [], reason: 'Missing required caller.' }))];
+    provider.responses = undecided();
+    const onPossibleFindings = vi.fn();
+    await expect(provider.analyzeCode(diff, [], context, { keepPossibleFindings: false, onPossibleFindings }))
+      .rejects.toMatchObject({ reason: 'ai-finding-verification-incomplete', retryable: false });
+    expect(onPossibleFindings).not.toHaveBeenCalled();
+    vi.stubEnv('REVIEW_POSSIBLE_FINDINGS_ENABLED', 'false');
+    provider.responses = undecided();
+    await expect(provider.analyzeCode(diff, [], context)).rejects.toMatchObject({ reason: 'ai-finding-verification-incomplete' });
+    vi.stubEnv('REVIEW_POSSIBLE_FINDINGS_ENABLED', 'true');
     provider.responses = [[finding], envelope()];
     await expect(provider.analyzeCode(diff)).rejects.toMatchObject({ validationCode: 'verification-shape' });
+  });
+  it('accepts only true or false for the worth-a-look switch', () => {
+    expect(possibleFindingsEnabled({})).toBe(true);
+    expect(possibleFindingsEnabled({ REVIEW_POSSIBLE_FINDINGS_ENABLED: 'false' })).toBe(false);
+    expect(() => possibleFindingsEnabled({ REVIEW_POSSIBLE_FINDINGS_ENABLED: 'off' })).toThrowError(expect.objectContaining({ reason: 'ai-invalid-configuration' }));
   });
   it('checkpoints both paid steps and reuses saved answers instead of dispatching again', async () => {
     const saved = new Map<string, unknown>();

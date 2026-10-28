@@ -230,3 +230,29 @@ test('bad usage exits 2 with a message', async t => {
 test('parseArgs reads inline values and paths after --', () => {
   assert.deepEqual(parseArgs(['review', '--commit=abc', '--', 'a.js']), { positional: ['review'], options: { commit: 'abc' }, paths: ['a.js'] });
 });
+
+test('review lists undecided findings under "Worth a look", apart from findings and risk', async t => {
+  const provider = { analyzeCode: async (_diff, _rules, _context, options) => {
+    options.onPossibleFindings?.([finding({ lineNumber: 1, priority: 'CRITICAL', issue: 'The nonce may be reused', confidence: 'POSSIBLE', uncertainty: 'Caller not supplied' })]);
+    return [finding()];
+  } };
+  const { code, out } = await cli(t, repoWithChange(t), ['review'], provider);
+  assert.equal(code, 0);
+  assert.match(out, /\[HIGH\] app\.js:2 · BUG/);
+  assert.match(out, /Worth a look \(suspected, but the code could not confirm or rule it out\):\n  \[CRITICAL\?\] app\.js:1 · BUG — The nonce may be reused\n    Why unconfirmed: Caller not supplied/);
+  assert.doesNotMatch(out, /Risk: BLOCK/);
+  const json = JSON.parse((await cli(t, repoWithChange(t), ['review', '--format', 'json'], provider)).out);
+  assert.equal(json.findings.length, 1);
+  assert.equal(json.possible[0].confidence, 'POSSIBLE');
+});
+
+test('delegated and full-project prompts carry the security checks and ask for a separate worth-a-look list', async t => {
+  const dir = repoWithChange(t);
+  const delegated = (await cli(t, dir, ['delegate', 'rules', 'app.js'])).out;
+  assert.match(delegated, /OFTEN-MISSED SECURITY DEFECTS/);
+  assert.match(delegated, /Then list WORTH A LOOK/);
+  const manifest = JSON.parse((await cli(t, dir, ['scan', '--format', 'json'])).out);
+  const group = (await cli(t, dir, ['scan', '--group', manifest.groups[0].id])).out;
+  assert.match(group, /OFTEN-MISSED SECURITY DEFECTS/);
+  assert.match(group, /Then list WORTH A LOOK/);
+});

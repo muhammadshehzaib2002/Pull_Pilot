@@ -14,10 +14,12 @@ class PromptProbe extends BaseAiProvider {
 }
 afterEach(() => vi.unstubAllEnvs());
 
+// 16,000 bytes of code context plus room for the mandatory security checklist added to the system prompt.
+const BUDGET = 16500;
 describe('frozen p-map async context regression', () => {
-  it.each(corpus.cases)('preserves the source-index contract for $id at 16,000 bytes', (item: any) => {
-    vi.stubEnv('AI_MAX_PROMPT_BYTES', '16000');
-    vi.stubEnv('GROQ_MAX_PROMPT_BYTES', '16000');
+  it.each(corpus.cases)('preserves the source-index contract for $id at 16,500 bytes', (item: any) => {
+    vi.stubEnv('AI_MAX_PROMPT_BYTES', String(BUDGET));
+    vi.stubEnv('GROQ_MAX_PROMPT_BYTES', String(BUDGET));
     const context: ReviewContext = { files: [
       { path: 'docs/review-contract.md', content: item.contract,
         reasons: ['Documented behavior supplied equally to all reviewers'], hops: 0 },
@@ -29,7 +31,7 @@ describe('frozen p-map async context regression', () => {
     expect(request.userPrompt).toContain('66: export type Mapper');
     expect(request.userPrompt).toContain('mapper(await value,');
     expect(request.systemPrompt).toContain('REQUIRED_OWNER_RULE');
-    expect(Buffer.byteLength(request.systemPrompt + request.userPrompt, 'utf8') + 2).toBeLessThanOrEqual(16000);
+    expect(Buffer.byteLength(request.systemPrompt + request.userPrompt, 'utf8') + 2).toBeLessThanOrEqual(BUDGET);
     const bundle = contextPromptBundle(context, request.maxContextChars, item.diff);
     expect(request.userPrompt).toContain(bundle.text);
     for (const source of bundle.sources) {

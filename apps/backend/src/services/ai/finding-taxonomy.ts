@@ -60,6 +60,10 @@ export interface AiSuggestion {
   ruleKeys?: string[];
   /** Filled in by the risk engine after a deterministic finding lines up with a model finding. */
   corroborated?: boolean;
+  /** POSSIBLE: the second check could not decide it; shown as "worth a look", never posted inline or scored. */
+  confidence?: 'POSSIBLE';
+  /** Why the second check could not decide a POSSIBLE finding. */
+  uncertainty?: string;
 }
 
 /**
@@ -205,6 +209,8 @@ export function normalizeStoredSuggestions(raw: unknown): AiSuggestion[] {
     if (allowed.includes(stored.source as FindingSource)) normalized.source = stored.source as FindingSource;
     if (Array.isArray(stored.sources)) normalized.sources = [...new Set(stored.sources.filter((s): s is FindingSource => allowed.includes(s as FindingSource)))];
     if (stored.corroborated === true) normalized.corroborated = true;
+    if (stored.confidence === 'POSSIBLE') normalized.confidence = 'POSSIBLE';
+    if (typeof stored.uncertainty === 'string' && stored.uncertainty.trim()) normalized.uncertainty = stored.uncertainty.trim().slice(0, 600);
     if (Array.isArray(stored.ruleKeys) || typeof stored.ruleKey === 'string') {
       const plural = Array.isArray(stored.ruleKeys)
         ? stored.ruleKeys.filter((s): s is string => typeof s === 'string' && s.length <= 120) : [];

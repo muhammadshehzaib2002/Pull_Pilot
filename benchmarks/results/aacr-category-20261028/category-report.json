@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "completedCases": 86,
+  "scope": {
+    "all": {
+      "found": 32,
+      "total": 587,
+      "recall": 0.0545
+    },
+    "defectsOnly": {
+      "found": 31,
+      "total": 360,
+      "recall": 0.0861
+    },
+    "humanDefectsOnly": {
+      "found": 9,
+      "total": 58,
+      "recall": 0.1552
+    }
+  },
+  "categories": {
+    "Performance": {
+      "found": 2,
+      "total": 49,
+      "recall": 0.0408
+    },
+    "Maintainability and Readability": {
+      "found": 1,
+      "total": 227,
+      "recall": 0.0044
+    },
+    "Code Defect": {
+      "found": 29,
+      "total": 285,
+      "recall": 0.1018
+    },
+    "Security Vulnerability": {
+      "found": 0,
+      "total": 26,
+      "recall": 0
+    }
+  },
+  "authors": {
+    "human": {
+      "found": 9,
+      "total": 139,
+      "recall": 0.0647
+    },
+    "ai": {
+      "found": 23,
+      "total": 448,
+      "recall": 0.0513
+    }
+  },
+  "silentCases": 41,
+  "findingsPerCase": 0.72,
+  "referencesPerCase": 6.83,
+  "outcomes": {
+    "MATCHES_KNOWN_ISSUE": 28,
+    "ADDITIONAL_VALID": 28,
+    "DUPLICATE": 1,
+    "FALSE_POSITIVE": 3,
+    "CANNOT_VERIFY": 2
+  }
+}

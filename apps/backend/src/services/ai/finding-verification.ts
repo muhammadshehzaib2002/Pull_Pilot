@@ -13,6 +13,13 @@ export function findingVerificationEnabled(env = process.env): boolean {
   return value !== 'false';
 }
 
+/** Operator-controlled: undecided findings become "worth a look" instead of failing their whole group. */
+export function possibleFindingsEnabled(env = process.env): boolean {
+  const value = env.REVIEW_POSSIBLE_FINDINGS_ENABLED;
+  if (value !== undefined && value !== 'true' && value !== 'false') throw new AiRequestError('ai-invalid-configuration');
+  return value !== 'false';
+}
+
 export interface FindingVerificationReport {
   version: 1;
   status: 'COMPLETE' | 'PARTIAL';
@@ -64,7 +71,7 @@ const invalid = (): never => { throw new AiRequestError('ai-invalid-response', '
 
 /** Validate transport, completeness and actual source matches; not a semantic proof. */
 export function applyFindingVerification(raw: unknown, findings: AiSuggestion[], diff: string, context: ReviewContext | undefined,
-  maxContextChars: number, extraSources: SuppliedSource[] = []): { findings: AiSuggestion[]; report: FindingVerificationReport } {
+  maxContextChars: number, extraSources: SuppliedSource[] = []): { findings: AiSuggestion[]; possible: AiSuggestion[]; report: FindingVerificationReport } {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return invalid();
   const envelope = raw as Record<string, unknown>;
   if (envelope.schemaVersion !== 1 || !Array.isArray(envelope.decisions) || envelope.decisions.length !== findings.length) return invalid();
@@ -72,6 +79,7 @@ export function applyFindingVerification(raw: unknown, findings: AiSuggestion[],
   const byId = new Map(candidates.map(candidate => [candidate.candidateId, candidate.finding]));
   const source = reviewSourceIndex(diff, context, maxContextChars, extraSources);
   const confirmed = new Map<string, AiSuggestion>();
+  const possible = new Map<string, AiSuggestion>();
   const report: FindingVerificationReport = { version: 1, status: 'COMPLETE', candidates: findings.length, confirmed: 0, rejected: 0, unverifiable: 0 };
   const seen = new Set<string>();
   for (const item of envelope.decisions) {
@@ -87,6 +95,7 @@ export function applyFindingVerification(raw: unknown, findings: AiSuggestion[],
       if (value.references.length) return invalid();
       report.unverifiable++;
       report.status = 'PARTIAL';
+      possible.set(value.candidateId, { ...byId.get(value.candidateId)!, confidence: 'POSSIBLE', uncertainty: value.reason.trim() });
       continue;
     }
     if (!value.references.length || value.references.length > 4) return invalid();
@@ -106,5 +115,6 @@ export function applyFindingVerification(raw: unknown, findings: AiSuggestion[],
     }
     report.confirmed++;
   }
-  return { findings: candidates.flatMap(candidate => confirmed.has(candidate.candidateId) ? [confirmed.get(candidate.candidateId)!] : []), report };
+  const pick = (from: Map<string, AiSuggestion>) => candidates.flatMap(candidate => from.has(candidate.candidateId) ? [from.get(candidate.candidateId)!] : []);
+  return { findings: pick(confirmed), possible: pick(possible), report };
 }

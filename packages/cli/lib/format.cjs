@@ -30,6 +30,14 @@ function formatText({ collected, result, provider, model, rulesFile }) {
     if (finding.suggestion) lines.push(`  Suggestion: ${oneLine(finding.suggestion)}`);
     lines.push('');
   }
+  if (result.possible?.length) {
+    lines.push('Worth a look (suspected, but the code could not confirm or rule it out):');
+    for (const finding of result.possible) {
+      lines.push(`  [${finding.priority}?] ${finding.filePath}:${finding.lineNumber} · ${finding.agentType} — ${oneLine(finding.issue)}`);
+      if (finding.uncertainty) lines.push(`    Why unconfirmed: ${oneLine(finding.uncertainty)}`);
+    }
+    lines.push('');
+  }
   if (result.risk) lines.push(`Risk: ${result.risk.verdict} (score ${result.risk.score})`);
   const failed = result.coverage ? result.coverage.files.filter(f => f.status === 'FAILED').length : 0;
   const skipped = result.coverage ? result.coverage.files.filter(f => f.status === 'SKIPPED' && f.reason !== 'IGNORE_RULE').length : 0;

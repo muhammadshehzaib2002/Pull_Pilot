@@ -55,6 +55,7 @@ import {
   type TestGapReport,
 } from '../../lib/testGap';
 import { TestDraftFlow } from '../../components/TestDraftFlow';
+import { WorthALookCard } from '../../components/WorthALookCard';
 import { BehavioralVerification } from '../../components/BehavioralVerification';
 import { ExplainableRiskCard } from '../../components/ExplainableRiskCard';
 import { ContextDiscoveryCard } from '../../components/ContextDiscoveryCard';
@@ -86,7 +87,7 @@ interface JobDetail extends JobSummary {
   /** Per-probe PASS/FAIL/SKIPPED records written by the security layer. */
   securityChecks?: SecurityCheck[];
   /** Risk engine output, rehydrated from the results blob by the controller. */
-  metadata?: { error?: string; reason?: string; details?: string; risk?: RiskReport; riskV2?: unknown; testGaps?: TestGapReport | null; behavioral?: unknown; contextDiscovery?: unknown; reviewCoverage?: unknown; reviewRules?: unknown; commentDelivery?: unknown;
+  metadata?: { error?: string; reason?: string; details?: string; risk?: RiskReport; riskV2?: unknown; testGaps?: TestGapReport | null; possibleFindings?: unknown; behavioral?: unknown; contextDiscovery?: unknown; reviewCoverage?: unknown; reviewRules?: unknown; commentDelivery?: unknown;
     historicalFeedbackEligible?: boolean;
     historicalMemory?: { version?: number; algorithmVersion?: string; suppliedPatternIds: string[]; patternCount: number; truncated: boolean } };
 }
@@ -663,6 +664,7 @@ function JobDetailView({ job }: { job: JobDetail }) {
       {job.metadata?.testGaps && hasTestGaps(job.metadata.testGaps) && (
         <TestGapCard report={job.metadata.testGaps} jobId={job.id} />
       )}
+      <WorthALookCard findings={job.metadata?.possibleFindings} />
       <ExplainableRiskCard report={liveRisk} />
       <ContextDiscoveryCard report={job.metadata?.contextDiscovery} />
       <ReviewCoverageCard report={job.metadata?.reviewCoverage} jobStatus={job.status} />

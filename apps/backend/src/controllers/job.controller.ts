@@ -186,6 +186,9 @@ export class JobController {
           // Best-effort test-gap report (missing test scenarios + discovery
           // evidence), or undefined when the provider did not support it.
           testGaps: rawObj.testGaps,
+          // Undecided findings, listed apart from results and never scored.
+          ...(Array.isArray(rawObj.possibleSuggestions) && rawObj.possibleSuggestions.length
+            ? { possibleFindings: normalizeStoredSuggestions(rawObj.possibleSuggestions) } : {}),
           contextDiscovery: rawObj.contextDiscovery,
           reviewCoverage: rawObj.reviewCoverage,
           reviewRules: rawObj.reviewRules,

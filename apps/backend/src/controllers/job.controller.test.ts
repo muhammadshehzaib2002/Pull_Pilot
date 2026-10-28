@@ -516,6 +516,17 @@ describe('JobController.get', () => {
     expect(out.job.results).toEqual([]);
   });
 
+  it('returns worth-a-look findings apart from results, keeping why they were unconfirmed', async () => {
+    const possible = { filePath: 'auth.ts', lineNumber: 4, agentType: 'SECURITY', issue: 'Nonce reused.', suggestion: 'Clear it.', priority: 'HIGH',
+      confidence: 'POSSIBLE', uncertainty: 'Caller not supplied.' };
+    mockJobFindFirst.mockResolvedValueOnce({ id: 'j3', status: 'COMPLETED', results: { suggestions: [], possibleSuggestions: [possible] } });
+    const res = mockRes();
+    await JobController.get(authedReq({ params: { id: 'j3' } }), res);
+    const out = res.json.mock.calls[0][0];
+    expect(out.job.results).toEqual([]);
+    expect(out.job.metadata.possibleFindings).toEqual([expect.objectContaining({ issue: 'Nonce reused.', confidence: 'POSSIBLE', uncertainty: 'Caller not supplied.' })]);
+  });
+
   it('returns 404 when the job is missing or owned by another user', async () => {
     mockJobFindFirst.mockResolvedValueOnce(null);
     const req = authedReq({ params: { id: 'j-not-mine' } });

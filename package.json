@@ -27,6 +27,7 @@
     "benchmark:aacr:claude:report": "node benchmarks/aacr/claude-report.cjs",
     "benchmark:aacr:test": "node --test benchmarks/aacr/*.test.cjs",
     "benchmark:aacr:status": "node benchmarks/aacr/status.cjs",
+    "benchmark:aacr:categories": "node benchmarks/aacr/category-report.cjs",
     "benchmark:test:domains": "node --test benchmarks/domains.test.cjs",
     "dev:backend": "npm run dev --workspace=apps/backend",
     "dev:worker": "npm run dev:worker --workspace=apps/backend",

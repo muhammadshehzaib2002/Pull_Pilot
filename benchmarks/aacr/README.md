@@ -3,7 +3,12 @@
 This integration runs PullPilot's production review core on Alibaba's published
 AACR-Bench commit pairs. It is separate from our custom 1,000-PR collection.
 
-**Latest restart instructions:** [HANDOFF.md](HANDOFF.md). The expanded Codex
+**Latest restart instructions:** [HANDOFF.md](HANDOFF.md).
+
+**Score by issue kind:** `npm run benchmark:aacr:categories -- --dataset <positive_samples.json>
+--status claude-adjudication-status.v1.json --coverage codex-status.v2.json` reports
+defects-only and human-written recall first. Most references are AI-written and 42% are
+style advice; see [the recall analysis](../../docs/review-quality-recall-20261028.md). The expanded Codex
 run has **86 completed reviews, 20 retained timed-out reviews,
 0 prepared PRs pending, and 68 unadjudicated candidate findings**. The v7
 continuation completed all 29 previously pending PRs without new failures. See the

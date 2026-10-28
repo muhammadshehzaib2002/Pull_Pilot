@@ -38,7 +38,7 @@ function filteredDiff({ backend, collected, aiprConfig, paths = [] }) {
 /** Pull Pilot's review policy for a host agent that performs the review with its own model. */
 function rules({ backend, aiprConfig, paths = [], env = process.env, discovery = null }) {
   const { REVIEW_EVIDENCE_RULES } = backend('services/ai/review-evidence.js');
-  const { REVIEW_REASONING_CHECKS } = backend('services/ai/review-reasoning.js');
+  const { REVIEW_REASONING_CHECKS, REVIEW_SECURITY_CHECKS } = backend('services/ai/review-reasoning.js');
   const { REVIEW_SEVERITY_GUIDE, REVIEW_SCOPE_GUIDE } = backend('services/ai/providers/base.provider.js');
   const { FINDING_CATEGORIES, FINDING_SEVERITIES } = backend('services/ai/finding-taxonomy.js');
   const { resolveRules, rolloutMode } = backend('services/review-rules/resolver.js');
@@ -59,6 +59,7 @@ Respect exclusions and partial/truncated results. Missing search results do not 
 Where the rules below mention returning JSON or anchor labels, report in the format at the end instead.
 ${REVIEW_EVIDENCE_RULES}
 ${REVIEW_REASONING_CHECKS}
+${REVIEW_SECURITY_CHECKS}
 SEVERITY AND SCOPE:
 ${REVIEW_SEVERITY_GUIDE}
 ${REVIEW_SCOPE_GUIDE}
@@ -73,6 +74,7 @@ For each finding: [SEVERITY] path:line — category
   Issue: the supported trigger and its concrete consequence.
   Suggestion: a compatible remedy for manual review.
 Severity is one of ${FINDING_SEVERITIES.join(', ')}; category is one of ${FINDING_CATEGORIES.join(', ')}.
+Then list WORTH A LOOK: issues you suspect but could not confirm from the code you read, each with what evidence is missing. Keep them out of the findings above.
 Finish with coverage: every previewed file marked reviewed or skipped (with a reason).
 `;
 }

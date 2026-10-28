@@ -73,7 +73,7 @@ async function reviewDiff({ backend, provider, diff, aiprConfig, signal, env = p
 
   const { filteredDiff, ignoredFiles, includedFiles } = DiffFilterService.filterDiff(diff, aiprConfig);
   if (!filteredDiff.trim()) {
-    return { findings: [], risk: null, coverage: null, checks: [], ignoredFiles, includedFiles, failures: [] };
+    return { findings: [], possible: [], risk: null, coverage: null, checks: [], ignoredFiles, includedFiles, failures: [] };
   }
 
   onProgress('Running security checks');
@@ -85,6 +85,7 @@ async function reviewDiff({ backend, provider, diff, aiprConfig, signal, env = p
   const { ruleReceipt } = backend('services/review-rules/resolver.js');
   let coverage = grouping.coverageForPlan(plan);
   const modelFindings = [];
+  const possibleFindings = [];
   const failures = [];
   for (const [index, group] of plan.groups.entries()) {
     onProgress(`Reviewing ${group.paths.join(', ')} (${index + 1}/${plan.groups.length})`);
@@ -101,6 +102,7 @@ async function reviewDiff({ backend, provider, diff, aiprConfig, signal, env = p
           onFindingVerification: value => {
             coverage.findingVerifications = [...(coverage.findingVerifications || []), { ...value, groupId: group.id }];
           },
+          onPossibleFindings: value => { possibleFindings.push(...value); },
           onAdditionalReview: value => {
             coverage.additionalReviews = [...(coverage.additionalReviews || []), { ...value, groupId: group.id }];
           },
@@ -126,8 +128,13 @@ async function reviewDiff({ backend, provider, diff, aiprConfig, signal, env = p
   ], filteredDiff));
   const { findings, report } = assessRisk(merged, { blockOnCriticalSecret: aiprConfig.security.block_on_critical_secret });
   const rank = severityRank(backend);
+  // Undecided findings are listed apart: never merged, scored for risk, or counted as findings.
+  const places = new Set(findings.map(finding => `${finding.filePath}:${finding.lineNumber}`));
+  const possible = possibleFindings.filter(finding => DiffFilterService.isSeverityMet(finding.priority, aiprConfig.min_severity)
+    && !places.has(`${finding.filePath}:${finding.lineNumber}`))
+    .sort((a, b) => (rank[b.priority] ?? 0) - (rank[a.priority] ?? 0) || a.filePath.localeCompare(b.filePath) || a.lineNumber - b.lineNumber);
   findings.sort((a, b) => (rank[b.priority] ?? 0) - (rank[a.priority] ?? 0) || a.filePath.localeCompare(b.filePath) || a.lineNumber - b.lineNumber);
-  return { findings, risk: report, coverage, checks: scan.checks, ignoredFiles, includedFiles, failures,
+  return { findings, possible, risk: report, coverage, checks: scan.checks, ignoredFiles, includedFiles, failures,
     reviewRules: Object.values(resolvedRules).map(ruleReceipt), ...(discovery ? { ruleDiscovery: discovery.receipt } : {}) };
 }
 

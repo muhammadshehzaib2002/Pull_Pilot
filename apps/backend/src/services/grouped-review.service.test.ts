@@ -116,6 +116,19 @@ describe('grouped paid reviews', () => {
     await runGroupedReview({ ...request, resolvedRules: frozen });
     expect(request.provider.analyzeCode).toHaveBeenCalledTimes(3);
   });
+  it('returns undecided findings apart from confirmed ones and restores them on replay without another paid call', async () => {
+    const request = input();
+    const possible = { filePath: 'a/pay.ts', lineNumber: 1, agentType: 'BUG', issue: 'maybe', suggestion: 's', priority: 'HIGH', confidence: 'POSSIBLE' as const };
+    request.provider.analyzeCode.mockImplementation(async (...args: unknown[]) => {
+      if ((args[0] as string).includes('a/pay.ts')) (args[3] as AnalyzeOptions).onPossibleFindings?.([possible]);
+      return [];
+    });
+    const first = await runGroupedReview(request), replay = await runGroupedReview(request);
+    expect(first.findings).toEqual([]);
+    expect(first.possible).toEqual([possible]);
+    expect(replay.possible).toEqual([possible]);
+    expect(request.provider.analyzeCode).toHaveBeenCalledTimes(3);
+  });
   it('tells each group which files the other groups change', async () => {
     const request = input();
     await runGroupedReview(request);

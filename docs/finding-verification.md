@@ -35,14 +35,16 @@ This is a model cross-check, not independent adjudication or executable proof.
   behavior to restore. The defect's identity, severity and source evidence remain;
   the old fix-preservation explanation is replaced. The replacement is manual
   advice, not a tested patch or an automatic edit.
-- An unverifiable candidate fails its group with
-  `ai-finding-verification-incomplete`. No candidates from that group are posted,
-  even if some were confirmed. This deliberately trades delivery for uncertainty
-  disclosure; it can reduce delivered recall. Earlier groups retain their durable
-  answers. Later groups can still complete under the existing time limits, and
-  successful groups can be published with partial coverage. A review with no
-  completed groups fails. The job is not presented as clean. It requires an
-  explicitly started follow-up with the missing evidence, not an automatic semantic retry.
+- An unverifiable candidate no longer fails its group. Confirmed candidates from
+  the group are published, and each unverifiable one is kept as a **worth a look**
+  finding with the verifier's missing-evidence reason. Worth-a-look findings are
+  listed in the summary comment, the dashboard and CLI output only: never posted
+  inline, never counted in findings, risk scores, analytics or history. Coverage
+  still records the unverifiable count and PARTIAL status. The setting is frozen
+  with each review plan; plans saved before it existed keep the old behaviour.
+- `REVIEW_POSSIBLE_FINDINGS_ENABLED=false` restores the previous fail-closed
+  policy: an unverifiable candidate fails its group with
+  `ai-finding-verification-incomplete` and no candidates from that group are posted.
 
 ## Budgets, receipts and presentation
 

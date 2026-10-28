@@ -29,8 +29,10 @@ import { RISK_ALGORITHM_VERSION } from '../services/analytics/facts';
 import { retrieveFeedbackAdaptation, adaptationAttribution } from '../services/feedback-loop/adaptation.service';
 import { retrieveHistoricalMemory, type HistoricalReviewContext } from '../services/historical/review-memory.service';
 import {
+  renderFindingListItem,
   severityTally,
 } from '../services/ai/finding-format';
+import { escapeText } from '@aipr/review-markdown';
 import { PermanentJobError, isPermanentJobError } from '../errors/permanent-job.error';
 import { RepositoryAccessError } from '../errors/repository-access.error';
 import { revokeRepositoryAccess } from '../services/repository-access.service';
@@ -48,7 +50,7 @@ import { planReviewGroups, type ReviewGroupPlan, type ReviewCoverage } from '../
 import { runGroupedReview } from '../services/grouped-review.service';
 import { createReviewInvestigationTools } from '../services/review-investigation-tools';
 import { investigationEnabled } from '../services/ai/investigation-types';
-import { findingVerificationEnabled } from '../services/ai/finding-verification';
+import { findingVerificationEnabled, possibleFindingsEnabled } from '../services/ai/finding-verification';
 import { additionalReviewEnabled } from '../services/ai/additional-review';
 import { resolveGroupRules } from '../services/review-rules/planner';
 import { applyClassification, classifyConventions, ruleDiscoveryEnabled, type DiscoveredRule, type DiscoveryReceipt } from '../services/rule-discovery';
@@ -58,6 +60,8 @@ import { ruleReceipt, type ResolvedRules, type RuleReceipt } from '../services/r
 
 type AnalysisSnapshot = {
   rawSuggestions: AiSuggestion[];
+  /** Findings the second check could not decide; shown as "worth a look" only. */
+  possibleSuggestions?: AiSuggestion[];
   reviewCoverage?: ReviewCoverage;
   reviewRules?: RuleReceipt[];
   repoConfig: Awaited<ReturnType<typeof ConfigService.fetchRepoConfig>>;
@@ -76,6 +80,7 @@ type AnalysisSnapshot = {
 type GroupedReviewPlan = Omit<AnalysisSnapshot, 'rawSuggestions' | 'reviewCoverage'> & {
   investigationEnabled?: boolean;
   findingVerificationEnabled?: boolean;
+  possibleFindingsEnabled?: boolean;
   additionalReviewEnabled?: boolean;
   groupPlan: ReviewGroupPlan;
   reviewContext?: ReviewContext;
@@ -88,6 +93,8 @@ const reviewModels = () => ({ openai: process.env.OPENAI_MODEL || 'gpt-4o', clau
   groq: GROQ_MODEL, deepseek: DEEPSEEK_MODEL, ollama: OLLAMA_MODEL,
   gemini: process.env.GEMINI_MODEL || 'gemini-2.5-flash' });
 type CompletedAnalysis = { artifact: FrozenReview; summaryBase: string; reviewedDiff: string };
+/** Keeps the "worth a look" section of a summary comment short. */
+const MAX_POSSIBLE_FINDINGS = 20;
 
 export const analysisWorker = new Worker(
   ANALYSIS_QUEUE_NAME,
@@ -520,6 +527,7 @@ export const analysisWorker = new Worker(
             filteredDiff, ignoredFiles, includedFiles, provider: vault.provider,
             investigationEnabled: investigationEnabled(vault.provider) && repoConfig.context.enabled,
             findingVerificationEnabled: findingVerificationEnabled(),
+            possibleFindingsEnabled: possibleFindingsEnabled(),
             additionalReviewEnabled: additionalReviewEnabled(),
             models: reviewModels(),
             dbRules: dbRules.map(r => ({ id: r.id, updatedAt: r.updatedAt })),
@@ -568,6 +576,8 @@ export const analysisWorker = new Worker(
             },
           } : {}),
           options: { signal: abort.signal, verifyFindings: frozenPlan.findingVerificationEnabled ?? false,
+            // Plans saved before this setting existed keep their original fail-closed behaviour.
+            keepPossibleFindings: frozenPlan.possibleFindingsEnabled ?? false,
             checkAdditionalFindings: frozenPlan.additionalReviewEnabled ?? false,
             historicalContext: frozenPlan.historicalMemory?.serializedContext,
             feedbackContext: frozenPlan.feedbackAdaptation?.serializedContext },
@@ -582,12 +592,12 @@ export const analysisWorker = new Worker(
               `AI review: ${coverage.completedGroups}/${coverage.totalGroups} groups completed`, 'ANALYZING');
           },
         }));
-        const { groupPlan: _groupPlan, reviewContext: _reviewContext, promptGuidelines: _guidelines, resolvedRules: _resolvedRules, discoveredRules: _discoveredRules, investigationEnabled: _investigationEnabled, findingVerificationEnabled: _findingVerificationEnabled, additionalReviewEnabled: _additionalReviewEnabled, ...snapshot } = frozenPlan;
-        analysis = { ...snapshot, rawSuggestions: grouped.findings, reviewCoverage: grouped.coverage };
+        const { groupPlan: _groupPlan, reviewContext: _reviewContext, promptGuidelines: _guidelines, resolvedRules: _resolvedRules, discoveredRules: _discoveredRules, investigationEnabled: _investigationEnabled, findingVerificationEnabled: _findingVerificationEnabled, possibleFindingsEnabled: _possibleFindingsEnabled, additionalReviewEnabled: _additionalReviewEnabled, ...snapshot } = frozenPlan;
+        analysis = { ...snapshot, rawSuggestions: grouped.findings, possibleSuggestions: grouped.possible, reviewCoverage: grouped.coverage };
         await guard(saveReviewCheckpoint(jobId, 'REVIEW', analysis));
       }
       const { rawSuggestions, repoConfig, ruleEvaluation, securityScan, context, feedbackAdaptation,
-        historicalMemory, filteredDiff, ignoredFiles, includedFiles, provider, models, dbRules, reviewCoverage, reviewRules } = analysis;
+        historicalMemory, filteredDiff, ignoredFiles, includedFiles, provider, models, dbRules, reviewCoverage, reviewRules, possibleSuggestions = [] } = analysis;
       const probeTallies = countByProbe(securityScan.findings);
 
       // The provider call is the step most likely to overrun, so this is the
@@ -680,12 +690,17 @@ export const analysisWorker = new Worker(
           : context ? context.incomplete || context.treeTruncated || context.droppedPaths.length > 0 ? 'PARTIAL' : 'AVAILABLE' : 'NOT_RUN',
       });
 
+      // Undecided findings stay out of inline comments, risk and analytics; one already confirmed at the same place is dropped.
+      const confirmedPlaces = new Set(suggestions.map(f => `${f.filePath}:${f.lineNumber}`));
+      const possible = possibleSuggestions.filter(f => DiffFilterService.isSeverityMet(f.priority, repoConfig.min_severity)
+        && !confirmedPlaces.has(`${f.filePath}:${f.lineNumber}`)).slice(0, MAX_POSSIBLE_FINDINGS);
       const artifact = {
             analyticsConfiguration: { riskAlgorithmVersion: RISK_ALGORITHM_VERSION, repoConfig,
               pipelineVersion: reviewCoverage ? 'review_pipeline_3_groups' : 'review_pipeline_2', provider,
               models,
               rules: dbRules.map(r => ({ id: r.id, updatedAt: r.updatedAt })).sort((a, b) => a.id.localeCompare(b.id)) },
             suggestions,
+            ...(possible.length ? { possibleSuggestions: possible } : {}),
             ignoredFiles,
             includedFiles,
             reviewCoverage,
@@ -758,9 +773,13 @@ export const analysisWorker = new Worker(
             ...(testGaps && testGaps.scenarios.length > 0
               ? [`- **Test Gaps**: ${testGaps.scenarios.length} missing test scenario(s) suggested (see dashboard)`]
               : []),
+            ...(possible.length ? [`- **Worth a look**: ${possible.length} possible issue(s) the second check could not confirm; listed below, not posted inline`] : []),
             ...(riskV2.verdict === 'BLOCK'
               ? [`> **Advisory BLOCK verdict**: ${riskV2.reasons.join(' ')} GitHub merge protection is not enforced by this report.`]
               : []),
+            ...(possible.length ? ['', '## Worth a look', '',
+              'The reviewer suspected these, but the supplied code could not confirm or rule them out. Check them by hand.', '',
+              ...possible.map((f, i) => `${renderFindingListItem(f, i)}\n   - **Why unconfirmed:** ${escapeText(f.uncertainty ?? 'missing evidence')}`)] : []),
             '',
             '*Automated review powered by [AI PR Reviewer](https://reviewer.shehzaib.com)*',
           ].join('\n');

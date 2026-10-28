@@ -1778,3 +1778,44 @@ describe('analysis worker — learned project conventions', () => {
     expect(discoverRepositoryRules).not.toHaveBeenCalled();
   });
 });
+
+describe('analysis worker — worth-a-look findings', () => {
+  const confirmed = { filePath: 'foo.ts', lineNumber: 1, agentType: 'SECURITY', issue: 'Confirmed defect.', suggestion: 'Fix it.', priority: 'HIGH' };
+  const possible = { filePath: 'foo.ts', lineNumber: 3, agentType: 'SECURITY', issue: 'The nonce may be reused across logins.', suggestion: 'Clear it after use.',
+    priority: 'CRITICAL', confidence: 'POSSIBLE', uncertainty: 'The caller that clears it is not in the supplied source.' };
+  const runWith = async (possibleList: any[]) => {
+    mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
+    mockFetchDiff.mockResolvedValueOnce('diff --git a/foo.ts b/foo.ts\n@@ -0,0 +1,3 @@\n+a\n+b\n+c');
+    mockAnalyzeCode.mockImplementationOnce(async (_diff: string, _rules: string[], _context: unknown, options: any) => {
+      options.onPossibleFindings?.(possibleList);
+      return [confirmed];
+    });
+    return capturedHandler.fn!(makeJobPayload());
+  };
+
+  it('lists undecided findings in the summary only, never inline, in the finding count or in the risk score', async () => {
+    const result = await runWith([possible]);
+    expect(mockAnalyzeCode.mock.calls[0][3]).toMatchObject({ keepPossibleFindings: true });
+    const delivery = vi.mocked(prepareReviewDelivery).mock.calls[0][0];
+    expect(delivery.artifact.suggestions.map((f: any) => f.issue)).toEqual(['Confirmed defect.']);
+    expect(delivery.artifact.possibleSuggestions).toEqual([expect.objectContaining({ issue: possible.issue, confidence: 'POSSIBLE' })]);
+    expect(delivery.artifact.risk.blockingCount).toBe(0);
+    expect(delivery.summaryBase).toContain('**Worth a look**: 1 possible issue(s)');
+    expect(delivery.summaryBase).toContain('## Worth a look');
+    expect(delivery.summaryBase).toContain('Why unconfirmed:** The caller that clears it is not in the supplied source');
+    expect(result).toEqual({ status: 'success', findingCount: 1 });
+  });
+
+  it('drops an undecided finding at a place already confirmed, and adds no section when nothing is left', async () => {
+    await runWith([{ ...possible, lineNumber: 1 }]);
+    const delivery = vi.mocked(prepareReviewDelivery).mock.calls[0][0];
+    expect(delivery.artifact).not.toHaveProperty('possibleSuggestions');
+    expect(delivery.summaryBase).not.toContain('Worth a look');
+  });
+
+  it('keeps the old fail-closed behaviour when the operator switches it off', async () => {
+    process.env.REVIEW_POSSIBLE_FINDINGS_ENABLED = 'false';
+    try { await runWith([]); } finally { delete process.env.REVIEW_POSSIBLE_FINDINGS_ENABLED; }
+    expect(mockAnalyzeCode.mock.calls[0][3]).toMatchObject({ keepPossibleFindings: false });
+  });
+});

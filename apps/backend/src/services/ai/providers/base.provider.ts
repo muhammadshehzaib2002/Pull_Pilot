@@ -24,10 +24,10 @@ import { extractReviewFindings } from '../review-response';
 import type { UsageObserver } from '../usage';
 import { REVIEW_EVIDENCE_RULES } from '../review-evidence';
 import { validateReviewEvidence } from '../review-evidence-validation';
-import { REVIEW_REASONING_CHECKS } from '../review-reasoning';
+import { REVIEW_REASONING_CHECKS, REVIEW_SECURITY_CHECKS } from '../review-reasoning';
 import { promptByteLimit } from '../prompt-budget';
 import type { InvestigationOptions } from '../investigation-types';
-import { applyFindingVerification, findingVerificationEnabled, verificationRequest, type FindingVerificationReport } from '../finding-verification';
+import { applyFindingVerification, findingVerificationEnabled, possibleFindingsEnabled, verificationRequest, type FindingVerificationReport } from '../finding-verification';
 import { additionalReviewEnabled, additionalReviewRequest, combineAdditionalFindings, type AdditionalReviewReport } from '../additional-review';
 
 export type { AiSuggestion };
@@ -50,6 +50,9 @@ export interface AnalyzeOptions {
   onAdditionalReview?(report: AdditionalReviewReport): void;
   /** Explicitly enabled read-only investigation; credentials remain provider-specific. */
   investigation?: InvestigationOptions;
+  /** Frozen per job: keep undecided findings as "worth a look" instead of failing the group. */
+  keepPossibleFindings?: boolean;
+  onPossibleFindings?(findings: AiSuggestion[]): void;
   /** Frozen per-group investigation guidance, separate from binding owner rules. */
   reviewGuidance?: string;
   /** Conventions learned from the repository; advisory context, never binding owner rules. */
@@ -156,7 +159,10 @@ export abstract class BaseAiProvider {
     request.signal?.throwIfAborted();
     const result = applyFindingVerification(verdicts, findings, diff, context, request.maxContextChars, extraSources);
     options?.onFindingVerification?.(result.report);
-    if (result.report.unverifiable) throw new AiRequestError('ai-finding-verification-incomplete');
+    if (result.report.unverifiable) {
+      if (!(options?.keepPossibleFindings ?? possibleFindingsEnabled())) throw new AiRequestError('ai-finding-verification-incomplete');
+      options?.onPossibleFindings?.(result.possible);
+    }
     return result.findings;
   }
   protected renderReviewDiff(diff: string) { assertReviewSize(diff); return labelledReviewDiff(diff); }
@@ -310,6 +316,7 @@ export abstract class BaseAiProvider {
       ${REVIEW_EVIDENCE_RULES}
 
       ${REVIEW_REASONING_CHECKS}
+      ${REVIEW_SECURITY_CHECKS}
 
 OUTPUT FORMAT RULES:
 Output strict raw JSON only: { "schemaVersion": 2, "findings": [...] }. Never return a top-level array.
