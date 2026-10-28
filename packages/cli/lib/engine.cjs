@@ -61,8 +61,9 @@ function severityRank(backend) {
 /**
  * Same pipeline as the server worker, minus GitHub delivery, dashboard rules and
  * repository context discovery: filter, security probes, grouped AI review, merge.
+ * Learned conventions come from the working tree, so pass `discovery` from discovery.cjs.
  */
-async function reviewDiff({ backend, provider, diff, aiprConfig, signal, env = process.env, onProgress = () => {}, investigationForGroup }) {
+async function reviewDiff({ backend, provider, diff, aiprConfig, signal, env = process.env, onProgress = () => {}, investigationForGroup, discovery = null }) {
   const { DiffFilterService } = backend('services/diff-filter.service.js');
   const { runSecurityProbes } = backend('services/security/run-probes.js');
   const { deduplicate } = backend('services/ai/finding-dedup.service.js');
@@ -91,8 +92,11 @@ async function reviewDiff({ backend, provider, diff, aiprConfig, signal, env = p
       const resolved = resolvedRules[group.id];
       const investigation = investigationForGroup?.(group.id);
       let report;
+      const projectConventions = discovery?.rules.length
+        ? backend('services/rule-discovery/index.js').formatConventions(discovery.rules, group.paths) : '';
       const found = await provider.analyzeCode(group.diff, resolved.ownerRules,
         grouping.contextForReviewGroup(undefined, group), { signal, reviewGuidance: resolved.guidance,
+          ...(projectConventions ? { projectConventions } : {}),
           otherChanges: grouping.otherChangesForGroup(plan, group) || undefined,
           onFindingVerification: value => {
             coverage.findingVerifications = [...(coverage.findingVerifications || []), { ...value, groupId: group.id }];
@@ -124,7 +128,7 @@ async function reviewDiff({ backend, provider, diff, aiprConfig, signal, env = p
   const rank = severityRank(backend);
   findings.sort((a, b) => (rank[b.priority] ?? 0) - (rank[a.priority] ?? 0) || a.filePath.localeCompare(b.filePath) || a.lineNumber - b.lineNumber);
   return { findings, risk: report, coverage, checks: scan.checks, ignoredFiles, includedFiles, failures,
-    reviewRules: Object.values(resolvedRules).map(ruleReceipt) };
+    reviewRules: Object.values(resolvedRules).map(ruleReceipt), ...(discovery ? { ruleDiscovery: discovery.receipt } : {}) };
 }
 
 /** Reads the first rules file the server would read, with its parser and defaults. */

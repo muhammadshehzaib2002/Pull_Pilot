@@ -175,6 +175,20 @@ records candidate selection without changing pack guidance sent to the model;
 default mode is `off`. Scoped owner rules still apply in every mode. See
 [supported packs, examples and rollout](https://gitlab.com/muhammadshehzaib/pull_pilot/-/blob/master/docs/language-specific-review-rules.md).
 
+## Learned project conventions
+
+Nobody has to write `.aipr.yml` rules for Pull Pilot to know a project's habits.
+`review`, `scan` and `delegate rules` learn conventions from the working tree and
+local history: rules stated in `CLAUDE.md`, `AGENTS.md`, `.cursorrules` and similar
+files; patterns most of the code follows (for example "38 of 40 queries filter
+deleted rows"); and the kinds of bug recent `fix:` commits repaired. Each comes
+with its evidence and is advisory, never a binding owner rule.
+
+`pullpilot rules discover` prints what was learned without calling a model.
+Switch it off with `PULLPILOT_RULE_DISCOVERY=off` or `discovered_rules: false`.
+Nothing is uploaded or written; files the scan would skip (ignored, generated or
+sensitive such as `.env`) are never read.
+
 ## Maintainer checks
 
 ```sh

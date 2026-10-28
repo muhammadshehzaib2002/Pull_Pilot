@@ -484,6 +484,27 @@ export class GitHubService {
     }
   }
 
+  /** Recent commits reachable from `sha`, newest first, at most `max`; only subjects and bodies. */
+  async listCommitMessages(owner: string, repo: string, sha: string, max: number, signal?: AbortSignal): Promise<{ sha: string; subject: string; body: string }[]> {
+    const commits: { sha: string; subject: string; body: string }[] = [];
+    for (let page = 1; commits.length < max && page <= Math.ceil(max / 100); page++) {
+      const { data } = await this.octokit.repos.listCommits({ owner, repo, sha, per_page: 100, page,
+        request: { timeout: 10_000, ...(signal ? { signal } : {}) } });
+      for (const item of data) {
+        const [subject, ...body] = (item.commit.message ?? '').split('\n');
+        if ((item.parents?.length ?? 0) <= 1) commits.push({ sha: item.sha, subject, body: body.join('\n').trim() });
+      }
+      if (data.length < 100) break;
+    }
+    return commits.slice(0, max);
+  }
+
+  /** Paths one commit changed; GitHub caps the list for very large commits. */
+  async getCommitFiles(owner: string, repo: string, sha: string, signal?: AbortSignal): Promise<string[]> {
+    const { data } = await this.octokit.repos.getCommit({ owner, repo, ref: sha, request: { timeout: 10_000, ...(signal ? { signal } : {}) } });
+    return (data.files ?? []).map(file => file.filename);
+  }
+
   /**
    * Posts a top-level issue / PR discussion comment (e.g. for overall review summary or quota notice).
    */

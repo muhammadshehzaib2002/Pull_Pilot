@@ -42,6 +42,7 @@ vi.mock('../services/comment-delivery.service', () => ({
   }),
 }));
 vi.mock('../services/historical/review-memory.service', () => ({ retrieveHistoricalMemory: vi.fn() }));
+vi.mock('../services/rule-discovery/github-source', () => ({ discoverRepositoryRules: vi.fn() }));
 vi.mock('../services/feedback-loop/adaptation.service', async importOriginal => ({
   ...await importOriginal<typeof import('../services/feedback-loop/adaptation.service')>(), retrieveFeedbackAdaptation: vi.fn(),
 }));
@@ -1689,5 +1690,60 @@ describe('analysis worker — test-gap analysis', () => {
       .filter(Boolean)
       .pop();
     expect(finalResults.testGaps).toBeNull();
+  });
+});
+
+describe('analysis worker — learned project conventions', () => {
+  const learned = { rules: [{ id: 'code_pattern:1', source: 'CODE_PATTERN' as const, guideline: 'Reads must filter deletedAt.', evidence: '9 of 10 reads', confidence: 'HIGH' as const }],
+    receipt: { version: 1 as const, instructions: { files: [], rules: 0 }, patterns: { filesScanned: 3, rules: 1 }, history: { commits: 0, fixCommits: 0, rules: 0 }, incomplete: false } };
+  const runReview = async (overrides: Record<string, any> = {}) => {
+    mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
+    mockFetchDiff.mockResolvedValueOnce('diff --git a/a.ts b/a.ts\n@@ -0,0 +1 @@\n+x');
+    mockAnalyzeCode.mockResolvedValueOnce([]);
+    await capturedHandler.fn!(makeJobPayload(overrides));
+  };
+  afterEach(() => { delete process.env.RULE_DISCOVERY_MODE; });
+
+  it('stays off unless the deployment switches it on, so existing reviews are unchanged', async () => {
+    const { discoverRepositoryRules } = await import('../services/rule-discovery/github-source');
+    await runReview();
+    expect(discoverRepositoryRules).not.toHaveBeenCalled();
+    expect(mockAnalyzeCode.mock.calls[0][3]).not.toHaveProperty('projectConventions');
+  });
+
+  it('reads a pull request at its base commit and passes conventions apart from binding rules', async () => {
+    process.env.RULE_DISCOVERY_MODE = 'on';
+    const { discoverRepositoryRules } = await import('../services/rule-discovery/github-source');
+    vi.mocked(discoverRepositoryRules).mockResolvedValueOnce(learned);
+    await runReview();
+    expect(vi.mocked(discoverRepositoryRules).mock.calls[0][0]).toMatchObject({ owner: 'octo', repo: 'cat', sha: 'base-sha', repositoryId: 'r-1' });
+    expect(mockAnalyzeCode.mock.calls[0][1].join('\n')).not.toContain('deletedAt');
+    expect(mockAnalyzeCode.mock.calls[0][3].projectConventions).toContain('[code pattern; 9 of 10 reads] Reads must filter deletedAt.');
+  });
+
+  it('reads a push at its head commit', async () => {
+    process.env.RULE_DISCOVERY_MODE = 'on';
+    const { discoverRepositoryRules } = await import('../services/rule-discovery/github-source');
+    vi.mocked(discoverRepositoryRules).mockResolvedValueOnce(learned);
+    mockJobFindUnique.mockResolvedValue({ status: 'QUEUED', deliveryVersion: 1, eventType: 'PUSH', repositoryId: 'r-1', repository: authorizedRepository });
+    await runReview({ eventType: 'PUSH' });
+    expect(vi.mocked(discoverRepositoryRules).mock.calls[0][0]).toMatchObject({ sha: 'head-sha' });
+  });
+
+  it('still reviews when discovery fails', async () => {
+    process.env.RULE_DISCOVERY_MODE = 'on';
+    const { discoverRepositoryRules } = await import('../services/rule-discovery/github-source');
+    vi.mocked(discoverRepositoryRules).mockRejectedValueOnce(new Error('GitHub unavailable'));
+    await runReview();
+    expect(mockAnalyzeCode).toHaveBeenCalledTimes(1);
+    expect(mockAnalyzeCode.mock.calls[0][3]).not.toHaveProperty('projectConventions');
+  });
+
+  it('honours discovered_rules: false in .aipr.yml', async () => {
+    process.env.RULE_DISCOVERY_MODE = 'on';
+    const { discoverRepositoryRules } = await import('../services/rule-discovery/github-source');
+    mockGetFileContent.mockImplementation(async (_owner: string, _repo: string, path: string) => path === '.aipr.yml' ? 'discovered_rules: false\n' : null);
+    await runReview();
+    expect(discoverRepositoryRules).not.toHaveBeenCalled();
   });
 });

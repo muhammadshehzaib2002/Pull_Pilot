@@ -6,6 +6,7 @@ import type { AdditionalReviewReport } from './ai/additional-review';
 import { AiRequestError } from './ai/ai-request-policy';
 import { loadReviewCheckpoint, runPaidReviewStep } from './review-checkpoint.service';
 import type { ResolvedRules } from './review-rules/resolver';
+import { formatConventions, type DiscoveredRule } from './rule-discovery';
 import { contextForReviewGroup, coverageForPlan, finishCoverage, otherChangesForGroup, type ReviewCoverage, type ReviewGroupPlan } from './review-groups';
 
 interface GroupedReviewInput {
@@ -14,6 +15,8 @@ interface GroupedReviewInput {
   provider: Pick<BaseAiProvider, 'analyzeCode'>;
   rules: string[];
   resolvedRules?: Record<string, ResolvedRules>;
+  /** Frozen with the plan, so a retried group sees the same conventions. */
+  discoveredRules?: DiscoveredRule[];
   context?: ReviewContext;
   options?: AnalyzeOptions;
   investigationForGroup?: (groupId: string) => InvestigationOptions;
@@ -79,7 +82,9 @@ export async function runGroupedReview(input: GroupedReviewInput): Promise<{ fin
         let verification: FindingVerificationReport | undefined;
         let additionalReview: AdditionalReviewReport | undefined;
         const otherChanges = otherChangesForGroup(input.plan, group);
+        const projectConventions = input.discoveredRules?.length ? formatConventions(input.discoveredRules, group.paths) : '';
         const options = { ...input.options, signal, ...(otherChanges ? { otherChanges } : {}), ...(resolved ? { reviewGuidance: resolved.guidance } : {}),
+          ...(projectConventions ? { projectConventions } : {}),
           checkpoint: <T>(step: 'DRAFT' | 'ADDITIONAL' | 'VERIFY', run: () => Promise<T>) =>
             runPaidReviewStep(input.jobId, `REVIEW_GROUP:${group.id}:${step}`, run),
           beforeRequest: async () => { await input.beforeGroup(); await input.options?.beforeRequest?.(); },

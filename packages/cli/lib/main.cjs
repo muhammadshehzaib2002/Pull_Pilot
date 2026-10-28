@@ -5,6 +5,7 @@ const git = require('./git.cjs');
 const engine = require('./engine.cjs');
 const delegate = require('./delegate.cjs');
 const scan = require('./scan.cjs');
+const discovery = require('./discovery.cjs');
 const { formatText, formatJson } = require('./format.cjs');
 const { version } = require('../package.json');
 
@@ -15,6 +16,7 @@ Usage:
   pullpilot review [target] [--investigate] [--format text|json] [--audience human|agent] [--timeout <minutes>]
   pullpilot llm test
   pullpilot rules check <path> [--format text|json]  inspect selection without calling a model
+  pullpilot rules discover [--format text|json]  conventions learned from docs, code and history
   pullpilot context find <keyword>              find eligible context files (no model call)
   pullpilot context search <text> [--path <dir>] search source for your coding agent
   pullpilot context read <path> [--start-line N --end-line N]  read numbered source
@@ -140,7 +142,9 @@ async function runReview(options, io) {
   const progress = audience === 'human' && format === 'text' ? message => io.stderr.write(`• ${message}\n`) : () => {};
   const signal = AbortSignal.timeout(minutes * 60_000);
   const investigation = options.investigate ? require('./investigation.cjs').createLocalInvestigation({ backend, root, collected, aiprConfig, signal }) : undefined;
-  const result = await engine.reviewDiff({ backend, provider, diff: collected.diff, aiprConfig,
+  progress('Learning project conventions');
+  const learned = discovery.discover({ backend, root, aiprConfig, env: io.env });
+  const result = await engine.reviewDiff({ backend, provider, diff: collected.diff, aiprConfig, discovery: learned,
     signal, env: io.env, onProgress: progress, investigationForGroup: investigation ? () => investigation.forGroup() : undefined });
   const payload = { collected, result, provider: settings.provider, model, rulesFile };
   io.stdout.write(format === 'json' ? formatJson(payload) : formatText(payload));
@@ -182,7 +186,8 @@ function runDelegate(positional, options, paths, io) {
     const targets = [...positional.slice(1), ...paths];
     const collected = targets.length ? undefined : git.collectDiff(root, options);
     const selected = targets.length ? targets : delegate.preview({ backend, collected, aiprConfig, rulesFile, env: io.env }).files.map(file => file.path);
-    io.stdout.write(delegate.rules({ backend, aiprConfig, paths: selected, env: io.env })); return 0;
+    const learned = discovery.discover({ backend, root, aiprConfig, env: io.env });
+    io.stdout.write(delegate.rules({ backend, aiprConfig, paths: selected, env: io.env, discovery: learned })); return 0;
   }
   const collected = git.collectDiff(root, options);
   if (action === 'preview') {
@@ -205,14 +210,21 @@ function runScan(positional, options, paths, io) {
 }
 
 function runRules(positional, options, io) {
-  if (positional[0] !== 'check' || positional.length !== 2) throw new UsageError('Usage: pullpilot rules check <path> [--format text|json]');
+  const usage = 'Usage: pullpilot rules check <path> | rules discover [--format text|json]';
+  if (!((positional[0] === 'check' && positional.length === 2) || (positional[0] === 'discover' && positional.length === 1))) throw new UsageError(usage);
   const format = options.format || 'text';
   if (!['text', 'json'].includes(format)) throw new UsageError('--format must be text or json.');
-  const { backend, aiprConfig, rulesFile } = prepare(io);
+  const { backend, root, aiprConfig, rulesFile } = prepare(io);
+  const learned = discovery.discover({ backend, root, aiprConfig, env: io.env });
+  if (positional[0] === 'discover') {
+    io.stdout.write(format === 'json' ? JSON.stringify(learned ?? { disabled: true }, null, 2) + '\n' : discovery.formatText(learned));
+    return 0;
+  }
   const { resolveRules, rolloutMode } = backend('services/review-rules/resolver.js');
   const resolved = resolveRules([positional[1]], aiprConfig.guidelines, aiprConfig.review_rules, [], rolloutMode(io.env));
   const file = resolved.files[0];
-  const payload = { ...resolved, rulesFile: rulesFile || 'defaults', configurationSource: 'working-tree',
+  const conventions = discovery.conventionsFor(backend, learned, [file.path]);
+  const payload = { ...resolved, rulesFile: rulesFile || 'defaults', configurationSource: 'working-tree', conventions,
     globalGuidelines: aiprConfig.guidelines, estimateScope: 'Rule text only; excludes shared policy, diff, context and provider overhead.' };
   io.stdout.write(format === 'json' ? JSON.stringify(payload, null, 2) + '\n' : [
     `Path: ${file.path}`, `Configuration: ${payload.rulesFile} (working tree)`, `Pack mode: ${resolved.mode}`,
@@ -220,7 +232,7 @@ function runRules(positional, options, io) {
     `Fallback: ${file.fallback || '(none)'}`, `Scoped owner rules: ${file.ownerRuleIds.join(', ') || '(none)'}`,
     `Unmatched/excluded rules: ${file.excludedRuleIds.join(', ') || '(none)'}`,
     `Rule text estimate: ${resolved.promptBytes} bytes (excludes shared policy, diff and context)`,
-    ...resolved.ownerRules, resolved.guidance,
+    ...resolved.ownerRules, resolved.guidance, conventions,
   ].filter(Boolean).join('\n') + '\n');
   return 0;
 }

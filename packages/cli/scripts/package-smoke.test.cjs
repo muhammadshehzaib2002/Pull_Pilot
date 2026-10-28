@@ -17,6 +17,9 @@ test('packed CLI installs outside the checkout and reviews with its own engine a
   assert.ok(files.includes('LICENSE'));
   assert.ok(files.includes('lib/scan.cjs'));
   assert.ok(files.includes('lib/investigation.cjs'));
+  assert.ok(files.includes('lib/discovery.cjs'));
+  assert.ok(files.includes('dist/engine/services/rule-discovery/index.js'));
+  assert.ok(files.includes('dist/engine/services/rule-discovery/patterns.js'));
   assert.ok(files.includes('dist/engine/services/ai/context-sections.js'));
   assert.ok(files.includes('dist/engine/services/security/probes/secrets.js'));
   assert.ok(files.includes('dist/engine/services/security/probes/sast.js'));

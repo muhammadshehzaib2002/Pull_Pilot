@@ -35,6 +35,11 @@ guidelines:
   - "All public functions must have explicit return types"
   - "Database access must go through the repository layer"
 
+# Conventions learned from CLAUDE.md/AGENTS.md-style docs, code patterns and
+# past fix commits. On by default in the CLI; hosted reviews need
+# RULE_DISCOVERY_MODE=on. Set false to stop learning for this repository.
+discovered_rules: true
+
 # Codebase context engine: how much related code to fetch around the diff.
 context:
   enabled: true
@@ -85,6 +90,14 @@ Every finding is tagged with one of these:
 | `ARCHITECTURE` | Coupling, layering, unclear boundaries |
 | `MAINTAINABILITY` | Dead code, duplication, naming, missing types |
 | `TESTING` | Missing or weak coverage for the changed behaviour |
+
+## `discovered_rules`
+
+Pull Pilot learns project conventions without anyone writing them here: from
+instruction files (`CLAUDE.md`, `AGENTS.md`, `.cursorrules`, Copilot instructions,
+`CONTRIBUTING.md`), from patterns most of the code already follows, and from the
+kinds of bug past `fix:` commits repaired. They are advisory, not binding like
+`guidelines`. `false` switches learning off. See [rule discovery](rule-discovery.md).
 
 ## `context`
 

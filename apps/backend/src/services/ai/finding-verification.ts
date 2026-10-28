@@ -45,12 +45,14 @@ export function verificationCandidates(findings: AiSuggestion[]) {
 }
 
 export function verificationRequest(provider: string, original: JsonCompletionRequest, findings: AiSuggestion[], rules: string[],
-  extraSources: SuppliedSource[] = []): JsonCompletionRequest {
+  extraSources: SuppliedSource[] = [], conventions?: string): JsonCompletionRequest {
   const payload = JSON.stringify({ candidates: verificationCandidates(findings), investigationSource: extraSources });
   let boundary: string;
   do { boundary = 'UNTRUSTED_CANDIDATES_' + randomUUID(); } while (payload.includes(boundary) || original.userPrompt.includes(boundary));
   const request: JsonCompletionRequest = { completionKind: 'finding-verification', systemPrompt: FINDING_VERIFICATION_POLICY + (rules.length
-    ? '\nBINDING OWNER RULES:\n' + rules.map(rule => '- ' + rule).join('\n') : ''),
+    ? '\nBINDING OWNER RULES:\n' + rules.map(rule => '- ' + rule).join('\n') : '')
+    // Learned conventions explain why a candidate matters here; a finding citing one still needs a demonstrated consequence.
+    + (conventions ? '\nNOT BINDING (learned, not owner rules). ' + conventions : ''),
     userPrompt: original.userPrompt + `\nBEGIN_${boundary}\n${payload}\nEND_${boundary}`,
     signal: original.signal, onUsage: original.onUsage };
   // Do not truncate the diff, candidates or source to squeeze in a second call.

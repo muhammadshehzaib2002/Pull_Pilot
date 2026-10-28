@@ -56,7 +56,7 @@ function readSource(root, relative, limits = LIMITS) {
     catch { return { reason: 'BINARY_OR_NON_UTF8' }; }
     if (/[\x01-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(content)) return { reason: 'BINARY_OR_NON_UTF8' };
     const source = numbered(content);
-    return { bytes: length, sha256: hash(bytes), lineCount: content.split('\n').length - Number(content.endsWith('\n')), source };
+    return { bytes: length, sha256: hash(bytes), lineCount: content.split('\n').length - Number(content.endsWith('\n')), source, content };
   } catch (error) {
     return { reason: error.code === 'ENOENT' ? 'MISSING_FILE' : 'UNREADABLE_FILE' };
   } finally { if (descriptor !== undefined) fs.closeSync(descriptor); }
@@ -99,7 +99,9 @@ function collect({ root, cwd, target = '.', aiprConfig, limits = LIMITS }) {
 function plan({ backend, root, cwd, target = '.', aiprConfig, rulesFile, env = process.env, limits = LIMITS }) {
   const collected = collect({ root, cwd, target, aiprConfig, limits });
   const { resolveRules, rolloutMode } = backend('services/review-rules/resolver.js');
-  const configHash = hash(JSON.stringify({ aiprConfig, mode: rolloutMode(env),
+  // Required here, not at the top: discovery.cjs reuses this module's file reader.
+  const discovery = require('./discovery.cjs').discover({ backend, root, aiprConfig, env });
+  const configHash = hash(JSON.stringify({ aiprConfig, mode: rolloutMode(env), conventions: discovery?.rules.map(rule => rule.id) ?? null,
     allowlist: env.REVIEW_RULE_PACKS_REPOSITORIES || '', version: require('../package.json').version }));
   const groups = [];
   let current = [], bytes = 0;
@@ -121,15 +123,17 @@ function plan({ backend, root, cwd, target = '.', aiprConfig, rulesFile, env = p
   finish();
   const pending = collected.selected.size, skipped = collected.files.length - pending;
   return { manifest: { schemaVersion: 1, mode: 'scan', execution: 'DELEGATED', status: 'READY_FOR_AGENT', scope: collected.scope,
-    rulesFile, minSeverity: aiprConfig.min_severity, selection: 'Current tracked and non-ignored untracked files; Git-ignored untracked files are not enumerated.',
+    rulesFile, minSeverity: aiprConfig.min_severity,
+    conventions: discovery ? { learned: discovery.rules.length, ...discovery.receipt } : { learned: 0, disabled: true }, selection: 'Current tracked and non-ignored untracked files; Git-ignored untracked files are not enumerated.',
     limits, groups, files: collected.files, coverage: { status: 'NOT_REVIEWED', reviewed: 0, pending, skipped },
     instructions: 'The CLI prepares source and rules; Claude Code or Codex performs the review. Read each group with scan <scope> --group <id>. Report reviewed/skipped coverage and do not edit files.' },
-    selected: collected.selected };
+    selected: collected.selected, discovery };
 }
 
 /** Full-file audit policy intentionally does not reuse changed-line-only rules. */
-function rules({ backend, aiprConfig, paths, env = process.env }) {
+function rules({ backend, aiprConfig, paths, env = process.env, discovery = null }) {
   const { FINDING_CATEGORIES } = backend('services/ai/finding-taxonomy.js');
+  const conventions = require('./discovery.cjs').conventionsFor(backend, discovery, paths);
   const { resolveRules, rolloutMode } = backend('services/review-rules/resolver.js');
   const resolved = resolveRules(paths, aiprConfig.guidelines, aiprConfig.review_rules, [], rolloutMode(env));
   return `PULL PILOT FULL-PROJECT AUDIT (delegated to your coding agent)
@@ -145,6 +149,7 @@ Drop findings below ${aiprConfig.min_severity.toUpperCase()}, except demonstrate
 OWNER RULES (binding only for their resolved target files):
 ${resolved.ownerRules.length ? resolved.ownerRules.map(rule => '- ' + rule).join('\n') : '(none configured)'}
 ${resolved.guidance}
+${conventions}
 
 REPORT: [SEVERITY] path:line — category; explain the supported trigger, consequence and compatible suggested fix.
 Categories: ${FINDING_CATEGORIES.join(', ')}.
@@ -152,11 +157,11 @@ Finish with every selected file marked reviewed or skipped with a reason. Keep m
 `;
 }
 
-function group({ manifest, selected, backend, aiprConfig, env, id }) {
+function group({ manifest, selected, backend, aiprConfig, env, id, discovery = null }) {
   const selectedGroup = manifest.groups.find(group => group.id === id);
   if (!selectedGroup) throw new Error('Scan group not found or source/configuration changed. Run scan again and use a current group ID.');
   return { schemaVersion: 1, mode: 'scan', execution: 'DELEGATED', status: 'READY_FOR_AGENT', scope: manifest.scope,
-    group: selectedGroup, rules: rules({ backend, aiprConfig, paths: selectedGroup.paths, env }),
+    group: selectedGroup, rules: rules({ backend, aiprConfig, paths: selectedGroup.paths, env, discovery }),
     files: selectedGroup.paths.map(relative => ({ path: relative, sha256: selected.get(relative).sha256,
       lineCount: selected.get(relative).lineCount, numberedSource: selected.get(relative).source })) };
 }
@@ -168,6 +173,8 @@ function formatText(payload) {
   return [`Pull Pilot full-project scan · ${payload.scope} · delegated to Claude Code / Codex`,
     'Preparation only: your coding agent performs the audit. No separate provider API key is needed.',
     `${coverage.pending} files pending review, ${coverage.skipped} skipped, ${payload.groups.length} groups.`,
+    payload.conventions?.disabled ? 'Project conventions: discovery is off.'
+      : `Project conventions: ${payload.conventions?.learned ?? 0} learned from docs, code and history${payload.conventions?.incomplete ? ' (partial)' : ''}; see pullpilot rules discover.`,
     ...payload.groups.map(group => `Group ${group.id}: ${group.paths.map(name => JSON.stringify(name)).join(', ')}`),
     ...payload.files.filter(file => file.status === 'SKIPPED').map(file => `Skipped ${JSON.stringify(file.path)}: ${file.reason}`),
     '', 'Ask your agent to read each group with: pullpilot scan <same path> --group <id>',
@@ -176,4 +183,4 @@ function formatText(payload) {
   ].join('\n') + '\n';
 }
 
-module.exports = { LIMITS, collect, plan, group, rules, formatText, readSource };
+module.exports = { LIMITS, GENERATED, sensitive, collect, plan, group, rules, formatText, readSource };

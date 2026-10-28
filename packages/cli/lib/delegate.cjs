@@ -36,13 +36,14 @@ function filteredDiff({ backend, collected, aiprConfig, paths = [] }) {
 }
 
 /** Pull Pilot's review policy for a host agent that performs the review with its own model. */
-function rules({ backend, aiprConfig, paths = [], env = process.env }) {
+function rules({ backend, aiprConfig, paths = [], env = process.env, discovery = null }) {
   const { REVIEW_EVIDENCE_RULES } = backend('services/ai/review-evidence.js');
   const { REVIEW_REASONING_CHECKS } = backend('services/ai/review-reasoning.js');
   const { REVIEW_SEVERITY_GUIDE, REVIEW_SCOPE_GUIDE } = backend('services/ai/providers/base.provider.js');
   const { FINDING_CATEGORIES, FINDING_SEVERITIES } = backend('services/ai/finding-taxonomy.js');
   const { resolveRules, rolloutMode } = backend('services/review-rules/resolver.js');
   const resolved = resolveRules(paths, aiprConfig.guidelines, aiprConfig.review_rules, [], rolloutMode(env));
+  const conventions = require('./discovery.cjs').conventionsFor(backend, discovery, paths);
   const guidelines = resolved.ownerRules.length
     ? `REPOSITORY RULES (from .aipr.yml, binding):\nWhen a changed line demonstrably breaks one, report it and quote the rule. Do not invent a violation when the code complies.\n${resolved.ownerRules.map(rule => `- ${rule}`).join('\n')}`
     : 'REPOSITORY RULES: none configured in .aipr.yml.';
@@ -65,6 +66,7 @@ Drop findings below ${aiprConfig.min_severity.toUpperCase()} (the repository's m
 
 ${guidelines}
 ${resolved.guidance}
+${conventions}
 
 REPORT FORMAT:
 For each finding: [SEVERITY] path:line — category

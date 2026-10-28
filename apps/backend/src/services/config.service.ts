@@ -70,6 +70,8 @@ export interface AiPrConfig {
   context: ContextConfig;
   security: SecurityConfig;
   review_rules?: ReviewRulesConfig;
+  /** Set false to stop learning conventions from the repository's docs, code and history. */
+  discovered_rules?: boolean;
 }
 
 export const DEFAULT_AIPR_CONFIG: AiPrConfig = {
@@ -220,6 +222,7 @@ export class ConfigService {
       const context = parseContextConfig(parsed.context);
       const security = parseSecurityConfig(parsed.security);
       const review_rules = parseReviewRules(parsed.review_rules);
+      const discovered_rules = typeof parsed.discovered_rules === 'boolean' ? parsed.discovered_rules : undefined;
 
       return {
         version,
@@ -231,6 +234,7 @@ export class ConfigService {
         context,
         security,
         ...(review_rules ? { review_rules } : {}),
+        ...(discovered_rules !== undefined ? { discovered_rules } : {}),
       };
     } catch (err) {
       if (err instanceof ReviewRulesConfigError) throw err;

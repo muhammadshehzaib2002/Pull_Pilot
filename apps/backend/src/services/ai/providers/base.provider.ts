@@ -51,6 +51,8 @@ export interface AnalyzeOptions {
   investigation?: InvestigationOptions;
   /** Frozen per-group investigation guidance, separate from binding owner rules. */
   reviewGuidance?: string;
+  /** Conventions learned from the repository; advisory context, never binding owner rules. */
+  projectConventions?: string;
   /** Optional accounting observer. No credentials, prompts, or source are supplied. */
   onUsage?: UsageObserver;
   signal?: AbortSignal;
@@ -76,6 +78,7 @@ export interface JsonCompletionRequest {
 export interface PreparedReviewRequest extends JsonCompletionRequest {
   maxContextChars: number;
   verificationRules: string[];
+  verificationConventions?: string;
   verifyFindings: boolean;
   checkAdditionalFindings: boolean;
 }
@@ -139,7 +142,7 @@ export abstract class BaseAiProvider {
       options?.onFindingVerification?.({ version: 1, status: 'COMPLETE', candidates: 0, confirmed: 0, rejected: 0, unverifiable: 0 });
       return findings;
     }
-    const verification = verificationRequest(provider, request, findings, request.verificationRules, extraSources);
+    const verification = verificationRequest(provider, request, findings, request.verificationRules, extraSources, request.verificationConventions);
     const run = async () => {
       request.signal?.throwIfAborted();
       await options?.beforeRequest?.();
@@ -254,7 +257,8 @@ export abstract class BaseAiProvider {
   protected prepareReview(provider: string, diff: string, rules: string[] = [], context?: ReviewContext, options?: AnalyzeOptions, reservedBytes = 0): PreparedReviewRequest {
     const verifyFindings = options?.verifyFindings ?? findingVerificationEnabled();
     const checkAdditionalFindings = options?.checkAdditionalFindings ?? additionalReviewEnabled();
-    const systemPrompt = this.getSystemPrompt(rules) + (options?.reviewGuidance ? '\nFILE-SPECIFIC INVESTIGATION GUIDANCE:\n' + options.reviewGuidance : '');
+    const systemPrompt = this.getSystemPrompt(rules) + (options?.reviewGuidance ? '\nFILE-SPECIFIC INVESTIGATION GUIDANCE:\n' + options.reviewGuidance : '')
+      + (options?.projectConventions ? '\n' + options.projectConventions : '');
     const renderedDiff = this.renderReviewDiff(diff);
     // PR content must not be able to impersonate the enclosing boundary.
     let boundary: string;
@@ -283,7 +287,8 @@ export abstract class BaseAiProvider {
     const userPrompt = note + others + selected + diffPrompt;
     try { options?.onPromptBudget?.({ limitBytes: limit, promptBytes: Buffer.byteLength(systemPrompt + userPrompt, 'utf8') + 2,
       contextBytes: Buffer.byteLength(selected, 'utf8'), contextLimited: maxContextChars < MAX_CONTEXT_CHARS }); } catch { /* Accounting never changes review delivery. */ }
-    return { systemPrompt, userPrompt, signal: options?.signal, onUsage: options?.onUsage, maxContextChars, verificationRules: [...rules], verifyFindings, checkAdditionalFindings };
+    return { systemPrompt, userPrompt, signal: options?.signal, onUsage: options?.onUsage, maxContextChars, verificationRules: [...rules],
+      ...(options?.projectConventions ? { verificationConventions: options.projectConventions } : {}), verifyFindings, checkAdditionalFindings };
   }
 
   protected getSystemPrompt(customRules: string[] = []): string {

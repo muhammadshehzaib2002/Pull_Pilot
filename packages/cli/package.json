@@ -14,7 +14,7 @@
   "keywords": ["code-review", "pull-request", "claude-code", "codex", "git", "ai"],
   "files": [
     "bin/", "lib/main.cjs", "lib/config.cjs", "lib/delegate.cjs",
-    "lib/engine.cjs", "lib/format.cjs", "lib/git.cjs", "lib/scan.cjs", "lib/investigation.cjs", "dist/engine/", "LICENSE", "README.md"
+    "lib/engine.cjs", "lib/discovery.cjs", "lib/format.cjs", "lib/git.cjs", "lib/scan.cjs", "lib/investigation.cjs", "dist/engine/", "LICENSE", "README.md"
   ],
   "bin": {
     "pullpilot": "bin/pullpilot.cjs"
@@ -25,7 +25,7 @@
   "scripts": {
     "build": "node scripts/build.cjs",
     "prepack": "npm run build",
-    "test": "node --test lib/config.test.cjs lib/engine.test.cjs lib/git.test.cjs lib/main.test.cjs lib/scan.test.cjs lib/investigation.test.cjs"
+    "test": "node --test lib/config.test.cjs lib/engine.test.cjs lib/git.test.cjs lib/main.test.cjs lib/scan.test.cjs lib/investigation.test.cjs lib/discovery.test.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.30.1",

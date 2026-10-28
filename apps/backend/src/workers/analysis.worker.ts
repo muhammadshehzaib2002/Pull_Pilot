@@ -51,6 +51,9 @@ import { investigationEnabled } from '../services/ai/investigation-types';
 import { findingVerificationEnabled } from '../services/ai/finding-verification';
 import { additionalReviewEnabled } from '../services/ai/additional-review';
 import { resolveGroupRules } from '../services/review-rules/planner';
+import { ruleDiscoveryEnabled, type DiscoveredRule, type DiscoveryReceipt } from '../services/rule-discovery';
+import { discoverRepositoryRules } from '../services/rule-discovery/github-source';
+import { RepositoryContextCache } from '../services/repository-context-cache.service';
 import { ruleReceipt, type ResolvedRules, type RuleReceipt } from '../services/review-rules/resolver';
 
 type AnalysisSnapshot = {
@@ -78,6 +81,8 @@ type GroupedReviewPlan = Omit<AnalysisSnapshot, 'rawSuggestions' | 'reviewCovera
   reviewContext?: ReviewContext;
   promptGuidelines: string[];
   resolvedRules?: Record<string, ResolvedRules>;
+  discoveredRules?: DiscoveredRule[];
+  ruleDiscovery?: DiscoveryReceipt;
 };
 const reviewModels = () => ({ openai: process.env.OPENAI_MODEL || 'gpt-4o', claude: CLAUDE_MODEL, grok: GROK_MODEL,
   groq: GROQ_MODEL, deepseek: DEEPSEEK_MODEL, ollama: OLLAMA_MODEL,
@@ -481,10 +486,25 @@ export const analysisWorker = new Worker(
             console.warn('⚠️ [Phase8] Historical memory retrieval error (proceeding without memory):', memErr);
           }
 
+          // 6e. LEARNED PROJECT CONVENTIONS (opt-in per deployment). Read at the policy
+          //     commit, so a PR cannot rewrite the docs or history it is judged by.
+          let discovery: { rules: DiscoveredRule[]; receipt: DiscoveryReceipt } | undefined;
+          if (ruleDiscoveryEnabled(repoConfig, 'hosted')) {
+            SocketService.emitStatus(userId, jobId, `📚 Learning project conventions`, 'ANALYZING');
+            discovery = await guard(discoverRepositoryRules({ github: ghService, owner, repo, sha: configRef,
+              repositoryId, cache: new RepositoryContextCache(), signal: abort.signal })).catch(error => {
+              if (abort.signal.aborted) throw error;
+              console.warn('⚠️ Convention discovery failed (reviewing without it):', (error as Error).message);
+              return undefined;
+            });
+            if (discovery) console.log(`📚 Learned ${discovery.rules.length} project convention(s)${discovery.receipt.incomplete ? ' (partial)' : ''}.`);
+          }
+
           const groupPlan = planReviewGroups(filteredDiff, ignoredFiles, context);
           const resolvedRules = resolveGroupRules(groupPlan, repoConfig, dbRules, repositoryId);
           frozenPlan = await guard(runPaidReviewStep(jobId, 'REVIEW_PLAN', async () => ({
             groupPlan, resolvedRules, reviewRules: Object.values(resolvedRules).map(ruleReceipt),
+            ...(discovery ? { discoveredRules: discovery.rules, ruleDiscovery: discovery.receipt } : {}),
             reviewContext: context, promptGuidelines,
             repoConfig, ruleEvaluation, securityScan, feedbackAdaptation, historicalMemory,
             context: context ? { discovery: context.discovery, incomplete: context.incomplete,
@@ -503,6 +523,7 @@ export const analysisWorker = new Worker(
         }
         const grouped = await guard(runGroupedReview({
           jobId, plan: frozenPlan.groupPlan, rules: frozenPlan.promptGuidelines, resolvedRules: frozenPlan.resolvedRules,
+          discoveredRules: frozenPlan.discoveredRules,
           // A saved group never requires a key. Unlock only inside a new dispatch.
           provider: { analyzeCode: async (diff, rules, context, options) => {
             if (!aiDriver) {
@@ -553,7 +574,7 @@ export const analysisWorker = new Worker(
               `AI review: ${coverage.completedGroups}/${coverage.totalGroups} groups completed`, 'ANALYZING');
           },
         }));
-        const { groupPlan: _groupPlan, reviewContext: _reviewContext, promptGuidelines: _guidelines, resolvedRules: _resolvedRules, investigationEnabled: _investigationEnabled, findingVerificationEnabled: _findingVerificationEnabled, additionalReviewEnabled: _additionalReviewEnabled, ...snapshot } = frozenPlan;
+        const { groupPlan: _groupPlan, reviewContext: _reviewContext, promptGuidelines: _guidelines, resolvedRules: _resolvedRules, discoveredRules: _discoveredRules, investigationEnabled: _investigationEnabled, findingVerificationEnabled: _findingVerificationEnabled, additionalReviewEnabled: _additionalReviewEnabled, ...snapshot } = frozenPlan;
         analysis = { ...snapshot, rawSuggestions: grouped.findings, reviewCoverage: grouped.coverage };
         await guard(saveReviewCheckpoint(jobId, 'REVIEW', analysis));
       }
