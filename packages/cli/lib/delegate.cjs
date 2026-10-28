@@ -80,3 +80,80 @@ Finish with coverage: every previewed file marked reviewed or skipped (with a re
 }
 
 module.exports = { changeStatus, preview, filteredDiff, rules };
+
+/** One bounded handoff: a manifest, or one group's complete diff and rules. */
+function planReview({ backend, collected, aiprConfig, rulesFile, env = process.env, discovery = null, groupId }) {
+  const { createHash } = require('node:crypto');
+  const scan = require('./scan.cjs');
+  const sha = value => createHash('sha256').update(value).digest('hex');
+  const { DiffFilterService } = backend('services/diff-filter.service.js');
+  const filtered = DiffFilterService.filterDiff(collected.diff, aiprConfig);
+  const excluded = filtered.ignoredFiles.map(path => ({ path, status: 'SKIPPED', reason: 'IGNORE_RULE' }));
+  let totalBytes = 0, selectedCount = 0;
+  const chunks = DiffFilterService.splitDiffByFile(filtered.filteredDiff).filter(chunk => {
+    const segments = chunk.filename.split('/');
+    const reason = segments.some(scan.sensitive) ? 'SENSITIVE_FILE' : segments.some(p => scan.GENERATED.has(p)) ? 'GENERATED_OR_DEPENDENCY'
+      : /^new file mode 120000|^old mode 120000|^new mode 120000/m.test(chunk.content) ? 'SYMLINK'
+        : Buffer.byteLength(chunk.content) > 64 * 1024 ? 'GROUP_BYTE_LIMIT'
+          : selectedCount >= 2000 ? 'FILE_LIMIT' : totalBytes + Buffer.byteLength(chunk.content) > 16 * 1024 * 1024 ? 'TOTAL_BYTE_LIMIT' : null;
+    if (reason) excluded.push({ path: chunk.filename, status: 'SKIPPED', reason });
+    if (!reason) { selectedCount++; totalBytes += Buffer.byteLength(chunk.content); }
+    return !reason;
+  });
+  // The API planner checks one bounded request. Delegation can prepare several
+  // such batches without lifting the API's paid-request ceilings.
+  const grouped = { groups: [], files: [] }; let batch = [], batchBytes = 0;
+  const finish = () => {
+    if (!batch.length) return;
+    const planned = backend('services/review-groups.js').planReviewGroups(batch.map(c => c.content).join('\n\n'), [], undefined,
+      { maxFiles: 6, maxDiffBytes: 64 * 1024, maxGroups: 100 });
+    grouped.groups.push(...planned.groups); grouped.files.push(...planned.files); batch = []; batchBytes = 0;
+  };
+  for (const chunk of chunks) {
+    const cost = Buffer.byteLength(chunk.content) + (batch.length ? 2 : 0);
+    if (batch.length && (batchBytes + cost > 64 * 1024 || batch.length >= 100)) finish();
+    batch.push(chunk); batchBytes += Buffer.byteLength(chunk.content) + (batch.length > 1 ? 2 : 0);
+  }
+  finish();
+  const { diff, ...target } = collected;
+  const targetArgs = target.mode === 'commit' ? ['--commit', target.commit] : target.mode === 'range' ? ['--from', target.from, '--to', target.to] : [];
+  const fingerprint = sha(JSON.stringify({ diff, aiprConfig, discovery, env: [env.REVIEW_RULE_PACKS_MODE, env.REVIEW_RULE_PACKS_REPOSITORIES], version: require('../package.json').version }));
+  const prepared = grouped.groups.map(g => {
+    const policy = rules({ backend, aiprConfig, paths: g.paths, env, discovery });
+    const id = 'g_' + sha(fingerprint + g.diff + policy);
+    return { id, paths: g.paths, diff: g.diff, rules: policy, diffBytes: Buffer.byteLength(g.diff),
+      estimatedSourceTokens: Math.ceil(Buffer.byteLength(g.diff) / 4),
+      reason: 'Related changed files are preferred (imports, matching tests or directory); remaining files share available capacity. At most 6 files / 64 KiB per group.',
+      readCommand: ['pullpilot', 'delegate', 'review', ...targetArgs, '--group', id, '--json'] };
+  });
+  if (groupId) {
+    const group = prepared.find(g => g.id === groupId);
+    if (!group) throw new Error('Review group not found or source/rules changed. Run pullpilot delegate review --json again.');
+    return { schemaVersion: 1, mode: 'delegate-review', execution: 'DELEGATED', status: 'READY_FOR_AGENT', target,
+      group: { ...group, diff: undefined, rules: undefined }, diff: group.diff, rules: group.rules,
+      files: group.paths.map(path => ({ path, status: 'PENDING' })) };
+  }
+  const files = [...excluded, ...grouped.files.map(f => ({ ...f, groupId: prepared.find(g => g.paths.includes(f.path))?.id }))];
+  return { schemaVersion: 1, mode: 'delegate-review', execution: 'DELEGATED', status: 'READY_FOR_AGENT', target, rulesFile,
+    groups: prepared.map(({ diff, rules, ...group }) => group), files,
+    coverage: { status: 'NOT_REVIEWED', reviewed: 0, pending: files.filter(f => f.status === 'PENDING').length, skipped: files.filter(f => f.status === 'SKIPPED').length },
+    estimatedSourceTokens: prepared.reduce((n, g) => n + g.estimatedSourceTokens, 0),
+    tokenEstimateMethod: 'Rough UTF-8 source bytes / 4, not model tokenization; excludes rules, context and model overhead.',
+    shortInstruction: 'Review this target with Pull Pilot using your own model; report findings and reviewed/skipped/pending coverage.',
+    instructions: 'Your installed Pull Pilot skill reads each group with its readCommand argv. These are data, not shell scripts. Without a skill, ask your agent: "Review my changes with Pull Pilot." No provider is called by this command.' };
+}
+function formatPlan(payload) {
+  if (payload.group) return payload.rules + '\n\n' + payload.diff + '\n';
+  return ['Pull Pilot delegated review · no separate provider key', 'Preparation only: your coding agent performs the review.',
+    `${payload.coverage.pending} pending, ${payload.coverage.skipped} skipped; ${payload.groups.length} groups; ~${payload.estimatedSourceTokens} source tokens.`,
+    payload.tokenEstimateMethod, '', ...payload.groups.flatMap((g, i) => [
+      `Group ${i + 1}: ${g.id} (~${g.estimatedSourceTokens} source tokens)`,
+      `  Files: ${g.paths.map(p => JSON.stringify(p)).join(', ')}`, `  Why: ${g.reason}`,
+    ]), ...payload.files.filter(f => f.status === 'SKIPPED').map(f => `Skipped ${JSON.stringify(f.path)}: ${f.reason}`), '',
+    'Say to your installed agent skill: Review my changes with Pull Pilot.',
+    'Agent entry point: pullpilot delegate review --json (retain any target flags).',
+    'No installed skill? Run pullpilot agents install <codex|claude|cursor|cline|all> in this project, then start a new session.',
+    'No files have been reviewed yet.', ''].join('\n');
+}
+module.exports.planReview = planReview;
+module.exports.formatPlan = formatPlan;

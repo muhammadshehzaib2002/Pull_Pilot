@@ -8,7 +8,7 @@ function describeTarget(collected) {
 
 /** Collapses model text to one line so a finding cannot fake extra output lines. */
 function oneLine(text) {
-  return String(text ?? '').replace(/\s+/g, ' ').trim();
+  return String(text ?? '').replace(/\s+/g, ' ').replace(/[\x00-\x1f\x7f-\x9f]/g, '').trim();
 }
 
 function formatText({ collected, result, provider, model, rulesFile }) {
@@ -57,4 +57,19 @@ function formatJson({ collected, result, provider, model, rulesFile }) {
   return JSON.stringify({ schemaVersion: 1, target, provider, model, rulesFile, ...result }, null, 2) + '\n';
 }
 
-module.exports = { describeTarget, formatText, formatJson };
+function formatMarkdown(payload) {
+  const { cell, code } = require('./reports.cjs');
+  const { collected, result, provider, model } = payload;
+  return ['# Pull Pilot review', '', `${cell(describeTarget(collected))} · ${cell(provider)} (${cell(model)})`, '',
+    '## Findings', '', ...(result.findings.length ? result.findings.flatMap(f => [
+      `- **${cell(f.priority)}** ${code(f.filePath + ':' + f.lineNumber)} — ${cell(f.agentType)}: ${cell(f.issue)}`,
+      ...(f.suggestion ? [`  Suggestion: ${cell(f.suggestion)}`] : []),
+    ]) : [result.failures.length || result.coverage?.status === 'PARTIAL' ? 'No confirmed findings; review is incomplete.' : 'No confirmed findings.']), '',
+    '## Worth a look', '', ...(result.possible?.length ? result.possible.map(f => `- ${code(f.filePath + ':' + f.lineNumber)}: ${cell(f.issue)} — missing evidence: ${cell(f.uncertainty || 'not established')}`) : ['None.']), '',
+    '## Coverage', '', '| File | Status | Reason |', '| --- | --- | --- |',
+    ...(result.coverage?.files ?? []).map(f => `| ${code(f.path)} | ${cell(f.status)} | ${cell(f.reason || '')} |`), '',
+    ...result.failures.map(f => `- Failed ${f.paths.map(code).join(', ')}: ${cell(f.message)}`), '',
+    ...formatText(payload).split('\n').filter(line => /^(Coverage:|Investigation:|Finding check:|Additional search:|Risk:)/.test(line)).map(cell), ''].join('\n');
+}
+
+module.exports = { describeTarget, oneLine, formatText, formatJson, formatMarkdown };

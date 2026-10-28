@@ -1,9 +1,9 @@
 ---
-description: Review code changes with Pull Pilot, then fix the issues worth fixing.
+description: Review code changes with a configured Pull Pilot provider.
 argument-hint: "[--commit <ref> | --from <base> --to <branch>]"
 ---
 
-Review the current code changes with the Pull Pilot CLI, check each finding, and fix the ones that hold up.
+Review the current code changes with the Pull Pilot CLI, check each finding, and report the ones that hold up. Make edits only when requested.
 
 ## Step 1: Run the review
 
@@ -27,5 +27,5 @@ Findings are leads, not verdicts. For each one, read the cited code and decide:
 
 ## Step 3: Fix and report
 
-- Fix confirmed issues whose fix is small and clearly correct. Ask before larger or behavior-changing fixes.
+- Make fixes only when the user requests them, after confirming the cited code and scope.
 - Report what you fixed, what you left and why, and the review's coverage line exactly as printed. Never hide files marked failed or skipped.

@@ -1,0 +1,113 @@
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path');
+const { main } = require('./main.cjs');
+const { makeRepo, write, sink, tempConfigDir, commitAll } = require('./fixtures.cjs');
+
+async function cli(t, cwd, args, { provider, tty = false } = {}) {
+  const stdout = sink(), stderr = sink(); stderr.isTTY = tty;
+  let constructed = 0;
+  const code = await main(args, { cwd, env: { PULLPILOT_CONFIG_DIR: tempConfigDir(t), PULLPILOT_RULE_DISCOVERY: 'off' }, stdout, stderr,
+    createProvider: () => { constructed++; if (!provider) throw Error('Unexpected provider in keyless workflow'); return provider; } });
+  return { code, out: stdout.text(), err: stderr.text(), constructed };
+}
+function changed(t, extra = {}) { const root = makeRepo(t, { 'src/app.js': 'module.exports = 1;\n', ...extra }); write(root, { 'src/app.js': 'module.exports = 2;\n' }); return root; }
+
+test('one keyless command groups changes and supplies the exact group rules/diff', async t => {
+  const root = changed(t); write(root, { 'src/app.test.js': 'assert.equal(app(), 2);\n', '.aipr.yml': 'guidelines: [Preserve input ordering]\n' });
+  const plan = await cli(t, root, ['delegate', 'review', '--json']); assert.equal(plan.code, 0, plan.err); assert.equal(plan.constructed, 0);
+  const p = JSON.parse(plan.out); assert.equal(p.coverage.reviewed, 0); assert.ok(p.coverage.pending >= 2);
+  assert.ok(p.groups.every(g => g.reason && g.estimatedSourceTokens > 0 && Array.isArray(g.readCommand)));
+  const group = await cli(t, root, p.groups[0].readCommand.slice(1)); assert.equal(group.code, 0, group.err);
+  const source = JSON.parse(group.out); assert.match(source.rules, /Preserve input ordering/); assert.match(source.diff, /module\.exports = 2/);
+  assert.ok(source.files.every(f => f.status === 'PENDING'));
+  const human = await cli(t, root, ['delegate', 'review']); assert.match(human.out, /Say to your installed agent skill/); assert.match(human.out, /Why:/);
+});
+
+test('group identity changes when source or owner rules change, and pinned targets survive group commands', async t => {
+  const root = changed(t); const first = JSON.parse((await cli(t, root, ['delegate', 'review', '--json'])).out).groups[0];
+  write(root, { 'src/app.js': 'module.exports = 3;\n' });
+  assert.notEqual((await cli(t, root, first.readCommand.slice(1))).code, 0);
+  const next = JSON.parse((await cli(t, root, ['delegate', 'review', '--json'])).out).groups[0];
+  write(root, { '.aipr.yml': 'guidelines: [Preserve tenant ownership]\n' });
+  assert.notEqual((await cli(t, root, next.readCommand.slice(1))).code, 0);
+  const commit = commitAll(root, 'change');
+  const pinned = JSON.parse((await cli(t, root, ['delegate', 'review', '--commit', commit, '--json'])).out).groups[0];
+  assert.ok(pinned.readCommand.includes(commit));
+  assert.equal((await cli(t, root, pinned.readCommand.slice(1))).code, 0);
+});
+
+test('delegation explicitly excludes sensitive, binary and oversized source without leaking their contents', async t => {
+  const root = changed(t, { '.env': 'PRIVATE_FIXTURE=old\n' });
+  write(root, { '.env': 'PRIVATE_FIXTURE=never-send-this\n', 'blob.bin': Buffer.from([0, 1, 2]), 'large.js': 'x'.repeat(70000) });
+  const p = JSON.parse((await cli(t, root, ['delegate', 'review', '--json'])).out);
+  for (const [name, reason] of [['.env', 'SENSITIVE_FILE'], ['blob.bin', 'BINARY_DIFF'], ['large.js', 'GROUP_BYTE_LIMIT']]) {
+    assert.equal(p.files.find(f => f.path === name)?.reason, reason, name);
+  }
+  for (const g of p.groups) assert.doesNotMatch((await cli(t, root, g.readCommand.slice(1))).out, /never-send-this/);
+});
+
+test('large multi-file changes are batched without raising the provider request limit', async t => {
+  const root = changed(t); write(root, Object.fromEntries(['a', 'b', 'c'].map(n => [`src/${n}.js`, 'const item = 1;\n'.repeat(1800)])));
+  const response = await cli(t, root, ['delegate', 'review', '--json']); assert.equal(response.code, 0, response.err);
+  const p = JSON.parse(response.out); assert.equal(p.coverage.pending, 4); assert.ok(p.groups.length > 1);
+  assert.ok(p.groups.every(g => g.diffBytes <= 64 * 1024));
+});
+
+test('combined JSON/Markdown exports are valid and existing reports stop a provider before dispatch', async t => {
+  const root = changed(t), directory = path.join(root, 'reports');
+  const result = await cli(t, root, ['delegate', 'review', '--json', '--markdown', '--output', directory]);
+  assert.equal(result.code, 0, result.err); const p = JSON.parse(result.out);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(directory, 'report.json'))), p);
+  assert.match(fs.readFileSync(path.join(directory, 'report.md'), 'utf8'), /Preparation only/);
+  const previous = fs.readFileSync(path.join(directory, 'report.json'), 'utf8');
+  const blocked = await cli(t, root, ['review', '--output', directory]);
+  assert.equal(blocked.code, 1); assert.equal(blocked.constructed, 0); assert.match(blocked.err, /already exists/);
+  assert.equal(fs.readFileSync(path.join(directory, 'report.json'), 'utf8'), previous);
+  assert.equal((await cli(t, root, ['scan', '.', '--json', '--markdown'])).code, 2);
+});
+
+test('provider Markdown escapes untrusted finding text and retains coverage', async t => {
+  const root = changed(t); const provider = { analyzeCode: async () => [{ filePath: 'src/app.js', lineNumber: 1,
+    agentType: 'BUG', priority: 'HIGH', issue: '<script>bad()</script> | row', suggestion: 'Preserve valid inputs' }] };
+  const result = await cli(t, root, ['review', '--markdown'], { provider });
+  assert.equal(result.code, 0, result.err); assert.match(result.out, /&lt;script&gt;/); assert.doesNotMatch(result.out, /<script>/);
+  assert.match(result.out, /REVIEWED/); assert.match(result.out, /Preserve valid inputs/);
+});
+
+test('scan progress stays on stderr and the manifest explains grouping without claiming review', async t => {
+  const root = changed(t, { 'README.md': 'unchanged\n' });
+  const result = await cli(t, root, ['scan', '.', '--json', '--progress']); assert.equal(result.code, 0, result.err);
+  const p = JSON.parse(result.out); assert.equal(p.coverage.reviewed, 0); assert.ok(p.groups[0].reason); assert.ok(p.groups[0].estimatedSourceTokens > 0);
+  assert.match(result.err, /Selecting full-project source/); assert.match(result.err, /not reviewed/);
+  const silent = await cli(t, root, ['scan', '.', '--no-progress'], { tty: true }); assert.equal(silent.err, '');
+  const markdown = await cli(t, root, ['scan', '.', '--markdown']); assert.match(markdown.out, /Why grouped/);
+});
+
+test('project integration installer is dry-runnable, idempotent and works without a provider', async t => {
+  const root = changed(t);
+  const dry = await cli(t, root, ['agents', 'install', 'all', '--dry-run', '--json']); assert.equal(dry.code, 0, dry.err);
+  assert.equal(JSON.parse(dry.out).files.length, 10); assert.equal(fs.existsSync(path.join(root, '.agents')), false);
+  const install = await cli(t, root, ['agents', 'install', 'all', '--json']); assert.equal(install.code, 0, install.err); assert.equal(install.constructed, 0);
+  assert.ok(fs.existsSync(path.join(root, '.agents/skills/pull-pilot/SKILL.md')));
+  assert.ok(fs.existsSync(path.join(root, '.claude/skills/pull-pilot-delegate/SKILL.md')));
+  assert.ok(fs.existsSync(path.join(root, '.cline/skills/pull-pilot-scan/SKILL.md')));
+  assert.ok(fs.existsSync(path.join(root, '.cursor/rules/pullpilot.mdc')));
+  const again = JSON.parse((await cli(t, root, ['agents', 'install', 'all', '--json'])).out);
+  assert.ok(again.files.every(f => f.status === 'UNCHANGED'));
+});
+
+test('installer preflights every conflict and --force leaves unrelated agent configuration alone', async t => {
+  const root = changed(t); write(root, { '.cline/skills/pull-pilot/SKILL.md': 'custom', 'AGENTS.md': 'User-owned instructions' });
+  const blocked = await cli(t, root, ['agents', 'install', 'all']); assert.equal(blocked.code, 1); assert.equal(fs.existsSync(path.join(root, '.agents')), false);
+  const dry = await cli(t, root, ['agents', 'install', 'all', '--dry-run', '--json']); assert.equal(dry.code, 1); assert.equal(JSON.parse(dry.out).status, 'CONFLICT');
+  assert.equal((await cli(t, root, ['agents', 'install', 'all', '--force'])).code, 0);
+  assert.equal(fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8'), 'User-owned instructions');
+});
+
+test('installer refuses symlinked integration directories even with --force', async t => {
+  const root = changed(t), outside = tempConfigDir(t);
+  fs.symlinkSync(outside, path.join(root, '.agents'), process.platform === 'win32' ? 'junction' : 'dir');
+  const result = await cli(t, root, ['agents', 'install', 'codex', '--force']); assert.equal(result.code, 1); assert.match(result.err, /symlink/);
+  assert.deepEqual(fs.readdirSync(outside), []);
+});

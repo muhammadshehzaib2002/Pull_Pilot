@@ -7,11 +7,15 @@ const delegate = require('./delegate.cjs');
 const scan = require('./scan.cjs');
 const discovery = require('./discovery.cjs');
 const { formatText, formatJson } = require('./format.cjs');
+const reports = require('./reports.cjs');
+const agents = require('./agents.cjs');
 const { version } = require('../package.json');
 
 const HELP = `pullpilot ${version} — Pull Pilot code review on your machine
 
 Usage:
+  pullpilot agents install codex|claude|cursor|cline|all [--dry-run] [--force]
+  pullpilot delegate review [target] [--group <id>] [--json|--markdown]  review with your agent, no provider key
   pullpilot scan [path] [--group <id>] [--format text|json]  full-project audit with your coding agent
   pullpilot review [target] [--investigate] [--format text|json] [--audience human|agent] [--timeout <minutes>]
   pullpilot llm test
@@ -24,7 +28,7 @@ Usage:
   pullpilot config set <key> <value>      keys: ${config.KEYS.join(', ')}  (use "-" to paste a secret)
   pullpilot config get|unset <key>
   pullpilot config show | path
-  pullpilot delegate preview [target]     files to review, as JSON
+  pullpilot delegate preview [target] [--format text|json|markdown]  legacy default: JSON
   pullpilot delegate diff [target] [-- <path>...]
   pullpilot delegate rules                review instructions for Claude Code / Codex / Cursor
   pullpilot delegate scan [path]          alias for full-project scan (no provider key)
@@ -35,11 +39,16 @@ Target (default: staged, unstaged and untracked changes):
 
 Environment: PULLPILOT_PROVIDER, PULLPILOT_API_KEY, PULLPILOT_MODEL, PULLPILOT_OLLAMA_URL,
 or the provider's own key variable (ANTHROPIC_API_KEY, OPENAI_API_KEY, ...).
+
+Reports: --format text|json|markdown, or --json / --markdown.
+  --output <directory> saves report.json and report.md (existing reports are refused).
+  --json --markdown --output <directory> saves both and prints JSON.
+  --progress / --no-progress controls preparation progress on stderr.
 `;
 
 class UsageError extends Error {}
 
-const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--path': 'scanPath', '--group': 'group', '--start-line': 'startLine', '--end-line': 'endLine' };
+const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--path': 'scanPath', '--group': 'group', '--start-line': 'startLine', '--end-line': 'endLine', '--output': 'output' };
 
 function parseArgs(argv) {
   const positional = [];
@@ -52,6 +61,8 @@ function parseArgs(argv) {
     if (arg === '--version' || arg === '-v') { options.version = true; continue; }
     if (arg === '--investigate') { options.investigate = true; continue; }
     if (arg === '--check') { options.check = true; continue; }
+    if (['--json', '--markdown', '--dry-run', '--force'].includes(arg)) { options[{ '--json': 'json', '--markdown': 'markdown', '--dry-run': 'dryRun', '--force': 'force' }[arg]] = true; continue; }
+    if (arg === '--progress' || arg === '--no-progress') { options.progress = arg === '--progress'; continue; }
     const [flag, inline] = arg.startsWith('--') && arg.includes('=') ? [arg.slice(0, arg.indexOf('=')), arg.slice(arg.indexOf('=') + 1)] : [arg, undefined];
     if (FLAGS[flag]) {
       const value = inline ?? argv[++i];
@@ -130,10 +141,19 @@ function buildProvider(io, backend) {
   return { settings, provider, model: engine.modelLabel(settings, io.env) };
 }
 
+function reportSetup(options, io, fallback = 'text') {
+  let format;
+  try { format = reports.outputFormat(options, fallback); } catch (e) { throw new UsageError(e.message); }
+  return { format, output: reports.prepareOutput(options, io.cwd) };
+}
+function progressFor(options, format, io) {
+  if (!(options.progress ?? (format === 'text' && io.stderr.isTTY))) return () => {};
+  return event => io.stderr.write(`• ${typeof event === 'string' ? event : event.phase + (event.total !== undefined ? `: ${event.processed}/${event.total}` : '')}\n`);
+}
+
 async function runReview(options, io) {
-  const format = options.format || 'text';
+  const { format, output } = reportSetup(options, io);
   const audience = options.audience || 'human';
-  if (!['text', 'json'].includes(format)) throw new UsageError('--format must be text or json.');
   if (!['human', 'agent'].includes(audience)) throw new UsageError('--audience must be human or agent.');
   const minutes = options.timeout === undefined ? 10 : Number(options.timeout);
   if (!Number.isFinite(minutes) || minutes <= 0 || minutes > 120) throw new UsageError('--timeout must be between 1 and 120 minutes.');
@@ -141,7 +161,10 @@ async function runReview(options, io) {
   const { backend, root, aiprConfig, rulesFile } = prepare(io);
   const collected = git.collectDiff(root, options);
   const { settings, provider, model } = buildProvider(io, backend);
-  const progress = audience === 'human' && format === 'text' ? message => io.stderr.write(`• ${message}\n`) : () => {};
+  // Preserve the existing provider-review progress contract; scan/delegation
+  // preparation is TTY-aware because those can enumerate many files.
+  const progress = audience === 'human' && options.progress !== false && (format === 'text' || options.progress === true)
+    ? message => io.stderr.write(`• ${message}\n`) : () => {};
   const signal = AbortSignal.timeout(minutes * 60_000);
   const investigation = options.investigate ? require('./investigation.cjs').createLocalInvestigation({ backend, root, collected, aiprConfig, signal }) : undefined;
   progress('Learning project conventions');
@@ -149,7 +172,7 @@ async function runReview(options, io) {
   const result = await engine.reviewDiff({ backend, provider, diff: collected.diff, aiprConfig, discovery: learned,
     signal, env: io.env, onProgress: progress, investigationForGroup: investigation ? () => investigation.forGroup() : undefined });
   const payload = { collected, result, provider: settings.provider, model, rulesFile };
-  io.stdout.write(format === 'json' ? formatJson(payload) : formatText(payload));
+  reports.emit({ payload, json: formatJson(payload), text: formatText(payload), format, output, io });
   return result.failures.length ? 1 : 0;
 }
 
@@ -182,8 +205,20 @@ async function runContext(positional, options, io) {
 
 function runDelegate(positional, options, paths, io) {
   const [action] = positional;
+  if (action === 'preview' && options.format && !['text', 'json', 'markdown'].includes(options.format)) throw new UsageError('--format must be text, json or markdown.');
   if (action === 'scan') return runScan(positional.slice(1), options, paths, io);
   const { backend, root, aiprConfig, rulesFile } = prepare(io);
+  if (action === 'review' || (action === 'preview' && (options.format === 'text' || options.format === 'markdown' || options.markdown || options.output))) {
+    if (positional.length !== 1 || paths.length || options.investigate || options.timeout) throw new UsageError('Usage: pullpilot delegate review [target] [--group <id>] [--json|--markdown]');
+    const { format, output } = reportSetup(options, io);
+    const progress = progressFor(options, format, io);
+    progress('Preparing Git changes (not reviewing)');
+    const collected = git.collectDiff(root, options);
+    const learned = discovery.discover({ backend, root, aiprConfig, env: io.env });
+    const payload = delegate.planReview({ backend, collected, aiprConfig, rulesFile, env: io.env, discovery: learned, groupId: options.group });
+    progress('Delegated review preparation complete');
+    reports.emit({ payload, text: delegate.formatPlan(payload), format, output, io }); return 0;
+  }
   if (action === 'rules') {
     const targets = [...positional.slice(1), ...paths];
     const collected = targets.length ? undefined : git.collectDiff(root, options);
@@ -197,17 +232,17 @@ function runDelegate(positional, options, paths, io) {
     return 0;
   }
   if (action === 'diff') { io.stdout.write(delegate.filteredDiff({ backend, collected, aiprConfig, paths })); return 0; }
-  throw new UsageError('Usage: pullpilot delegate preview|diff|rules');
+  throw new UsageError('Usage: pullpilot delegate review|preview|diff|rules|scan');
 }
 
 function runScan(positional, options, paths, io) {
   if (positional.length > 1 || paths.length || (positional.length && options.scanPath)) throw new UsageError('Usage: pullpilot scan [path] [--group <id>] [--format text|json]');
   if (options.commit || options.from || options.to || options.timeout || options.audience) throw new UsageError('scan reviews current full files; Git diff targets, --timeout and --audience do not apply.');
-  if (options.format && !['text', 'json'].includes(options.format)) throw new UsageError('--format must be text or json.');
+  const { format, output } = reportSetup(options, io);
   const prepared = prepare(io);
-  const result = scan.plan({ ...prepared, cwd: io.cwd, target: options.scanPath || positional[0] || '.', env: io.env });
+  const result = scan.plan({ ...prepared, cwd: io.cwd, target: options.scanPath || positional[0] || '.', env: io.env, onProgress: progressFor(options, format, io) });
   const payload = options.group ? scan.group({ ...prepared, ...result, env: io.env, id: options.group }) : result.manifest;
-  io.stdout.write(options.format === 'json' ? JSON.stringify(payload, null, 2) + '\n' : scan.formatText(payload));
+  reports.emit({ payload, text: scan.formatText(payload), format, output, io });
   return 0;
 }
 
@@ -248,11 +283,22 @@ async function main(argv, io) {
     if (options.version) { io.stdout.write(`${version}\n`); return 0; }
     const [command, ...rest] = positional;
     if (options.help || !command || command === 'help') { io.stdout.write(HELP); return 0; }
+    if ((options.dryRun || options.force) && command !== 'agents') throw new UsageError('--dry-run and --force apply only to agents install.');
+    const reportCommand = command === 'review' || command === 'scan' || command === 'agents'
+      || (command === 'delegate' && ['review', 'preview', 'scan'].includes(rest[0]));
+    if ((options.json || options.markdown || options.output || options.progress !== undefined) && !reportCommand) throw new UsageError('Report/progress flags apply to review, scan or delegated review/preview.');
+    if (command === 'agents') {
+      if (rest.length !== 2 || rest[0] !== 'install' || paths.length || options.commit || options.from || options.to || options.group || options.scanPath || options.output) throw new UsageError('Usage: pullpilot agents install codex|claude|cursor|cline|all [--dry-run] [--force] [--json]');
+      const format = reportSetup(options, io).format;
+      const result = agents.install({ root: git.repoRoot(io.cwd), agent: rest[1], dryRun: options.dryRun, force: options.force });
+      io.stdout.write(format === 'json' ? JSON.stringify(result, null, 2) + '\n' : format === 'markdown' ? '# Pull Pilot integrations\n\n' + reports.fence(agents.formatText(result)) + '\n' : agents.formatText(result));
+      return result.status === 'CONFLICT' ? 1 : 0;
+    }
     if (options.investigate && command !== 'review') throw new UsageError('--investigate applies only to review.');
     if (options.check && !(command === 'rules' && rest[0] === 'discover')) throw new UsageError('--check applies only to rules discover.');
     if ((options.startLine !== undefined || options.endLine !== undefined) && !(command === 'context' && rest[0] === 'read')) throw new UsageError('Line ranges apply only to context read.');
     if (command === 'scan') return runScan(rest, options, paths, io);
-    if ((options.scanPath || options.group) && !(command === 'delegate' && rest[0] === 'scan')
+    if ((options.scanPath || options.group) && !(command === 'delegate' && (rest[0] === 'scan' || (rest[0] === 'review' && !options.scanPath)))
       && !(command === 'context' && rest[0] === 'search' && !options.group)) throw new UsageError('--path and --group apply only to scan; context search also accepts --path.');
     if (command === 'review') return await runReview(options, io);
     if (command === 'context') return await runContext(positional.slice(1), options, io);

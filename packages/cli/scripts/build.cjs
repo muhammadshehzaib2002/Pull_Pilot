@@ -89,6 +89,11 @@ for (const name of external) {
   createRequire(path.join(packageRoot, 'package.json')).resolve(name);
 }
 fs.copyFileSync(path.join(root, 'LICENSE'), path.join(packageRoot, 'LICENSE'));
+const agentAssets = path.join(packageRoot, 'dist/agent-assets');
+// Fixed package-owned output. Ship the maintained skills without requiring a clone.
+fs.mkdirSync(agentAssets, { recursive: true });
+fs.cpSync(path.join(root, 'plugins/pull-pilot/skills'), path.join(agentAssets, 'skills'), { recursive: true });
+fs.cpSync(path.join(root, 'plugins/pull-pilot/rules'), path.join(agentAssets, 'rules'), { recursive: true });
 fs.writeFileSync(path.join(outputRoot, 'build.json'), JSON.stringify({
   version: manifest.version, compilerVersion: ts.version,
   modules: [...emitted].sort().map(file => file.split(path.sep).join('/')),

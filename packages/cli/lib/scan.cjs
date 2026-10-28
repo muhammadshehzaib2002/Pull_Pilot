@@ -63,7 +63,7 @@ function readSource(root, relative, limits = LIMITS) {
 }
 
 /** Enumerate the current tree, not its diff: unchanged files are included. */
-function collect({ root, cwd, target = '.', aiprConfig, limits = LIMITS }) {
+function collect({ root, cwd, target = '.', aiprConfig, limits = LIMITS, onProgress = () => {} }) {
   const absolute = path.resolve(cwd, target);
   if (!inside(root, absolute)) throw new Error('Scan path must stay inside the Git repository.');
   if (!fs.existsSync(absolute)) throw new Error('Scan path does not exist.');
@@ -72,8 +72,10 @@ function collect({ root, cwd, target = '.', aiprConfig, limits = LIMITS }) {
   const candidates = [...new Set(git.git(['ls-files', '--cached', '--others', '--exclude-standard', '-z'], root).split('\0').filter(Boolean))]
     .filter(file => scope === '.' || file === scope || file.startsWith(scope + '/')).sort(compare);
   const files = [], selected = new Map();
+  onProgress({ phase: 'Selecting full-project source', processed: 0, total: candidates.length });
   let totalBytes = 0;
   for (const relative of candidates) {
+    if (files.length && files.length % 100 === 0) onProgress({ phase: 'Selecting full-project source', processed: files.length, total: candidates.length });
     let reason;
     const segments = relative.split('/');
     if (path.isAbsolute(relative) || segments.some(part => part === '..' || part === '.') || /[\\\x00-\x1f\x7f]/.test(relative)) reason = 'UNSAFE_PATH';
@@ -93,13 +95,15 @@ function collect({ root, cwd, target = '.', aiprConfig, limits = LIMITS }) {
     selected.set(relative, file);
     files.push({ path: relative, status: 'PENDING', sha256: file.sha256, bytes: file.bytes, lineCount: file.lineCount });
   }
+  onProgress({ phase: 'Source selection complete', processed: files.length, total: candidates.length });
   return { scope, files, selected, totalBytes };
 }
 
-function plan({ backend, root, cwd, target = '.', aiprConfig, rulesFile, env = process.env, limits = LIMITS }) {
-  const collected = collect({ root, cwd, target, aiprConfig, limits });
+function plan({ backend, root, cwd, target = '.', aiprConfig, rulesFile, env = process.env, limits = LIMITS, onProgress = () => {} }) {
+  const collected = collect({ root, cwd, target, aiprConfig, limits, onProgress });
   const { resolveRules, rolloutMode } = backend('services/review-rules/resolver.js');
   // Required here, not at the top: discovery.cjs reuses this module's file reader.
+  onProgress({ phase: 'Resolving project conventions and groups' });
   const discovery = require('./discovery.cjs').discover({ backend, root, aiprConfig, env });
   const configHash = hash(JSON.stringify({ aiprConfig, mode: rolloutMode(env), conventions: discovery?.rules.map(rule => rule.id) ?? null,
     allowlist: env.REVIEW_RULE_PACKS_REPOSITORIES || '', version: require('../package.json').version }));
@@ -110,7 +114,10 @@ function plan({ backend, root, cwd, target = '.', aiprConfig, rulesFile, env = p
     const paths = current.map(file => file.path);
     const id = 'g_' + hash(JSON.stringify({ configHash, files: current.map(file => [file.path, file.sha256]) }));
     const resolved = resolveRules(paths, aiprConfig.guidelines, aiprConfig.review_rules, [], rolloutMode(env));
-    groups.push({ id, paths, sourceBytes: bytes, packIds: [...new Set(resolved.files.flatMap(file => file.packIds))] });
+    groups.push({ id, paths, sourceBytes: bytes, estimatedSourceTokens: Math.ceil(bytes / 4),
+      reason: `Same directory ${JSON.stringify(path.posix.dirname(paths[0]))}; bounded to ${limits.maxGroupFiles} files / ${limits.maxGroupBytes} numbered-source bytes. Adjacent files are not proof of a dependency.`,
+      readCommand: ['pullpilot', 'scan', collected.scope, '--group', id, '--json'],
+      packIds: [...new Set(resolved.files.flatMap(file => file.packIds))] });
     for (const file of current) file.groupId = id;
     current = []; bytes = 0;
   };
@@ -122,10 +129,13 @@ function plan({ backend, root, cwd, target = '.', aiprConfig, rulesFile, env = p
   }
   finish();
   const pending = collected.selected.size, skipped = collected.files.length - pending;
+  onProgress({ phase: 'Audit preparation complete (not reviewed)', processed: pending, total: collected.files.length, groups: groups.length });
   return { manifest: { schemaVersion: 1, mode: 'scan', execution: 'DELEGATED', status: 'READY_FOR_AGENT', scope: collected.scope,
     rulesFile, minSeverity: aiprConfig.min_severity,
     conventions: discovery ? { learned: discovery.rules.length, ...discovery.receipt } : { learned: 0, disabled: true }, selection: 'Current tracked and non-ignored untracked files; Git-ignored untracked files are not enumerated.',
-    limits, groups, files: collected.files, coverage: { status: 'NOT_REVIEWED', reviewed: 0, pending, skipped },
+    limits, groups, estimatedSourceTokens: groups.reduce((n, g) => n + g.estimatedSourceTokens, 0),
+    tokenEstimateMethod: 'Rough numbered UTF-8 source bytes / 4; excludes rules, context and model overhead.',
+    files: collected.files, coverage: { status: 'NOT_REVIEWED', reviewed: 0, pending, skipped },
     instructions: 'The CLI prepares source and rules; Claude Code or Codex performs the review. Read each group with scan <scope> --group <id>. Report reviewed/skipped coverage and do not edit files.' },
     selected: collected.selected, discovery };
 }
@@ -178,7 +188,8 @@ function formatText(payload) {
     `${coverage.pending} files pending review, ${coverage.skipped} skipped, ${payload.groups.length} groups.`,
     payload.conventions?.disabled ? 'Project conventions: discovery is off.'
       : `Project conventions: ${payload.conventions?.learned ?? 0} learned from docs, code and history${payload.conventions?.incomplete ? ' (partial)' : ''}; see pullpilot rules discover.`,
-    ...payload.groups.map(group => `Group ${group.id}: ${group.paths.map(name => JSON.stringify(name)).join(', ')}`),
+    `Estimated source tokens: ~${payload.estimatedSourceTokens}. ${payload.tokenEstimateMethod}`,
+    ...payload.groups.map((group, index) => `Group ${index + 1} ${group.id}: ${group.paths.map(name => JSON.stringify(name)).join(', ')} (~${group.estimatedSourceTokens} source tokens)\n  Why: ${group.reason}`),
     ...payload.files.filter(file => file.status === 'SKIPPED').map(file => `Skipped ${JSON.stringify(file.path)}: ${file.reason}`),
     '', 'Ask your agent to read each group with: pullpilot scan <same path> --group <id>',
     'On Windows PowerShell use pullpilot.cmd. Groups include full-file rules and numbered source.',

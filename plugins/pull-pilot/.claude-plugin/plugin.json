@@ -1,0 +1,11 @@
+{
+  "name": "pull-pilot",
+  "version": "1.2.0",
+  "description": "Local Pull Pilot reviews and full-project audits with your coding agent, without a separate provider key.",
+  "author": {
+    "name": "Shehzaib"
+  },
+  "repository": "https://gitlab.com/muhammadshehzaib/pull_pilot",
+  "license": "AGPL-3.0-only",
+  "commands": "./commands"
+}

@@ -37,7 +37,7 @@ function applyProviderEnv(settings, env = process.env) {
 }
 
 function createProvider(settings, backend, env = process.env) {
-  if (!settings.provider) throw new EngineError('No AI provider set. Run: pullpilot config set provider CLAUDE (or OPENAI, GEMINI, GROK, GROQ, DEEPSEEK, OLLAMA)');
+  if (!settings.provider) throw new EngineError('No AI provider set. For keyless review with your coding agent: pullpilot delegate review. For provider review: pullpilot config set provider CLAUDE (or OPENAI, GEMINI, GROK, GROQ, DEEPSEEK, OLLAMA)');
   if (settings.provider !== 'OLLAMA' && !settings.apiKey) {
     throw new EngineError(`No API key for ${settings.provider}. Run: pullpilot config set api_key - (then paste the key), or set PULLPILOT_API_KEY.`);
   }
