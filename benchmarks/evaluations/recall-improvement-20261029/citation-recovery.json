@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "workflow": "UNCHANGED_ANSWER_CITATION_RECOVERY",
+  "modelCalls": 0,
+  "originalRunSha256": "cb7ddc2b92160aedaed9d787c8858741c0b7a156ecb704f580b6e093597771ce",
+  "originalPlanSha256": "cd8a8a25f5f2589546df8e42d5206c32862386b44a3ca4c690361743f5eb308c",
+  "originalBackendCommit": "1eaaac5d8eea24c9b9a3a8299b975322c61d5ba8",
+  "candidateImplementationSha256": "39ae5f3ac331f4ac1514bcd92ad80419d850692c94298b64d7a226dc745a62ca",
+  "originalCompleted": 7,
+  "correctedCompleted": 8,
+  "preservedPreviouslyComplete": 7,
+  "recoveredReviews": 1,
+  "rows": [
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "oldStatus": "COMPLETE",
+      "oldValidationCode": null,
+      "oldConfirmed": 0,
+      "newStatus": "COMPLETE",
+      "newConfirmed": 0,
+      "newPossible": 0,
+      "draftSha256": "acda98e4f14b5321b1d3447007796874edeb2eab0a89e253bd9a4bebe3428685",
+      "verdictSha256": null,
+      "suppliedContextLimitUnchanged": 60000,
+      "recoveredFindings": []
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "oldStatus": "FAILED",
+      "oldValidationCode": "reference-not-supplied",
+      "oldConfirmed": 0,
+      "newStatus": "COMPLETE",
+      "newConfirmed": 2,
+      "newPossible": 0,
+      "draftSha256": "860db1af49367ddb8835e53edd6d5383ed35f4fe459d488c7b9c8adc805cb70a",
+      "verdictSha256": "c7fda5cb136c277be02f86aa6fe20f9d882962416b9d78647bd2301715293574",
+      "suppliedContextLimitUnchanged": 60000,
+      "recoveredFindings": [
+        {
+          "filePath": "src/extension.ts",
+          "lineNumber": 318,
+          "agentType": "SECURITY",
+          "priority": "HIGH",
+          "issue": "Dismissing the warning for an attacker-supplied /auth URI returns undefined, which passes this check and processes its token without approval. A mismatched-state callback can therefore replace authentication even when the user never selects Store.",
+          "sourceCitations": [
+            {
+              "path": "src/extension.ts",
+              "side": "after",
+              "lineNumber": 318,
+              "sourceLineHash": "4fcbc7580b088bc6fd4f338805a1aea295c06dfb32875ab4f6d80f2d789f66a2"
+            }
+          ]
+        },
+        {
+          "filePath": "src/services/auth/AuthService.ts",
+          "lineNumber": 33,
+          "agentType": "SECURITY",
+          "priority": "HIGH",
+          "issue": "Every authentication attempt now shares the singleton's lifetime nonce. After a second unauthenticated login request, a callback carrying the first request's state still passes validation and bypasses the mismatch confirmation, allowing stale authentication responses to be accepted.",
+          "sourceCitations": [
+            {
+              "path": "src/services/auth/AuthService.ts",
+              "side": "after",
+              "lineNumber": 33,
+              "sourceLineHash": "e578c49d56e979a715f5ff40708a57f2d12ada6796a934d72b4d9d29ea68173b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "oldStatus": "COMPLETE",
+      "oldValidationCode": null,
+      "oldConfirmed": 0,
+      "newStatus": "COMPLETE",
+      "newConfirmed": 0,
+      "newPossible": 0,
+      "draftSha256": "acda98e4f14b5321b1d3447007796874edeb2eab0a89e253bd9a4bebe3428685",
+      "verdictSha256": null,
+      "suppliedContextLimitUnchanged": 60000,
+      "recoveredFindings": []
+    },
+    {
+      "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "oldStatus": "COMPLETE",
+      "oldValidationCode": null,
+      "oldConfirmed": 0,
+      "newStatus": "COMPLETE",
+      "newConfirmed": 0,
+      "newPossible": 0,
+      "draftSha256": "acda98e4f14b5321b1d3447007796874edeb2eab0a89e253bd9a4bebe3428685",
+      "verdictSha256": null,
+      "suppliedContextLimitUnchanged": 60000,
+      "recoveredFindings": []
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+      "oldStatus": "COMPLETE",
+      "oldValidationCode": null,
+      "oldConfirmed": 1,
+      "newStatus": "COMPLETE",
+      "newConfirmed": 1,
+      "newPossible": 0,
+      "draftSha256": "9653789b0e9f62f27e676773c32ad831e7d9907ebcaf4a13b14395f8d3f5ee4f",
+      "verdictSha256": "944396d57bddda9d087bde8a1ec492433c2f30fa885e11d61073c933ca2ce903",
+      "suppliedContextLimitUnchanged": 60000,
+      "recoveredFindings": []
+    },
+    {
+      "caseId": "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+      "oldStatus": "COMPLETE",
+      "oldValidationCode": null,
+      "oldConfirmed": 1,
+      "newStatus": "COMPLETE",
+      "newConfirmed": 1,
+      "newPossible": 0,
+      "draftSha256": "e2a25b51adebfaa1e2158fda2b5016624fe61a0ec93b3e872010f0cd571ffaac",
+      "verdictSha256": "7b2223d2cdc822b053ae5b8e493fb293e44c970a501f3329fb61ef80941a13b0",
+      "suppliedContextLimitUnchanged": 60000,
+      "recoveredFindings": []
+    },
+    {
+      "caseId": "vllm-project__vllm@a800045d0e2473ce173865edb83967cd210dec4c",
+      "oldStatus": "COMPLETE",
+      "oldValidationCode": null,
+      "oldConfirmed": 0,
+      "newStatus": "COMPLETE",
+      "newConfirmed": 0,
+      "newPossible": 0,
+      "draftSha256": "acda98e4f14b5321b1d3447007796874edeb2eab0a89e253bd9a4bebe3428685",
+      "verdictSha256": null,
+      "suppliedContextLimitUnchanged": 60000,
+      "recoveredFindings": []
+    },
+    {
+      "caseId": "browser-use__browser-use@72f1585f9add5b72e829eaee3b5bff684e0b08d3",
+      "oldStatus": "COMPLETE",
+      "oldValidationCode": null,
+      "oldConfirmed": 1,
+      "newStatus": "COMPLETE",
+      "newConfirmed": 1,
+      "newPossible": 0,
+      "draftSha256": "1ea453313828317c58a0704b3fc7986c3e501816d7904d215453bd9b10595956",
+      "verdictSha256": "7fc8b485dc8ff9bb9660bcc9ac64167cfe5507fa2cedc65c37b75d4aabc1bfa5",
+      "suppliedContextLimitUnchanged": 60000,
+      "recoveredFindings": []
+    }
+  ],
+  "limitation": "Saved-answer causal replay only: the exact same draft and verifier answers and original source limit are used. Recovery proves delivery behavior, not model detection or semantic accuracy. Historical artifacts remain unchanged."
+}

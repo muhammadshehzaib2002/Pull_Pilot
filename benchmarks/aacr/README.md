@@ -10,6 +10,12 @@ failures, latency and subscription usage. Use `benchmark:aacr:recall` for its
 plan/live/report modes and `benchmark:aacr:recall:replay` to revalidate saved
 answers offline. It does not overwrite or pool the historical 86-PR cohort.
 
+The [citation/control-path follow-up](../../docs/review-recall-improvement-20261029.md)
+isolates the reproduced head/after source-label failure using unchanged saved
+answers, then runs a separate capped four-PR development comparison. Use
+`benchmark:aacr:recovery` for zero-inference recovery and `benchmark:aacr:followup`
+for the fresh plan/live/report workflow. No previous predictions are rewritten.
+
 **Latest restart instructions:** [HANDOFF.md](HANDOFF.md).
 
 **Score by issue kind:** `npm run benchmark:aacr:categories -- --dataset <positive_samples.json>

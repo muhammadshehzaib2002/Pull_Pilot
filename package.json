@@ -31,6 +31,8 @@
     "benchmark:aacr:recall": "node benchmarks/aacr/recall-pilot.cjs",
     "benchmark:aacr:recall:replay": "node benchmarks/aacr/recall-replay.cjs",
     "benchmark:aacr:recall:report": "node benchmarks/aacr/recall-report.cjs",
+    "benchmark:aacr:followup": "node benchmarks/aacr/recall-followup.cjs",
+    "benchmark:aacr:recovery": "node benchmarks/aacr/verification-recovery.cjs",
     "benchmark:test:domains": "node --test benchmarks/domains.test.cjs",
     "dev:backend": "npm run dev --workspace=apps/backend",
     "dev:worker": "npm run dev:worker --workspace=apps/backend",

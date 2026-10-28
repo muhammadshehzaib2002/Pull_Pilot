@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "mode": "OFFLINE_SAVED_RESPONSE_REPLAY",
+  "modelCalls": 0,
+  "planSha256": "e810b7600de59168400dbe52b0710d0427734379714ec7b796cba806b3552c96",
+  "runSha256": "0b98ef16f973e59e59a960510e5e3216b4256fefa37105e0b049407f3fcb6244",
+  "reproducedTrials": 8,
+  "trialsWithoutSavedDraft": 0,
+  "reproducedJudgments": 0,
+  "results": [
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "variant": "baseline",
+      "status": "REPRODUCED",
+      "originalStatus": "COMPLETE",
+      "reason": null
+    },
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "variant": "candidate",
+      "status": "REPRODUCED",
+      "originalStatus": "COMPLETE",
+      "reason": null
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "variant": "candidate",
+      "status": "REPRODUCED",
+      "originalStatus": "COMPLETE",
+      "reason": null
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "variant": "baseline",
+      "status": "REPRODUCED",
+      "originalStatus": "COMPLETE",
+      "reason": null
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "variant": "baseline",
+      "status": "REPRODUCED",
+      "originalStatus": "COMPLETE",
+      "reason": null
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "variant": "candidate",
+      "status": "REPRODUCED",
+      "originalStatus": "COMPLETE",
+      "reason": null
+    },
+    {
+      "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "variant": "candidate",
+      "status": "REPRODUCED",
+      "originalStatus": "COMPLETE",
+      "reason": null
+    },
+    {
+      "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "variant": "baseline",
+      "status": "REPRODUCED",
+      "originalStatus": "COMPLETE",
+      "reason": null
+    }
+  ],
+  "judgments": [
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "status": "NO_SAVED_JUDGMENT"
+    }
+  ]
+}

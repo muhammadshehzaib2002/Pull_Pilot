@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "reportSha256": "dced20582562d37f6b0dbc23c09237b72e8ad937d056ceb4b9f1ac079986e5c0",
+  "planSha256": "e810b7600de59168400dbe52b0710d0427734379714ec7b796cba806b3552c96",
+  "plannedPRs": 4,
+  "auditedPRs": 0,
+  "unauditedPRs": 4,
+  "referenceOutcomes": {},
+  "defects": [],
+  "metrics": {
+    "baseline": {
+      "auditedDistinctDefects": {
+        "found": null,
+        "missed": null,
+        "total": null
+      },
+      "auditedDistinctSecurity": {
+        "found": null,
+        "missed": null,
+        "total": null
+      },
+      "includingPossibleDefects": {
+        "found": null,
+        "missed": null,
+        "total": null
+      }
+    },
+    "candidate": {
+      "auditedDistinctDefects": {
+        "found": null,
+        "missed": null,
+        "total": null
+      },
+      "auditedDistinctSecurity": {
+        "found": null,
+        "missed": null,
+        "total": null
+      },
+      "includingPossibleDefects": {
+        "found": null,
+        "missed": null,
+        "total": null
+      }
+    }
+  },
+  "scope": "All 4 planned PRs where reference adjudication completed. Failed/unattempted reviews count as undelivered findings. Unverifiable references are excluded, never presumed safe. Same-model provisional audit, not independent human verification."
+}

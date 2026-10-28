@@ -1,0 +1,527 @@
+{
+  "schemaVersion": 1,
+  "workflow": "AACR_CITATION_CONTROL_PATH_FOLLOWUP_V1",
+  "status": "PARTIAL",
+  "stopReason": "CODEX_ALLOWANCE_BUFFER",
+  "planSha256": "e810b7600de59168400dbe52b0710d0427734379714ec7b796cba806b3552c96",
+  "runSha256": "0b98ef16f973e59e59a960510e5e3216b4256fefa37105e0b049407f3fcb6244",
+  "model": "gpt-6.1-sol",
+  "cliVersion": "codex-cli 0.164.0-alpha.11.1",
+  "versions": {
+    "baseline": "784c0a6d1c5be678c73ade3f31e73c93d907365c",
+    "candidate": "65e708ef58b19d616235d17067712f611ef38c9b"
+  },
+  "pairedCompleteAndJudged": 0,
+  "selected": [
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "repository": "mpv-player/mpv",
+      "url": "https://github.com/mpv-player/mpv/pull/16164",
+      "language": "C",
+      "snapshotSha256": "89bfbc004d8fc9011859c477fbe673fa32e985041e1c0e23af49382ef5a67925",
+      "groups": 1,
+      "skipped": false,
+      "priorStatus": "COMPLETE",
+      "priorFindings": 0,
+      "securityReferences": 2,
+      "humanDefectReferences": 0,
+      "referenceSha256": "578604db5bbcef8fd551d3fc7827f75f25172074f369fe86530dfd22c7289381",
+      "references": 7,
+      "stratum": "SECURITY_REFERENCE",
+      "reviewInputSha256": "e04cf4ec98bd4402f3371ef4c624501af3da3d6f12cd60aa512c204744725105"
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "repository": "cline/cline",
+      "url": "https://github.com/cline/cline/pull/4786",
+      "language": "TypeScript",
+      "snapshotSha256": "6ee413803100154707d726b9a07010e864a0e5f94c2816a678f0cb4e473848a0",
+      "groups": 1,
+      "skipped": false,
+      "priorStatus": "COMPLETE",
+      "priorFindings": 1,
+      "securityReferences": 3,
+      "humanDefectReferences": 0,
+      "referenceSha256": "ca641ac8c3d3645229076c13454661cd2211326b9317988ad2f3e9b0e587f5dc",
+      "references": 7,
+      "stratum": "SECURITY_REFERENCE",
+      "reviewInputSha256": "a0809cc85922a4eebd9afc30349a0878d10cb33271bb68e89115861f42bd76ec"
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "repository": "ollama/ollama",
+      "url": "https://github.com/ollama/ollama/pull/9379",
+      "language": "Go",
+      "snapshotSha256": "0d93abb69ed0b5a4392d779e241e09f3b05e54871d247e93866cc97e8e05f743",
+      "groups": 1,
+      "skipped": false,
+      "priorStatus": "COMPLETE",
+      "priorFindings": 1,
+      "securityReferences": 1,
+      "humanDefectReferences": 1,
+      "referenceSha256": "a17db01970a91d3bda0ae7984bddaf5341a68f3b2918cab74cdcbfe324e76455",
+      "references": 5,
+      "stratum": "SECURITY_REFERENCE",
+      "reviewInputSha256": "c734918d5010bdd07a20855c803ddb8263f688d3a5ef0808b06dd4b0e19fb688"
+    },
+    {
+      "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "repository": "dotnet/aspnetcore",
+      "url": "https://github.com/dotnet/aspnetcore/pull/59322",
+      "language": "C#",
+      "snapshotSha256": "4e7683b6171f93919f5ff9580d88e7a17b7044230808bcc51649dd3c5b80516b",
+      "groups": 1,
+      "skipped": false,
+      "priorStatus": "COMPLETE",
+      "priorFindings": 0,
+      "securityReferences": 1,
+      "humanDefectReferences": 2,
+      "referenceSha256": "3ee6c8f94324106e3233de927ef1a6fa77e53dc07fd162ab429af90fbe830efd",
+      "references": 5,
+      "stratum": "SECURITY_REFERENCE",
+      "reviewInputSha256": "8e987d29fc0517241b8d91f86ea2ba5de4673bb6c58b8939b91d4e6367ad275f"
+    }
+  ],
+  "metrics": {
+    "baseline": {
+      "planned": 4,
+      "complete": 4,
+      "failed": 0,
+      "unattempted": 0,
+      "silentComplete": 2,
+      "noConfirmedComplete": 2,
+      "confirmed": 3,
+      "possible": 0,
+      "supportedConfirmed": null,
+      "wrongConfirmed": null,
+      "unverifiableConfirmed": null,
+      "supportedPossible": null,
+      "wrongPossible": null,
+      "unverifiablePossible": null,
+      "unjudgedFindings": 3,
+      "rawDefectReferences": {
+        "matched": null,
+        "total": null
+      },
+      "rawSecurityReferences": {
+        "matched": null,
+        "total": null
+      },
+      "humanDefectReferences": {
+        "matched": null,
+        "total": null
+      },
+      "auditedDistinctDefects": {
+        "matched": null,
+        "total": null
+      },
+      "auditedDistinctSecurity": {
+        "matched": null,
+        "total": null
+      },
+      "includingPossibleAuditedDefects": {
+        "matched": null,
+        "total": null
+      },
+      "medianMs": 35213.216400000005,
+      "p95Ms": 121135.0201,
+      "attemptedDurationMs": 299677.5137,
+      "usage": {
+        "sessions": 6,
+        "meteredSessions": 6,
+        "unconfirmedSessions": 0,
+        "inputTokens": 278664,
+        "outputTokens": 3680,
+        "cachedInputTokens": 98560
+      }
+    },
+    "candidate": {
+      "planned": 4,
+      "complete": 4,
+      "failed": 0,
+      "unattempted": 0,
+      "silentComplete": 1,
+      "noConfirmedComplete": 1,
+      "confirmed": 5,
+      "possible": 0,
+      "supportedConfirmed": null,
+      "wrongConfirmed": null,
+      "unverifiableConfirmed": null,
+      "supportedPossible": null,
+      "wrongPossible": null,
+      "unverifiablePossible": null,
+      "unjudgedFindings": 5,
+      "rawDefectReferences": {
+        "matched": null,
+        "total": null
+      },
+      "rawSecurityReferences": {
+        "matched": null,
+        "total": null
+      },
+      "humanDefectReferences": {
+        "matched": null,
+        "total": null
+      },
+      "auditedDistinctDefects": {
+        "matched": null,
+        "total": null
+      },
+      "auditedDistinctSecurity": {
+        "matched": null,
+        "total": null
+      },
+      "includingPossibleAuditedDefects": {
+        "matched": null,
+        "total": null
+      },
+      "medianMs": 76173.1943,
+      "p95Ms": 144975.494,
+      "attemptedDurationMs": 347273.3691,
+      "usage": {
+        "sessions": 7,
+        "meteredSessions": 7,
+        "unconfirmedSessions": 0,
+        "inputTokens": 226759,
+        "outputTokens": 5113,
+        "cachedInputTokens": 9216
+      }
+    }
+  },
+  "usage": {
+    "sessions": 13,
+    "meteredSessions": 13,
+    "unconfirmedSessions": 0,
+    "inputTokens": 505423,
+    "outputTokens": 8793,
+    "cachedInputTokens": 107776
+  },
+  "judgeUsage": {
+    "sessions": 0,
+    "meteredSessions": 0,
+    "unconfirmedSessions": 0,
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "cachedInputTokens": 0
+  },
+  "scope": "Four previously inspected original-direction real PRs: Cline nonce delivery, Ollama input/error paths, ASP.NET exceptional cleanup, and mpv as a contrast with no supported defects in the prior bounded audit (not a guaranteed clean PR). Selected development retest, not a holdout. Both versions are newly reviewed with the same model, frozen source, rules and verification. No historical model sessions are retried or reused. Twenty sessions total including judging, existing Codex subscription only, no API fallback, stop before either plan window reaches 80% used. Same-model provisional judging. This tests the combined citation fix and generic control-path guidance; it does not isolate their semantic effects.",
+  "independentHumanVerification": false,
+  "productionAccuracyClaim": false,
+  "apiCostUsd": null,
+  "perCase": [
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "url": "https://github.com/mpv-player/mpv/pull/16164",
+      "trials": [
+        {
+          "variant": "baseline",
+          "status": "COMPLETE",
+          "reason": null,
+          "confirmed": [],
+          "possible": [],
+          "durationMs": 35213.216400000005
+        },
+        {
+          "variant": "candidate",
+          "status": "COMPLETE",
+          "reason": null,
+          "confirmed": [],
+          "possible": [],
+          "durationMs": 28028.029799999997
+        }
+      ],
+      "judgment": {
+        "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+        "status": "FAILED",
+        "reason": "CODEX_ALLOWANCE_BUFFER",
+        "claims": []
+      }
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "url": "https://github.com/cline/cline/pull/4786",
+      "trials": [
+        {
+          "variant": "candidate",
+          "status": "COMPLETE",
+          "reason": null,
+          "confirmed": [
+            {
+              "filePath": "src/extension.ts",
+              "lineNumber": 318,
+              "issue": "An auth callback with mismatched state proceeds when the user dismisses the warning without selecting an action. An attacker-supplied token can therefore replace the account without affirmative consent.",
+              "suggestion": "Continue only when userConfirmation is exactly \"Store\"; return for \"Cancel\" and undefined, which VS Code returns when the warning is dismissed.",
+              "agentType": "SECURITY",
+              "priority": "HIGH",
+              "verifiedAnchor": "a1_7c51c370fd7d80f9ddede958a4ad848c",
+              "evidence": {
+                "version": 2,
+                "trigger": "A /auth URI supplies a token and mismatched state; the user dismisses the VS Code warning, resolving it with undefined.",
+                "before": "Every state mismatch returned before handleAuthCallback.",
+                "after": "Undefined is not \"Cancel\", so execution reaches handleAuthCallback with the supplied token.",
+                "fixPreserves": "External sign-ins remain possible with explicit Store consent; dismissal and cancellation do not authorize account changes.",
+                "references": [
+                  {
+                    "path": "src/extension.ts",
+                    "side": "after",
+                    "lineNumber": 318,
+                    "sourceLineHash": "4fcbc7580b088bc6fd4f338805a1aea295c06dfb32875ab4f6d80f2d789f66a2"
+                  }
+                ]
+              }
+            },
+            {
+              "filePath": "src/services/auth/AuthService.ts",
+              "lineNumber": 33,
+              "issue": "Starting a second unauthenticated sign-in reuses the first request's state. A stale callback from the earlier attempt now passes state validation and can sign in the earlier account without the mismatch confirmation.",
+              "suggestion": "Generate fresh state for each authentication attempt and consume it on successful validation. Preserve explicit confirmation for externally initiated sign-ins, and ensure stale or consumed state cannot silently authorize a callback.",
+              "agentType": "SECURITY",
+              "priority": "HIGH",
+              "verifiedAnchor": "a1_f75b4764ab82ed9d96e2c637bbf14cb9",
+              "evidence": {
+                "version": 2,
+                "trigger": "Call createAuthRequest twice while unauthenticated, then deliver the first attempt's /auth callback after the second request starts.",
+                "before": "Each createAuthRequest generated a new nonce, so the first callback's state failed the URI handler's comparison.",
+                "after": "The singleton's readonly nonce is reused across requests, so the stale callback matches and bypasses confirmation; validation also no longer consumes state.",
+                "fixPreserves": "Current sign-in callbacks validate successfully, while superseded or consumed attempts cannot silently change the account.",
+                "references": [
+                  {
+                    "path": "src/services/auth/AuthService.ts",
+                    "side": "after",
+                    "lineNumber": 33,
+                    "sourceLineHash": "e578c49d56e979a715f5ff40708a57f2d12ada6796a934d72b4d9d29ea68173b"
+                  }
+                ]
+              }
+            }
+          ],
+          "possible": [],
+          "durationMs": 76173.1943
+        },
+        {
+          "variant": "baseline",
+          "status": "COMPLETE",
+          "reason": null,
+          "confirmed": [
+            {
+              "filePath": "src/extension.ts",
+              "lineNumber": 318,
+              "issue": "Dismissing the warning for an auth callback with mismatched state proceeds with login. An attacker-supplied token can replace the user's account without the user selecting Store.",
+              "suggestion": "Continue only when userConfirmation is exactly \"Store\"; return for Cancel, dismissal, or any other result. Keep callbacks with matching state working without this confirmation.",
+              "agentType": "SECURITY",
+              "priority": "HIGH",
+              "verifiedAnchor": "a1_7c51c370fd7d80f9ddede958a4ad848c",
+              "evidence": {
+                "version": 2,
+                "trigger": "An external /auth URI supplies a token and mismatched state, and the user dismisses the VS Code warning, which resolves to undefined.",
+                "before": "The mismatched state caused an unconditional return before handleAuthCallback.",
+                "after": "undefined is not \"Cancel\", so execution reaches handleAuthCallback and accepts the supplied token.",
+                "fixPreserves": "Matching-state callbacks proceed normally; externally initiated sign-ins require an affirmative Store choice.",
+                "references": [
+                  {
+                    "path": "src/extension.ts",
+                    "side": "after",
+                    "lineNumber": 318,
+                    "sourceLineHash": "4fcbc7580b088bc6fd4f338805a1aea295c06dfb32875ab4f6d80f2d789f66a2"
+                  }
+                ]
+              }
+            },
+            {
+              "filePath": "src/services/auth/AuthService.ts",
+              "lineNumber": 33,
+              "issue": "Starting a second sign-in in the same extension session reuses the first flow's state. A callback from the earlier flow therefore passes validation automatically and can log in the earlier account instead of the newly intended account.",
+              "suggestion": "Generate fresh state for each initiated authentication request and invalidate it after successful validation. Preserve externally initiated sign-ins through explicit confirmation when their state does not match.",
+              "agentType": "SECURITY",
+              "priority": "HIGH",
+              "verifiedAnchor": "a1_f75b4764ab82ed9d96e2c637bbf14cb9",
+              "evidence": {
+                "version": 2,
+                "trigger": "Two unauthenticated createAuthRequest calls use the singleton service; a callback from the first flow arrives after the second request starts.",
+                "before": "Each request generated fresh state, so the first callback no longer matched and the URI handler rejected it.",
+                "after": "The readonly nonce lasts for the singleton's lifetime, so both flows share state and the stale callback bypasses the mismatch warning.",
+                "fixPreserves": "The current flow's callback matches its state; stale callbacks cannot authenticate automatically, and external sign-ins retain explicit confirmation.",
+                "references": [
+                  {
+                    "path": "src/services/auth/AuthService.ts",
+                    "side": "after",
+                    "lineNumber": 33,
+                    "sourceLineHash": "e578c49d56e979a715f5ff40708a57f2d12ada6796a934d72b4d9d29ea68173b"
+                  }
+                ]
+              }
+            }
+          ],
+          "possible": [],
+          "durationMs": 116586.1043
+        }
+      ],
+      "judgment": {
+        "status": "UNATTEMPTED"
+      }
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "url": "https://github.com/ollama/ollama/pull/9379",
+      "trials": [
+        {
+          "variant": "baseline",
+          "status": "COMPLETE",
+          "reason": null,
+          "confirmed": [
+            {
+              "filePath": "server/create.go",
+              "lineNumber": 58,
+              "issue": "A request omitting both `from` and `files` now returns \"unknown type\" instead of the specific missing-input error: assigning an allocated empty map makes the `r.Files != nil` branch always run.",
+              "suggestion": "Preserve nil when `files` was omitted, and allocate and normalize the replacement map only when r.Files is non-nil.",
+              "agentType": "CORRECTNESS",
+              "priority": "LOW",
+              "verifiedAnchor": "a1_14839038398818dbe35e588e9b577169",
+              "evidence": {
+                "version": 2,
+                "trigger": "A create request with a valid model name, empty From and omitted Files reaches the shown source-selection branches.",
+                "before": "Nil Files bypassed conversion and returned errNeitherFromOrFiles.",
+                "after": "Files becomes non-nil; conversion of the empty map returns errUnknownType, making the missing-input diagnostic unreachable.",
+                "fixPreserves": "Omitted files retain the missing-input diagnostic; explicitly supplied empty maps and populated maps retain their respective conversion behavior.",
+                "references": [
+                  {
+                    "path": "server/create.go",
+                    "side": "after",
+                    "lineNumber": 58,
+                    "sourceLineHash": "3f89e60a82eb3f18dd1ab43883a3d50a8c34a2921fef54f9e301592e7e49f9a1"
+                  }
+                ]
+              }
+            }
+          ],
+          "possible": [],
+          "durationMs": 121135.0201
+        },
+        {
+          "variant": "candidate",
+          "status": "COMPLETE",
+          "reason": null,
+          "confirmed": [
+            {
+              "filePath": "server/create.go",
+              "lineNumber": 58,
+              "issue": "A request with a valid model name but neither 'from' nor 'files' now returns 'unknown type' instead of the specific missing-source error because an omitted files map becomes non-nil.",
+              "suggestion": "Preserve r.Files as nil when it was omitted or null; normalize into a new map only when r.Files is non-nil. Keep explicitly empty maps distinct from omitted files.",
+              "agentType": "CORRECTNESS",
+              "priority": "MEDIUM",
+              "verifiedAnchor": "a1_14839038398818dbe35e588e9b577169",
+              "evidence": {
+                "version": 2,
+                "trigger": "CreateHandler receives a valid model name with From empty and Files nil; its source-selection branch explicitly distinguishes nil Files.",
+                "before": "The request reached errNeitherFromOrFiles and returned the specific HTTP 400 missing-source response.",
+                "after": "The allocated empty map selects convertModelFromFiles, whose detector returns an empty type and produces errUnknownType.",
+                "fixPreserves": "Omitted files retain the missing-source response, while explicitly supplied maps still undergo path validation and normalization.",
+                "references": [
+                  {
+                    "path": "server/create.go",
+                    "side": "after",
+                    "lineNumber": 58,
+                    "sourceLineHash": "3f89e60a82eb3f18dd1ab43883a3d50a8c34a2921fef54f9e301592e7e49f9a1"
+                  }
+                ]
+              }
+            },
+            {
+              "filePath": "server/create.go",
+              "lineNumber": 52,
+              "issue": "Create requests using './model.safetensors' or 'nested/../model.safetensors' now fail with HTTP 400, although the supplied conversion tests explicitly identify these contained relative paths as valid.",
+              "suggestion": "Normalize relative paths before rejecting dot components, while retaining containment checks that reject absolute paths and paths escaping the temporary root. Apply the same accepted-path policy at the handler and conversion boundaries.",
+              "agentType": "CORRECTNESS",
+              "priority": "MEDIUM",
+              "verifiedAnchor": "a1_ae1db3e45c3836d5861c2851b7ebfb6a",
+              "evidence": {
+                "version": 2,
+                "trigger": "TestConvertFromSafetensors marks './model.safetensors' and 'nested/../model.safetensors' as valid inputs with no expected error.",
+                "before": "The handler passed these keys through; filepath.Join resolved them to the same destination as 'model.safetensors'.",
+                "after": "validRelative rejects their dot components before filepath.Clean runs, preventing otherwise valid conversions through CreateHandler.",
+                "fixPreserves": "Contained relative aliases remain usable, while absolute paths and traversal outside the conversion root remain rejected.",
+                "references": [
+                  {
+                    "path": "server/create.go",
+                    "side": "after",
+                    "lineNumber": 52,
+                    "sourceLineHash": "19860e7ec2d063e0c7a5e90f3347010907a2e2763127c81be4ffab26ce3cee3c"
+                  }
+                ]
+              }
+            }
+          ],
+          "possible": [],
+          "durationMs": 144975.494
+        }
+      ],
+      "judgment": {
+        "status": "UNATTEMPTED"
+      }
+    },
+    {
+      "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "url": "https://github.com/dotnet/aspnetcore/pull/59322",
+      "trials": [
+        {
+          "variant": "candidate",
+          "status": "COMPLETE",
+          "reason": null,
+          "confirmed": [
+            {
+              "filePath": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+              "lineNumber": 365,
+              "issue": "On NET10, an exception during purpose sizing or target-array allocation abandons the rented int array. Repeated failed protector creation therefore loses pool reuse and adds allocation churn.",
+              "suggestion": "Enclose all work following Rent in a try/finally that returns purposeLengthsPool, including sizing and target allocation. Keep construction failures propagating and preserve the serialized AAD format.",
+              "agentType": "PERFORMANCE",
+              "priority": "LOW",
+              "verifiedAnchor": "a1_3dc329c83d2211c838d1d13c51ee270b",
+              "evidence": {
+                "version": 2,
+                "trigger": "The shown constructor rents before UTF-8 sizing and byte-array allocation, both of which can throw, including allocation failure for a valid large purpose.",
+                "before": "Construction used a MemoryStream and did not acquire an ArrayPool rental.",
+                "after": "Return is reached only on success; an exception leaves the rental for garbage collection instead of returning it for reuse.",
+                "fixPreserves": "Successful construction must produce identical authenticated data; failed construction must still throw while returning the rented scratch array.",
+                "references": [
+                  {
+                    "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+                    "side": "after",
+                    "lineNumber": 365,
+                    "sourceLineHash": "cdac33053dc5c7e146956206c07647d1423ce98c9dd8500430eaeeeb3ffb93f1"
+                  }
+                ]
+              }
+            }
+          ],
+          "possible": [],
+          "durationMs": 98096.65100000001
+        },
+        {
+          "variant": "baseline",
+          "status": "COMPLETE",
+          "reason": null,
+          "confirmed": [],
+          "possible": [],
+          "durationMs": 26743.172900000005
+        }
+      ],
+      "judgment": {
+        "status": "UNATTEMPTED"
+      }
+    }
+  ],
+  "limitations": [
+    "Selected four-PR development retest of previously inspected failures/misses; not a holdout. The mpv contrast is not a guaranteed clean-PR control.",
+    "One observation per version/PR; sampling and model variability prevent general accuracy claims.",
+    "Same-model, reference-assisted provisional judging; reference validity and matching may be wrong. No independent human verification.",
+    "Recall metrics use only paired complete and successfully judged PRs; failures and unattempted cases remain explicit.",
+    "Raw reference recall counts duplicate/advisory references; audited counts exclude refuted/unverifiable references and merge judged duplicate root causes.",
+    "Confirmed findings and worth-a-look candidates are separate. Possible findings do not increase confirmed recall.",
+    "Fixed-context shared provider pipeline only; no hosted investigation, deterministic scanners, queues, comment delivery or convention-discovery evaluation.",
+    "No clean controls in this positive-PR dataset: incorrect-comment counts are available, clean-PR false-warning rate is unavailable.",
+    "Subscription token usage is measured; API dollar cost is unknown, and unconfirmed sessions may have unknown usage."
+  ],
+  "referenceAuditedPRs": 0,
+  "qualityMetricsAvailable": false,
+  "publisherSha256": "f5981715801d2fc10a180e8ab6a6a97676faa4e05a0b3bde5cac2de419058b15"
+}
