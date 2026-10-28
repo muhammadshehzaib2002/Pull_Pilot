@@ -51,7 +51,7 @@ import { investigationEnabled } from '../services/ai/investigation-types';
 import { findingVerificationEnabled } from '../services/ai/finding-verification';
 import { additionalReviewEnabled } from '../services/ai/additional-review';
 import { resolveGroupRules } from '../services/review-rules/planner';
-import { ruleDiscoveryEnabled, type DiscoveredRule, type DiscoveryReceipt } from '../services/rule-discovery';
+import { applyClassification, classifyConventions, ruleDiscoveryEnabled, type DiscoveredRule, type DiscoveryReceipt } from '../services/rule-discovery';
 import { discoverRepositoryRules } from '../services/rule-discovery/github-source';
 import { RepositoryContextCache } from '../services/repository-context-cache.service';
 import { ruleReceipt, type ResolvedRules, type RuleReceipt } from '../services/review-rules/resolver';
@@ -497,7 +497,15 @@ export const analysisWorker = new Worker(
               console.warn('⚠️ Convention discovery failed (reviewing without it):', (error as Error).message);
               return undefined;
             });
-            if (discovery) console.log(`📚 Learned ${discovery.rules.length} project convention(s)${discovery.receipt.incomplete ? ' (partial)' : ''}.`);
+            // One small paid call drops doc lines about how people work; saved, so a retry never pays again.
+            const learned = discovery;
+            if (learned?.rules.some(rule => rule.source === 'INSTRUCTIONS')) {
+              const classification = await guard(runPaidReviewStep(jobId, 'RULE_CLASSIFICATION', () => classifyConventions(learned.rules,
+                (lines, signal) => AiProviderFactory.getProvider(vault.provider, rawApiKey).classifyConventionLines(lines, { signal }), abort.signal)))
+                .catch(error => { if (abort.signal.aborted) throw error; return undefined; });
+              if (classification) discovery = applyClassification(learned, classification);
+            }
+            if (discovery) console.log(`📚 Learned ${discovery.rules.length} project convention(s)${discovery.receipt.incomplete ? ' (partial)' : ''}${discovery.receipt.classification?.removed ? `, ${discovery.receipt.classification.removed} process note(s) dropped` : ''}.`);
           }
 
           const groupPlan = planReviewGroups(filteredDiff, ignoredFiles, context);

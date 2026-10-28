@@ -1739,6 +1739,37 @@ describe('analysis worker — learned project conventions', () => {
     expect(mockAnalyzeCode.mock.calls[0][3]).not.toHaveProperty('projectConventions');
   });
 
+  const withDocs = { rules: [...learned.rules,
+    { id: 'instructions:code', source: 'INSTRUCTIONS' as const, guideline: 'Dates use the app timezone.', evidence: 'CLAUDE.md:4', confidence: 'HIGH' as const },
+    { id: 'instructions:process', source: 'INSTRUCTIONS' as const, guideline: 'Test databases live on port 3308.', evidence: 'CLAUDE.md:9', confidence: 'HIGH' as const }],
+    receipt: learned.receipt };
+
+  it('asks the model once to drop doc notes about process, saving the answer with the review', async () => {
+    process.env.RULE_DISCOVERY_MODE = 'on';
+    const { discoverRepositoryRules } = await import('../services/rule-discovery/github-source');
+    vi.mocked(discoverRepositoryRules).mockResolvedValueOnce(structuredClone(withDocs));
+    const classifyConventionLines = vi.fn(async () => ({ decisions: [{ id: 'instructions:code', kind: 'CODE' }, { id: 'instructions:process', kind: 'PROCESS' }] }));
+    mockGetProvider.mockReturnValue({ analyzeCode: mockAnalyzeCode, classifyConventionLines });
+    await runReview();
+    expect(classifyConventionLines).toHaveBeenCalledOnce();
+    expect(classifyConventionLines.mock.calls[0][0]).toEqual([{ id: 'instructions:code', text: 'Dates use the app timezone.' },
+      { id: 'instructions:process', text: 'Test databases live on port 3308.' }]);
+    const conventions = mockAnalyzeCode.mock.calls[0][3].projectConventions;
+    expect(conventions).toContain('Dates use the app timezone.');
+    expect(conventions).toContain('Reads must filter deletedAt.');
+    expect(conventions).not.toContain('port 3308');
+    expect(mockCheckpoints.create).toHaveBeenCalledWith({ data: expect.objectContaining({ stage: 'RULE_CLASSIFICATION' }) });
+  });
+
+  it('keeps every learned rule when the model check fails', async () => {
+    process.env.RULE_DISCOVERY_MODE = 'on';
+    const { discoverRepositoryRules } = await import('../services/rule-discovery/github-source');
+    vi.mocked(discoverRepositoryRules).mockResolvedValueOnce(structuredClone(withDocs));
+    mockGetProvider.mockReturnValue({ analyzeCode: mockAnalyzeCode, classifyConventionLines: vi.fn(async () => { throw new Error('provider down'); }) });
+    await runReview();
+    expect(mockAnalyzeCode.mock.calls[0][3].projectConventions).toContain('port 3308');
+  });
+
   it('honours discovered_rules: false in .aipr.yml', async () => {
     process.env.RULE_DISCOVERY_MODE = 'on';
     const { discoverRepositoryRules } = await import('../services/rule-discovery/github-source');

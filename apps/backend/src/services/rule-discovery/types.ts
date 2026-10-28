@@ -23,6 +23,8 @@ export interface DiscoveryReceipt {
   history: { commits: number; fixCommits: number; rules: number };
   /** True when a source limit stopped reading before the repository was exhausted. */
   incomplete: boolean;
+  /** Present once the model has sorted doc lines into code rules and process notes. */
+  classification?: { status: 'COMPLETE' | 'FAILED' | 'SKIPPED'; checked: number; removed: number };
 }
 
 export interface DiscoveryResult { rules: DiscoveredRule[]; receipt: DiscoveryReceipt }

@@ -34,6 +34,14 @@ function discover({ backend, root, aiprConfig, env = process.env }) {
   return api.discoverRules({ files, commits: readHistory(root, limits.maxCommits), incomplete });
 }
 
+/** Drops doc lines the provider judges to be about process; unchanged when nothing needs checking or the provider cannot. */
+async function classify({ backend, discovery, provider, signal }) {
+  if (!discovery?.rules.some(rule => rule.source === 'INSTRUCTIONS') || typeof provider?.classifyConventionLines !== 'function') return discovery;
+  const api = backend('services/rule-discovery/index.js');
+  const result = await api.classifyConventions(discovery.rules, (lines, inner) => provider.classifyConventionLines(lines, { signal: inner }), signal);
+  return api.applyClassification(discovery, result);
+}
+
 /** The prompt block for these paths, or '' when discovery is off or nothing applies. */
 function conventionsFor(backend, discovery, paths) {
   if (!discovery?.rules.length) return '';
@@ -43,12 +51,16 @@ function conventionsFor(backend, discovery, paths) {
 function formatText(discovery) {
   if (!discovery) return 'Convention discovery is off (discovered_rules: false in .aipr.yml, or PULLPILOT_RULE_DISCOVERY=off).\n';
   const { receipt, rules } = discovery;
+  const checked = receipt.classification;
   const label = { INSTRUCTIONS: 'project docs', CODE_PATTERN: 'code pattern', FIX_HISTORY: 'past fixes' };
   return [`Learned ${rules.length} project convention(s)${receipt.incomplete ? ' (partial: a read limit was reached)' : ''}.`,
     `Docs read: ${receipt.instructions.files.join(', ') || '(none found)'}`,
-    `Source files scanned: ${receipt.patterns.filesScanned}. Commits read: ${receipt.history.commits} (${receipt.history.fixCommits} fixes).`, '',
+    `Source files scanned: ${receipt.patterns.filesScanned}. Commits read: ${receipt.history.commits} (${receipt.history.fixCommits} fixes).`,
+    checked ? (checked.status === 'COMPLETE' ? `AI check: ${checked.removed} process note(s) removed from the docs rules.`
+      : `AI check ${checked.status === 'FAILED' ? 'failed; docs rules kept as found' : 'skipped: no docs rules'}.`)
+      : 'Docs rules not AI-checked; run with --check to drop notes about how people work.', '',
     ...rules.map(rule => `- [${label[rule.source]}, ${rule.confidence.toLowerCase()}] ${rule.guideline}\n    evidence: ${rule.evidence}${rule.include ? `\n    applies to: ${rule.include.join(', ')}` : ''}`),
   ].join('\n') + '\n';
 }
 
-module.exports = { readHistory, discover, conventionsFor, formatText };
+module.exports = { readHistory, discover, classify, conventionsFor, formatText };

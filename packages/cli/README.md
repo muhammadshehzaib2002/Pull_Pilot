@@ -184,7 +184,9 @@ files; patterns most of the code follows (for example "38 of 40 queries filter
 deleted rows"); and the kinds of bug recent `fix:` commits repaired. Each comes
 with its evidence and is advisory, never a binding owner rule.
 
-`pullpilot rules discover` prints what was learned without calling a model.
+`pullpilot rules discover` prints what was learned without calling a model; add
+`--check` to have your configured provider drop notes about how people work, as
+`review` does automatically.
 Switch it off with `PULLPILOT_RULE_DISCOVERY=off` or `discovered_rules: false`.
 Nothing is uploaded or written; files the scan would skip (ignored, generated or
 sensitive such as `.env`) are never read.

@@ -108,3 +108,42 @@ test('readHistory parses subjects, bodies and changed files', t => {
   assert.equal(latest.subject, 'fix: second');
   assert.equal(latest.body, 'Body line');
 });
+
+const TEAM_NOTE = '- Each new teammate must always read `list` first.\n';
+const judge = calls => ({ analyzeCode: async (diff, rules, context, options) => { calls.push(options); return []; },
+  classifyConventionLines: async lines => ({ decisions: lines.map(line => ({ id: line.id, kind: /teammate/.test(line.text) ? 'PROCESS' : 'CODE' })) }) });
+
+test('review asks the provider to drop doc notes about how people work', async t => {
+  const dir = projectRepo(t, { 'CLAUDE.md': DOCS + TEAM_NOTE });
+  write(dir, { 'src/services/user.ts': SOURCE + 'export const all = () => prisma.user.findMany();\n' });
+  const calls = [];
+  assert.equal((await cli(t, dir, ['review'], {}, judge(calls))).code, 0);
+  assert.match(calls[0].projectConventions, /deletedAt/);
+  assert.doesNotMatch(calls[0].projectConventions, /teammate/);
+});
+
+test('review keeps learned rules when the provider cannot run the check', async t => {
+  const dir = projectRepo(t, { 'CLAUDE.md': DOCS + TEAM_NOTE });
+  write(dir, { 'src/services/user.ts': SOURCE + 'export const all = () => prisma.user.findMany();\n' });
+  const calls = [];
+  const failing = { ...judge(calls), classifyConventionLines: async () => { throw new Error('provider down'); } };
+  assert.equal((await cli(t, dir, ['review'], {}, failing)).code, 0);
+  assert.match(calls[0].projectConventions, /teammate/);
+});
+
+test('rules discover --check removes process notes and says how many', async t => {
+  const dir = projectRepo(t, { 'CLAUDE.md': DOCS + TEAM_NOTE });
+  const unchecked = await cli(t, dir, ['rules', 'discover']);
+  assert.match(unchecked.out, /teammate/);
+  assert.match(unchecked.out, /Docs rules not AI-checked; run with --check/);
+  const checked = await cli(t, dir, ['rules', 'discover', '--check'], {}, judge([]));
+  assert.equal(checked.code, 0);
+  assert.doesNotMatch(checked.out, /teammate/);
+  assert.match(checked.out, /AI check: 1 process note\(s\) removed/);
+});
+
+test('--check is refused outside rules discover', async t => {
+  const { code, err } = await cli(t, projectRepo(t), ['scan', '--check']);
+  assert.equal(code, 2);
+  assert.match(err, /--check applies only to rules discover/);
+});

@@ -8,6 +8,8 @@ import type { DiscoveredRule, DiscoveryCommit, DiscoveryFile, DiscoveryReceipt, 
 export type { DiscoveredRule, DiscoveryCommit, DiscoveryFile, DiscoveryReceipt, DiscoveryResult } from './types';
 export { isInstructionFile } from './instructions';
 export { isFixCommit } from './history';
+export { applyClassification, classifyConventions, CONVENTION_CLASSIFIER_PROMPT, buildClassificationPrompt } from './classify';
+export type { ConventionClassification, ConventionClassifier } from './classify';
 
 export interface DiscoveryLimits { maxInstructionFiles: number; maxSourceFiles: number; maxFileBytes: number; maxCommits: number }
 /** The CLI reads a local checkout; hosted reviews pay one GitHub request per file, so they sample less. */

@@ -20,6 +20,23 @@ claimed only when most of the code follows it, or when many deliberate uses
 exist (admin, job and script code is left out of owner scoping). A theme from
 fix history needs at least two fixes; a hotspot needs three on one source file.
 
+## AI check of doc rules
+
+The keyword filter cannot always tell a code rule from a note about how people
+work: a line about test databases names identifiers the code really uses. So when
+a provider is available, one small JSON call sorts the doc-derived lines (at most
+60) into CODE or PROCESS and drops PROCESS. Code patterns and fix history are never
+sent, since they come from the code itself.
+
+- Hosted reviews run it once per review with the owner's provider; the answer is
+  saved as the `RULE_CLASSIFICATION` checkpoint, so a retry never pays again.
+- `pullpilot review` runs it with the configured provider. `pullpilot rules
+  discover --check` shows the checked list; without `--check` it makes no model call.
+- Delegated runs (`scan`, `delegate rules`) have no provider key; the coding agent
+  is told to ignore process notes instead.
+- The model is told to answer CODE when unsure. A missing or malformed verdict
+  keeps the line, and a failed call keeps every rule, so the check can only remove.
+
 ## Safety
 
 - Learned rules are labelled as data in their own prompt block, after binding

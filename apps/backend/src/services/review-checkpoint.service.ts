@@ -3,7 +3,7 @@ import { EncryptionService } from './encryption.service';
 import { AiRequestError } from './ai/ai-request-policy';
 import type { Prisma } from '@prisma/client';
 
-export type ReviewCheckpointStage = 'REVIEW' | 'TEST_GAPS' | 'ARTIFACT' | 'REVIEW_PLAN' | `REVIEW_GROUP:${string}` | `INVESTIGATION:${string}`;
+export type ReviewCheckpointStage = 'REVIEW' | 'TEST_GAPS' | 'RULE_CLASSIFICATION' | 'ARTIFACT' | 'REVIEW_PLAN' | `REVIEW_GROUP:${string}` | `INVESTIGATION:${string}`;
 const key = (jobId: string, stage: ReviewCheckpointStage) => ({ analysisJobId_stage: { analysisJobId: jobId, stage } });
 
 /** STARTED without a saved answer is ambiguous: never dispatch paid work again. */

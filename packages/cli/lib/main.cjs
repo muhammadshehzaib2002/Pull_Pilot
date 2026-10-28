@@ -16,7 +16,8 @@ Usage:
   pullpilot review [target] [--investigate] [--format text|json] [--audience human|agent] [--timeout <minutes>]
   pullpilot llm test
   pullpilot rules check <path> [--format text|json]  inspect selection without calling a model
-  pullpilot rules discover [--format text|json]  conventions learned from docs, code and history
+  pullpilot rules discover [--check] [--format text|json]  conventions learned from docs, code and history
+                                          (--check asks your provider to drop notes about how people work)
   pullpilot context find <keyword>              find eligible context files (no model call)
   pullpilot context search <text> [--path <dir>] search source for your coding agent
   pullpilot context read <path> [--start-line N --end-line N]  read numbered source
@@ -50,6 +51,7 @@ function parseArgs(argv) {
     if (arg === '--help' || arg === '-h') { options.help = true; continue; }
     if (arg === '--version' || arg === '-v') { options.version = true; continue; }
     if (arg === '--investigate') { options.investigate = true; continue; }
+    if (arg === '--check') { options.check = true; continue; }
     const [flag, inline] = arg.startsWith('--') && arg.includes('=') ? [arg.slice(0, arg.indexOf('=')), arg.slice(arg.indexOf('=') + 1)] : [arg, undefined];
     if (FLAGS[flag]) {
       const value = inline ?? argv[++i];
@@ -143,7 +145,7 @@ async function runReview(options, io) {
   const signal = AbortSignal.timeout(minutes * 60_000);
   const investigation = options.investigate ? require('./investigation.cjs').createLocalInvestigation({ backend, root, collected, aiprConfig, signal }) : undefined;
   progress('Learning project conventions');
-  const learned = discovery.discover({ backend, root, aiprConfig, env: io.env });
+  const learned = await discovery.classify({ backend, provider, signal, discovery: discovery.discover({ backend, root, aiprConfig, env: io.env }) });
   const result = await engine.reviewDiff({ backend, provider, diff: collected.diff, aiprConfig, discovery: learned,
     signal, env: io.env, onProgress: progress, investigationForGroup: investigation ? () => investigation.forGroup() : undefined });
   const payload = { collected, result, provider: settings.provider, model, rulesFile };
@@ -209,13 +211,15 @@ function runScan(positional, options, paths, io) {
   return 0;
 }
 
-function runRules(positional, options, io) {
-  const usage = 'Usage: pullpilot rules check <path> | rules discover [--format text|json]';
+async function runRules(positional, options, io) {
+  const usage = 'Usage: pullpilot rules check <path> | rules discover [--check] [--format text|json]';
   if (!((positional[0] === 'check' && positional.length === 2) || (positional[0] === 'discover' && positional.length === 1))) throw new UsageError(usage);
   const format = options.format || 'text';
   if (!['text', 'json'].includes(format)) throw new UsageError('--format must be text or json.');
   const { backend, root, aiprConfig, rulesFile } = prepare(io);
-  const learned = discovery.discover({ backend, root, aiprConfig, env: io.env });
+  const found = discovery.discover({ backend, root, aiprConfig, env: io.env });
+  const learned = positional[0] === 'discover' && options.check
+    ? await discovery.classify({ backend, discovery: found, provider: buildProvider(io, backend).provider, signal: AbortSignal.timeout(120_000) }) : found;
   if (positional[0] === 'discover') {
     io.stdout.write(format === 'json' ? JSON.stringify(learned ?? { disabled: true }, null, 2) + '\n' : discovery.formatText(learned));
     return 0;
@@ -245,6 +249,7 @@ async function main(argv, io) {
     const [command, ...rest] = positional;
     if (options.help || !command || command === 'help') { io.stdout.write(HELP); return 0; }
     if (options.investigate && command !== 'review') throw new UsageError('--investigate applies only to review.');
+    if (options.check && !(command === 'rules' && rest[0] === 'discover')) throw new UsageError('--check applies only to rules discover.');
     if ((options.startLine !== undefined || options.endLine !== undefined) && !(command === 'context' && rest[0] === 'read')) throw new UsageError('Line ranges apply only to context read.');
     if (command === 'scan') return runScan(rest, options, paths, io);
     if ((options.scanPath || options.group) && !(command === 'delegate' && rest[0] === 'scan')
@@ -252,7 +257,7 @@ async function main(argv, io) {
     if (command === 'review') return await runReview(options, io);
     if (command === 'context') return await runContext(positional.slice(1), options, io);
     if (command === 'config') return await runConfig(rest, io);
-    if (command === 'rules') return runRules(rest, options, io);
+    if (command === 'rules') return await runRules(rest, options, io);
     if (command === 'llm' && rest[0] === 'test') return await runLlmTest(io);
     if (command === 'delegate') return runDelegate(rest, options, paths, io);
     throw new UsageError(`Unknown command: ${command}. Run pullpilot --help.`);

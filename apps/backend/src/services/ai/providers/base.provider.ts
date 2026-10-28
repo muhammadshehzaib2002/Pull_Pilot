@@ -17,6 +17,7 @@ import {
   normalizeTestDraft,
 } from '../../test-gap/test-draft-types';
 import { buildTestDraftPrompt, TEST_DRAFT_SYSTEM_PROMPT } from '../../test-gap/test-draft-prompt';
+import { buildClassificationPrompt, CONVENTION_CLASSIFIER_PROMPT } from '../../rule-discovery/classify';
 import { labelledReviewDiff, normalizeAnchoredSuggestions } from '../review-anchors';
 import { assertReviewSize, MAX_AI_FINDINGS, AiRequestError } from '../ai-request-policy';
 import { extractReviewFindings } from '../review-response';
@@ -200,6 +201,12 @@ export abstract class BaseAiProvider {
    * addition cannot change review behaviour.
    */
   protected abstract completeJson(request: JsonCompletionRequest): Promise<unknown>;
+
+  /** Sorts learned doc lines into code rules and process notes; the caller validates the raw answer. */
+  async classifyConventionLines(lines: { id: string; text: string }[], options?: Pick<AnalyzeOptions, 'signal' | 'onUsage'>): Promise<unknown> {
+    return this.completeJson({ systemPrompt: CONVENTION_CLASSIFIER_PROMPT, userPrompt: buildClassificationPrompt(lines),
+      signal: options?.signal, onUsage: options?.onUsage });
+  }
 
   /**
    * Proposes the tests the change is missing.
