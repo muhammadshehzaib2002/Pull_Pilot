@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "mode": "OFFLINE_SAVED_RESPONSE_REPLAY",
+  "modelCalls": 0,
+  "planSha256": "cd8a8a25f5f2589546df8e42d5206c32862386b44a3ca4c690361743f5eb308c",
+  "runSha256": "cb7ddc2b92160aedaed9d787c8858741c0b7a156ecb704f580b6e093597771ce",
+  "reproducedTrials": 16,
+  "trialsWithoutSavedDraft": 0,
+  "reproducedJudgments": 8,
+  "results": [
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "variant": "baseline",
+      "status": "REPRODUCED",
+      "originalStatus": "COMPLETE",
+      "reason": null
+    },
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "variant": "candidate",
+      "status": "REPRODUCED",
+      "originalStatus": "COMPLETE",
+      "reason": null
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "variant": "candidate",
+      "status": "REPRODUCED",
+      "originalStatus": "FAILED",
+      "reason": "ai-invalid-response",
+      "validationCode": "reference-not-supplied"
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "variant": "baseline",
+      "status": "REPRODUCED",
+      "originalStatus": "FAILED",
+      "reason": "ai-invalid-response",
+      "validationCode": "reference-not-supplied"
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "variant": "baseline",
+      "status": "REPRODUCED",
+      "originalStatus": "COMPLETE",
+      "reason": null
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "variant": "candidate",
+      "status": "REPRODUCED",
+      "originalStatus": "COMPLETE",
+      "reason": null
+    },
+    {
+      "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "variant": "candidate",
+      "status": "REPRODUCED",
+      "originalStatus": "COMPLETE",
+      "reason": null
+    },
+    {
+      "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "variant": "baseline",
+      "status": "REPRODUCED",
+      "originalStatus": "COMPLETE",
+      "reason": null
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+      "variant": "baseline",
+      "status": "REPRODUCED",
+      "originalStatus": "COMPLETE",
+      "reason": null
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+      "variant": "candidate",
+      "status": "REPRODUCED",
+      "originalStatus": "COMPLETE",
+      "reason": null
+    },
+    {
+      "caseId": "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+      "variant": "candidate",
+      "status": "REPRODUCED",
+      "originalStatus": "COMPLETE",
+      "reason": null
+    },
+    {
+      "caseId": "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+      "variant": "baseline",
+      "status": "REPRODUCED",
+      "originalStatus": "COMPLETE",
+      "reason": null
+    },
+    {
+      "caseId": "vllm-project__vllm@a800045d0e2473ce173865edb83967cd210dec4c",
+      "variant": "baseline",
+      "status": "REPRODUCED",
+      "originalStatus": "COMPLETE",
+      "reason": null
+    },
+    {
+      "caseId": "vllm-project__vllm@a800045d0e2473ce173865edb83967cd210dec4c",
+      "variant": "candidate",
+      "status": "REPRODUCED",
+      "originalStatus": "COMPLETE",
+      "reason": null
+    },
+    {
+      "caseId": "browser-use__browser-use@72f1585f9add5b72e829eaee3b5bff684e0b08d3",
+      "variant": "candidate",
+      "status": "REPRODUCED",
+      "originalStatus": "COMPLETE",
+      "reason": null
+    },
+    {
+      "caseId": "browser-use__browser-use@72f1585f9add5b72e829eaee3b5bff684e0b08d3",
+      "variant": "baseline",
+      "status": "REPRODUCED",
+      "originalStatus": "COMPLETE",
+      "reason": null
+    }
+  ],
+  "judgments": [
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "status": "REPRODUCED"
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "status": "REPRODUCED"
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "status": "REPRODUCED"
+    },
+    {
+      "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "status": "REPRODUCED"
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+      "status": "REPRODUCED"
+    },
+    {
+      "caseId": "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+      "status": "REPRODUCED"
+    },
+    {
+      "caseId": "vllm-project__vllm@a800045d0e2473ce173865edb83967cd210dec4c",
+      "status": "REPRODUCED"
+    },
+    {
+      "caseId": "browser-use__browser-use@72f1585f9add5b72e829eaee3b5bff684e0b08d3",
+      "status": "REPRODUCED"
+    }
+  ]
+}

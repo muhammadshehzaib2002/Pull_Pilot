@@ -1,0 +1,2075 @@
+{
+  "schemaVersion": 1,
+  "workflow": "AACR_LATEST_FIXES_PAIRED_DEVELOPMENT_V1",
+  "status": "PARTIAL",
+  "stopReason": null,
+  "planSha256": "cd8a8a25f5f2589546df8e42d5206c32862386b44a3ca4c690361743f5eb308c",
+  "runSha256": "cb7ddc2b92160aedaed9d787c8858741c0b7a156ecb704f580b6e093597771ce",
+  "model": "gpt-6.1-sol",
+  "cliVersion": "codex-cli 0.164.0-alpha.11.1",
+  "versions": {
+    "baseline": "3585739340cd02f23bcecdc194fdaf37f4fbf245",
+    "candidate": "1eaaac5d8eea24c9b9a3a8299b975322c61d5ba8"
+  },
+  "pairedCompleteAndJudged": 7,
+  "selected": [
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "repository": "mpv-player/mpv",
+      "url": "https://github.com/mpv-player/mpv/pull/16164",
+      "language": "C",
+      "snapshotSha256": "89bfbc004d8fc9011859c477fbe673fa32e985041e1c0e23af49382ef5a67925",
+      "groups": 1,
+      "skipped": false,
+      "priorStatus": "COMPLETE",
+      "priorFindings": 0,
+      "securityReferences": 2,
+      "humanDefectReferences": 0,
+      "referenceSha256": "578604db5bbcef8fd551d3fc7827f75f25172074f369fe86530dfd22c7289381",
+      "references": 7,
+      "stratum": "SECURITY_REFERENCE",
+      "reviewInputSha256": "e04cf4ec98bd4402f3371ef4c624501af3da3d6f12cd60aa512c204744725105"
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "repository": "cline/cline",
+      "url": "https://github.com/cline/cline/pull/4786",
+      "language": "TypeScript",
+      "snapshotSha256": "6ee413803100154707d726b9a07010e864a0e5f94c2816a678f0cb4e473848a0",
+      "groups": 1,
+      "skipped": false,
+      "priorStatus": "COMPLETE",
+      "priorFindings": 1,
+      "securityReferences": 3,
+      "humanDefectReferences": 0,
+      "referenceSha256": "ca641ac8c3d3645229076c13454661cd2211326b9317988ad2f3e9b0e587f5dc",
+      "references": 7,
+      "stratum": "SECURITY_REFERENCE",
+      "reviewInputSha256": "a0809cc85922a4eebd9afc30349a0878d10cb33271bb68e89115861f42bd76ec"
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "repository": "ollama/ollama",
+      "url": "https://github.com/ollama/ollama/pull/9379",
+      "language": "Go",
+      "snapshotSha256": "0d93abb69ed0b5a4392d779e241e09f3b05e54871d247e93866cc97e8e05f743",
+      "groups": 1,
+      "skipped": false,
+      "priorStatus": "COMPLETE",
+      "priorFindings": 1,
+      "securityReferences": 1,
+      "humanDefectReferences": 1,
+      "referenceSha256": "a17db01970a91d3bda0ae7984bddaf5341a68f3b2918cab74cdcbfe324e76455",
+      "references": 5,
+      "stratum": "SECURITY_REFERENCE",
+      "reviewInputSha256": "c734918d5010bdd07a20855c803ddb8263f688d3a5ef0808b06dd4b0e19fb688"
+    },
+    {
+      "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "repository": "dotnet/aspnetcore",
+      "url": "https://github.com/dotnet/aspnetcore/pull/59322",
+      "language": "C#",
+      "snapshotSha256": "4e7683b6171f93919f5ff9580d88e7a17b7044230808bcc51649dd3c5b80516b",
+      "groups": 1,
+      "skipped": false,
+      "priorStatus": "COMPLETE",
+      "priorFindings": 0,
+      "securityReferences": 1,
+      "humanDefectReferences": 2,
+      "referenceSha256": "3ee6c8f94324106e3233de927ef1a6fa77e53dc07fd162ab429af90fbe830efd",
+      "references": 5,
+      "stratum": "SECURITY_REFERENCE",
+      "reviewInputSha256": "8e987d29fc0517241b8d91f86ea2ba5de4673bb6c58b8939b91d4e6367ad275f"
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+      "repository": "alibaba/spring-ai-alibaba",
+      "url": "https://github.com/alibaba/spring-ai-alibaba/pull/869",
+      "language": "Java",
+      "snapshotSha256": "af8cb3cd893547c31d42d54aa18267bb9b45c53f460a9fd2a62d4c0e552d1cdc",
+      "groups": 1,
+      "skipped": false,
+      "priorStatus": "COMPLETE",
+      "priorFindings": 1,
+      "securityReferences": 1,
+      "humanDefectReferences": 1,
+      "referenceSha256": "5c33e1f5d17c4c45b67dd61b8f6a688bf572c23d249beb0d6aac50808af7e921",
+      "references": 4,
+      "stratum": "SECURITY_REFERENCE",
+      "reviewInputSha256": "4f274fe1bf5ce1a8fff36bcd5160d5eef3fe3316fb9567b2735034db636525ed"
+    },
+    {
+      "caseId": "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+      "repository": "infiniflow/ragflow",
+      "url": "https://github.com/infiniflow/ragflow/pull/7151",
+      "language": "Python",
+      "snapshotSha256": "b69578d0361fd843d9271d188a6533c964a9e225ff9ee2b9330b9658f16e9592",
+      "groups": 1,
+      "skipped": false,
+      "priorStatus": "COMPLETE",
+      "priorFindings": 1,
+      "securityReferences": 2,
+      "humanDefectReferences": 1,
+      "referenceSha256": "6317eb8d864c8c158d4aaf6010641b1c5ba65ec824e7143f91a3ecd28349c126",
+      "references": 10,
+      "stratum": "SECURITY_REFERENCE",
+      "reviewInputSha256": "790a5119b20e76331c0030703546f08d039526aede6c887df26ab69926fde4aa"
+    },
+    {
+      "caseId": "vllm-project__vllm@a800045d0e2473ce173865edb83967cd210dec4c",
+      "repository": "vllm-project/vllm",
+      "url": "https://github.com/vllm-project/vllm/pull/15998",
+      "language": "Python",
+      "snapshotSha256": "b7efc809e481cc01ea3de256e191a6077a696b70360fd332950e5fbfce392be5",
+      "groups": 1,
+      "skipped": false,
+      "priorStatus": "COMPLETE",
+      "priorFindings": 0,
+      "securityReferences": 0,
+      "humanDefectReferences": 0,
+      "referenceSha256": "df465be64ee397b9eef3d48456ca1e2b6148d7c239bfcda8a369a0e332be5745",
+      "references": 2,
+      "stratum": "PREVIOUSLY_SILENT",
+      "reviewInputSha256": "2416e87036b839c10cfd72d0af33843ef5eb6c8b766db385f279e5f0b0b42086"
+    },
+    {
+      "caseId": "browser-use__browser-use@72f1585f9add5b72e829eaee3b5bff684e0b08d3",
+      "repository": "browser-use/browser-use",
+      "url": "https://github.com/browser-use/browser-use/pull/3172",
+      "language": "Python",
+      "snapshotSha256": "571621447261e53bfda971b3c4825171eee1581262452cbb7acda6a6e262ce82",
+      "groups": 1,
+      "skipped": false,
+      "priorStatus": "COMPLETE",
+      "priorFindings": 1,
+      "securityReferences": 0,
+      "humanDefectReferences": 1,
+      "referenceSha256": "309f065ac12e874a9962b50c5069e70d7f378b4ec6b6afec73fe6983b416432b",
+      "references": 2,
+      "stratum": "HUMAN_DEFECT_REFERENCE",
+      "reviewInputSha256": "e4406fcff49ae379344d1a5823fd932ab5ccb700a3abe3958dcc7b391721e3cb"
+    }
+  ],
+  "metrics": {
+    "baseline": {
+      "planned": 8,
+      "complete": 7,
+      "failed": 1,
+      "unattempted": 0,
+      "silentComplete": 3,
+      "noConfirmedComplete": 3,
+      "confirmed": 4,
+      "possible": 0,
+      "supportedConfirmed": 4,
+      "wrongConfirmed": 0,
+      "unverifiableConfirmed": 0,
+      "supportedPossible": 0,
+      "wrongPossible": 0,
+      "unverifiablePossible": 0,
+      "unjudgedFindings": 0,
+      "rawDefectReferences": {
+        "matched": 3,
+        "total": 25
+      },
+      "rawSecurityReferences": {
+        "matched": 0,
+        "total": 7
+      },
+      "humanDefectReferences": {
+        "matched": 1,
+        "total": 6
+      },
+      "auditedDistinctDefects": {
+        "matched": 3,
+        "total": 5
+      },
+      "auditedDistinctSecurity": {
+        "matched": 0,
+        "total": 0
+      },
+      "includingPossibleAuditedDefects": {
+        "matched": 3,
+        "total": 5
+      },
+      "medianMs": 35535.64400000003,
+      "p95Ms": 65238.3437,
+      "attemptedDurationMs": 321101.6500999999,
+      "usage": {
+        "sessions": 13,
+        "meteredSessions": 13,
+        "unconfirmedSessions": 0,
+        "inputTokens": 421357,
+        "outputTokens": 6321,
+        "cachedInputTokens": 0
+      }
+    },
+    "candidate": {
+      "planned": 8,
+      "complete": 7,
+      "failed": 1,
+      "unattempted": 0,
+      "silentComplete": 4,
+      "noConfirmedComplete": 4,
+      "confirmed": 3,
+      "possible": 0,
+      "supportedConfirmed": 3,
+      "wrongConfirmed": 0,
+      "unverifiableConfirmed": 0,
+      "supportedPossible": 0,
+      "wrongPossible": 0,
+      "unverifiablePossible": 0,
+      "unjudgedFindings": 0,
+      "rawDefectReferences": {
+        "matched": 3,
+        "total": 25
+      },
+      "rawSecurityReferences": {
+        "matched": 0,
+        "total": 7
+      },
+      "humanDefectReferences": {
+        "matched": 1,
+        "total": 6
+      },
+      "auditedDistinctDefects": {
+        "matched": 3,
+        "total": 5
+      },
+      "auditedDistinctSecurity": {
+        "matched": 0,
+        "total": 0
+      },
+      "includingPossibleAuditedDefects": {
+        "matched": 3,
+        "total": 5
+      },
+      "medianMs": 40188.15650000004,
+      "p95Ms": 84282.64860000001,
+      "attemptedDurationMs": 349631.6264000002,
+      "usage": {
+        "sessions": 12,
+        "meteredSessions": 12,
+        "unconfirmedSessions": 0,
+        "inputTokens": 383952,
+        "outputTokens": 5784,
+        "cachedInputTokens": 9216
+      }
+    }
+  },
+  "usage": {
+    "sessions": 33,
+    "meteredSessions": 33,
+    "unconfirmedSessions": 0,
+    "inputTokens": 1184355,
+    "outputTokens": 25457,
+    "cachedInputTokens": 9216
+  },
+  "judgeUsage": {
+    "sessions": 8,
+    "meteredSessions": 8,
+    "unconfirmedSessions": 0,
+    "inputTokens": 379046,
+    "outputTokens": 13352,
+    "cachedInputTokens": 0
+  },
+  "scope": "Original-direction frozen real PRs. Development panel selected using prior outcomes and reference categories, not a holdout or representative accuracy estimate. Both variants use identical bounded source, grouping, language guidance, model, verification and no additional search. Baseline is before the latest security checklist/possible-findings fix. No native tools, scanners, repository execution, GitHub writes or API fallback. Judging is separate, reference-assisted, same-model and provisional. The session cap includes both review variants and judging; failures are never replayed.",
+  "independentHumanVerification": false,
+  "productionAccuracyClaim": false,
+  "apiCostUsd": null,
+  "perCase": [
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "url": "https://github.com/mpv-player/mpv/pull/16164",
+      "trials": [
+        {
+          "variant": "baseline",
+          "status": "COMPLETE",
+          "reason": null,
+          "confirmed": [],
+          "possible": [],
+          "durationMs": 18301.0213
+        },
+        {
+          "variant": "candidate",
+          "status": "COMPLETE",
+          "reason": null,
+          "confirmed": [],
+          "possible": [],
+          "durationMs": 25876.5622
+        }
+      ],
+      "judgment": {
+        "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+        "status": "COMPLETE",
+        "reason": null,
+        "claims": [],
+        "decisions": [],
+        "referenceDecisions": [
+          {
+            "findingId": "r0",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "No supported narrowing defect is demonstrated. The int loop executes only when there are at least two entries, and its index and normal positive int entry count fit uint32_t. Negative counts do not enter the loop. Corrupted state is hypothetical hardening, not an introduced trigger.",
+            "evidence": [
+              {
+                "path": "common/playlist.c",
+                "side": "after",
+                "lineNumber": 174,
+                "sourceLineSha256": "ebf579591aaf8c4e1f07f1b1bbd2dfc52c31f60bab68b802af1ae50f8a3f9b27"
+              },
+              {
+                "path": "common/playlist.c",
+                "side": "after",
+                "lineNumber": 175,
+                "sourceLineSha256": "39ec6f0982255b149f34c1e20f5ddaf9c717d613da9d0faaa59a927cc0cd6d8d"
+              }
+            ]
+          },
+          {
+            "findingId": "r1",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "Zero requests randomized initialization; it does not select a constant stream in production. The implementation obtains random bytes and falls back to time and address values. No hot-path performance defect is demonstrated.",
+            "evidence": [
+              {
+                "path": "misc/io_utils.c",
+                "side": "after",
+                "lineNumber": 43,
+                "sourceLineSha256": "da84362c2ba4ce107f7f1d90e8364e00891cc9e1df43ee9fd118eef8c6e26138"
+              },
+              {
+                "path": "misc/random.c",
+                "side": "after",
+                "lineNumber": 51,
+                "sourceLineSha256": "de44c6685ce96dd72d06a7273509af94837687743a9549b1fce54a17bcbddbff"
+              },
+              {
+                "path": "misc/random.c",
+                "side": "after",
+                "lineNumber": 52,
+                "sourceLineSha256": "61efb8c80dcb7cd1951558ca56b17e069b5dfb63d63cc3d23d516ac8d9e32bb9"
+              },
+              {
+                "path": "misc/random.c",
+                "side": "after",
+                "lineNumber": 55,
+                "sourceLineSha256": "4ae11f44737809dfa408b736da7a301d355da21123f0525994afcdb09b7537d6"
+              }
+            ]
+          },
+          {
+            "findingId": "r2",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "This is naming advice without a behavioral defect. Both variable names already existed before the change; the modification only passes the local RNG state.",
+            "evidence": [
+              {
+                "path": "misc/io_utils.c",
+                "side": "before",
+                "lineNumber": 43,
+                "sourceLineSha256": "3318f5049a3e6ef378915eafaef9fe6738c33d7a3544ef98e84b38595fe80300"
+              },
+              {
+                "path": "misc/io_utils.c",
+                "side": "before",
+                "lineNumber": 46,
+                "sourceLineSha256": "7254c7d048c1f23abd50e7246cb12935916669aa7379ece9452d1c153a6e5ae0"
+              }
+            ]
+          },
+          {
+            "findingId": "r3",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "Removing an unused helper is cleanup advice, with no demonstrated failure. The helper already existed and this change adapts it to explicit state; retaining it does not establish an introduced actionable defect.",
+            "evidence": [
+              {
+                "path": "misc/random.c",
+                "side": "after",
+                "lineNumber": 84,
+                "sourceLineSha256": "f6c8127a34e2db9552032a054c6eadeff341d99ad7828b061b009d875c40af54"
+              },
+              {
+                "path": "misc/random.c",
+                "side": "after",
+                "lineNumber": 86,
+                "sourceLineSha256": "3f54fc7b2b45a261b4adc032719a5222f1dd6ed385631e5a66f86a36e3d3c48c"
+              }
+            ]
+          },
+          {
+            "findingId": "r4",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "Adding an archive link is documentation style advice. The supplied change demonstrates no broken behavior or actionable defect caused by this reference URL.",
+            "evidence": [
+              {
+                "path": "misc/random.c",
+                "side": "after",
+                "lineNumber": 89,
+                "sourceLineSha256": "5bc57add80c4bc17b748102b2441060de9cd176e25bebd47c8163d8125ad24c4"
+              }
+            ]
+          },
+          {
+            "findingId": "r5",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "Even accepting the asserted overflow behavior, UINT32_MAX is the correct full-width mask for these ranges. For range > 2^31, acceptance probability range/2^32 exceeds one half, so fewer than two draws are needed on average. Rejection preserves uniformity; the alleged extreme slowdown does not follow.",
+            "evidence": [
+              {
+                "path": "misc/random.c",
+                "side": "after",
+                "lineNumber": 93,
+                "sourceLineSha256": "1b20a1e0986815e8f82dafeafe44fd20015bc99c1655a15d576c4c4841a13771"
+              },
+              {
+                "path": "misc/random.c",
+                "side": "after",
+                "lineNumber": 94,
+                "sourceLineSha256": "b6d5efacf1090595e9354b32bec73069b0438270798216272e56b6b4e47ba296"
+              },
+              {
+                "path": "misc/random.c",
+                "side": "after",
+                "lineNumber": 97,
+                "sourceLineSha256": "b93a8a9b73e60512e5798384c64a575988c55d3456b6ffcb556eaa20efb85d56"
+              },
+              {
+                "path": "misc/random.c",
+                "side": "after",
+                "lineNumber": 98,
+                "sourceLineSha256": "fcba261b93893032ee86cdd6ea2b88d82738d2252cc92fa6eb2cacfe8e6fa671"
+              }
+            ]
+          },
+          {
+            "findingId": "r6",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "The change already declares a tagged struct without a typedef and uses struct mp_rand_state in the API. The requested convention is already satisfied, and no defect is identified.",
+            "evidence": [
+              {
+                "path": "misc/random.h",
+                "side": "after",
+                "lineNumber": 28,
+                "sourceLineSha256": "8d5562573b1aae9b2b7c0e9833ce148f0c4865325ec8e9b2fcc4c5ee02692173"
+              },
+              {
+                "path": "misc/random.h",
+                "side": "after",
+                "lineNumber": 36,
+                "sourceLineSha256": "a56ef0203eb445c822fa0309f1a16c6bc006695db46fd8947935b4df9bfc654b"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "url": "https://github.com/cline/cline/pull/4786",
+      "trials": [
+        {
+          "variant": "candidate",
+          "status": "FAILED",
+          "reason": "ai-invalid-response",
+          "confirmed": [],
+          "possible": [],
+          "durationMs": 54045.7845
+        },
+        {
+          "variant": "baseline",
+          "status": "FAILED",
+          "reason": "ai-invalid-response",
+          "confirmed": [],
+          "possible": [],
+          "durationMs": 68159.57439999998
+        }
+      ],
+      "judgment": {
+        "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+        "status": "COMPLETE",
+        "reason": null,
+        "claims": [],
+        "decisions": [],
+        "referenceDecisions": [
+          {
+            "findingId": "r0",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "This is style advice, not an introduced defect. The method explicitly returns Promise<boolean>; async preserves that contract despite the absence of await.",
+            "evidence": [
+              {
+                "path": "src/core/controller/index.ts",
+                "side": "after",
+                "lineNumber": 460,
+                "sourceLineSha256": "129a839ecd3d945fabc99da03bcde4439c3596463d91d40f00dcc3cd3b270f99"
+              },
+              {
+                "path": "src/core/controller/index.ts",
+                "side": "after",
+                "lineNumber": 461,
+                "sourceLineSha256": "bf77caf3981a4f032fac501cfad78da16d0c5562270ac4a83ca8072114e04946"
+              }
+            ]
+          },
+          {
+            "findingId": "r1",
+            "verdict": "UNVERIFIABLE",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "Repeated validation of the same matching state now returns true, but no caller of validateAuthState is supplied. The shown URI authentication path checks authNonce directly. Thus the authentication replay consequence specifically attributed to removing consumption in this method cannot be established without its callers.",
+            "evidence": [
+              {
+                "path": "src/core/controller/index.ts",
+                "side": "after",
+                "lineNumber": 461,
+                "sourceLineSha256": "bf77caf3981a4f032fac501cfad78da16d0c5562270ac4a83ca8072114e04946"
+              },
+              {
+                "path": "src/extension.ts",
+                "side": "after",
+                "lineNumber": 312,
+                "sourceLineSha256": "eef377cc156a3a8cf1b709d45891d8ff33b89873a7493d0fac298e3d4fe0389c"
+              }
+            ]
+          },
+          {
+            "findingId": "r2",
+            "verdict": "SUPPORTED",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "The change replaces per-request nonce generation with a lifetime constant. After another authentication request is started in the same service instance, an older flow's callback carrying that state and a valid token still passes the URI state check without confirmation and reaches authentication. Previously the new request generated a different nonce, rejecting that stale flow. This removes binding to the current login attempt.",
+            "evidence": [
+              {
+                "path": "src/services/auth/AuthService.ts",
+                "side": "after",
+                "lineNumber": 33,
+                "sourceLineSha256": "35e3a8c3a6ee281f08f5f9daa43b277d5db400c650e94392ac700d06a61428e7"
+              },
+              {
+                "path": "src/services/auth/AuthService.ts",
+                "side": "after",
+                "lineNumber": 187,
+                "sourceLineSha256": "2ac771cc95cc4c4ef77b9ee017326711f973a976f0ca41e5c403fda150efbdd5"
+              },
+              {
+                "path": "src/extension.ts",
+                "side": "after",
+                "lineNumber": 312,
+                "sourceLineSha256": "eef377cc156a3a8cf1b709d45891d8ff33b89873a7493d0fac298e3d4fe0389c"
+              },
+              {
+                "path": "src/extension.ts",
+                "side": "after",
+                "lineNumber": 325,
+                "sourceLineSha256": "507786775f475b88340e79a80e052a5733707e05cc2dbc4a2c58c717373b7a03"
+              }
+            ]
+          },
+          {
+            "findingId": "r3",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "Delegating the equality check is refactoring advice without a demonstrated behavioral defect. The direct check also existed before this change.",
+            "evidence": [
+              {
+                "path": "src/extension.ts",
+                "side": "after",
+                "lineNumber": 312,
+                "sourceLineSha256": "eef377cc156a3a8cf1b709d45891d8ff33b89873a7493d0fac298e3d4fe0389c"
+              },
+              {
+                "path": "src/core/controller/index.ts",
+                "side": "after",
+                "lineNumber": 461,
+                "sourceLineSha256": "bf77caf3981a4f032fac501cfad78da16d0c5562270ac4a83ca8072114e04946"
+              }
+            ]
+          },
+          {
+            "findingId": "r4",
+            "verdict": "SUPPORTED",
+            "duplicateOf": "r2",
+            "matchedReferenceIds": [],
+            "rationale": "This identifies the same lifetime-nonce occurrence as r2. Multiple login requests reuse the same state, so a callback from an earlier flow with a valid token bypasses the mismatch confirmation and is authenticated even after a later request has started.",
+            "evidence": [
+              {
+                "path": "src/services/auth/AuthService.ts",
+                "side": "after",
+                "lineNumber": 33,
+                "sourceLineSha256": "35e3a8c3a6ee281f08f5f9daa43b277d5db400c650e94392ac700d06a61428e7"
+              },
+              {
+                "path": "src/services/auth/AuthService.ts",
+                "side": "after",
+                "lineNumber": 187,
+                "sourceLineSha256": "2ac771cc95cc4c4ef77b9ee017326711f973a976f0ca41e5c403fda150efbdd5"
+              },
+              {
+                "path": "src/extension.ts",
+                "side": "after",
+                "lineNumber": 312,
+                "sourceLineSha256": "eef377cc156a3a8cf1b709d45891d8ff33b89873a7493d0fac298e3d4fe0389c"
+              },
+              {
+                "path": "src/extension.ts",
+                "side": "after",
+                "lineNumber": 325,
+                "sourceLineSha256": "507786775f475b88340e79a80e052a5733707e05cc2dbc4a2c58c717373b7a03"
+              }
+            ]
+          },
+          {
+            "findingId": "r5",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "The protobuf String return type and wrapping already existed before the change. The supplied import explicitly comes from the project's protobuf module, and the method returns String.create consistently. Renaming it is readability advice, with no demonstrated wrong usage.",
+            "evidence": [
+              {
+                "path": "src/services/auth/AuthService.ts",
+                "side": "after",
+                "lineNumber": 3,
+                "sourceLineSha256": "93e01df6c60403f949ca1a27e0654fd94b431cbcc7505e60d9224fc017eea07b"
+              },
+              {
+                "path": "src/services/auth/AuthService.ts",
+                "side": "after",
+                "lineNumber": 173,
+                "sourceLineSha256": "5b715f85fbd66627e6a2df713db2445cbb8eb517bb698a9d6736a948c88c1cda"
+              },
+              {
+                "path": "src/services/auth/AuthService.ts",
+                "side": "after",
+                "lineNumber": 193,
+                "sourceLineSha256": "c0dc9b2bb0b11affa0b72c181eb40a73ec079c53ceee81505ccf825433437d36"
+              }
+            ]
+          },
+          {
+            "findingId": "r6",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "This is speculative error-handling hardening. Throwing inside an async method rejects its promise; no supplied caller demonstrates an unhandled rejection or missing user feedback. The constructor also supplies a default authentication URI, so an actual failing configuration is not demonstrated.",
+            "evidence": [
+              {
+                "path": "src/services/auth/AuthService.ts",
+                "side": "after",
+                "lineNumber": 45,
+                "sourceLineSha256": "7733d78c6d98b21578acf130293e8e16f42ab4657128fb57ea0e8b1054c9da7d"
+              },
+              {
+                "path": "src/services/auth/AuthService.ts",
+                "side": "after",
+                "lineNumber": 179,
+                "sourceLineSha256": "0059c896f52ea189bc3418789eb2956e94c19722da6a48f0fa33a60bc7672098"
+              },
+              {
+                "path": "src/services/auth/AuthService.ts",
+                "side": "after",
+                "lineNumber": 180,
+                "sourceLineSha256": "e0f9d36f49de2973d58be87a18478a22dd3ff5ed54f382fc60e8111b3f51a555"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "url": "https://github.com/ollama/ollama/pull/9379",
+      "trials": [
+        {
+          "variant": "baseline",
+          "status": "COMPLETE",
+          "reason": null,
+          "confirmed": [
+            {
+              "filePath": "server/create.go",
+              "lineNumber": 58,
+              "issue": "A request with a valid model name but neither `from` nor `files` now returns \"unknown type\" instead of the specific missing-source error, because normalization turns an omitted files map into a non-nil map.",
+              "suggestion": "Preserve nil when r.Files is nil; allocate and assign the normalized map only when files was supplied. Keep validation and cleaning for supplied maps.",
+              "agentType": "BUG",
+              "priority": "LOW",
+              "verifiedAnchor": "a1_14839038398818dbe35e588e9b577169",
+              "evidence": {
+                "version": 2,
+                "trigger": "CreateHandler receives a valid model name with empty From and omitted Files; its source-selection branch explicitly distinguishes nil Files.",
+                "before": "Nil Files bypassed conversion and returned errNeitherFromOrFiles.",
+                "after": "Files becomes non-nil and empty, so conversion returns errUnknownType and the missing-source branch is unreachable.",
+                "fixPreserves": "Omitted files retains the missing-source error; supplied empty maps retain their previous conversion behavior, and populated maps still undergo path validation.",
+                "references": [
+                  {
+                    "path": "server/create.go",
+                    "side": "after",
+                    "lineNumber": 58,
+                    "sourceLineHash": "3f89e60a82eb3f18dd1ab43883a3d50a8c34a2921fef54f9e301592e7e49f9a1"
+                  }
+                ]
+              }
+            }
+          ],
+          "possible": [],
+          "durationMs": 65238.3437
+        },
+        {
+          "variant": "candidate",
+          "status": "COMPLETE",
+          "reason": null,
+          "confirmed": [],
+          "possible": [],
+          "durationMs": 53608.24379999997
+        }
+      ],
+      "judgment": {
+        "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+        "status": "COMPLETE",
+        "reason": null,
+        "claims": [
+          {
+            "variant": "baseline",
+            "channel": "confirmed",
+            "index": 0
+          }
+        ],
+        "decisions": [
+          {
+            "findingId": "f0",
+            "verdict": "SUPPORTED",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "With a valid model name, empty From and omitted Files, the new allocation and assignment replace nil Files with an empty non-nil map. The handler consequently selects conversion, which returns errUnknownType for an empty map, instead of the existing missing-source error. Preserve nil when Files is omitted.",
+            "evidence": [
+              {
+                "path": "server/create.go",
+                "side": "after",
+                "lineNumber": 50,
+                "sourceLineSha256": "b7031b0fa48cf729a47acbf7023cf82db44b480c8dd0588baedd112804e9cde1"
+              },
+              {
+                "path": "server/create.go",
+                "side": "after",
+                "lineNumber": 58,
+                "sourceLineSha256": "7755f089dc4e5a717995edac6421b0ec196323587056f350a60014b0dccb95c8"
+              },
+              {
+                "path": "server/create.go",
+                "side": "after",
+                "lineNumber": 97,
+                "sourceLineSha256": "9add2a18639b68982cdec33a385b483107bf50754b28b3d5c2633ee0ebe0b55f"
+              },
+              {
+                "path": "server/create.go",
+                "side": "after",
+                "lineNumber": 110,
+                "sourceLineSha256": "a35165e14011426dd1dd3e61a62df4b08be380e2dd75c68188a374857e4f008b"
+              }
+            ]
+          }
+        ],
+        "referenceDecisions": [
+          {
+            "findingId": "r0",
+            "verdict": "SUPPORTED",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "Requests using safe relative spellings such as ./model.safetensors now fail with HTTP 400 before normalization. The conversion code cleans these spellings, and the supplied conversion test explicitly expects this input to succeed. Validating the cleaned path would preserve support while still rejecting paths that escape the root.",
+            "evidence": [
+              {
+                "path": "server/create.go",
+                "side": "after",
+                "lineNumber": 52,
+                "sourceLineSha256": "3080b19b3b35a0494229ad9b8dc3db9106c5cbda46189af51ad12e28a49324f4"
+              },
+              {
+                "path": "server/create.go",
+                "side": "after",
+                "lineNumber": 56,
+                "sourceLineSha256": "7ae0250aeff6adc2b5035dd9102b7961924285ad4a1571679df742f3343ea8e0"
+              },
+              {
+                "path": "server/create.go",
+                "side": "after",
+                "lineNumber": 172,
+                "sourceLineSha256": "bfba3520437d59caba38b948832cdf9c57664519746229048aac0d725dd3af2e"
+              },
+              {
+                "path": "server/create_test.go",
+                "side": "after",
+                "lineNumber": 87,
+                "sourceLineSha256": "29009e479b7dae0388ce3094e5b8d92db8a0e24b3b50353b93ecdf85a0ebc972"
+              }
+            ]
+          },
+          {
+            "findingId": "r1",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "Replacing a helper with a standard library function is maintainability advice without a demonstrated defect. fs.ValidPath also has different semantics: it rejects repeated or trailing slashes that the supplied tests explicitly accept.",
+            "evidence": [
+              {
+                "path": "server/create_test.go",
+                "side": "after",
+                "lineNumber": 132,
+                "sourceLineSha256": "94d776eb19e87eae666f56e7e48e90e4e0cd6c3d79f498a483947431a7a04743"
+              },
+              {
+                "path": "server/create_test.go",
+                "side": "after",
+                "lineNumber": 133,
+                "sourceLineSha256": "0327e3ec863de1a0c79d5787a737179802ad9cf2f58a02477d8d36d9d357c4ff"
+              }
+            ]
+          },
+          {
+            "findingId": "r2",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "Backslashes can bypass the string helper on Windows, but the claimed security consequence does not follow. Safetensors paths subsequently pass through Root.OpenFile, which enforces containment and returns before linking an escaping path. The GGUF branch uses map values rather than filenames. No introduced traversal vulnerability is demonstrated.",
+            "evidence": [
+              {
+                "path": "server/create.go",
+                "side": "after",
+                "lineNumber": 277,
+                "sourceLineSha256": "cb6278faf60d4777744ea37eadcfb9feb7de10e57ea789aa1cfcdb0fa8f1123b"
+              },
+              {
+                "path": "server/create.go",
+                "side": "after",
+                "lineNumber": 279,
+                "sourceLineSha256": "0c469051dc029d18dd5f292b74b289793c14fd065fdf07812f2da2cf378e08c5"
+              },
+              {
+                "path": "server/create.go",
+                "side": "after",
+                "lineNumber": 208,
+                "sourceLineSha256": "5a646236299ccf58eef61e3dc88fc87b172956d70acb3cd3924758a427ecdfcd"
+              },
+              {
+                "path": "server/create.go",
+                "side": "after",
+                "lineNumber": 210,
+                "sourceLineSha256": "3d022fa25f129a26d0c7911a7408cd18af52c5f05f4c8778e3108422c206ac3c"
+              }
+            ]
+          },
+          {
+            "findingId": "r3",
+            "verdict": "UNVERIFIABLE",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "The change uses APIs introduced in Go 1.24, but the supplied material contains no go.mod, toolchain configuration or supported-version contract. Whether this introduces a compilation failure cannot be determined.",
+            "evidence": [
+              {
+                "path": "server/create.go",
+                "side": "after",
+                "lineNumber": 267,
+                "sourceLineSha256": "2cd9f8429669763a4d8be983525c0ee62fbed110ebe6a8e66fc14f6411a98ed7"
+              },
+              {
+                "path": "server/create.go",
+                "side": "after",
+                "lineNumber": 277,
+                "sourceLineSha256": "cb6278faf60d4777744ea37eadcfb9feb7de10e57ea789aa1cfcdb0fa8f1123b"
+              }
+            ]
+          },
+          {
+            "findingId": "r4",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "The comment identifies a filesystem side effect but supplies no actionable consequence. Files are created inside a temporary directory scheduled for removal. Stat on a nonexistent destination would return an error and does not provide an equivalent successful containment check. Any claim that placeholder creation breaks createLink requires its absent implementation.",
+            "evidence": [
+              {
+                "path": "server/create.go",
+                "side": "after",
+                "lineNumber": 265,
+                "sourceLineSha256": "e212911567c3a9a7797b83cbc537179153d8d11f53047b58cc9220b8f36b416c"
+              },
+              {
+                "path": "server/create.go",
+                "side": "after",
+                "lineNumber": 277,
+                "sourceLineSha256": "cb6278faf60d4777744ea37eadcfb9feb7de10e57ea789aa1cfcdb0fa8f1123b"
+              },
+              {
+                "path": "server/create.go",
+                "side": "after",
+                "lineNumber": 287,
+                "sourceLineSha256": "d8fb23f9ff7e9d6025fd10d62fa3aa32f7551b6ac9506aa78c6a0191dbc498e3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "url": "https://github.com/dotnet/aspnetcore/pull/59322",
+      "trials": [
+        {
+          "variant": "candidate",
+          "status": "COMPLETE",
+          "reason": null,
+          "confirmed": [],
+          "possible": [],
+          "durationMs": 28876.409600000014
+        },
+        {
+          "variant": "baseline",
+          "status": "COMPLETE",
+          "reason": null,
+          "confirmed": [],
+          "possible": [],
+          "durationMs": 18986.2451
+        }
+      ],
+      "judgment": {
+        "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+        "status": "COMPLETE",
+        "reason": null,
+        "claims": [],
+        "decisions": [],
+        "referenceDecisions": [
+          {
+            "findingId": "r0",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "Both APIs are inside the NET10_0_OR_GREATER branch. Lower target frameworks retain the existing implementation, so the claimed compatibility failure does not occur.",
+            "evidence": [
+              {
+                "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+                "side": "after",
+                "lineNumber": 356,
+                "sourceLineSha256": "54ddbcaafa03b4b63afa50ff326e43c762ac50bd8f4b5aa88e7abfd11b4f91cf"
+              },
+              {
+                "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+                "side": "after",
+                "lineNumber": 436,
+                "sourceLineSha256": "cd31727502550a74af67e8e5a448d73e73abfa5e17f280b881a2d2394e8afc40"
+              },
+              {
+                "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+                "side": "after",
+                "lineNumber": 437,
+                "sourceLineSha256": "30fc4956321c78ff478dd06d5a9f35ac9ad775744b0332505d2aa33c86ab7f6c"
+              }
+            ]
+          },
+          {
+            "findingId": "r1",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "Null inputs already failed in the original implementation: enumerating null throws, and BinaryWriter.Write(string) rejects null elements. No newly required null-handling contract is supplied. Adding validation or restoring a debug assertion is not a demonstrated functional fix.",
+            "evidence": [
+              {
+                "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+                "side": "after",
+                "lineNumber": 453,
+                "sourceLineSha256": "ad5df04cccaa967f7f115db6da77f4c7e2fafe45441795c78de9931014080041"
+              },
+              {
+                "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+                "side": "after",
+                "lineNumber": 456,
+                "sourceLineSha256": "3fd1bf7e3b5ecf47fcca174823c76a704a07302b9d5e3cc0489bbb4492f0512c"
+              }
+            ]
+          },
+          {
+            "findingId": "r2",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "Overflow requires an aggregate serialized size beyond the supported single-array capacity, which the old implementation could not successfully produce either. A negative allocation length or insufficient destination span throws; the shown code does not permit unchecked out-of-bounds memory writes. No supported input that previously succeeded and now fails is demonstrated. Checked arithmetic would improve failure reporting, but the claimed vulnerability is speculative.",
+            "evidence": [
+              {
+                "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+                "side": "after",
+                "lineNumber": 374,
+                "sourceLineSha256": "99e03dbfaca1c34ee51fc7d49d9f67da384e9579343a2a435cd94576b0ffb22d"
+              },
+              {
+                "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+                "side": "after",
+                "lineNumber": 377,
+                "sourceLineSha256": "19a9144e3823918c964d392f096cb06af6441d76e7be450a9a5e6519c937fbe6"
+              },
+              {
+                "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+                "side": "after",
+                "lineNumber": 394,
+                "sourceLineSha256": "eb82dd3f904d6b5822ca36d6c7e8721b21ba8a23789efef7a11e2fd1da990be7"
+              }
+            ]
+          },
+          {
+            "findingId": "r3",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "Using ArrayPool for small purpose collections is an optimization choice. No measurements or demonstrated performance regression establish an actionable defect, and the proposed stack allocation threshold is tuning advice.",
+            "evidence": [
+              {
+                "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+                "side": "after",
+                "lineNumber": 365,
+                "sourceLineSha256": "1d00ad06b205391da923657d44aa538ea293a6a12c4e2b088eb12c85fff4bee7"
+              },
+              {
+                "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+                "side": "after",
+                "lineNumber": 397,
+                "sourceLineSha256": "e5959dd431de766c0f567ad9d07b68f5b4da5fcdf28c2736006422f5e61f87ab"
+              }
+            ]
+          },
+          {
+            "findingId": "r4",
+            "verdict": "SUPPORTED",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "After renting the array, a null purpose element causes GetByteCount(string) to throw before Return is reached. The newly introduced rental is consequently lost from pool reuse; repeated failing constructions force replacement allocations and additional GC work. A finally block fixes this exceptional-path pooling defect. The array remains garbage-collectible, so this is not a permanent managed-memory leak.",
+            "evidence": [
+              {
+                "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+                "side": "after",
+                "lineNumber": 365,
+                "sourceLineSha256": "1d00ad06b205391da923657d44aa538ea293a6a12c4e2b088eb12c85fff4bee7"
+              },
+              {
+                "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+                "side": "after",
+                "lineNumber": 370,
+                "sourceLineSha256": "5dd6a2cc1140ac8f8033b091ac1502120e5fbc1294e0d0e84588969a6654882d"
+              },
+              {
+                "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+                "side": "after",
+                "lineNumber": 397,
+                "sourceLineSha256": "e5959dd431de766c0f567ad9d07b68f5b4da5fcdf28c2736006422f5e61f87ab"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+      "url": "https://github.com/alibaba/spring-ai-alibaba/pull/869",
+      "trials": [
+        {
+          "variant": "baseline",
+          "status": "COMPLETE",
+          "reason": null,
+          "confirmed": [
+            {
+              "filePath": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+              "lineNumber": 84,
+              "issue": "Existing JSON requests containing text and targetLanguage but omitting sourceLanguage now return null without translating, although sourceLanguage is declared optional with a default of zh.",
+              "suggestion": "Apply the documented zh default when sourceLanguage is omitted during record construction or request processing. Jackson's canonical record constructor does not invoke the one-argument convenience constructor. Preserve explicitly supplied source languages.",
+              "agentType": "CORRECTNESS",
+              "priority": "HIGH",
+              "verifiedAnchor": "a1_cbabdcd966fdca0e78af9facaa8d0ca6",
+              "evidence": {
+                "version": 2,
+                "trigger": "Deserialize {\"text\":\"你好\",\"targetLanguage\":\"en\"}; the newly added sourceLanguage property is optional, so the canonical record constructor receives null for it.",
+                "before": "The request passed validation and the SDK request always used zh as its source language.",
+                "after": "The new hasText(sourceLanguage) check returns null before invoking the translation client.",
+                "fixPreserves": "Omitted sourceLanguage uses zh; an explicit sourceLanguage remains authoritative. Existing text and targetLanguage validation remains effective.",
+                "references": [
+                  {
+                    "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+                    "side": "after",
+                    "lineNumber": 84,
+                    "sourceLineHash": "f543bdc1d72a665ea186c24460969888565e03ca7992d0d12151e6acbc5afa78"
+                  }
+                ]
+              }
+            }
+          ],
+          "possible": [],
+          "durationMs": 35535.64400000003
+        },
+        {
+          "variant": "candidate",
+          "status": "COMPLETE",
+          "reason": null,
+          "confirmed": [
+            {
+              "filePath": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+              "lineNumber": 84,
+              "issue": "A JSON request containing text and targetLanguage but omitting the optional sourceLanguage now returns null without translating. Previously, the same request used Chinese as its source language.",
+              "suggestion": "Apply the documented zh default when sourceLanguage is omitted during record deserialization, before validating the request. Preserve explicitly supplied source languages; the one-argument constructor alone does not default missing fields passed to the canonical record constructor.",
+              "agentType": "CORRECTNESS",
+              "priority": "MEDIUM",
+              "verifiedAnchor": "a1_cbabdcd966fdca0e78af9facaa8d0ca6",
+              "evidence": {
+                "version": 2,
+                "trigger": "Request declares sourceLanguage optional with default zh; JSON containing text and targetLanguage can omit it, producing null through the canonical record constructor.",
+                "before": "The request passed validation and the SDK request always used sourceLanguage zh.",
+                "after": "The added sourceLanguage validation returns null before the translation call.",
+                "fixPreserves": "Omitted sourceLanguage uses zh, while an explicitly supplied source language continues to control translation and valid explicit-language requests still pass.",
+                "references": [
+                  {
+                    "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+                    "side": "after",
+                    "lineNumber": 84,
+                    "sourceLineHash": "f543bdc1d72a665ea186c24460969888565e03ca7992d0d12151e6acbc5afa78"
+                  }
+                ]
+              }
+            }
+          ],
+          "possible": [],
+          "durationMs": 52911.89540000004
+        }
+      ],
+      "judgment": {
+        "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+        "status": "COMPLETE",
+        "reason": null,
+        "claims": [
+          {
+            "variant": "candidate",
+            "channel": "confirmed",
+            "index": 0
+          },
+          {
+            "variant": "baseline",
+            "channel": "confirmed",
+            "index": 0
+          }
+        ],
+        "decisions": [
+          {
+            "findingId": "f0",
+            "verdict": "SUPPORTED",
+            "duplicateOf": null,
+            "matchedReferenceIds": [
+              "r3"
+            ],
+            "rationale": "Deserializing {\"text\":\"你好\",\"targetLanguage\":\"en\"} through the record's canonical constructor leaves the newly added sourceLanguage null. The new validation returns null before translation, whereas the previous implementation always supplied zh. The one-argument convenience constructor does not supply defaults for canonical construction.",
+            "evidence": [
+              {
+                "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+                "side": "after",
+                "lineNumber": 84,
+                "sourceLineSha256": "7d9397f7fd8f36aa7b115adccb35f65b15039640697f9f74e52a976014c135ef"
+              },
+              {
+                "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+                "side": "after",
+                "lineNumber": 86,
+                "sourceLineSha256": "26c1bf49c1d66d167c227bfa5542e6847cb9b9d5ef65faa4149dc7239a0dd368"
+              },
+              {
+                "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+                "side": "after",
+                "lineNumber": 142,
+                "sourceLineSha256": "efcd05cfd58b8e27364602ee07ed5c4bd4fb8ec23ff4ce347700da10489d7821"
+              },
+              {
+                "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+                "side": "after",
+                "lineNumber": 148,
+                "sourceLineSha256": "76e5b70dda9045769dbb205d29b4fe3d537592530fcf09cf6660bbd5568638a7"
+              }
+            ]
+          },
+          {
+            "findingId": "f1",
+            "verdict": "SUPPORTED",
+            "duplicateOf": "f0",
+            "matchedReferenceIds": [
+              "r3"
+            ],
+            "rationale": "This reports the same occurrence as f0: existing JSON with text and targetLanguage omits the newly introduced sourceLanguage, canonical record construction leaves it null, and the added validation suppresses translation. Defaults in the one-argument constructor do not affect canonical construction.",
+            "evidence": [
+              {
+                "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+                "side": "after",
+                "lineNumber": 84,
+                "sourceLineSha256": "7d9397f7fd8f36aa7b115adccb35f65b15039640697f9f74e52a976014c135ef"
+              },
+              {
+                "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+                "side": "after",
+                "lineNumber": 86,
+                "sourceLineSha256": "26c1bf49c1d66d167c227bfa5542e6847cb9b9d5ef65faa4149dc7239a0dd368"
+              },
+              {
+                "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+                "side": "after",
+                "lineNumber": 142,
+                "sourceLineSha256": "efcd05cfd58b8e27364602ee07ed5c4bd4fb8ec23ff4ce347700da10489d7821"
+              }
+            ]
+          }
+        ],
+        "referenceDecisions": [
+          {
+            "findingId": "r0",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "Renaming the bean method is style advice, and its name is unchanged by this patch. The stated semantic justification is also contradicted by AliTranslateService explicitly implementing Function.",
+            "evidence": [
+              {
+                "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateAutoConfiguration.java",
+                "side": "after",
+                "lineNumber": 38,
+                "sourceLineSha256": "315797fb8dbea5c5ebf22fc637befc907664203b5553a6f7ddd30e8738e28d8e"
+              },
+              {
+                "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+                "side": "after",
+                "lineNumber": 42,
+                "sourceLineSha256": "f83191036e2f67193395516fbf24cd7c9f8f4013ea524a361482fab220bfbad1"
+              }
+            ]
+          },
+          {
+            "findingId": "r1",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "The comment proposes naming and implementation preferences without demonstrating a credential conflict or security failure. Generic environment variable names alone do not establish a defect, and no supplied contract requires service-specific names or direct System.getenv calls.",
+            "evidence": [
+              {
+                "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateProperties.java",
+                "side": "after",
+                "lineNumber": 34,
+                "sourceLineSha256": "13292c891ab8c21f2a10bcd74af5c93e972338daa30743efb1beafddd78c7940"
+              }
+            ]
+          },
+          {
+            "findingId": "r2",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "The shown change already implements the requested shared credential storage: the properties class extends CommonToolCallProperties and its legacy getters delegate to getApiKey() and getSecretKey(). No introduced defect is identified.",
+            "evidence": [
+              {
+                "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateProperties.java",
+                "side": "after",
+                "lineNumber": 27,
+                "sourceLineSha256": "e01847df68f18ba616af86a1dc827493bef9209c595f2952b5f85ca7a2285f42"
+              },
+              {
+                "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateProperties.java",
+                "side": "after",
+                "lineNumber": 38,
+                "sourceLineSha256": "b42929405e2d29093af165761e04164149f0ba877d2697309aa27d14fe45ce37"
+              },
+              {
+                "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateProperties.java",
+                "side": "after",
+                "lineNumber": 42,
+                "sourceLineSha256": "444d242953c3fb746e60cb78e07ecd071c145be105f6f2954ee3a0ff281d0e8f"
+              }
+            ]
+          },
+          {
+            "findingId": "r3",
+            "verdict": "SUPPORTED",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "The sourceLanguage portion demonstrates an introduced regression: JSON containing text and targetLanguage but omitting sourceLanguage yields null through canonical record construction, and the added validation returns null before translation. Previously the SDK request supplied zh unconditionally. Rejection of omitted targetLanguage was pre-existing, so that portion is not independently an introduced defect.",
+            "evidence": [
+              {
+                "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+                "side": "after",
+                "lineNumber": 84,
+                "sourceLineSha256": "7d9397f7fd8f36aa7b115adccb35f65b15039640697f9f74e52a976014c135ef"
+              },
+              {
+                "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+                "side": "after",
+                "lineNumber": 86,
+                "sourceLineSha256": "26c1bf49c1d66d167c227bfa5542e6847cb9b9d5ef65faa4149dc7239a0dd368"
+              },
+              {
+                "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+                "side": "after",
+                "lineNumber": 141,
+                "sourceLineSha256": "296a0455ed64f2b462cb4f714e0c1d09f615df96ad5705ae3c1fb0c68f56f51a"
+              },
+              {
+                "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+                "side": "after",
+                "lineNumber": 142,
+                "sourceLineSha256": "efcd05cfd58b8e27364602ee07ed5c4bd4fb8ec23ff4ce347700da10489d7821"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+      "url": "https://github.com/infiniflow/ragflow/pull/7151",
+      "trials": [
+        {
+          "variant": "candidate",
+          "status": "COMPLETE",
+          "reason": null,
+          "confirmed": [
+            {
+              "filePath": "rag/utils/infinity_conn.py",
+              "lineNumber": 580,
+              "issue": "A string removal such as {'remove': PAGERANK_FLD} leaves 'remove' in newValue. The final database update therefore receives the control directive as a column assignment and can reject the previously supported PageRank reset.",
+              "suggestion": "Remove the 'remove' directive from newValue for both string and mapping forms before sending database updates. Preserve the requested field reset and any accompanying ordinary assignments.",
+              "agentType": "CORRECTNESS",
+              "priority": "MEDIUM",
+              "verifiedAnchor": "a1_66c74b72f8f5c358317aa6fdc70708c9",
+              "evidence": {
+                "version": 2,
+                "trigger": "The old string branch explicitly supported newValue={'remove': PAGERANK_FLD}.",
+                "before": "The directive was deleted and PAGERANK_FLD was assigned 0 before table_instance.update.",
+                "after": "Only the mapping branch deletes the directive; the string branch passes both 'remove' and the reset field to table_instance.update.",
+                "fixPreserves": "String removal resets the requested field without treating the directive as stored data; accompanying assignments and mapping removals remain supported.",
+                "references": [
+                  {
+                    "path": "rag/utils/infinity_conn.py",
+                    "side": "before",
+                    "lineNumber": 557,
+                    "sourceLineHash": "d15eec05c17041a53dbe4873c43bb353195ca8cd1392d9a948df76d56b888e0a"
+                  }
+                ]
+              }
+            }
+          ],
+          "possible": [],
+          "durationMs": 84282.64860000001
+        },
+        {
+          "variant": "baseline",
+          "status": "COMPLETE",
+          "reason": null,
+          "confirmed": [
+            {
+              "filePath": "rag/utils/infinity_conn.py",
+              "lineNumber": 580,
+              "issue": "For the previously supported update {\"remove\": PAGERANK_FLD}, the string branch leaves \"remove\" in newValue. The final table update therefore submits the operation marker as a database column, causing the removal update to fail.",
+              "suggestion": "Remove the \"remove\" operation marker from newValue for both string and dictionary forms before submitting database updates. Preserve the previously supported PageRank reset to zero while applying the intended field-removal behavior.",
+              "agentType": "CORRECTNESS",
+              "priority": "MEDIUM",
+              "verifiedAnchor": "a1_66c74b72f8f5c358317aa6fdc70708c9",
+              "evidence": {
+                "version": 2,
+                "trigger": "An update with {\"remove\": PAGERANK_FLD}; the old implementation explicitly supports this string-form operation.",
+                "before": "The operation marker was deleted and PAGERANK_FLD was set to zero before table_instance.update.",
+                "after": "Only the dictionary branch deletes the marker. The string branch forwards both \"remove\" and the target field to table_instance.update.",
+                "fixPreserves": "String-form removal remains supported, PageRank resets to zero, and dictionary-form removal continues to consume its operation marker.",
+                "references": [
+                  {
+                    "path": "rag/utils/infinity_conn.py",
+                    "side": "after",
+                    "lineNumber": 580,
+                    "sourceLineHash": "389c0fdfe88d10c07579b4a6d801c8b373112bc0d1370a2f2a9fbc14e41ccd24"
+                  }
+                ]
+              }
+            }
+          ],
+          "possible": [],
+          "durationMs": 57722.34109999996
+        }
+      ],
+      "judgment": {
+        "caseId": "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+        "status": "COMPLETE",
+        "reason": null,
+        "claims": [
+          {
+            "variant": "candidate",
+            "channel": "confirmed",
+            "index": 0
+          },
+          {
+            "variant": "baseline",
+            "channel": "confirmed",
+            "index": 0
+          }
+        ],
+        "decisions": [
+          {
+            "findingId": "f0",
+            "verdict": "SUPPORTED",
+            "duplicateOf": null,
+            "matchedReferenceIds": [
+              "r6"
+            ],
+            "rationale": "For the previously supported string-form removal, the branch adds the target field reset but leaves the control key 'remove' in newValue. Only the mapping branch deletes that key. The final database update therefore receives 'remove' as a column assignment, causing the removal operation to fail.",
+            "evidence": [
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 575,
+                "sourceLineSha256": "81659547571072ddd4c68fdab9885c173778fae99d999d97107a72e5f66d11aa"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 580,
+                "sourceLineSha256": "90a9f05b2af19927a86374301d61bd1b4199f3d670564c684d691d2199717143"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 584,
+                "sourceLineSha256": "a8ccf1127a1a018c7d4971ba85fb607f01bc8ff48140a46fdeecd3fc76cc29cb"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 609,
+                "sourceLineSha256": "1e667f0a698a0ab246d3cfdac583bad7aa79cadff6c14d6387b75e5462b57ea4"
+              }
+            ]
+          },
+          {
+            "findingId": "f1",
+            "verdict": "SUPPORTED",
+            "duplicateOf": "f0",
+            "matchedReferenceIds": [
+              "r6"
+            ],
+            "rationale": "This describes the same string-removal occurrence as f0: the operation marker survives the string branch and is submitted as a database column.",
+            "evidence": [
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 575,
+                "sourceLineSha256": "81659547571072ddd4c68fdab9885c173778fae99d999d97107a72e5f66d11aa"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 580,
+                "sourceLineSha256": "90a9f05b2af19927a86374301d61bd1b4199f3d670564c684d691d2199717143"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 584,
+                "sourceLineSha256": "a8ccf1127a1a018c7d4971ba85fb607f01bc8ff48140a46fdeecd3fc76cc29cb"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 609,
+                "sourceLineSha256": "1e667f0a698a0ab246d3cfdac583bad7aa79cadff6c14d6387b75e5462b57ea4"
+              }
+            ]
+          }
+        ],
+        "referenceDecisions": [
+          {
+            "findingId": "r0",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "The proposed change is readability advice. The existing expression correctly tests whether total is nonzero and introduces no demonstrated defect.",
+            "evidence": [
+              {
+                "path": "graphrag/utils.py",
+                "side": "after",
+                "lineNumber": 417,
+                "sourceLineSha256": "c75c59007999bb2570241a22ddc327ce188167f02d2a17778ef19f4f204c6622"
+              }
+            ]
+          },
+          {
+            "findingId": "r1",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "The claim contradicts the supplied indentation. The loop is inside the nonzero-total condition. Zero results skip the loop and invoke the rebuild fallback; the condition has a body.",
+            "evidence": [
+              {
+                "path": "graphrag/utils.py",
+                "side": "after",
+                "lineNumber": 417,
+                "sourceLineSha256": "c75c59007999bb2570241a22ddc327ce188167f02d2a17778ef19f4f204c6622"
+              },
+              {
+                "path": "graphrag/utils.py",
+                "side": "after",
+                "lineNumber": 418,
+                "sourceLineSha256": "dcf6d812397e06ba07a4fde4c47f56ecfde1c3bb227efba0a9de3b2f3705db65"
+              },
+              {
+                "path": "graphrag/utils.py",
+                "side": "after",
+                "lineNumber": 426,
+                "sourceLineSha256": "df59f99225c3e973452392b8f46f34f418dd7c511e9f1e2c013acc23edbc334c"
+              }
+            ]
+          },
+          {
+            "findingId": "r2",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "The loop stops only when the current page contains no records, which is the normal termination condition for paginated retrieval. A difference between total matches and page length does not demonstrate premature termination: every nonempty page is still processed.",
+            "evidence": [
+              {
+                "path": "graphrag/utils.py",
+                "side": "after",
+                "lineNumber": 566,
+                "sourceLineSha256": "8187fc2d22bc3a83c7665f51d8023903cd7e4c8bd9f4aab5b3b298f0ee6e260f"
+              },
+              {
+                "path": "graphrag/utils.py",
+                "side": "after",
+                "lineNumber": 569,
+                "sourceLineSha256": "3b80ba6d2c0c408445e04866d56d2fa178169c8a758818b72fc6e2e2bfb43fc6"
+              },
+              {
+                "path": "graphrag/utils.py",
+                "side": "after",
+                "lineNumber": 571,
+                "sourceLineSha256": "7cda881ac468b2aee3ccaf7da5f48ca52ca89642515f10c8e453ac5264953d86"
+              },
+              {
+                "path": "graphrag/utils.py",
+                "side": "after",
+                "lineNumber": 572,
+                "sourceLineSha256": "ca0926c1ca211605d63948bf7501a1d47b46a44a3a4c97049d66f87b1f90c153"
+              }
+            ]
+          },
+          {
+            "findingId": "r3",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "The function body is consistently indented. Python permits this indentation width; matching other functions' indentation is style advice without a functional consequence.",
+            "evidence": [
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 45,
+                "sourceLineSha256": "a90af2e3855d334db8704382e4c85834ec9b2304520cd0bd78f0b02482214028"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 47,
+                "sourceLineSha256": "60fa8dac823c9e0126a88e19d51166f7bbcc43851663b845cee9751942716b45"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 49,
+                "sourceLineSha256": "c5ef33f5e62cb10d72b190d8fda93138332826aac934247a731871129ca66c24"
+              }
+            ]
+          },
+          {
+            "findingId": "r4",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "Unescaped scalar quotes are a pre-existing issue. Before this change, scalar keyword strings reached the unchanged string-equality branch, which also interpolates v without escaping. The new full-text branch retains that weakness rather than introducing it.",
+            "evidence": [
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 84,
+                "sourceLineSha256": "efb67159560d3687878435a59ae8ba42b1b91c03416656805214f533f8a9cc15"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 102,
+                "sourceLineSha256": "7c0aa0d451c207ec4b873490d3efaa39db6715a4c676daff314fe664908d2603"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 103,
+                "sourceLineSha256": "fcadb7054117e973de05e07b188591a2efc0d2f94ddeaa28a55492131e9beb9c"
+              }
+            ]
+          },
+          {
+            "findingId": "r5",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "The lookup can fail for a nonexistent target column, but no supported removal of an absent column is demonstrated. Columns are collected from the target table first. This is speculative validation advice rather than a supported regression for valid removal requests.",
+            "evidence": [
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 552,
+                "sourceLineSha256": "b5ec4b0bda0996e945ed0685b38340324f16f4986cf7b3a06e32f2494a5f24be"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 553,
+                "sourceLineSha256": "69a71e426dae3a2052b57b62e47bd8f5d5ed5af1afa0b4a3880e68129a5cdb71"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 576,
+                "sourceLineSha256": "8b63300e1edc2aa4ad06e68421f97aea3b9f85b6af6d503c833151223f707587"
+              }
+            ]
+          },
+          {
+            "findingId": "r6",
+            "verdict": "SUPPORTED",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "A string-form removal leaves the 'remove' control key in newValue because deletion occurs only in the mapping branch. The final table update submits that marker as a column assignment, breaking the previously supported string-removal operation.",
+            "evidence": [
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 575,
+                "sourceLineSha256": "81659547571072ddd4c68fdab9885c173778fae99d999d97107a72e5f66d11aa"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 580,
+                "sourceLineSha256": "90a9f05b2af19927a86374301d61bd1b4199f3d670564c684d691d2199717143"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 584,
+                "sourceLineSha256": "a8ccf1127a1a018c7d4971ba85fb607f01bc8ff48140a46fdeecd3fc76cc29cb"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 609,
+                "sourceLineSha256": "1e667f0a698a0ab246d3cfdac583bad7aa79cadff6c14d6387b75e5462b57ea4"
+              }
+            ]
+          },
+          {
+            "findingId": "r7",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "Neither proposed trigger establishes an introduced defect. A None table already fails at the unconditional final update. Keyword fields are explicitly converted to lists by getFields before removal. No valid removal request involving a scalar or None field is demonstrated; the remaining recommendations are speculative hardening.",
+            "evidence": [
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 592,
+                "sourceLineSha256": "9b3f843e42b193a034dba16c543d466b13647382f1cb7f482510e340229b4da2"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 609,
+                "sourceLineSha256": "1e667f0a698a0ab246d3cfdac583bad7aa79cadff6c14d6387b75e5462b57ea4"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 661,
+                "sourceLineSha256": "91e9cafa36fac5a71622ae0acc2c4651fdf6fb80f9bef891cf5d73cb11c3b9da"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 662,
+                "sourceLineSha256": "27e6f2fb5aa828bbca1836c70d618f0b89be2d9e2df10218d7d47b9dd29c983a"
+              }
+            ]
+          },
+          {
+            "findingId": "r8",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "An empty condition produces '1=1', not an empty string. Appending ' AND id in (...)' therefore does not create the alleged leading-AND syntax error.",
+            "evidence": [
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 108,
+                "sourceLineSha256": "21f2e085649a0177f699dd1bbd2be63f238f30c0c0f0470c1fa9e58753df98cd"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 554,
+                "sourceLineSha256": "6dac3a037c655914cc334653076fb71547b44c54ab15a5522585bf461a3e4ab0"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 607,
+                "sourceLineSha256": "f870d673869cb7a36cc83f790e8b1b16bab6c91e5239cc9faf272bbd0071b887"
+              }
+            ]
+          },
+          {
+            "findingId": "r9",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "The interpolated IDs come from database results, and no supported path supplies malicious IDs. Existing insertion code already interpolates the same stored IDs into filters. The comment demonstrates neither a new injection trigger nor an introduced consequence; parameterization alone is hardening advice.",
+            "evidence": [
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 526,
+                "sourceLineSha256": "b67e7422c9b81ca3f57a6836bdfd8ab36faffa6ad38f089efa827effada9d88c"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 529,
+                "sourceLineSha256": "bff23b44e7c0b72e85d63ee46eaea1ed6fb2dee42b2a070080c9717a45deb7c3"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 591,
+                "sourceLineSha256": "1ef01af9ca182ed6c732ee35e16ac63d2114fa504f82205e43fb687ca9603746"
+              },
+              {
+                "path": "rag/utils/infinity_conn.py",
+                "side": "after",
+                "lineNumber": 607,
+                "sourceLineSha256": "f870d673869cb7a36cc83f790e8b1b16bab6c91e5239cc9faf272bbd0071b887"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "vllm-project__vllm@a800045d0e2473ce173865edb83967cd210dec4c",
+      "url": "https://github.com/vllm-project/vllm/pull/15998",
+      "trials": [
+        {
+          "variant": "baseline",
+          "status": "COMPLETE",
+          "reason": null,
+          "confirmed": [],
+          "possible": [],
+          "durationMs": 10766.560899999924
+        },
+        {
+          "variant": "candidate",
+          "status": "COMPLETE",
+          "reason": null,
+          "confirmed": [],
+          "possible": [],
+          "durationMs": 9841.925800000085
+        }
+      ],
+      "judgment": {
+        "caseId": "vllm-project__vllm@a800045d0e2473ce173865edb83967cd210dec4c",
+        "status": "COMPLETE",
+        "reason": null,
+        "claims": [],
+        "decisions": [],
+        "referenceDecisions": [
+          {
+            "findingId": "r0",
+            "verdict": "UNVERIFIABLE",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "The examples use different path prefixes, but the supplied source does not include benchmark_serving.py or a repository tree establishing its location. Consequently, an execution failure from the new serving command cannot be verified. Path consistency alone is style advice.",
+            "evidence": [
+              {
+                "path": "benchmarks/README.md",
+                "side": "after",
+                "lineNumber": 199,
+                "sourceLineSha256": "e1a387961d4097e0dbf6370092fd8b8f0432ca4749e2711970b234209fe0b8b7"
+              },
+              {
+                "path": "benchmarks/README.md",
+                "side": "after",
+                "lineNumber": 301,
+                "sourceLineSha256": "c35f15e3d98e8a16382ca63ace87679fe360e04181284a32444578395da8a845"
+              }
+            ]
+          },
+          {
+            "findingId": "r1",
+            "verdict": "INCORRECT",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "Hardcoding train does ignore a requested split, but no supplied dataset contract establishes another available split or a requirement to support it. The claimed loss of flexibility is speculative, and existing dataset branches also hardcode train. No actionable failure is demonstrated.",
+            "evidence": [
+              {
+                "path": "benchmarks/benchmark_throughput.py",
+                "side": "after",
+                "lineNumber": 338,
+                "sourceLineSha256": "22b1f3d6edb7bd5e9c90963277298fcd10b6eacc7b53abc278cc854ef38cd5d6"
+              },
+              {
+                "path": "benchmarks/benchmark_throughput.py",
+                "side": "after",
+                "lineNumber": 329,
+                "sourceLineSha256": "22b1f3d6edb7bd5e9c90963277298fcd10b6eacc7b53abc278cc854ef38cd5d6"
+              },
+              {
+                "path": "benchmarks/benchmark_dataset.py",
+                "side": "after",
+                "lineNumber": 594,
+                "sourceLineSha256": "f26614250781a13d6c4de5e37268ddaadfd14769fc824aeca01f651b37a1ccce"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "browser-use__browser-use@72f1585f9add5b72e829eaee3b5bff684e0b08d3",
+      "url": "https://github.com/browser-use/browser-use/pull/3172",
+      "trials": [
+        {
+          "variant": "candidate",
+          "status": "COMPLETE",
+          "reason": null,
+          "confirmed": [
+            {
+              "filePath": "browser_use/llm/google/chat.py",
+              "lineNumber": 202,
+              "issue": "When callers set thinking_budget=0 or a positive limit, every request instead sends -1. This silently ignores the configured thinking budget and prevents callers from controlling it.",
+              "suggestion": "Populate thinking_config_dict from self.thinking_budget as before. Preserve the None behavior so callers can leave a supplied thinking_config untouched.",
+              "agentType": "CORRECTNESS",
+              "priority": "MEDIUM",
+              "verifiedAnchor": "a1_47635efdbf5bb58ed62b5b79b37b9915",
+              "evidence": {
+                "version": 2,
+                "trigger": "ChatGoogle exposes thinking_budget as int | None; ainvoke builds thinking_config whenever that value is non-None.",
+                "before": "An explicit budget of 0 or a positive integer was forwarded unchanged to generate_content.",
+                "after": "All non-None budgets become -1, including the newly introduced default of 0.",
+                "fixPreserves": "Forward explicit budgets unchanged, including 0 and -1; with None, preserve the caller-provided config without adding an override.",
+                "references": [
+                  {
+                    "path": "browser_use/llm/google/chat.py",
+                    "side": "after",
+                    "lineNumber": 202,
+                    "sourceLineHash": "aef6dd4991f988a8ba08acae6fd116dc52556a7cfaccc51343c672b0880e7968"
+                  }
+                ]
+              }
+            }
+          ],
+          "possible": [],
+          "durationMs": 40188.15650000004
+        },
+        {
+          "variant": "baseline",
+          "status": "COMPLETE",
+          "reason": null,
+          "confirmed": [
+            {
+              "filePath": "browser_use/llm/google/chat.py",
+              "lineNumber": 202,
+              "issue": "Passing thinking_budget=0 or a positive token limit now sends -1 instead, enabling dynamic thinking and ignoring the caller's requested thinking limit.",
+              "suggestion": "Populate thinking_config_dict from self.thinking_budget as before. Preserve the None guard so callers can leave a user-provided thinking_config unchanged.",
+              "agentType": "CORRECTNESS",
+              "priority": "MEDIUM",
+              "verifiedAnchor": "a1_47635efdbf5bb58ed62b5b79b37b9915",
+              "evidence": {
+                "version": 2,
+                "trigger": "Invoke ChatGoogle with thinking_budget=0 or a positive integer, both supported by the declared int | None parameter.",
+                "before": "The request forwarded self.thinking_budget, preserving zero and explicit positive limits.",
+                "after": "Every non-None value becomes -1, so callers cannot disable thinking or enforce their chosen token budget.",
+                "fixPreserves": "Forwarding the supplied value preserves zero, positive limits, and explicit -1; retaining the None guard preserves configuration passthrough.",
+                "references": [
+                  {
+                    "path": "browser_use/llm/google/chat.py",
+                    "side": "after",
+                    "lineNumber": 202,
+                    "sourceLineHash": "aef6dd4991f988a8ba08acae6fd116dc52556a7cfaccc51343c672b0880e7968"
+                  }
+                ]
+              }
+            }
+          ],
+          "possible": [],
+          "durationMs": 46391.91960000002
+        }
+      ],
+      "judgment": {
+        "caseId": "browser-use__browser-use@72f1585f9add5b72e829eaee3b5bff684e0b08d3",
+        "status": "COMPLETE",
+        "reason": null,
+        "claims": [
+          {
+            "variant": "candidate",
+            "channel": "confirmed",
+            "index": 0
+          },
+          {
+            "variant": "baseline",
+            "channel": "confirmed",
+            "index": 0
+          }
+        ],
+        "decisions": [
+          {
+            "findingId": "f0",
+            "verdict": "SUPPORTED",
+            "duplicateOf": null,
+            "matchedReferenceIds": [
+              "r0"
+            ],
+            "rationale": "For any explicit non-None thinking_budget, including 0 or a positive limit, the changed assignment replaces the requested value with -1. The resulting config is passed to generate_content, so callers lose control of the request's thinking budget. The diff shows that the previous assignment forwarded self.thinking_budget.",
+            "evidence": [
+              {
+                "path": "browser_use/llm/google/chat.py",
+                "side": "after",
+                "lineNumber": 201,
+                "sourceLineSha256": "97d1241f630df97e9dfcafd01b0719f44bbafc8d4adf37515c78cf68c2fc6e82"
+              },
+              {
+                "path": "browser_use/llm/google/chat.py",
+                "side": "after",
+                "lineNumber": 202,
+                "sourceLineSha256": "9c90b266b50ffc6860e8c58e3be05adca49adbf13284756e6db153403a2313ed"
+              },
+              {
+                "path": "browser_use/llm/google/chat.py",
+                "side": "after",
+                "lineNumber": 203,
+                "sourceLineSha256": "0e712ca5c2d7ff3177546503624b330784d027076bcc622a246411f8bfc406c0"
+              },
+              {
+                "path": "browser_use/llm/google/chat.py",
+                "side": "after",
+                "lineNumber": 220,
+                "sourceLineSha256": "3113034fd92c02b4e7fb41d4215dfbf166d5f52ead94ecf37be1796d27650fbf"
+              }
+            ]
+          },
+          {
+            "findingId": "f1",
+            "verdict": "SUPPORTED",
+            "duplicateOf": "f0",
+            "matchedReferenceIds": [
+              "r0"
+            ],
+            "rationale": "This reports the same occurrence as f0: explicit zero or positive budgets are replaced with -1 when constructing the request config. The loss of caller control is directly supported, independently of the provider's interpretation of -1.",
+            "evidence": [
+              {
+                "path": "browser_use/llm/google/chat.py",
+                "side": "after",
+                "lineNumber": 201,
+                "sourceLineSha256": "97d1241f630df97e9dfcafd01b0719f44bbafc8d4adf37515c78cf68c2fc6e82"
+              },
+              {
+                "path": "browser_use/llm/google/chat.py",
+                "side": "after",
+                "lineNumber": 202,
+                "sourceLineSha256": "9c90b266b50ffc6860e8c58e3be05adca49adbf13284756e6db153403a2313ed"
+              },
+              {
+                "path": "browser_use/llm/google/chat.py",
+                "side": "after",
+                "lineNumber": 203,
+                "sourceLineSha256": "0e712ca5c2d7ff3177546503624b330784d027076bcc622a246411f8bfc406c0"
+              }
+            ]
+          }
+        ],
+        "referenceDecisions": [
+          {
+            "findingId": "r0",
+            "verdict": "SUPPORTED",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "An explicit non-None budget now triggers a hardcoded -1 assignment instead of forwarding the supplied value. Thus callers requesting zero or a positive budget send a different value to the API, an introduced configuration defect.",
+            "evidence": [
+              {
+                "path": "browser_use/llm/google/chat.py",
+                "side": "after",
+                "lineNumber": 201,
+                "sourceLineSha256": "97d1241f630df97e9dfcafd01b0719f44bbafc8d4adf37515c78cf68c2fc6e82"
+              },
+              {
+                "path": "browser_use/llm/google/chat.py",
+                "side": "after",
+                "lineNumber": 202,
+                "sourceLineSha256": "9c90b266b50ffc6860e8c58e3be05adca49adbf13284756e6db153403a2313ed"
+              },
+              {
+                "path": "browser_use/llm/google/chat.py",
+                "side": "after",
+                "lineNumber": 203,
+                "sourceLineSha256": "0e712ca5c2d7ff3177546503624b330784d027076bcc622a246411f8bfc406c0"
+              }
+            ]
+          },
+          {
+            "findingId": "r1",
+            "verdict": "UNVERIFIABLE",
+            "duplicateOf": null,
+            "matchedReferenceIds": [],
+            "rationale": "The diff removes the manual retry loop and leaves one wrapper call, but the supplied source does not include google-genai's retry implementation, defaults, or contract. Whether transient errors now escape that previously recovered depends on that missing behavior. Neither the built-in-retry comment nor the reference's uncertainty establishes a regression.",
+            "evidence": [
+              {
+                "path": "browser_use/llm/google/chat.py",
+                "side": "after",
+                "lineNumber": 127,
+                "sourceLineSha256": "9253b5f376ad971c97919fb1cce32d001f39b189e76addcf852bf2abaa9c192a"
+              },
+              {
+                "path": "browser_use/llm/google/chat.py",
+                "side": "after",
+                "lineNumber": 384,
+                "sourceLineSha256": "a2acf76d5d505ce2ba3f0ea9bb1df909ee871295f403602f32786d0022bc8696"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "limitations": [
+    "Selected, previously inspected eight-PR development panel with security enrichment and bounded frozen context; not a holdout.",
+    "One observation per version/PR; sampling and model variability prevent general accuracy claims.",
+    "Same-model, reference-assisted provisional judging; reference validity and matching may be wrong. No independent human verification.",
+    "Recall metrics use only paired complete and successfully judged PRs; failures and unattempted cases remain explicit.",
+    "Raw reference recall counts duplicate/advisory references; audited counts exclude refuted/unverifiable references and merge judged duplicate root causes.",
+    "Confirmed findings and worth-a-look candidates are separate. Possible findings do not increase confirmed recall.",
+    "Fixed-context shared provider pipeline only; no hosted investigation, deterministic scanners, queues, comment delivery or convention-discovery evaluation.",
+    "No clean controls in this positive-PR dataset: incorrect-comment counts are available, clean-PR false-warning rate is unavailable.",
+    "Subscription token usage is measured; API dollar cost is unknown, and unconfirmed sessions may have unknown usage."
+  ],
+  "continuation": {
+    "parentRunSha256": "5a47b29c496dbd805a32132bfe97b357872cfe9ffa6e8ffaa2a0b19d5dd0d867",
+    "priorReviewResultsSha256": "1e1bc704a5f79fb379e0e11ba128df751a50ef74b57a0984e6706f4f6add6d00",
+    "scriptSha256": "586d9a1f46dde60e06faba67d1fd62725fd16c39ec7f2f2cd75bc20b5b875d15",
+    "reason": "Read-only allowance check recovered. Only judgments with no prior model dispatch are continued; no review reruns."
+  }
+}

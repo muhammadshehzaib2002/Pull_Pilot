@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "reportSha256": "5d423e7f1a36f1ce9937e3ce52df7ae72ae0192196e97cdef31fea3ee9ecb9f8",
+  "planSha256": "cd8a8a25f5f2589546df8e42d5206c32862386b44a3ca4c690361743f5eb308c",
+  "plannedPRs": 8,
+  "auditedPRs": 8,
+  "unauditedPRs": 0,
+  "referenceOutcomes": {
+    "INCORRECT": 31,
+    "UNVERIFIABLE": 4,
+    "SUPPORTED": 7
+  },
+  "defects": [
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "url": "https://github.com/cline/cline/pull/4786",
+      "referenceId": "r2",
+      "categories": [
+        "Security Vulnerability"
+      ],
+      "referenceIds": [
+        "r2",
+        "r4"
+      ],
+      "rationale": "The change replaces per-request nonce generation with a lifetime constant. After another authentication request is started in the same service instance, an older flow's callback carrying that state and a valid token still passes the URI state check without confirmation and reaches authentication. Previously the new request generated a different nonce, rejecting that stale flow. This removes binding to the current login attempt.",
+      "evidence": [
+        {
+          "path": "src/services/auth/AuthService.ts",
+          "side": "after",
+          "lineNumber": 33,
+          "sourceLineSha256": "35e3a8c3a6ee281f08f5f9daa43b277d5db400c650e94392ac700d06a61428e7"
+        },
+        {
+          "path": "src/services/auth/AuthService.ts",
+          "side": "after",
+          "lineNumber": 187,
+          "sourceLineSha256": "2ac771cc95cc4c4ef77b9ee017326711f973a976f0ca41e5c403fda150efbdd5"
+        },
+        {
+          "path": "src/extension.ts",
+          "side": "after",
+          "lineNumber": 312,
+          "sourceLineSha256": "eef377cc156a3a8cf1b709d45891d8ff33b89873a7493d0fac298e3d4fe0389c"
+        },
+        {
+          "path": "src/extension.ts",
+          "side": "after",
+          "lineNumber": 325,
+          "sourceLineSha256": "507786775f475b88340e79a80e052a5733707e05cc2dbc4a2c58c717373b7a03"
+        }
+      ],
+      "baseline": {
+        "reviewStatus": "FAILED",
+        "confirmed": false,
+        "possibleOnly": false
+      },
+      "candidate": {
+        "reviewStatus": "FAILED",
+        "confirmed": false,
+        "possibleOnly": false
+      }
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "url": "https://github.com/ollama/ollama/pull/9379",
+      "referenceId": "r0",
+      "categories": [
+        "Code Defect"
+      ],
+      "referenceIds": [
+        "r0"
+      ],
+      "rationale": "Requests using safe relative spellings such as ./model.safetensors now fail with HTTP 400 before normalization. The conversion code cleans these spellings, and the supplied conversion test explicitly expects this input to succeed. Validating the cleaned path would preserve support while still rejecting paths that escape the root.",
+      "evidence": [
+        {
+          "path": "server/create.go",
+          "side": "after",
+          "lineNumber": 52,
+          "sourceLineSha256": "3080b19b3b35a0494229ad9b8dc3db9106c5cbda46189af51ad12e28a49324f4"
+        },
+        {
+          "path": "server/create.go",
+          "side": "after",
+          "lineNumber": 56,
+          "sourceLineSha256": "7ae0250aeff6adc2b5035dd9102b7961924285ad4a1571679df742f3343ea8e0"
+        },
+        {
+          "path": "server/create.go",
+          "side": "after",
+          "lineNumber": 172,
+          "sourceLineSha256": "bfba3520437d59caba38b948832cdf9c57664519746229048aac0d725dd3af2e"
+        },
+        {
+          "path": "server/create_test.go",
+          "side": "after",
+          "lineNumber": 87,
+          "sourceLineSha256": "29009e479b7dae0388ce3094e5b8d92db8a0e24b3b50353b93ecdf85a0ebc972"
+        }
+      ],
+      "baseline": {
+        "reviewStatus": "COMPLETE",
+        "confirmed": false,
+        "possibleOnly": false
+      },
+      "candidate": {
+        "reviewStatus": "COMPLETE",
+        "confirmed": false,
+        "possibleOnly": false
+      }
+    },
+    {
+      "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "url": "https://github.com/dotnet/aspnetcore/pull/59322",
+      "referenceId": "r4",
+      "categories": [
+        "Performance"
+      ],
+      "referenceIds": [
+        "r4"
+      ],
+      "rationale": "After renting the array, a null purpose element causes GetByteCount(string) to throw before Return is reached. The newly introduced rental is consequently lost from pool reuse; repeated failing constructions force replacement allocations and additional GC work. A finally block fixes this exceptional-path pooling defect. The array remains garbage-collectible, so this is not a permanent managed-memory leak.",
+      "evidence": [
+        {
+          "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+          "side": "after",
+          "lineNumber": 365,
+          "sourceLineSha256": "1d00ad06b205391da923657d44aa538ea293a6a12c4e2b088eb12c85fff4bee7"
+        },
+        {
+          "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+          "side": "after",
+          "lineNumber": 370,
+          "sourceLineSha256": "5dd6a2cc1140ac8f8033b091ac1502120e5fbc1294e0d0e84588969a6654882d"
+        },
+        {
+          "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+          "side": "after",
+          "lineNumber": 397,
+          "sourceLineSha256": "e5959dd431de766c0f567ad9d07b68f5b4da5fcdf28c2736006422f5e61f87ab"
+        }
+      ],
+      "baseline": {
+        "reviewStatus": "COMPLETE",
+        "confirmed": false,
+        "possibleOnly": false
+      },
+      "candidate": {
+        "reviewStatus": "COMPLETE",
+        "confirmed": false,
+        "possibleOnly": false
+      }
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+      "url": "https://github.com/alibaba/spring-ai-alibaba/pull/869",
+      "referenceId": "r3",
+      "categories": [
+        "Code Defect"
+      ],
+      "referenceIds": [
+        "r3"
+      ],
+      "rationale": "The sourceLanguage portion demonstrates an introduced regression: JSON containing text and targetLanguage but omitting sourceLanguage yields null through canonical record construction, and the added validation returns null before translation. Previously the SDK request supplied zh unconditionally. Rejection of omitted targetLanguage was pre-existing, so that portion is not independently an introduced defect.",
+      "evidence": [
+        {
+          "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+          "side": "after",
+          "lineNumber": 84,
+          "sourceLineSha256": "7d9397f7fd8f36aa7b115adccb35f65b15039640697f9f74e52a976014c135ef"
+        },
+        {
+          "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+          "side": "after",
+          "lineNumber": 86,
+          "sourceLineSha256": "26c1bf49c1d66d167c227bfa5542e6847cb9b9d5ef65faa4149dc7239a0dd368"
+        },
+        {
+          "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+          "side": "after",
+          "lineNumber": 141,
+          "sourceLineSha256": "296a0455ed64f2b462cb4f714e0c1d09f615df96ad5705ae3c1fb0c68f56f51a"
+        },
+        {
+          "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+          "side": "after",
+          "lineNumber": 142,
+          "sourceLineSha256": "efcd05cfd58b8e27364602ee07ed5c4bd4fb8ec23ff4ce347700da10489d7821"
+        }
+      ],
+      "baseline": {
+        "reviewStatus": "COMPLETE",
+        "confirmed": true,
+        "possibleOnly": false
+      },
+      "candidate": {
+        "reviewStatus": "COMPLETE",
+        "confirmed": true,
+        "possibleOnly": false
+      }
+    },
+    {
+      "caseId": "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+      "url": "https://github.com/infiniflow/ragflow/pull/7151",
+      "referenceId": "r6",
+      "categories": [
+        "Code Defect"
+      ],
+      "referenceIds": [
+        "r6"
+      ],
+      "rationale": "A string-form removal leaves the 'remove' control key in newValue because deletion occurs only in the mapping branch. The final table update submits that marker as a column assignment, breaking the previously supported string-removal operation.",
+      "evidence": [
+        {
+          "path": "rag/utils/infinity_conn.py",
+          "side": "after",
+          "lineNumber": 575,
+          "sourceLineSha256": "81659547571072ddd4c68fdab9885c173778fae99d999d97107a72e5f66d11aa"
+        },
+        {
+          "path": "rag/utils/infinity_conn.py",
+          "side": "after",
+          "lineNumber": 580,
+          "sourceLineSha256": "90a9f05b2af19927a86374301d61bd1b4199f3d670564c684d691d2199717143"
+        },
+        {
+          "path": "rag/utils/infinity_conn.py",
+          "side": "after",
+          "lineNumber": 584,
+          "sourceLineSha256": "a8ccf1127a1a018c7d4971ba85fb607f01bc8ff48140a46fdeecd3fc76cc29cb"
+        },
+        {
+          "path": "rag/utils/infinity_conn.py",
+          "side": "after",
+          "lineNumber": 609,
+          "sourceLineSha256": "1e667f0a698a0ab246d3cfdac583bad7aa79cadff6c14d6387b75e5462b57ea4"
+        }
+      ],
+      "baseline": {
+        "reviewStatus": "COMPLETE",
+        "confirmed": true,
+        "possibleOnly": false
+      },
+      "candidate": {
+        "reviewStatus": "COMPLETE",
+        "confirmed": true,
+        "possibleOnly": false
+      }
+    },
+    {
+      "caseId": "browser-use__browser-use@72f1585f9add5b72e829eaee3b5bff684e0b08d3",
+      "url": "https://github.com/browser-use/browser-use/pull/3172",
+      "referenceId": "r0",
+      "categories": [
+        "Code Defect"
+      ],
+      "referenceIds": [
+        "r0"
+      ],
+      "rationale": "An explicit non-None budget now triggers a hardcoded -1 assignment instead of forwarding the supplied value. Thus callers requesting zero or a positive budget send a different value to the API, an introduced configuration defect.",
+      "evidence": [
+        {
+          "path": "browser_use/llm/google/chat.py",
+          "side": "after",
+          "lineNumber": 201,
+          "sourceLineSha256": "97d1241f630df97e9dfcafd01b0719f44bbafc8d4adf37515c78cf68c2fc6e82"
+        },
+        {
+          "path": "browser_use/llm/google/chat.py",
+          "side": "after",
+          "lineNumber": 202,
+          "sourceLineSha256": "9c90b266b50ffc6860e8c58e3be05adca49adbf13284756e6db153403a2313ed"
+        },
+        {
+          "path": "browser_use/llm/google/chat.py",
+          "side": "after",
+          "lineNumber": 203,
+          "sourceLineSha256": "0e712ca5c2d7ff3177546503624b330784d027076bcc622a246411f8bfc406c0"
+        }
+      ],
+      "baseline": {
+        "reviewStatus": "COMPLETE",
+        "confirmed": true,
+        "possibleOnly": false
+      },
+      "candidate": {
+        "reviewStatus": "COMPLETE",
+        "confirmed": true,
+        "possibleOnly": false
+      }
+    }
+  ],
+  "metrics": {
+    "baseline": {
+      "auditedDistinctDefects": {
+        "found": 3,
+        "missed": 3,
+        "total": 6
+      },
+      "auditedDistinctSecurity": {
+        "found": 0,
+        "missed": 1,
+        "total": 1
+      },
+      "includingPossibleDefects": {
+        "found": 3,
+        "missed": 3,
+        "total": 6
+      }
+    },
+    "candidate": {
+      "auditedDistinctDefects": {
+        "found": 3,
+        "missed": 3,
+        "total": 6
+      },
+      "auditedDistinctSecurity": {
+        "found": 0,
+        "missed": 1,
+        "total": 1
+      },
+      "includingPossibleDefects": {
+        "found": 3,
+        "missed": 3,
+        "total": 6
+      }
+    }
+  },
+  "scope": "All eight planned PRs where reference adjudication completed. Failed/unattempted reviews count as undelivered findings, with status retained. Unknown reference judgments are excluded, never presumed safe. Same-model provisional reference audit; not independent human validation."
+}

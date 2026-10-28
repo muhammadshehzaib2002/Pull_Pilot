@@ -3,6 +3,13 @@
 This integration runs PullPilot's production review core on Alibaba's published
 AACR-Bench commit pairs. It is separate from our custom 1,000-PR collection.
 
+The [latest-fixes real-PR protocol](../../docs/real-pr-recall-evaluation-20261029.md)
+defines a separate frozen eight-PR before/after development comparison, including
+source-checked reference auditing, confirmed/possible finding separation,
+failures, latency and subscription usage. Use `benchmark:aacr:recall` for its
+plan/live/report modes and `benchmark:aacr:recall:replay` to revalidate saved
+answers offline. It does not overwrite or pool the historical 86-PR cohort.
+
 **Latest restart instructions:** [HANDOFF.md](HANDOFF.md).
 
 **Score by issue kind:** `npm run benchmark:aacr:categories -- --dataset <positive_samples.json>

@@ -1,0 +1,441 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "cd8a8a25f5f2589546df8e42d5206c32862386b44a3ca4c690361743f5eb308c",
+  "upstream": {
+    "repository": "alibaba/aacr-bench",
+    "commit": "ee9d7fef70ef31acea2ff7ae316ce0a9575fe4df",
+    "path": "dataset/positive_samples.json",
+    "sha256": "02c8561f1c3994a26f427d479b2a3f6e6c8e6858161fbc903b45248fa2cb2097",
+    "advertisedPRs": 200,
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/alibaba/aacr-bench/blob/ee9d7fef70ef31acea2ff7ae316ce0a9575fe4df/LICENSE"
+  },
+  "cases": [
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "referenceSha256": "578604db5bbcef8fd551d3fc7827f75f25172074f369fe86530dfd22c7289381",
+      "references": [
+        {
+          "referenceId": "r0",
+          "category": "Security Vulnerability",
+          "is_ai_comment": true,
+          "path": "common/playlist.c",
+          "side": "right",
+          "start_line": 175,
+          "end_line": 176
+        },
+        {
+          "referenceId": "r1",
+          "category": "Security Vulnerability",
+          "is_ai_comment": true,
+          "path": "misc/io_utils.c",
+          "side": "right",
+          "start_line": 43,
+          "end_line": 47
+        },
+        {
+          "referenceId": "r2",
+          "category": "Maintainability and Readability",
+          "is_ai_comment": true,
+          "path": "misc/io_utils.c",
+          "side": "right",
+          "start_line": 44,
+          "end_line": 47
+        },
+        {
+          "referenceId": "r3",
+          "category": "Maintainability and Readability",
+          "is_ai_comment": false,
+          "path": "misc/random.c",
+          "side": "right",
+          "start_line": 84,
+          "end_line": 84
+        },
+        {
+          "referenceId": "r4",
+          "category": "Maintainability and Readability",
+          "is_ai_comment": false,
+          "path": "misc/random.c",
+          "side": "right",
+          "start_line": 89,
+          "end_line": 89
+        },
+        {
+          "referenceId": "r5",
+          "category": "Performance",
+          "is_ai_comment": true,
+          "path": "misc/random.c",
+          "side": "right",
+          "start_line": 93,
+          "end_line": 99
+        },
+        {
+          "referenceId": "r6",
+          "category": "Maintainability and Readability",
+          "is_ai_comment": false,
+          "path": "misc/random.h",
+          "side": "right",
+          "start_line": 28,
+          "end_line": 28
+        }
+      ]
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "referenceSha256": "ca641ac8c3d3645229076c13454661cd2211326b9317988ad2f3e9b0e587f5dc",
+      "references": [
+        {
+          "referenceId": "r0",
+          "category": "Maintainability and Readability",
+          "is_ai_comment": true,
+          "path": "src/core/controller/index.ts",
+          "side": "right",
+          "start_line": 460,
+          "end_line": 460
+        },
+        {
+          "referenceId": "r1",
+          "category": "Security Vulnerability",
+          "is_ai_comment": true,
+          "path": "src/core/controller/index.ts",
+          "side": "right",
+          "start_line": 461,
+          "end_line": 461
+        },
+        {
+          "referenceId": "r2",
+          "category": "Security Vulnerability",
+          "is_ai_comment": true,
+          "path": "src/core/controller/index.ts",
+          "side": "right",
+          "start_line": 461,
+          "end_line": 461
+        },
+        {
+          "referenceId": "r3",
+          "category": "Maintainability and Readability",
+          "is_ai_comment": false,
+          "path": "src/extension.ts",
+          "side": "right",
+          "start_line": 312,
+          "end_line": 312
+        },
+        {
+          "referenceId": "r4",
+          "category": "Security Vulnerability",
+          "is_ai_comment": true,
+          "path": "src/services/auth/AuthService.ts",
+          "side": "right",
+          "start_line": 33,
+          "end_line": 33
+        },
+        {
+          "referenceId": "r5",
+          "category": "Code Defect",
+          "is_ai_comment": true,
+          "path": "src/services/auth/AuthService.ts",
+          "side": "right",
+          "start_line": 173,
+          "end_line": 173
+        },
+        {
+          "referenceId": "r6",
+          "category": "Code Defect",
+          "is_ai_comment": true,
+          "path": "src/services/auth/AuthService.ts",
+          "side": "right",
+          "start_line": 179,
+          "end_line": 181
+        }
+      ]
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "referenceSha256": "a17db01970a91d3bda0ae7984bddaf5341a68f3b2918cab74cdcbfe324e76455",
+      "references": [
+        {
+          "referenceId": "r0",
+          "category": "Code Defect",
+          "is_ai_comment": true,
+          "path": "server/create.go",
+          "side": "right",
+          "start_line": 52,
+          "end_line": 52
+        },
+        {
+          "referenceId": "r1",
+          "category": "Maintainability and Readability",
+          "is_ai_comment": false,
+          "path": "server/create.go",
+          "side": "right",
+          "start_line": 161,
+          "end_line": 161
+        },
+        {
+          "referenceId": "r2",
+          "category": "Security Vulnerability",
+          "is_ai_comment": true,
+          "path": "server/create.go",
+          "side": "right",
+          "start_line": 161,
+          "end_line": 188
+        },
+        {
+          "referenceId": "r3",
+          "category": "Maintainability and Readability",
+          "is_ai_comment": true,
+          "path": "server/create.go",
+          "side": "right",
+          "start_line": 267,
+          "end_line": 271
+        },
+        {
+          "referenceId": "r4",
+          "category": "Code Defect",
+          "is_ai_comment": false,
+          "path": "server/create.go",
+          "side": "right",
+          "start_line": 277,
+          "end_line": 277
+        }
+      ]
+    },
+    {
+      "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "referenceSha256": "3ee6c8f94324106e3233de927ef1a6fa77e53dc07fd162ab429af90fbe830efd",
+      "references": [
+        {
+          "referenceId": "r0",
+          "category": "Code Defect",
+          "is_ai_comment": false,
+          "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+          "side": "right",
+          "start_line": 356,
+          "end_line": 356
+        },
+        {
+          "referenceId": "r1",
+          "category": "Code Defect",
+          "is_ai_comment": true,
+          "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+          "side": "right",
+          "start_line": 357,
+          "end_line": 363
+        },
+        {
+          "referenceId": "r2",
+          "category": "Security Vulnerability",
+          "is_ai_comment": true,
+          "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+          "side": "right",
+          "start_line": 363,
+          "end_line": 365
+        },
+        {
+          "referenceId": "r3",
+          "category": "Performance",
+          "is_ai_comment": false,
+          "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+          "side": "right",
+          "start_line": 365,
+          "end_line": 365
+        },
+        {
+          "referenceId": "r4",
+          "category": "Performance",
+          "is_ai_comment": true,
+          "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+          "side": "right",
+          "start_line": 365,
+          "end_line": 397
+        }
+      ]
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+      "referenceSha256": "5c33e1f5d17c4c45b67dd61b8f6a688bf572c23d249beb0d6aac50808af7e921",
+      "references": [
+        {
+          "referenceId": "r0",
+          "category": "Maintainability and Readability",
+          "is_ai_comment": false,
+          "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateAutoConfiguration.java",
+          "side": "right",
+          "start_line": 38,
+          "end_line": 38
+        },
+        {
+          "referenceId": "r1",
+          "category": "Security Vulnerability",
+          "is_ai_comment": false,
+          "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateProperties.java",
+          "side": "right",
+          "start_line": 34,
+          "end_line": 34
+        },
+        {
+          "referenceId": "r2",
+          "category": "Maintainability and Readability",
+          "is_ai_comment": false,
+          "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateProperties.java",
+          "side": "right",
+          "start_line": 38,
+          "end_line": 38
+        },
+        {
+          "referenceId": "r3",
+          "category": "Code Defect",
+          "is_ai_comment": true,
+          "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+          "side": "right",
+          "start_line": 84,
+          "end_line": 92
+        }
+      ]
+    },
+    {
+      "caseId": "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+      "referenceSha256": "6317eb8d864c8c158d4aaf6010641b1c5ba65ec824e7143f91a3ecd28349c126",
+      "references": [
+        {
+          "referenceId": "r0",
+          "category": "Maintainability and Readability",
+          "is_ai_comment": true,
+          "path": "graphrag/utils.py",
+          "side": "right",
+          "start_line": 417,
+          "end_line": 417
+        },
+        {
+          "referenceId": "r1",
+          "category": "Code Defect",
+          "is_ai_comment": true,
+          "path": "graphrag/utils.py",
+          "side": "right",
+          "start_line": 417,
+          "end_line": 417
+        },
+        {
+          "referenceId": "r2",
+          "category": "Code Defect",
+          "is_ai_comment": true,
+          "path": "graphrag/utils.py",
+          "side": "right",
+          "start_line": 568,
+          "end_line": 572
+        },
+        {
+          "referenceId": "r3",
+          "category": "Code Defect",
+          "is_ai_comment": true,
+          "path": "rag/utils/infinity_conn.py",
+          "side": "right",
+          "start_line": 45,
+          "end_line": 49
+        },
+        {
+          "referenceId": "r4",
+          "category": "Security Vulnerability",
+          "is_ai_comment": true,
+          "path": "rag/utils/infinity_conn.py",
+          "side": "right",
+          "start_line": 83,
+          "end_line": 84
+        },
+        {
+          "referenceId": "r5",
+          "category": "Code Defect",
+          "is_ai_comment": false,
+          "path": "rag/utils/infinity_conn.py",
+          "side": "right",
+          "start_line": 577,
+          "end_line": 577
+        },
+        {
+          "referenceId": "r6",
+          "category": "Code Defect",
+          "is_ai_comment": true,
+          "path": "rag/utils/infinity_conn.py",
+          "side": "right",
+          "start_line": 581,
+          "end_line": 584
+        },
+        {
+          "referenceId": "r7",
+          "category": "Code Defect",
+          "is_ai_comment": true,
+          "path": "rag/utils/infinity_conn.py",
+          "side": "right",
+          "start_line": 588,
+          "end_line": 602
+        },
+        {
+          "referenceId": "r8",
+          "category": "Code Defect",
+          "is_ai_comment": true,
+          "path": "rag/utils/infinity_conn.py",
+          "side": "right",
+          "start_line": 605,
+          "end_line": 607
+        },
+        {
+          "referenceId": "r9",
+          "category": "Security Vulnerability",
+          "is_ai_comment": true,
+          "path": "rag/utils/infinity_conn.py",
+          "side": "right",
+          "start_line": 607,
+          "end_line": 607
+        }
+      ]
+    },
+    {
+      "caseId": "vllm-project__vllm@a800045d0e2473ce173865edb83967cd210dec4c",
+      "referenceSha256": "df465be64ee397b9eef3d48456ca1e2b6148d7c239bfcda8a369a0e332be5745",
+      "references": [
+        {
+          "referenceId": "r0",
+          "category": "Maintainability and Readability",
+          "is_ai_comment": true,
+          "path": "benchmarks/README.md",
+          "side": "right",
+          "start_line": 196,
+          "end_line": 196
+        },
+        {
+          "referenceId": "r1",
+          "category": "Code Defect",
+          "is_ai_comment": true,
+          "path": "benchmarks/benchmark_throughput.py",
+          "side": "right",
+          "start_line": 335,
+          "end_line": 338
+        }
+      ]
+    },
+    {
+      "caseId": "browser-use__browser-use@72f1585f9add5b72e829eaee3b5bff684e0b08d3",
+      "referenceSha256": "309f065ac12e874a9962b50c5069e70d7f378b4ec6b6afec73fe6983b416432b",
+      "references": [
+        {
+          "referenceId": "r0",
+          "category": "Code Defect",
+          "is_ai_comment": false,
+          "path": "browser_use/llm/google/chat.py",
+          "side": "right",
+          "start_line": 202,
+          "end_line": 202
+        },
+        {
+          "referenceId": "r1",
+          "category": "Code Defect",
+          "is_ai_comment": true,
+          "path": "browser_use/llm/google/chat.py",
+          "side": "right",
+          "start_line": 376,
+          "end_line": 376
+        }
+      ]
+    }
+  ]
+}
