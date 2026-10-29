@@ -29,7 +29,7 @@ export function LocalReviewDownload() {
           <span className={styles.label}><Terminal size={18} aria-hidden="true" /> Install with npm → Review</span>
           <p>Copy this command and paste it into your terminal:</p>
           <CopyCodeBlock label="Install Pull Pilot" text={`${CLI_NPM_RELEASE.installCommand}\npullpilot --version`} />
-          <p>Then open your project in Claude Code or Codex and follow the <Link href="/local-review" className={styles.inlineLink}>delegated review guide</Link>.</p>
+          <p>Then open your project in Claude Code, Codex or another coding assistant and follow the <Link href="/local-review" className={styles.inlineLink}>delegated review guide</Link>.</p>
           <p>In PowerShell, use <code>npm.cmd</code> and <code>pullpilot.cmd</code> if script execution is blocked.</p>
         </div>
       </div>

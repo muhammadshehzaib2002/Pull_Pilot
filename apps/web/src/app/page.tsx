@@ -46,7 +46,7 @@ export default function HomePage() {
             <span className={styles.label}>Configure your first review</span>
             <h2 className={styles.title}>Choose where your next review starts</h2>
             <p className={styles.subtitle} style={{ color: 'rgba(255,255,255,0.7)' }}>
-              Install the GitHub App for PR feedback, or review before pushing with Claude Code or Codex. Delegated local review uses your agent’s model; hosted cloud reviews require your own provider key.
+              Install the GitHub App for PR feedback, or review before pushing with Claude Code, Codex or another coding assistant. Delegated local review uses your agent’s model; hosted cloud reviews require your own provider key.
             </p>
             <div className={styles.heroButtons} style={{ justifyContent: 'center' }}>
               <Link href="/local-review#install-cli" className={styles.btnPrimary}>

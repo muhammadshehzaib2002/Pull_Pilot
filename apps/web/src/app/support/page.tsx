@@ -24,7 +24,7 @@ const FAQS = [
     a: 'Your dashboard shows your private review usage and remaining quota. If your monthly quota is reached, private reviews become available again when it resets.',
   },
   {
-    q: 'Can I review before pushing with Claude Code or Codex?',
+    q: 'Can I review before pushing with Claude Code, Codex or another coding assistant?',
     a: 'Yes. Install the local CLI and use delegated review with your coding agent’s model. No separate Pull Pilot provider API key or GitHub App installation is required. Your agent still needs its normal access. Use the local review setup guide for commands and a prompt.',
   },
   {
@@ -44,7 +44,7 @@ export default function SupportPage() {
         <h1 className="public-page-title">Support Center</h1>
         <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', marginBottom: '3rem' }}>
           Need assistance or have questions about PullPilot? We are here to help.
-          {' '}<Link href="/local-review" style={{ color: 'var(--accent)' }}>Set up local review with Claude Code or Codex.</Link>
+          {' '}<Link href="/local-review" style={{ color: 'var(--accent)' }}>Set up local review with Claude Code, Codex or another coding assistant.</Link>
         </p>
 
         {/* Contact Channels */}

@@ -3,6 +3,10 @@ const fs = require('node:fs'), path = require('node:path');
 const { createHash } = require('node:crypto');
 const SKILLS = ['pull-pilot', 'pull-pilot-delegate', 'pull-pilot-scan'];
 const TARGETS = { codex: '.agents/skills', claude: '.claude/skills', cline: '.cline/skills', cursor: '.cursor/rules' };
+// These read the shared .agents/skills folder (per each vendor's skills docs), so they install the codex files.
+const ALIASES = { copilot: 'codex', gemini: 'codex', windsurf: 'codex' };
+/** Which assistants pick up each target's files. */
+const READ_BY = { codex: ['Codex', 'GitHub Copilot CLI', 'Gemini CLI', 'Windsurf'], claude: ['Claude Code'], cline: ['Cline'], cursor: ['Cursor'] };
 const inside = (root, filename) => { const rel = path.relative(root, filename); return rel !== '..' && !rel.startsWith('..' + path.sep) && !path.isAbsolute(rel); };
 
 function safeTarget(root, relative) {
@@ -32,8 +36,8 @@ function assetFiles(root, directory) {
 }
 
 function install({ root, agent, dryRun = false, force = false, assets = path.resolve(__dirname, '../dist/agent-assets') }) {
-  const chosen = agent === 'all' ? Object.keys(TARGETS) : [agent];
-  if (chosen.some(name => !Object.hasOwn(TARGETS, name))) throw new Error('Choose codex, claude, cursor, cline or all.');
+  const chosen = agent === 'all' ? Object.keys(TARGETS) : [Object.hasOwn(ALIASES, agent) ? ALIASES[agent] : agent];
+  if (chosen.some(name => !Object.hasOwn(TARGETS, name))) throw new Error(`Choose ${CHOICES}.`);
   root = fs.realpathSync(root);
   const entries = [];
   for (const name of chosen) {
@@ -44,7 +48,7 @@ function install({ root, agent, dryRun = false, force = false, assets = path.res
       let status = 'CREATE';
       try { status = fs.readFileSync(filename).equals(content) ? 'UNCHANGED' : force ? 'UPDATE' : 'CONFLICT'; }
       catch (e) { if (e.code !== 'ENOENT') throw e; }
-      entries.push({ agent: name, path: relative, filename, content, status, sha256: createHash('sha256').update(content).digest('hex') });
+      entries.push({ agent: name, readBy: READ_BY[name], path: relative, filename, content, status, sha256: createHash('sha256').update(content).digest('hex') });
     }
   }
   if (!dryRun && entries.some(e => e.status === 'CONFLICT')) throw new Error('Agent integration files differ. No files were written. Use --dry-run to inspect, or --force to replace only Pull Pilot integration files.');
@@ -61,6 +65,7 @@ function install({ root, agent, dryRun = false, force = false, assets = path.res
     instructions: 'Start a new agent session or reload the project. Ask: Review my changes with Pull Pilot. For full audits: Audit this project with Pull Pilot. Discovery depends on the host settings; no model was started and no source was reviewed.' };
 }
 function formatText(payload) {
-  return [`Pull Pilot integrations · ${payload.scope} · ${payload.status}`, ...payload.files.map(f => `${f.status}: ${JSON.stringify(f.path)} (${f.agent})`), '', payload.instructions, ''].join('\n');
+  return [`Pull Pilot integrations · ${payload.scope} · ${payload.status}`, ...payload.files.map(f => `${f.status}: ${JSON.stringify(f.path)} (${f.readBy.join(', ')})`), '', payload.instructions, ''].join('\n');
 }
-module.exports = { SKILLS, TARGETS, install, formatText, safeTarget };
+const CHOICES = [...Object.keys(TARGETS), ...Object.keys(ALIASES)].join(', ') + ' or all';
+module.exports = { SKILLS, TARGETS, ALIASES, READ_BY, CHOICES, install, formatText, safeTarget };

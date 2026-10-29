@@ -150,7 +150,7 @@ function formatPlan(payload) {
     ...require('./format.cjs').planLines(payload),
     'Say to your installed agent skill: Review my changes with Pull Pilot.',
     'Agent entry point: pullpilot delegate review --json (retain any target flags).',
-    'No installed skill? Run pullpilot agents install <codex|claude|cursor|cline|all> in this project, then start a new session.',
+    'No installed skill? Run pullpilot agents install all in this project, then start a new session.',
     'No files have been reviewed yet.', ''].join('\n');
 }
 module.exports.planReview = planReview;

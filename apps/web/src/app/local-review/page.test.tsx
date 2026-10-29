@@ -26,7 +26,14 @@ describe('local review installation', () => {
     await user.click(within(setup).getByRole('button', { name: 'Copy Add Pull Pilot to your project (macOS or Linux)' }));
     expect(await navigator.clipboard.readText()).toBe('pullpilot agents install all');
 
-    const ask = screen.getByRole('region', { name: '3. Ask Claude Code or Codex to review' });
+    const table = within(setup).getByRole('table', { name: 'Supported coding assistants' });
+    for (const [assistant, folder] of [['Claude Code', '.claude/skills'], ['GitHub Copilot CLI', '.agents/skills'], ['Gemini CLI', '.agents/skills'],
+      ['Windsurf', '.agents/skills'], ['Cline', '.cline/skills'], ['Cursor', '.cursor/rules/pullpilot.mdc']]) {
+      expect(within(table).getByRole('row', { name: new RegExp(`^${assistant} ${folder.replace(/\./g, '\\.')}$`) })).toBeInTheDocument();
+    }
+    expect(screen.getByText(/^Works with Claude Code, Codex, GitHub Copilot CLI, Gemini CLI, Windsurf, Cline and Cursor\.$/)).toBeInTheDocument();
+
+    const ask = screen.getByRole('region', { name: '3. Ask your assistant to review' });
     await user.click(within(ask).getByRole('button', { name: 'Copy Review request' }));
     expect(await navigator.clipboard.readText()).toBe('Review my changes with Pull Pilot');
     // The old paste-in prompt only appears inside the closed "older CLI" fallback.

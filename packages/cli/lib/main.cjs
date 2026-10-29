@@ -14,7 +14,7 @@ const { version } = require('../package.json');
 const HELP = `pullpilot ${version} — Pull Pilot code review on your machine
 
 Usage:
-  pullpilot agents install codex|claude|cursor|cline|all [--dry-run] [--force]
+  pullpilot agents install claude|codex|copilot|gemini|windsurf|cursor|cline|all [--dry-run] [--force]
   pullpilot delegate review [target] [--group <id>] [--json|--markdown]  review with your agent, no provider key
   pullpilot scan [path] [--group <id>] [--format text|json]  full-project audit with your coding agent
   pullpilot review [target] [--investigate] [--format text|json] [--audience human|agent] [--timeout <minutes>]
@@ -295,7 +295,7 @@ async function main(argv, io) {
       throw new UsageError(jsonCommand ? `${command} accepts --json, but not --markdown, --output or progress flags.` : 'Report/progress flags apply to review, scan or delegated review/preview.');
     }
     if (command === 'agents') {
-      if (rest.length !== 2 || rest[0] !== 'install' || paths.length || options.commit || options.from || options.to || options.group || options.scanPath || options.output) throw new UsageError('Usage: pullpilot agents install codex|claude|cursor|cline|all [--dry-run] [--force] [--json]');
+      if (rest.length !== 2 || rest[0] !== 'install' || paths.length || options.commit || options.from || options.to || options.group || options.scanPath || options.output) throw new UsageError('Usage: pullpilot agents install claude|codex|copilot|gemini|windsurf|cursor|cline|all [--dry-run] [--force] [--json]');
       const format = reportSetup(options, io).format;
       const result = agents.install({ root: git.repoRoot(io.cwd), agent: rest[1], dryRun: options.dryRun, force: options.force });
       io.stdout.write(format === 'json' ? JSON.stringify(result, null, 2) + '\n' : format === 'markdown' ? '# Pull Pilot integrations\n\n' + reports.fence(agents.formatText(result)) + '\n' : agents.formatText(result));

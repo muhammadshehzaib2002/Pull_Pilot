@@ -25,7 +25,8 @@ Main friction: delegated review needs a long prompt pasted into Claude Code or C
   Progress already existed. Scan now groups files with what they import and code with its test (this repo: 293 → 164 groups), and uses the same readable layout.
 - [x] `--json` and `--markdown` report modes the agent can consume and present.
   Shipped in 6e4eb03; scan's Markdown is now titled "audit plan", and `rules`/`context` accept `--json` too.
-- [ ] Clean support for more coding agents (Cursor rules, Cline, etc.).
+- [x] Clean support for more coding agents (Cursor rules, Cline, etc.).
+  `agents install` now names GitHub Copilot CLI, Gemini CLI and Windsurf (all read `.agents/skills`), and the website lists all seven. Still to do: try each in the real app using [the checklist](agent-integration-checklist.md).
 
 ## 2. Review quality & trust signals
 

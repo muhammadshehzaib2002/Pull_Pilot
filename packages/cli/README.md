@@ -42,7 +42,7 @@ Install the skills into your project once, start a new agent session, then ask
 "Review my changes with Pull Pilot" — no long prompt to paste:
 
 ```sh
-pullpilot agents install all     # or: codex, claude, cursor, cline
+pullpilot agents install all     # or one of: claude, codex, copilot, gemini, windsurf, cursor, cline
 pullpilot delegate review        # what the skill runs; also readable by hand
 ```
 

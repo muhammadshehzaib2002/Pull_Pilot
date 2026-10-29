@@ -30,7 +30,7 @@ describe('public product claims', () => {
     const { container } = render(<HomePage />);
     expect(screen.getByRole('link', { name: 'Review GitHub pull requests' })).toHaveAttribute('href', '#github-setup');
     expect(container.querySelector('#github-setup')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Review locally with Claude Code or Codex/ })).toHaveAttribute('href', '/local-review');
+    expect(screen.getByRole('link', { name: /Review locally with your coding assistant/ })).toHaveAttribute('href', '/local-review');
     expect(screen.getByRole('heading', { name: 'Catch issues before you push' })).toBeInTheDocument();
     const installs = screen.getAllByRole('link', { name: 'Install Pull Pilot CLI' });
     expect(installs.length).toBeGreaterThan(1);

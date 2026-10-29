@@ -28,13 +28,13 @@ const FAQS: Faq[] = [
     a: 'Add a `.aipr.yml` file to the root of your repository with an ignore list:\n\n```yaml\nignore:\n  - "dist/**"\n  - "package-lock.json"\n  - "*.min.js"\n```',
   },
   {
-    q: 'Can I review code with Claude Code or Codex before pushing?',
+    q: 'Can I review code with Claude Code, Codex or another coding assistant before pushing?',
     href: '/local-review',
-    a: 'Yes. Install the local Pull Pilot CLI and open your project in Claude Code or Codex. Delegated review supplies file selection and rules while your coding agent reviews with its own model. No separate Pull Pilot provider API key or GitHub App installation is needed. Visit the local review guide for setup. Local reviews do not include hosted repository context discovery, dashboard rules, or GitHub comment delivery.',
+    a: 'Yes. Install the local Pull Pilot CLI and open your project in Claude Code, Codex or another coding assistant. Delegated review supplies file selection and rules while your coding agent reviews with its own model. No separate Pull Pilot provider API key or GitHub App installation is needed. Visit the local review guide for setup. Local reviews do not include hosted repository context discovery, dashboard rules, or GitHub comment delivery.',
   },
   {
     q: 'Do I need my own AI API key?',
-    a: 'Delegated local review with Claude Code or Codex uses your coding agent’s model and needs no separate Pull Pilot provider API key; your agent still needs its normal access. Hosted reviews and direct CLI reviews using cloud providers require your own provider key. Hosted keys go in the API Key Vault; direct CLI keys are configured locally. Local Ollama needs no key, but the deployment operator must configure a reachable server and installed model. Hosted vault credentials are encrypted at rest using AES-256-GCM.',
+    a: 'Delegated local review with Claude Code, Codex or another coding assistant uses your coding agent’s model and needs no separate Pull Pilot provider API key; your agent still needs its normal access. Hosted reviews and direct CLI reviews using cloud providers require your own provider key. Hosted keys go in the API Key Vault; direct CLI keys are configured locally. Local Ollama needs no key, but the deployment operator must configure a reachable server and installed model. Hosted vault credentials are encrypted at rest using AES-256-GCM.',
   },
 ];
 

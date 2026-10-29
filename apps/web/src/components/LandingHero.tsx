@@ -19,7 +19,7 @@ const LOG: { tone: 'cmd' | 'run' | 'ok' | 'rule' | 'text' | 'blank'; text: strin
   { tone: 'cmd', text: 'pullpilot delegate rules -- src/auth/token.ts' },
   { tone: 'ok', text: 'Rules loaded from', value: '.aipr.yml' },
   { tone: 'cmd', text: 'pullpilot delegate diff -- src/auth/token.ts' },
-  { tone: 'run', text: 'Ask Claude Code or Codex to review the changes' },
+  { tone: 'run', text: 'Ask your coding assistant to review the changes' },
   { tone: 'ok', text: 'Findings appear in your coding agent' },
   { tone: 'blank', text: '' },
   { tone: 'rule', text: '─── src/auth/token.ts:23-26 ───' },
@@ -57,7 +57,7 @@ export function LandingHero() {
               Review code on GitHub or before you push
             </h1>
             <p className={styles.heroText}>
-              Get pull request feedback on GitHub, or review local changes with Claude Code or Codex using the model you already work with.
+              Get pull request feedback on GitHub, or review local changes with Claude Code, Codex or another coding assistant using the model you already work with.
             </p>
           </div>
 
@@ -68,7 +68,7 @@ export function LandingHero() {
           <div className={styles.heroButtons}>
             <a className={`${styles.btnGhost} ${styles.workflowButton}`} href="#github-setup">Review GitHub pull requests</a>
           </div>
-          <Link className={styles.inlineLink} href="/local-review">Review locally with Claude Code or Codex →</Link>
+          <Link className={styles.inlineLink} href="/local-review">Review locally with your coding assistant →</Link>
           <p className={styles.subtitle}>
             Install with one npm command. No source checkout or Pull Pilot login needed for local review. Delegated reviews use your agent’s model with no separate provider API key.
           </p>

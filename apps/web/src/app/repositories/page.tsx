@@ -256,7 +256,7 @@ export default function RepositoriesPage() {
                   <div className={styles.localCopy}>
                     <span className={styles.eyebrow}><Terminal size={13} aria-hidden="true" /> BEFORE YOU PUSH</span>
                     <h2 id="local-review-heading">Great reviews start locally.</h2>
-                    <p>Use Pull Pilot with Claude Code or Codex, right where you write code. Delegated review uses your agent’s model.</p>
+                    <p>Use Pull Pilot with Claude Code, Codex or another coding assistant, right where you write code. Delegated review uses your agent’s model.</p>
                     <Link href="/local-review" className={styles.localLink}>Set up local review <ArrowUpRight size={15} aria-hidden="true" /></Link>
                   </div>
                   <div className={styles.terminal} aria-label="Local review example">

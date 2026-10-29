@@ -61,12 +61,21 @@ Settings are stored in `~/.pullpilot/config.json`, readable only by you. Environ
 Run this once from the root of the project you want reviewed:
 
 ```bash
-pullpilot agents install all        # or: codex, claude, cursor, cline
+pullpilot agents install all        # or one of: claude, codex, copilot, gemini, windsurf, cursor, cline
 ```
 
-It writes the Pull Pilot skills to `.agents/skills` (Codex), `.claude/skills`
-(Claude Code) and `.cline/skills` (Cline), and a rule to
-`.cursor/rules/pullpilot.mdc` (Cursor). Nothing else in your project changes.
+It writes Pull Pilot's own files only; nothing else in your project changes:
+
+| Folder | Read by |
+| --- | --- |
+| `.agents/skills` | Codex, GitHub Copilot CLI, Gemini CLI, Windsurf |
+| `.claude/skills` | Claude Code |
+| `.cline/skills` | Cline |
+| `.cursor/rules/pullpilot.mdc` | Cursor |
+
+`copilot`, `gemini` and `windsurf` install the same `.agents/skills` files as `codex`.
+Each assistant's own settings decide whether it loads project skills; see the
+[integration checklist](../../docs/agent-integration-checklist.md) for how to check.
 Use `--dry-run` to preview, and `--force` to replace older Pull Pilot files.
 In PowerShell use `pullpilot.cmd`.
 
@@ -115,7 +124,7 @@ Copy the whole `plugins/pull-pilot/` directory to `~/.cursor/plugins/local/pull-
 ## Command reference
 
 ```text
-pullpilot agents install codex|claude|cursor|cline|all [--dry-run] [--force]
+pullpilot agents install claude|codex|copilot|gemini|windsurf|cursor|cline|all [--dry-run] [--force]
 pullpilot delegate review [--commit <ref> | --from <base> --to <branch>] [--group <id>] [--json|--markdown]
 pullpilot review [--commit <ref> | --from <base> --to <branch>] [--format text|json] [--audience human|agent] [--timeout <minutes>]
 pullpilot scan [path] [--group <id>] [--format text|json]

@@ -8,18 +8,26 @@ import { CLI_NPM_RELEASE } from '../../config/cli-release';
 import styles from '../../components/landing.module.css';
 
 export const metadata: Metadata = {
-  title: 'Local review with Claude Code or Codex',
-  description: 'Set up Pull Pilot to review local Git changes before pushing, using Claude Code or Codex with no separate Pull Pilot provider API key in delegated mode.',
+  title: 'Local review with your coding assistant',
+  description: 'Set up Pull Pilot to review local Git changes before pushing, using Claude Code, Codex, GitHub Copilot, Gemini CLI, Windsurf, Cline or Cursor with no separate Pull Pilot provider API key in delegated mode.',
   alternates: { canonical: absoluteUrl('/local-review') },
   openGraph: {
-    title: 'Review locally with Claude Code or Codex',
-    description: 'Install the local CLI and let your coding agent review with Pull Pilot file selection and rules.',
+    title: 'Review locally with your coding assistant',
+    description: 'Install the local CLI and let your coding assistant review with Pull Pilot file selection and rules.',
     url: absoluteUrl('/local-review'),
   },
 };
 
 const INSTALL = `${CLI_NPM_RELEASE.installCommand}
 pullpilot --version`;
+
+/** Assistants `agents install all` sets up, and the folder each reads (see docs/agent-integration-checklist.md). */
+const AGENTS = [
+  { name: 'Claude Code', folder: '.claude/skills' }, { name: 'Codex', folder: '.agents/skills' },
+  { name: 'GitHub Copilot CLI', folder: '.agents/skills' }, { name: 'Gemini CLI', folder: '.agents/skills' },
+  { name: 'Windsurf', folder: '.agents/skills' }, { name: 'Cline', folder: '.cline/skills' },
+  { name: 'Cursor', folder: '.cursor/rules/pullpilot.mdc' },
+] as const;
 
 const ASK_REVIEW = `Review my changes with Pull Pilot`;
 const ASK_AUDIT = `Audit this project with Pull Pilot`;
@@ -55,9 +63,10 @@ export default function LocalReviewPage() {
         <div className={styles.guideBody}>
           <div>
             <p className={styles.label}>Before you push</p>
-            <h1 className={styles.title}>Review locally with Claude Code or Codex</h1>
-            <p>Pull Pilot selects your changes or full project files and supplies review rules. Your coding agent investigates the code and reviews with its own model.</p>
-            <p><strong>No separate Pull Pilot provider API key is needed for delegated review.</strong> Claude Code or Codex still needs its normal account and model access. This workflow needs no Pull Pilot login or GitHub App installation.</p>
+            <h1 className={styles.title}>Review locally with your coding assistant</h1>
+            <p>Pull Pilot selects your changes or full project files and supplies review rules. Your coding assistant investigates the code and reviews with its own model.</p>
+            <p>Works with {AGENTS.map(agent => agent.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</p>
+            <p><strong>No separate Pull Pilot provider API key is needed for delegated review.</strong> Your assistant still needs its normal account and model access. This workflow needs no Pull Pilot login or GitHub App installation.</p>
           </div>
 
           <section aria-labelledby="install-cli" className={styles.step}>
@@ -78,23 +87,29 @@ export default function LocalReviewPage() {
           <section aria-labelledby="open-project" className={styles.step}>
             <div>
               <h2 id="open-project">2. Add Pull Pilot to your project</h2>
-              <p>From the root of the Git project you want reviewed, run this once. It adds Pull Pilot’s skills for Claude Code, Codex and Cline, and a rule for Cursor, so your agent already knows the review steps.</p>
+              <p>From the root of the Git project you want reviewed, run this once. It adds Pull Pilot’s instructions where each assistant looks for them, so your assistant already knows the review steps.</p>
             </div>
             <CopyCodeBlock label="Add Pull Pilot to your project (PowerShell)" text={'pullpilot.cmd agents install all'} />
             <CopyCodeBlock label="Add Pull Pilot to your project (macOS or Linux)" text={'pullpilot agents install all'} />
-            <p>Only Pull Pilot’s own files are written. Add <code>--dry-run</code> to see them first. You can add a <code>.aipr.yml</code> file to your project for guidelines and ignored paths.</p>
+            <div className={styles.tableWrap}>
+              <table className={styles.table} aria-label="Supported coding assistants">
+                <thead><tr><th scope="col">Assistant</th><th scope="col">Reads Pull Pilot from</th></tr></thead>
+                <tbody>{AGENTS.map(agent => <tr key={agent.name}><td>{agent.name}</td><td><code>{agent.folder}</code></td></tr>)}</tbody>
+              </table>
+            </div>
+            <p>Only Pull Pilot’s own files are written. Add <code>--dry-run</code> to see them first, or name one assistant instead of <code>all</code>, for example <code>agents install copilot</code>. You can add a <code>.aipr.yml</code> file to your project for guidelines and ignored paths.</p>
           </section>
 
           <section aria-labelledby="request-review" className={styles.step}>
             <div>
-              <h2 id="request-review">3. Ask Claude Code or Codex to review</h2>
-              <p>Start a new session in your coding agent, with terminal access enabled for your project, and ask:</p>
+              <h2 id="request-review">3. Ask your assistant to review</h2>
+              <p>Start a new session in your coding assistant, with terminal access enabled for your project, and ask:</p>
             </div>
             <CopyCodeBlock label="Review request" text={ASK_REVIEW} />
             <p>Default review scope includes staged, unstaged, and untracked changes. You can also ask it to review one commit, or this branch against <code>main</code>.</p>
             <details>
               <summary>Does your CLI say “agents” is an unknown command?</summary>
-              <p>Your CLI is older than 1.2.0. Paste this prompt into your coding agent instead.</p>
+              <p>Your CLI is older than 1.2.0. Paste this prompt into your coding assistant instead.</p>
               <CopyCodeBlock label="Delegated review prompt" text={PROMPT} />
             </details>
           </section>
@@ -102,21 +117,21 @@ export default function LocalReviewPage() {
           <section aria-labelledby="full-project-scan" className={styles.step}>
             <div>
               <h2 id="full-project-scan">Audit the whole project, including unchanged files</h2>
-              <p>After step 2, ask your coding agent to review each selected source group with its full-file rules:</p>
+              <p>After step 2, ask your coding assistant to review each selected source group with its full-file rules:</p>
             </div>
             <CopyCodeBlock label="Audit request" text={ASK_AUDIT} />
             <details>
               <summary>Using a CLI older than 1.2.0?</summary>
               <CopyCodeBlock label="Full-project audit prompt" text={SCAN_PROMPT} />
             </details>
-            <p>Use <code>scan src</code> to limit the audit to a directory. The CLI prepares a manifest and source groups; it does not call a model or mark files reviewed. Your coding agent performs the audit and reports coverage.</p>
+            <p>Use <code>scan src</code> to limit the audit to a directory. The CLI prepares a manifest and source groups; it does not call a model or mark files reviewed. Your coding assistant performs the audit and reports coverage.</p>
             <p>Scans require a Git repository and include current tracked files and non-ignored untracked files. Repository ignores apply. Generated folders, sensitive files, symlinks, binary files and files over the size limits are skipped with reasons. Git-ignored untracked files are not enumerated. There are limits of 2,000 selected files and 16 MiB of source; groups contain up to six files and 64 KiB of numbered source. Remaining files and groups must be reported as pending or skipped.</p>
           </section>
 
           <section aria-labelledby="choose-mode" className={styles.step}>
             <h2 id="choose-mode">Which review mode should I use?</h2>
             <ul>
-              <li><strong>Delegated local review:</strong> Claude Code or Codex uses its own model. No separate Pull Pilot provider key is required.</li>
+              <li><strong>Delegated local review:</strong> your coding assistant uses its own model. No separate Pull Pilot provider key is required.</li>
               <li><strong>Direct local review:</strong> <code>pullpilot review</code> calls your configured provider. Configure a local provider and its key first; a key stored in the website vault is not automatically available to the CLI. Ollama uses a reachable server and model instead of a key.</li>
               <li><strong>Hosted GitHub review:</strong> install the GitHub App and configure a provider in the dashboard. This provides PR comments, review history, and hosted context discovery.</li>
             </ul>

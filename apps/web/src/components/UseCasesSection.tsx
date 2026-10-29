@@ -65,13 +65,13 @@ export function UseCasesSection() {
           <article className={`${styles.workflowCard} ${styles.localWorkflowCard}`}>
             <div>
               <span className={styles.label}>Before you push</span>
-              <h3 className={styles.workflowTitle}>Review locally with Claude Code or Codex</h3>
+              <h3 className={styles.workflowTitle}>Review locally with your coding assistant</h3>
               <p className={styles.subtitle}>Keep your review in the coding agent you already use. No GitHub App installation is needed.</p>
             </div>
             <ol className={styles.steps} style={{ listStyle: 'none', padding: 0 }}>
               {[
                 ['Install the CLI from npm', 'Run npm install -g pullpilot. No source checkout, build, database, or Redis service is needed to run local reviews.'],
-                ['Open your project in Claude Code or Codex', 'Use delegated review so your coding agent reviews with its own model. No separate Pull Pilot provider API key is needed.'],
+                ['Open your project in Claude Code, Codex or another coding assistant', 'Use delegated review so your coding agent reviews with its own model. No separate Pull Pilot provider API key is needed.'],
                 ['Review your changes before pushing', 'Review workspace changes, a commit, or a branch comparison. Pull Pilot supplies file selection and rules; your agent investigates and reports findings.'],
               ].map(([title, text], index) => (
                 <li key={title} className={styles.step}>

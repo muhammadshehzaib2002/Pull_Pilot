@@ -133,6 +133,24 @@ test('project integration installer is dry-runnable, idempotent and works withou
   assert.ok(again.files.every(f => f.status === 'UNCHANGED'));
 });
 
+test('copilot, gemini and windsurf install the shared .agents/skills files and say who reads them', async t => {
+  const codex = JSON.parse((await cli(t, changed(t), ['agents', 'install', 'codex', '--dry-run', '--json'])).out).files.map(f => f.path);
+  for (const name of ['copilot', 'gemini', 'windsurf']) {
+    const root = changed(t);
+    const result = await cli(t, root, ['agents', 'install', name, '--json']); assert.equal(result.code, 0, result.err);
+    const files = JSON.parse(result.out).files;
+    assert.deepEqual(files.map(f => f.path), codex, name);
+    assert.ok(files.every(f => f.readBy.includes({ copilot: 'GitHub Copilot CLI', gemini: 'Gemini CLI', windsurf: 'Windsurf' }[name])));
+    assert.ok(fs.existsSync(path.join(root, '.agents/skills/pull-pilot/SKILL.md')));
+    assert.equal(fs.existsSync(path.join(root, '.claude')), false, 'only the shared folder is written');
+  }
+  const text = (await cli(t, changed(t), ['agents', 'install', 'all', '--dry-run'])).out;
+  assert.match(text, /\.agents\/skills\/pull-pilot\/SKILL\.md" \(Codex, GitHub Copilot CLI, Gemini CLI, Windsurf\)/);
+  assert.match(text, /pullpilot\.mdc" \(Cursor\)/);
+  const unknown = await cli(t, changed(t), ['agents', 'install', 'emacs']);
+  assert.equal(unknown.code, 1); assert.match(unknown.err, /copilot, gemini, windsurf or all/);
+});
+
 test('installer preflights every conflict and --force leaves unrelated agent configuration alone', async t => {
   const root = changed(t); write(root, { '.cline/skills/pull-pilot/SKILL.md': 'custom', 'AGENTS.md': 'User-owned instructions' });
   const blocked = await cli(t, root, ['agents', 'install', 'all']); assert.equal(blocked.code, 1); assert.equal(fs.existsSync(path.join(root, '.agents')), false);
