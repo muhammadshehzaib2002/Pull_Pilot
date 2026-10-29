@@ -30,11 +30,16 @@ Main friction: delegated review needs a long prompt pasted into Claude Code or C
 
 ## 2. Review quality & trust signals
 
-- [ ] Make finding verification more visible and robust (local and hosted): show verified vs. unverifiable per finding.
-- [ ] Publish cleaner benchmark results (site/GitLab): precision, false-positive rate, comparison with a baseline (Claude Code alone, Alibaba ocr), clear methodology.
-- [ ] Better rule discovery from CLAUDE.md, AGENTS.md, existing code style and past fix commits.
+- [x] Make finding verification more visible and robust (local and hosted): show verified vs. unverifiable per finding.
+  The check, worth-a-look list, hosted summary line and dashboard card already existed. The CLI now labels each finding double-checked, not double-checked, or found by a scanner, and sums the check in one sentence.
+- [x] Publish cleaner benchmark results (site/GitLab): precision, false-positive rate, comparison with a baseline (Claude Code alone, Alibaba ocr), clear methodology.
+  [docs/benchmark-results.md](benchmark-results.md) collects every recorded run. Still missing: a same-model "Claude Code alone" baseline and a real-PR false-warning rate; not on the website yet.
+- [x] Better rule discovery from CLAUDE.md, AGENTS.md, existing code style and past fix commits.
+  All of these were already read. Added `.windsurf/rules/`, `.devin/rules/`, `.clinerules/` and `.cline/rules/`, and assistant `skills/` folders are now never mistaken for rules.
 - [ ] Better severity calibration; fewer noisy low-value findings.
-- [ ] Clearer local coverage report, e.g. "Reviewed 14/18 changed files. Skipped 4 because of size / language / ignore rules".
+  Measured, and noise is not the problem: 56 of 59 judged findings valid on AACR, 0 incorrect comments on 8 real PRs. The gap is recall (41 of 86 reviews silent). Change prompts only with a paid before/after benchmark run.
+- [x] Clearer local coverage report, e.g. "Reviewed 14/18 changed files. Skipped 4 because of size / language / ignore rules".
+  `pullpilot review` now prints "Reviewed X of Y changed files. Not reviewed: …" with plain reasons.
 
 ## 3. Documentation & onboarding
 

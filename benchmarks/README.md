@@ -1,5 +1,7 @@
 # Review-quality benchmark
 
+For every recorded result on one page, see [benchmark results](../docs/benchmark-results.md).
+
 To evaluate PullPilot on Alibaba's external dataset, see
 [AACR-Bench integration](aacr/README.md). The pinned upstream evaluation file has
 196 PR records; this integration is separate from our custom 1,000-PR dataset.

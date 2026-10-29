@@ -62,9 +62,38 @@ function planLines(payload) {
     ]), ...(skipped.length ? [`Skipped ${count(skipped.length)}:`, ...skipped.map(f => `  - ${show(f.path)} — ${skipLabel(f.reason)}`), ''] : [])];
 }
 
+const SCANNERS = { SAST: 'the SAST scanner', SECRETS: 'the secrets scanner', DEPENDENCIES: 'the dependency scanner', RULES: 'a repository rule' };
+const fromModel = f => !f.source || f.source === 'LLM' || (f.sources ?? []).includes('LLM');
+/** Model findings only reach the list after the second check confirms them; scanner hits are rule matches. */
+function checkLabel(finding, checked) {
+  if (fromModel(finding)) return checked ? 'double-checked' : 'not double-checked';
+  return `found by ${SCANNERS[finding.source] ?? 'a scanner'}, not double-checked`;
+}
+/** One sentence on the second pass, or that it did not run. */
+function checkLine(result) {
+  const reports = result.coverage?.findingVerifications ?? [];
+  const sum = key => reports.reduce((n, r) => n + r[key], 0);
+  if (!reports.length) return result.findings.some(fromModel) ? 'Double-check: off. The model findings above were not checked a second time.' : null;
+  const undecided = sum('unverifiable');
+  return `Double-check: ${sum('candidates')} proposed finding${sum('candidates') === 1 ? ' was' : 's were'} checked a second time against the code. `
+    + `${sum('confirmed')} kept, ${sum('rejected')} dropped as unsupported, ${undecided} could not be decided${undecided && result.possible?.length ? ' (under Worth a look)' : ''}. A second model pass, not proof.`;
+}
+/** "Reviewed 14 of 18 changed files." plus why the rest were not reviewed. */
+function coverageLine(result) {
+  const files = result.coverage?.files;
+  if (!files) return `Coverage: ${result.includedFiles.length} files sent for review, ${result.ignoredFiles.length} ignored by rules.`;
+  const reviewed = files.filter(f => f.status === 'REVIEWED').length, reasons = new Map();
+  for (const f of files) if (f.status !== 'REVIEWED') {
+    const why = f.status === 'FAILED' ? 'failed (see below)' : f.status === 'PENDING' ? 'not reached' : skipLabel(f.reason);
+    reasons.set(why, (reasons.get(why) ?? 0) + 1);
+  }
+  return `Coverage: Reviewed ${reviewed} of ${files.length} changed file${files.length === 1 ? '' : 's'}.`
+    + (reasons.size ? ` Not reviewed: ${[...reasons].map(([why, n]) => `${n} ${why}`).join('; ')}.` : '');
+}
+
 function formatText({ collected, result, provider, model, rulesFile }) {
   const lines = [];
-  const reviewed = result.coverage ? result.coverage.files.filter(f => f.status === 'REVIEWED').length : 0;
+  const checked = (result.coverage?.findingVerifications ?? []).length > 0;
   lines.push(`Pull Pilot review · ${describeTarget(collected)} · ${provider} (${model}) · rules: ${rulesFile || 'defaults'}`);
   if (!result.includedFiles.length) {
     lines.push(result.ignoredFiles.length
@@ -76,7 +105,7 @@ function formatText({ collected, result, provider, model, rulesFile }) {
   if (!result.findings.length) lines.push(result.failures.length || result.coverage?.status === 'PARTIAL'
     ? 'No confirmed findings; review is incomplete.' : 'No findings.');
   for (const finding of result.findings) {
-    lines.push(`[${finding.priority}] ${finding.filePath}:${finding.lineNumber} · ${finding.agentType}${finding.corroborated ? ' · corroborated' : ''}`);
+    lines.push(`[${finding.priority}] ${finding.filePath}:${finding.lineNumber} · ${finding.agentType}${finding.corroborated ? ' · corroborated' : ''} · ${checkLabel(finding, checked)}`);
     lines.push(`  ${oneLine(finding.issue)}`);
     if (finding.suggestion) lines.push(`  Suggestion: ${oneLine(finding.suggestion)}`);
     lines.push('');
@@ -90,11 +119,10 @@ function formatText({ collected, result, provider, model, rulesFile }) {
     lines.push('');
   }
   if (result.risk) lines.push(`Risk: ${result.risk.verdict} (score ${result.risk.score})`);
-  const failed = result.coverage ? result.coverage.files.filter(f => f.status === 'FAILED').length : 0;
-  const skipped = result.coverage ? result.coverage.files.filter(f => f.status === 'SKIPPED' && f.reason !== 'IGNORE_RULE').length : 0;
-  lines.push(`Coverage: ${reviewed} reviewed, ${result.ignoredFiles.length} ignored by rules, ${skipped} skipped, ${failed} failed.`);
+  lines.push(coverageLine(result));
+  const check = checkLine(result);
+  if (check) lines.push(check);
   for (const report of result.coverage?.investigations ?? []) lines.push(`Investigation: ${report.status} · ${report.requests} model requests, ${report.toolCalls} tool requests${report.reasons.length ? ' · ' + report.reasons.join(', ') : ''}. Background files are not counted as reviewed.`);
-  for (const report of result.coverage?.findingVerifications ?? []) lines.push(`Finding check: ${report.status} · ${report.confirmed} confirmed, ${report.rejected} rejected, ${report.unverifiable} unverifiable by a second model pass.`);
   for (const report of result.coverage?.additionalReviews ?? []) lines.push(`Additional search: ${report.status} · ${report.addedCandidates} extra candidates before verification. This is not exhaustive coverage.`);
   for (const failure of result.failures) lines.push(`  Failed: ${failure.paths.join(', ')} — ${oneLine(failure.message)}`);
   for (const file of result.coverage?.files ?? []) {
@@ -113,14 +141,14 @@ function formatMarkdown(payload) {
   const { collected, result, provider, model } = payload;
   return ['# Pull Pilot review', '', `${cell(describeTarget(collected))} · ${cell(provider)} (${cell(model)})`, '',
     '## Findings', '', ...(result.findings.length ? result.findings.flatMap(f => [
-      `- **${cell(f.priority)}** ${code(f.filePath + ':' + f.lineNumber)} — ${cell(f.agentType)}: ${cell(f.issue)}`,
+      `- **${cell(f.priority)}** ${code(f.filePath + ':' + f.lineNumber)} — ${cell(f.agentType)} (${cell(checkLabel(f, (result.coverage?.findingVerifications ?? []).length > 0))}): ${cell(f.issue)}`,
       ...(f.suggestion ? [`  Suggestion: ${cell(f.suggestion)}`] : []),
     ]) : [result.failures.length || result.coverage?.status === 'PARTIAL' ? 'No confirmed findings; review is incomplete.' : 'No confirmed findings.']), '',
     '## Worth a look', '', ...(result.possible?.length ? result.possible.map(f => `- ${code(f.filePath + ':' + f.lineNumber)}: ${cell(f.issue)} — missing evidence: ${cell(f.uncertainty || 'not established')}`) : ['None.']), '',
     '## Coverage', '', '| File | Status | Reason |', '| --- | --- | --- |',
     ...(result.coverage?.files ?? []).map(f => `| ${code(f.path)} | ${cell(f.status)} | ${cell(f.reason || '')} |`), '',
     ...result.failures.map(f => `- Failed ${f.paths.map(code).join(', ')}: ${cell(f.message)}`), '',
-    ...formatText(payload).split('\n').filter(line => /^(Coverage:|Investigation:|Finding check:|Additional search:|Risk:)/.test(line)).map(cell), ''].join('\n');
+    ...formatText(payload).split('\n').filter(line => /^(Coverage:|Investigation:|Double-check:|Additional search:|Risk:)/.test(line)).map(cell), ''].join('\n');
 }
 
 module.exports = { describeTarget, oneLine, skipLabel, whyGrouped, planLines, formatText, formatJson, formatMarkdown };

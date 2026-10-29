@@ -6,11 +6,13 @@ import { STEERING, makeRule } from './shared';
 export const INSTRUCTION_FILE_PATTERNS = [
   '**/CLAUDE.md', '**/AGENTS.md', '**/GEMINI.md', '.cursorrules', '.windsurfrules', '.clinerules',
   '.cursor/rules/**/*.{md,mdc}', '.github/copilot-instructions.md', '.github/instructions/**/*.instructions.md',
+  '.windsurf/rules/**/*.md', '.devin/rules/**/*.md', '.clinerules/**/*.md', '.cline/rules/**/*.md',
   'CONTRIBUTING.md', '.github/CONTRIBUTING.md', 'docs/CONTRIBUTING.md', 'CONVENTIONS.md',
 ];
 const isInstructionPath = picomatch(INSTRUCTION_FILE_PATTERNS, { dot: true, nocase: false });
-export const isInstructionFile = (path: string) =>
-  isInstructionPath(path) && !path.split('/').some(part => part === 'node_modules' || part === 'vendor');
+// Assistant skill folders (e.g. .clinerules/skills/) hold how-to steps, not project rules.
+export const isInstructionFile = (path: string) => isInstructionPath(path) && !/(?:^|\/)\.[^/]+\/skills\//.test(path)
+  && !path.split('/').some(part => part === 'node_modules' || part === 'vendor');
 
 export const MAX_RULES_PER_INSTRUCTION_FILE = 30;
 const MAX_INSTRUCTION_CHARS = 300;

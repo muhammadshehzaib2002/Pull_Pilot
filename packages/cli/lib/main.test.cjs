@@ -37,8 +37,37 @@ test('review prints model findings with location and severity', async t => {
   assert.equal(code, 0);
   assert.match(out, /\[HIGH\] app\.js:2 · BUG/);
   assert.match(out, /Division by zero/);
-  assert.match(out, /Coverage: 1 reviewed/);
+  assert.match(out, /^Coverage: Reviewed 1 of 1 changed file\.$/m);
+  // This fake provider never runs the second pass, so the output must not claim one.
+  assert.match(out, /app\.js:2 · BUG · not double-checked$/m);
+  assert.match(out, /^Double-check: off\. The model findings above were not checked a second time\.$/m);
   assert.equal(provider.calls.length, 1);
+});
+
+test('review marks double-checked model findings apart from scanner hits and explains unreviewed files', async t => {
+  const provider = fakeProvider();
+  provider.analyzeCode = async (diff, rules, context, options) => {
+    options.onFindingVerification({ version: 1, status: 'COMPLETE', candidates: 3, confirmed: 1, rejected: 2, unverifiable: 0 });
+    return [finding()];
+  };
+  const dir = repoWithChange(t, { '.aipr.yml': 'ignore:\n  - "notes/**"\n', 'notes/todo.md': 'later\n' });
+  const { code, out } = await cli(t, dir, ['review'], provider);
+  assert.equal(code, 0);
+  assert.match(out, /app\.js:2 · BUG · double-checked$/m);
+  assert.match(out, /^Double-check: 3 proposed findings were checked a second time against the code\. 1 kept, 2 dropped as unsupported, 0 could not be decided\./m);
+  assert.match(out, /^Coverage: Reviewed \d+ of \d+ changed files\. Not reviewed: 1 on the ignore list/m);
+  const markdown = (await cli(t, dir, ['review', '--markdown'], provider)).out;
+  assert.match(markdown, /BUG \(double-checked\)/); assert.match(markdown, /Double-check: 3 proposed findings/);
+});
+
+test('scanner findings say which scanner found them and are never labelled double-checked', () => {
+  const { formatText } = require('./format.cjs');
+  const result = { includedFiles: ['a.js'], ignoredFiles: [], failures: [], possible: [], risk: null,
+    coverage: { files: [{ path: 'a.js', status: 'REVIEWED' }], findingVerifications: [{ version: 1, status: 'COMPLETE', candidates: 1, confirmed: 1, rejected: 0, unverifiable: 0 }] },
+    findings: [finding({ filePath: 'a.js', lineNumber: 1, source: 'SECRETS' }), finding({ filePath: 'a.js', lineNumber: 3, source: 'SAST', sources: ['SAST', 'LLM'] })] };
+  const out = formatText({ collected: { mode: 'workspace' }, result, provider: 'CLAUDE', model: 'm' });
+  assert.match(out, /a\.js:1 · BUG · found by the secrets scanner, not double-checked$/m);
+  assert.match(out, /a\.js:3 · BUG · double-checked$/m, 'a model finding the scanner agreed with was still checked');
 });
 
 test('uncertain findings are reported as incomplete rather than a clean review', async t => {
@@ -49,7 +78,8 @@ test('uncertain findings are reported as incomplete rather than a clean review',
   const { code, out } = await cli(t, repoWithChange(t), ['review'], provider);
   assert.notEqual(code, 0);
   assert.match(out, /No confirmed findings; review is incomplete/);
-  assert.match(out, /0 confirmed, 0 rejected, 1 unverifiable/);
+  assert.match(out, /0 kept, 0 dropped as unsupported, 1 could not be decided\./);
+  assert.match(out, /^Coverage: Reviewed 0 of 1 changed file\. Not reviewed: 1 failed \(see below\)\.$/m);
 });
 
 test('review discloses findings rejected in the second model pass', async t => {
@@ -59,7 +89,7 @@ test('review discloses findings rejected in the second model pass', async t => {
   } };
   const { code, out } = await cli(t, repoWithChange(t), ['review'], provider);
   assert.equal(code, 0);
-  assert.match(out, /0 confirmed, 1 rejected, 0 unverifiable/);
+  assert.match(out, /0 kept, 1 dropped as unsupported, 0 could not be decided\./);
 });
 
 test('nothing changed means no AI call and a plain message', async t => {

@@ -8,7 +8,7 @@ conventions from three sources and gives them to the reviewer as advisory contex
 
 | Source | What it reads | Example evidence |
 | --- | --- | --- |
-| Project docs | `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules`, `.cursor/rules/`, `.windsurfrules`, `.github/copilot-instructions.md`, `CONTRIBUTING.md` | `CLAUDE.md:178` |
+| Project docs | `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules`, `.cursor/rules/`, `.windsurfrules`, `.windsurf/rules/`, `.devin/rules/`, `.clinerules` (file or folder), `.cline/rules/`, `.github/copilot-instructions.md`, `.github/instructions/`, `CONTRIBUTING.md`; never assistant `skills/` folders | `CLAUDE.md:178` |
 | Code patterns | Prisma schema plus source: soft-delete filters, owner-scoped queries, duplicate-key handling on unique models, route auth middleware, widely used timezone/response/transaction helpers | `73 of 205 reads filter on deletedAt` |
 | Past fixes | Recent non-merge `fix:` commits: recurring kinds of bug and files that keep needing fixes | `15 past fixes, e.g. "fix(payments): stop … billing twice"` |
 

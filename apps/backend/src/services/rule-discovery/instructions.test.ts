@@ -9,6 +9,8 @@ describe('instruction-file conventions', () => {
     ['CLAUDE.md', true], ['apps/web/AGENTS.md', true], ['.cursorrules', true], ['.cursor/rules/db.mdc', true],
     ['.github/copilot-instructions.md', true], ['CONTRIBUTING.md', true], ['README.md', false],
     ['node_modules/pkg/CLAUDE.md', false], ['docs/notes.md', false],
+    ['.windsurf/rules/api.md', true], ['.devin/rules/db.md', true], ['.clinerules/style.md', true], ['.cline/rules/data.md', true],
+    ['.clinerules/skills/pull-pilot/SKILL.md', false], ['.windsurf/rules/notes.txt', false], ['apps/skills/CLAUDE.md', true],
   ])('recognises %s as an instruction file: %s', (path, expected) => {
     expect(isInstructionFile(path)).toBe(expected);
   });
@@ -18,6 +20,13 @@ describe('instruction-file conventions', () => {
     expect(rules).toHaveLength(1);
     expect(rules[0]).toMatchObject({ source: 'INSTRUCTIONS', evidence: 'CLAUDE.md:3', confidence: 'HIGH',
       guideline: 'Every query touching User data includes `deletedAt: null`.' });
+    expect(rules[0].include).toBeUndefined();
+  });
+
+  it.each(['.windsurf/rules/data.md', '.clinerules/data.md', '.devin/rules/data.md'])('applies a rule from %s to the whole project', path => {
+    const rules = learn('- Every query touching User data includes `deletedAt: null`.\n', path);
+    expect(rules).toHaveLength(1);
+    expect(rules[0]).toMatchObject({ evidence: `${path}:1` });
     expect(rules[0].include).toBeUndefined();
   });
 

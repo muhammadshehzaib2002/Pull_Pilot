@@ -22,6 +22,8 @@ unchanged files. Your coding agent reads each bounded source group and performs
 the review; the CLI reports selected and skipped files without claiming they
 were reviewed. In Windows PowerShell use `pullpilot.cmd`.
 
+**Results so far, in one page:** [benchmark results](docs/benchmark-results.md).
+
 The [review-quality benchmark](benchmarks/README.md) contains 192 paired buggy/fixed
 changes, including reconstructions from six pinned public bug-fix PRs. It supports
 offline scanners, live AI runs, usage/cost accounting, explicit finding adjudication,
