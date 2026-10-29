@@ -76,6 +76,38 @@ function movedPairs(chunks: Array<{ path: string; diff: string }>): Map<string, 
   return pairs;
 }
 
+/** Directed import links and move pairs between changed files, resolved only against `paths`. */
+function fileLinks(chunks: Array<{ path: string; diff: string }>, paths: string[], context?: ReviewContext) {
+  const index = new Map(paths.map(path => [path, path]));
+  const parsed = new Map(chunks.map(chunk => [chunk.path, inspectFileImports(
+    (context?.changedSource?.filter(file => file.path === chunk.path).map(file => file.content).join('\n') ?? '')
+    + '\n' + chunk.diff.split('\n').filter(line => /^[ +]/.test(line) && !line.startsWith('+++')).map(line => line.slice(1)).join('\n'), chunk.path)]));
+  const imports: Array<[string, string]> = [];
+  for (const chunk of chunks) {
+    for (const specifier of parsed.get(chunk.path)?.specifiers ?? []) {
+      for (const resolved of resolveContextImport(specifier, chunk.path, index, null, parsed).paths) {
+        if (resolved && resolved !== chunk.path) imports.push([chunk.path, resolved]);
+      }
+    }
+  }
+  const diffs = new Map(chunks.map(chunk => [chunk.path, chunk.diff]));
+  const moves = [...movedPairs(chunks)].filter(([from]) => fileChange(diffs.get(from) ?? '').kind === 'deleted');
+  return { imports, moves };
+}
+
+export interface ReviewGroupLinks { imports: Array<[string, string]>; tests: Array<[string, string]>; moves: Array<[string, string]>; folder?: string }
+/** Why a planned group's files belong together, using the planner's own link rules. */
+export function explainReviewGroup(group: ReviewGroup): ReviewGroupLinks {
+  const chunks = DiffFilterService.splitDiffByFile(group.diff).map(chunk => ({ path: chunk.filename.replace(/^\.\//, ''), diff: chunk.content }));
+  const { imports, moves } = fileLinks(chunks, group.paths);
+  const tests: Array<[string, string]> = [];
+  for (const [i, a] of group.paths.entries()) for (const b of group.paths.slice(i + 1)) {
+    if (scope(a) === scope(b) && stem(a) === stem(b)) tests.push([a, b]);
+  }
+  const folders = new Set(group.paths.map(path => posix.dirname(path)));
+  return { imports, tests, moves, ...(group.paths.length > 1 && folders.size === 1 ? { folder: [...folders][0] } : {}) };
+}
+
 /** Heuristics choose neighbors; file membership and complete diffs are hard constraints. */
 export function planReviewGroups(diff: string, ignoredFiles: string[] = [], context?: ReviewContext,
   limits = reviewGroupLimits()): ReviewGroupPlan {
@@ -97,21 +129,11 @@ export function planReviewGroups(diff: string, ignoredFiles: string[] = [], cont
       reason: /^(?:Binary files |GIT binary patch)/m.test(chunk.diff) ? 'BINARY_DIFF' : 'NO_TEXT_CHANGES' });
     return false;
   });
-  const index = new Map(paths.map(path => [path, path]));
   const edges = new Set<string>();
   const edge = (a: string, b: string) => JSON.stringify([a, b].sort(compare));
-  const parsed = new Map(eligible.map(chunk => [chunk.path, inspectFileImports(
-    (context?.changedSource?.filter(file => file.path === chunk.path).map(file => file.content).join('\n') ?? '')
-    + '\n' + chunk.diff.split('\n').filter(line => /^[ +]/.test(line) && !line.startsWith('+++')).map(line => line.slice(1)).join('\n'), chunk.path)]));
-  for (const chunk of eligible) {
-    for (const specifier of parsed.get(chunk.path)?.specifiers ?? []) {
-      for (const resolved of resolveContextImport(specifier, chunk.path, index, null, parsed).paths) {
-        if (resolved && resolved !== chunk.path) edges.add(edge(chunk.path, resolved));
-      }
-    }
-  }
   // Reviewing a move's deletion without its re-addition reads as lost code.
-  for (const [from, to] of movedPairs(eligible)) edges.add(edge(from, to));
+  const links = fileLinks(eligible, paths, context);
+  for (const [from, to] of [...links.imports, ...links.moves]) edges.add(edge(from, to));
   const relation = (a: string, b: string) => edges.has(edge(a, b)) ? 100
     : scope(a) === scope(b) && stem(a) === stem(b) ? 80
     : posix.dirname(a) === posix.dirname(b) ? 10 : 0;

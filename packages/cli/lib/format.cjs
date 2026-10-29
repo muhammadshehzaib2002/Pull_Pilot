@@ -11,6 +11,18 @@ function oneLine(text) {
   return String(text ?? '').replace(/\s+/g, ' ').replace(/[\x00-\x1f\x7f-\x9f]/g, '').trim();
 }
 
+const SKIP_LABELS = {
+  IGNORE_RULE: 'on the ignore list (built-in or your .aipr.yml)', SENSITIVE_FILE: 'may hold passwords or keys, so it is never sent',
+  GENERATED_OR_DEPENDENCY: 'generated or third-party code', SYMLINK: 'a symlink', BINARY_DIFF: 'a binary file',
+  BINARY_OR_NON_UTF8: 'a binary or non-UTF-8 file', NO_TEXT_CHANGES: 'no text lines changed (only mode or name)',
+  GROUP_BYTE_LIMIT: 'too big to fit in one group', FILE_TOO_LARGE: 'the file is too large',
+  FILE_LIMIT: 'over the file-count limit', TOTAL_BYTE_LIMIT: 'over the total size limit', GROUP_LIMIT: 'too many groups for one review',
+  EMPTY_FILE: 'the file is empty', MISSING_FILE: 'the file no longer exists', UNREADABLE_FILE: 'the file could not be read',
+  NOT_REGULAR_FILE: 'not a regular file', OUTSIDE_PROJECT: 'outside the project', UNSAFE_PATH: 'an unsafe file path',
+};
+/** Plain words for a skip code; unknown codes are shown as-is. */
+const skipLabel = code => SKIP_LABELS[code] ?? oneLine(code);
+
 function formatText({ collected, result, provider, model, rulesFile }) {
   const lines = [];
   const reviewed = result.coverage ? result.coverage.files.filter(f => f.status === 'REVIEWED').length : 0;
@@ -47,7 +59,7 @@ function formatText({ collected, result, provider, model, rulesFile }) {
   for (const report of result.coverage?.additionalReviews ?? []) lines.push(`Additional search: ${report.status} · ${report.addedCandidates} extra candidates before verification. This is not exhaustive coverage.`);
   for (const failure of result.failures) lines.push(`  Failed: ${failure.paths.join(', ')} — ${oneLine(failure.message)}`);
   for (const file of result.coverage?.files ?? []) {
-    if (file.status === 'SKIPPED' && file.reason !== 'IGNORE_RULE') lines.push(`  Skipped: ${file.path} — ${file.reason}`);
+    if (file.status === 'SKIPPED' && file.reason !== 'IGNORE_RULE') lines.push(`  Skipped: ${file.path} — ${skipLabel(file.reason)}`);
   }
   return lines.join('\n') + '\n';
 }
@@ -72,4 +84,4 @@ function formatMarkdown(payload) {
     ...formatText(payload).split('\n').filter(line => /^(Coverage:|Investigation:|Finding check:|Additional search:|Risk:)/.test(line)).map(cell), ''].join('\n');
 }
 
-module.exports = { describeTarget, oneLine, formatText, formatJson, formatMarkdown };
+module.exports = { describeTarget, oneLine, skipLabel, formatText, formatJson, formatMarkdown };

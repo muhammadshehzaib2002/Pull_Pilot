@@ -45,6 +45,26 @@ test('delegation explicitly excludes sensitive, binary and oversized source with
     assert.equal(p.files.find(f => f.path === name)?.reason, reason, name);
   }
   for (const g of p.groups) assert.doesNotMatch((await cli(t, root, g.readCommand.slice(1))).out, /never-send-this/);
+  const human = (await cli(t, root, ['delegate', 'review'])).out;
+  assert.match(human, /Skipped 3 files:/);
+  assert.match(human, /- \.env — may hold passwords or keys/); assert.match(human, /- blob\.bin — a binary file/);
+  assert.match(human, /- large\.js — too big to fit in one group/); assert.doesNotMatch(human, /SENSITIVE_FILE|BINARY_DIFF|GROUP_BYTE_LIMIT/);
+  const report = (await cli(t, root, ['delegate', 'review', '--markdown'])).out;
+  assert.match(report, /may hold passwords or keys, so it is never sent \(` SENSITIVE_FILE `\)/);
+});
+
+test('human plan names each group by number, lists one file per line and says why files sit together', async t => {
+  const root = changed(t, { 'lib/util.js': 'module.exports = 1;\n', 'docs/a.md': 'old\n', 'web/b.css': 'a {}\n' });
+  write(root, { 'src/app.test.js': 'assert.equal(app(), 2);\n', 'lib/main.js': "require('./util');\n", 'lib/util.js': 'module.exports = 2;\n',
+    'docs/a.md': 'new\n', 'web/b.css': 'b {}\n' });
+  const p = JSON.parse((await cli(t, root, ['delegate', 'review', '--json'])).out);
+  const reasons = p.groups.map(g => g.reason).join('\n');
+  assert.match(reasons, /app\.js with its test app\.test\.js/); assert.match(reasons, /main\.js uses util\.js/);
+  assert.ok(p.groups.every(g => /^g_[0-9a-f]{64}$/.test(g.id)), 'agents still get full group IDs');
+  const human = (await cli(t, root, ['delegate', 'review'])).out;
+  assert.match(human, /^Group 1 · \d+ files? · ~\d+ tokens$/m); assert.doesNotMatch(human, /g_[0-9a-f]{64}/);
+  for (const file of ['src/app.js', 'src/app.test.js', 'lib/main.js', 'lib/util.js', 'docs/a.md', 'web/b.css']) assert.match(human, new RegExp(`^  - ${file.replace('.', '\\.')}$`, 'm'));
+  assert.match(human, /^6 files to review in \d+ groups? \(~\d+ tokens\), 0 skipped\.$/m);
 });
 
 test('large multi-file changes are batched without raising the provider request limit', async t => {

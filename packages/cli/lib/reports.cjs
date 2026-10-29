@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { oneLine, formatMarkdown } = require('./format.cjs');
+const { oneLine, skipLabel, formatMarkdown } = require('./format.cjs');
 
 function outputFormat(options, fallback = 'text') {
   if (options.json && options.markdown && !options.output) throw new Error('Use --output <directory> to save --json and --markdown together.');
@@ -35,7 +35,7 @@ function planMarkdown(payload) {
     `Estimated source tokens: ${payload.estimatedSourceTokens ?? payload.groups.reduce((n, g) => n + (g.estimatedSourceTokens || 0), 0)}. ${payload.tokenEstimateMethod || ''}`, '',
     '| Group | Files | Why grouped | Estimated source tokens |', '| --- | --- | --- | ---: |',
     ...payload.groups.map(g => `| ${code(g.id)} | ${g.paths.map(code).join(', ')} | ${cell(g.reason || '')} | ${g.estimatedSourceTokens || 0} |`), '',
-    '## Exclusions', '', ...(payload.files.filter(f => f.status === 'SKIPPED').map(f => `- ${code(f.path)}: ${cell(f.reason)}`)), '',
+    '## Exclusions', '', ...(payload.files.filter(f => f.status === 'SKIPPED').map(f => `- ${code(f.path)}: ${cell(skipLabel(f.reason))} (${code(f.reason)})`)), '',
     '## Next step', '', payload.shortInstruction || 'Ask your agent to audit this scope with Pull Pilot and report reviewed, skipped and pending files.',
     '', payload.instructions || '', ''].join('\n');
 }

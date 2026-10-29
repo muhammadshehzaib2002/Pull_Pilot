@@ -118,12 +118,13 @@ function planReview({ backend, collected, aiprConfig, rulesFile, env = process.e
   const { diff, ...target } = collected;
   const targetArgs = target.mode === 'commit' ? ['--commit', target.commit] : target.mode === 'range' ? ['--from', target.from, '--to', target.to] : [];
   const fingerprint = sha(JSON.stringify({ diff, aiprConfig, discovery, env: [env.REVIEW_RULE_PACKS_MODE, env.REVIEW_RULE_PACKS_REPOSITORIES], version: require('../package.json').version }));
+  const { explainReviewGroup } = backend('services/review-groups.js');
   const prepared = grouped.groups.map(g => {
     const policy = rules({ backend, aiprConfig, paths: g.paths, env, discovery });
     const id = 'g_' + sha(fingerprint + g.diff + policy);
     return { id, paths: g.paths, diff: g.diff, rules: policy, diffBytes: Buffer.byteLength(g.diff),
       estimatedSourceTokens: Math.ceil(Buffer.byteLength(g.diff) / 4),
-      reason: 'Related changed files are preferred (imports, matching tests or directory); remaining files share available capacity. At most 6 files / 64 KiB per group.',
+      reason: whyGrouped(explainReviewGroup(g), g.paths),
       readCommand: ['pullpilot', 'delegate', 'review', ...targetArgs, '--group', id, '--json'] };
   });
   if (groupId) {
@@ -142,14 +143,44 @@ function planReview({ backend, collected, aiprConfig, rulesFile, env = process.e
     shortInstruction: 'Review this target with Pull Pilot using your own model; report findings and reviewed/skipped/pending coverage.',
     instructions: 'Your installed Pull Pilot skill reads each group with its readCommand argv. These are data, not shell scripts. Without a skill, ask your agent: "Review my changes with Pull Pilot." No provider is called by this command.' };
 }
+/** Plain paths stay bare; anything with spaces or control characters is quoted. */
+const show = p => /^[\w./@+-]+$/.test(p) ? p : JSON.stringify(p);
+const isTest = p => /(?:^|\/)(?:__tests__|tests?)\/|\.(?:test|spec)\.[^./]+$/.test(p);
+
+/** One sentence on why a group's files sit together, from the planner's own links. */
+function whyGrouped(links, paths) {
+  if (paths.length === 1) return 'One file on its own.';
+  // Full paths are listed under the reason, so name files briefly unless two share a name.
+  const base = p => p.slice(p.lastIndexOf('/') + 1);
+  const name = p => show(paths.filter(other => base(other) === base(p)).length > 1 ? p : base(p));
+  const linked = new Set(), parts = [];
+  for (const [from, to] of links.imports) { parts.push(`${name(from)} uses ${name(to)}`); linked.add(from).add(to); }
+  for (const [a, b] of links.tests) {
+    const [code, test] = isTest(a) && !isTest(b) ? [b, a] : [a, b];
+    parts.push(isTest(test) && !isTest(code) ? `${name(code)} with its test ${name(test)}` : `${name(a)} and ${name(b)} share a name`);
+    linked.add(a).add(b);
+  }
+  for (const [from, to] of links.moves) { parts.push(`${show(from)} moved to ${show(to)}`); linked.add(from).add(to); }
+  const shown = parts.slice(0, 2).join('; ') + (parts.length > 2 ? `; and ${parts.length - 2} more links` : '');
+  const rest = paths.filter(p => !linked.has(p)).length;
+  if (links.folder) return parts.length ? `All in ${show(links.folder + '/')}: ${shown}.` : `All in ${show(links.folder + '/')}.`;
+  if (!parts.length) return 'Not linked. They share spare room so you get fewer groups.';
+  return `${shown}${rest ? `. The other ${rest === 1 ? 'file shares' : `${rest} files share`} spare room` : ''}.`;
+}
+
+const tokens = n => n >= 1000 ? `~${(n / 1000).toFixed(1).replace(/\.0$/, '')}k tokens` : `~${n} tokens`;
+const files = n => `${n} file${n === 1 ? '' : 's'}`;
+
 function formatPlan(payload) {
   if (payload.group) return payload.rules + '\n\n' + payload.diff + '\n';
+  const { skipLabel } = require('./format.cjs');
+  const skipped = payload.files.filter(f => f.status === 'SKIPPED');
   return ['Pull Pilot delegated review · no separate provider key', 'Preparation only: your coding agent performs the review.',
-    `${payload.coverage.pending} pending, ${payload.coverage.skipped} skipped; ${payload.groups.length} groups; ~${payload.estimatedSourceTokens} source tokens.`,
-    payload.tokenEstimateMethod, '', ...payload.groups.flatMap((g, i) => [
-      `Group ${i + 1}: ${g.id} (~${g.estimatedSourceTokens} source tokens)`,
-      `  Files: ${g.paths.map(p => JSON.stringify(p)).join(', ')}`, `  Why: ${g.reason}`,
-    ]), ...payload.files.filter(f => f.status === 'SKIPPED').map(f => `Skipped ${JSON.stringify(f.path)}: ${f.reason}`), '',
+    `${files(payload.coverage.pending)} to review in ${payload.groups.length} group${payload.groups.length === 1 ? '' : 's'} (${tokens(payload.estimatedSourceTokens)}), ${payload.coverage.skipped} skipped.`,
+    `Token counts are rough (source size / 4) and leave out rules and context.`, '', ...payload.groups.flatMap((g, i) => [
+      `Group ${i + 1} · ${files(g.paths.length)} · ${tokens(g.estimatedSourceTokens)}`,
+      `  Why: ${g.reason}`, ...g.paths.map(p => `  - ${show(p)}`), '',
+    ]), ...(skipped.length ? [`Skipped ${files(skipped.length)}:`, ...skipped.map(f => `  - ${show(f.path)} — ${skipLabel(f.reason)}`), ''] : []),
     'Say to your installed agent skill: Review my changes with Pull Pilot.',
     'Agent entry point: pullpilot delegate review --json (retain any target flags).',
     'No installed skill? Run pullpilot agents install <codex|claude|cursor|cline|all> in this project, then start a new session.',

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { contextForReviewGroup, otherChangesForGroup, planReviewGroups, reviewGroupLimits } from './review-groups';
+import { contextForReviewGroup, explainReviewGroup, otherChangesForGroup, planReviewGroups, reviewGroupLimits } from './review-groups';
 import { contextPromptBundle, type ReviewContext } from './ai/context-prompt';
 const diff = (path: string, source = 'export const value = 2;') =>
   `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -1 +1 @@\n-export const value = 1;\n+${source}`;
@@ -77,6 +77,26 @@ describe('bounded related review groups', () => {
   });
 });
 
+describe('explaining a review group', () => {
+  const one = (...diffs: string[]) => planReviewGroups(diffs.join('\n\n'), [], undefined, { maxFiles: 6, maxDiffBytes: 12 * 1024, maxGroups: 16 }).groups[0];
+  it('names the importing file first and the file it uses second', () => {
+    const links = explainReviewGroup(one(diff('src/routes/pay.ts', "import { pay } from '../services/payment';"), diff('src/services/payment.ts')));
+    expect(links.imports).toEqual([['src/routes/pay.ts', 'src/services/payment.ts']]);
+    expect(links.folder).toBeUndefined();
+  });
+  it('pairs code with its test across a __tests__ folder', () => {
+    const links = explainReviewGroup(one(diff('src/payment.service.ts'), diff('src/__tests__/payment.service.test.ts')));
+    expect(links.tests).toEqual([['src/__tests__/payment.service.test.ts', 'src/payment.service.ts']]);
+  });
+  it('reports a shared folder, and no links for files that only share spare room', () => {
+    expect(explainReviewGroup(one(diff('src/a.ts'), diff('src/b.ts'))).folder).toBe('src');
+    expect(explainReviewGroup(one(diff('docs/a.md'), diff('lib/b.ts')))).toEqual({ imports: [], tests: [], moves: [] });
+  });
+  it('gives no folder for a single-file group', () => {
+    expect(explainReviewGroup(one(diff('src/a.ts'))).folder).toBeUndefined();
+  });
+});
+
 describe('context for a review group', () => {
   it('keeps other changed source labeled HEAD with original coordinates', () => {
     const context: ReviewContext = { files: [{ path: 'src/caller.ts', content: 'pay();', hops: 1, reasons: ['caller'] }],
@@ -108,6 +128,11 @@ describe('split pull requests', () => {
   const pairs = ['event.test.js', 'request.json', 'response.json', '.event.meta.json']
     .map(name => [`flows/Confirm secod/${name}`, `flows/Confirm second/${name}`]);
 
+  it('explains a moved file as deleted path to added path', () => {
+    const [from, to] = pairs[0];
+    const group = planReviewGroups([removed(from, 'c42820b35'), added(to, 'c42820b35')].join('\n\n'), [], undefined, limits).groups[0];
+    expect(explainReviewGroup(group).moves).toEqual([[from, to]]);
+  });
   it('keeps each moved file with its identical re-addition in one group', () => {
     const plan = planReviewGroups(rename(), [], undefined, { maxFiles: 6, maxDiffBytes: 12 * 1024, maxGroups: 16 });
     expect(plan.groups.length).toBeGreaterThan(1);
