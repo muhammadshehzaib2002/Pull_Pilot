@@ -3,8 +3,8 @@ import {
   BRAND_NAME,
   BRAND_AUTHOR,
   DEFAULT_TITLE,
-  GITHUB_REPO_URL,
   SITE_HOST,
+  SOURCE_REPO_URL,
   SITE_URL,
   TWITTER_HANDLE,
   TWITTER_URL,
@@ -41,8 +41,8 @@ describe('brand config', () => {
   });
 
   it('points owned profiles at the expected hosts', () => {
-    expect(new URL(GITHUB_REPO_URL).host).toBe('github.com');
-    expect(new URL(GITHUB_REPO_URL).pathname).toBe('/muhammadshehzaib/Pull_Pilot');
+    expect(new URL(SOURCE_REPO_URL).host).toBe('gitlab.com');
+    expect(new URL(SOURCE_REPO_URL).pathname).toBe('/muhammadshehzaib/pull_pilot');
     expect(new URL(TWITTER_URL).host).toBe('twitter.com');
   });
 

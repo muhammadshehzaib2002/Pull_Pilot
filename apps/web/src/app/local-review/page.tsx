@@ -21,6 +21,9 @@ export const metadata: Metadata = {
 const INSTALL = `${CLI_NPM_RELEASE.installCommand}
 pullpilot --version`;
 
+const ASK_REVIEW = `Review my changes with Pull Pilot`;
+const ASK_AUDIT = `Audit this project with Pull Pilot`;
+
 const PROMPT = `Use Pull Pilot to review my current Git changes before I push.
 Use pullpilot.cmd in Windows PowerShell; use pullpilot on macOS/Linux.
 Run pullpilot delegate preview to select the files.
@@ -74,30 +77,38 @@ export default function LocalReviewPage() {
 
           <section aria-labelledby="open-project" className={styles.step}>
             <div>
-              <h2 id="open-project">2. Open the project you want reviewed</h2>
-              <p>Open your own Git repository in Claude Code or Codex. Run review commands from that project’s root directory.</p>
+              <h2 id="open-project">2. Add Pull Pilot to your project</h2>
+              <p>From the root of the Git project you want reviewed, run this once. It adds Pull Pilot’s skills for Claude Code, Codex and Cline, and a rule for Cursor, so your agent already knows the review steps.</p>
             </div>
-            <CopyCodeBlock label="Check local review setup (PowerShell)" text={'pullpilot.cmd --version\npullpilot.cmd delegate preview'} />
-            <p>On macOS or Linux, use <code>pullpilot</code> in place of <code>pullpilot.cmd</code>.</p>
-            <p>The preview lists changed files and exclusions. You can add a <code>.aipr.yml</code> file to your project for guidelines and ignored paths.</p>
+            <CopyCodeBlock label="Add Pull Pilot to your project (PowerShell)" text={'pullpilot.cmd agents install all'} />
+            <CopyCodeBlock label="Add Pull Pilot to your project (macOS or Linux)" text={'pullpilot agents install all'} />
+            <p>Only Pull Pilot’s own files are written. Add <code>--dry-run</code> to see them first. You can add a <code>.aipr.yml</code> file to your project for guidelines and ignored paths.</p>
           </section>
 
           <section aria-labelledby="request-review" className={styles.step}>
             <div>
               <h2 id="request-review">3. Ask Claude Code or Codex to review</h2>
-              <p>Paste this prompt into your coding agent, with terminal access enabled for your project. It uses the CLI directly, so installing an agent plugin is optional for this workflow.</p>
+              <p>Start a new session in your coding agent, with terminal access enabled for your project, and ask:</p>
             </div>
-            <CopyCodeBlock label="Delegated review prompt" text={PROMPT} />
-            <p>Default review scope includes staged, unstaged, and untracked changes. For a commit, use <code>--commit &lt;ref&gt;</code>. For a branch comparison, use <code>--from main --to HEAD</code>, replacing <code>main</code> with your base branch. Ask the agent to use the same target flags for preview, rules, and diff.</p>
+            <CopyCodeBlock label="Review request" text={ASK_REVIEW} />
+            <p>Default review scope includes staged, unstaged, and untracked changes. You can also ask it to review one commit, or this branch against <code>main</code>.</p>
+            <details>
+              <summary>Does your CLI say “agents” is an unknown command?</summary>
+              <p>Your CLI is older than 1.2.0. Paste this prompt into your coding agent instead.</p>
+              <CopyCodeBlock label="Delegated review prompt" text={PROMPT} />
+            </details>
           </section>
 
           <section aria-labelledby="full-project-scan" className={styles.step}>
             <div>
               <h2 id="full-project-scan">Audit the whole project, including unchanged files</h2>
-              <p>Paste this prompt into Claude Code or Codex to have your agent review each selected source group with its full-file rules.</p>
+              <p>After step 2, ask your coding agent to review each selected source group with its full-file rules:</p>
             </div>
-            <CopyCodeBlock label="Full-project audit prompt" text={SCAN_PROMPT} />
-            <CopyCodeBlock label="Full-project scan preparation (PowerShell)" text={'pullpilot.cmd scan . --format json'} />
+            <CopyCodeBlock label="Audit request" text={ASK_AUDIT} />
+            <details>
+              <summary>Using a CLI older than 1.2.0?</summary>
+              <CopyCodeBlock label="Full-project audit prompt" text={SCAN_PROMPT} />
+            </details>
             <p>Use <code>scan src</code> to limit the audit to a directory. The CLI prepares a manifest and source groups; it does not call a model or mark files reviewed. Your coding agent performs the audit and reports coverage.</p>
             <p>Scans require a Git repository and include current tracked files and non-ignored untracked files. Repository ignores apply. Generated folders, sensitive files, symlinks, binary files and files over the size limits are skipped with reasons. Git-ignored untracked files are not enumerated. There are limits of 2,000 selected files and 16 MiB of source; groups contain up to six files and 64 KiB of numbered source. Remaining files and groups must be reported as pending or skipped.</p>
           </section>

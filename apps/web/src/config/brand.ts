@@ -39,9 +39,9 @@ export const SITE_URL = 'https://reviewer.shehzaib.com';
 /** Bare deployment host, kept separate from the product's display name. */
 export const SITE_HOST = 'reviewer.shehzaib.com';
 
-/** Public source repository. */
-export const GITHUB_REPO_URL =
-  'https://github.com/muhammadshehzaib/Pull_Pilot';
+/** Public source repository; issues live at `${SOURCE_REPO_URL}/-/issues`. */
+export const SOURCE_REPO_URL =
+  'https://gitlab.com/muhammadshehzaib/pull_pilot';
 
 /** Owned social profiles. */
 export const TWITTER_URL = 'https://twitter.com/pullpilot';
@@ -72,4 +72,4 @@ export function absoluteUrl(path = '/'): string {
 }
 
 /** The org entity published as JSON-LD in the root layout. */
-export const ORGANIZATION_SAME_AS = [GITHUB_REPO_URL, TWITTER_URL] as const;
+export const ORGANIZATION_SAME_AS = [SOURCE_REPO_URL, TWITTER_URL] as const;

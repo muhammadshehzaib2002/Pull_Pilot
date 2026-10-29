@@ -7,7 +7,8 @@ describe('public metadata', () => {
   it('publishes supported integrations and setup requirements without unsupported models or patch promises', () => {
     const html = renderToStaticMarkup(<RootLayout>{null}</RootLayout>);
     const claims = JSON.stringify(metadata) + html;
-    expect(claims).not.toMatch(/Claude 5|ChatGPT 5\.6|Gemini 3\.0|DeepSeek R2|GitLab|mergeable patches|1-click/i);
+    // GitLab hosts the source (gitlab.com link), but reviews are GitHub-only, so no GitLab claim.
+    expect(claims).not.toMatch(/Claude 5|ChatGPT 5\.6|Gemini 3\.0|DeepSeek R2|GitLab(?!\.com\/)|mergeable patches|1-click/i);
     expect(claims).toContain('hosted reviews require a cloud API key or configured Ollama server');
     expect(claims).toContain('Local delegated review with Claude Code or Codex');
     expect(claims).toContain('DeepSeek and Ollama');

@@ -32,7 +32,7 @@ Topology (same pattern as the other apps on this VPS): Docker containers bound t
 
 ```bash
 ssh root@109.123.244.167
-git clone https://github.com/muhammadshehzaib/Pull_Pilot.git /opt/ai-pr-reviewer
+git clone https://gitlab.com/muhammadshehzaib/pull_pilot.git /opt/ai-pr-reviewer
 cd /opt/ai-pr-reviewer
 cp .env.prod.example .env.prod
 # fill in: POSTGRES_PASSWORD + ENCRYPTION_KEY + JWT_SECRET (openssl rand -hex 32 each),

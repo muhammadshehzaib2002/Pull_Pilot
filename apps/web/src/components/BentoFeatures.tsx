@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Cpu, KeyRound, ListChecks, History, Network, ShieldCheck } from 'lucide-react';
 import { AI_PROVIDERS } from '../config/ai-providers';
 import { codeHandlingSummary } from '../config/privacy';
-import { GITHUB_REPO_URL } from '../config/brand';
+import { SOURCE_REPO_URL } from '../config/brand';
 import styles from './landing.module.css';
 
 export function BentoFeatures() {
@@ -50,7 +50,7 @@ export function BentoFeatures() {
           ))}
         </div>
         <p className={styles.centerNote}>
-          <a href={GITHUB_REPO_URL} className={styles.inlineLink}>Inspect the source and self-hosting instructions</a>.
+          <a href={SOURCE_REPO_URL} className={styles.inlineLink}>Inspect the source and self-hosting instructions</a>.
         </p>
       </div>
     </section>

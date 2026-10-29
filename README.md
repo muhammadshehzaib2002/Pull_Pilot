@@ -174,8 +174,8 @@ Webhook-triggered reviews are deduplicated by repository, event type, reference,
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/muhammadshehzaib/Pull_Pilot.git
-cd Pull_Pilot
+git clone https://gitlab.com/muhammadshehzaib/pull_pilot.git
+cd pull_pilot
 npm ci
 ```
 

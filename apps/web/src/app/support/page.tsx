@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { HelpCircle, Mail, MessageSquare, BookOpen, ExternalLink } from 'lucide-react';
 import { PublicPageShell } from '../../components/PublicPageShell';
 import { codeRetentionFaq } from '../../config/privacy';
+import { SOURCE_REPO_URL } from '../../config/brand';
 
 const FAQS = [
   {
@@ -61,12 +62,12 @@ export default function SupportPage() {
 
           <div className="glass-card">
             <MessageSquare size={22} color="var(--accent)" style={{ marginBottom: '0.75rem' }} />
-            <h3 className="card-title" style={{ marginBottom: '0.25rem' }}>GitHub Issues</h3>
+            <h3 className="card-title" style={{ marginBottom: '0.25rem' }}>GitLab Issues</h3>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginBottom: '1rem' }}>
-              Report bugs or request features on GitHub.
+              Report bugs or request features on GitLab.
             </p>
             <a
-              href="https://github.com/muhammadshehzaib/ai-pr-reviewer/issues"
+              href={`${SOURCE_REPO_URL}/-/issues`}
               target="_blank"
               rel="noreferrer"
               className="btn-secondary"
@@ -83,7 +84,7 @@ export default function SupportPage() {
               Configuration recipes and sample .aipr.yml.
             </p>
             <a
-              href="https://github.com/muhammadshehzaib/ai-pr-reviewer#readme"
+              href={`${SOURCE_REPO_URL}#readme`}
               target="_blank"
               rel="noreferrer"
               className="btn-secondary"
