@@ -6,6 +6,8 @@ import { ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BRAND_NAME } from '../config/brand';
 import { codeRetentionFaq } from '../config/privacy';
+import { CLI_NPM_RELEASE } from '../config/cli-release';
+import { LOCAL_REVIEW } from '../config/local-review';
 import styles from './landing.module.css';
 
 interface Faq {
@@ -30,7 +32,7 @@ const FAQS: Faq[] = [
   {
     q: 'Can I review code with Claude Code, Codex or another coding assistant before pushing?',
     href: '/local-review',
-    a: 'Yes. Install the local Pull Pilot CLI and open your project in Claude Code, Codex or another coding assistant. Delegated review supplies file selection and rules while your coding agent reviews with its own model. No separate Pull Pilot provider API key or GitHub App installation is needed. Visit the local review guide for setup. Local reviews do not include hosted repository context discovery, dashboard rules, or GitHub comment delivery.',
+    a: `Yes. ${CLI_NPM_RELEASE.agentSkillsAvailable ? `Run ${CLI_NPM_RELEASE.installCommand}.` : `npm currently provides ${CLI_NPM_RELEASE.version}; install the 1.2.0 archive or build from source using the setup guide for the best agent experience.`} Run ${LOCAL_REVIEW.agentInstallCommand} from your Git project’s root, open a new coding agent session and say “${LOCAL_REVIEW.reviewRequest}”. Agent skills require CLI ${LOCAL_REVIEW.minimumAgentVersion}+; the setup guide also includes a manual fallback for older versions. Your agent uses its own model, with no separate Pull Pilot provider API key or GitHub App installation. Local reviews do not include hosted repository context discovery, dashboard rules, or GitHub comment delivery.`,
   },
   {
     q: 'Do I need my own AI API key?',
@@ -52,7 +54,7 @@ export function FaqAccordion() {
         <span className={styles.label}>FAQ</span>
         <h2 className={styles.title}>Frequently Asked Questions</h2>
         <p className={styles.subtitle}>
-          Everything you need to know about PullPilot AI PR Reviewer and GitHub App integration.
+          Agent skills, local reviews and GitHub App integration.
         </p>
       </div>
 

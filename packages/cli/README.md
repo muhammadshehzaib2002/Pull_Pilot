@@ -1,6 +1,7 @@
 # Pull Pilot CLI
 
-Review local Git changes from your terminal, Claude Code or Codex. The release
+Review local Git changes with your coding agent: install the CLI and agent skills,
+then say **Review my changes with Pull Pilot**. The release
 package includes the review engine and scanner workers; users need Node.js
 20.19+ or 22.12+ and Git, with no backend checkout, database or build step.
 
@@ -8,18 +9,29 @@ package includes the review engine and scanner workers; users need Node.js
 
 ```sh
 npm install -g pullpilot
-pullpilot --version
+pullpilot agents install all
 ```
 
-In Windows PowerShell, use `npm.cmd install -g pullpilot` and
-`pullpilot.cmd --version` when script execution is disabled. Installation needs
-no provider API key. Claude Code/Codex delegated reviews use your agent's model.
+Run the agent setup from your Git project's root, then open the project in your
+coding agent and start a new session. You can replace `all` with `claude`, `codex`,
+`copilot`, `gemini`, `windsurf`, `cursor` or `cline`.
+
+Agent skills require CLI **1.2.0+** (check `pullpilot --version`). If you have an
+older version, upgrade or install the 1.2.0 archive described below. The
+[local setup guide](https://reviewer.shehzaib.com/local-review) lists the current
+npm release, archive options and a manual prompt fallback.
+
+In Windows PowerShell, use `npm.cmd` and `pullpilot.cmd` when script execution
+is disabled. Installation needs no provider API key. Delegated reviews use your
+coding agent's model.
 
 ## Install a release archive instead
 
-Download the `.tgz` archive and `SHA256SUMS` from a published
-[GitLab CLI release](https://gitlab.com/muhammadshehzaib/pull_pilot/-/releases),
-then install the exact downloaded filename. For the 1.2.0 source candidate:
+Download the `.tgz` archive and `SHA256SUMS` from the
+[local setup guide](https://reviewer.shehzaib.com/local-review#install-archive),
+then install the exact downloaded filename. Older archives are also available in
+[GitLab CLI releases](https://gitlab.com/muhammadshehzaib/pull_pilot/-/releases).
+For CLI 1.2.0:
 
 ```sh
 npm install -g ./pullpilot-1.2.0.tgz
@@ -30,7 +42,7 @@ This repository can produce that archive with `npm ci` and `npm run cli:pack`.
 It is written to `dist/releases/` together with its SHA-256 checksum file.
 The release archive does not require publication to npm or a plugin directory.
 Use the [local setup guide](https://reviewer.shehzaib.com/local-review) for the
-delegated-review prompt and installation steps.
+agent setup, short review request and manual prompt fallback.
 
 ## Review with your coding agent
 
@@ -55,8 +67,7 @@ for the Claude Code and Codex plugins.
 
 ## Review with a configured provider
 
-The following investigation/context commands are new in the 1.2.0 source
-candidate. They are not in the published npm 1.1.1 release until 1.2.0 is published.
+CLI 1.2.0 includes these investigation and context commands:
 
 ```sh
 pullpilot config set provider CLAUDE

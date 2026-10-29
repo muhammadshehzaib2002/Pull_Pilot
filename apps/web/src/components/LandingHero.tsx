@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { CLI_NPM_RELEASE } from '../config/cli-release';
+import { LOCAL_REVIEW } from '../config/local-review';
 import { CopyCodeBlock } from './CopyCodeBlock';
 import styles from './landing.module.css';
 
@@ -14,12 +15,12 @@ const VALUE = '#7ab4ff';
 
 /** Illustrative delegated workflow; the coding agent performs the review. */
 const LOG: { tone: 'cmd' | 'run' | 'ok' | 'rule' | 'text' | 'blank'; text: string; value?: string }[] = [
-  { tone: 'cmd', text: 'pullpilot delegate preview' },
-  { tone: 'ok', text: 'Selected local changes ·', value: '3 files' },
-  { tone: 'cmd', text: 'pullpilot delegate rules -- src/auth/token.ts' },
-  { tone: 'ok', text: 'Rules loaded from', value: '.aipr.yml' },
-  { tone: 'cmd', text: 'pullpilot delegate diff -- src/auth/token.ts' },
-  { tone: 'run', text: 'Ask your coding assistant to review the changes' },
+  { tone: 'cmd', text: CLI_NPM_RELEASE.installCommand },
+  { tone: 'cmd', text: LOCAL_REVIEW.agentInstallCommand },
+  { tone: 'blank', text: '' },
+  { tone: 'text', text: 'Open a new session in your coding agent and say:' },
+  { tone: 'text', text: LOCAL_REVIEW.reviewRequest },
+  { tone: 'run', text: 'Your agent selects changes, loads rules and investigates' },
   { tone: 'ok', text: 'Findings appear in your coding agent' },
   { tone: 'blank', text: '' },
   { tone: 'rule', text: '─── src/auth/token.ts:23-26 ───' },
@@ -52,25 +53,28 @@ export function LandingHero() {
       <div className={styles.heroInner}>
         <div className={styles.heroCopy}>
           <div>
-            <span className={styles.agentBadge}>Claude Code + Codex · Local reviews</span>
+            <span className={styles.agentBadge}>Agent skills · Local code review</span>
             <h1 className={styles.heroTitle}>
-              Review code on GitHub or before you push
+              Install Pull Pilot. Just ask your agent.
             </h1>
             <p className={styles.heroText}>
-              Get pull request feedback on GitHub, or review local changes with Claude Code, Codex or another coding assistant using the model you already work with.
+              Add Pull Pilot’s skills to your project, then review before you push with Claude Code, Codex or another coding agent using its own model.
             </p>
           </div>
 
           <div>
-            <CopyCodeBlock label="Install with npm" text={CLI_NPM_RELEASE.installCommand} />
-            <p className={styles.codeLabel}>PowerShell: <code>{CLI_NPM_RELEASE.powershellInstallCommand}</code></p>
+            {!CLI_NPM_RELEASE.agentSkillsAvailable && <p className={styles.heroText}><strong>npm is still on {CLI_NPM_RELEASE.version}.</strong> Agent skills need CLI {LOCAL_REVIEW.minimumAgentVersion}+: <Link href="/local-review#install-archive" className={styles.inlineLink}>install the 1.2.0 archive</Link> or <Link href="/local-review#build-from-source" className={styles.inlineLink}>build from source</Link> first.</p>}
+            <p className={styles.codeLabel}>{CLI_NPM_RELEASE.agentSkillsAvailable ? 'Run in your Git project’s root:' : 'After installing the archive or source build, run in your Git project’s root:'}</p>
+            <CopyCodeBlock label={CLI_NPM_RELEASE.agentSkillsAvailable ? 'Install CLI and agent skills' : 'Install agent skills after CLI 1.2.0'} text={CLI_NPM_RELEASE.agentSkillsAvailable ? `${CLI_NPM_RELEASE.installCommand}\n${LOCAL_REVIEW.agentInstallCommand}` : LOCAL_REVIEW.agentInstallCommand} />
+            <p className={styles.codeLabel}>Then open a new agent session and say: <strong>{LOCAL_REVIEW.reviewRequest}</strong></p>
           </div>
           <div className={styles.heroButtons}>
+            <Link className={`${styles.btnPrimary} ${styles.workflowButton}`} href="/local-review#install-cli">Set up agent review</Link>
             <a className={`${styles.btnGhost} ${styles.workflowButton}`} href="#github-setup">Review GitHub pull requests</a>
           </div>
           <Link className={styles.inlineLink} href="/local-review">Review locally with your coding assistant →</Link>
           <p className={styles.subtitle}>
-            Install with one npm command. No source checkout or Pull Pilot login needed for local review. Delegated reviews use your agent’s model with no separate provider API key.
+            No Pull Pilot login or separate provider API key for delegated review. Your agent needs its normal model access. <Link href="/local-review#install-cli" className={styles.inlineLink}>CLI {LOCAL_REVIEW.minimumAgentVersion}+ required for agent skills.</Link>
           </p>
         </div>
 

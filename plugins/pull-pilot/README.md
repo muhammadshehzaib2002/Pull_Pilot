@@ -2,6 +2,31 @@
 
 Run Pull Pilot reviews on your own machine, before you push, from the coding agent you already use.
 
+## Quick start: install skills, then just ask
+
+Run these commands from the root of the Git project you want reviewed:
+
+```sh
+npm install -g pullpilot
+pullpilot agents install all
+```
+
+Open the project in your coding agent, start a new session, and say:
+
+> Review my changes with Pull Pilot
+
+Use `all` or choose `claude`, `codex`, `copilot`, `gemini`, `windsurf`, `cursor`
+or `cline`. Delegated review uses your agent's model and needs no separate
+Pull Pilot provider API key. For a full-project audit, ask **Audit this project
+with Pull Pilot**.
+
+Agent installation requires CLI **1.2.0+** (`pullpilot --version`). npm currently
+provides **1.1.1**, which lacks `agents install`. Until 1.2.0 is published,
+[install the 1.2.0 archive](https://reviewer.shehzaib.com/local-review#install-archive)
+or [build from the verified source](https://reviewer.shehzaib.com/local-review#build-from-source).
+The guide also includes a manual prompt fallback. In PowerShell, use `npm.cmd`
+and `pullpilot.cmd` if script execution is blocked.
+
 There are two ways to review:
 
 - **Pull Pilot review** (`pullpilot review`): Pull Pilot sends your changes to the AI provider you configure, with the same review rules, security checks and `.aipr.yml` handling as the GitHub App.

@@ -43,10 +43,10 @@ export default function HomePage() {
       <section className={styles.section} style={{ paddingTop: 0 }}>
         <div className={styles.sectionInner}>
           <div className={styles.cta}>
-            <span className={styles.label}>Configure your first review</span>
-            <h2 className={styles.title}>Choose where your next review starts</h2>
+            <span className={styles.label}>Your next review starts with a short request</span>
+            <h2 className={styles.title}>Add the skills. Ask your agent.</h2>
             <p className={styles.subtitle} style={{ color: 'rgba(255,255,255,0.7)' }}>
-              Install the GitHub App for PR feedback, or review before pushing with Claude Code, Codex or another coding assistant. Delegated local review uses your agent’s model; hosted cloud reviews require your own provider key.
+              Install Pull Pilot and your agent’s skills, then say “Review my changes with Pull Pilot”. Delegated local review uses your agent’s model. For automatic GitHub PR feedback, install the GitHub App and configure your provider.
             </p>
             <div className={styles.heroButtons} style={{ justifyContent: 'center' }}>
               <Link href="/local-review#install-cli" className={styles.btnPrimary}>

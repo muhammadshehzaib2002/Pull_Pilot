@@ -24,15 +24,26 @@ and a fresh global installation outside the checkout were verified. Version/help
 delegated file selection and full-project scan groups passed using the registry
 installation, without AI requests. The tarball SHA-256 is
 `7ed5a3356ef964a493657345539dd95c87cf4740c716d97e92fe6e447a427070`.
-The website features copyable `npm install -g pullpilot` commands. Archive
-downloads and source builds are documented here for maintainers rather than
-offered in the website setup flow. This source update still needs the
-normal frontend deployment before it appears on the production website.
+The website features copyable `npm install -g pullpilot` commands. Until npm
+provides the agent-enabled release, it also clearly recommends the checked
+1.2.0 archive or a pinned source build for the best agent experience.
 
-The current **unpublished 1.2.0 candidate** adds all-provider investigation,
+The current **npm-unpublished 1.2.0 candidate** adds `agents install`,
+`delegate review`, packaged agent skills, all-provider investigation,
 `review --investigate`, keyless agent `context` commands and selectable OpenAI
 Responses/Codex API models. npm 1.1.1 remains the verified public release until
 the candidate is separately published and verified. See [investigation](hosted-investigation.md).
+
+On 2026-10-30, the 1.2.0 build, 90 CLI tests, five release-publisher tests,
+the external-install package smoke test and npm publication dry run passed on
+Windows. The archive contains 156 files and is 310,783 bytes. Its SHA-256 is
+`1c0b5da223be1cb274ee643143da96b8b421cd71975be81eccdc4d82d8d6313e`.
+The runtime source is commit `5aac5cdc5d4ddc92b8adb87367e2bd75cc69e74f`;
+the archive also includes the updated installation README. npm authentication
+must be restored before the public write; a successful dry run is not publication.
+The same archive passed a fresh isolated installation on Linux/Node 20.20.2:
+version, installing all agent skills, delegated review groups and reads, and
+full-project scan preparation. Anonymous website downloads matched the checksum.
 
 The last command creates `dist/releases/pullpilot-1.2.0.tgz` and `SHA256SUMS`. The `prepack` hook
 rebuilds the engine from source each time. `files` in `packages/cli/package.json`
@@ -53,6 +64,25 @@ Windows and Linux and uploads each archive as a workflow artifact. Adding that
 workflow does not execute it locally or publish a release.
 
 ## Share without npm publication
+
+### Website archive while npm is behind
+
+The public setup guide links these assets:
+
+- `https://reviewer.shehzaib.com/downloads/pullpilot/pullpilot-1.2.0.tgz`
+- `https://reviewer.shehzaib.com/downloads/pullpilot/SHA256SUMS`
+
+The Nginx downloads location in `deploy/nginx/reviewer.shehzaib.com.conf`
+serves only the designated public directory `/var/www/pullpilot-releases/`,
+independently of the web image. Install the checked archive and its checksum
+there with files readable by Nginx; do not put credentials or private files in
+that directory. Verify `nginx -t`, reload, then download both assets anonymously
+and check the checksum. Never replace a versioned archive with different bytes.
+Existing TLS and proxy settings must be preserved when updating a live config.
+
+The guide also includes commands to build the pinned runtime source and install
+the resulting archive. Both paths unlock `agents install` and `delegate review`
+without npm publication. Neither path publishes an npm package or a GitLab release.
 
 ### GitLab tagged release
 
@@ -108,10 +138,9 @@ repository context discovery or dashboard rules from this packaging change.
 
 ## Publish to npm when ready
 
-The package is now named `pullpilot`, and the executable remains `pullpilot`.
-The old `@aipr/cli` name required ownership of an unverified npm organization.
-The public registry returned 404 for `pullpilot` during preparation; that is
-not a reservation or a guarantee npm will accept the first publication.
+The package is named `pullpilot`, and the executable is `pullpilot`.
+The public registry currently serves 1.1.1. Publishing 1.2.0 requires an npm
+account with write access to this existing package and a valid publishing login.
 
 ### Publish the current candidate (PowerShell)
 
@@ -151,11 +180,16 @@ npm.cmd install -g pullpilot
 pullpilot.cmd --version
 ```
 
-Then update the homepage and local setup guide to lead with
+Then set `CLI_NPM_RELEASE.version` to `1.2.0` and
+`CLI_NPM_RELEASE.agentSkillsAvailable` to `true` in
+`apps/web/src/config/cli-release.ts`, and redeploy the web app. This removes the
+temporary npm warning while retaining archive and source installation options.
+Update the repository and plugin README release notes as well.
+The homepage and local setup guide should lead with
 `npm install -g pullpilot` (PowerShell: `npm.cmd install -g pullpilot`), linking
 https://www.npmjs.com/package/pullpilot in the release documentation. Keep archive
-alternatives in maintainer documentation. Until publication is confirmed, keep the live installation
-instructions pointing at the working archive.
+alternatives available in the local guide. Until publication is confirmed, keep
+the website's source/archive recommendation visible.
 
 If upgrading a global archive installed under the old `@aipr/cli` package
 name, first run `npm.cmd uninstall -g @aipr/cli`, then install `pullpilot`.

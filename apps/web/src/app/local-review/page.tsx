@@ -4,22 +4,20 @@ import { Navbar } from '../../components/Navbar';
 import { Footer } from '../../components/Footer';
 import { CopyCodeBlock } from '../../components/CopyCodeBlock';
 import { absoluteUrl } from '../../config/brand';
-import { CLI_NPM_RELEASE } from '../../config/cli-release';
+import { CLI_ARCHIVE_RELEASE, CLI_NPM_RELEASE } from '../../config/cli-release';
+import { LOCAL_REVIEW } from '../../config/local-review';
 import styles from '../../components/landing.module.css';
 
 export const metadata: Metadata = {
-  title: 'Local review with your coding assistant',
-  description: 'Set up Pull Pilot to review local Git changes before pushing, using Claude Code, Codex, GitHub Copilot, Gemini CLI, Windsurf, Cline or Cursor with no separate Pull Pilot provider API key in delegated mode.',
+  title: 'Install agent skills and review locally',
+  description: 'Install Pull Pilot, run pullpilot agents install all, then ask your coding agent: Review my changes with Pull Pilot. No separate provider API key for delegated review.',
   alternates: { canonical: absoluteUrl('/local-review') },
   openGraph: {
-    title: 'Review locally with your coding assistant',
-    description: 'Install the local CLI and let your coding assistant review with Pull Pilot file selection and rules.',
+    title: 'Install Pull Pilot. Just ask your agent.',
+    description: 'Install the CLI, add agent skills, and say: Review my changes with Pull Pilot. Includes setup instructions and a manual fallback for older CLIs.',
     url: absoluteUrl('/local-review'),
   },
 };
-
-const INSTALL = `${CLI_NPM_RELEASE.installCommand}
-pullpilot --version`;
 
 /** Assistants `agents install all` sets up, and the folder each reads (see docs/agent-integration-checklist.md). */
 const AGENTS = [
@@ -28,9 +26,6 @@ const AGENTS = [
   { name: 'Windsurf', folder: '.agents/skills' }, { name: 'Cline', folder: '.cline/skills' },
   { name: 'Cursor', folder: '.cursor/rules/pullpilot.mdc' },
 ] as const;
-
-const ASK_REVIEW = `Review my changes with Pull Pilot`;
-const ASK_AUDIT = `Audit this project with Pull Pilot`;
 
 const PROMPT = `Use Pull Pilot to review my current Git changes before I push.
 Use pullpilot.cmd in Windows PowerShell; use pullpilot on macOS/Linux.
@@ -63,8 +58,8 @@ export default function LocalReviewPage() {
         <div className={styles.guideBody}>
           <div>
             <p className={styles.label}>Before you push</p>
-            <h1 className={styles.title}>Review locally with your coding assistant</h1>
-            <p>Pull Pilot selects your changes or full project files and supplies review rules. Your coding assistant investigates the code and reviews with its own model.</p>
+            <h1 className={styles.title}>Install Pull Pilot. Just ask your agent.</h1>
+            <p>Install the CLI, add your agent’s skills, then say <strong>{LOCAL_REVIEW.reviewRequest}</strong>. Pull Pilot supplies file selection and review rules; your coding agent investigates and reviews with its own model.</p>
             <p>Works with {AGENTS.map(agent => agent.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</p>
             <p><strong>No separate Pull Pilot provider API key is needed for delegated review.</strong> Your assistant still needs its normal account and model access. This workflow needs no Pull Pilot login or GitHub App installation.</p>
           </div>
@@ -74,9 +69,30 @@ export default function LocalReviewPage() {
               <h2 id="install-cli">1. Install the local CLI</h2>
               <p>With Git and Node.js 20.19+ on the Node 20 line, or Node.js 22.12+ installed, copy the command below and paste it into your terminal.</p>
             </div>
-            <CopyCodeBlock label="Windows PowerShell installation commands" text={`${CLI_NPM_RELEASE.powershellInstallCommand}\npullpilot.cmd --version`} />
-            <CopyCodeBlock label="macOS or Linux installation commands" text={INSTALL} />
+            {!CLI_NPM_RELEASE.agentSkillsAvailable && <p><strong>The best agent experience currently requires the CLI {CLI_ARCHIVE_RELEASE.version} archive or a source build.</strong> npm currently provides {CLI_NPM_RELEASE.version}, which does not include <code>agents install</code> or <code>delegate review</code>. Use the <a href="#install-archive" className={styles.inlineLink}>1.2.0 archive</a> or <a href="#build-from-source" className={styles.inlineLink}>build from source</a> for the steps below.</p>}
+            <details open={CLI_NPM_RELEASE.agentSkillsAvailable}>
+              <summary>Install npm release {CLI_NPM_RELEASE.version}</summary>
+              <CopyCodeBlock label="Install Pull Pilot" text={CLI_NPM_RELEASE.installCommand} />
+              <CopyCodeBlock label="Windows PowerShell installation commands" text={`${CLI_NPM_RELEASE.powershellInstallCommand}\npullpilot.cmd --version`} />
+            </details>
+            <p>Agent skills require CLI {LOCAL_REVIEW.minimumAgentVersion} or newer. Check with <code>pullpilot --version</code>. The <a href="#manual-review" className={styles.inlineLink}>manual prompt fallback</a> is available for older CLIs.</p>
             <p>Use <code>npm.cmd</code> and <code>pullpilot.cmd</code> in PowerShell to avoid blocked <code>.ps1</code> scripts. Local reviews run without PostgreSQL, Redis, or a running Pull Pilot backend.</p>
+            <div id="install-archive">
+              <h3>{CLI_NPM_RELEASE.agentSkillsAvailable ? 'Or install the release archive' : 'Recommended now: install the 1.2.0 archive'}</h3>
+              <p>Download the archive and its checksum, then run the installation command from your download folder. This includes agent skills and the engine; no source checkout or build is needed.</p>
+              <div className={styles.heroButtons}>
+                <a href={CLI_ARCHIVE_RELEASE.archiveUrl} download className={styles.btnPrimary}>Download CLI {CLI_ARCHIVE_RELEASE.version} archive</a>
+                <a href={CLI_ARCHIVE_RELEASE.checksumUrl} className={styles.btnGhost}>SHA-256 checksum</a>
+              </div>
+              <CopyCodeBlock label="Install downloaded archive" text={`${CLI_ARCHIVE_RELEASE.installCommand}\npullpilot --version`} />
+              <CopyCodeBlock label="Install downloaded archive (PowerShell)" text={`${CLI_ARCHIVE_RELEASE.powershellInstallCommand}\npullpilot.cmd --version`} />
+            </div>
+            <details id="build-from-source">
+              <summary>Build CLI {CLI_ARCHIVE_RELEASE.version} from source instead</summary>
+              <p>Clone Pull Pilot into a separate folder, build the archive and install it globally. Then return to the Git project you want reviewed for step 2.</p>
+              <CopyCodeBlock label="Build and install from source" text={LOCAL_REVIEW.sourceBuildCommand} />
+              <p>In PowerShell, replace <code>npm</code> and <code>pullpilot</code> with <code>npm.cmd</code> and <code>pullpilot.cmd</code>. A source build installs locally; it does not publish to npm.</p>
+            </details>
             <details>
               <summary>Upgrading from the old @aipr/cli package?</summary>
               <p>The old package uses the same command name. Remove it first if npm reports that <code>pullpilot</code> already exists, then install the published package.</p>
@@ -86,18 +102,22 @@ export default function LocalReviewPage() {
 
           <section aria-labelledby="open-project" className={styles.step}>
             <div>
-              <h2 id="open-project">2. Add Pull Pilot to your project</h2>
+              <h2 id="open-project">2. Install your agent’s skills</h2>
               <p>From the root of the Git project you want reviewed, run this once. It adds Pull Pilot’s instructions where each assistant looks for them, so your assistant already knows the review steps.</p>
             </div>
-            <CopyCodeBlock label="Add Pull Pilot to your project (PowerShell)" text={'pullpilot.cmd agents install all'} />
-            <CopyCodeBlock label="Add Pull Pilot to your project (macOS or Linux)" text={'pullpilot agents install all'} />
-            <div className={styles.tableWrap}>
+            <CopyCodeBlock label="Install agent skills" text={LOCAL_REVIEW.agentInstallCommand} />
+            <p>Install for every supported agent with <code>all</code>, or choose one: <code>pullpilot agents install claude</code>, <code>codex</code>, <code>copilot</code>, <code>gemini</code>, <code>windsurf</code>, <code>cursor</code> or <code>cline</code>. In PowerShell use:</p>
+            <CopyCodeBlock label="Install agent skills (PowerShell)" text={LOCAL_REVIEW.powershellAgentInstallCommand} />
+            <details>
+              <summary>Where does my agent find Pull Pilot?</summary>
+              <div className={styles.tableWrap}>
               <table className={styles.table} aria-label="Supported coding assistants">
                 <thead><tr><th scope="col">Assistant</th><th scope="col">Reads Pull Pilot from</th></tr></thead>
                 <tbody>{AGENTS.map(agent => <tr key={agent.name}><td>{agent.name}</td><td><code>{agent.folder}</code></td></tr>)}</tbody>
               </table>
-            </div>
-            <p>Only Pull Pilot’s own files are written. Add <code>--dry-run</code> to see them first, or name one assistant instead of <code>all</code>, for example <code>agents install copilot</code>. You can add a <code>.aipr.yml</code> file to your project for guidelines and ignored paths.</p>
+              </div>
+            </details>
+            <p>Only Pull Pilot’s own files are written. Add <code>--dry-run</code> to see them first. You can add a <code>.aipr.yml</code> file to your project for guidelines and ignored paths.</p>
           </section>
 
           <section aria-labelledby="request-review" className={styles.step}>
@@ -105,11 +125,11 @@ export default function LocalReviewPage() {
               <h2 id="request-review">3. Ask your assistant to review</h2>
               <p>Start a new session in your coding assistant, with terminal access enabled for your project, and ask:</p>
             </div>
-            <CopyCodeBlock label="Review request" text={ASK_REVIEW} />
+            <CopyCodeBlock label="Review request" text={LOCAL_REVIEW.reviewRequest} />
             <p>Default review scope includes staged, unstaged, and untracked changes. You can also ask it to review one commit, or this branch against <code>main</code>.</p>
-            <details>
-              <summary>Does your CLI say “agents” is an unknown command?</summary>
-              <p>Your CLI is older than 1.2.0. Paste this prompt into your coding assistant instead.</p>
+            <details id="manual-review">
+              <summary>Manual fallback: older CLI or agent skills unavailable</summary>
+              <p>If <code>agents</code> is an unknown command or your agent cannot load project skills, use this longer prompt instead. It works with the older delegated commands; it is only needed when the short request above is unavailable.</p>
               <CopyCodeBlock label="Delegated review prompt" text={PROMPT} />
             </details>
           </section>
@@ -119,7 +139,7 @@ export default function LocalReviewPage() {
               <h2 id="full-project-scan">Audit the whole project, including unchanged files</h2>
               <p>After step 2, ask your coding assistant to review each selected source group with its full-file rules:</p>
             </div>
-            <CopyCodeBlock label="Audit request" text={ASK_AUDIT} />
+            <CopyCodeBlock label="Audit request" text={LOCAL_REVIEW.auditRequest} />
             <details>
               <summary>Using a CLI older than 1.2.0?</summary>
               <CopyCodeBlock label="Full-project audit prompt" text={SCAN_PROMPT} />

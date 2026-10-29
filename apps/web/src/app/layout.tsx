@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     template: `%s | ${BRAND_NAME}`,
   },
   description:
-    "Review GitHub pull requests or local changes with Claude Code or Codex. Delegated local review uses your agent’s model; hosted reviews require a cloud API key or configured Ollama server.",
+    "Install Pull Pilot and your coding agent’s skills, then ask: Review my changes with Pull Pilot. Review locally with your agent’s model or connect GitHub for PR feedback.",
   keywords: [
     "AI PR reviewer",
     "CodeRabbit alternative",
@@ -73,7 +73,7 @@ export const metadata: Metadata = {
     siteName: `${BRAND_NAME} AI PR Reviewer`,
     title: `${BRAND_NAME} | AI PR Reviewer | ${BRAND_TAGLINE}`,
     description:
-      "Review on GitHub or before pushing with Claude Code or Codex. Delegated local review needs no separate Pull Pilot provider API key.",
+      "Install Pull Pilot, add agent skills, and say: Review my changes with Pull Pilot. Delegated local review uses your agent’s model with no separate provider API key.",
     images: [
       {
         url: LOGO_PATH,
@@ -87,7 +87,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${BRAND_NAME} | AI PR Reviewer | ${BRAND_TAGLINE}`,
     description:
-      "AI-assisted GitHub and local reviews with Claude Code or Codex. Choose your workflow and verify the findings.",
+      "Install Pull Pilot and agent skills, then just ask your coding agent to review your changes before pushing. GitHub PR reviews are also available.",
     images: [LOGO_PATH],
     creator: `@${TWITTER_HANDLE}`,
   },

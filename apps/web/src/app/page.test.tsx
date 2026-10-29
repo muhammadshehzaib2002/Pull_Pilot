@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 vi.mock('../lib/useAuth', () => ({ useAuth: () => ({ user: null, loading: false }) }));
 import HomePage from './page';
 import { AI_PROVIDERS } from '../config/ai-providers';
-import { CLI_NPM_RELEASE } from '../config/cli-release';
+import { CLI_ARCHIVE_RELEASE, CLI_NPM_RELEASE } from '../config/cli-release';
+import { LOCAL_REVIEW } from '../config/local-review';
 
 describe('public product claims', () => {
   it('shows supported providers and required setup without fabricated endorsements or guarantees', () => {
@@ -26,8 +27,11 @@ describe('public product claims', () => {
     expect(highlights.textContent).toContain(`${AI_PROVIDERS.length}AI providers`);
     expect(highlights.textContent).not.toMatch(/users|downloads|tasks|\d+K\+|\d+M\+/i);
   });
-  it('offers a hosted review path and a public local setup path', () => {
+  it('leads with agent installation and a short request while offering hosted review', async () => {
+    const user = userEvent.setup();
     const { container } = render(<HomePage />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Install Pull Pilot. Just ask your agent.' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Set up agent review' })).toHaveAttribute('href', '/local-review#install-cli');
     expect(screen.getByRole('link', { name: 'Review GitHub pull requests' })).toHaveAttribute('href', '#github-setup');
     expect(container.querySelector('#github-setup')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Review locally with your coding assistant/ })).toHaveAttribute('href', '/local-review');
@@ -36,7 +40,15 @@ describe('public product claims', () => {
     expect(installs.length).toBeGreaterThan(1);
     for (const link of installs) expect(['/local-review#install-cli', '#local-review-install']).toContain(link.getAttribute('href'));
     expect(container.querySelector('#local-review-install')).toBeInTheDocument();
-    expect(screen.getByText(`${CLI_NPM_RELEASE.installCommand} pullpilot --version`)).toBeInTheDocument();
+    const quickStart = within(container.querySelector<HTMLElement>('#local-review-install')!);
+    for (const [label, text] of [
+      ['1. Install Pull Pilot', CLI_NPM_RELEASE.agentSkillsAvailable ? CLI_NPM_RELEASE.installCommand : CLI_ARCHIVE_RELEASE.installCommand],
+      ['2. Install agent skills', LOCAL_REVIEW.agentInstallCommand],
+      ['3. Ask your agent', LOCAL_REVIEW.reviewRequest],
+    ]) {
+      await user.click(quickStart.getByRole('button', { name: `Copy ${label}` }));
+      expect(await navigator.clipboard.readText()).toBe(text);
+    }
     expect(container.querySelector('a[href*="/downloads/"], a[href$=".tgz"]')).toBeNull();
     expect(screen.getAllByRole('link', { name: 'Set up local review' }).length).toBeGreaterThan(0);
     expect(screen.getByText(/Local reviews do not include hosted repository context discovery/)).toBeInTheDocument();

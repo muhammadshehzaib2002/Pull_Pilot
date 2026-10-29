@@ -408,6 +408,15 @@
   line-height: 22px;
 }
 
+.quickStartSteps {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 20px 0;
+  padding: 0;
+  list-style: none;
+}
+
 .heroText {
   margin-top: 16px;
   color: var(--text-muted);

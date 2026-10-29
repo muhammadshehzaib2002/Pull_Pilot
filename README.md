@@ -1,26 +1,38 @@
 # AI PR Reviewer
 
-An AI-powered GitHub Pull Request reviewer. Connect a repo, drop in an AI API key, and every PR (or push) gets reviewed automatically — with inline comments posted back to GitHub and a real-time dashboard streaming progress.
+Review before you push with the coding agent you already use. Install Pull Pilot,
+add its agent skills to your Git project, then just ask for a review. Pull Pilot
+supplies file selection and rules; your agent investigates and reports findings.
 
 Supports **OpenAI**, **Google Gemini**, **Anthropic Claude**, **xAI Grok**, **Groq**, **DeepSeek**, and operator-configured **Ollama** out of the box.
 
-**Review before pushing:** install [Pull Pilot from npm](https://www.npmjs.com/package/pullpilot),
-then follow the [local setup guide](https://reviewer.shehzaib.com/local-review).
+**Get started:** install [Pull Pilot from npm](https://www.npmjs.com/package/pullpilot)
+and run the agent setup from your Git project's root:
 
 ```sh
 npm install -g pullpilot
-pullpilot --version
+pullpilot agents install all
 ```
 
-In Windows PowerShell, use `npm.cmd install -g pullpilot` and `pullpilot.cmd --version`.
-Delegated review uses Claude Code or Codex with no separate Pull Pilot provider
-API key. No backend checkout, database or build is needed to install the CLI.
-The verified [v1.1.0 archive](https://gitlab.com/muhammadshehzaib/pull_pilot/-/releases/cli-v1.1.0)
-remains available as an alternative.
-Use `pullpilot scan . --format json` to prepare a full-project audit, including
-unchanged files. Your coding agent reads each bounded source group and performs
-the review; the CLI reports selected and skipped files without claiming they
-were reviewed. In Windows PowerShell use `pullpilot.cmd`.
+Open your project in your coding agent, start a new session, and say:
+
+> Review my changes with Pull Pilot
+
+Use `all` or a specific agent: `claude`, `codex`, `copilot`, `gemini`, `windsurf`,
+`cursor` or `cline`. To audit unchanged files too, ask **Audit this project with
+Pull Pilot**. In Windows PowerShell, use `npm.cmd` and `pullpilot.cmd` if script
+execution is blocked.
+
+Agent installation requires CLI **1.2.0+** (`pullpilot --version`). npm currently
+provides **1.1.1**, which lacks `agents install`; until 1.2.0 is published,
+[install the 1.2.0 archive](https://reviewer.shehzaib.com/local-review#install-archive)
+or [build from the verified source](https://reviewer.shehzaib.com/local-review#build-from-source).
+The guide also keeps a manual prompt fallback for older CLIs.
+Delegated review uses your agent's model with no separate Pull Pilot provider API
+key. No backend checkout, database or build is needed for the npm CLI.
+
+For automatic GitHub PR reviews, connect a repository, configure your AI provider,
+and install the GitHub App. Findings appear as inline comments and in the dashboard.
 
 **Results so far, in one page:** [benchmark results](docs/benchmark-results.md).
 
