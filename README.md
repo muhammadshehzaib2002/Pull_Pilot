@@ -23,11 +23,10 @@ Use `all` or a specific agent: `claude`, `codex`, `copilot`, `gemini`, `windsurf
 Pull Pilot**. In Windows PowerShell, use `npm.cmd` and `pullpilot.cmd` if script
 execution is blocked.
 
-Agent installation requires CLI **1.2.0+** (`pullpilot --version`). npm currently
-provides **1.1.1**, which lacks `agents install`; until 1.2.0 is published,
-[install the 1.2.0 archive](https://reviewer.shehzaib.com/local-review#install-archive)
-or [build from the verified source](https://reviewer.shehzaib.com/local-review#build-from-source).
-The guide also keeps a manual prompt fallback for older CLIs.
+Agent installation requires CLI **1.2.0+** (`pullpilot --version`).
+**1.2.0 is available from npm** with `agents install` and `delegate review`.
+The [local setup guide](https://reviewer.shehzaib.com/local-review) also offers
+the checked archive, a pinned source build and a manual prompt fallback for older CLIs.
 Delegated review uses your agent's model with no separate Pull Pilot provider API
 key. No backend checkout, database or build is needed for the npm CLI.
 

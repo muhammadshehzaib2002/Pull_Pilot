@@ -20,11 +20,11 @@ or `cline`. Delegated review uses your agent's model and needs no separate
 Pull Pilot provider API key. For a full-project audit, ask **Audit this project
 with Pull Pilot**.
 
-Agent installation requires CLI **1.2.0+** (`pullpilot --version`). npm currently
-provides **1.1.1**, which lacks `agents install`. Until 1.2.0 is published,
-[install the 1.2.0 archive](https://reviewer.shehzaib.com/local-review#install-archive)
-or [build from the verified source](https://reviewer.shehzaib.com/local-review#build-from-source).
-The guide also includes a manual prompt fallback. In PowerShell, use `npm.cmd`
+Agent installation requires CLI **1.2.0+** (`pullpilot --version`).
+**1.2.0 is available from npm** with the agent setup commands.
+The [local setup guide](https://reviewer.shehzaib.com/local-review) also offers
+the checked archive, a pinned source build and a manual prompt fallback.
+In PowerShell, use `npm.cmd`
 and `pullpilot.cmd` if script execution is blocked.
 
 There are two ways to review:
@@ -112,8 +112,8 @@ Review this branch against main with Pull Pilot
 Audit this project with Pull Pilot
 ```
 
-`agents install` and `delegate review` need CLI 1.2.0. npm still has 1.1.1, so
-until 1.2.0 is published, build and install the archive from source (see step 1).
+`agents install` and `delegate review` need CLI 1.2.0 or newer. Upgrade an older
+installation with `npm install -g pullpilot`, then check `pullpilot --version`.
 
 ### Claude Code plugin
 

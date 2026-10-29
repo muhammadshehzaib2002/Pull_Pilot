@@ -16,7 +16,7 @@ Tick items off as they land.
 Main friction: delegated review needs a long prompt pasted into Claude Code or Codex.
 
 - [x] Make the agent skills/plugins (`.claude-plugin`, `.agents/plugins`) installable, so the agent knows the `pullpilot delegate` commands without a long prompt.
-  `pullpilot agents install` shipped in 6e4eb03; docs and the website's local-review page now lead with it (old prompt kept as a fallback for CLIs before 1.2.0), and source links point at GitLab. Still open: publish CLI 1.2.0 to npm — until then `npm install -g pullpilot` gives 1.1.1, which lacks `agents install`.
+  `pullpilot agents install` shipped in 6e4eb03; docs and the website's local-review page now lead with it (old prompt kept as a fallback for CLIs before 1.2.0), and source links point at GitLab. CLI 1.2.0 was published to npm on 2026-10-30; the public `latest` tag, archive integrity and a fresh registry installation were verified.
 - [x] One command that does the heavy lifting (`pullpilot review` or `pullpilot delegate review`) — prints a short ready-to-paste instruction, or works directly with the installed skill.
   `pullpilot delegate review` shipped in 6e4eb03 and ends with the one-line request for the installed skill.
 - [x] More readable preview output: clear file groups, estimated tokens, why files were skipped.
