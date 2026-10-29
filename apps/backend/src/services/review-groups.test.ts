@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { contextForReviewGroup, explainReviewGroup, otherChangesForGroup, planReviewGroups, reviewGroupLimits } from './review-groups';
+import { contextForReviewGroup, explainReviewGroup, otherChangesForGroup, planReviewGroups, planSourceGroups, reviewGroupLimits } from './review-groups';
 import { contextPromptBundle, type ReviewContext } from './ai/context-prompt';
 const diff = (path: string, source = 'export const value = 2;') =>
   `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -1 +1 @@\n-export const value = 1;\n+${source}`;
@@ -94,6 +94,33 @@ describe('explaining a review group', () => {
   });
   it('gives no folder for a single-file group', () => {
     expect(explainReviewGroup(one(diff('src/a.ts'))).folder).toBeUndefined();
+  });
+});
+
+describe('whole-file audit groups', () => {
+  const file = (path: string, content = 'export const value = 1;\n') => ({ path, content, bytes: Buffer.byteLength(content) });
+  const limit = { maxFiles: 2, maxBytes: 64 * 1024 };
+  it('puts a file with what it imports, across folders, ahead of an alphabetical neighbour', () => {
+    const groups = planSourceGroups([file('src/a.ts'), file('src/routes/pay.ts', "import { pay } from '../services/payment';\n"),
+      file('src/services/payment.ts'), file('src/routes/z.ts')], limit);
+    const pay = groups.find(group => group.paths.includes('src/routes/pay.ts'))!;
+    expect(pay.paths).toEqual(['src/routes/pay.ts', 'src/services/payment.ts']);
+    expect(pay.links.imports).toEqual([['src/routes/pay.ts', 'src/services/payment.ts']]);
+  });
+  it('keeps code with its test even when another file sorts between them', () => {
+    const groups = planSourceGroups([file('lib/main.cjs'), file('lib/delegate.cjs'), file('lib/main.test.cjs')], limit);
+    expect(groups.find(group => group.paths.includes('lib/main.cjs'))!.paths).toEqual(['lib/main.cjs', 'lib/main.test.cjs']);
+  });
+  it('places every file exactly once within the file and byte limits, in a stable order', () => {
+    const files = Array.from({ length: 25 }, (_, i) => file(`d${i % 4}/f${i}.ts`, 'x'.repeat(10 + i * 40)));
+    const groups = planSourceGroups(files, { maxFiles: 6, maxBytes: 2000 });
+    expect(groups.flatMap(group => group.paths).sort()).toEqual(files.map(f => f.path).sort());
+    expect(groups.every(group => group.paths.length <= 6 && group.bytes <= 2000)).toBe(true);
+    expect(planSourceGroups([...files].reverse(), { maxFiles: 6, maxBytes: 2000 })).toEqual(groups);
+  });
+  it('reports a shared folder and no links for unrelated files', () => {
+    expect(planSourceGroups([file('src/a.ts'), file('src/b.ts')], limit)[0].links).toEqual({ imports: [], tests: [], moves: [], folder: 'src' });
+    expect(planSourceGroups([file('docs/a.md'), file('lib/b.ts')], limit)[0].links).toEqual({ imports: [], tests: [], moves: [] });
   });
 });
 

@@ -20,8 +20,9 @@ Main friction: delegated review needs a long prompt pasted into Claude Code or C
 - [x] One command that does the heavy lifting (`pullpilot review` or `pullpilot delegate review`) — prints a short ready-to-paste instruction, or works directly with the installed skill.
   `pullpilot delegate review` shipped in 6e4eb03 and ends with the one-line request for the installed skill.
 - [x] More readable preview output: clear file groups, estimated tokens, why files were skipped.
-  `delegate review` text now numbers groups, lists one file per line, gives each group its own reason and plain skip reasons; JSON keeps full IDs and codes. `scan` text still uses the old layout (item below).
-- [ ] Smoother `pullpilot scan .` and full-project audit: progress indicators, clearer grouping explanations.
+  `delegate review` text now numbers groups, lists one file per line, gives each group its own reason and plain skip reasons; JSON keeps full IDs and codes.
+- [x] Smoother `pullpilot scan .` and full-project audit: progress indicators, clearer grouping explanations.
+  Progress already existed. Scan now groups files with what they import and code with its test (this repo: 293 → 164 groups), and uses the same readable layout.
 - [ ] `--json` and `--markdown` report modes the agent can consume and present.
 - [ ] Clean support for more coding agents (Cursor rules, Cline, etc.).
 

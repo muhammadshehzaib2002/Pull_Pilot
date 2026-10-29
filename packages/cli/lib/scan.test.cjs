@@ -34,6 +34,24 @@ test('full scan includes unchanged and untracked files, with pending coverage an
   assert.deepEqual(JSON.parse(alias.out).files.map(file => file.path), ['src/app.js', 'src/app.test.js']);
 });
 
+test('scan groups files with what they import and code with its test, and prints a readable plan', async t => {
+  // Seven files so a folder-only grouping would split the caller from its dependency.
+  const dir = makeRepo(t, { 'src/routes/pay.js': "const { pay } = require('../services/payment');\n",
+    'src/services/payment.js': 'module.exports.pay = () => 1;\n', 'src/services/payment.test.js': "require('./payment');\n",
+    ...Object.fromEntries(['a', 'b', 'c', 'd'].map(n => [`src/routes/${n}.js`, `module.exports = '${n}';\n`])), '.env': 'SECRET_FIXTURE=x\n' });
+  const manifest = JSON.parse((await cli(t, dir, ['scan', '.', '--json'])).out);
+  const pay = manifest.groups.find(group => group.paths.includes('src/routes/pay.js'));
+  assert.ok(pay.paths.includes('src/services/payment.js'), 'caller and dependency share a group');
+  const service = manifest.groups.find(group => group.paths.includes('src/services/payment.js'));
+  assert.ok(service.paths.includes('src/services/payment.test.js'), 'code and its test share a group');
+  assert.match(pay.reason, /pay\.js uses payment\.js/);
+  assert.ok(manifest.files.filter(file => file.status === 'PENDING').every(file => manifest.groups.some(g => g.id === file.groupId && g.paths.includes(file.path))));
+  const text = (await cli(t, dir, ['scan', '.'])).out;
+  assert.match(text, /^Group 1 · \d+ files? · ~\d+ tokens$/m); assert.doesNotMatch(text, /g_[0-9a-f]{64}/);
+  assert.match(text, /^  - src\/routes\/pay\.js$/m); assert.match(text, /^  - \.env — may hold passwords or keys/m);
+  assert.match(text, /Audit this project with Pull Pilot/);
+});
+
 test('scope works from subdirectories and as an explicit file path', async t => {
   const dir = makeRepo(t, { 'src/app.js': 'x\n', 'other.py': 'y\n' });
   const nested = await cli(t, path.join(dir, 'src'), ['scan', '--format', 'json']);

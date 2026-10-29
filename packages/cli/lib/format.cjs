@@ -23,6 +23,45 @@ const SKIP_LABELS = {
 /** Plain words for a skip code; unknown codes are shown as-is. */
 const skipLabel = code => SKIP_LABELS[code] ?? oneLine(code);
 
+/** Plain paths stay bare; anything with spaces or control characters is quoted. */
+const show = p => /^[\w./@+-]+$/.test(p) ? p : JSON.stringify(p);
+const isTest = p => /(?:^|\/)(?:__tests__|tests?)\/|\.(?:test|spec)\.[^./]+$/.test(p);
+
+/** One sentence on why a group's files sit together, from the planner's own links. */
+function whyGrouped(links, paths) {
+  if (paths.length === 1) return 'One file on its own.';
+  // Full paths are listed under the reason, so name files briefly unless two share a name.
+  const base = p => p.slice(p.lastIndexOf('/') + 1);
+  const name = p => show(paths.filter(other => base(other) === base(p)).length > 1 ? p : base(p));
+  const linked = new Set(), parts = [];
+  for (const [from, to] of links.imports) { parts.push(`${name(from)} uses ${name(to)}`); linked.add(from).add(to); }
+  for (const [a, b] of links.tests) {
+    const [code, test] = isTest(a) && !isTest(b) ? [b, a] : [a, b];
+    parts.push(isTest(test) && !isTest(code) ? `${name(code)} with its test ${name(test)}` : `${name(a)} and ${name(b)} share a name`);
+    linked.add(a).add(b);
+  }
+  for (const [from, to] of links.moves) { parts.push(`${show(from)} moved to ${show(to)}`); linked.add(from).add(to); }
+  const unique = [...new Set(parts)];
+  const shown = unique.slice(0, 2).join('; ') + (unique.length > 2 ? `; and ${unique.length - 2} more links` : '');
+  const rest = paths.filter(p => !linked.has(p)).length;
+  if (links.folder) return unique.length ? `All in ${show(links.folder + '/')}: ${shown}.` : `All in ${show(links.folder + '/')}.`;
+  if (!unique.length) return 'Not linked to each other. They share spare room so you get fewer groups.';
+  return `${shown}${rest ? `. The other ${rest === 1 ? 'file shares' : `${rest} files share`} spare room` : ''}.`;
+}
+
+const tokens = n => n >= 1000 ? `~${(n / 1000).toFixed(1).replace(/\.0$/, '')}k tokens` : `~${n} tokens`;
+const count = n => `${n} file${n === 1 ? '' : 's'}`;
+
+/** Readable plan body shared by delegate review and scan: summary, numbered groups, plain skip reasons. */
+function planLines(payload) {
+  const skipped = payload.files.filter(f => f.status === 'SKIPPED');
+  return [`${count(payload.coverage.pending)} to review in ${payload.groups.length} group${payload.groups.length === 1 ? '' : 's'} (${tokens(payload.estimatedSourceTokens)}), ${payload.coverage.skipped} skipped.`,
+    'Token counts are rough (source size / 4) and leave out rules and context.', '', ...payload.groups.flatMap((g, i) => [
+      `Group ${i + 1} · ${count(g.paths.length)} · ${tokens(g.estimatedSourceTokens)}`,
+      `  Why: ${g.reason}`, ...g.paths.map(p => `  - ${show(p)}`), '',
+    ]), ...(skipped.length ? [`Skipped ${count(skipped.length)}:`, ...skipped.map(f => `  - ${show(f.path)} — ${skipLabel(f.reason)}`), ''] : [])];
+}
+
 function formatText({ collected, result, provider, model, rulesFile }) {
   const lines = [];
   const reviewed = result.coverage ? result.coverage.files.filter(f => f.status === 'REVIEWED').length : 0;
@@ -84,4 +123,4 @@ function formatMarkdown(payload) {
     ...formatText(payload).split('\n').filter(line => /^(Coverage:|Investigation:|Finding check:|Additional search:|Risk:)/.test(line)).map(cell), ''].join('\n');
 }
 
-module.exports = { describeTarget, oneLine, skipLabel, formatText, formatJson, formatMarkdown };
+module.exports = { describeTarget, oneLine, skipLabel, whyGrouped, planLines, formatText, formatJson, formatMarkdown };

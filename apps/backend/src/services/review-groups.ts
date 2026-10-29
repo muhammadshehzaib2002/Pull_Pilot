@@ -108,6 +108,61 @@ export function explainReviewGroup(group: ReviewGroup): ReviewGroupLinks {
   return { imports, tests, moves, ...(group.paths.length > 1 && folders.size === 1 ? { folder: [...folders][0] } : {}) };
 }
 
+export interface SourceGroup { paths: string[]; bytes: number; links: ReviewGroupLinks }
+/** Whole-file groups for audits: same link rules as the diff planner, indexed so 2,000 files stay fast. */
+export function planSourceGroups(files: Array<{ path: string; content: string; bytes: number }>,
+  limits: { maxFiles: number; maxBytes: number }): SourceGroup[] {
+  const sorted = [...files].sort((a, b) => compare(a.path, b.path));
+  const size = new Map(sorted.map(file => [file.path, file.bytes]));
+  const index = new Map(sorted.map(file => [file.path, file.path]));
+  const parsed = new Map(sorted.map(file => [file.path, inspectFileImports(file.content, file.path)]));
+  const imports: Array<[string, string]> = [];
+  const neighbours = new Map<string, Set<string>>(sorted.map(file => [file.path, new Set()]));
+  for (const file of sorted) for (const specifier of parsed.get(file.path)!.specifiers) {
+    for (const resolved of resolveContextImport(specifier, file.path, index, null, parsed).paths) {
+      if (!resolved || resolved === file.path || !index.has(resolved)) continue;
+      imports.push([file.path, resolved]); neighbours.get(file.path)!.add(resolved); neighbours.get(resolved)!.add(file.path);
+    }
+  }
+  const bucket = <K>(key: (path: string) => K) => {
+    const map = new Map<K, string[]>();
+    for (const { path } of sorted) map.set(key(path), [...(map.get(key(path)) ?? []), path]);
+    return (path: string) => map.get(key(path))!;
+  };
+  const named = bucket(path => scope(path) + '\0' + stem(path)), folder = bucket(path => posix.dirname(path));
+  const remaining = new Set(sorted.map(file => file.path));
+  const relation = (a: string, b: string) => neighbours.get(a)!.has(b) ? 100 : named(a).includes(b) ? 80 : posix.dirname(a) === posix.dirname(b) ? 10 : 0;
+  const strength = (path: string) => [...neighbours.get(path)!].some(p => remaining.has(p)) ? 100
+    : named(path).some(p => p !== path && remaining.has(p)) ? 80 : folder(path).some(p => p !== path && remaining.has(p)) ? 10 : 0;
+  const groups: SourceGroup[] = [];
+  while (remaining.size) {
+    // Same seed and growth order as planReviewGroups; ties go to the earliest path.
+    let seed = '', strongest = -1;
+    for (const path of remaining) { const value = strength(path); if (value > strongest) { seed = path; strongest = value; } if (value === 100) break; }
+    const members = [seed]; remaining.delete(seed);
+    let bytes = size.get(seed)!;
+    while (members.length < limits.maxFiles) {
+      const near = new Set(members.flatMap(member => [...neighbours.get(member)!, ...named(member), ...folder(member)]).filter(p => remaining.has(p)));
+      let best = '', score = -1;
+      for (const path of [...near].sort(compare)) {
+        if (bytes + size.get(path)! > limits.maxBytes) continue;
+        const value = Math.max(...members.map(member => relation(member, path)));
+        if (value > score) { best = path; score = value; }
+      }
+      if (!best) for (const path of remaining) if (bytes + size.get(path)! <= limits.maxBytes) { best = path; break; }
+      if (!best) break;
+      members.push(best); remaining.delete(best); bytes += size.get(best)!;
+    }
+    members.sort(compare);
+    const inGroup = new Set(members), folders = new Set(members.map(path => posix.dirname(path)));
+    const tests: Array<[string, string]> = [];
+    for (const [i, a] of members.entries()) for (const b of members.slice(i + 1)) if (named(a).includes(b)) tests.push([a, b]);
+    groups.push({ paths: members, bytes, links: { imports: imports.filter(([a, b]) => inGroup.has(a) && inGroup.has(b)), tests, moves: [],
+      ...(members.length > 1 && folders.size === 1 ? { folder: [...folders][0] } : {}) } });
+  }
+  return groups.sort((a, b) => compare(a.paths[0], b.paths[0]));
+}
+
 /** Heuristics choose neighbors; file membership and complete diffs are hard constraints. */
 export function planReviewGroups(diff: string, ignoredFiles: string[] = [], context?: ReviewContext,
   limits = reviewGroupLimits()): ReviewGroupPlan {

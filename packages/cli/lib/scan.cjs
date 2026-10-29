@@ -107,27 +107,21 @@ function plan({ backend, root, cwd, target = '.', aiprConfig, rulesFile, env = p
   const discovery = require('./discovery.cjs').discover({ backend, root, aiprConfig, env });
   const configHash = hash(JSON.stringify({ aiprConfig, mode: rolloutMode(env), conventions: discovery?.rules.map(rule => rule.id) ?? null,
     allowlist: env.REVIEW_RULE_PACKS_REPOSITORIES || '', version: require('../package.json').version }));
-  const groups = [];
-  let current = [], bytes = 0;
-  const finish = () => {
-    if (!current.length) return;
-    const paths = current.map(file => file.path);
-    const id = 'g_' + hash(JSON.stringify({ configHash, files: current.map(file => [file.path, file.sha256]) }));
+  const { planSourceGroups } = backend('services/review-groups.js');
+  const { whyGrouped } = require('./format.cjs');
+  const pendingFiles = new Map(collected.files.filter(file => file.status === 'PENDING').map(file => [file.path, file]));
+  // Files that import each other, and code with its test, share a group; spare room is filled after that.
+  const planned = planSourceGroups([...pendingFiles.keys()].map(relative => { const file = collected.selected.get(relative);
+    return { path: relative, content: file.content, bytes: Buffer.byteLength(file.source, 'utf8') }; }),
+  { maxFiles: limits.maxGroupFiles, maxBytes: limits.maxGroupBytes });
+  const groups = planned.map(({ paths, bytes, links }) => {
+    const id = 'g_' + hash(JSON.stringify({ configHash, files: paths.map(relative => [relative, pendingFiles.get(relative).sha256]) }));
     const resolved = resolveRules(paths, aiprConfig.guidelines, aiprConfig.review_rules, [], rolloutMode(env));
-    groups.push({ id, paths, sourceBytes: bytes, estimatedSourceTokens: Math.ceil(bytes / 4),
-      reason: `Same directory ${JSON.stringify(path.posix.dirname(paths[0]))}; bounded to ${limits.maxGroupFiles} files / ${limits.maxGroupBytes} numbered-source bytes. Adjacent files are not proof of a dependency.`,
+    for (const relative of paths) pendingFiles.get(relative).groupId = id;
+    return { id, paths, sourceBytes: bytes, estimatedSourceTokens: Math.ceil(bytes / 4), reason: whyGrouped(links, paths),
       readCommand: ['pullpilot', 'scan', collected.scope, '--group', id, '--json'],
-      packIds: [...new Set(resolved.files.flatMap(file => file.packIds))] });
-    for (const file of current) file.groupId = id;
-    current = []; bytes = 0;
-  };
-  for (const file of collected.files.filter(file => file.status === 'PENDING')) {
-    const size = Buffer.byteLength(collected.selected.get(file.path).source, 'utf8');
-    if (current.length && (current.length >= limits.maxGroupFiles || bytes + size > limits.maxGroupBytes ||
-      path.posix.dirname(current[0].path) !== path.posix.dirname(file.path))) finish();
-    current.push(file); bytes += size;
-  }
-  finish();
+      packIds: [...new Set(resolved.files.flatMap(file => file.packIds))] };
+  });
   const pending = collected.selected.size, skipped = collected.files.length - pending;
   onProgress({ phase: 'Audit preparation complete (not reviewed)', processed: pending, total: collected.files.length, groups: groups.length });
   return { manifest: { schemaVersion: 1, mode: 'scan', execution: 'DELEGATED', status: 'READY_FOR_AGENT', scope: collected.scope,
@@ -182,16 +176,13 @@ function group({ manifest, selected, backend, aiprConfig, env, id, discovery = n
 function formatText(payload) {
   if (payload.group) return [payload.rules, ...payload.files.map(file =>
     `\nFILE ${JSON.stringify(file.path)} (SHA-256 ${file.sha256}; original line numbers)\n${file.numberedSource}\nEND FILE ${JSON.stringify(file.path)}`)].join('\n') + '\n';
-  const { coverage } = payload;
   return [`Pull Pilot full-project scan · ${payload.scope} · delegated to Claude Code / Codex`,
     'Preparation only: your coding agent performs the audit. No separate provider API key is needed.',
-    `${coverage.pending} files pending review, ${coverage.skipped} skipped, ${payload.groups.length} groups.`,
     payload.conventions?.disabled ? 'Project conventions: discovery is off.'
       : `Project conventions: ${payload.conventions?.learned ?? 0} learned from docs, code and history${payload.conventions?.incomplete ? ' (partial)' : ''}; see pullpilot rules discover.`,
-    `Estimated source tokens: ~${payload.estimatedSourceTokens}. ${payload.tokenEstimateMethod}`,
-    ...payload.groups.map((group, index) => `Group ${index + 1} ${group.id}: ${group.paths.map(name => JSON.stringify(name)).join(', ')} (~${group.estimatedSourceTokens} source tokens)\n  Why: ${group.reason}`),
-    ...payload.files.filter(file => file.status === 'SKIPPED').map(file => `Skipped ${JSON.stringify(file.path)}: ${file.reason}`),
-    '', 'Ask your agent to read each group with: pullpilot scan <same path> --group <id>',
+    ...require('./format.cjs').planLines(payload),
+    'Say to your installed agent skill: Audit this project with Pull Pilot.',
+    'Agent entry point: pullpilot scan <same path> --json, then --group <id> for each group (full IDs are in the JSON).',
     'On Windows PowerShell use pullpilot.cmd. Groups include full-file rules and numbered source.',
     'Have the agent report actionable findings and reviewed/skipped coverage. No files have been reviewed by this command.',
   ].join('\n') + '\n';
