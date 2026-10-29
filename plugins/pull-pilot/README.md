@@ -49,7 +49,7 @@ After pulling new changes, rebuild the archive and reinstall it. See the
 pullpilot config set provider CLAUDE   # or OPENAI, GEMINI, GROK, GROQ, DEEPSEEK, OLLAMA
 pullpilot config set api_key -         # paste the key; it is not saved in shell history
 pullpilot llm test
-pullpilot rules check <path> [--format text|json]
+pullpilot rules check <path> [--json]
 ```
 
 Settings are stored in `~/.pullpilot/config.json`, readable only by you. Environment variables override it: `PULLPILOT_PROVIDER`, `PULLPILOT_API_KEY`, `PULLPILOT_MODEL`, `PULLPILOT_OLLAMA_URL`, or the provider's own key variable such as `ANTHROPIC_API_KEY`. For Ollama, set `ollama_url` and `model` instead of a key.

@@ -19,8 +19,8 @@ Usage:
   pullpilot scan [path] [--group <id>] [--format text|json]  full-project audit with your coding agent
   pullpilot review [target] [--investigate] [--format text|json] [--audience human|agent] [--timeout <minutes>]
   pullpilot llm test
-  pullpilot rules check <path> [--format text|json]  inspect selection without calling a model
-  pullpilot rules discover [--check] [--format text|json]  conventions learned from docs, code and history
+  pullpilot rules check <path> [--json]   inspect selection without calling a model
+  pullpilot rules discover [--check] [--json]  conventions learned from docs, code and history
                                           (--check asks your provider to drop notes about how people work)
   pullpilot context find <keyword>              find eligible context files (no model call)
   pullpilot context search <text> [--path <dir>] search source for your coding agent
@@ -39,6 +39,8 @@ Target (default: staged, unstaged and untracked changes):
 
 Environment: PULLPILOT_PROVIDER, PULLPILOT_API_KEY, PULLPILOT_MODEL, PULLPILOT_OLLAMA_URL,
 or the provider's own key variable (ANTHROPIC_API_KEY, OPENAI_API_KEY, ...).
+
+context always prints JSON (--json is accepted).
 
 Reports: --format text|json|markdown, or --json / --markdown.
   --output <directory> saves report.json and report.md (existing reports are refused).
@@ -247,9 +249,10 @@ function runScan(positional, options, paths, io) {
 }
 
 async function runRules(positional, options, io) {
-  const usage = 'Usage: pullpilot rules check <path> | rules discover [--check] [--format text|json]';
+  const usage = 'Usage: pullpilot rules check <path> | rules discover [--check] [--json | --format text|json]';
   if (!((positional[0] === 'check' && positional.length === 2) || (positional[0] === 'discover' && positional.length === 1))) throw new UsageError(usage);
-  const format = options.format || 'text';
+  if (options.json && options.format && options.format !== 'json') throw new UsageError('Choose either --json or --format text.');
+  const format = options.json ? 'json' : options.format || 'text';
   if (!['text', 'json'].includes(format)) throw new UsageError('--format must be text or json.');
   const { backend, root, aiprConfig, rulesFile } = prepare(io);
   const found = discovery.discover({ backend, root, aiprConfig, env: io.env });
@@ -286,7 +289,11 @@ async function main(argv, io) {
     if ((options.dryRun || options.force) && command !== 'agents') throw new UsageError('--dry-run and --force apply only to agents install.');
     const reportCommand = command === 'review' || command === 'scan' || command === 'agents'
       || (command === 'delegate' && ['review', 'preview', 'scan'].includes(rest[0]));
-    if ((options.json || options.markdown || options.output || options.progress !== undefined) && !reportCommand) throw new UsageError('Report/progress flags apply to review, scan or delegated review/preview.');
+    // rules and context print JSON too, so they take --json but not Markdown, --output or progress.
+    const jsonCommand = command === 'rules' || command === 'context';
+    if (((options.json && !jsonCommand) || options.markdown || options.output || options.progress !== undefined) && !reportCommand) {
+      throw new UsageError(jsonCommand ? `${command} accepts --json, but not --markdown, --output or progress flags.` : 'Report/progress flags apply to review, scan or delegated review/preview.');
+    }
     if (command === 'agents') {
       if (rest.length !== 2 || rest[0] !== 'install' || paths.length || options.commit || options.from || options.to || options.group || options.scanPath || options.output) throw new UsageError('Usage: pullpilot agents install codex|claude|cursor|cline|all [--dry-run] [--force] [--json]');
       const format = reportSetup(options, io).format;

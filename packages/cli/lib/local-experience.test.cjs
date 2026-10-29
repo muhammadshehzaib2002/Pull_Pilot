@@ -102,6 +102,22 @@ test('scan progress stays on stderr and the manifest explains grouping without c
   assert.match(result.err, /Selecting full-project source/); assert.match(result.err, /not reviewed/);
   const silent = await cli(t, root, ['scan', '.', '--no-progress'], { tty: true }); assert.equal(silent.err, '');
   const markdown = await cli(t, root, ['scan', '.', '--markdown']); assert.match(markdown.out, /Why grouped/);
+  assert.match(markdown.out, /^# Pull Pilot audit plan$/m); assert.match(markdown.out, /performs the audit\./);
+  assert.match((await cli(t, root, ['delegate', 'review', '--markdown'])).out, /^# Pull Pilot review plan$/m);
+});
+
+test('rules and context take --json like the report commands, and refuse report-only flags', async t => {
+  const root = changed(t);
+  const short = await cli(t, root, ['rules', 'check', 'src/app.js', '--json']); assert.equal(short.code, 0, short.err);
+  assert.deepEqual(JSON.parse(short.out), JSON.parse((await cli(t, root, ['rules', 'check', 'src/app.js', '--format', 'json'])).out));
+  assert.equal((await cli(t, root, ['rules', 'discover', '--json'])).code, 0);
+  assert.equal((await cli(t, root, ['rules', 'check', 'src/app.js', '--json', '--format', 'text'])).code, 2);
+  const context = await cli(t, root, ['context', 'find', 'app', '--json']); assert.equal(context.code, 0, context.err);
+  assert.ok(JSON.parse(context.out).data.paths.includes('src/app.js'));
+  for (const args of [['rules', 'check', 'src/app.js', '--markdown'], ['context', 'find', 'app', '--output', 'out']]) {
+    const refused = await cli(t, root, args); assert.equal(refused.code, 2); assert.match(refused.err, /accepts --json, but not --markdown/);
+  }
+  assert.equal((await cli(t, root, ['config', 'show', '--json'])).code, 2);
 });
 
 test('project integration installer is dry-runnable, idempotent and works without a provider', async t => {

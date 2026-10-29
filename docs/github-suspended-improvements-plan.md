@@ -23,7 +23,8 @@ Main friction: delegated review needs a long prompt pasted into Claude Code or C
   `delegate review` text now numbers groups, lists one file per line, gives each group its own reason and plain skip reasons; JSON keeps full IDs and codes.
 - [x] Smoother `pullpilot scan .` and full-project audit: progress indicators, clearer grouping explanations.
   Progress already existed. Scan now groups files with what they import and code with its test (this repo: 293 → 164 groups), and uses the same readable layout.
-- [ ] `--json` and `--markdown` report modes the agent can consume and present.
+- [x] `--json` and `--markdown` report modes the agent can consume and present.
+  Shipped in 6e4eb03; scan's Markdown is now titled "audit plan", and `rules`/`context` accept `--json` too.
 - [ ] Clean support for more coding agents (Cursor rules, Cline, etc.).
 
 ## 2. Review quality & trust signals
