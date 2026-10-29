@@ -1,0 +1,64 @@
+# Improvements While GitHub Is Suspended
+
+Work that does not need GitHub: the local/CLI path, review quality, docs and reliability.
+Tick items off as they land.
+
+## Priority order
+
+1. Simplify and polish the local delegated review flow (skills/plugins + shorter commands).
+2. Improve review quality signals (verification visibility + cleaner benchmarks).
+3. Tighten documentation around the local path.
+4. Harden reliability on large changes and edge cases.
+5. One-command self-hosting.
+
+## 1. Local / CLI experience (highest impact)
+
+Main friction: delegated review needs a long prompt pasted into Claude Code or Codex.
+
+- [x] Make the agent skills/plugins (`.claude-plugin`, `.agents/plugins`) installable, so the agent knows the `pullpilot delegate` commands without a long prompt.
+  `pullpilot agents install` shipped in 6e4eb03; install docs now use the GitLab URL. Still open: publish CLI 1.2.0 to npm, then swap the website's paste-prompt for `agents install`.
+- [ ] One command that does the heavy lifting (`pullpilot review` or `pullpilot delegate review`) — prints a short ready-to-paste instruction, or works directly with the installed skill.
+- [ ] More readable preview output: clear file groups, estimated tokens, why files were skipped.
+- [ ] Smoother `pullpilot scan .` and full-project audit: progress indicators, clearer grouping explanations.
+- [ ] `--json` and `--markdown` report modes the agent can consume and present.
+- [ ] Clean support for more coding agents (Cursor rules, Cline, etc.).
+
+## 2. Review quality & trust signals
+
+- [ ] Make finding verification more visible and robust (local and hosted): show verified vs. unverifiable per finding.
+- [ ] Publish cleaner benchmark results (site/GitLab): precision, false-positive rate, comparison with a baseline (Claude Code alone, Alibaba ocr), clear methodology.
+- [ ] Better rule discovery from CLAUDE.md, AGENTS.md, existing code style and past fix commits.
+- [ ] Better severity calibration; fewer noisy low-value findings.
+- [ ] Clearer local coverage report, e.g. "Reviewed 14/18 changed files. Skipped 4 because of size / language / ignore rules".
+
+## 3. Documentation & onboarding
+
+- [ ] One-page "Quick Start – Local Review in 60 seconds" as the primary path while GitHub is down.
+- [ ] Shorter, more reliable example prompts.
+- [ ] Troubleshooting section: PowerShell, Node version, agent not finding the CLI, large repos.
+- [ ] One place explaining the three modes:
+  - Delegated (Claude Code / Codex model)
+  - Direct local (`pullpilot review` with your own key)
+  - Hosted GitHub App
+- [ ] More real (anonymized) example outputs: good findings vs. weak findings.
+
+## 4. Reliability & edge cases
+
+- [ ] Very large diffs / monorepos: smarter grouping, clearer limits, progressive review.
+- [ ] More robust file selection: binary detection, generated files, lockfiles, large files.
+- [ ] Keep hardening comment delivery reliability and recovery.
+- [ ] More accurate context engine (import graph); disclose clearly when coverage is partial.
+- [ ] Better timeout / cancellation / retry behaviour for long reviews.
+
+## 5. Self-hosting & operator experience
+
+- [ ] One `docker compose up` that just works.
+- [ ] Clear docs for running with only Ollama (no cloud keys).
+- [ ] Operator controls for model selection, rate limits and cost visibility.
+
+## 6. Smaller polish
+
+- [ ] Better Windows PowerShell experience.
+- [ ] Consistent naming and help text across all CLI commands.
+- [ ] Proper CLI versioning with changelog / upgrade notes.
+- [ ] `pullpilot doctor`: checks Node, Git, agent presence and configuration.

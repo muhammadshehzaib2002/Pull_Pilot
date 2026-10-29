@@ -56,21 +56,47 @@ Settings are stored in `~/.pullpilot/config.json`, readable only by you. Environ
 
 ## 3. Add it to your coding agent
 
-### Claude Code
+### Quickest: install the skills into your project
 
+Run this once from the root of the project you want reviewed:
+
+```bash
+pullpilot agents install all        # or: codex, claude, cursor, cline
+```
+
+It writes the Pull Pilot skills to `.agents/skills` (Codex), `.claude/skills`
+(Claude Code) and `.cline/skills` (Cline), and a rule to
+`.cursor/rules/pullpilot.mdc` (Cursor). Nothing else in your project changes.
+Use `--dry-run` to preview, and `--force` to replace older Pull Pilot files.
+In PowerShell use `pullpilot.cmd`.
+
+Start a new agent session, then just ask, with no long prompt to paste:
+
+```text
+Review my changes with Pull Pilot
+Review this branch against main with Pull Pilot
+Audit this project with Pull Pilot
+```
+
+`agents install` and `delegate review` need CLI 1.2.0. npm still has 1.1.1, so
+until 1.2.0 is published, build and install the archive from source (see step 1).
+
+### Claude Code plugin
+
+Instead of the project skills, you can install the plugin for every project.
 Run inside Claude Code:
 
 ```text
-/plugin marketplace add muhammadshehzaib/Pull_Pilot
+/plugin marketplace add https://gitlab.com/muhammadshehzaib/pull_pilot.git
 /plugin install pull-pilot@pull-pilot
 ```
 
 This adds `/pull-pilot:review` and `/pull-pilot:delegate-review`, accepting `--commit <ref>` or `--from <base> --to <branch>`, plus `/pull-pilot:scan [path]` for full-project audits.
 
-### Codex
+### Codex plugin
 
 ```bash
-codex plugin marketplace add muhammadshehzaib/Pull_Pilot
+codex plugin marketplace add https://gitlab.com/muhammadshehzaib/pull_pilot.git
 codex
 ```
 
@@ -89,6 +115,8 @@ Copy the whole `plugins/pull-pilot/` directory to `~/.cursor/plugins/local/pull-
 ## Command reference
 
 ```text
+pullpilot agents install codex|claude|cursor|cline|all [--dry-run] [--force]
+pullpilot delegate review [--commit <ref> | --from <base> --to <branch>] [--group <id>] [--json|--markdown]
 pullpilot review [--commit <ref> | --from <base> --to <branch>] [--format text|json] [--audience human|agent] [--timeout <minutes>]
 pullpilot scan [path] [--group <id>] [--format text|json]
 pullpilot llm test

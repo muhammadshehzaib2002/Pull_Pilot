@@ -23,7 +23,7 @@
     "capabilities": [
       "Read"
     ],
-    "websiteURL": "https://github.com/muhammadshehzaib/Pull_Pilot",
+    "websiteURL": "https://gitlab.com/muhammadshehzaib/pull_pilot",
     "defaultPrompt": [
       "Use Pull Pilot to review my current changes.",
       "Use Pull Pilot to review this branch against main.",

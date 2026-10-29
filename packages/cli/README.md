@@ -38,11 +38,17 @@ The delegated mode supplies Pull Pilot's file selection and review rules while
 Claude Code or Codex performs the review with its own model. It needs no
 separate Pull Pilot provider key.
 
+Install the skills into your project once, start a new agent session, then ask
+"Review my changes with Pull Pilot" — no long prompt to paste:
+
 ```sh
-pullpilot delegate preview
-pullpilot delegate rules
-pullpilot delegate diff -- src/example.js
+pullpilot agents install all     # or: codex, claude, cursor, cline
+pullpilot delegate review        # what the skill runs; also readable by hand
 ```
+
+`agents install` writes only Pull Pilot's own skill and rule files, refuses to
+overwrite changed ones without `--force`, and supports `--dry-run`. The older
+`delegate preview`, `delegate rules` and `delegate diff` commands still work.
 
 See the repository's [plugin installation guide](https://gitlab.com/muhammadshehzaib/pull_pilot/-/blob/master/plugins/pull-pilot/README.md)
 for the Claude Code and Codex plugins.
