@@ -2,6 +2,11 @@
 
 For every recorded result on one page, see [benchmark results](../docs/benchmark-results.md).
 
+For the latest status of previously missed cases, read
+[current-status.json](current-status.json). The 2026-10-31 targeted retest
+reported and verified both the Cline nonce-reuse and WaveTerm token-logging
+occurrences. Historical misses should be read alongside that newer evidence.
+
 To evaluate PullPilot on Alibaba's external dataset, see
 [AACR-Bench integration](aacr/README.md). The pinned upstream evaluation file has
 196 PR records; this integration is separate from our custom 1,000-PR dataset.

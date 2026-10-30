@@ -14,12 +14,20 @@ The audit made no new model calls or accuracy-improvement claim.
 
 ## Headline
 
-- **When Pull Pilot reports something, it is usually right.** On Alibaba's public
+- **Latest targeted check: both historical security cases were detected.** The
+  2026-10-31 retest of commit `c78059f` reported Cline's authentication-nonce reuse
+  and WaveTerm's credential logging; the product verifier confirmed both. All
+  four review groups completed and reproduced offline. See the
+  [current-version results](../benchmarks/evaluations/current-version-two-case-20261031/README.md)
+  and [case status](../benchmarks/current-status.json). Treat these two detection
+  gaps as detected in that setup, not as current open failures from old reports.
+- **Historical finding-quality evidence:** On Alibaba's public
   benchmark, 56 of 59 judged findings were valid. On eight real open-source pull
   requests, it made 0 incorrect comments.
-- **It misses too much.** On the same public benchmark, 41 of 86 reviews reported
-  nothing at all, and it found 0 of 26 security references. Recall, not noise,
-  is the main thing to improve.
+- **Full-cohort recall still needs a fresh measurement.** In the historical
+  2026-10-28 cohort, 41 of 86 reviews reported nothing and matched 0 of 26 raw
+  security references. These are old matching results, not a measurement of the
+  current version. The two-case retest does not replace the full cohort.
 - **On planted bugs it does well.** 49 of 50 planted bugs found across 97 cases,
   and 10 of 10 in two smaller runs, with few or no false warnings.
 
@@ -27,7 +35,9 @@ The audit made no new model calls or accuracy-improvement claim.
 
 | Run | What was tested | Result | Model | Report |
 | --- | --- | --- | --- | --- |
-| Alibaba AACR-Bench, 2026-10-28 | 86 real public pull requests, reference comments from Alibaba's dataset | Matched 5.5% of all 1,506 reference comments, most of them style advice Pull Pilot does not give. Found 31 of 360 reference defects (8.6%); 9 of 58 human-written defects (15.5%); 0 of 26 security references. 41 of 86 reviews were silent. Of its own findings, 56 of 59 judged valid, and 28 were real defects the answer key lacked | Codex | [recall analysis](review-quality-recall-20261028.md) |
+| Current-version targeted retest, 2026-10-31 | The exact original Cline nonce-reuse and WaveTerm token-logging PR snapshots; commit `c78059f`, rules on, finding verification on | Both target occurrences reported and confirmed by the product verifier. Four groups completed; seven model sessions; four groups reproduced offline. One observation per case, no general recall or precision claim | Codex (`gpt-6.1-sol`) | [current results](../benchmarks/evaluations/current-version-two-case-20261031/README.md) |
+| Historical missed-reference source audit, 2026-10-31 | 20 unmatched security references from 14 PRs in the older completed-review cohort | Two supported distinct occurrences, two duplicates, eleven non-actionable claims, five unresolved. Zero new model calls. The two supported targets were subsequently detected in the separate current-version retest above | Codex-assisted source assessment | [audit](missed-defect-audit-20261031.md) |
+| Historical Alibaba AACR-Bench, 2026-10-28 | 86 completed real public pull requests, reference comments from Alibaba's dataset | Matched 32 of 587 reference comments in the completed cohort (5.5%); the full dataset has 1,506 comments. Found 31 of 360 reference defects (8.6%); 9 of 58 human-written defects (15.5%); 0 of 26 security references. 41 of 86 reviews were silent. Of its own findings, 56 of 59 judged valid, and 28 were real defects the answer key lacked | Codex | [historical recall analysis](review-quality-recall-20261028.md) |
 | Real pull requests, 2026-10-29 | 8 real open-source PRs, before and after the latest fixes | Both versions found 3 of 6 supported defects; 0 incorrect comments; 1 review failed in each | Codex (`gpt-6.1-sol`) | [evaluation](real-pr-recall-evaluation-20261029.md) |
 | Planted-bug domains, 2026-10-18 | 97 cases: 50 changes with a planted bug, 47 correct controls | Found 49 of 50 bugs; 7 unsupported warnings, 5 of them on product-domain controls; 2 extra valid defects | Groq `gpt-oss-120b` | [evaluation](review-quality-evaluation-20261018.md) |
 | Payments, 2026-10-27 | 20 payment cases: 10 bugs, 10 correct controls | Found 10 of 10 bugs; no comments on the correct controls | Claude Code (`claude-sonnet-5-5`) | [run](../benchmarks/results/claude-code-payments-20261027/README.md) |

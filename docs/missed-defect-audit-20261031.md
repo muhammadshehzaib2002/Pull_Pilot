@@ -5,6 +5,13 @@ from the historical completed-review cohort. This is a development diagnosis,
 not a new model run, a holdout, independent human verification or an accuracy
 improvement. It changes neither model prompts nor production review behavior.
 
+**Current-version retest:** a separate fresh check of commit `c78059f` reported
+both supported target bugs, and the product's finding verifier confirmed them.
+The four completed review groups also reproduced from saved answers offline.
+See [the two-case results](../benchmarks/evaluations/current-version-two-case-20261031/README.md)
+for the model, settings, source receipts and limits. The historical counts below
+remain unchanged; this is not a general accuracy or deployed-website claim.
+
 ## Source assessment
 
 | Outcome | Reference comments |
@@ -33,7 +40,13 @@ All decisions, coordinates, source hashes and file coverage are in the
 and [evidence](../benchmarks/evaluations/missed-defect-audit-20261031/audit.json).
 Published artifacts omit full third-party source, reference text and prompts.
 
-## What to improve next
+## Current status and remaining measurement
+
+Both supported detection targets are **DETECTED_IN_LATEST_RETEST** in the
+[current case-status list](../benchmarks/current-status.json). The 2026-10-31
+retest exercised the same original PRs with the current shared review pipeline.
+The earlier audit is historical evidence, not a current unresolved-bug list.
+Reopen a target when a new failing run or relevant regression provides evidence.
 
 Both supported occurrences have added anchors in files recorded as reviewed.
 This rules out an entirely skipped target file, but does **not** prove all
@@ -47,12 +60,13 @@ is already implemented and measured in the
 [earlier follow-up](review-recall-improvement-20261029.md). This audit takes no
 credit for that fix and does not assume the current reviewer still misses it.
 
-The next detection experiment should focus on **authentication-state lifecycles
-and newly added credential logging**, using original-direction development cases
-and separately authored clean controls. Freeze the current reviewer, model,
-inputs and budget; vary one reasoning/retrieval change. Report distinct supported
-defects, false findings, failures, latency and token usage separately. Reviewed
-development cases cannot become a holdout after being used to design a fix.
+The targeted retest is complete. Remaining work is broader evaluation with new
+unseen defects and clean controls, plus checking other providers or deployment
+configurations when relevant. The two successful cases alone do not establish
+full-cohort recall or false-warning rates. Freeze the reviewer, model, inputs
+and budget for each comparison. Reviewed development cases cannot become a
+holdout after being used to design a fix. There is no current failed observation
+here that justifies implementing another nonce/logging fix.
 
 The evidence does not justify enabling another broad pass by default. The earlier
 additional-review experiment showed no recall gain. A retrieval or reasoning

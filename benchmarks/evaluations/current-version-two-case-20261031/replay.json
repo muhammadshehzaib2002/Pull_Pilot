@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "mode": "OFFLINE_SAVED_ANSWER_REPLAY",
+  "modelCalls": 0,
+  "planSha256": "9e3c57bf470e4ca1dcd3bea022eb215738ba97d54f4db1f58f53fca0d8730cea",
+  "runSha256": "2d9f4b48953d2e28b6322364101298e01560852f95f43264097e8beee9898caa",
+  "reproducedGroups": 4,
+  "groups": [
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "groupId": "65bc84495cc932d1762ac26fb74ff2fcd44c6c3eac4dd3e6b3ff22783161c49c",
+      "status": "REPRODUCED"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+      "groupId": "4a77a4b71c0d152721e7af786b7263d7be74dca2f7fc0e6766ab041afc40947c",
+      "status": "REPRODUCED"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+      "groupId": "1827309b215c8db2c6d5047ea9a6551f81228cbb10f4b6e81283e1b1f5f172f7",
+      "status": "REPRODUCED"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+      "groupId": "3bd424fa7e5cbe9d0f07732b4d1a6d2f7150fff408e2d5bd725a2873a88db63a",
+      "status": "REPRODUCED"
+    }
+  ]
+}

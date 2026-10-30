@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "updatedOn": "2026-10-31",
+  "purpose": "Latest evidence for tracked review-capability benchmark cases; read alongside historical reports.",
+  "latestTargetedRetest": {
+    "status": "COMPLETE",
+    "testedCommit": "c78059fe5c9629e673ba5f1865a855dabb1d5931",
+    "implementationSha256": "0c486dc34c6586a727538be988baa11fdaafac42548ead7c88d58291879e991d",
+    "model": "gpt-6.1-sol",
+    "reasoningEffort": "medium",
+    "builtinRules": "on",
+    "verifyFindings": true,
+    "nativeInvestigation": false,
+    "report": "benchmarks/evaluations/current-version-two-case-20261031/report.json",
+    "reportSha256": "ed7f9b147a43f921b87c914a282015f9c49304f535aa7b078e8539dbd99b5008",
+    "completedGroups": 4,
+    "modelSessions": 7
+  },
+  "cases": [
+    {
+      "id": "cline-auth-nonce-reuse",
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "repository": "cline/cline",
+      "target": "Single-use login state is reused across authentication attempts",
+      "status": "DETECTED_IN_LATEST_RETEST",
+      "targetReported": true,
+      "providerVerified": true,
+      "historicalEvidence": "benchmarks/evaluations/missed-defect-audit-20261031/audit.json",
+      "currentEvidence": "benchmarks/evaluations/current-version-two-case-20261031/report.json",
+      "findingLocation": {
+        "path": "src/services/auth/AuthService.ts",
+        "lineNumber": 33
+      },
+      "reopenWhen": "A fresh failing review, a relevant code regression, or evidence from a different configuration establishes a detection gap."
+    },
+    {
+      "id": "waveterm-credential-logging",
+      "caseId": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+      "repository": "wavetermdev/waveterm",
+      "target": "Authentication swap token is written to a connection log",
+      "status": "DETECTED_IN_LATEST_RETEST",
+      "targetReported": true,
+      "providerVerified": true,
+      "historicalEvidence": "benchmarks/evaluations/missed-defect-audit-20261031/audit.json",
+      "currentEvidence": "benchmarks/evaluations/current-version-two-case-20261031/report.json",
+      "findingLocation": {
+        "path": "pkg/shellexec/shellexec.go",
+        "lineNumber": 262
+      },
+      "reopenWhen": "A fresh failing review, a relevant code regression, or evidence from a different configuration establishes a detection gap."
+    }
+  ],
+  "interpretation": [
+    "These are detection-capability cases from external benchmark repositories, not unresolved vulnerabilities in Pull Pilot itself.",
+    "Historical misses alone do not establish that the current reviewer still misses these two cases.",
+    "Status applies to the tested commit, model and configuration; a genuine newly evidenced regression must still be reported.",
+    "Preserve historical predictions and full-cohort matching scores. Do not replace them with this targeted result or claim general accuracy."
+  ],
+  "remainingMeasurement": [
+    "Fresh full-cohort recall and reference adjudication",
+    "Unseen defects and clean controls for false-warning measurement",
+    "Other configured providers, rollout settings and deployed website behavior"
+  ]
+}

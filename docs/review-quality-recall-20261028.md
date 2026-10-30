@@ -5,6 +5,13 @@ adjudication, re-scored against the pinned AACR answer key with
 `npm run benchmark:aacr:categories`. Snapshot:
 [`results/aacr-category-20261028`](../benchmarks/results/aacr-category-20261028/category-report.md).
 
+**Historical report:** the 2026-10-31
+[current-version retest](../benchmarks/evaluations/current-version-two-case-20261031/README.md)
+reported and verified both audited Cline nonce-reuse and WaveTerm token-logging
+targets. Use [current case status](../benchmarks/current-status.json) before
+treating these older misses as current failures. The full-cohort scores below
+are preserved and have not been replaced by the two-case result.
+
 ## What the 5.5% is made of
 
 - 74% of the 1,506 reference comments were written by AI tools (GPT-5.2, Claude
@@ -53,9 +60,9 @@ or treat the following coarse grouping as an audited defect denominator:
 3. **Measurement.** Report defects-only and human-written-defects recall first,
    with silent-review counts; all-reference recall stays as a secondary number.
 
-## Not yet measured
+## Full-cohort measurement still pending
 
 The AACR run predates finding verification, so worth-a-look cannot change its
-score; the checklist has not been run against AACR either. Re-run the Codex or
-Claude cohort and compare defects-only recall, security recall and silent reviews
-against this snapshot before claiming an improvement.
+score. The newer targeted two-case check is complete, but a fresh full AACR
+cohort remains unmeasured. Compare defects-only matching, security matching and
+silent reviews against this snapshot before claiming a full-cohort improvement.

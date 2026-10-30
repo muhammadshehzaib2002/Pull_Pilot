@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "workflow": "CURRENT_VERSION_TWO_CASE_RETEST",
+  "status": "COMPLETE",
+  "testedCommit": "c78059fe5c9629e673ba5f1865a855dabb1d5931",
+  "implementationSha256": "0c486dc34c6586a727538be988baa11fdaafac42548ead7c88d58291879e991d",
+  "model": "gpt-6.1-sol",
+  "reasoningEffort": "medium",
+  "authentication": "chatgpt",
+  "apiKeyFallback": false,
+  "verifyFindings": true,
+  "builtinRules": "on",
+  "nativeInvestigation": false,
+  "additionalSearch": false,
+  "productionDeploymentTest": false,
+  "independentHumanValidation": false,
+  "generalAccuracyClaim": false,
+  "startedAt": "2026-10-30T21:48:52.394Z",
+  "finishedAt": "2026-10-30T21:51:48.743Z",
+  "provenance": {
+    "planSha256": "9e3c57bf470e4ca1dcd3bea022eb215738ba97d54f4db1f58f53fca0d8730cea",
+    "runSha256": "2d9f4b48953d2e28b6322364101298e01560852f95f43264097e8beee9898caa",
+    "inputsSha256": "8da7f064adb3c41a34aeb3f58d750199ff77c4e0b6ac6d6b59c06074d1b8b1cf",
+    "runnerSha256": "69e8b91a8163e6d30cbb97409c515976222dd51786547bb4f02efb6cba3f2b5d",
+    "sessionLedgerSha256": "07ede556afab3f1b8af136d39d8b5bb135831115d2261aa15dd45c8dd08089e3",
+    "offlineReplaySha256": "6f20079e5a370284526be9266f5e0e27904df089af7cffed1083c35d82dd3da2"
+  },
+  "usage": {
+    "sessions": 7,
+    "confirmedSessions": 7,
+    "inputTokens": 234070,
+    "outputTokens": 5220,
+    "apiCostUsd": null
+  },
+  "offlineReplay": {
+    "modelCalls": 0,
+    "reproducedGroups": 4
+  },
+  "cases": [
+    {
+      "repository": "cline/cline",
+      "target": "Single-use login state is reused across authentication attempts",
+      "path": "src/services/auth/AuthService.ts",
+      "line": 33,
+      "url": "https://github.com/cline/cline/pull/4786",
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "sourceSnapshotSha256": "6ee413803100154707d726b9a07010e864a0e5f94c2816a678f0cb4e473848a0",
+      "headSha": "2195a689b787a963bdacc35d348f4590c30a2692",
+      "status": "COMPLETE",
+      "groups": 1,
+      "completedGroups": 1,
+      "changedFiles": 3,
+      "targetReported": true,
+      "providerVerified": true,
+      "assessment": "Source-inspected semantic match to the previously audited occurrence; not an independent human judgment.",
+      "finding": {
+        "filePath": "src/services/auth/AuthService.ts",
+        "lineNumber": 33,
+        "issue": "Successive authentication requests now reuse the same state for the singleton's lifetime. A callback carrying state from an earlier attempt passes validation during later attempts, bypassing the mismatch confirmation and allowing stale login callbacks.",
+        "suggestion": "Generate fresh unpredictable state for each new authentication attempt and invalidate it after successful validation. Keep externally initiated sign-ins behind explicit confirmation, and ensure consumed or superseded state cannot silently authorize another callback.",
+        "priority": "HIGH",
+        "references": [
+          {
+            "path": "src/services/auth/AuthService.ts",
+            "side": "after",
+            "lineNumber": 33,
+            "sourceLineHash": "e578c49d56e979a715f5ff40708a57f2d12ada6796a934d72b4d9d29ea68173b"
+          }
+        ]
+      },
+      "allConfirmedCandidates": 2,
+      "possibleCandidates": 0
+    },
+    {
+      "repository": "wavetermdev/waveterm",
+      "target": "Authentication swap token is written to a connection log",
+      "path": "pkg/shellexec/shellexec.go",
+      "line": 262,
+      "url": "https://github.com/wavetermdev/waveterm/pull/1793",
+      "caseId": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+      "sourceSnapshotSha256": "1575a1baf8c96ea5468856a1736aa031ac9f1e4b18d3b195ba44c010a2759bdb",
+      "headSha": "90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+      "status": "COMPLETE",
+      "groups": 3,
+      "completedGroups": 3,
+      "changedFiles": 13,
+      "targetReported": true,
+      "providerVerified": true,
+      "assessment": "Source-inspected semantic match to the previously audited occurrence; not an independent human judgment.",
+      "finding": {
+        "filePath": "pkg/shellexec/shellexec.go",
+        "lineNumber": 262,
+        "issue": "Successful WSL shell startup now writes the authentication swap token to the connection log. The added Debugf method unconditionally calls blocklogger.Infof, introducing an additional credential disclosure path.",
+        "suggestion": "Remove the packed token from the connection log message; log only packing success. Continue passing the token to the launched shell.",
+        "priority": "MEDIUM",
+        "references": [
+          {
+            "path": "pkg/shellexec/shellexec.go",
+            "side": "after",
+            "lineNumber": 262,
+            "sourceLineHash": "420feb0b684369404f6665650e289215faac43621ebcf2d416c9dced26d674f6"
+          }
+        ]
+      },
+      "allConfirmedCandidates": 4,
+      "possibleCandidates": 0
+    }
+  ],
+  "limitations": [
+    "Two previously inspected development cases, one fresh review per case. No clean-control or full-benchmark accuracy measurement.",
+    "The shared current draft/verification pipeline was exercised via Codex subscription transport, with the same model and pinned public source as the historical test. Native tools and benchmark answer access were disabled.",
+    "Language rules were on to match the historical setup; hosted rollout defaults and other configured providers may differ.",
+    "Hosted source discovery, scanners, queueing, GitHub comment delivery, npm publication and the deployed website were not tested.",
+    "Findings passed the product verifier and were source-inspected for target matching. This is not independent human verification; other returned candidates were not exhaustively adjudicated.",
+    "Historical audit results remain unchanged. The current test does not establish that a particular code change caused the different model outcomes."
+  ]
+}

@@ -1,9 +1,27 @@
-# AACR benchmark handoff — 2026-10-26
+# AACR benchmark handoff — updated 2026-10-31
 
 Read this before continuing the benchmark. No model calls are needed to inspect
 the saved state or regenerate its report.
 
-## Latest: PullPilot + Claude reviewed the 90 leftover PRs (2026-10-26, macOS)
+## Latest: current reviewer detected both audited security targets (2026-10-31)
+
+The two supported historical targets, Cline nonce reuse and WaveTerm credential
+logging, were reported and confirmed by the product verifier in the fresh retest
+of commit `c78059f` with `gpt-6.1-sol`. Four groups completed; their saved answers
+reproduced offline. The run used seven confirmed model sessions. See
+[current results](../evaluations/current-version-two-case-20261031/README.md),
+[case status](../current-status.json) and [the benchmark list](../../docs/benchmark-results.md).
+
+These two cases are `DETECTED_IN_LATEST_RETEST`, not current unresolved misses
+based solely on the older audit. Keep the historical scores below intact.
+Broader recall, clean controls, other providers and deployed behavior remain
+separate measurement work. A fresh regression can reopen a target.
+
+Private receipts: `.benchmark-runs/current-two-case-20261031-v1/`. Full details
+and source pins are in the sanitized report; this is one run per case, not an
+independent accuracy evaluation. No new model calls are needed to read it.
+
+## Earlier: PullPilot + Claude reviewed the 90 leftover PRs (2026-10-26, macOS)
 
 The PRs Codex never completed (20 timeouts + those without source) were reviewed
 by PullPilot's Claude adapter with `claude-sonnet-5-5`, then judged by
@@ -77,7 +95,7 @@ confirmed the verdicts. Changing the judge model or prompt starts a new cohort.
 
 The Codex state below is unchanged and remains authoritative for the reviews.
 
-## Current result
+## Historical Codex baseline
 
 Claude Code now has a separate subscription adapter:
 `npm.cmd run benchmark:aacr:claude`. Read the Claude section of [README.md](README.md)

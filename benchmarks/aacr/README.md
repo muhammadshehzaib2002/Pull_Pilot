@@ -3,6 +3,14 @@
 This integration runs PullPilot's production review core on Alibaba's published
 AACR-Bench commit pairs. It is separate from our custom 1,000-PR collection.
 
+**Current status (2026-10-31):** the latest targeted retest detected both Cline
+nonce reuse and WaveTerm credential logging with commit `c78059f` and
+`gpt-6.1-sol`; the product verifier confirmed both. Read the
+[case-status list](../current-status.json) and
+[current-version results](../evaluations/current-version-two-case-20261031/README.md)
+before using old misses to propose another fix. This result is scoped to that
+two-case setup; historical full-cohort scores remain separate.
+
 The [20-reference missed-defect audit](../../docs/missed-defect-audit-20261031.md)
 separates supported occurrences, duplicates, non-actionable claims and missing
 evidence using frozen source, with no model calls. Run `benchmark:aacr:audit-misses`
