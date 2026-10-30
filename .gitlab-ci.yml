@@ -41,6 +41,7 @@ backend-tests:
 web-tests:
   extends: .node-check
   script:
+    - npm exec --workspace=apps/web -- next typegen
     - npm exec --workspace=apps/web -- tsc --noEmit --incremental false
     - npm run test --workspace=apps/web -- --maxWorkers=2
 

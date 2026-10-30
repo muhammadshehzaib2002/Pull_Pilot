@@ -70,3 +70,15 @@ test('all check jobs block on failure and publishing is confined to the release 
   assert.equal(ci['release-cli'].stage, 'release');
   assert.ok(ci['release-cli'].script.includes('node packages/cli/scripts/publish-gitlab-release.cjs'));
 });
+test('fresh checkouts generate database and Next.js types before compiling', () => {
+  const before = (name, first, second) => {
+    const commands = ci[name].script;
+    assert.ok(commands.indexOf(first) >= 0, name + ' must generate its types');
+    assert.ok(commands.indexOf(second) > commands.indexOf(first), name + ' must generate types before compilation');
+  };
+  for (const name of ['backend-tests', 'offline-benchmarks']) {
+    before(name, 'npm run prisma:generate', 'npm run build --workspace=apps/backend');
+  }
+  before('web-tests', 'npm exec --workspace=apps/web -- next typegen',
+    'npm exec --workspace=apps/web -- tsc --noEmit --incremental false');
+});

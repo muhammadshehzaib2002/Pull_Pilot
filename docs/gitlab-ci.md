@@ -3,7 +3,7 @@
 Normal branch pushes and merge requests run four jobs:
 
 - **Backend:** generate the database client, compile TypeScript and run the backend tests.
-- **Website:** check TypeScript and run the frontend tests.
+- **Website:** generate Next.js route types, check TypeScript and run the frontend tests.
 - **CLI:** build and test the command-line tool, test its release packaging, and save an installable archive.
 - **Offline benchmarks:** check the pipeline rules, build the backend, run benchmark tests and run the local scanners.
 
