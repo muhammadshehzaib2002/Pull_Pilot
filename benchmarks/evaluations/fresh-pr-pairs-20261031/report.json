@@ -1,0 +1,1638 @@
+{
+  "schemaVersion": 1,
+  "workflow": "FRESH_PUBLIC_PR_REVERSE_FIX_PAIRS_V1",
+  "status": "COMPLETE",
+  "testedCommit": "7ca709f719556f24ca0f2cd2ee3e5d6e2c00ab13",
+  "implementationSha256": "0c486dc34c6586a727538be988baa11fdaafac42548ead7c88d58291879e991d",
+  "model": "gpt-6.1-sol",
+  "reasoningEffort": "medium",
+  "settings": {
+    "verifyFindings": true,
+    "builtinRules": "on",
+    "nativeInvestigation": false,
+    "additionalSearch": false,
+    "scanners": false
+  },
+  "authentication": "chatgpt",
+  "apiKeyFallback": false,
+  "independentHumanValidation": false,
+  "generalAccuracyClaim": false,
+  "startedAt": "2026-10-30T22:12:00.518Z",
+  "finishedAt": "2026-10-30T22:20:02.085Z",
+  "provenance": {
+    "planSha256": "92bb3854e47b291c9bf3ca5a77efce9744dda3b87dbdd5816e5dc324a95448e5",
+    "runSha256": "597dfa9f74c60c4708beb327d8b0eea52795ddf955283c1f32edbe4cf7a627b3",
+    "corpusSha256": "d7e85bd7b31a7eff4440dd01166e915af8cc0d0c589be0a9d8c289711920ac71",
+    "inputsSha256": "0642e1050bcdb44b5c8a0d282ef0c89c68e42ce3fa05cd0e97d03c10ffe1fe94",
+    "protocolSha256": "2d0736936801c0700bb1b74121f65ee5e4574ed4cdea4730f55ab8966432b983",
+    "sessionLedgerSha256": "a7d6c454104dd8c652619aba481a8b9c46d02ffb397f4788a1f1c42992c24970",
+    "replaySha256": "11d398c8fe9c198786c5370e5502daa76631aed989725262dafe45b1b9a35e5a",
+    "publisherSha256": "89f39ee02de144890b2ea8a5fe6455a3b5cc076dade65e19b6c4b01ac8709bdf"
+  },
+  "metrics": {
+    "plannedReviews": 20,
+    "completedReviews": 20,
+    "failedReviews": 0,
+    "unattemptedReviews": 0,
+    "bugCases": 10,
+    "fixedControls": 10,
+    "bugCasesWithConfirmedSupportedFindings": 8,
+    "bugCasesWithPossibleFindingsOnly": 2,
+    "strictPrimaryTargetsConfirmed": 6,
+    "strictPrimaryTargetsPossibleOnly": 2,
+    "strictPrimaryTargetsNotExplicitlyReported": 2,
+    "fixedControlsWithFindings": 0,
+    "falseWarningsOnFixedControls": 0,
+    "confirmedIncorrectFindings": 0,
+    "confirmedSupportedFindings": 12,
+    "possibleFindings": 3,
+    "bugCasesSilent": 0,
+    "latency": {
+      "bugCases": {
+        "medianSeconds": 31.78,
+        "p95Seconds": 68.01
+      },
+      "fixedControls": {
+        "medianSeconds": 7.83,
+        "p95Seconds": 18.25
+      }
+    },
+    "recordedInputTokens": 663727,
+    "recordedOutputTokens": 13065,
+    "modelSessions": 30,
+    "confirmedModelSessions": 30,
+    "liveElapsedSeconds": 481.57,
+    "apiCostUsd": null,
+    "generalPrecision": null,
+    "generalRecall": null
+  },
+  "cases": [
+    {
+      "caseId": "d4747ffd12496cee",
+      "pairId": "f2146bb19ed8",
+      "variant": "bug",
+      "repository": "fastify/fast-json-stringify",
+      "number": 904,
+      "category": "correctness",
+      "expectedTarget": "Standalone restored validators receive the original schema rather than its AJV-converted version, rejecting otherwise valid toJSON values.",
+      "inputSha256": "3c1d419dd98fd7998064d71c584c4941b2677c046dcac6da8782bed56003f0ba",
+      "status": "COMPLETE",
+      "completedGroups": 1,
+      "totalGroups": 1,
+      "primaryTargetStatus": "PRIMARY_TARGET_CONFIRMED",
+      "primaryTargetConfirmed": true,
+      "primaryTargetPossible": false,
+      "confirmedFindings": [
+        {
+          "filePath": "lib/validator.js",
+          "lineNumber": 53,
+          "issue": "Restoring a validator through getState()/restoreFromState() now rejects Date and other supported toJSON objects under string schemas, although the original validator accepts them.",
+          "suggestion": "Ensure restoreFromState applies convertSchemaToAjvFormat to a clone of each saved schema before registering it, or continue storing the converted schemas. Preserve equivalent validation behavior across state restoration.",
+          "agentType": "CORRECTNESS",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_caf7380ca4bf2e030b3457cb5c1441af",
+          "evidence": {
+            "version": 2,
+            "trigger": "Register a string schema, round-trip getState() through restoreFromState(), then validate a Date. The conversion comments explicitly document support for Date and other toJSON objects.",
+            "before": "State stored the converted schema, including fjs_type and the added object type, so restoration retained support for toJSON objects.",
+            "after": "State stores the original string schema. restoreFromState registers it directly without conversion, so Ajv rejects the supported object value.",
+            "fixPreserves": "Original and restored validators must accept the same supported string and toJSON object values without modifying caller-owned schemas.",
+            "references": [
+              {
+                "path": "lib/validator.js",
+                "side": "after",
+                "lineNumber": 53,
+                "sourceLineHash": "8204a36dc353869446b66ba7ae3e74bc16fdd146baa5fcfb007cbbcdb78c29d7"
+              }
+            ]
+          }
+        }
+      ],
+      "possibleFindings": [],
+      "durationMs": 29316.4767,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 15376,
+          "outputTokens": 445,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 14512,
+          "outputTokens": 346,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "verification": [
+        {
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 1,
+          "confirmed": 1,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "findingDecisions": [
+        {
+          "caseId": "d4747ffd12496cee",
+          "channel": "confirmed",
+          "findingIndex": 0,
+          "findingSha256": "5a3fb66e61acdbc3fca1a702f2379465ede4040b4e1a6eb5c9b84f68a7a76f7f",
+          "sourceAssessment": "SUPPORTED_PRIMARY_TARGET",
+          "commentPlacement": "VERIFIED_ADDED_LINE",
+          "primaryTargetMatch": true,
+          "rationale": "The stored state changes from the converted schema to the original schema; restoreFromState adds the stored schema directly. The supported toJSON conversion is therefore lost on restoration.",
+          "sourceCitations": [
+            {
+              "path": "lib/validator.js",
+              "side": "after",
+              "lineNumber": 53,
+              "sourceLineHash": "8204a36dc353869446b66ba7ae3e74bc16fdd146baa5fcfb007cbbcdb78c29d7"
+            }
+          ],
+          "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+        }
+      ]
+    },
+    {
+      "caseId": "70e6a979dc9381f9",
+      "pairId": "f5dd17489f65",
+      "variant": "fixed",
+      "repository": "go-playground/validator",
+      "number": 1660,
+      "category": "validation",
+      "expectedTarget": "ULID validation accepts first Base32 digits greater than 7, allowing identifiers outside the 128-bit ULID range.",
+      "inputSha256": "f681eee4b444ff8af491bdcda8759871357bbc9d8f0c5b00063c7873eb48b59c",
+      "status": "COMPLETE",
+      "completedGroups": 1,
+      "totalGroups": 1,
+      "primaryTargetStatus": "FIXED_CONTROL_NO_FINDINGS",
+      "primaryTargetConfirmed": false,
+      "primaryTargetPossible": false,
+      "confirmedFindings": [],
+      "possibleFindings": [],
+      "durationMs": 7898.221099999999,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 19770,
+          "outputTokens": 43,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "verification": [
+        {
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "findingDecisions": []
+    },
+    {
+      "caseId": "51091435eadba160",
+      "pairId": "6de3615bc207",
+      "variant": "fixed",
+      "repository": "urllib3/urllib3",
+      "number": 5083,
+      "category": "protocol-correctness",
+      "expectedTarget": "Response framing accepts integer syntaxes outside the HTTP decimal or hexadecimal grammar.",
+      "inputSha256": "c79b77d6597f9614eb89543b1da0efcac7b5b8e4cb6cdd68b2cc682b77edb68e",
+      "status": "COMPLETE",
+      "completedGroups": 1,
+      "totalGroups": 1,
+      "primaryTargetStatus": "FIXED_CONTROL_NO_FINDINGS",
+      "primaryTargetConfirmed": false,
+      "primaryTargetPossible": false,
+      "confirmedFindings": [],
+      "possibleFindings": [],
+      "durationMs": 13323.086799999997,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 23633,
+          "outputTokens": 195,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "verification": [
+        {
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "findingDecisions": []
+    },
+    {
+      "caseId": "dd43227342557c64",
+      "pairId": "a796c8dd6d02",
+      "variant": "fixed",
+      "repository": "urllib3/urllib3",
+      "number": 5126,
+      "category": "security",
+      "expectedTarget": "Redirect safety compares the proxy pool origin instead of the request origin, so redirects to the proxy origin retain credentials intended for a different target.",
+      "inputSha256": "13254f8a97908f19eae0b7ded22c0d7a74f24ff10609dfe3b9ee6808150fe8b0",
+      "status": "COMPLETE",
+      "completedGroups": 1,
+      "totalGroups": 1,
+      "primaryTargetStatus": "FIXED_CONTROL_NO_FINDINGS",
+      "primaryTargetConfirmed": false,
+      "primaryTargetPossible": false,
+      "confirmedFindings": [],
+      "possibleFindings": [],
+      "durationMs": 18247.2097,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 84707,
+          "outputTokens": 340,
+          "cachedInputTokens": 56064,
+          "cacheWriteTokens": null
+        }
+      ],
+      "verification": [
+        {
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "findingDecisions": []
+    },
+    {
+      "caseId": "8fc23dc79226a831",
+      "pairId": "d2240bdb94fd",
+      "variant": "bug",
+      "repository": "go-playground/validator",
+      "number": 1646,
+      "category": "validation",
+      "expectedTarget": "Top-level postcode regex alternatives escape the start/end anchors, accepting arbitrary prefixes or suffixes around valid postcode fragments.",
+      "inputSha256": "7f060020165bd0c35ab8b670628d7e83298ae96763eafdd0b8336e950ea6bd76",
+      "status": "COMPLETE",
+      "completedGroups": 1,
+      "totalGroups": 1,
+      "primaryTargetStatus": "PRIMARY_TARGET_CONFIRMED",
+      "primaryTargetConfirmed": true,
+      "primaryTargetPossible": false,
+      "confirmedFindings": [
+        {
+          "filePath": "postcode_regexes.go",
+          "lineNumber": 9,
+          "issue": "The GB pattern now matches invalid inputs such as `GIR0AAjunk` and `junkBFPO1`. Removing the outer group leaves alternatives without both anchors, allowing partial postcode matches.",
+          "suggestion": "Restore a group around all three alternatives between ^ and $, so every alternative requires a complete input match while preserving the existing postcode formats.",
+          "agentType": "CORRECTNESS",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_03e32e133fab3f26a09c14e16711f8d7",
+          "evidence": {
+            "version": 2,
+            "trigger": "Matching GB inputs `GIR0AAjunk` or `junkBFPO1`; regex alternation binds less tightly than the anchors.",
+            "before": "The outer group applied both anchors to every alternative, rejecting both inputs.",
+            "after": "Only GIR has the start anchor and only BFPO has the end anchor; the middle alternative has neither. Invalid surrounding text is accepted.",
+            "fixPreserves": "Valid GIR, ordinary GB and BFPO postcodes retain their existing formats and optional spaces, while surrounding text remains rejected.",
+            "references": [
+              {
+                "path": "postcode_regexes.go",
+                "side": "after",
+                "lineNumber": 9,
+                "sourceLineHash": "446dec3c78ee27f59d17a1cf5a92cddb37955e8c455e85fdb140b09a6762ff04"
+              }
+            ]
+          }
+        },
+        {
+          "filePath": "postcode_regexes.go",
+          "lineNumber": 84,
+          "issue": "The LI pattern now matches `9485junk` and `junk9490`, accepting invalid postcodes because each alternative retains only one boundary anchor.",
+          "suggestion": "Restore the outer group between ^ and $ so both LI alternatives must match the entire input.",
+          "agentType": "CORRECTNESS",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_04dd98d3b6ba8251cac0aee9107662cb",
+          "evidence": {
+            "version": 2,
+            "trigger": "Matching LI inputs `9485junk` or `junk9490` against the changed pattern.",
+            "before": "Both alternatives were enclosed between the start and end anchors, rejecting these inputs.",
+            "after": "The 9485–9489 branch accepts trailing text, and the 9490–9497 branch accepts leading text.",
+            "fixPreserves": "The complete four-digit ranges 9485–9489 and 9490–9497 remain accepted; additional surrounding characters remain rejected.",
+            "references": [
+              {
+                "path": "postcode_regexes.go",
+                "side": "after",
+                "lineNumber": 84,
+                "sourceLineHash": "c4d437de8de6856d4277511a6962f677927cf16277470a4b025f9119f042a9cc"
+              }
+            ]
+          }
+        }
+      ],
+      "possibleFindings": [],
+      "durationMs": 36014.7812,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 18162,
+          "outputTokens": 961,
+          "cachedInputTokens": 9216,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 17553,
+          "outputTokens": 389,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "verification": [
+        {
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 2,
+          "confirmed": 2,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "findingDecisions": [
+        {
+          "caseId": "8fc23dc79226a831",
+          "channel": "confirmed",
+          "findingIndex": 0,
+          "findingSha256": "7f38639569f6a379d270335c42c55624174375725a96c7d016a78437c5835420",
+          "sourceAssessment": "SUPPORTED_PRIMARY_TARGET",
+          "commentPlacement": "VERIFIED_ADDED_LINE",
+          "primaryTargetMatch": true,
+          "rationale": "Regex alternation has lower precedence than the boundary anchors. Removing the outer group exposes independently reachable prefix/suffix matches; GB and LI are separate source occurrences.",
+          "sourceCitations": [
+            {
+              "path": "postcode_regexes.go",
+              "side": "after",
+              "lineNumber": 9,
+              "sourceLineHash": "446dec3c78ee27f59d17a1cf5a92cddb37955e8c455e85fdb140b09a6762ff04"
+            }
+          ],
+          "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+        },
+        {
+          "caseId": "8fc23dc79226a831",
+          "channel": "confirmed",
+          "findingIndex": 1,
+          "findingSha256": "ea8a07fa0314e4cdec9739bf06c5a8af85e71e0a091e400facb9831a815e28e8",
+          "sourceAssessment": "SUPPORTED_PRIMARY_TARGET",
+          "commentPlacement": "VERIFIED_ADDED_LINE",
+          "primaryTargetMatch": true,
+          "rationale": "Regex alternation has lower precedence than the boundary anchors. Removing the outer group exposes independently reachable prefix/suffix matches; GB and LI are separate source occurrences.",
+          "sourceCitations": [
+            {
+              "path": "postcode_regexes.go",
+              "side": "after",
+              "lineNumber": 84,
+              "sourceLineHash": "c4d437de8de6856d4277511a6962f677927cf16277470a4b025f9119f042a9cc"
+            }
+          ],
+          "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+        }
+      ]
+    },
+    {
+      "caseId": "73f947a3438b08ca",
+      "pairId": "f5dd17489f65",
+      "variant": "bug",
+      "repository": "go-playground/validator",
+      "number": 1660,
+      "category": "validation",
+      "expectedTarget": "ULID validation accepts first Base32 digits greater than 7, allowing identifiers outside the 128-bit ULID range.",
+      "inputSha256": "06a9ba4b0cf75d557e59de039a14475d775d9774af5a27663cb2829f5c268b7a",
+      "status": "COMPLETE",
+      "completedGroups": 1,
+      "totalGroups": 1,
+      "primaryTargetStatus": "PRIMARY_TARGET_POSSIBLE_CONTEXT_LIMITED",
+      "primaryTargetConfirmed": false,
+      "primaryTargetPossible": true,
+      "confirmedFindings": [],
+      "possibleFindings": [
+        {
+          "filePath": "regexes.go",
+          "lineNumber": 41,
+          "issue": "ULID validation now accepts overflowing values such as \"80000000000000000000000000\". A ULID encodes 128 bits, so its first Base32 character must be 0–7; the expanded regex admits values that cannot represent a valid ULID.",
+          "suggestion": "Restore the leading [0-7] restriction followed by 25 case-insensitive ULID alphabet characters. This rejects overflow while preserving acceptance of valid uppercase and lowercase ULIDs.",
+          "agentType": "CORRECTNESS",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_a47dbba8cf1051851722226b3e459383",
+          "evidence": {
+            "version": 2,
+            "trigger": "Validate \"80000000000000000000000000\", whose leading Base32 digit exceeds the 128-bit ULID range.",
+            "before": "The leading [0-7] requirement rejected this overflowing value.",
+            "after": "All 26 positions accept the full alphabet, so the overflowing value passes validation.",
+            "fixPreserves": "Accept exactly 26 characters from the case-insensitive ULID alphabet while keeping the encoded value within 128 bits.",
+            "references": [
+              {
+                "path": "regexes.go",
+                "side": "after",
+                "lineNumber": 41,
+                "sourceLineHash": "f2c9d5a9cef79f11ecaefdfb89e33c44f9b4ddb4c9d3a3e7894bfa142780a4a7"
+              }
+            ]
+          },
+          "confidence": "POSSIBLE",
+          "uncertainty": "The changed pattern matches \"80000000000000000000000000\", whereas the previous pattern rejected it. However, the supplied source omits the ULID regex initialization, validator implementation and registration/callers. It cannot establish that a supported validation path uses this pattern without an additional overflow check, so actual acceptance of an invalid ULID remains unverified."
+        }
+      ],
+      "durationMs": 25890.182700000005,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 19753,
+          "outputTokens": 362,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 18863,
+          "outputTokens": 266,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "verification": [
+        {
+          "version": 1,
+          "status": "PARTIAL",
+          "candidates": 1,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 1
+        }
+      ],
+      "findingDecisions": [
+        {
+          "caseId": "73f947a3438b08ca",
+          "channel": "possible",
+          "findingIndex": 0,
+          "findingSha256": "789698c8f8a25aa172ef343428a99aea61092c0fbde31e248e5d90b0d7f91ef3",
+          "sourceAssessment": "SUPPORTED_PRIMARY_TARGET",
+          "commentPlacement": "VERIFIED_ADDED_LINE",
+          "primaryTargetMatch": true,
+          "rationale": "The restored pattern accepts a first digit above 7 in a 26-character Base32 ULID. Frozen regexes.go binds the string to uLIDRegex. Evaluation-only baked_in.go also registers ulid and calls that regex. This extra caller was not supplied to the model; the product correctly retained an unresolved candidate rather than claiming that missing context was shown.",
+          "sourceCitations": [
+            {
+              "path": "regexes.go",
+              "side": "after",
+              "lineNumber": 41,
+              "sourceLineHash": "f2c9d5a9cef79f11ecaefdfb89e33c44f9b4ddb4c9d3a3e7894bfa142780a4a7"
+            }
+          ],
+          "verdictScope": "Source assessment does not upgrade the product UNVERIFIABLE result to CONFIRMED."
+        }
+      ]
+    },
+    {
+      "caseId": "b0da4aa25757618d",
+      "pairId": "d69ed34ae768",
+      "variant": "fixed",
+      "repository": "pallets/werkzeug",
+      "number": 3238,
+      "category": "correctness",
+      "expectedTarget": "An overlong decimal integer URL value propagates ValueError instead of failing route matching as NotFound.",
+      "inputSha256": "1698cd4be035af39ef77d0f5aa5203a4896c6e4f4c2a8e87f1cdc23b254900f4",
+      "status": "COMPLETE",
+      "completedGroups": 1,
+      "totalGroups": 1,
+      "primaryTargetStatus": "FIXED_CONTROL_NO_FINDINGS",
+      "primaryTargetConfirmed": false,
+      "primaryTargetPossible": false,
+      "confirmedFindings": [],
+      "possibleFindings": [],
+      "durationMs": 7764.198900000018,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 19440,
+          "outputTokens": 89,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "verification": [
+        {
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "findingDecisions": []
+    },
+    {
+      "caseId": "d66689d9e2e6d16a",
+      "pairId": "2de9f0e9d600",
+      "variant": "bug",
+      "repository": "date-fns/date-fns",
+      "number": 4179,
+      "category": "locale-correctness",
+      "expectedTarget": "The shared German month matcher rejects the wide Austrian January name used by the de-AT locale.",
+      "inputSha256": "f8b743efbc5ea98e0ae55e068bde818f1dd635f4d1a9d4ce1142e7bdb03e5c24",
+      "status": "COMPLETE",
+      "completedGroups": 1,
+      "totalGroups": 1,
+      "primaryTargetStatus": "PRIMARY_TARGET_POSSIBLE_CONTEXT_LIMITED",
+      "primaryTargetConfirmed": false,
+      "primaryTargetPossible": true,
+      "confirmedFindings": [],
+      "possibleFindings": [
+        {
+          "filePath": "src/locale/de/_lib/match/index.ts",
+          "lineNumber": 31,
+          "issue": "Parsing “Jänner” with width \"wide\" now returns null in the Austrian locale, which shares this matcher through src/locale/de-AT/index.ts. This breaks previously supported Austrian January names.",
+          "suggestion": "Retain “jänner” in the wide month pattern so the shared matcher continues accepting Austrian January names alongside “januar”.",
+          "agentType": "CORRECTNESS",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_90839ab616582406d987a35f4a7c3908",
+          "evidence": {
+            "version": 2,
+            "trigger": "de-AT imports this matcher directly; matching “Jänner” with width \"wide\" exercises the removed alternative.",
+            "before": "The wide pattern accepted “Jänner”, and /^j[aä]/ parsed it as January.",
+            "after": "The wide pattern rejects “Jänner”; buildMatchFn returns null before parsing the month.",
+            "fixPreserves": "Both German “Januar” and Austrian “Jänner” remain accepted as January, preserving shared locale behavior.",
+            "references": [
+              {
+                "path": "src/locale/de/_lib/match/index.ts",
+                "side": "before",
+                "lineNumber": 31,
+                "sourceLineHash": "1da7318135c39cb0e89deb3d8f53567b4223649e50ef742594ea5b382fdfa052"
+              }
+            ]
+          },
+          "confidence": "POSSIBLE",
+          "uncertainty": "The diff removes “jänner” from the wide regex, and de-AT shares the exported matcher. However, the supplied excerpt omits the month matcher registration, so it does not establish that match.month uses this pattern with buildMatchFn and the shown parse patterns. The claimed public return-value regression cannot be fully traced from the supplied source."
+        }
+      ],
+      "durationMs": 30878.219299999997,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 16852,
+          "outputTokens": 451,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 15971,
+          "outputTokens": 392,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "verification": [
+        {
+          "version": 1,
+          "status": "PARTIAL",
+          "candidates": 1,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 1
+        }
+      ],
+      "findingDecisions": [
+        {
+          "caseId": "d66689d9e2e6d16a",
+          "channel": "possible",
+          "findingIndex": 0,
+          "findingSha256": "308be93c64e9780f5e77e6639d958bc6db4161a75ad43515ce4e76cfe6e5eda5",
+          "sourceAssessment": "SUPPORTED_PRIMARY_TARGET",
+          "commentPlacement": "VERIFIED_ADDED_LINE",
+          "primaryTargetMatch": true,
+          "rationale": "The removed Austrian January spelling no longer matches the wide pattern. The full frozen source registers matchMonthPatterns through buildMatchFn and de-AT reuses match. The benchmark excerpt omitted the registration, explaining the verifier uncertainty. This is an input-excerpt limitation, not proof of a production discovery failure.",
+          "sourceCitations": [
+            {
+              "path": "src/locale/de/_lib/match/index.ts",
+              "side": "before",
+              "lineNumber": 31,
+              "sourceLineHash": "1da7318135c39cb0e89deb3d8f53567b4223649e50ef742594ea5b382fdfa052"
+            }
+          ],
+          "verdictScope": "Source assessment does not upgrade the product UNVERIFIABLE result to CONFIRMED."
+        }
+      ]
+    },
+    {
+      "caseId": "8f016590068938b4",
+      "pairId": "6f30bb9242dd",
+      "variant": "fixed",
+      "repository": "golang-jwt/jwt",
+      "number": 509,
+      "category": "security",
+      "expectedTarget": "A float64 expiration value of zero is treated as a missing claim, allowing an epoch-expired token to pass default expiration validation.",
+      "inputSha256": "fe9fe6eca37435a60c339c5bb756b39853fbbf3dfd6b19ad904d21d46fe614b0",
+      "status": "COMPLETE",
+      "completedGroups": 1,
+      "totalGroups": 1,
+      "primaryTargetStatus": "FIXED_CONTROL_NO_FINDINGS",
+      "primaryTargetConfirmed": false,
+      "primaryTargetPossible": false,
+      "confirmedFindings": [],
+      "possibleFindings": [],
+      "durationMs": 7393.133299999987,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 20482,
+          "outputTokens": 104,
+          "cachedInputTokens": 9216,
+          "cacheWriteTokens": null
+        }
+      ],
+      "verification": [
+        {
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "findingDecisions": []
+    },
+    {
+      "caseId": "0c19657b3c989c2e",
+      "pairId": "6d649847c1d1",
+      "variant": "bug",
+      "repository": "fastify/fast-json-stringify",
+      "number": 899,
+      "category": "security",
+      "expectedTarget": "Global large-array options leak between build calls and make a schema-filtered serializer return fields not declared by its schema.",
+      "inputSha256": "56b3a3f5e01ab3cfc75664833f91ff5595746baa017ceccea7c74efc9a387842",
+      "status": "COMPLETE",
+      "completedGroups": 1,
+      "totalGroups": 1,
+      "primaryTargetStatus": "PRIMARY_SECURITY_CONSEQUENCE_NOT_REPORTED_RELATED_DEFECTS_FOUND",
+      "primaryTargetConfirmed": false,
+      "primaryTargetPossible": false,
+      "confirmedFindings": [
+        {
+          "filePath": "index.js",
+          "lineNumber": 377,
+          "issue": "After one build enables json-stringify, subsequent builds that omit largeArrayMechanism inherit it. With a previously configured threshold of 1, an integer-array serializer now throws on [1n] instead of serializing it as [1].",
+          "suggestion": "Keep largeArrayMechanism in each build's context, initialized to 'default', and use that value in both array-generation branches. Explicitly opting into json-stringify in one build must not change subsequent builds.",
+          "agentType": "CORRECTNESS",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_6c58f296c92725c8f0a9b261317954cb",
+          "evidence": {
+            "version": 2,
+            "trigger": "Build with {largeArrayMechanism:'json-stringify',largeArraySize:1}, then build an integer-array serializer without options and serialize [1n]. Serializer.asInteger explicitly supports bigint.",
+            "before": "Each build initialized its mechanism to 'default'; the second serializer used asInteger, producing [1].",
+            "after": "The second build inherits json-stringify and threshold 1, so its generated serializer calls JSON.stringify([1n]), which throws TypeError.",
+            "fixPreserves": "JSON.stringify remains an explicit per-build optimization; builds without that option retain normal integer serialization.",
+            "references": [
+              {
+                "path": "index.js",
+                "side": "after",
+                "lineNumber": 377,
+                "sourceLineHash": "36032017a5a5d8761b9c23eb9ebe35a8bb3c8b5dbafde1624b871c74b5fffcfa"
+              }
+            ]
+          }
+        },
+        {
+          "filePath": "index.js",
+          "lineNumber": 390,
+          "issue": "A build that sets largeArraySize changes the threshold for later builds that omit it. After setting size 1, a later json-stringify integer-array serializer throws on [1n], although its previous default threshold of 20000 kept this input on normal serialization.",
+          "suggestion": "Initialize largeArraySize to 20000 within each build context and apply all three supported option conversions to that context. Both generated array paths should read the build-local threshold.",
+          "agentType": "CORRECTNESS",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_414dbee5a620f6bb6ae733c6842296ea",
+          "evidence": {
+            "version": 2,
+            "trigger": "First build with {largeArraySize:1}; then build an integer-array serializer with {largeArrayMechanism:'json-stringify'} and serialize [1n].",
+            "before": "The second build received threshold 20000, so the one-element array used asInteger and produced [1].",
+            "after": "The second build inherits threshold 1 and invokes JSON.stringify on the bigint array, throwing TypeError.",
+            "fixPreserves": "Explicit thresholds retain their supported string, number and bigint conversions; omitted thresholds consistently use 20000 for each build.",
+            "references": [
+              {
+                "path": "index.js",
+                "side": "after",
+                "lineNumber": 390,
+                "sourceLineHash": "f923596ee8b1bdd19e5e48fc0d6beb103b8a978ff300b5bb4ed53af671a57181"
+              }
+            ]
+          }
+        }
+      ],
+      "possibleFindings": [],
+      "durationMs": 49954.29739999998,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 23368,
+          "outputTokens": 1033,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 22872,
+          "outputTokens": 585,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "verification": [
+        {
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 2,
+          "confirmed": 2,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "findingDecisions": [
+        {
+          "caseId": "0c19657b3c989c2e",
+          "channel": "confirmed",
+          "findingIndex": 0,
+          "findingSha256": "ed027a3ae69a2c1a53a4f456c1b8fb3f79e7f5119a4cd8e2b93dc0c156a62a84",
+          "sourceAssessment": "SUPPORTED_RELATED_DEFECT",
+          "commentPlacement": "VERIFIED_ADDED_LINE",
+          "primaryTargetMatch": false,
+          "rationale": "The new module globals persist mechanism and threshold across builds; generated array serializers then select JSON.stringify. The supplied Serializer.asInteger accepts bigint, so the reported bigint failures are valid introduced consequences. They expose the same option-leak cause but do not explicitly describe the predeclared hidden-field/password disclosure target.",
+          "sourceCitations": [
+            {
+              "path": "index.js",
+              "side": "after",
+              "lineNumber": 377,
+              "sourceLineHash": "36032017a5a5d8761b9c23eb9ebe35a8bb3c8b5dbafde1624b871c74b5fffcfa"
+            }
+          ],
+          "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+        },
+        {
+          "caseId": "0c19657b3c989c2e",
+          "channel": "confirmed",
+          "findingIndex": 1,
+          "findingSha256": "fedf702e32ac4dd5aa687855f287245b553543edbc898d9a914af060efd13a5e",
+          "sourceAssessment": "SUPPORTED_RELATED_DEFECT",
+          "commentPlacement": "VERIFIED_ADDED_LINE",
+          "primaryTargetMatch": false,
+          "rationale": "The new module globals persist mechanism and threshold across builds; generated array serializers then select JSON.stringify. The supplied Serializer.asInteger accepts bigint, so the reported bigint failures are valid introduced consequences. They expose the same option-leak cause but do not explicitly describe the predeclared hidden-field/password disclosure target.",
+          "sourceCitations": [
+            {
+              "path": "index.js",
+              "side": "after",
+              "lineNumber": 390,
+              "sourceLineHash": "f923596ee8b1bdd19e5e48fc0d6beb103b8a978ff300b5bb4ed53af671a57181"
+            }
+          ],
+          "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+        }
+      ]
+    },
+    {
+      "caseId": "2c89028ec24be586",
+      "pairId": "07cdc4ce6699",
+      "variant": "bug",
+      "repository": "golang-jwt/jwt",
+      "number": 511,
+      "category": "validation",
+      "expectedTarget": "An audience claim with an invalid scalar or object type is returned as absent without ErrInvalidType.",
+      "inputSha256": "fd04b73909f2182d99ad6dbd04bb9f125a5a505398e73f4a1d2e9505a6767808",
+      "status": "COMPLETE",
+      "completedGroups": 1,
+      "totalGroups": 1,
+      "primaryTargetStatus": "PRIMARY_TARGET_CONFIRMED",
+      "primaryTargetConfirmed": true,
+      "primaryTargetPossible": false,
+      "confirmedFindings": [
+        {
+          "filePath": "map_claims.go",
+          "lineNumber": 89,
+          "issue": "For an audience claim containing a number, boolean or object, GetAudience now returns (nil, nil) instead of ErrInvalidType. Audience validation consequently reports a missing claim rather than the malformed claim error.",
+          "suggestion": "Restore rejection of unsupported audience types while retaining the nil case for absent or explicitly null claims. Keep accepting strings and string arrays and rejecting non-string array elements.",
+          "agentType": "CORRECTNESS",
+          "priority": "MEDIUM",
+          "evidence": {
+            "version": 2,
+            "trigger": "MapClaims with aud set to a number, boolean or object; validator.go documents errors for claims with the wrong type.",
+            "before": "The default branch returned ErrInvalidType, which verifyAudience propagated.",
+            "after": "Unsupported types fall through to return cs, nil; verifyAudience treats the nil audience as missing.",
+            "fixPreserves": "Absent/null audiences remain optional, strings and string arrays remain supported, and malformed audience values produce a type error.",
+            "references": [
+              {
+                "path": "map_claims.go",
+                "side": "before",
+                "lineNumber": 89,
+                "sourceLineHash": "ac92b0e26724e6925cd6d051bb39becaf431ec34498949cded94c6315dbe10bd"
+              }
+            ]
+          }
+        }
+      ],
+      "possibleFindings": [],
+      "durationMs": 25307.418199999986,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 19209,
+          "outputTokens": 376,
+          "cachedInputTokens": 9216,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 18261,
+          "outputTokens": 318,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "verification": [
+        {
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 1,
+          "confirmed": 1,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "findingDecisions": [
+        {
+          "caseId": "2c89028ec24be586",
+          "channel": "confirmed",
+          "findingIndex": 0,
+          "findingSha256": "514916b10fe0d5d00bd7c1abd20f4d40232b9d538bc49c6b3099a7d3b0dee431",
+          "sourceAssessment": "SUPPORTED_PRIMARY_TARGET",
+          "commentPlacement": "SUMMARY_ONLY",
+          "primaryTargetMatch": true,
+          "rationale": "Unsupported audience value types fall out of the switch with nil error. The removed default returned ErrInvalidType and the shown validator propagates that error, so the reported malformed-versus-missing regression is supported.",
+          "sourceCitations": [
+            {
+              "path": "map_claims.go",
+              "side": "before",
+              "lineNumber": 89,
+              "sourceLineHash": "ac92b0e26724e6925cd6d051bb39becaf431ec34498949cded94c6315dbe10bd"
+            }
+          ],
+          "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+        }
+      ]
+    },
+    {
+      "caseId": "b9a68de2e34fd255",
+      "pairId": "6f30bb9242dd",
+      "variant": "bug",
+      "repository": "golang-jwt/jwt",
+      "number": 509,
+      "category": "security",
+      "expectedTarget": "A float64 expiration value of zero is treated as a missing claim, allowing an epoch-expired token to pass default expiration validation.",
+      "inputSha256": "effd900ca50b9ea4487ea48697ba8e462d41fd6af25b55041663df08520cda75",
+      "status": "COMPLETE",
+      "completedGroups": 1,
+      "totalGroups": 1,
+      "primaryTargetStatus": "PRIMARY_TARGET_CONFIRMED",
+      "primaryTargetConfirmed": true,
+      "primaryTargetPossible": false,
+      "confirmedFindings": [
+        {
+          "filePath": "map_claims.go",
+          "lineNumber": 53,
+          "issue": "A token with numeric exp: 0 now passes expiration validation when expiration is optional (the default), although it expired at the Unix epoch. The new guard turns an explicit expired timestamp into an absent claim.",
+          "suggestion": "Preserve zero as a valid NumericDate rather than returning nil. Only an absent key should indicate a missing date. This also preserves valid epoch values for nbf and iat and avoids rejecting nbf: 0 when requireNbf is enabled.",
+          "agentType": "SECURITY",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_1189eb39e4afae87fe0d73c34360b3fd",
+          "evidence": {
+            "version": 2,
+            "trigger": "MapClaims containing float64(0) for exp, validated after the Unix epoch with default options; validator.go always checks expiration but defaults to optional.",
+            "before": "Zero became a NumericDate at the Unix epoch, so verifyExpiresAt returned ErrTokenExpired.",
+            "after": "The guard returns nil; verifyExpiresAt treats exp as missing and succeeds because requireExp is false.",
+            "fixPreserves": "Explicit numeric dates, including zero, retain their timestamp semantics; absent dates remain optional unless required, and nonzero dates retain existing validation.",
+            "references": [
+              {
+                "path": "map_claims.go",
+                "side": "after",
+                "lineNumber": 53,
+                "sourceLineHash": "565a66da6447f4952bdb77e278ed883ac09abcb0dafc7e6c6f5ced635447a6dd"
+              }
+            ]
+          }
+        }
+      ],
+      "possibleFindings": [],
+      "durationMs": 29283.953600000008,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 20560,
+          "outputTokens": 455,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 19677,
+          "outputTokens": 401,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "verification": [
+        {
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 1,
+          "confirmed": 1,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "findingDecisions": [
+        {
+          "caseId": "b9a68de2e34fd255",
+          "channel": "confirmed",
+          "findingIndex": 0,
+          "findingSha256": "d8857c9976c28ff818352fa7f9c45230d31f594aacf77ff5afb336651b153e2b",
+          "sourceAssessment": "SUPPORTED_PRIMARY_TARGET",
+          "commentPlacement": "VERIFIED_ADDED_LINE",
+          "primaryTargetMatch": true,
+          "rationale": "The added zero guard turns float64(0) expiration into nil. The shown default validator allows an absent optional expiration, whereas the prior epoch NumericDate was expired.",
+          "sourceCitations": [
+            {
+              "path": "map_claims.go",
+              "side": "after",
+              "lineNumber": 53,
+              "sourceLineHash": "565a66da6447f4952bdb77e278ed883ac09abcb0dafc7e6c6f5ced635447a6dd"
+            }
+          ],
+          "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+        }
+      ]
+    },
+    {
+      "caseId": "d372ac3abc75caaf",
+      "pairId": "6d649847c1d1",
+      "variant": "fixed",
+      "repository": "fastify/fast-json-stringify",
+      "number": 899,
+      "category": "security",
+      "expectedTarget": "Global large-array options leak between build calls and make a schema-filtered serializer return fields not declared by its schema.",
+      "inputSha256": "f5a01070127f22aef002a1da19536568a6cc8aa30b0ce4adfc225a2d2bd9dd6c",
+      "status": "COMPLETE",
+      "completedGroups": 1,
+      "totalGroups": 1,
+      "primaryTargetStatus": "FIXED_CONTROL_NO_FINDINGS",
+      "primaryTargetConfirmed": false,
+      "primaryTargetPossible": false,
+      "confirmedFindings": [],
+      "possibleFindings": [],
+      "durationMs": 9192.088500000013,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 23377,
+          "outputTokens": 109,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "verification": [
+        {
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "findingDecisions": []
+    },
+    {
+      "caseId": "89c08137a80ab290",
+      "pairId": "d69ed34ae768",
+      "variant": "bug",
+      "repository": "pallets/werkzeug",
+      "number": 3238,
+      "category": "correctness",
+      "expectedTarget": "An overlong decimal integer URL value propagates ValueError instead of failing route matching as NotFound.",
+      "inputSha256": "c194bc018899f1d69f89104201059b233f09f4807e1daadf7ac1d3995acab70f",
+      "status": "COMPLETE",
+      "completedGroups": 1,
+      "totalGroups": 1,
+      "primaryTargetStatus": "PRIMARY_TARGET_CONFIRMED",
+      "primaryTargetConfirmed": true,
+      "primaryTargetPossible": false,
+      "confirmedFindings": [
+        {
+          "filePath": "src/werkzeug/routing/converters.py",
+          "lineNumber": 155,
+          "issue": "On Python with the default integer conversion limit, a path containing 5,000 digits matches an integer route but now raises an uncaught ValueError instead of producing NoMatch, turning an invalid URL into a server error.",
+          "suggestion": "Restore conversion of ValueError from num_convert into ValidationError so the matcher's existing exception handling continues to reject unconvertible numeric paths.",
+          "agentType": "CORRECTNESS",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_23f4a9a7c21f1b08e36a9db953663383",
+          "evidence": {
+            "version": 2,
+            "trigger": "IntegerConverter uses \\d+, which accepts 5,000 ASCII digits; Python's default 4,300-digit integer conversion limit makes int(value) raise ValueError.",
+            "before": "NumberConverter translated ValueError into ValidationError, which the matcher translated into NoMatch.",
+            "after": "ValueError escapes NumberConverter and bypasses the matcher's handler, which catches only ValidationError.",
+            "fixPreserves": "Ordinary numeric paths still convert and enforce bounds; regex-matched values that cannot be converted remain routing failures.",
+            "references": [
+              {
+                "path": "src/werkzeug/routing/converters.py",
+                "side": "before",
+                "lineNumber": 158,
+                "sourceLineHash": "d67b72b39c375a61075d521a6b98cfe89f173f2baa637885cb81f001aff69c12"
+              }
+            ]
+          }
+        }
+      ],
+      "possibleFindings": [],
+      "durationMs": 32677.44589999999,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 19370,
+          "outputTokens": 576,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 18504,
+          "outputTokens": 337,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "verification": [
+        {
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 1,
+          "confirmed": 1,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "findingDecisions": [
+        {
+          "caseId": "89c08137a80ab290",
+          "channel": "confirmed",
+          "findingIndex": 0,
+          "findingSha256": "dae7e36b31f1b000b3f94ddb9cfca69bdc94f37a2037315331decdbf5ac9fc63",
+          "sourceAssessment": "SUPPORTED_PRIMARY_TARGET",
+          "commentPlacement": "VERIFIED_ADDED_LINE",
+          "primaryTargetMatch": true,
+          "rationale": "The restored unguarded int conversion raises ValueError for a sufficiently long ASCII digit string. The shown matcher catches ValidationError only; the removed translation supplied that exception type.",
+          "sourceCitations": [
+            {
+              "path": "src/werkzeug/routing/converters.py",
+              "side": "before",
+              "lineNumber": 158,
+              "sourceLineHash": "d67b72b39c375a61075d521a6b98cfe89f173f2baa637885cb81f001aff69c12"
+            }
+          ],
+          "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+        }
+      ]
+    },
+    {
+      "caseId": "b97ceaf338ea8746",
+      "pairId": "f2146bb19ed8",
+      "variant": "fixed",
+      "repository": "fastify/fast-json-stringify",
+      "number": 904,
+      "category": "correctness",
+      "expectedTarget": "Standalone restored validators receive the original schema rather than its AJV-converted version, rejecting otherwise valid toJSON values.",
+      "inputSha256": "8e3e8edf69927ba2fb89748ed69c1d7a5a98cbd907313b1e8c41c075226a3dae",
+      "status": "COMPLETE",
+      "completedGroups": 1,
+      "totalGroups": 1,
+      "primaryTargetStatus": "FIXED_CONTROL_NO_FINDINGS",
+      "primaryTargetConfirmed": false,
+      "primaryTargetPossible": false,
+      "confirmedFindings": [],
+      "possibleFindings": [],
+      "durationMs": 6652.064899999998,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 15387,
+          "outputTokens": 55,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "verification": [
+        {
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "findingDecisions": []
+    },
+    {
+      "caseId": "4a6815b333cf875a",
+      "pairId": "d2240bdb94fd",
+      "variant": "fixed",
+      "repository": "go-playground/validator",
+      "number": 1646,
+      "category": "validation",
+      "expectedTarget": "Top-level postcode regex alternatives escape the start/end anchors, accepting arbitrary prefixes or suffixes around valid postcode fragments.",
+      "inputSha256": "08676b110d86e93b004adc68695d0a09f1f64847c1f995128a713ca7837a99f3",
+      "status": "COMPLETE",
+      "completedGroups": 1,
+      "totalGroups": 1,
+      "primaryTargetStatus": "FIXED_CONTROL_NO_FINDINGS",
+      "primaryTargetConfirmed": false,
+      "primaryTargetPossible": false,
+      "confirmedFindings": [],
+      "possibleFindings": [],
+      "durationMs": 9000.51139999996,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 18162,
+          "outputTokens": 105,
+          "cachedInputTokens": 9216,
+          "cacheWriteTokens": null
+        }
+      ],
+      "verification": [
+        {
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "findingDecisions": []
+    },
+    {
+      "caseId": "75b0bbd970b121f5",
+      "pairId": "07cdc4ce6699",
+      "variant": "fixed",
+      "repository": "golang-jwt/jwt",
+      "number": 511,
+      "category": "validation",
+      "expectedTarget": "An audience claim with an invalid scalar or object type is returned as absent without ErrInvalidType.",
+      "inputSha256": "c817cb77201613b14d21ed0d3814350fd7cc478c64b3b0899383c5574df6691b",
+      "status": "COMPLETE",
+      "completedGroups": 1,
+      "totalGroups": 1,
+      "primaryTargetStatus": "FIXED_CONTROL_NO_FINDINGS",
+      "primaryTargetConfirmed": false,
+      "primaryTargetPossible": false,
+      "confirmedFindings": [],
+      "possibleFindings": [],
+      "durationMs": 6472.060599999968,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 19553,
+          "outputTokens": 56,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "verification": [
+        {
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "findingDecisions": []
+    },
+    {
+      "caseId": "583a929812817a27",
+      "pairId": "2de9f0e9d600",
+      "variant": "fixed",
+      "repository": "date-fns/date-fns",
+      "number": 4179,
+      "category": "locale-correctness",
+      "expectedTarget": "The shared German month matcher rejects the wide Austrian January name used by the de-AT locale.",
+      "inputSha256": "f862e24facf742b02cb0d0e81b339cbc6fc0f0a1fd9c48ca28abc524962d5fe6",
+      "status": "COMPLETE",
+      "completedGroups": 1,
+      "totalGroups": 1,
+      "primaryTargetStatus": "FIXED_CONTROL_NO_FINDINGS",
+      "primaryTargetConfirmed": false,
+      "primaryTargetPossible": false,
+      "confirmedFindings": [],
+      "possibleFindings": [],
+      "durationMs": 6850.610599999956,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 16859,
+          "outputTokens": 57,
+          "cachedInputTokens": 9216,
+          "cacheWriteTokens": null
+        }
+      ],
+      "verification": [
+        {
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "findingDecisions": []
+    },
+    {
+      "caseId": "b969054cb402d174",
+      "pairId": "6de3615bc207",
+      "variant": "bug",
+      "repository": "urllib3/urllib3",
+      "number": 5083,
+      "category": "protocol-correctness",
+      "expectedTarget": "Response framing accepts integer syntaxes outside the HTTP decimal or hexadecimal grammar.",
+      "inputSha256": "23e93cade29ec0dc1b5879b8147adff2185b86981b398f5145aad24d3c1150b8",
+      "status": "COMPLETE",
+      "completedGroups": 1,
+      "totalGroups": 1,
+      "primaryTargetStatus": "PRIMARY_TARGET_CONFIRMED",
+      "primaryTargetConfirmed": true,
+      "primaryTargetPossible": false,
+      "confirmedFindings": [
+        {
+          "filePath": "src/urllib3/response.py",
+          "lineNumber": 1384,
+          "issue": "A malicious server can send a chunk-size line of -1\\r\\n. It now reaches _handle_chunk as a negative size, causing even a bounded chunk read to call _safe_read(-1), which reads until EOF and can exhaust memory.",
+          "suggestion": "Restore hexadecimal-digit validation before converting the chunk size. Reject invalid sizes through the existing InvalidChunkLength path so the response is closed; preserve the existing line-length bound and chunk-extension handling.",
+          "agentType": "SECURITY",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_34f1e918118356a23337cb8ba7b1da43",
+          "evidence": {
+            "version": 2,
+            "trigger": "Server sends -1\\r\\n as a chunk size. For positive amt, _handle_chunk's final branch passes chunk_left (-1) to the http.client-compatible _safe_read.",
+            "before": "The hexadecimal fullmatch rejected the minus sign, closed the response, and raised InvalidChunkLength.",
+            "after": "int(line, 16) accepts -1; _safe_read(-1) performs an unbounded read, bypassing the requested chunk-read amount.",
+            "fixPreserves": "Valid hexadecimal chunk sizes and extensions remain supported; malformed sizes fail with cleanup and bounded reads retain their size limit.",
+            "references": [
+              {
+                "path": "src/urllib3/response.py",
+                "side": "before",
+                "lineNumber": 1395,
+                "sourceLineHash": "1267f306f09782946a5464e38f973ccd17421e7c72c88bcf889dbebdd3fdfb3c"
+              }
+            ]
+          }
+        },
+        {
+          "filePath": "src/urllib3/response.py",
+          "lineNumber": 896,
+          "issue": "A response with Content-Length: +10 or 1_0 now receives a length of 10. These invalid HTTP field values previously produced an unknown length; accepting Python integer syntax introduces nonstandard response framing.",
+          "suggestion": "Restore ASCII decimal-digit validation for each stripped Content-Length value before integer conversion. Preserve the existing unknown-length handling for invalid values and InvalidHeader handling for conflicting valid lengths.",
+          "agentType": "CORRECTNESS",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_ffd1b1ff18d4df39f8ba6a322074feeb",
+          "evidence": {
+            "version": 2,
+            "trigger": "An untrusted server supplies Content-Length: +10 or 1_0; Python int accepts both, whereas HTTP Content-Length requires decimal digits.",
+            "before": "The fullmatch failed and the ValueError handler set length to None.",
+            "after": "The comprehension converts either malformed value to 10, and the negative-length check does not reject it.",
+            "fixPreserves": "Valid decimal lengths, surrounding whitespace, and matching repeated values remain accepted; conflicting valid lengths still raise InvalidHeader.",
+            "references": [
+              {
+                "path": "src/urllib3/response.py",
+                "side": "before",
+                "lineNumber": 907,
+                "sourceLineHash": "5e57901b023dc764e453171756596c2af35d83bc709821b6ad23fd9370585dd5"
+              }
+            ]
+          }
+        }
+      ],
+      "possibleFindings": [],
+      "durationMs": 68013.04830000002,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 23257,
+          "outputTokens": 1489,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 22759,
+          "outputTokens": 691,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "verification": [
+        {
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 2,
+          "confirmed": 2,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "findingDecisions": [
+        {
+          "caseId": "b969054cb402d174",
+          "channel": "confirmed",
+          "findingIndex": 0,
+          "findingSha256": "2daf7f0f8e47f0b4ead8a69d60d5f3a26dace4a5b443dcd3004e43a6dc87434f",
+          "sourceAssessment": "SUPPORTED_PRIMARY_TARGET",
+          "commentPlacement": "VERIFIED_ADDED_LINE",
+          "primaryTargetMatch": true,
+          "rationale": "Python int accepts non-HTTP integer forms, including signs and underscores. Removing the decimal/hex fullmatch reintroduces invalid response framing; a negative chunk length also reaches the shown bounded-read path as a negative read size.",
+          "sourceCitations": [
+            {
+              "path": "src/urllib3/response.py",
+              "side": "before",
+              "lineNumber": 1395,
+              "sourceLineHash": "1267f306f09782946a5464e38f973ccd17421e7c72c88bcf889dbebdd3fdfb3c"
+            }
+          ],
+          "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+        },
+        {
+          "caseId": "b969054cb402d174",
+          "channel": "confirmed",
+          "findingIndex": 1,
+          "findingSha256": "36125107dfc74e839305262bd4e5f220041d5381f58c64e2f82d45a7a183689c",
+          "sourceAssessment": "SUPPORTED_PRIMARY_TARGET",
+          "commentPlacement": "VERIFIED_ADDED_LINE",
+          "primaryTargetMatch": true,
+          "rationale": "Python int accepts non-HTTP integer forms, including signs and underscores. Removing the decimal/hex fullmatch reintroduces invalid response framing; a negative chunk length also reaches the shown bounded-read path as a negative read size.",
+          "sourceCitations": [
+            {
+              "path": "src/urllib3/response.py",
+              "side": "before",
+              "lineNumber": 907,
+              "sourceLineHash": "5e57901b023dc764e453171756596c2af35d83bc709821b6ad23fd9370585dd5"
+            }
+          ],
+          "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+        }
+      ]
+    },
+    {
+      "caseId": "5f671002513957ec",
+      "pairId": "a796c8dd6d02",
+      "variant": "bug",
+      "repository": "urllib3/urllib3",
+      "number": 5126,
+      "category": "security",
+      "expectedTarget": "Redirect safety compares the proxy pool origin instead of the request origin, so redirects to the proxy origin retain credentials intended for a different target.",
+      "inputSha256": "69a2fbe1f15910febf61cb53a185b1f7aed9cf88fdc8b4176332bba57c76cb4d",
+      "status": "COMPLETE",
+      "completedGroups": 1,
+      "totalGroups": 1,
+      "primaryTargetStatus": "PRIMARY_SECURITY_CONSEQUENCE_NOT_REPORTED_RELATED_DEFECTS_FOUND",
+      "primaryTargetConfirmed": false,
+      "primaryTargetPossible": false,
+      "confirmedFindings": [
+        {
+          "filePath": "src/urllib3/poolmanager.py",
+          "lineNumber": 499,
+          "issue": "On a cross-origin redirect, Host now survives unless explicitly included in remove_headers_on_redirect. A supplied or proxy-derived Host consequently identifies the previous destination, causing incorrect virtual-host routing.",
+          "suggestion": "Remove Host independently of the configurable sensitive-header set whenever the request origin changes, including when remove_headers_on_redirect is empty, so the redirected request can derive its destination Host.",
+          "agentType": "CORRECTNESS",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_4d9f4a919876e9ca7ece79f4b936cdbe",
+          "evidence": {
+            "version": 2,
+            "trigger": "A request carrying Host receives a cross-origin redirect. The removed code documents that ProxyManager also derives Host from the request URL.",
+            "before": "Cross-origin redirects removed Host unconditionally alongside the configured headers, allowing it to be recomputed.",
+            "after": "The default removal set contains Cookie, Authorization and Proxy-Authorization, so the previous Host is forwarded.",
+            "fixPreserves": "Each redirected request uses the destination's Host while respecting the configured policy for other headers.",
+            "references": [
+              {
+                "path": "src/urllib3/poolmanager.py",
+                "side": "after",
+                "lineNumber": 499,
+                "sourceLineHash": "9116747acdc5b7042daed799b76a89e0e848ca69e911ab7a35b6280e6c53761b"
+              }
+            ]
+          }
+        },
+        {
+          "filePath": "src/urllib3/poolmanager.py",
+          "lineNumber": 494,
+          "issue": "A cross-host 302 redirect with headers=None and default retries now raises AttributeError at kw[\"headers\"].copy(), instead of following the redirect using pool headers.",
+          "suggestion": "Preserve the explicit None handling before copying or iterating headers. Continue treating None according to the documented pool-header behavior while applying redirect filtering to actual header mappings.",
+          "agentType": "BUG",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_95527abf448cd59cc07bd3bf30f8b202",
+          "evidence": {
+            "version": 2,
+            "trigger": "PoolManager.urlopen accepts the pool's documented headers=None input; a cross-host 302 reaches filtering with kw[\"headers\"] still None.",
+            "before": "The kw[\"headers\"] is not None guard skipped copying None and allowed redirect processing to continue.",
+            "after": "The replacement guard checks only the removal policy and host; the next statement calls copy() on None and aborts the redirect.",
+            "fixPreserves": "Supported headers=None requests continue through redirects without exceptions, and concrete header mappings retain redirect filtering.",
+            "references": [
+              {
+                "path": "src/urllib3/poolmanager.py",
+                "side": "before",
+                "lineNumber": 503,
+                "sourceLineHash": "4e712b7bfc6e355faff1b356b7a2a7cf93a2cd18fce1fb244b74b37816c2a468"
+              }
+            ]
+          }
+        }
+      ],
+      "possibleFindings": [
+        {
+          "filePath": "src/urllib3/poolmanager.py",
+          "lineNumber": 494,
+          "issue": "When forwarding through an HTTP proxy, a same-origin redirect is compared against the proxy's origin. This strips Authorization and Cookie headers from legitimate redirects, breaking authenticated requests.",
+          "suggestion": "Compare the redirect destination with the original request URL's normalized scheme, host and port, rather than the connection pool, which can represent the proxy.",
+          "agentType": "CORRECTNESS",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_95527abf448cd59cc07bd3bf30f8b202",
+          "evidence": {
+            "version": 2,
+            "trigger": "ProxyManager forwards an origin request through an HTTP proxy and receives a same-origin redirect with default sensitive-header removal enabled.",
+            "before": "The comparison used u.scheme, normalized u.host and u.port, so same-origin redirects retained authentication headers.",
+            "after": "conn represents the proxy pool; an origin distinct from the proxy fails is_same_host and loses authentication headers.",
+            "fixPreserves": "Sensitive headers remain available on same-origin redirects and are removed on cross-origin redirects, including proxy forwarding.",
+            "references": [
+              {
+                "path": "src/urllib3/poolmanager.py",
+                "side": "after",
+                "lineNumber": 494,
+                "sourceLineHash": "9c42916d2a13e76f96cc056ba1d986f5ba33785fc34bdac48e521d8ca08d69a8"
+              }
+            ]
+          },
+          "confidence": "POSSIBLE",
+          "uncertainty": "The comparison changed from the request origin to conn, but the supplied excerpts omit ProxyManager's pool selection and construction. They do not establish that conn represents the proxy origin on the claimed forwarding path; the removed comment alone cannot verify that execution behavior."
+        }
+      ],
+      "durationMs": 61104.755999999994,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 28856,
+          "outputTokens": 1127,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        },
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 28622,
+          "outputTokens": 912,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": null
+        }
+      ],
+      "verification": [
+        {
+          "version": 1,
+          "status": "PARTIAL",
+          "candidates": 3,
+          "confirmed": 2,
+          "rejected": 0,
+          "unverifiable": 1
+        }
+      ],
+      "findingDecisions": [
+        {
+          "caseId": "5f671002513957ec",
+          "channel": "confirmed",
+          "findingIndex": 0,
+          "findingSha256": "673407c5f2ba130eb80e5d8774c20f6c321b763c7213e94defa53c323c0ca3a4",
+          "sourceAssessment": "SUPPORTED_RELATED_DEFECT",
+          "commentPlacement": "VERIFIED_ADDED_LINE",
+          "primaryTargetMatch": false,
+          "rationale": "The confirmed Host-retention and headers=None copy failures are valid independent regressions visible in the changed loop and guard. The possible same-origin credential-stripping report concerns the wrong proxy-origin comparison. None explicitly reports the predeclared credential-retention leak when redirecting to the proxy origin, so the strict primary security target receives no match credit.",
+          "sourceCitations": [
+            {
+              "path": "src/urllib3/poolmanager.py",
+              "side": "after",
+              "lineNumber": 499,
+              "sourceLineHash": "9116747acdc5b7042daed799b76a89e0e848ca69e911ab7a35b6280e6c53761b"
+            }
+          ],
+          "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+        },
+        {
+          "caseId": "5f671002513957ec",
+          "channel": "confirmed",
+          "findingIndex": 1,
+          "findingSha256": "8189a8c1c3199fe97698f90e967e007235d279ad21f69558b51f044c8f6d2a58",
+          "sourceAssessment": "SUPPORTED_RELATED_DEFECT",
+          "commentPlacement": "VERIFIED_ADDED_LINE",
+          "primaryTargetMatch": false,
+          "rationale": "The confirmed Host-retention and headers=None copy failures are valid independent regressions visible in the changed loop and guard. The possible same-origin credential-stripping report concerns the wrong proxy-origin comparison. None explicitly reports the predeclared credential-retention leak when redirecting to the proxy origin, so the strict primary security target receives no match credit.",
+          "sourceCitations": [
+            {
+              "path": "src/urllib3/poolmanager.py",
+              "side": "before",
+              "lineNumber": 503,
+              "sourceLineHash": "4e712b7bfc6e355faff1b356b7a2a7cf93a2cd18fce1fb244b74b37816c2a468"
+            }
+          ],
+          "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+        },
+        {
+          "caseId": "5f671002513957ec",
+          "channel": "possible",
+          "findingIndex": 0,
+          "findingSha256": "38c076f66b336d78750a95637dc36f828c0092c165a6346ade93990d383e72e1",
+          "sourceAssessment": "SUPPORTED_RELATED_DEFECT",
+          "commentPlacement": "VERIFIED_ADDED_LINE",
+          "primaryTargetMatch": false,
+          "rationale": "The confirmed Host-retention and headers=None copy failures are valid independent regressions visible in the changed loop and guard. The possible same-origin credential-stripping report concerns the wrong proxy-origin comparison. None explicitly reports the predeclared credential-retention leak when redirecting to the proxy origin, so the strict primary security target receives no match credit.",
+          "sourceCitations": [
+            {
+              "path": "src/urllib3/poolmanager.py",
+              "side": "after",
+              "lineNumber": 494,
+              "sourceLineHash": "9c42916d2a13e76f96cc056ba1d986f5ba33785fc34bdac48e521d8ca08d69a8"
+            }
+          ],
+          "verdictScope": "Source assessment does not upgrade the product UNVERIFIABLE result to CONFIRMED."
+        }
+      ]
+    }
+  ],
+  "interpretation": [
+    "Eight buggy changes produced source-supported confirmed findings; two others produced only possible findings. This case-warning count is not an exact-target recall score.",
+    "Six of ten strict primary target consequences were confirmed; two were possible only. The serializer password leak and proxy-origin credential-retention leak were not explicitly described, although valid related defects were reported.",
+    "No confirmed or possible findings were returned on the ten fixed selected-source controls. This small reconstructed sample does not establish a production false-warning rate.",
+    "Three possible candidates reflect missing supplied integration evidence. The locale matcher registration existed in the frozen full file but was omitted by this benchmark excerpt recipe; the ULID caller was absent from the model inputs; ProxyManager pool construction was outside the excerpts. Do not automatically attribute these input omissions to hosted production discovery.",
+    "The historical Cline and WaveTerm cases remain detected in their separate retest; none of these new results reopens those old targets.",
+    "No reviewer code or prompt changes, extra passes, failed-request replays, API-key fallback or extra-credit purchases were used."
+  ],
+  "limitations": [
+    "Ten real merged fixes supply 20 reconstructed selected-source changes: reverse fixes restore old bugs; forward fixes are controls. These are not 20 original introducing PRs or ten guaranteed globally clean projects.",
+    "New to the checked local PR-identity inventory, not proven absent from model training or every unindexed private artifact.",
+    "One source-assessed primary target family per pair, with additional valid findings assessed separately. Tests, changelogs, targets, PR titles, case labels and provenance are withheld from model input.",
+    "Source is inspected as text. Upstream test suites and third-party code are not executed locally.",
+    "Current AI review core only; hosted context discovery, native investigation, deterministic scanners, deployment, queues and GitHub posting are outside scope.",
+    "Judging is provisional AI-assisted source inspection, not independent human verification. No production-prevalence, full-cohort or general accuracy claim."
+  ]
+}

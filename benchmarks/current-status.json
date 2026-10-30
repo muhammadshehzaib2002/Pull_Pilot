@@ -57,8 +57,121 @@
     "Preserve historical predictions and full-cohort matching scores. Do not replace them with this targeted result or claim general accuracy."
   ],
   "remainingMeasurement": [
-    "Fresh full-cohort recall and reference adjudication",
-    "Unseen defects and clean controls for false-warning measurement",
+    "Fresh full-cohort recall and reference adjudication beyond this reconstructed ten-pair sample",
+    "Benchmark input-context fidelity for unresolved candidates; test separately without overwriting frozen outcomes",
+    "More unseen defects, clean original PRs and independent human validation",
     "Other configured providers, rollout settings and deployed website behavior"
-  ]
+  ],
+  "latestBalancedBaseline": {
+    "status": "COMPLETE",
+    "testedCommit": "7ca709f719556f24ca0f2cd2ee3e5d6e2c00ab13",
+    "implementationSha256": "0c486dc34c6586a727538be988baa11fdaafac42548ead7c88d58291879e991d",
+    "model": "gpt-6.1-sol",
+    "report": "benchmarks/evaluations/fresh-pr-pairs-20261031/report.json",
+    "reportSha256": "7de4313283268cea01f60f6225e77e6c0eaf032a3c92f4c1f6ffcdd611852e1c",
+    "plannedBugReconstructions": 10,
+    "plannedFixedControls": 10,
+    "completedReviews": 20,
+    "buggyChangesWithConfirmedFindings": 8,
+    "buggyChangesWithPossibleFindingsOnly": 2,
+    "strictPrimaryTargetsConfirmed": 6,
+    "strictPrimaryTargetsPossibleOnly": 2,
+    "strictPrimaryConsequencesNotExplicit": 2,
+    "fixedControlsWithFindings": 0,
+    "modelSessions": 30,
+    "generalAccuracyClaim": false,
+    "inputContextLimits": "This separate benchmark uses bounded source excerpts. Some required integration/registration source was omitted; that does not establish a hosted production discovery regression.",
+    "bugCaseStatus": [
+      {
+        "caseId": "d4747ffd12496cee",
+        "repository": "fastify/fast-json-stringify",
+        "number": 904,
+        "status": "PRIMARY_TARGET_CONFIRMED",
+        "confirmedFindings": 1,
+        "possibleFindings": 0,
+        "evidence": "benchmarks/evaluations/fresh-pr-pairs-20261031/report.json"
+      },
+      {
+        "caseId": "8fc23dc79226a831",
+        "repository": "go-playground/validator",
+        "number": 1646,
+        "status": "PRIMARY_TARGET_CONFIRMED",
+        "confirmedFindings": 2,
+        "possibleFindings": 0,
+        "evidence": "benchmarks/evaluations/fresh-pr-pairs-20261031/report.json"
+      },
+      {
+        "caseId": "73f947a3438b08ca",
+        "repository": "go-playground/validator",
+        "number": 1660,
+        "status": "PRIMARY_TARGET_POSSIBLE_CONTEXT_LIMITED",
+        "confirmedFindings": 0,
+        "possibleFindings": 1,
+        "evidence": "benchmarks/evaluations/fresh-pr-pairs-20261031/report.json"
+      },
+      {
+        "caseId": "d66689d9e2e6d16a",
+        "repository": "date-fns/date-fns",
+        "number": 4179,
+        "status": "PRIMARY_TARGET_POSSIBLE_CONTEXT_LIMITED",
+        "confirmedFindings": 0,
+        "possibleFindings": 1,
+        "evidence": "benchmarks/evaluations/fresh-pr-pairs-20261031/report.json"
+      },
+      {
+        "caseId": "0c19657b3c989c2e",
+        "repository": "fastify/fast-json-stringify",
+        "number": 899,
+        "status": "PRIMARY_SECURITY_CONSEQUENCE_NOT_REPORTED_RELATED_DEFECTS_FOUND",
+        "confirmedFindings": 2,
+        "possibleFindings": 0,
+        "evidence": "benchmarks/evaluations/fresh-pr-pairs-20261031/report.json"
+      },
+      {
+        "caseId": "2c89028ec24be586",
+        "repository": "golang-jwt/jwt",
+        "number": 511,
+        "status": "PRIMARY_TARGET_CONFIRMED",
+        "confirmedFindings": 1,
+        "possibleFindings": 0,
+        "evidence": "benchmarks/evaluations/fresh-pr-pairs-20261031/report.json"
+      },
+      {
+        "caseId": "b9a68de2e34fd255",
+        "repository": "golang-jwt/jwt",
+        "number": 509,
+        "status": "PRIMARY_TARGET_CONFIRMED",
+        "confirmedFindings": 1,
+        "possibleFindings": 0,
+        "evidence": "benchmarks/evaluations/fresh-pr-pairs-20261031/report.json"
+      },
+      {
+        "caseId": "89c08137a80ab290",
+        "repository": "pallets/werkzeug",
+        "number": 3238,
+        "status": "PRIMARY_TARGET_CONFIRMED",
+        "confirmedFindings": 1,
+        "possibleFindings": 0,
+        "evidence": "benchmarks/evaluations/fresh-pr-pairs-20261031/report.json"
+      },
+      {
+        "caseId": "b969054cb402d174",
+        "repository": "urllib3/urllib3",
+        "number": 5083,
+        "status": "PRIMARY_TARGET_CONFIRMED",
+        "confirmedFindings": 2,
+        "possibleFindings": 0,
+        "evidence": "benchmarks/evaluations/fresh-pr-pairs-20261031/report.json"
+      },
+      {
+        "caseId": "5f671002513957ec",
+        "repository": "urllib3/urllib3",
+        "number": 5126,
+        "status": "PRIMARY_SECURITY_CONSEQUENCE_NOT_REPORTED_RELATED_DEFECTS_FOUND",
+        "confirmedFindings": 2,
+        "possibleFindings": 1,
+        "evidence": "benchmarks/evaluations/fresh-pr-pairs-20261031/report.json"
+      }
+    ]
+  }
 }

@@ -3,6 +3,23 @@
 Read this before continuing the benchmark. No model calls are needed to inspect
 the saved state or regenerate its report.
 
+## Latest: separate 20-change public-fix paired baseline (2026-10-31)
+
+The unchanged reviewer at `7ca709f`, with `gpt-6.1-sol`, reviewed ten new public
+fix pairs: ten reverse-fix regressions and ten forward fixed controls. All twenty
+reviews and thirty model sessions completed; twenty saved-answer groups replayed
+offline. The ten controls produced no confirmed or possible warnings. Eight
+buggy changes had confirmed supported findings, and two only possible findings.
+
+Strict predeclared consequences: six confirmed, two possible, two security
+consequences not explicitly reported despite related valid findings. Input
+excerpts omitted integration evidence for some possible findings; do not call
+this an established hosted-production discovery failure. Read the
+[baseline report](../evaluations/fresh-pr-pairs-20261031/README.md) and
+[current status](../current-status.json) for the exact settings and limits.
+This is separate from AACR and does not alter its historical scores or the
+successful Cline/WaveTerm retest. No production review code changed.
+
 ## Latest: current reviewer detected both audited security targets (2026-10-31)
 
 The two supported historical targets, Cline nonce reuse and WaveTerm credential

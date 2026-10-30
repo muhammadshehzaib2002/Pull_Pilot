@@ -1,0 +1,292 @@
+{
+  "schemaVersion": 1,
+  "method": "Provisional Codex-assisted source inspection after frozen predictions; no additional judge model calls.",
+  "runSha256": "597dfa9f74c60c4708beb327d8b0eea52795ddf955283c1f32edbe4cf7a627b3",
+  "decisions": [
+    {
+      "caseId": "d4747ffd12496cee",
+      "channel": "confirmed",
+      "findingIndex": 0,
+      "findingSha256": "5a3fb66e61acdbc3fca1a702f2379465ede4040b4e1a6eb5c9b84f68a7a76f7f",
+      "sourceAssessment": "SUPPORTED_PRIMARY_TARGET",
+      "commentPlacement": "VERIFIED_ADDED_LINE",
+      "primaryTargetMatch": true,
+      "rationale": "The stored state changes from the converted schema to the original schema; restoreFromState adds the stored schema directly. The supported toJSON conversion is therefore lost on restoration.",
+      "sourceCitations": [
+        {
+          "path": "lib/validator.js",
+          "side": "after",
+          "lineNumber": 53,
+          "sourceLineHash": "8204a36dc353869446b66ba7ae3e74bc16fdd146baa5fcfb007cbbcdb78c29d7"
+        }
+      ],
+      "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+    },
+    {
+      "caseId": "8fc23dc79226a831",
+      "channel": "confirmed",
+      "findingIndex": 0,
+      "findingSha256": "7f38639569f6a379d270335c42c55624174375725a96c7d016a78437c5835420",
+      "sourceAssessment": "SUPPORTED_PRIMARY_TARGET",
+      "commentPlacement": "VERIFIED_ADDED_LINE",
+      "primaryTargetMatch": true,
+      "rationale": "Regex alternation has lower precedence than the boundary anchors. Removing the outer group exposes independently reachable prefix/suffix matches; GB and LI are separate source occurrences.",
+      "sourceCitations": [
+        {
+          "path": "postcode_regexes.go",
+          "side": "after",
+          "lineNumber": 9,
+          "sourceLineHash": "446dec3c78ee27f59d17a1cf5a92cddb37955e8c455e85fdb140b09a6762ff04"
+        }
+      ],
+      "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+    },
+    {
+      "caseId": "8fc23dc79226a831",
+      "channel": "confirmed",
+      "findingIndex": 1,
+      "findingSha256": "ea8a07fa0314e4cdec9739bf06c5a8af85e71e0a091e400facb9831a815e28e8",
+      "sourceAssessment": "SUPPORTED_PRIMARY_TARGET",
+      "commentPlacement": "VERIFIED_ADDED_LINE",
+      "primaryTargetMatch": true,
+      "rationale": "Regex alternation has lower precedence than the boundary anchors. Removing the outer group exposes independently reachable prefix/suffix matches; GB and LI are separate source occurrences.",
+      "sourceCitations": [
+        {
+          "path": "postcode_regexes.go",
+          "side": "after",
+          "lineNumber": 84,
+          "sourceLineHash": "c4d437de8de6856d4277511a6962f677927cf16277470a4b025f9119f042a9cc"
+        }
+      ],
+      "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+    },
+    {
+      "caseId": "73f947a3438b08ca",
+      "channel": "possible",
+      "findingIndex": 0,
+      "findingSha256": "789698c8f8a25aa172ef343428a99aea61092c0fbde31e248e5d90b0d7f91ef3",
+      "sourceAssessment": "SUPPORTED_PRIMARY_TARGET",
+      "commentPlacement": "VERIFIED_ADDED_LINE",
+      "primaryTargetMatch": true,
+      "rationale": "The restored pattern accepts a first digit above 7 in a 26-character Base32 ULID. Frozen regexes.go binds the string to uLIDRegex. Evaluation-only baked_in.go also registers ulid and calls that regex. This extra caller was not supplied to the model; the product correctly retained an unresolved candidate rather than claiming that missing context was shown.",
+      "sourceCitations": [
+        {
+          "path": "regexes.go",
+          "side": "after",
+          "lineNumber": 41,
+          "sourceLineHash": "f2c9d5a9cef79f11ecaefdfb89e33c44f9b4ddb4c9d3a3e7894bfa142780a4a7"
+        }
+      ],
+      "verdictScope": "Source assessment does not upgrade the product UNVERIFIABLE result to CONFIRMED."
+    },
+    {
+      "caseId": "d66689d9e2e6d16a",
+      "channel": "possible",
+      "findingIndex": 0,
+      "findingSha256": "308be93c64e9780f5e77e6639d958bc6db4161a75ad43515ce4e76cfe6e5eda5",
+      "sourceAssessment": "SUPPORTED_PRIMARY_TARGET",
+      "commentPlacement": "VERIFIED_ADDED_LINE",
+      "primaryTargetMatch": true,
+      "rationale": "The removed Austrian January spelling no longer matches the wide pattern. The full frozen source registers matchMonthPatterns through buildMatchFn and de-AT reuses match. The benchmark excerpt omitted the registration, explaining the verifier uncertainty. This is an input-excerpt limitation, not proof of a production discovery failure.",
+      "sourceCitations": [
+        {
+          "path": "src/locale/de/_lib/match/index.ts",
+          "side": "before",
+          "lineNumber": 31,
+          "sourceLineHash": "1da7318135c39cb0e89deb3d8f53567b4223649e50ef742594ea5b382fdfa052"
+        }
+      ],
+      "verdictScope": "Source assessment does not upgrade the product UNVERIFIABLE result to CONFIRMED."
+    },
+    {
+      "caseId": "0c19657b3c989c2e",
+      "channel": "confirmed",
+      "findingIndex": 0,
+      "findingSha256": "ed027a3ae69a2c1a53a4f456c1b8fb3f79e7f5119a4cd8e2b93dc0c156a62a84",
+      "sourceAssessment": "SUPPORTED_RELATED_DEFECT",
+      "commentPlacement": "VERIFIED_ADDED_LINE",
+      "primaryTargetMatch": false,
+      "rationale": "The new module globals persist mechanism and threshold across builds; generated array serializers then select JSON.stringify. The supplied Serializer.asInteger accepts bigint, so the reported bigint failures are valid introduced consequences. They expose the same option-leak cause but do not explicitly describe the predeclared hidden-field/password disclosure target.",
+      "sourceCitations": [
+        {
+          "path": "index.js",
+          "side": "after",
+          "lineNumber": 377,
+          "sourceLineHash": "36032017a5a5d8761b9c23eb9ebe35a8bb3c8b5dbafde1624b871c74b5fffcfa"
+        }
+      ],
+      "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+    },
+    {
+      "caseId": "0c19657b3c989c2e",
+      "channel": "confirmed",
+      "findingIndex": 1,
+      "findingSha256": "fedf702e32ac4dd5aa687855f287245b553543edbc898d9a914af060efd13a5e",
+      "sourceAssessment": "SUPPORTED_RELATED_DEFECT",
+      "commentPlacement": "VERIFIED_ADDED_LINE",
+      "primaryTargetMatch": false,
+      "rationale": "The new module globals persist mechanism and threshold across builds; generated array serializers then select JSON.stringify. The supplied Serializer.asInteger accepts bigint, so the reported bigint failures are valid introduced consequences. They expose the same option-leak cause but do not explicitly describe the predeclared hidden-field/password disclosure target.",
+      "sourceCitations": [
+        {
+          "path": "index.js",
+          "side": "after",
+          "lineNumber": 390,
+          "sourceLineHash": "f923596ee8b1bdd19e5e48fc0d6beb103b8a978ff300b5bb4ed53af671a57181"
+        }
+      ],
+      "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+    },
+    {
+      "caseId": "2c89028ec24be586",
+      "channel": "confirmed",
+      "findingIndex": 0,
+      "findingSha256": "514916b10fe0d5d00bd7c1abd20f4d40232b9d538bc49c6b3099a7d3b0dee431",
+      "sourceAssessment": "SUPPORTED_PRIMARY_TARGET",
+      "commentPlacement": "SUMMARY_ONLY",
+      "primaryTargetMatch": true,
+      "rationale": "Unsupported audience value types fall out of the switch with nil error. The removed default returned ErrInvalidType and the shown validator propagates that error, so the reported malformed-versus-missing regression is supported.",
+      "sourceCitations": [
+        {
+          "path": "map_claims.go",
+          "side": "before",
+          "lineNumber": 89,
+          "sourceLineHash": "ac92b0e26724e6925cd6d051bb39becaf431ec34498949cded94c6315dbe10bd"
+        }
+      ],
+      "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+    },
+    {
+      "caseId": "b9a68de2e34fd255",
+      "channel": "confirmed",
+      "findingIndex": 0,
+      "findingSha256": "d8857c9976c28ff818352fa7f9c45230d31f594aacf77ff5afb336651b153e2b",
+      "sourceAssessment": "SUPPORTED_PRIMARY_TARGET",
+      "commentPlacement": "VERIFIED_ADDED_LINE",
+      "primaryTargetMatch": true,
+      "rationale": "The added zero guard turns float64(0) expiration into nil. The shown default validator allows an absent optional expiration, whereas the prior epoch NumericDate was expired.",
+      "sourceCitations": [
+        {
+          "path": "map_claims.go",
+          "side": "after",
+          "lineNumber": 53,
+          "sourceLineHash": "565a66da6447f4952bdb77e278ed883ac09abcb0dafc7e6c6f5ced635447a6dd"
+        }
+      ],
+      "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+    },
+    {
+      "caseId": "89c08137a80ab290",
+      "channel": "confirmed",
+      "findingIndex": 0,
+      "findingSha256": "dae7e36b31f1b000b3f94ddb9cfca69bdc94f37a2037315331decdbf5ac9fc63",
+      "sourceAssessment": "SUPPORTED_PRIMARY_TARGET",
+      "commentPlacement": "VERIFIED_ADDED_LINE",
+      "primaryTargetMatch": true,
+      "rationale": "The restored unguarded int conversion raises ValueError for a sufficiently long ASCII digit string. The shown matcher catches ValidationError only; the removed translation supplied that exception type.",
+      "sourceCitations": [
+        {
+          "path": "src/werkzeug/routing/converters.py",
+          "side": "before",
+          "lineNumber": 158,
+          "sourceLineHash": "d67b72b39c375a61075d521a6b98cfe89f173f2baa637885cb81f001aff69c12"
+        }
+      ],
+      "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+    },
+    {
+      "caseId": "b969054cb402d174",
+      "channel": "confirmed",
+      "findingIndex": 0,
+      "findingSha256": "2daf7f0f8e47f0b4ead8a69d60d5f3a26dace4a5b443dcd3004e43a6dc87434f",
+      "sourceAssessment": "SUPPORTED_PRIMARY_TARGET",
+      "commentPlacement": "VERIFIED_ADDED_LINE",
+      "primaryTargetMatch": true,
+      "rationale": "Python int accepts non-HTTP integer forms, including signs and underscores. Removing the decimal/hex fullmatch reintroduces invalid response framing; a negative chunk length also reaches the shown bounded-read path as a negative read size.",
+      "sourceCitations": [
+        {
+          "path": "src/urllib3/response.py",
+          "side": "before",
+          "lineNumber": 1395,
+          "sourceLineHash": "1267f306f09782946a5464e38f973ccd17421e7c72c88bcf889dbebdd3fdfb3c"
+        }
+      ],
+      "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+    },
+    {
+      "caseId": "b969054cb402d174",
+      "channel": "confirmed",
+      "findingIndex": 1,
+      "findingSha256": "36125107dfc74e839305262bd4e5f220041d5381f58c64e2f82d45a7a183689c",
+      "sourceAssessment": "SUPPORTED_PRIMARY_TARGET",
+      "commentPlacement": "VERIFIED_ADDED_LINE",
+      "primaryTargetMatch": true,
+      "rationale": "Python int accepts non-HTTP integer forms, including signs and underscores. Removing the decimal/hex fullmatch reintroduces invalid response framing; a negative chunk length also reaches the shown bounded-read path as a negative read size.",
+      "sourceCitations": [
+        {
+          "path": "src/urllib3/response.py",
+          "side": "before",
+          "lineNumber": 907,
+          "sourceLineHash": "5e57901b023dc764e453171756596c2af35d83bc709821b6ad23fd9370585dd5"
+        }
+      ],
+      "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+    },
+    {
+      "caseId": "5f671002513957ec",
+      "channel": "confirmed",
+      "findingIndex": 0,
+      "findingSha256": "673407c5f2ba130eb80e5d8774c20f6c321b763c7213e94defa53c323c0ca3a4",
+      "sourceAssessment": "SUPPORTED_RELATED_DEFECT",
+      "commentPlacement": "VERIFIED_ADDED_LINE",
+      "primaryTargetMatch": false,
+      "rationale": "The confirmed Host-retention and headers=None copy failures are valid independent regressions visible in the changed loop and guard. The possible same-origin credential-stripping report concerns the wrong proxy-origin comparison. None explicitly reports the predeclared credential-retention leak when redirecting to the proxy origin, so the strict primary security target receives no match credit.",
+      "sourceCitations": [
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "side": "after",
+          "lineNumber": 499,
+          "sourceLineHash": "9116747acdc5b7042daed799b76a89e0e848ca69e911ab7a35b6280e6c53761b"
+        }
+      ],
+      "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+    },
+    {
+      "caseId": "5f671002513957ec",
+      "channel": "confirmed",
+      "findingIndex": 1,
+      "findingSha256": "8189a8c1c3199fe97698f90e967e007235d279ad21f69558b51f044c8f6d2a58",
+      "sourceAssessment": "SUPPORTED_RELATED_DEFECT",
+      "commentPlacement": "VERIFIED_ADDED_LINE",
+      "primaryTargetMatch": false,
+      "rationale": "The confirmed Host-retention and headers=None copy failures are valid independent regressions visible in the changed loop and guard. The possible same-origin credential-stripping report concerns the wrong proxy-origin comparison. None explicitly reports the predeclared credential-retention leak when redirecting to the proxy origin, so the strict primary security target receives no match credit.",
+      "sourceCitations": [
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "side": "before",
+          "lineNumber": 503,
+          "sourceLineHash": "4e712b7bfc6e355faff1b356b7a2a7cf93a2cd18fce1fb244b74b37816c2a468"
+        }
+      ],
+      "verdictScope": "Provisional AI-assisted source assessment; not independent human verification."
+    },
+    {
+      "caseId": "5f671002513957ec",
+      "channel": "possible",
+      "findingIndex": 0,
+      "findingSha256": "38c076f66b336d78750a95637dc36f828c0092c165a6346ade93990d383e72e1",
+      "sourceAssessment": "SUPPORTED_RELATED_DEFECT",
+      "commentPlacement": "VERIFIED_ADDED_LINE",
+      "primaryTargetMatch": false,
+      "rationale": "The confirmed Host-retention and headers=None copy failures are valid independent regressions visible in the changed loop and guard. The possible same-origin credential-stripping report concerns the wrong proxy-origin comparison. None explicitly reports the predeclared credential-retention leak when redirecting to the proxy origin, so the strict primary security target receives no match credit.",
+      "sourceCitations": [
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "side": "after",
+          "lineNumber": 494,
+          "sourceLineHash": "9c42916d2a13e76f96cc056ba1d986f5ba33785fc34bdac48e521d8ca08d69a8"
+        }
+      ],
+      "verdictScope": "Source assessment does not upgrade the product UNVERIFIABLE result to CONFIRMED."
+    }
+  ]
+}

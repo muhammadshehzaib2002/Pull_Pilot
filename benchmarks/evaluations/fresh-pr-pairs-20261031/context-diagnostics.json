@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "mode": "OFFLINE_CONTEXT_VISIBILITY_DIAGNOSIS",
+  "modelCalls": 0,
+  "runSha256": "597dfa9f74c60c4708beb327d8b0eea52795ddf955283c1f32edbe4cf7a627b3",
+  "entries": [
+    {
+      "caseId": "73f947a3438b08ca",
+      "repository": "go-playground/validator",
+      "number": 1660,
+      "status": "POSSIBLE_FINDING_RETAINED",
+      "requiredBinding": {
+        "path": "regexes.go",
+        "lineNumber": 131,
+        "fullSourceLineSha256": "47154c4beb0bfcd87c19d0840c0be4c5fc37f14e8392e7d3c86b3e03c01b64dc"
+      },
+      "baselineRenderedContextSuppliesBinding": false,
+      "standaloneProductionChangedSourceHelperSuppliesBinding": false,
+      "helperComparisonScope": "Isolated helper with frozen selected files; not a full hosted-context or deployed-provider test."
+    },
+    {
+      "caseId": "d66689d9e2e6d16a",
+      "repository": "date-fns/date-fns",
+      "number": 4179,
+      "status": "POSSIBLE_FINDING_RETAINED",
+      "requiredBinding": {
+        "path": "src/locale/de/_lib/match/index.ts",
+        "lineNumber": 115,
+        "fullSourceLineSha256": "c713026b35fe9113a731239eb0651d37ce00586de71de44bdfac3b491c35d2f9"
+      },
+      "baselineRenderedContextSuppliesBinding": false,
+      "standaloneProductionChangedSourceHelperSuppliesBinding": true,
+      "helperComparisonScope": "Isolated helper with frozen selected files; not a full hosted-context or deployed-provider test."
+    }
+  ],
+  "evaluationOnlyCallerEvidence": {
+    "repository": "go-playground/validator",
+    "path": "baked_in.go",
+    "baseSha": "c9cfe75c16a69156f67eaaa5229b3b5100794553",
+    "headSha": "0f885d25cb2938da12f23e32e8ec92e440be7417",
+    "unchangedAcrossFix": true,
+    "bodySha256": "91a199b9c4b49238be881671475f1f238827dd11acd01ed39d160c9c1b28d365",
+    "suppliedToReviewer": false,
+    "evidence": [
+      {
+        "lineNumber": 182,
+        "fullSourceLineSha256": "1c8da93d6a2dab06092a976269306adce63db32c6599915cefcd6522bc657ee5"
+      },
+      {
+        "lineNumber": 687,
+        "fullSourceLineSha256": "e3a991832d457f6c4df2c9361450868f4ff87a8813938589af8be261257064b0"
+      },
+      {
+        "lineNumber": 688,
+        "fullSourceLineSha256": "3de78f6b04da2cc0e13d81a0c40c5273b116888285fa835a8ed2b68ac1d76a86"
+      }
+    ]
+  },
+  "interpretation": "Missing binding lines are verified against the actual rendered context. The locale binding would be included by the isolated current changed-source helper; this flags a benchmark-excerpt fidelity issue, not an established production retrieval bug. The ULID caller was checked only for source adjudication and was never added to frozen review inputs."
+}

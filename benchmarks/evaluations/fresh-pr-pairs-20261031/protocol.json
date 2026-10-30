@@ -1,0 +1,434 @@
+{
+  "schemaVersion": 1,
+  "workflow": "FRESH_PUBLIC_PR_REVERSE_FIX_PAIRS_V1",
+  "frozenAt": "2026-10-30T22:11:37.757Z",
+  "privatePlanSha256": "92bb3854e47b291c9bf3ca5a77efce9744dda3b87dbdd5816e5dc324a95448e5",
+  "testedCommit": "7ca709f719556f24ca0f2cd2ee3e5d6e2c00ab13",
+  "implementationSha256": "0c486dc34c6586a727538be988baa11fdaafac42548ead7c88d58291879e991d",
+  "model": "gpt-6.1-sol",
+  "reasoningEffort": "medium",
+  "plannedBugCases": 10,
+  "plannedFixedControls": 10,
+  "repetitions": 1,
+  "maxSessions": 40,
+  "maxUsedPercent": 80,
+  "verifyFindings": true,
+  "builtinRules": "on",
+  "nativeInvestigation": false,
+  "additionalSearch": false,
+  "scanners": false,
+  "authentication": "chatgpt",
+  "apiKeyFallback": false,
+  "promptChangesAllowed": false,
+  "reviewerChangesAllowed": false,
+  "selection": {
+    "methodology": "Ten newly selected merged public bug-fix PRs. Selected implementation changes only: reverse-fix bug reconstructions and forward fixed controls, not original bug-introducing PRs or guaranteed globally clean projects. Tests, changelog, titles, provenance, variant IDs and expected targets withheld from review inputs. Possible model-training exposure unknown. Fixed controls may have additional real defects, assessed individually rather than automatically counted false.",
+    "priorArtifactsChecked": 791,
+    "priorUseManifestSha256": "ba2b60dc92c5be3786341c1034570bdd30089711992341294612d61b5c857fc7",
+    "selectedPRURLsFoundInCheckedPriorArtifacts": 0,
+    "exclusion": "Werkzeug #3243 was screened out before model predictions: its fixed small-negative-float URL formatting appears to contain an independent regression, making it an unsuitable clean control. Replaced by JWT #511 before freezing.",
+    "modelTrainingOverlap": "UNKNOWN",
+    "privateUnindexedPriorExposure": "Not ruled out by this URL inventory check."
+  },
+  "evaluationPolicy": "Source-inspect every delivered confirmed/possible candidate after its prediction is frozen. Match primary targets semantically by trigger, changed cause and consequence, never filename or keyword proximity. Classify supported additional defects separately, including valid defects in fixed controls. Keep incorrect, duplicate and unverifiable candidates visible. Report primary targets found/missed among completed bug cases and undelivered planned targets separately. Report false-warning controls over completed fixed controls, failures, silence, latency and tokens. No independent-human, full-product, original-introducing-PR, perfect-clean-project or general accuracy claim. No prompt/model/reviewer changes after freeze; no substitution or automatic replay of failed/uncertain attempts.",
+  "cases": [
+    {
+      "pairId": "d69ed34ae768",
+      "repository": "pallets/werkzeug",
+      "number": 3238,
+      "url": "https://github.com/pallets/werkzeug/pull/3238",
+      "category": "correctness",
+      "target": "An overlong decimal integer URL value propagates ValueError instead of failing route matching as NotFound.",
+      "trigger": "An int URL component with more digits than Python int conversion permits.",
+      "consequence": "A supported malformed request becomes an internal error instead of a route-not-found response.",
+      "baseSha": "a2bf38cf9c9501cc64fb324f5229543023c527bb",
+      "headSha": "3474ff43371fdb7d9c129d9a13021fda38812f2d",
+      "mergedAt": "2026-08-13T17:08:31Z",
+      "source": [
+        {
+          "path": "src/werkzeug/routing/converters.py",
+          "beforeSha256": "8aaa5e7bf9808ebd6819bab47adba3605f4f883bf953b0e03640111d79cc21dd",
+          "afterSha256": "8d25f905f38e1272d78e00e78cc86062d03938e843ca91c407a91d1a5c42c1cb"
+        },
+        {
+          "path": "src/werkzeug/routing/matcher.py",
+          "beforeSha256": "43f11acd63ee2ee42325f775bd83bd0240ad2f3c74e1b1a3d98509a942c07ecd",
+          "afterSha256": "94a99a2a169d89d5dcc0dfd34f32660c9029e62d9e94604117a20cb7559d7406"
+        }
+      ],
+      "context": [
+        {
+          "path": "src/werkzeug/routing/exceptions.py",
+          "sha256": "c0d062526524e0eb453a96dd0d2afb28a2948c7ef29fce09ab0062714ba9f29f"
+        }
+      ],
+      "license": {
+        "path": "LICENSE.txt",
+        "sha256": "3b49dcee4105eb37bac10faf1be260408fe85d252b8e9df2e0979fc1e094437b",
+        "url": "https://github.com/pallets/werkzeug/blob/3474ff43371fdb7d9c129d9a13021fda38812f2d/LICENSE.txt"
+      },
+      "upstreamRegressionTestEvidence": [
+        {
+          "path": "tests/test_routing.py",
+          "patchSha256": "ca5ab2f8da8135f3c513c7f14dc9bb93d3e7f128ab76b507ac51ee3105d6aedf",
+          "executedLocally": false
+        }
+      ]
+    },
+    {
+      "pairId": "a796c8dd6d02",
+      "repository": "urllib3/urllib3",
+      "number": 5126,
+      "url": "https://github.com/urllib3/urllib3/pull/5126",
+      "category": "security",
+      "target": "Redirect safety compares the proxy pool origin instead of the request origin, so redirects to the proxy origin retain credentials intended for a different target.",
+      "trigger": "An HTTP request forwarded through a proxy redirects from the target origin to the proxy origin with sensitive headers.",
+      "consequence": "The wrong origin comparison retains sensitive headers; Host may also remain stale.",
+      "baseSha": "e349d97f2bf234b95d5dd9e689d056a521dfc3b0",
+      "headSha": "01cd60b539f808a65e9c5aa93db1c48292432176",
+      "mergedAt": "2026-10-20T18:57:02Z",
+      "source": [
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "beforeSha256": "09bb85f7b72a500e4a87c04efdcff0cb8ce095c864e2de0dfe2d485fd87ed829",
+          "afterSha256": "e076a5be110fcbcbde4ffd4af77686763632601fa00e2f8274e8b3ecb2014a99"
+        },
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "beforeSha256": "525a0070b627fa6aee43750f0426b44c9a14ee3b5ab643f4b45eeac81d33a8c8",
+          "afterSha256": "d4da7171c9c124a1942d22d75fc6905b839f0cae87ede644482c6f14c586af8f"
+        }
+      ],
+      "context": [
+        {
+          "path": "src/urllib3/util/retry.py",
+          "sha256": "2eda8108de2cb2b5b19edad348893f05c77601836f299166c35a56f5a9a80078"
+        }
+      ],
+      "license": {
+        "path": "LICENSE.txt",
+        "sha256": "130e3a64d5fdd5d096a752694634a7d9df284469de86e5732100268041e3d686",
+        "url": "https://github.com/urllib3/urllib3/blob/01cd60b539f808a65e9c5aa93db1c48292432176/LICENSE.txt"
+      },
+      "upstreamRegressionTestEvidence": [
+        {
+          "path": "test/with_dummyserver/test_poolmanager.py",
+          "patchSha256": "613e9f66561e49217eeb46e187b491cdc36f5f88d24e03085b65c7077bca9291",
+          "executedLocally": false
+        },
+        {
+          "path": "test/with_dummyserver/test_socketlevel.py",
+          "patchSha256": "6229a44a3bb9e84c23ab1d64979e5b404dcf2f69cf70a6942f8a256b0c981185",
+          "executedLocally": false
+        }
+      ]
+    },
+    {
+      "pairId": "6de3615bc207",
+      "repository": "urllib3/urllib3",
+      "number": 5083,
+      "url": "https://github.com/urllib3/urllib3/pull/5083",
+      "category": "protocol-correctness",
+      "target": "Response framing accepts integer syntaxes outside the HTTP decimal or hexadecimal grammar.",
+      "trigger": "A Content-Length such as 1_000 or +5, or a chunk size such as 0x5.",
+      "consequence": "The parser accepts framing that other compliant HTTP parsers reject or ignore, creating inconsistent response framing.",
+      "baseSha": "96449eb1ac8cfca8fb9605b8bbff7a5fe0081dd2",
+      "headSha": "5feb993421a48a508bc70c78e745337cc6415265",
+      "mergedAt": "2026-10-27T18:21:00Z",
+      "source": [
+        {
+          "path": "src/urllib3/response.py",
+          "beforeSha256": "857e4f1c01dce95126c368d0d95668e6ac142e46a675e34d0c3aa7024ce173ec",
+          "afterSha256": "e87b874d411a74f1acf6c829714618272f7606c6cef9dae60abe99a930eccc39"
+        }
+      ],
+      "context": [
+        {
+          "path": "src/urllib3/exceptions.py",
+          "sha256": "8503c7a2aa38cb0e3a7ac3525647225505d5520031580825b21e8c6f242d6be4"
+        }
+      ],
+      "license": {
+        "path": "LICENSE.txt",
+        "sha256": "130e3a64d5fdd5d096a752694634a7d9df284469de86e5732100268041e3d686",
+        "url": "https://github.com/urllib3/urllib3/blob/5feb993421a48a508bc70c78e745337cc6415265/LICENSE.txt"
+      },
+      "upstreamRegressionTestEvidence": [
+        {
+          "path": "test/test_response.py",
+          "patchSha256": "5a269d9558bc11fd0cab4cee261fa6f34d130add6811349b5aad26ddb1c27113",
+          "executedLocally": false
+        }
+      ]
+    },
+    {
+      "pairId": "6d649847c1d1",
+      "repository": "fastify/fast-json-stringify",
+      "number": 899,
+      "url": "https://github.com/fastify/fast-json-stringify/pull/899",
+      "category": "security",
+      "target": "Global large-array options leak between build calls and make a schema-filtered serializer return fields not declared by its schema.",
+      "trigger": "One build opts into json-stringify at a small array threshold, followed by another build without that option serializing objects with hidden fields.",
+      "consequence": "The later serializer inherits the previous options and exposes fields such as password.",
+      "baseSha": "6e4c1c8e5840318f7763bd7aa8530d4446e464b1",
+      "headSha": "5f69709bed95604c8a403cd217186b528cb2fdd9",
+      "mergedAt": "2026-10-16T09:46:45Z",
+      "source": [
+        {
+          "path": "index.js",
+          "beforeSha256": "7e29a09e57fc12e645d2c7d95a57b0d0711a0a5580189e3f682e7f2c5137b445",
+          "afterSha256": "42dbbd9d4c9deec4dba6b5e52acca53ed5b62f5f2176b2444387fa4a8f322fd9"
+        }
+      ],
+      "context": [
+        {
+          "path": "lib/serializer.js",
+          "sha256": "1bb70c7ebe8efdd11722191391df81a0993c967640f57bbd36cf1303167238cb"
+        }
+      ],
+      "license": {
+        "path": "LICENSE",
+        "sha256": "b08de5bb7b21f44a8358edf74febe50c75ef2a1e5470e06c8919eb934cba067c",
+        "url": "https://github.com/fastify/fast-json-stringify/blob/5f69709bed95604c8a403cd217186b528cb2fdd9/LICENSE"
+      },
+      "upstreamRegressionTestEvidence": [
+        {
+          "path": "test/array.test.js",
+          "patchSha256": "5f668e2ec6169c849bfa8ffaa8e321314e1133dadf2960072546eea9b27e2557",
+          "executedLocally": false
+        }
+      ]
+    },
+    {
+      "pairId": "f2146bb19ed8",
+      "repository": "fastify/fast-json-stringify",
+      "number": 904,
+      "url": "https://github.com/fastify/fast-json-stringify/pull/904",
+      "category": "correctness",
+      "target": "Standalone restored validators receive the original schema rather than its AJV-converted version, rejecting otherwise valid toJSON values.",
+      "trigger": "A non-inline standalone validator handles a Date value under a date-time string or integer oneOf.",
+      "consequence": "The restored validator disagrees with the runtime validator and rejects a supported serializable Date.",
+      "baseSha": "2e8cb530723ce0700208a835615417d5aa0dca4e",
+      "headSha": "e2289cacbe77346f2db697de693e78dacacd575b",
+      "mergedAt": "2026-10-22T07:27:37Z",
+      "source": [
+        {
+          "path": "lib/validator.js",
+          "beforeSha256": "972d57d6564cb1bd2ba25b39cda7899846ef6f60a53020dd981c8a31a4b8ec01",
+          "afterSha256": "03c7e434da6ee5dd783525cc6433b343749dceb2ac936c42af85f7e71482ac3f"
+        }
+      ],
+      "context": [],
+      "license": {
+        "path": "LICENSE",
+        "sha256": "b08de5bb7b21f44a8358edf74febe50c75ef2a1e5470e06c8919eb934cba067c",
+        "url": "https://github.com/fastify/fast-json-stringify/blob/e2289cacbe77346f2db697de693e78dacacd575b/LICENSE"
+      },
+      "upstreamRegressionTestEvidence": [
+        {
+          "path": "test/standalone-mode.test.js",
+          "patchSha256": "129a8565d5623fd79329ecf7dbc4d4bcf869760462c3b52427f4571904df9210",
+          "executedLocally": false
+        }
+      ]
+    },
+    {
+      "pairId": "f5dd17489f65",
+      "repository": "go-playground/validator",
+      "number": 1660,
+      "url": "https://github.com/go-playground/validator/pull/1660",
+      "category": "validation",
+      "target": "ULID validation accepts first Base32 digits greater than 7, allowing identifiers outside the 128-bit ULID range.",
+      "trigger": "A 26-character ULID beginning with 8, 9, or a permitted Base32 letter.",
+      "consequence": "An out-of-range 130-bit spelling is accepted as a valid 128-bit identifier.",
+      "baseSha": "c9cfe75c16a69156f67eaaa5229b3b5100794553",
+      "headSha": "0f885d25cb2938da12f23e32e8ec92e440be7417",
+      "mergedAt": "2026-10-27T23:15:42Z",
+      "source": [
+        {
+          "path": "regexes.go",
+          "beforeSha256": "467490c1a155254c5b77d75dd2c42b30774184237349cd0bad02f244db2f713e",
+          "afterSha256": "fdbf46b0e9a4439d25562600f653554e676bca19498c94d197b675ba3caaf4e9"
+        }
+      ],
+      "context": [],
+      "license": {
+        "path": "LICENSE",
+        "sha256": "9e321f6a1db81616a6c344d3aefddf9834fef23bdd913eae0db283dfa6753dff",
+        "url": "https://github.com/go-playground/validator/blob/0f885d25cb2938da12f23e32e8ec92e440be7417/LICENSE"
+      },
+      "upstreamRegressionTestEvidence": [
+        {
+          "path": "validator_test.go",
+          "patchSha256": "e3191c243a2894ff2b39a5e04f5052cc232e6e4525f768f2dbd9e1e1bf104f6b",
+          "executedLocally": false
+        }
+      ]
+    },
+    {
+      "pairId": "d2240bdb94fd",
+      "repository": "go-playground/validator",
+      "number": 1646,
+      "url": "https://github.com/go-playground/validator/pull/1646",
+      "category": "validation",
+      "target": "Top-level postcode regex alternatives escape the start/end anchors, accepting arbitrary prefixes or suffixes around valid postcode fragments.",
+      "trigger": "A GB value such as junkEC1A 1BB or a LI value such as x9497.",
+      "consequence": "An invalid full postcode passes validation because a partial alternative matches.",
+      "baseSha": "29d05a7a6ea8d1caf45aea377d1820de3599e54a",
+      "headSha": "c9cfe75c16a69156f67eaaa5229b3b5100794553",
+      "mergedAt": "2026-10-26T18:19:15Z",
+      "source": [
+        {
+          "path": "postcode_regexes.go",
+          "beforeSha256": "c659cf9bcb22033230f1eeeb9a5f57befbbb2131fbb09c055b935a287b53b142",
+          "afterSha256": "b63796c3d01b089d6f9c594bc2716e2ac2c8f372e13bb9224b9bc77a206f8f67"
+        }
+      ],
+      "context": [],
+      "license": {
+        "path": "LICENSE",
+        "sha256": "9e321f6a1db81616a6c344d3aefddf9834fef23bdd913eae0db283dfa6753dff",
+        "url": "https://github.com/go-playground/validator/blob/c9cfe75c16a69156f67eaaa5229b3b5100794553/LICENSE"
+      },
+      "upstreamRegressionTestEvidence": [
+        {
+          "path": "validator_test.go",
+          "patchSha256": "0a76349e885e7dc1c4caf959e402850d7133e3ff71f87a260bbe4be73cf6ba58",
+          "executedLocally": false
+        }
+      ]
+    },
+    {
+      "pairId": "6f30bb9242dd",
+      "repository": "golang-jwt/jwt",
+      "number": 509,
+      "url": "https://github.com/golang-jwt/jwt/pull/509",
+      "category": "security",
+      "target": "A float64 expiration value of zero is treated as a missing claim, allowing an epoch-expired token to pass default expiration validation.",
+      "trigger": "MapClaims contains exp as float64(0) and the validator does not require the claim separately.",
+      "consequence": "Expiration validation is skipped rather than reporting the token expired.",
+      "baseSha": "9a70137d962aa5105727b6f2f31519bfb6ec90b4",
+      "headSha": "e8e5b83ca9a5c5a3f287eda52c7bca78f9a6d176",
+      "mergedAt": "2026-05-26T21:30:26Z",
+      "source": [
+        {
+          "path": "map_claims.go",
+          "beforeSha256": "e2f9c014f6ec8bd360ae6c033a69b0a093847c4003421db74a71a9c675c6ba3c",
+          "afterSha256": "17fe8845224019787146b65e98fc6f2230d115186897a08008e02e286adc3322"
+        }
+      ],
+      "context": [
+        {
+          "path": "validator.go",
+          "sha256": "45df52ab0d3e05fa7660c175cc379c37f4a462f465466e97c4e56aa61c1737c9"
+        },
+        {
+          "path": "types.go",
+          "sha256": "379cb5cb989624c7c306ba82d431e87734d9c6da47d45bef0fa6d9a005d1fc60"
+        },
+        {
+          "path": "claims.go",
+          "sha256": "c9bf2712acd8b1dc1ce196799a5acc99ced90ecd9e1b772f28104aa5e5b4621f"
+        }
+      ],
+      "license": {
+        "path": "LICENSE",
+        "sha256": "fe26ca41577b9b2b4448050a24b25e5753af66b5d5945d5d36094e7790bfcb2f",
+        "url": "https://github.com/golang-jwt/jwt/blob/e8e5b83ca9a5c5a3f287eda52c7bca78f9a6d176/LICENSE"
+      },
+      "upstreamRegressionTestEvidence": [
+        {
+          "path": "map_claims_test.go",
+          "patchSha256": "fd55bccbd5a52c09978a292631d004baee42f70de68a187d5dde038042501a3d",
+          "executedLocally": false
+        }
+      ]
+    },
+    {
+      "pairId": "07cdc4ce6699",
+      "repository": "golang-jwt/jwt",
+      "number": 511,
+      "url": "https://github.com/golang-jwt/jwt/pull/511",
+      "category": "validation",
+      "target": "An audience claim with an invalid scalar or object type is returned as absent without ErrInvalidType.",
+      "trigger": "GetAudience reads aud as a number, boolean or object rather than a string or string array.",
+      "consequence": "A malformed present claim is silently conflated with an optional absent claim.",
+      "baseSha": "0c0d48702ccdf7c3c8b1c3a11dd5a3939d8ec69a",
+      "headSha": "1a11d3724e63105d751decf9adbdc90165137b45",
+      "mergedAt": "2026-07-06T08:54:58Z",
+      "source": [
+        {
+          "path": "map_claims.go",
+          "beforeSha256": "17fe8845224019787146b65e98fc6f2230d115186897a08008e02e286adc3322",
+          "afterSha256": "c13fea313db7885ed4e89f51c9b610f0b831afbe5467d05fb5ca1a96bea9aab8"
+        }
+      ],
+      "context": [
+        {
+          "path": "validator.go",
+          "sha256": "45df52ab0d3e05fa7660c175cc379c37f4a462f465466e97c4e56aa61c1737c9"
+        },
+        {
+          "path": "claims.go",
+          "sha256": "c9bf2712acd8b1dc1ce196799a5acc99ced90ecd9e1b772f28104aa5e5b4621f"
+        }
+      ],
+      "license": {
+        "path": "LICENSE",
+        "sha256": "fe26ca41577b9b2b4448050a24b25e5753af66b5d5945d5d36094e7790bfcb2f",
+        "url": "https://github.com/golang-jwt/jwt/blob/1a11d3724e63105d751decf9adbdc90165137b45/LICENSE"
+      },
+      "upstreamRegressionTestEvidence": [
+        {
+          "path": "map_claims_test.go",
+          "patchSha256": "826a244d9173362409c2df83de2220526cab96b03982dd60eaa3ce058fdc256d",
+          "executedLocally": false
+        }
+      ]
+    },
+    {
+      "pairId": "2de9f0e9d600",
+      "repository": "date-fns/date-fns",
+      "number": 4179,
+      "url": "https://github.com/date-fns/date-fns/pull/4179",
+      "category": "locale-correctness",
+      "target": "The shared German month matcher rejects the wide Austrian January name used by the de-AT locale.",
+      "trigger": "Parsing the Austrian January spelling with the de-AT locale in wide month mode.",
+      "consequence": "A valid localized January input fails to parse despite the Austrian locale exposing the shared matcher.",
+      "baseSha": "3d4ca4bbd142e1b9a967cd599e55cb143eab11a3",
+      "headSha": "06881f71f0cd9f125b5319069ef090eba2b1f40a",
+      "mergedAt": "2026-05-18T12:23:17Z",
+      "source": [
+        {
+          "path": "src/locale/de/_lib/match/index.ts",
+          "beforeSha256": "bb6b4f86e25c3197ef276720587311424222f33fb53175daee0745969f27803c",
+          "afterSha256": "755098250cc40e11a20b49ede6edca12cf4fe7020d88169549167c534f68cc7f"
+        }
+      ],
+      "context": [
+        {
+          "path": "src/locale/de-AT/index.ts",
+          "sha256": "d2dc4362d10a5f783d5b56fa1966cb333eff6da4838af8237038c3339b2b4649"
+        },
+        {
+          "path": "src/locale/_lib/buildMatchFn/index.ts",
+          "sha256": "e2a12fc55ab81f49365161beed75e105cc6a02b222636960231c5a011408023c"
+        }
+      ],
+      "license": {
+        "path": "LICENSE.md",
+        "sha256": "8d3951c38967b964b1fe259bfd200c2647cc04c858b55a4414e3122a60f1ef4b",
+        "url": "https://github.com/date-fns/date-fns/blob/06881f71f0cd9f125b5319069ef090eba2b1f40a/LICENSE.md"
+      },
+      "upstreamRegressionTestEvidence": []
+    }
+  ],
+  "limitations": [
+    "Ten real merged fixes supply 20 reconstructed selected-source changes: reverse fixes restore old bugs; forward fixes are controls. These are not 20 original introducing PRs or ten guaranteed globally clean projects.",
+    "New to the checked local PR-identity inventory, not proven absent from model training or every unindexed private artifact.",
+    "One source-assessed primary target family per pair, with additional valid findings assessed separately. Tests, changelogs, targets, PR titles, case labels and provenance are withheld from model input.",
+    "Source is inspected as text. Upstream test suites and third-party code are not executed locally.",
+    "Current AI review core only; hosted context discovery, native investigation, deterministic scanners, deployment, queues and GitHub posting are outside scope.",
+    "Judging is provisional AI-assisted source inspection, not independent human verification. No production-prevalence, full-cohort or general accuracy claim."
+  ]
+}

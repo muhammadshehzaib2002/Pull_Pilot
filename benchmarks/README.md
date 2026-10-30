@@ -2,6 +2,14 @@
 
 For every recorded result on one page, see [benchmark results](../docs/benchmark-results.md).
 
+The [2026-10-31 paired baseline](evaluations/fresh-pr-pairs-20261031/README.md)
+completed ten reverse-fix bug reconstructions and ten fixed controls from newly
+selected public merged fixes. Eight buggy changes had confirmed supported
+findings; two had only possible findings. Strict target matching, related valid
+findings and input-excerpt limitations are reported separately. None of the ten
+fixed controls produced findings. This run kept the reviewer unchanged and is
+not a production accuracy estimate or original-introducing-PR dataset.
+
 For the latest status of previously missed cases, read
 [current-status.json](current-status.json). The 2026-10-31 targeted retest
 reported and verified both the Cline nonce-reuse and WaveTerm token-logging

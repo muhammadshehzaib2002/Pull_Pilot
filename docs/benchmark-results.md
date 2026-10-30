@@ -14,6 +14,15 @@ The audit made no new model calls or accuracy-improvement claim.
 
 ## Headline
 
+- **Latest balanced baseline: 20 completed reviews, no warnings on ten fixed
+  controls.** On ten new-to-the-checked-local-inventory public-fix pairs, eight
+  bug reconstructions produced confirmed valid findings and two produced only
+  possible findings. Strict matching confirmed six expected target consequences;
+  two were possible and two security consequences were not explicitly described,
+  although related real defects were reported. See the
+  [paired baseline and limits](../benchmarks/evaluations/fresh-pr-pairs-20261031/README.md).
+  These are selected-source reverse-fix regressions and forward controls, not
+  original introducing PRs or a general production accuracy measurement.
 - **Latest targeted check: both historical security cases were detected.** The
   2026-10-31 retest of commit `c78059f` reported Cline's authentication-nonce reuse
   and WaveTerm's credential logging; the product verifier confirmed both. All
@@ -35,6 +44,7 @@ The audit made no new model calls or accuracy-improvement claim.
 
 | Run | What was tested | Result | Model | Report |
 | --- | --- | --- | --- | --- |
+| Fresh public-fix paired baseline, 2026-10-31 | Ten locally unused-by-checked-PR-identity merged fixes: ten reverse-fix bug reconstructions and ten forward fixed controls; unchanged reviewer at `7ca709f` | All 20 complete. Eight buggy changes had confirmed supported findings; two only possible. Strict expected consequences: six confirmed, two possible, two not explicitly reported despite related valid findings. No warnings on ten fixed controls. Thirty model sessions; twenty groups replayed offline | Codex (`gpt-6.1-sol`) | [balanced baseline](../benchmarks/evaluations/fresh-pr-pairs-20261031/README.md) |
 | Current-version targeted retest, 2026-10-31 | The exact original Cline nonce-reuse and WaveTerm token-logging PR snapshots; commit `c78059f`, rules on, finding verification on | Both target occurrences reported and confirmed by the product verifier. Four groups completed; seven model sessions; four groups reproduced offline. One observation per case, no general recall or precision claim | Codex (`gpt-6.1-sol`) | [current results](../benchmarks/evaluations/current-version-two-case-20261031/README.md) |
 | Historical missed-reference source audit, 2026-10-31 | 20 unmatched security references from 14 PRs in the older completed-review cohort | Two supported distinct occurrences, two duplicates, eleven non-actionable claims, five unresolved. Zero new model calls. The two supported targets were subsequently detected in the separate current-version retest above | Codex-assisted source assessment | [audit](missed-defect-audit-20261031.md) |
 | Historical Alibaba AACR-Bench, 2026-10-28 | 86 completed real public pull requests, reference comments from Alibaba's dataset | Matched 32 of 587 reference comments in the completed cohort (5.5%); the full dataset has 1,506 comments. Found 31 of 360 reference defects (8.6%); 9 of 58 human-written defects (15.5%); 0 of 26 security references. 41 of 86 reviews were silent. Of its own findings, 56 of 59 judged valid, and 28 were real defects the answer key lacked | Codex | [historical recall analysis](review-quality-recall-20261028.md) |
@@ -50,7 +60,9 @@ The audit made no new model calls or accuracy-improvement claim.
   above is Pull Pilot; there is no "same model, no Pull Pilot" baseline.
 - **No CodeRabbit comparison.** A runner exists, but no account has been used.
 - **No false-warning rate on real pull requests.** The public dataset only has
-  pull requests with known problems, so there are no clean real-world controls.
+  pull requests with known problems. The new paired baseline supplies ten fixed
+  selected-source controls, but does not establish a representative clean-PR
+  false-warning rate.
 - **No independent human check.** All judging so far is AI-assisted.
 - **Runs are not comparable to each other.** They use different models, datasets
   and dates, so do not add them up or rank models from this table.
