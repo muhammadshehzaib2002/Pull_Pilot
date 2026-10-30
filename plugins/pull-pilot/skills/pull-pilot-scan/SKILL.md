@@ -5,6 +5,12 @@ description: Audit a whole Git project or directory, including unchanged files, 
 
 # Pull Pilot full-project audit
 
+## Ask which branch first
+
+A scan reads whatever branch is checked out, and that may not be the one the user means. Unless they already named a branch, ask before scanning: show the checked-out branch (`git branch --show-current`) and how far it is behind the main branch (`git rev-list --left-right --count origin/main...HEAD`; fetch first if allowed), then wait for the answer.
+
+If they choose another branch, never switch their checkout. Run `git worktree add --detach <temp dir> <branch>`, run every scan and group command from that folder, and `git worktree remove <temp dir>` when done. A worktree holds committed files only. Start your report with the manifest's `branch` (name, commit, commits behind).
+
 Run `pullpilot scan <path> --json` in the target Git project; default path is `.`. On Windows PowerShell use `pullpilot.cmd`.
 
 The command prepares a manifest, not completed findings. Use its group IDs to run `pullpilot scan <same path> --group <id> --format json` for each group. Each response supplies the resolved owner/language rules and complete numbered source. Follow those full-file rules; unchanged lines are in scope. Keep the same path throughout. If a group is stale after edits or configuration changes, obtain a new manifest.

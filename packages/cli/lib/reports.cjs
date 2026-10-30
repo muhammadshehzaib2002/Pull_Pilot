@@ -31,6 +31,7 @@ function planMarkdown(payload) {
     ...(payload.diff !== undefined ? ['## Assigned diff', '', fence(payload.diff)] : payload.files.flatMap(f => [`## ${cell(f.path)}`, '', fence(f.numberedSource)])), ''].join('\n');
   const coverage = payload.coverage, work = payload.mode === 'scan' ? 'audit' : 'review';
   return [`# Pull Pilot ${work} plan`, '', `**Preparation only. Your coding agent performs the ${work}. No files have been reviewed yet.**`, '',
+    ...(payload.mode === 'scan' && payload.branch ? [cell(require('./git.cjs').describeBranch(payload.branch)), ''] : []),
     `${coverage.pending} pending, ${coverage.skipped} skipped; ${payload.groups.length} groups.`, '',
     `Estimated source tokens: ${payload.estimatedSourceTokens ?? payload.groups.reduce((n, g) => n + (g.estimatedSourceTokens || 0), 0)}. ${payload.tokenEstimateMethod || ''}`, '',
     '| Group | Files | Why grouped | Estimated source tokens |', '| --- | --- | --- | ---: |',

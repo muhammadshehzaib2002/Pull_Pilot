@@ -30,6 +30,8 @@ test('full scan includes unchanged and untracked files, with pending coverage an
   assert.equal(manifest.status, 'READY_FOR_AGENT');
   assert.ok(manifest.files.every(file => file.status === 'PENDING'));
   assert.ok(!result.out.includes('module.exports'), 'manifest must not contain source');
+  assert.equal(manifest.branch.current, 'main');
+  assert.match(manifest.instructions, /ask whether to audit it/);
   const alias = await cli(t, dir, ['delegate', 'scan', 'src', '--format', 'json']);
   assert.deepEqual(JSON.parse(alias.out).files.map(file => file.path), ['src/app.js', 'src/app.test.js']);
 });
@@ -159,4 +161,21 @@ test('scan rejects ambiguous targets and diff-only flags as bad usage', async t 
     const result = await cli(t, dir, args);
     assert.equal(result.code, 2, args.join(' '));
   }
+});
+
+test('scan names the checked-out branch, warns when it trails main, and tells the agent to ask first', async t => {
+  const dir = makeRepo(t, { 'src/app.js': 'module.exports = 1;\n' });
+  run(dir, ['checkout', '-q', '-b', 'staging']);
+  run(dir, ['checkout', '-q', 'main']);
+  write(dir, { 'src/app.js': 'module.exports = 2;\n' });
+  run(dir, ['commit', '-qam', 'main moves on']);
+  run(dir, ['checkout', '-q', 'staging']);
+  const manifest = JSON.parse((await cli(t, dir, ['scan', '.', '--json'])).out);
+  assert.equal(manifest.branch.current, 'staging');
+  assert.equal(manifest.branch.behind, 1);
+  const text = (await cli(t, dir, ['scan', '.'])).out;
+  assert.match(text, /Branch: staging \([0-9a-f]{7}\)\. WARNING: 1 commit behind main/);
+  assert.match(text, /Agents: Before auditing, tell the user which branch/);
+  const md = (await cli(t, dir, ['scan', '.', '--markdown'])).out;
+  assert.match(md, /1 commit behind main/);
 });

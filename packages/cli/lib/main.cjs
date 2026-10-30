@@ -17,6 +17,7 @@ Usage:
   pullpilot agents install claude|codex|copilot|gemini|windsurf|cursor|cline|all [--dry-run] [--force]
   pullpilot delegate review [target] [--group <id>] [--json|--markdown]  review with your agent, no provider key
   pullpilot scan [path] [--group <id>] [--format text|json]  full-project audit with your coding agent
+                                          (reads the checked-out branch; ask the user which branch first)
   pullpilot review [target] [--investigate] [--format text|json] [--audience human|agent] [--timeout <minutes>]
   pullpilot llm test
   pullpilot rules check <path> [--json]   inspect selection without calling a model

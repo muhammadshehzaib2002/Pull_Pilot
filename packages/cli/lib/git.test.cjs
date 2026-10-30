@@ -81,3 +81,33 @@ test('repoRoot outside a repository says so', t => {
   t.after(() => require('node:fs').rmSync(dir, { recursive: true, force: true }));
   assert.throws(() => git.repoRoot(dir), /Not inside a git repository/);
 });
+
+test('branchInfo counts how far a stale branch trails main and describeBranch warns', t => {
+  const dir = makeRepo(t, { 'a.js': 'v1\n' });
+  run(dir, ['checkout', '-q', '-b', 'staging']);
+  run(dir, ['checkout', '-q', 'main']);
+  for (const n of [2, 3]) { write(dir, { 'a.js': `v${n}\n` }); commitAll(dir, `main ${n}`); }
+  run(dir, ['checkout', '-q', 'staging']);
+  const info = git.branchInfo(dir);
+  assert.deepEqual({ current: info.current, base: info.base, behind: info.behind, ahead: info.ahead, detached: info.detached },
+    { current: 'staging', base: 'main', behind: 2, ahead: 0, detached: false });
+  assert.match(git.describeBranch(info), /^Branch: staging \([0-9a-f]{7}\)\. WARNING: 2 commits behind main/);
+});
+
+test('branchInfo on main itself is up to date, and handles detached HEAD and no main branch', t => {
+  const dir = makeRepo(t, { 'a.js': 'v1\n' });
+  assert.match(git.describeBranch(git.branchInfo(dir)), /^Branch: main \([0-9a-f]{7}\)\. Up to date with main/);
+  run(dir, ['checkout', '-q', '--detach']);
+  const detached = git.branchInfo(dir);
+  assert.equal(detached.current, null);
+  assert.match(git.describeBranch(detached), /detached at [0-9a-f]{7}/);
+  run(dir, ['checkout', '-q', '-b', 'only']);
+  run(dir, ['branch', '-D', 'main']);
+  assert.match(git.describeBranch(git.branchInfo(dir)), /No main branch found/);
+});
+
+test('branchInfo before the first commit reports no branch', t => {
+  const dir = makeRepo(t, {});
+  assert.equal(git.branchInfo(dir).head, null);
+  assert.match(git.describeBranch(git.branchInfo(dir)), /no commits/);
+});

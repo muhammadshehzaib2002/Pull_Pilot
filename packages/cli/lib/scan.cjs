@@ -9,6 +9,8 @@ const git = require('./git.cjs');
 const LIMITS = Object.freeze({ maxFiles: 2000, maxFileBytes: 256 * 1024, maxTotalBytes: 16 * 1024 * 1024,
   maxGroupFiles: 6, maxGroupBytes: 64 * 1024 });
 const GENERATED = new Set(['.git', 'node_modules', '.next', '.nuxt', 'dist', 'build', 'coverage', '.venv', 'venv', '__pycache__', '.turbo']);
+/** Scans read the checked-out branch, so the agent must confirm it with the user before auditing. */
+const BRANCH_INSTRUCTION = 'Before auditing, tell the user which branch this scan read (see branch) and how far it is behind the main branch, and ask whether to audit it. If they want another branch, never switch their checkout: run git worktree add --detach <temp dir> <branch>, scan from there, and remove the worktree afterwards.';
 const hash = value => createHash('sha256').update(value).digest('hex');
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const inside = (root, target) => {
@@ -125,12 +127,12 @@ function plan({ backend, root, cwd, target = '.', aiprConfig, rulesFile, env = p
   const pending = collected.selected.size, skipped = collected.files.length - pending;
   onProgress({ phase: 'Audit preparation complete (not reviewed)', processed: pending, total: collected.files.length, groups: groups.length });
   return { manifest: { schemaVersion: 1, mode: 'scan', execution: 'DELEGATED', status: 'READY_FOR_AGENT', scope: collected.scope,
-    rulesFile, minSeverity: aiprConfig.min_severity,
+    branch: git.branchInfo(root), rulesFile, minSeverity: aiprConfig.min_severity,
     conventions: discovery ? { learned: discovery.rules.length, ...discovery.receipt } : { learned: 0, disabled: true }, selection: 'Current tracked and non-ignored untracked files; Git-ignored untracked files are not enumerated.',
     limits, groups, estimatedSourceTokens: groups.reduce((n, g) => n + g.estimatedSourceTokens, 0),
     tokenEstimateMethod: 'Rough numbered UTF-8 source bytes / 4; excludes rules, context and model overhead.',
     files: collected.files, coverage: { status: 'NOT_REVIEWED', reviewed: 0, pending, skipped },
-    instructions: 'The CLI prepares source and rules; Claude Code or Codex performs the review. Read each group with scan <scope> --group <id>. Report reviewed/skipped coverage and do not edit files.' },
+    instructions: 'The CLI prepares source and rules; Claude Code or Codex performs the review. ' + BRANCH_INSTRUCTION + ' Read each group with scan <scope> --group <id>. Report reviewed/skipped coverage and do not edit files.' },
     selected: collected.selected, discovery };
 }
 
@@ -178,9 +180,11 @@ function formatText(payload) {
     `\nFILE ${JSON.stringify(file.path)} (SHA-256 ${file.sha256}; original line numbers)\n${file.numberedSource}\nEND FILE ${JSON.stringify(file.path)}`)].join('\n') + '\n';
   return [`Pull Pilot full-project scan · ${payload.scope} · delegated to Claude Code / Codex`,
     'Preparation only: your coding agent performs the audit. No separate provider API key is needed.',
+    git.describeBranch(payload.branch),
     payload.conventions?.disabled ? 'Project conventions: discovery is off.'
       : `Project conventions: ${payload.conventions?.learned ?? 0} learned from docs, code and history${payload.conventions?.incomplete ? ' (partial)' : ''}; see pullpilot rules discover.`,
     ...require('./format.cjs').planLines(payload),
+    'Agents: ' + BRANCH_INSTRUCTION,
     'Say to your installed agent skill: Audit this project with Pull Pilot.',
     'Agent entry point: pullpilot scan <same path> --json, then --group <id> for each group (full IDs are in the JSON).',
     'On Windows PowerShell use pullpilot.cmd. Groups include full-file rules and numbered source.',
@@ -188,4 +192,4 @@ function formatText(payload) {
   ].join('\n') + '\n';
 }
 
-module.exports = { LIMITS, GENERATED, sensitive, collect, plan, group, rules, formatText, readSource };
+module.exports = { BRANCH_INSTRUCTION, LIMITS, GENERATED, sensitive, collect, plan, group, rules, formatText, readSource };

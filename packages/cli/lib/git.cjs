@@ -73,4 +73,38 @@ function collectDiff(root, options) {
   return workspaceDiff(root);
 }
 
-module.exports = { EMPTY_TREE, GitError, git, repoRoot, resolveCommit, workspaceDiff, commitDiff, rangeDiff, collectDiff };
+const refExists = (root, ref) => spawnSync('git', ['rev-parse', '--verify', '--quiet', '--end-of-options', `${ref}^{commit}`], { cwd: root }).status === 0;
+
+/** The main branch to compare against: origin's HEAD, else origin/main|master, else local main|master. */
+function defaultBranch(root) {
+  const remoteHead = spawnSync('git', ['symbolic-ref', '--quiet', '--short', 'refs/remotes/origin/HEAD'], { cwd: root, encoding: 'utf8' });
+  if (remoteHead.status === 0 && remoteHead.stdout.trim()) return remoteHead.stdout.trim();
+  return ['origin/main', 'origin/master', 'main', 'master'].find(ref => refExists(root, ref)) ?? null;
+}
+
+/** Which branch the working tree holds, and how far it is from the main branch as of the last fetch. */
+function branchInfo(root) {
+  if (!hasHead(root)) return { current: null, head: null, detached: false, base: null, behind: null, ahead: null };
+  const name = git(['rev-parse', '--abbrev-ref', 'HEAD'], root).trim();
+  const detached = name === 'HEAD';
+  const head = git(['rev-parse', 'HEAD'], root).trim();
+  const base = defaultBranch(root);
+  let behind = null, ahead = null;
+  if (base) {
+    try { [behind, ahead] = git(['rev-list', '--left-right', '--count', `${base}...HEAD`], root).trim().split(/\s+/).map(Number); }
+    catch { behind = ahead = null; }
+  }
+  return { current: detached ? null : name, head, detached, base, behind, ahead };
+}
+
+/** One line naming the scanned branch, with a warning when it trails the main branch. */
+function describeBranch(info) {
+  if (!info?.head) return 'Branch: none yet (no commits). Scanning the files in this folder.';
+  const where = info.detached ? `detached at ${info.head.slice(0, 7)}` : `${info.current} (${info.head.slice(0, 7)})`;
+  if (!info.base) return `Branch: ${where}. No main branch found to compare against.`;
+  if (!info.behind) return `Branch: ${where}. Up to date with ${info.base} as of the last fetch.`;
+  return `Branch: ${where}. WARNING: ${info.behind} commit${info.behind === 1 ? '' : 's'} behind ${info.base} as of the last fetch. `
+    + 'Check this is the branch you meant to audit.';
+}
+
+module.exports = { EMPTY_TREE, GitError, git, repoRoot, resolveCommit, workspaceDiff, commitDiff, rangeDiff, collectDiff, defaultBranch, branchInfo, describeBranch };
