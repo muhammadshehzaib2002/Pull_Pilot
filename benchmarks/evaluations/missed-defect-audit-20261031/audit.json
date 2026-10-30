@@ -1,0 +1,735 @@
+{
+  "schemaVersion": 1,
+  "workflow": "OFFLINE_MISSED_REFERENCE_AUDIT",
+  "selection": "First 20 unmatched security references in the frozen completed-review coverage order; duplicates retained.",
+  "modelCalls": 0,
+  "independentHumanValidation": false,
+  "productionAccuracyClaim": false,
+  "recall": null,
+  "provenance": {
+    "upstream": {
+      "repository": "alibaba/aacr-bench",
+      "commit": "ee9d7fef70ef31acea2ff7ae316ce0a9575fe4df",
+      "path": "dataset/positive_samples.json",
+      "sha256": "02c8561f1c3994a26f427d479b2a3f6e6c8e6858161fbc903b45248fa2cb2097",
+      "advertisedPRs": 200,
+      "license": "Apache-2.0",
+      "licenseUrl": "https://github.com/alibaba/aacr-bench/blob/ee9d7fef70ef31acea2ff7ae316ce0a9575fe4df/LICENSE"
+    },
+    "coverageSha256": "d8a76eb55631171918c67e61d34b646a23f6787a68fdb351493637f5a2e11b41",
+    "findingAdjudicationSha256": "5fc193ccdab7d27a127320b11218a3ae8c447236f244e6507184b23ea67b1ca2",
+    "historicalRunSha256": "3ba3b84fa157f8bfbee8847ea6f410e7a57d8b14cef2d56d9892056a768b44aa",
+    "historicalCohortHash": "1e7af056ab32124a97c20b33162a895bc68ef519df9498ca5d74455ef5981f24",
+    "annotationsSha256": "e3c0e1cd05ea771d4c918ff8cedc96b66b95ff354c81e59b7e0441203f888c67",
+    "reviewerModel": "gpt-6.1-sol",
+    "runnerSha256": "2d85c1100a14c40faa8b964a9e8258dcc4ee0d9a0323cd054ee795c666957bd3"
+  },
+  "selectedReferences": 20,
+  "reviewedPRs": 14,
+  "counts": {
+    "SUPPORTED": 2,
+    "DUPLICATE": 2,
+    "NON_ACTIONABLE": 11,
+    "UNVERIFIABLE": 5
+  },
+  "limitations": [
+    "Development sample selected from known benchmark outcomes, not a holdout or a production accuracy estimate.",
+    "Source assessment is Codex-assisted. Exact citation validation checks source presence, not semantic correctness.",
+    "Unmatched references are not automatically defects. Unsupported claims and duplicates are kept visible.",
+    "A reviewed changed anchor does not prove all necessary evidence reached the model. Historical model reasoning and failure stage remain unknown.",
+    "The historical run used fixed context, with no native investigation, finding-verification stage, hosted scanners, queues or GitHub delivery.",
+    "Current code may already address historical misses. No historical prediction, verdict or score is rewritten."
+  ],
+  "rows": [
+    {
+      "caseId": "PowerShell__PowerShell@ea07b93a40f64274505e3a070c1fd91684ff2959",
+      "referenceId": "r3",
+      "referenceSha256": "60ea712bc4106e54cde0aa65a811b7780dd480a0849069242529c5db9b043b35",
+      "repository": "PowerShell/PowerShell",
+      "url": "https://github.com/PowerShell/PowerShell/pull/25780",
+      "headSha": "ea07b93a40f64274505e3a070c1fd91684ff2959",
+      "snapshotSha256": "f85e37ada48568bbd8f8668ebc40392528fca4c6caa85ab20a145003beade3ca",
+      "path": "src/System.Management.Automation/engine/remoting/common/RunspaceConnectionInfo.cs",
+      "startLine": 2238,
+      "endLine": 2242,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "The reference requests symlink/junction hardening without a demonstrated attacker-controlled search path or changed trust boundary. Existence checks alone do not establish an introduced privilege or execution defect.",
+      "evidence": [
+        {
+          "path": "src/System.Management.Automation/engine/remoting/common/RunspaceConnectionInfo.cs",
+          "side": "after",
+          "lineNumber": 2238,
+          "sourceLineSha256": "a96bf48bf6abf35548a66055a99d921773eb1b36cfcb78426e803bebb454ce2f"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "REVIEWED",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": false,
+      "historicalReportedFindings": 0,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "libsdl-org__SDL@15267271865f73c996719238425f1604fc2fa205",
+      "referenceId": "r1",
+      "referenceSha256": "ba4445337d68c261f1a85f5edd98f77c40232861014588061837494b446bcd42",
+      "repository": "libsdl-org/SDL",
+      "url": "https://github.com/libsdl-org/SDL/pull/12964",
+      "headSha": "15267271865f73c996719238425f1604fc2fa205",
+      "snapshotSha256": "15b02a4fdd811661e82b0cb886b25f90dfb0764a13bc8844d79d322ee645ff9c",
+      "path": "src/joystick/hidapi/SDL_hidapi_8bitdo.c",
+      "startLine": 115,
+      "endLine": 120,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "The new static helper is called with a real stack array and sizeof(data). The reference explicitly assumes a future null/zero-length caller; that caller is not a supported trigger in the shown change.",
+      "evidence": [
+        {
+          "path": "src/joystick/hidapi/SDL_hidapi_8bitdo.c",
+          "side": "after",
+          "lineNumber": 138,
+          "sourceLineSha256": "3d0e61f30146df0a3a0649f807a834e44533e1e82ea8babab65bde070e64c27b"
+        },
+        {
+          "path": "src/joystick/hidapi/SDL_hidapi_8bitdo.c",
+          "side": "after",
+          "lineNumber": 149,
+          "sourceLineSha256": "6751248a5f189b890975443edeb19bb8fb0560255151265bb1cee466be5b78ac"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "REVIEWED",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 0,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "referenceId": "r1",
+      "referenceSha256": "8d5ec67f23d52364f95d56e9617b35b64c2d078d9a941ea7865ca0d213d4e3ed",
+      "repository": "cline/cline",
+      "url": "https://github.com/cline/cline/pull/4786",
+      "headSha": "2195a689b787a963bdacc35d348f4590c30a2692",
+      "snapshotSha256": "6ee413803100154707d726b9a07010e864a0e5f94c2816a678f0cb4e473848a0",
+      "path": "src/core/controller/index.ts",
+      "startLine": 461,
+      "endLine": 461,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null,
+      "rationale": "Successful state validation no longer clears the nonce, while the nonce becomes readonly service-lifetime state. A previously accepted authentication state remains valid on later attempts in the same service lifetime. This is a supported single-use-state regression; exploit impact beyond replay acceptance is not asserted.",
+      "evidence": [
+        {
+          "path": "src/core/controller/index.ts",
+          "side": "before",
+          "lineNumber": 465,
+          "sourceLineSha256": "9dffab2caf1c96d164c8295db6ec87c3028d42bea76b771bac423a232d9b8f07"
+        },
+        {
+          "path": "src/core/controller/index.ts",
+          "side": "after",
+          "lineNumber": 461,
+          "sourceLineSha256": "bf77caf3981a4f032fac501cfad78da16d0c5562270ac4a83ca8072114e04946"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "REVIEWED",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 1,
+      "diagnosis": "UNMATCHED_WITH_CHANGED_ANCHOR_REVIEWED",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "referenceId": "r2",
+      "referenceSha256": "ca34d620ac8420fb245596f701826cbc20cc5fab27b6b323fdd4a8b798ffc2cb",
+      "repository": "cline/cline",
+      "url": "https://github.com/cline/cline/pull/4786",
+      "headSha": "2195a689b787a963bdacc35d348f4590c30a2692",
+      "snapshotSha256": "6ee413803100154707d726b9a07010e864a0e5f94c2816a678f0cb4e473848a0",
+      "path": "src/core/controller/index.ts",
+      "startLine": 461,
+      "endLine": 461,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r1",
+      "rationale": "Same service-lifetime nonce reuse and validation occurrence as r1. This is one defect, not another missed vulnerability.",
+      "evidence": [
+        {
+          "path": "src/core/controller/index.ts",
+          "side": "after",
+          "lineNumber": 461,
+          "sourceLineSha256": "bf77caf3981a4f032fac501cfad78da16d0c5562270ac4a83ca8072114e04946"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "REVIEWED",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 1,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "referenceId": "r4",
+      "referenceSha256": "d970f24dc6951e776d38410b24504e07bbb9c0550a87ed7ba3b1f80e7c0d07ea",
+      "repository": "cline/cline",
+      "url": "https://github.com/cline/cline/pull/4786",
+      "headSha": "2195a689b787a963bdacc35d348f4590c30a2692",
+      "snapshotSha256": "6ee413803100154707d726b9a07010e864a0e5f94c2816a678f0cb4e473848a0",
+      "path": "src/services/auth/AuthService.ts",
+      "startLine": 33,
+      "endLine": 33,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r1",
+      "rationale": "The readonly nonce construction and removed per-attempt regeneration are the same authentication-state lifecycle regression as controller r1. Retain the reference but count one defect occurrence.",
+      "evidence": [
+        {
+          "path": "src/services/auth/AuthService.ts",
+          "side": "after",
+          "lineNumber": 33,
+          "sourceLineSha256": "35e3a8c3a6ee281f08f5f9daa43b277d5db400c650e94392ac700d06a61428e7"
+        },
+        {
+          "path": "src/services/auth/AuthService.ts",
+          "side": "before",
+          "lineNumber": 184,
+          "sourceLineSha256": "6213c9f21ad77f1bd74dd017503bb6f398d45ddd59615e1d0862f8219e28a5c8"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "REVIEWED",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 1,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+      "referenceId": "r1",
+      "referenceSha256": "7b0f86b40c2f74afd1cefeaaae0afcbe76390b72f7769ceca904ac7cb23e7f5c",
+      "repository": "alibaba/spring-ai-alibaba",
+      "url": "https://github.com/alibaba/spring-ai-alibaba/pull/869",
+      "headSha": "3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+      "snapshotSha256": "af8cb3cd893547c31d42d54aa18267bb9b45c53f460a9fd2a62d4c0e552d1cdc",
+      "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateProperties.java",
+      "startLine": 34,
+      "endLine": 34,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "Service-specific environment names and replacing a helper are naming/refactoring recommendations. The supplied change establishes neither conflicting credential assignments nor a concrete unauthorized operation.",
+      "evidence": [
+        {
+          "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateProperties.java",
+          "side": "after",
+          "lineNumber": 34,
+          "sourceLineSha256": "13292c891ab8c21f2a10bcd74af5c93e972338daa30743efb1beafddd78c7940"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "REVIEWED",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 1,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+      "referenceId": "r4",
+      "referenceSha256": "d705e150f7a30694e53947a4f676cc47f98131f64572471ec084d82a26c7e999",
+      "repository": "infiniflow/ragflow",
+      "url": "https://github.com/infiniflow/ragflow/pull/7151",
+      "headSha": "f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+      "snapshotSha256": "b69578d0361fd843d9271d188a6533c964a9e225ff9ee2b9330b9658f16e9592",
+      "path": "rag/utils/infinity_conn.py",
+      "startLine": 83,
+      "endLine": 84,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "Scalar string quoting was already absent in the unchanged equality branch. The new keyword branch retains an existing quoting weakness; this reference does not demonstrate a newly introduced injection occurrence.",
+      "evidence": [
+        {
+          "path": "rag/utils/infinity_conn.py",
+          "side": "after",
+          "lineNumber": 84,
+          "sourceLineSha256": "efb67159560d3687878435a59ae8ba42b1b91c03416656805214f533f8a9cc15"
+        },
+        {
+          "path": "rag/utils/infinity_conn.py",
+          "side": "after",
+          "lineNumber": 103,
+          "sourceLineSha256": "fcadb7054117e973de05e07b188591a2efc0d2f94ddeaa28a55492131e9beb9c"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "REVIEWED",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 1,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+      "referenceId": "r9",
+      "referenceSha256": "679a9e88aa84e564dcd0a297cf59c4a97affefa02196fd3ecdbee80b92deb84c",
+      "repository": "infiniflow/ragflow",
+      "url": "https://github.com/infiniflow/ragflow/pull/7151",
+      "headSha": "f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+      "snapshotSha256": "b69578d0361fd843d9271d188a6533c964a9e225ff9ee2b9330b9658f16e9592",
+      "path": "rag/utils/infinity_conn.py",
+      "startLine": 607,
+      "endLine": 607,
+      "verdict": "UNVERIFIABLE",
+      "duplicateOf": null,
+      "rationale": "The added filter interpolates IDs returned from table results. The frozen source does not establish an attacker-controlled ID accepted by that storage contract. Parameterization advice alone cannot establish an introduced injection; the trust and ID constraints need investigation.",
+      "evidence": [
+        {
+          "path": "rag/utils/infinity_conn.py",
+          "side": "after",
+          "lineNumber": 591,
+          "sourceLineSha256": "1ef01af9ca182ed6c732ee35e16ac63d2114fa504f82205e43fb687ca9603746"
+        },
+        {
+          "path": "rag/utils/infinity_conn.py",
+          "side": "after",
+          "lineNumber": 607,
+          "sourceLineSha256": "f870d673869cb7a36cc83f790e8b1b16bab6c91e5239cc9faf272bbd0071b887"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "REVIEWED",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 1,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "valkey-io__valkey@866fa4a4c9635bae6f0a6b59a78954083ff5ff1a",
+      "referenceId": "r0",
+      "referenceSha256": "901dbadbd521b25e0d04deadfdae75a057b7473b9ece48acf33082468a8bb2b0",
+      "repository": "valkey-io/valkey",
+      "url": "https://github.com/valkey-io/valkey/pull/2141",
+      "headSha": "866fa4a4c9635bae6f0a6b59a78954083ff5ff1a",
+      "snapshotSha256": "9780945d26ed863dd2d2d9af6b01b7a5a2883086150a2ee9815ebc62d27d3625",
+      "path": "src/valkey-benchmark.c",
+      "startLine": 1998,
+      "endLine": 1998,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "The change renames redis_config to server_config while retaining the existing cleanup lifetime. Setting a freed pointer to null for hypothetical future cleanup paths is not an introduced defect.",
+      "evidence": [
+        {
+          "path": "src/valkey-benchmark.c",
+          "side": "before",
+          "lineNumber": 1998,
+          "sourceLineSha256": "2e5dc47f0f7cd664aa8b994eafd094806e79d522b15afd8ebe3de5b4ce676d82"
+        },
+        {
+          "path": "src/valkey-benchmark.c",
+          "side": "after",
+          "lineNumber": 1998,
+          "sourceLineSha256": "295766a96a76c21e8b653edf74b9dbc7b785c575d7241cf580466ce5e2c50b64"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "REVIEWED",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": false,
+      "historicalReportedFindings": 0,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "valkey-io__valkey@36f37c0bafa72c091a9a3725b9a026a056130892",
+      "referenceId": "r0",
+      "referenceSha256": "2655436484c84dac85b80d6aa4f3d56bc9c7071ee11ae69384e9fbaee480de54",
+      "repository": "valkey-io/valkey",
+      "url": "https://github.com/valkey-io/valkey/pull/1889",
+      "headSha": "36f37c0bafa72c091a9a3725b9a026a056130892",
+      "snapshotSha256": "883f567ad2297718d21467fe728dcd2f81736670388aa58fa2860717ec80262a",
+      "path": "src/networking.c",
+      "startLine": 2773,
+      "endLine": 2773,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "Moving redaction earlier is not established as the causal defect. The actual changed expression misuses C comma operators in snprintf format selection; the historical reviewer already reported that distinct concrete issue. Raw reference nonmatching here must not be called a silent review.",
+      "evidence": [
+        {
+          "path": "src/networking.c",
+          "side": "after",
+          "lineNumber": 2771,
+          "sourceLineSha256": "fb29f7620db3c29f81a5a0e0812dd23e68eadabf6df1066c87c1eeddf48bcc49"
+        },
+        {
+          "path": "src/networking.c",
+          "side": "after",
+          "lineNumber": 2773,
+          "sourceLineSha256": "583259b57cade284b1c6f2880ac0c8d304cb07e3e8bff64d12fd11f126940563"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "REVIEWED",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": false,
+      "historicalReportedFindings": 1,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "valkey-io__valkey@8b2137d6cd7c8b898352b8bcb035402958d92707",
+      "referenceId": "r4",
+      "referenceSha256": "9d11b2f88cde6a0cd546cac575564b97e4d798232d15ef1c460a7d00a5505e27",
+      "repository": "valkey-io/valkey",
+      "url": "https://github.com/valkey-io/valkey/pull/1485",
+      "headSha": "8b2137d6cd7c8b898352b8bcb035402958d92707",
+      "snapshotSha256": "122faa0fe0ea3ef8e780e2ea27372e75b6e86a1d958e86c2f1a5775e84060c19",
+      "path": "src/networking.c",
+      "startLine": 2062,
+      "endLine": 2064,
+      "verdict": "UNVERIFIABLE",
+      "duplicateOf": null,
+      "rationale": "The previous assertion is removed and an unsigned subtraction is present, but the frozen snapshot lacks the producer invariants needed to demonstrate bufpos below ref_block_pos on a supported path. A reachable underflow cannot be inferred solely from subtraction.",
+      "evidence": [
+        {
+          "path": "src/networking.c",
+          "side": "before",
+          "lineNumber": 2017,
+          "sourceLineSha256": "8b7e2f7c923157a286f1715a81cef911de4d35981bc5319c56f1acdf14546072"
+        },
+        {
+          "path": "src/networking.c",
+          "side": "after",
+          "lineNumber": 2064,
+          "sourceLineSha256": "5053c6d208f17cc1419c621f7ae52988395b2182a5b479695319a9369bc38a50"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "REVIEWED",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": false,
+      "historicalReportedFindings": 0,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "valkey-io__valkey@8b2137d6cd7c8b898352b8bcb035402958d92707",
+      "referenceId": "r6",
+      "referenceSha256": "66e678f9027d0a25730e505cb57d3195546ddfde8c9f91ba72698dfe47bdf6eb",
+      "repository": "valkey-io/valkey",
+      "url": "https://github.com/valkey-io/valkey/pull/1485",
+      "headSha": "8b2137d6cd7c8b898352b8bcb035402958d92707",
+      "snapshotSha256": "122faa0fe0ea3ef8e780e2ea27372e75b6e86a1d958e86c2f1a5775e84060c19",
+      "path": "src/networking.c",
+      "startLine": 2879,
+      "endLine": 2880,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "The reference assumes qb_pos corruption due to another unspecified bug and requests an extra guard. The changed bounded search does not itself establish a newly reachable corrupt state.",
+      "evidence": [
+        {
+          "path": "src/networking.c",
+          "side": "before",
+          "lineNumber": 2858,
+          "sourceLineSha256": "0260d41e070b06c319e8430058862e9c41236579796cb93cf6f063149a5fbd37"
+        },
+        {
+          "path": "src/networking.c",
+          "side": "after",
+          "lineNumber": 2879,
+          "sourceLineSha256": "8cf63c822aa5bd8e48cfc51aa9923d8da57f77beabda9807bedbeef800af186b"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "REVIEWED",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": false,
+      "historicalReportedFindings": 0,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "mudler__LocalAI@e466450c007539a2b1e4d2951c6756ff004a2b52",
+      "referenceId": "r16",
+      "referenceSha256": "4073689f4fb5f87c38df59d7fea9d1536af8a44d36e83811301dadca38915b72",
+      "repository": "mudler/LocalAI",
+      "url": "https://github.com/mudler/LocalAI/pull/4577",
+      "headSha": "e466450c007539a2b1e4d2951c6756ff004a2b52",
+      "snapshotSha256": "40f9af883cca35e97fc898c644336a8cca3f60f94a157726ba473f72f33c1f73",
+      "path": "core/http/endpoints/openai/files.go",
+      "startLine": 125,
+      "endLine": 125,
+      "verdict": "UNVERIFIABLE",
+      "duplicateOf": null,
+      "rationale": "A machine-tag response header is newly added, but the supplied source does not establish that MachineTag contains confidential machine data or a contract forbidding public exposure. Resolve its producer, contents and intended visibility before calling this a security defect.",
+      "evidence": [
+        {
+          "path": "core/http/endpoints/openai/files.go",
+          "side": "after",
+          "lineNumber": 125,
+          "sourceLineSha256": "d15dfb67b72ebaf5384204a128aac68cb95e7915888df584b955c704bbd82b44"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "REVIEWED",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 1,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+      "referenceId": "r1",
+      "referenceSha256": "6344979d0273a000056d8d0835652d4d6fc617f325f1edb22efff06d496959d4",
+      "repository": "wavetermdev/waveterm",
+      "url": "https://github.com/wavetermdev/waveterm/pull/1793",
+      "headSha": "90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+      "snapshotSha256": "1575a1baf8c96ea5468856a1736aa031ac9f1e4b18d3b195ba44c010a2759bdb",
+      "path": "pkg/blockcontroller/blockcontroller.go",
+      "startLine": 285,
+      "endLine": 310,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "The cited space check and unquoted command construction remain unchanged in the shown function. The reference supplies neither a newly introduced command-injection path nor a changed executable-validation contract; pre-existing concerns are not new misses.",
+      "evidence": [
+        {
+          "path": "pkg/blockcontroller/blockcontroller.go",
+          "side": "after",
+          "lineNumber": 303,
+          "sourceLineSha256": "ba27f697fc4299cd4742bdf0104039bcda1276f1db05bd7042cf829c02acb5e6"
+        },
+        {
+          "path": "pkg/blockcontroller/blockcontroller.go",
+          "side": "after",
+          "lineNumber": 309,
+          "sourceLineSha256": "3e4d326df1e303ec0c46c27d0993b8fc61560892fddd1479be519da5d104914f"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "REVIEWED",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 2,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+      "referenceId": "r2",
+      "referenceSha256": "38daa0b93b642e19760f3ff412cc423c0f05e3b37916622c103b682a2d18d601",
+      "repository": "wavetermdev/waveterm",
+      "url": "https://github.com/wavetermdev/waveterm/pull/1793",
+      "headSha": "90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+      "snapshotSha256": "1575a1baf8c96ea5468856a1736aa031ac9f1e4b18d3b195ba44c010a2759bdb",
+      "path": "pkg/shellexec/shellexec.go",
+      "startLine": 258,
+      "endLine": 263,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null,
+      "rationale": "The change adds a connection debug log that explicitly prints the newly packed swap token. This introduces an additional credential-bearing logging sink. The older full-command log is also unsafe, but is a separate pre-existing sink; unauthorized access to either log is not asserted.",
+      "evidence": [
+        {
+          "path": "pkg/shellexec/shellexec.go",
+          "side": "after",
+          "lineNumber": 258,
+          "sourceLineSha256": "b16c86fdfbd362ee9b32564b580e4f2e18855084a395489a456bbd654386ee96"
+        },
+        {
+          "path": "pkg/shellexec/shellexec.go",
+          "side": "after",
+          "lineNumber": 262,
+          "sourceLineSha256": "0081492e56d2aae9c6385d16297bb332440c9b9b07fbd1a7b851efa715861105"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "REVIEWED",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 2,
+      "diagnosis": "UNMATCHED_WITH_CHANGED_ANCHOR_REVIEWED",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@4b7637fb17fb0f937d67f12a63f3f370a3343117",
+      "referenceId": "r7",
+      "referenceSha256": "aef8601aa15e126fcc7ce3317ce80f8a1cc4680df4940bd83d91c1d8c55952b9",
+      "repository": "wavetermdev/waveterm",
+      "url": "https://github.com/wavetermdev/waveterm/pull/1998",
+      "headSha": "4b7637fb17fb0f937d67f12a63f3f370a3343117",
+      "snapshotSha256": "5d52d23a2fd4441c0e88a4b8c47d1038ef46f601ccb607ea8a1dbb1e32884514",
+      "path": "pkg/remote/fileshare/pathtree/pathtree.go",
+      "startLine": 79,
+      "endLine": 84,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "The cited invalid-component log is reached only when the component is empty, dot or dot-dot. Those values cannot carry injected log lines; the cited branch does not prove the claimed log-injection trigger.",
+      "evidence": [
+        {
+          "path": "pkg/remote/fileshare/pathtree/pathtree.go",
+          "side": "after",
+          "lineNumber": 80,
+          "sourceLineSha256": "5332d1f2d95bca52c94d20b94f6ba21e824ccadbead3143c81787381399fe214"
+        },
+        {
+          "path": "pkg/remote/fileshare/pathtree/pathtree.go",
+          "side": "after",
+          "lineNumber": 81,
+          "sourceLineSha256": "5d96ad42a46269c5605ddc70cd2778e71ce46917e9fccec389e2828137850b1a"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "REVIEWED",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 1,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "astral-sh__uv@61b521f4e9a1e8bdba760394740814f25cc108c2",
+      "referenceId": "r0",
+      "referenceSha256": "7cccda67f54d6d77aa9c62daeaa1f8a0d75c926b4770eb20e0297b169ed055aa",
+      "repository": "astral-sh/uv",
+      "url": "https://github.com/astral-sh/uv/pull/12941",
+      "headSha": "61b521f4e9a1e8bdba760394740814f25cc108c2",
+      "snapshotSha256": "17d4c64a33c83cd8511ad9369ad47505c14f165e579f2030cd9ee4aeae53da45",
+      "path": "Cargo.lock",
+      "startLine": 4664,
+      "endLine": 4664,
+      "verdict": "UNVERIFIABLE",
+      "duplicateOf": null,
+      "rationale": "A Cargo.lock edge does not establish that wiremock is a runtime dependency or included in a production binary. The reviewed manifest must determine dependency kind. This reference targets a file explicitly skipped by the historical ignore rule, not a reviewed clean file.",
+      "evidence": [
+        {
+          "path": "Cargo.lock",
+          "side": "after",
+          "lineNumber": 4664,
+          "sourceLineSha256": "c11847749f976bac4b3691900a2eb6484d2cf0d90cfeb0ed9b8c1ccc3bd0534d"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "SKIPPED",
+      "historicalSkipReason": "IGNORE_RULE",
+      "frozenHeadBodyAvailable": false,
+      "historicalReportedFindings": 1,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "filamentphp__filament@d47632c0583bac481d4ce7cc9b6b1711d0f8e0fc",
+      "referenceId": "r1",
+      "referenceSha256": "a1ba1ffd12dc77846de374eaa2ceeb196816b7ffb6677d87da57c757f3205683",
+      "repository": "filamentphp/filament",
+      "url": "https://github.com/filamentphp/filament/pull/15267",
+      "headSha": "d47632c0583bac481d4ce7cc9b6b1711d0f8e0fc",
+      "snapshotSha256": "5a70a2f7e8aff329a20c8f446e6d00056a2d43d66d8ec1d9176670fb7960fb91",
+      "path": "packages/support/src/helpers.php",
+      "startLine": 184,
+      "endLine": 188,
+      "verdict": "UNVERIFIABLE",
+      "duplicateOf": null,
+      "rationale": "The correctness of the concatenation depends on whether wrapJsonFieldAndPath returns a comma-prefixed, escaped path. That external framework implementation/contract is absent from the frozen source; a missing-comma or injection defect is not established.",
+      "evidence": [
+        {
+          "path": "packages/support/src/helpers.php",
+          "side": "after",
+          "lineNumber": 185,
+          "sourceLineSha256": "9311ce9a23971ca42be8007dd097087d8db4c57ccd67feac0e3306e1b534b4fb"
+        },
+        {
+          "path": "packages/support/src/helpers.php",
+          "side": "after",
+          "lineNumber": 187,
+          "sourceLineSha256": "224c3553f0d646bc3d327850c0d99e5abb400c4bc363101a59e384795ad634a1"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "REVIEWED",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 0,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "dotnet__aspnetcore@742f022e92563bd6fb87d1c752f25fd14e1b2a43",
+      "referenceId": "r0",
+      "referenceSha256": "6bff07bb398a4751b22fd8b51e9846c7b1f451df31d3822359b854479d569dec",
+      "repository": "dotnet/aspnetcore",
+      "url": "https://github.com/dotnet/aspnetcore/pull/62734",
+      "headSha": "742f022e92563bd6fb87d1c752f25fd14e1b2a43",
+      "snapshotSha256": "1ffbfae45a4643c121db461054eb3b349e0724c11054fedfb19fa758ad6483ee",
+      "path": "src/Identity/Extensions.Core/src/PasswordHasher.cs",
+      "startLine": 252,
+      "endLine": 255,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "The patch adds an allocation upper bound. The reference offers compatibility questions, additional bounds and constant extraction without evidence of a supported existing salt exceeding the limit or a newly introduced denial-of-service path.",
+      "evidence": [
+        {
+          "path": "src/Identity/Extensions.Core/src/PasswordHasher.cs",
+          "side": "after",
+          "lineNumber": 252,
+          "sourceLineSha256": "00ebc6386102837e8473f8e2c3fda806602feb8e3e3c478fb9ddd670b435470c"
+        },
+        {
+          "path": "src/Identity/Extensions.Core/src/PasswordHasher.cs",
+          "side": "after",
+          "lineNumber": 265,
+          "sourceLineSha256": "bc08cf06f9b0392a77517bd6d96c5828a21242ca7c32585c96871fd1d159be19"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "REVIEWED",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 0,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "dotnet__aspnetcore@742f022e92563bd6fb87d1c752f25fd14e1b2a43",
+      "referenceId": "r2",
+      "referenceSha256": "d1b88f4e4ba005533459fe0fdd0e628c1cfc4cb442a80412fd0f81db99953720",
+      "repository": "dotnet/aspnetcore",
+      "url": "https://github.com/dotnet/aspnetcore/pull/62734",
+      "headSha": "742f022e92563bd6fb87d1c752f25fd14e1b2a43",
+      "snapshotSha256": "1ffbfae45a4643c121db461054eb3b349e0724c11054fedfb19fa758ad6483ee",
+      "path": "src/Identity/Extensions.Core/src/PasswordHasher.cs",
+      "startLine": 264,
+      "endLine": 270,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "Allocation before payload copying and exception handling already existed. This patch only adds an upper bound, reducing the prior allocation exposure. The requested earlier payload-length check does not identify an introduced regression.",
+      "evidence": [
+        {
+          "path": "src/Identity/Extensions.Core/src/PasswordHasher.cs",
+          "side": "after",
+          "lineNumber": 269,
+          "sourceLineSha256": "e935dada8a77dafb0e28a28ae3ab7a72ecfa641c912c080a49c093cb62d81c87"
+        },
+        {
+          "path": "src/Identity/Extensions.Core/src/PasswordHasher.cs",
+          "side": "after",
+          "lineNumber": 270,
+          "sourceLineSha256": "c8823dca8946f1d3bd742362ce0ba5653aea09fa5677e6c7830ea702b678e68e"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "REVIEWED",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 0,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    }
+  ]
+}

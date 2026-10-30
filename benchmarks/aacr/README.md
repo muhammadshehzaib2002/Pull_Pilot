@@ -3,6 +3,13 @@
 This integration runs PullPilot's production review core on Alibaba's published
 AACR-Bench commit pairs. It is separate from our custom 1,000-PR collection.
 
+The [20-reference missed-defect audit](../../docs/missed-defect-audit-20261031.md)
+separates supported occurrences, duplicates, non-actionable claims and missing
+evidence using frozen source, with no model calls. Run `benchmark:aacr:audit-misses`
+to reproduce it from the private source store. Category reports now disclose
+reference file coverage and reject stale match credit on rejected findings;
+historical predictions and raw reference denominators remain unchanged.
+
 The [latest-fixes real-PR protocol](../../docs/real-pr-recall-evaluation-20261029.md)
 defines a separate frozen eight-PR before/after development comparison, including
 source-checked reference auditing, confirmed/possible finding separation,

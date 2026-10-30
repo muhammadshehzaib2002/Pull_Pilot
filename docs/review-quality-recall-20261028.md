@@ -21,8 +21,13 @@ adjudication, re-scored against the pinned AACR answer key with
 ## The 26 missed security references
 
 About half are generic hardening ("consider validating…", "current call site is
-OK today"), which stays out of scope. Thirteen describe real defects introduced
-by the change:
+OK today"), which stays out of scope. An earlier coarse triage flagged thirteen
+as potentially actionable; it was not a source-validated count of distinct
+introduced defects. The [2026-10-31 audit](missed-defect-audit-20261031.md) of 20
+unmatched references subsequently identified duplicates, pre-existing weaknesses,
+unsupported claims and an ignored-file reference. Preserve the historical 0/26
+matching result, but do not interpret it as 26 confirmed missed vulnerabilities
+or treat the following coarse grouping as an audited defect denominator:
 
 | Kind | Count |
 | --- | ---: |

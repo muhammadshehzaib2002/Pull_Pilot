@@ -28,6 +28,7 @@
     "benchmark:aacr:test": "node --test benchmarks/aacr/*.test.cjs",
     "benchmark:aacr:status": "node benchmarks/aacr/status.cjs",
     "benchmark:aacr:categories": "node benchmarks/aacr/category-report.cjs",
+    "benchmark:aacr:audit-misses": "node benchmarks/aacr/missed-defect-audit.cjs",
     "benchmark:aacr:recall": "node benchmarks/aacr/recall-pilot.cjs",
     "benchmark:aacr:recall:replay": "node benchmarks/aacr/recall-replay.cjs",
     "benchmark:aacr:recall:report": "node benchmarks/aacr/recall-report.cjs",

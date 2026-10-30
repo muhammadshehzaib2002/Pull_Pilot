@@ -6,6 +6,12 @@ receipts and the limits. Nothing here has been checked by an independent human
 reviewer yet; the judging was done by an AI model against the source, so treat
 these as honest development numbers, not production accuracy.
 
+The [20-reference source audit](missed-defect-audit-20261031.md) separates raw
+unmatched security references from supported distinct defects, duplicates,
+non-actionable claims and unverifiable cases. The counts below retain their
+original denominators; they are not independently confirmed vulnerability counts.
+The audit made no new model calls or accuracy-improvement claim.
+
 ## Headline
 
 - **When Pull Pilot reports something, it is usually right.** On Alibaba's public

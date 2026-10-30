@@ -39,3 +39,27 @@ test('renders the defects-only score first, with its limits stated', () => {
   assert.match(text, /\| Defects only \(code defect, security, performance\) \| 1 \| 2 \| 50\.0% \|/);
   assert.match(text, /not human verification/);
 });
+
+test('stale reference IDs on rejected or undecided findings cannot earn match credit', () => {
+  const imported = ['FALSE_POSITIVE', 'CANNOT_VERIFY', 'NOT_EVALUATED', 'ADDITIONAL_VALID'].map(outcome => ({
+    caseId: 'o__r@t1', reviewStatus: 'COMPLETE', outcome, matchedReferenceIds: ['r0', 'r1'],
+  }));
+  imported.push({ caseId: 'o__r@t1', outcome: 'MATCHES_KNOWN_ISSUE', verdict: 'INCORRECT', matchedReferenceIds: ['r0'] });
+  const report = buildCategoryReport({ dataset, findings: imported, completedCases: ['o__r@t1'] });
+  assert.equal(report.scope.defectsOnly.found, 0);
+  assert.equal(report.scope.all.found, 0);
+  // Rejected reports remain visible in noise/count reporting.
+  assert.equal(report.findingsPerCase, 5);
+});
+
+test('reveals skipped and unknown reference file coverage without changing raw denominators', () => {
+  const report = buildCategoryReport({ dataset, findings, completedCases: ['o__r@t1', 'o__r@s2'], coverage: [
+    { caseId: 'o__r@t1', files: [{ path: 'a.c', status: 'SKIPPED', reason: 'IGNORE_RULE' }] },
+    { caseId: 'o__r@s2', files: [] },
+  ] });
+  assert.deepEqual(report.referenceCoverage, { reviewed: 0, skipped: 3, failed: 0, pending: 0, unknown: 1 });
+  assert.equal(report.scope.all.total, 4);
+  assert.equal(report.scope.all.found, 1);
+  assert.match(markdown(report), /not audited defect recall/);
+  assert.match(markdown(report), /Raw denominators above are unchanged/);
+});

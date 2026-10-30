@@ -26,11 +26,15 @@ function finish(groups) {
 }
 
 /** Recall by category, by author and for defects only, over the completed cases; matches come from adjudicated findings. */
-function buildCategoryReport({ dataset, findings, completedCases }) {
+function buildCategoryReport({ dataset, findings, completedCases, coverage }) {
   const byCase = indexDataset(dataset);
   const matched = new Map();
   for (const finding of findings) {
     if (finding.reviewStatus && finding.reviewStatus !== 'COMPLETE') continue;
+    // Rejected/undecided claims cannot earn reference-match credit, even when
+    // an imported artifact accidentally retains stale reference IDs.
+    if (!['MATCHES_KNOWN_ISSUE', 'DUPLICATE'].includes(finding.outcome)
+      || finding.verdict !== undefined && finding.verdict !== 'SUPPORTED') continue;
     for (const id of finding.matchedReferenceIds ?? []) {
       const index = Number(/^r(\d+)$/.exec(id)?.[1]);
       if (Number.isInteger(index)) matched.set(finding.caseId, (matched.get(finding.caseId) ?? new Set()).add(index));
@@ -38,10 +42,17 @@ function buildCategoryReport({ dataset, findings, completedCases }) {
   }
   const categories = {}, authors = { human: bucket(), ai: bucket() }, scope = { all: bucket(), defectsOnly: bucket(), humanDefectsOnly: bucket() };
   const perCase = new Map();
+  const referenceCoverage = coverage ? { reviewed: 0, skipped: 0, failed: 0, pending: 0, unknown: 0 } : null;
   for (const caseId of completedCases) {
     const item = byCase.get(caseId);
     if (!item) throw new Error(`Unknown case ${caseId}`);
     item.comments.forEach((comment, index) => {
+      if (referenceCoverage) {
+        const file = coverage.find(c => c.caseId === caseId)?.files?.find(f => f.path === comment.path);
+        const status = file?.status === 'REVIEWED' ? 'reviewed' : file?.status === 'SKIPPED' ? 'skipped'
+          : file?.status === 'FAILED' ? 'failed' : file?.status === 'PENDING' ? 'pending' : 'unknown';
+        referenceCoverage[status]++;
+      }
       const found = matched.get(caseId)?.has(index) ? 1 : 0;
       const defect = DEFECT_CATEGORIES.includes(comment.category);
       const groups = [categories[comment.category] ??= bucket(), comment.is_ai_comment ? authors.ai : authors.human, scope.all,
@@ -60,7 +71,8 @@ function buildCategoryReport({ dataset, findings, completedCases }) {
   return { version: 1, completedCases: completedCases.length, scope: finish(scope), categories: finish(categories), authors: finish(authors),
     silentCases: [...perCase.values()].filter(value => value === 0).length,
     findingsPerCase: completedCases.length ? Number((findingCount / completedCases.length).toFixed(2)) : null,
-    referencesPerCase: completedCases.length ? Number((scope.all.total / completedCases.length).toFixed(2)) : null, outcomes };
+    referencesPerCase: completedCases.length ? Number((scope.all.total / completedCases.length).toFixed(2)) : null, outcomes,
+    ...(referenceCoverage ? { referenceCoverage } : {}) };
 }
 
 const percent = group => group.recall === null ? 'n/a' : `${(group.recall * 100).toFixed(1)}%`;
@@ -76,7 +88,11 @@ function markdown(report) {
     ...Object.entries(report.categories).sort((a, b) => b[1].total - a[1].total).map(([name, group]) => row(name, group)), '',
     '| Written by | Found | References | Recall |', '| --- | ---: | ---: | ---: |', row('Human', report.authors.human), row('AI tool', report.authors.ai), '',
     `Finding outcomes: ${Object.entries(report.outcomes).map(([name, count]) => `${name} ${count}`).join(', ') || 'none'}.`,
-    'Matches are model-assisted adjudications, not human verification. Duplicate references are not merged.', ''].join('\n');
+    'Matches are model-assisted adjudications, not human verification. Duplicate references are not merged.',
+    'Reference matching is not audited defect recall: references may be pre-existing issues, speculative advice or incorrect.',
+    ...(report.referenceCoverage ? ['', 'Reference locations by historical file coverage: '
+      + Object.entries(report.referenceCoverage).map(([status, count]) => `${status} ${count}`).join(', ') + '.',
+      'These counts describe files, not whether every referenced line or necessary contract reached the model. Raw denominators above are unchanged.'] : []), ''].join('\n');
 }
 
 function args(argv) {
@@ -96,7 +112,7 @@ function main() {
   if (createHash('sha256').update(bytes).digest('hex') !== pinned) throw new Error('Dataset does not match the pinned upstream.json SHA-256');
   const coverage = JSON.parse(fs.readFileSync(options.coverage, 'utf8')).coverage;
   const report = buildCategoryReport({ dataset: JSON.parse(bytes), findings: JSON.parse(fs.readFileSync(options.status, 'utf8')).findings,
-    completedCases: coverage.filter(item => item.status === 'COMPLETE').map(item => item.caseId) });
+    completedCases: coverage.filter(item => item.status === 'COMPLETE').map(item => item.caseId), coverage });
   if (options.out) {
     fs.mkdirSync(options.out, { recursive: true });
     fs.writeFileSync(path.join(options.out, 'category-report.json'), JSON.stringify(report, null, 2) + '\n');
