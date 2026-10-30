@@ -14,6 +14,13 @@ The audit made no new model calls or accuracy-improvement claim.
 
 ## Headline
 
+- **Missing-code follow-up prepared; new AI reviews have not run.** We added
+  connecting code to the four partly successful bug/fix pairs and prepared all
+  20 reviews with the same model and reviewer. All 28 checks of required code
+  visibility passed, and the 20 old saved review groups still validate with the
+  new inputs. The subscription usage check stopped execution before the first
+  model request at the preset 80% threshold. No new detection score or reviewer
+  improvement is claimed. See the [follow-up status and next steps](../benchmarks/evaluations/paired-context-followup-20261031/README.md).
 - **Latest balanced baseline: 20 completed reviews, no warnings on ten fixed
   controls.** On ten new-to-the-checked-local-inventory public-fix pairs, eight
   bug reconstructions produced confirmed valid findings and two produced only
@@ -44,6 +51,7 @@ The audit made no new model calls or accuracy-improvement claim.
 
 | Run | What was tested | Result | Model | Report |
 | --- | --- | --- | --- | --- |
+| Missing-code follow-up, prepared 2026-10-31 | Same 20 cases and unchanged reviewer at `7ca709f`; more connecting code supplied in four bug/fix pairs | Live run not started: usage stop threshold reached. Zero new model calls. All 28 source-visibility checks passed; all 20 old answer groups remain compatible. Original scores unchanged | Planned Codex (`gpt-6.1-sol`) | [pending follow-up](../benchmarks/evaluations/paired-context-followup-20261031/README.md) |
 | Fresh public-fix paired baseline, 2026-10-31 | Ten locally unused-by-checked-PR-identity merged fixes: ten reverse-fix bug reconstructions and ten forward fixed controls; unchanged reviewer at `7ca709f` | All 20 complete. Eight buggy changes had confirmed supported findings; two only possible. Strict expected consequences: six confirmed, two possible, two not explicitly reported despite related valid findings. No warnings on ten fixed controls. Thirty model sessions; twenty groups replayed offline | Codex (`gpt-6.1-sol`) | [balanced baseline](../benchmarks/evaluations/fresh-pr-pairs-20261031/README.md) |
 | Current-version targeted retest, 2026-10-31 | The exact original Cline nonce-reuse and WaveTerm token-logging PR snapshots; commit `c78059f`, rules on, finding verification on | Both target occurrences reported and confirmed by the product verifier. Four groups completed; seven model sessions; four groups reproduced offline. One observation per case, no general recall or precision claim | Codex (`gpt-6.1-sol`) | [current results](../benchmarks/evaluations/current-version-two-case-20261031/README.md) |
 | Historical missed-reference source audit, 2026-10-31 | 20 unmatched security references from 14 PRs in the older completed-review cohort | Two supported distinct occurrences, two duplicates, eleven non-actionable claims, five unresolved. Zero new model calls. The two supported targets were subsequently detected in the separate current-version retest above | Codex-assisted source assessment | [audit](missed-defect-audit-20261031.md) |

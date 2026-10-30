@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "status": "PREPARED_LIVE_REVIEW_NOT_STARTED",
+  "planSha256": "c676e0d1545451aee10213c49fd504dc7107c52b1edc87d1386ef9a4c1af2f5c",
+  "preparedAt": "2026-10-30T23:07:32.191Z",
+  "baselinePlanSha256": "92bb3854e47b291c9bf3ca5a77efce9744dda3b87dbdd5816e5dc324a95448e5",
+  "baseline": "benchmarks/evaluations/fresh-pr-pairs-20261031",
+  "testedCommit": "7ca709f719556f24ca0f2cd2ee3e5d6e2c00ab13",
+  "implementationSha256": "0c486dc34c6586a727538be988baa11fdaafac42548ead7c88d58291879e991d",
+  "model": "gpt-6.1-sol",
+  "reasoningEffort": "medium",
+  "maxSessions": 40,
+  "maxUsedPercent": 80,
+  "runnerSha256": "c36a96382a10899c088d388885968fcd9855e69817f95796c487ffd5e52dfbec",
+  "inputsSha256": "8a810582956d950a4e16e13067b578f369b21f7d01cc6fd8f2602905df0a77a2",
+  "reviewSettings": {
+    "verifyFindings": true,
+    "checkAdditionalFindings": false,
+    "keepPossibleFindings": true,
+    "nativeInvestigation": false
+  },
+  "changes": "Only supplied source context changes in four existing pairs; identical model, prompts, rules, diffs and grouping. Six other pairs unchanged. Head excerpts include unchanged caller code at exact original coordinates, through the legacy changedSource field. All findings still require changed-diff evidence.",
+  "assessment": "Diagnostic reuse of already inspected cases, not an unseen holdout. Assess every returned candidate against source, separate exact expected consequences from valid related findings, retain failures and uncertain cases. A context-visibility check is not a new detection result. No reviewer change or improvement claim without a completed source-assessed run.",
+  "contract": [
+    {
+      "path": "benchmarks/pr-scale/codex-plan.cjs",
+      "sha256": "5c57f5db4eaa9752b872b3b377c2c2b665a43952ba4f668eadf86b8a2ab89c04"
+    },
+    {
+      "path": "benchmarks/aacr/codex-client.cjs",
+      "sha256": "c7694264e2c8b77f013a4f6ba813f205c56a8dda30c622f6708c66d3a700600a"
+    },
+    {
+      "path": "benchmarks/aacr/codex-limits.cjs",
+      "sha256": "4ede61cebb64f7e81715070957c2cf2690ce22ac9c6d8064c618186fee5461f1"
+    },
+    {
+      "path": "benchmarks/aacr/codex-output-schema.json",
+      "sha256": "b3a8fd00f12eed22d489e6a76692f40cfcd13ba948f68797daa173b97f4f4f55"
+    },
+    {
+      "path": "benchmarks/aacr/finding-verification-output-schema.json",
+      "sha256": "4c32be814b74fad5c9f6637b68a4d4eebced5da2c08920848d210ab60dc50b64"
+    }
+  ],
+  "planned": [
+    {
+      "caseId": "d4747ffd12496cee",
+      "repository": "fastify/fast-json-stringify",
+      "number": 904,
+      "variant": "bug"
+    },
+    {
+      "caseId": "70e6a979dc9381f9",
+      "repository": "go-playground/validator",
+      "number": 1660,
+      "variant": "fixed"
+    },
+    {
+      "caseId": "51091435eadba160",
+      "repository": "urllib3/urllib3",
+      "number": 5083,
+      "variant": "fixed"
+    },
+    {
+      "caseId": "dd43227342557c64",
+      "repository": "urllib3/urllib3",
+      "number": 5126,
+      "variant": "fixed"
+    },
+    {
+      "caseId": "8fc23dc79226a831",
+      "repository": "go-playground/validator",
+      "number": 1646,
+      "variant": "bug"
+    },
+    {
+      "caseId": "73f947a3438b08ca",
+      "repository": "go-playground/validator",
+      "number": 1660,
+      "variant": "bug"
+    },
+    {
+      "caseId": "b0da4aa25757618d",
+      "repository": "pallets/werkzeug",
+      "number": 3238,
+      "variant": "fixed"
+    },
+    {
+      "caseId": "d66689d9e2e6d16a",
+      "repository": "date-fns/date-fns",
+      "number": 4179,
+      "variant": "bug"
+    },
+    {
+      "caseId": "8f016590068938b4",
+      "repository": "golang-jwt/jwt",
+      "number": 509,
+      "variant": "fixed"
+    },
+    {
+      "caseId": "0c19657b3c989c2e",
+      "repository": "fastify/fast-json-stringify",
+      "number": 899,
+      "variant": "bug"
+    },
+    {
+      "caseId": "2c89028ec24be586",
+      "repository": "golang-jwt/jwt",
+      "number": 511,
+      "variant": "bug"
+    },
+    {
+      "caseId": "b9a68de2e34fd255",
+      "repository": "golang-jwt/jwt",
+      "number": 509,
+      "variant": "bug"
+    },
+    {
+      "caseId": "d372ac3abc75caaf",
+      "repository": "fastify/fast-json-stringify",
+      "number": 899,
+      "variant": "fixed"
+    },
+    {
+      "caseId": "89c08137a80ab290",
+      "repository": "pallets/werkzeug",
+      "number": 3238,
+      "variant": "bug"
+    },
+    {
+      "caseId": "b97ceaf338ea8746",
+      "repository": "fastify/fast-json-stringify",
+      "number": 904,
+      "variant": "fixed"
+    },
+    {
+      "caseId": "4a6815b333cf875a",
+      "repository": "go-playground/validator",
+      "number": 1646,
+      "variant": "fixed"
+    },
+    {
+      "caseId": "75b0bbd970b121f5",
+      "repository": "golang-jwt/jwt",
+      "number": 511,
+      "variant": "fixed"
+    },
+    {
+      "caseId": "583a929812817a27",
+      "repository": "date-fns/date-fns",
+      "number": 4179,
+      "variant": "fixed"
+    },
+    {
+      "caseId": "b969054cb402d174",
+      "repository": "urllib3/urllib3",
+      "number": 5083,
+      "variant": "bug"
+    },
+    {
+      "caseId": "5f671002513957ec",
+      "repository": "urllib3/urllib3",
+      "number": 5126,
+      "variant": "bug"
+    }
+  ],
+  "additionalSource": [
+    {
+      "repository": "go-playground/validator",
+      "number": 1660,
+      "path": "baked_in.go",
+      "baseSha": "c9cfe75c16a69156f67eaaa5229b3b5100794553",
+      "headSha": "0f885d25cb2938da12f23e32e8ec92e440be7417",
+      "unchangedAcrossFix": true,
+      "contentSha256": "91a199b9c4b49238be881671475f1f238827dd11acd01ed39d160c9c1b28d365",
+      "sourceUrl": "https://github.com/go-playground/validator/blob/0f885d25cb2938da12f23e32e8ec92e440be7417/baked_in.go"
+    },
+    {
+      "repository": "go-playground/validator",
+      "number": 1660,
+      "path": "util.go",
+      "baseSha": "c9cfe75c16a69156f67eaaa5229b3b5100794553",
+      "headSha": "0f885d25cb2938da12f23e32e8ec92e440be7417",
+      "unchangedAcrossFix": true,
+      "contentSha256": "4ac19b341ae48f1e1226438b45d3adef81397b564e43487b447382d63831c37a",
+      "sourceUrl": "https://github.com/go-playground/validator/blob/0f885d25cb2938da12f23e32e8ec92e440be7417/util.go"
+    }
+  ],
+  "evidence": [
+    {
+      "file": "visibility.json",
+      "sha256": "3d17dc9f43a4cd6e61e08951543b971de8349735184a4c28089c3a97c53fcfa7"
+    },
+    {
+      "file": "compatibility.json",
+      "sha256": "f027df5db5117264d2022142be194a0a4311d3749b68772016d11ad64f997189"
+    },
+    {
+      "file": "execution-status.json",
+      "sha256": "32ecc2f18a91077868087f7fa15b84522fee353de36ddae492057ee9893e16ab"
+    }
+  ],
+  "limits": [
+    "Zero new model calls; old findings and scores remain unchanged.",
+    "Diagnostic reuse of inspected cases, not a blind holdout.",
+    "Prepared source context is not proof of detection or hosted production context behavior.",
+    "No product or prompt changes; future live findings still need source assessment."
+  ]
+}

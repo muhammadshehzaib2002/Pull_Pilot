@@ -3,6 +3,20 @@
 Read this before continuing the benchmark. No model calls are needed to inspect
 the saved state or regenerate its report.
 
+## Prepared missing-code follow-up: live reviews pending (2026-10-31)
+
+Read the [plain-language follow-up](../evaluations/paired-context-followup-20261031/README.md)
+before reopening the four partly successful paired-baseline cases. Connecting
+code is now supplied to both versions of those four pairs. All 28 rendered-source
+checks passed and all 20 old answer groups remain compatible. This is offline
+input validation, not a new detection result. The live runner stopped before
+inference at the existing 80% subscription threshold; zero new AI calls were
+made. The same 20-review comparison is prepared with unchanged reviewer,
+prompts and model. New findings still need source assessment after execution.
+Do not mark any pending target resolved. Keep the original baseline and the
+Cline/WaveTerm detections unchanged. The protocol and runnable command are in
+the follow-up report; private inputs are required.
+
 ## Latest: separate 20-change public-fix paired baseline (2026-10-31)
 
 The unchanged reviewer at `7ca709f`, with `gpt-6.1-sol`, reviewed ten new public

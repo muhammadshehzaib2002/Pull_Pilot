@@ -4,6 +4,10 @@
 
 These examples came from other open-source projects. They test how well Pull Pilot reviews code. They are not bugs found inside Pull Pilot itself.
 
+**Follow-up:** The [missing-code test inputs are now prepared](../paired-context-followup-20261031/README.md),
+but new AI reviews have not started because the subscription reached the preset
+usage threshold. The original results below remain unchanged.
+
 ## What we tested
 
 We chose 10 public pull requests that fixed real bugs. For each one, we made two code-review examples:

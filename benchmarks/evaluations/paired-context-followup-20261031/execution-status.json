@@ -1,0 +1,8 @@
+{
+  "status": "NOT_STARTED_ALLOWANCE_BUFFER",
+  "modelCalls": 0,
+  "checkedAt": "2026-10-30T23:07:44.234Z",
+  "planSha256": "c676e0d1545451aee10213c49fd504dc7107c52b1edc87d1386ef9a4c1af2f5c",
+  "plannedReviews": 20,
+  "note": "At least one subscription window reached the preset 80 percent stop threshold. No model request was started; no API fallback."
+}

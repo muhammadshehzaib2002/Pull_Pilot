@@ -1,0 +1,1483 @@
+{
+  "schemaVersion": 1,
+  "modelCalls": 0,
+  "planSha256": "c676e0d1545451aee10213c49fd504dc7107c52b1edc87d1386ef9a4c1af2f5c",
+  "reviews": [
+    {
+      "caseId": "d4747ffd12496cee",
+      "groupId": "02756d8ffb32930744e7b9b39e2309afe2d31571cc3292b9fb5afa27c3616f21",
+      "checks": [],
+      "promptBytes": 20091,
+      "contextChanged": false,
+      "suppliedSources": [
+        {
+          "path": "lib/validator.js",
+          "side": "head",
+          "startLine": 1,
+          "endLine": 116,
+          "sha256": "972d57d6564cb1bd2ba25b39cda7899846ef6f60a53020dd981c8a31a4b8ec01"
+        }
+      ]
+    },
+    {
+      "caseId": "70e6a979dc9381f9",
+      "groupId": "e210ccd64325e15f1c5659cfec90a6a5561d1b004682f567de50754f9665dd2e",
+      "checks": [
+        {
+          "path": "regexes.go",
+          "requiredTextSha256": "b6cbe6819ce60d95129dc79b8d6a35a875e86ec7a1c2fcc0993ff384c036e3fb",
+          "visible": true
+        },
+        {
+          "path": "baked_in.go",
+          "requiredTextSha256": "754396c4019e90fe15af88847ff6de7ded3f5cad5847e225525cbdb50686115f",
+          "visible": true
+        },
+        {
+          "path": "baked_in.go",
+          "requiredTextSha256": "854c6c7c645ca9b1088aa275675738de29fc5b2e583f6ff1a7672b974ba8e048",
+          "visible": true
+        },
+        {
+          "path": "util.go",
+          "requiredTextSha256": "d51523fab9916c4d8526247b1030fa75d12a8721e921cdecb1e782a676f0c0c2",
+          "visible": true
+        }
+      ],
+      "promptBytes": 31292,
+      "contextChanged": true,
+      "suppliedSources": [
+        {
+          "path": "regexes.go",
+          "side": "head",
+          "startLine": 120,
+          "endLine": 140,
+          "sha256": "e3557a1ea06189ec6a0803a25f37c6e986681ce875c6cb9d5c2ddf2166a410dd"
+        },
+        {
+          "path": "regexes.go",
+          "side": "head",
+          "startLine": 1,
+          "endLine": 24,
+          "sha256": "1689a88b6173f605008626e6117dce2d6f5f0426886b89c0b2019184d07705f9"
+        },
+        {
+          "path": "regexes.go",
+          "side": "head",
+          "startLine": 25,
+          "endLine": 48,
+          "sha256": "8db15a9e65a9d415cdbc9fdc0e837cdbfe8a478eace367370e1e9926b603297d"
+        },
+        {
+          "path": "regexes.go",
+          "side": "head",
+          "startLine": 49,
+          "endLine": 72,
+          "sha256": "06a4df7fe5a9400a84cabc5b9945867dd0f15734f0c21147497d91cbd0f85eae"
+        },
+        {
+          "path": "regexes.go",
+          "side": "head",
+          "startLine": 73,
+          "endLine": 96,
+          "sha256": "edb8f9f8ea4cd066830c1a4569ba231d27a5df98afeccca343387cc6df59ff82"
+        },
+        {
+          "path": "regexes.go",
+          "side": "head",
+          "startLine": 97,
+          "endLine": 105,
+          "sha256": "c6c418eebbd2aca3d24a4b8f1ec7e43a95c8bd2835bfc80b0cb86cb0252f8128"
+        },
+        {
+          "path": "baked_in.go",
+          "side": "head",
+          "startLine": 175,
+          "endLine": 190,
+          "sha256": "2c154e671c1a1bdd68c6612af9bdc2076a2512d334ae8dee2be1db36bbedd2d1"
+        },
+        {
+          "path": "baked_in.go",
+          "side": "head",
+          "startLine": 681,
+          "endLine": 690,
+          "sha256": "79899039ba593342f030678a8c11b8007ae34d6c6821afada956e5d27079851a"
+        },
+        {
+          "path": "util.go",
+          "side": "head",
+          "startLine": 320,
+          "endLine": 335,
+          "sha256": "ecb71424d9cf387b8510ee263473792b46e7c65a2e9b9326857e3405ea1a6da1"
+        }
+      ]
+    },
+    {
+      "caseId": "51091435eadba160",
+      "groupId": "54c367d377f2df97b17301f12e3e370af425ba04640445983a2c2a8fab669a6f",
+      "checks": [],
+      "promptBytes": 51150,
+      "contextChanged": false,
+      "suppliedSources": [
+        {
+          "path": "src/urllib3/response.py",
+          "side": "head",
+          "startLine": 1,
+          "endLine": 125,
+          "sha256": "38082cdc279bd26d2de07ce56574f204e45f8f623f5c1428d774243fbdeb064b"
+        },
+        {
+          "path": "src/urllib3/response.py",
+          "side": "head",
+          "startLine": 840,
+          "endLine": 981,
+          "sha256": "aebd53ac61c834a5dc420b899c5069a61b94d83c0baf2c4321f6151eb23f83b4"
+        },
+        {
+          "path": "src/urllib3/response.py",
+          "side": "head",
+          "startLine": 1332,
+          "endLine": 1461,
+          "sha256": "ba7da9e5117db4007536d37cf7011f6b5ccf24c6ea0fd0753c935b208fc386a7"
+        },
+        {
+          "path": "src/urllib3/exceptions.py",
+          "side": "context",
+          "startLine": 1,
+          "endLine": 336,
+          "sha256": "8503c7a2aa38cb0e3a7ac3525647225505d5520031580825b21e8c6f242d6be4"
+        }
+      ]
+    },
+    {
+      "caseId": "dd43227342557c64",
+      "groupId": "c4af6005406dab545f3e0635c6e3cddc73063bc672a883a78ed258766fc22dd5",
+      "checks": [
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "requiredTextSha256": "65313a47b3247942cdb3af9ad39b8007e868c40b9e2cadba15bcddf491f840ed",
+          "visible": true
+        },
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "requiredTextSha256": "9e7c2687fef385f235845d0904f47c1b079177ed13862fdd99fc852a08579d52",
+          "visible": true
+        },
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "requiredTextSha256": "6e7360537cf883c3cc5b9127e012fb64b0a3ab6fecbf734b6ee8f9150f26da0d",
+          "visible": true
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "requiredTextSha256": "4fc149fc58c13881c073668d8a186a98190ab1969865c3910ac79c5d8b76bda9",
+          "visible": true
+        }
+      ],
+      "promptBytes": 70929,
+      "contextChanged": true,
+      "suppliedSources": [
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "side": "head",
+          "startLine": 430,
+          "endLine": 453,
+          "sha256": "b1f2faf6c2373d6879d5f56906011ace5007363c84ac2d2e7cc211ddfc8e6736"
+        },
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "side": "head",
+          "startLine": 454,
+          "endLine": 477,
+          "sha256": "32cd37a4eb96525a17714047c821d0e7b0784cc599a3fea0144d88e7643ce118"
+        },
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "side": "head",
+          "startLine": 478,
+          "endLine": 501,
+          "sha256": "5209185fe04a7cc0cfa2240a88886993f3f2c5dd783fce352dde3e1e7c0ceaf4"
+        },
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "side": "head",
+          "startLine": 502,
+          "endLine": 520,
+          "sha256": "21ed730a89c5ee870c4cb24fb5bd5b53dd128e06dd1c850cf4f3b91ace56e043"
+        },
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "side": "head",
+          "startLine": 577,
+          "endLine": 600,
+          "sha256": "c66120ee6b3df76f9123114015131de85be55e6c16dba3806f3a86d4020a334a"
+        },
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "side": "head",
+          "startLine": 601,
+          "endLine": 624,
+          "sha256": "0e251b126d2d3050b7ba90441528b0e1df21bc3bc63ea1eb1cf83d2fa6bc27af"
+        },
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "side": "head",
+          "startLine": 625,
+          "endLine": 648,
+          "sha256": "50a2457f64f9d6719b8cca8230deb87934496528020786b78eb45924b7134711"
+        },
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "side": "head",
+          "startLine": 649,
+          "endLine": 672,
+          "sha256": "0b73db2b44eee68a1dacf4b30d9755c823c7c8e7678b3e914fc9aa0e3b0b0bc8"
+        },
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "side": "head",
+          "startLine": 673,
+          "endLine": 685,
+          "sha256": "8236ba66de175542033bc40f1ecae0cb0cc1e01d4c54298f39a1d3e84461251e"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 68,
+          "endLine": 91,
+          "sha256": "9d4ff1dfa2494b889719f187750ab1b0bf76373fd6d85d8fe409a9986859eadf"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 92,
+          "endLine": 95,
+          "sha256": "13b6a6e2809a70be2aed513c1ef5d691a32febebf10894be87db1a6983e1385f"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 573,
+          "endLine": 596,
+          "sha256": "05179403e3a2a1f7e8de703224685324d0b1e4a3950351e46a496e37a7f6798d"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 597,
+          "endLine": 610,
+          "sha256": "01da2d755894acc67292c08d3d94ce5f9b34ac562ffa9913160381a85eec260e"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 1,
+          "endLine": 24,
+          "sha256": "0bdc744c572718f473faf2bb113312f9f7fb4b1bdf3ff19ae5890d69fa700cc9"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 25,
+          "endLine": 48,
+          "sha256": "40913f49df846ecbd1d9984c75db211a4175a40c70585e24509f9f23775ccdc5"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 49,
+          "endLine": 65,
+          "sha256": "46b92fff4801142f59f9cd5934c0a0165afe17ec6c522e5931bf987e9c908078"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 519,
+          "endLine": 542,
+          "sha256": "057e7c4c6333e9a8aa3b4b52ce20f5822fc293a907b09f9b1d326b1185202ede"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 543,
+          "endLine": 566,
+          "sha256": "30a7e21973df619c94dfe77c0248f5131058bd0753eace92aeb503876dd8b05c"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 567,
+          "endLine": 572,
+          "sha256": "a8c45e02cdd750cf946dcd81826d45bfcbc7e753aa17fa9e99914a15a597a87b"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 611,
+          "endLine": 634,
+          "sha256": "4808bc72bac47a0f51a199cee7a1d1cc8ae7773d1efad4d1f4a49cbc71e58c06"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 635,
+          "endLine": 645,
+          "sha256": "ba1547693276d894add32048c7db9615b5a61bcd19c19c1fe6f35ca186004502"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 1123,
+          "endLine": 1146,
+          "sha256": "f6d721e309c05414e1ca2db27dbfe54210f7e4b5ddcfefd54f31e488910b5c07"
+        },
+        {
+          "path": "src/urllib3/util/retry.py",
+          "side": "context",
+          "startLine": 1,
+          "endLine": 572,
+          "sha256": "2eda8108de2cb2b5b19edad348893f05c77601836f299166c35a56f5a9a80078"
+        }
+      ]
+    },
+    {
+      "caseId": "8fc23dc79226a831",
+      "groupId": "20cb9f56602a8629582260c430de2831c8772c3a6998305805b4e9c31765f053",
+      "checks": [],
+      "promptBytes": 22357,
+      "contextChanged": false,
+      "suppliedSources": [
+        {
+          "path": "postcode_regexes.go",
+          "side": "head",
+          "startLine": 1,
+          "endLine": 148,
+          "sha256": "12d8c033eaf249624868895d69fbde9b0d0c6179828bcb4d2fbfe62ba648330d"
+        }
+      ]
+    },
+    {
+      "caseId": "73f947a3438b08ca",
+      "groupId": "7e75d4e7084997220ac109e21cb859e1143783732498de689ed2fdfad0f14548",
+      "checks": [
+        {
+          "path": "regexes.go",
+          "requiredTextSha256": "b6cbe6819ce60d95129dc79b8d6a35a875e86ec7a1c2fcc0993ff384c036e3fb",
+          "visible": true
+        },
+        {
+          "path": "baked_in.go",
+          "requiredTextSha256": "754396c4019e90fe15af88847ff6de7ded3f5cad5847e225525cbdb50686115f",
+          "visible": true
+        },
+        {
+          "path": "baked_in.go",
+          "requiredTextSha256": "854c6c7c645ca9b1088aa275675738de29fc5b2e583f6ff1a7672b974ba8e048",
+          "visible": true
+        },
+        {
+          "path": "util.go",
+          "requiredTextSha256": "d51523fab9916c4d8526247b1030fa75d12a8721e921cdecb1e782a676f0c0c2",
+          "visible": true
+        }
+      ],
+      "promptBytes": 31287,
+      "contextChanged": true,
+      "suppliedSources": [
+        {
+          "path": "regexes.go",
+          "side": "head",
+          "startLine": 120,
+          "endLine": 140,
+          "sha256": "e3557a1ea06189ec6a0803a25f37c6e986681ce875c6cb9d5c2ddf2166a410dd"
+        },
+        {
+          "path": "regexes.go",
+          "side": "head",
+          "startLine": 1,
+          "endLine": 24,
+          "sha256": "1689a88b6173f605008626e6117dce2d6f5f0426886b89c0b2019184d07705f9"
+        },
+        {
+          "path": "regexes.go",
+          "side": "head",
+          "startLine": 25,
+          "endLine": 48,
+          "sha256": "bf74e836467e2bfdf5381a6e2f3b3de78285945da6812bf3c4c4d4117d3fc60e"
+        },
+        {
+          "path": "regexes.go",
+          "side": "head",
+          "startLine": 49,
+          "endLine": 72,
+          "sha256": "06a4df7fe5a9400a84cabc5b9945867dd0f15734f0c21147497d91cbd0f85eae"
+        },
+        {
+          "path": "regexes.go",
+          "side": "head",
+          "startLine": 73,
+          "endLine": 96,
+          "sha256": "edb8f9f8ea4cd066830c1a4569ba231d27a5df98afeccca343387cc6df59ff82"
+        },
+        {
+          "path": "regexes.go",
+          "side": "head",
+          "startLine": 97,
+          "endLine": 105,
+          "sha256": "c6c418eebbd2aca3d24a4b8f1ec7e43a95c8bd2835bfc80b0cb86cb0252f8128"
+        },
+        {
+          "path": "baked_in.go",
+          "side": "head",
+          "startLine": 175,
+          "endLine": 190,
+          "sha256": "2c154e671c1a1bdd68c6612af9bdc2076a2512d334ae8dee2be1db36bbedd2d1"
+        },
+        {
+          "path": "baked_in.go",
+          "side": "head",
+          "startLine": 681,
+          "endLine": 690,
+          "sha256": "79899039ba593342f030678a8c11b8007ae34d6c6821afada956e5d27079851a"
+        },
+        {
+          "path": "util.go",
+          "side": "head",
+          "startLine": 320,
+          "endLine": 335,
+          "sha256": "ecb71424d9cf387b8510ee263473792b46e7c65a2e9b9326857e3405ea1a6da1"
+        }
+      ]
+    },
+    {
+      "caseId": "b0da4aa25757618d",
+      "groupId": "1ae932efc05d0912cd1e5c53423ee43633f55dec3121564fcbbb2c3f1c7a4a23",
+      "checks": [],
+      "promptBytes": 36363,
+      "contextChanged": false,
+      "suppliedSources": [
+        {
+          "path": "src/werkzeug/routing/converters.py",
+          "side": "head",
+          "startLine": 1,
+          "endLine": 65,
+          "sha256": "f55abd4effb0c197b2bca334f6811f6fec6e9729fd0c53a0a83e0cccf882a355"
+        },
+        {
+          "path": "src/werkzeug/routing/converters.py",
+          "side": "head",
+          "startLine": 93,
+          "endLine": 224,
+          "sha256": "a9ec7f3d39f09f18c6fe4865e9db5a5bdf5ba26bf4202a3678ce18caa4081d3a"
+        },
+        {
+          "path": "src/werkzeug/routing/matcher.py",
+          "side": "head",
+          "startLine": 1,
+          "endLine": 65,
+          "sha256": "c40484b12a08ccf1a84ceede7bd4b62e5f49191dfe1e87f7fc250b837c761e86"
+        },
+        {
+          "path": "src/werkzeug/routing/matcher.py",
+          "side": "head",
+          "startLine": 129,
+          "endLine": 203,
+          "sha256": "a71846e096d1e529847e14aab493c30eebaaedca808245a140402a305778c02c"
+        },
+        {
+          "path": "src/werkzeug/routing/exceptions.py",
+          "side": "context",
+          "startLine": 1,
+          "endLine": 153,
+          "sha256": "c0d062526524e0eb453a96dd0d2afb28a2948c7ef29fce09ab0062714ba9f29f"
+        }
+      ]
+    },
+    {
+      "caseId": "d66689d9e2e6d16a",
+      "groupId": "0c24966d3aee6e3f32f188a5bb33efe41d7c83cf4435921fb235f7d773a94a0c",
+      "checks": [
+        {
+          "path": "src/locale/de/_lib/match/index.ts",
+          "requiredTextSha256": "5fcc9cafdcb8701bce6fa7ebba357b5512398beecb4c00c66844daa911ffbc1d",
+          "visible": true
+        },
+        {
+          "path": "src/locale/de/_lib/match/index.ts",
+          "requiredTextSha256": "9d1d1abbc606be2015d5d741d9976ac26ec1bbdcc5e003a2f52cccbf3245de55",
+          "visible": true
+        }
+      ],
+      "promptBytes": 25965,
+      "contextChanged": true,
+      "suppliedSources": [
+        {
+          "path": "src/locale/de/_lib/match/index.ts",
+          "side": "head",
+          "startLine": 96,
+          "endLine": 119,
+          "sha256": "efd805aa5f2c9b1c31253dc4bf2a3075146a33deed3e1df0aa0849c0433cb261"
+        },
+        {
+          "path": "src/locale/de/_lib/match/index.ts",
+          "side": "head",
+          "startLine": 120,
+          "endLine": 136,
+          "sha256": "6560b633914691813bcfedcc1b739aa4135e7ee776ebf3ca04502304a9b5f6b0"
+        },
+        {
+          "path": "src/locale/de/_lib/match/index.ts",
+          "side": "head",
+          "startLine": 1,
+          "endLine": 24,
+          "sha256": "f3a43810c8ba24081252babcd3209a8e0a51b289b34b5c5d846a06ebdf946f16"
+        },
+        {
+          "path": "src/locale/de/_lib/match/index.ts",
+          "side": "head",
+          "startLine": 25,
+          "endLine": 48,
+          "sha256": "890fcb60c11255d6476f9a1576375359dcd6a842a45dfb1450317d689e9e7652"
+        },
+        {
+          "path": "src/locale/de/_lib/match/index.ts",
+          "side": "head",
+          "startLine": 49,
+          "endLine": 72,
+          "sha256": "493fc6b65d405d7de9a38641bf76285badf70e1518bad832c6bfa96b09f57a7c"
+        },
+        {
+          "path": "src/locale/de/_lib/match/index.ts",
+          "side": "head",
+          "startLine": 73,
+          "endLine": 95,
+          "sha256": "c165a152be708a112eb028e5d6aac56b54b2bbbde208476563061c6529f1f5ef"
+        },
+        {
+          "path": "src/locale/de-AT/index.ts",
+          "side": "context",
+          "startLine": 1,
+          "endLine": 28,
+          "sha256": "d2dc4362d10a5f783d5b56fa1966cb333eff6da4838af8237038c3339b2b4649"
+        },
+        {
+          "path": "src/locale/_lib/buildMatchFn/index.ts",
+          "side": "context",
+          "startLine": 1,
+          "endLine": 137,
+          "sha256": "e2a12fc55ab81f49365161beed75e105cc6a02b222636960231c5a011408023c"
+        }
+      ]
+    },
+    {
+      "caseId": "8f016590068938b4",
+      "groupId": "31f39917a0ef1825207e0301c71fce6c53e948d14fb333058139b859d078a43f",
+      "checks": [],
+      "promptBytes": 37505,
+      "contextChanged": false,
+      "suppliedSources": [
+        {
+          "path": "map_claims.go",
+          "side": "head",
+          "startLine": 1,
+          "endLine": 106,
+          "sha256": "17fe8845224019787146b65e98fc6f2230d115186897a08008e02e286adc3322"
+        },
+        {
+          "path": "validator.go",
+          "side": "context",
+          "startLine": 1,
+          "endLine": 331,
+          "sha256": "45df52ab0d3e05fa7660c175cc379c37f4a462f465466e97c4e56aa61c1737c9"
+        },
+        {
+          "path": "types.go",
+          "side": "context",
+          "startLine": 1,
+          "endLine": 150,
+          "sha256": "379cb5cb989624c7c306ba82d431e87734d9c6da47d45bef0fa6d9a005d1fc60"
+        },
+        {
+          "path": "claims.go",
+          "side": "context",
+          "startLine": 1,
+          "endLine": 17,
+          "sha256": "c9bf2712acd8b1dc1ce196799a5acc99ced90ecd9e1b772f28104aa5e5b4621f"
+        }
+      ]
+    },
+    {
+      "caseId": "0c19657b3c989c2e",
+      "groupId": "bad09fd79e781734ca080526dc5bb4b3a1d0894ac0f60a485592b7250c4db50b",
+      "checks": [
+        {
+          "path": "index.js",
+          "requiredTextSha256": "1756d9588221f1d934a467ecbddb9bc5d44e200cca7cdb7a246323b976eae9b7",
+          "visible": true
+        },
+        {
+          "path": "index.js",
+          "requiredTextSha256": "f0f2d277bb9c50344505628627f59baf85dfbe0f88d9319c0fdc3e3787a37c31",
+          "visible": true
+        },
+        {
+          "path": "index.js",
+          "requiredTextSha256": "a94111568145cb3c0674de3944ba5492c53406f8bb7e0f1f7cd7a1662c784d02",
+          "visible": true
+        },
+        {
+          "path": "index.js",
+          "requiredTextSha256": "05eab39993e2a46be2cbadc2cd483781e08941a6b42d82cd05edcf22f3db7be5",
+          "visible": true
+        }
+      ],
+      "promptBytes": 48086,
+      "contextChanged": true,
+      "suppliedSources": [
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 533,
+          "endLine": 556,
+          "sha256": "28f1ec0e50d469ce13e31c3ff9c01fa68774caefa32bec0916147ab3f0066bf1"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 557,
+          "endLine": 580,
+          "sha256": "5c3b61f9575ecca446f255f8342d0e1afb68f14b8613cb073b92035107a422b0"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 581,
+          "endLine": 604,
+          "sha256": "a29bddff2e2a6d3d0b55edcb9252b9d9f08af106f7396b6d42001f3a04546833"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 605,
+          "endLine": 628,
+          "sha256": "3baa9ceaf578a42ba8aac36abd4e03f421020dab483706e119ad7a7027c0d9e8"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 629,
+          "endLine": 652,
+          "sha256": "a5d9c9feeb2d13dad14bff43ab24aa67fd2c54fccefd96c251e73b1d0cfe1e86"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 653,
+          "endLine": 676,
+          "sha256": "83cdfddaa5637e593eb893696293d9053dde98792b756e361f080b399e15f352"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 677,
+          "endLine": 700,
+          "sha256": "4f2aaff34cb4bfbc43e5de08419cda7051829c9d45ecf38222fd7bbf3113b3ea"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 701,
+          "endLine": 724,
+          "sha256": "596e66124ce63242155f44511bd6ec4053ce324360c0b78fcf35710a44f98860"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 725,
+          "endLine": 734,
+          "sha256": "b2bc30cf7a0ecc947277f4430567fc497bfdae162aed1f3ee5a2c251a85ff15a"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 790,
+          "endLine": 813,
+          "sha256": "e2ef3fd27ccee629611964f501f3d87fafeca8beb5856a7d12c465b88679795b"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 814,
+          "endLine": 837,
+          "sha256": "c9136a24a4e6b772fcd4e21ba3c9235276b28421992c97215eda7aeb5c2c065f"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 838,
+          "endLine": 846,
+          "sha256": "97e050d6f09eb13f8cf67efc811a3fe038fdca9c77d3ce10eb88c3b0a3745366"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 860,
+          "endLine": 883,
+          "sha256": "5604188dfe3cf68b1180a0f175e9814b9f3a94a3fc9038147b6311e91405853b"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 884,
+          "endLine": 907,
+          "sha256": "dcc80ec7e2b9fc7caf5c4863d531323933a50805972b1348b819e3d12b6b880b"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 908,
+          "endLine": 925,
+          "sha256": "bd8849e09f3ecbdc465bf94f806cd533915a4528f91230fb3a2f4c260dc2850e"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 1,
+          "endLine": 24,
+          "sha256": "447a867bc15b8a7f7dac9170bd366ae74707085a41ccf0c8c08ce98d7832aa53"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 25,
+          "endLine": 48,
+          "sha256": "b46866559a4662a1d59920ed90f364816c8de3ab6383b09e0827400977664617"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 49,
+          "endLine": 72,
+          "sha256": "9707c531c9f92a2cc85f8a3e762853d39ae9c67246b8d31c7628ae7a36a81b82"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 73,
+          "endLine": 79,
+          "sha256": "d748e6f0885d7fd6e0939b12482259fa8fcedcc6badf104be0b56752509dc38f"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 286,
+          "endLine": 309,
+          "sha256": "926e7104dacfee26ecddcbdc837a81653d4fda82695664373d240f1f7a309295"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 310,
+          "endLine": 333,
+          "sha256": "e9d043097acd713158c3ee7116e8c34a03e28a6ecdd2c6f007165658264ef1c8"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 334,
+          "endLine": 357,
+          "sha256": "c05a7430d22261730f3c44b5652a115f121d93fe8eb38b30cf25bc60dacb846e"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 358,
+          "endLine": 381,
+          "sha256": "31307394531765211ac06692c9020b2193539ec6aa302422403d39097a11dc30"
+        },
+        {
+          "path": "lib/serializer.js",
+          "side": "context",
+          "startLine": 1,
+          "endLine": 146,
+          "sha256": "1bb70c7ebe8efdd11722191391df81a0993c967640f57bbd36cf1303167238cb"
+        }
+      ]
+    },
+    {
+      "caseId": "2c89028ec24be586",
+      "groupId": "d61dc636751ae002c7af6a908859052ed93071b55be9cd1dca9bf3edb3b9bcdb",
+      "checks": [],
+      "promptBytes": 32935,
+      "contextChanged": false,
+      "suppliedSources": [
+        {
+          "path": "map_claims.go",
+          "side": "head",
+          "startLine": 1,
+          "endLine": 106,
+          "sha256": "17fe8845224019787146b65e98fc6f2230d115186897a08008e02e286adc3322"
+        },
+        {
+          "path": "validator.go",
+          "side": "context",
+          "startLine": 1,
+          "endLine": 331,
+          "sha256": "45df52ab0d3e05fa7660c175cc379c37f4a462f465466e97c4e56aa61c1737c9"
+        },
+        {
+          "path": "claims.go",
+          "side": "context",
+          "startLine": 1,
+          "endLine": 17,
+          "sha256": "c9bf2712acd8b1dc1ce196799a5acc99ced90ecd9e1b772f28104aa5e5b4621f"
+        }
+      ]
+    },
+    {
+      "caseId": "b9a68de2e34fd255",
+      "groupId": "df53a79759199e96e0d9d08ed8329aad3aa5fd0dea533961cc16ca3541ebaf0a",
+      "checks": [],
+      "promptBytes": 37622,
+      "contextChanged": false,
+      "suppliedSources": [
+        {
+          "path": "map_claims.go",
+          "side": "head",
+          "startLine": 1,
+          "endLine": 110,
+          "sha256": "e2f9c014f6ec8bd360ae6c033a69b0a093847c4003421db74a71a9c675c6ba3c"
+        },
+        {
+          "path": "validator.go",
+          "side": "context",
+          "startLine": 1,
+          "endLine": 331,
+          "sha256": "45df52ab0d3e05fa7660c175cc379c37f4a462f465466e97c4e56aa61c1737c9"
+        },
+        {
+          "path": "types.go",
+          "side": "context",
+          "startLine": 1,
+          "endLine": 150,
+          "sha256": "379cb5cb989624c7c306ba82d431e87734d9c6da47d45bef0fa6d9a005d1fc60"
+        },
+        {
+          "path": "claims.go",
+          "side": "context",
+          "startLine": 1,
+          "endLine": 17,
+          "sha256": "c9bf2712acd8b1dc1ce196799a5acc99ced90ecd9e1b772f28104aa5e5b4621f"
+        }
+      ]
+    },
+    {
+      "caseId": "d372ac3abc75caaf",
+      "groupId": "e2fa63cad3daa17d6615c44f8b9b0c6fd7f928627a6be3e180955be9bc81365f",
+      "checks": [
+        {
+          "path": "index.js",
+          "requiredTextSha256": "1756d9588221f1d934a467ecbddb9bc5d44e200cca7cdb7a246323b976eae9b7",
+          "visible": true
+        },
+        {
+          "path": "index.js",
+          "requiredTextSha256": "f0f2d277bb9c50344505628627f59baf85dfbe0f88d9319c0fdc3e3787a37c31",
+          "visible": true
+        },
+        {
+          "path": "index.js",
+          "requiredTextSha256": "a94111568145cb3c0674de3944ba5492c53406f8bb7e0f1f7cd7a1662c784d02",
+          "visible": true
+        },
+        {
+          "path": "index.js",
+          "requiredTextSha256": "05eab39993e2a46be2cbadc2cd483781e08941a6b42d82cd05edcf22f3db7be5",
+          "visible": true
+        }
+      ],
+      "promptBytes": 48083,
+      "contextChanged": true,
+      "suppliedSources": [
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 533,
+          "endLine": 556,
+          "sha256": "951c3b0610bc02dd8c417d5318b5e5dc7ebb74ba30fb28f8adb4ddacf31acd65"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 557,
+          "endLine": 580,
+          "sha256": "57dc52cb5c8bf4aef63f8a11c7bae29b626eff0deacc549cca12e65d77049dae"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 581,
+          "endLine": 604,
+          "sha256": "e810b8d4c471c1aba8d865e44a93be6c178c4b2d68082fd66df14b8a31f610bc"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 605,
+          "endLine": 628,
+          "sha256": "adfa60bf2ae58039d6909dae74ae85c12c36755174ddfc6a357518d8cde6dcbd"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 629,
+          "endLine": 652,
+          "sha256": "31a3683f3fe84f9ecc145f2a3497c69913091182efb542017f71d03618a2caf2"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 653,
+          "endLine": 676,
+          "sha256": "2f258264abad24be35cb9fa0dadb0d31cab10b56b6d08b696981b4d28ea96dad"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 677,
+          "endLine": 700,
+          "sha256": "9410c3b4c5eafaf5b8ef1fbc0e0a5c2adbc291d782f9aea8fe981a7afbeb110f"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 701,
+          "endLine": 724,
+          "sha256": "19a030c45fff7d253b2f310420136f8fd962ab7059aa3ccc018e4b8be16a4b5f"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 725,
+          "endLine": 734,
+          "sha256": "e7b3f367e97c208887dbad2db08cb4a905b13a0027c46ac5da6234029e4288d1"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 790,
+          "endLine": 813,
+          "sha256": "46f972371745ceaccdcf22dba44b28421c056913e8bee763bee5abf3a6e817fc"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 814,
+          "endLine": 837,
+          "sha256": "e62b07fd87523f65dcfb1c753013ec0c596165969bea6cef7c32065df82a0231"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 838,
+          "endLine": 846,
+          "sha256": "58ae58a50e43516ac7f8c53b8079982eda4a018b7c7ae3cc4a843c852dd44150"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 860,
+          "endLine": 883,
+          "sha256": "69a19f482d53478f39a5b14bc8d174e7384f10a79a1249728f610a20b748d46f"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 884,
+          "endLine": 907,
+          "sha256": "1aba4cee2f0d7daa92c0cfe420232a66627d4f2ece0550c0038c0e2802e63b4f"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 908,
+          "endLine": 925,
+          "sha256": "eff131c5042e4605248eacebfbe46b794fac7ff2db2893c2ef27d2537dfbc3ac"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 1,
+          "endLine": 24,
+          "sha256": "0926175d04d37e04cbecf3cb6af2061a53e0de3f594066fd534329b3f8212d1b"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 25,
+          "endLine": 48,
+          "sha256": "0cd917b5a01fe6d8e3b1ce3aa2412e9054d23dc3db567ace71301c2826c65dbf"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 49,
+          "endLine": 72,
+          "sha256": "2704ca0c1a74be4145dfdf598e24d997ed8a1c7ddc0b5762247c431bc82e08eb"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 73,
+          "endLine": 76,
+          "sha256": "22fd52eafc1dcbf47c467bb686e23f8a4dd72225eec296e5c366c73c1b5e2a6f"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 283,
+          "endLine": 306,
+          "sha256": "926e7104dacfee26ecddcbdc837a81653d4fda82695664373d240f1f7a309295"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 307,
+          "endLine": 330,
+          "sha256": "e9d043097acd713158c3ee7116e8c34a03e28a6ecdd2c6f007165658264ef1c8"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 331,
+          "endLine": 354,
+          "sha256": "164c76dc0e99045ce490969ea1e5957d2dbe4d961926d29263a5a54e2bd24c9f"
+        },
+        {
+          "path": "index.js",
+          "side": "head",
+          "startLine": 355,
+          "endLine": 378,
+          "sha256": "b72b9494e024684fd203c4ece14a5612d7458bb7b0d981a4b6bbb19083ee4fde"
+        },
+        {
+          "path": "lib/serializer.js",
+          "side": "context",
+          "startLine": 1,
+          "endLine": 146,
+          "sha256": "1bb70c7ebe8efdd11722191391df81a0993c967640f57bbd36cf1303167238cb"
+        }
+      ]
+    },
+    {
+      "caseId": "89c08137a80ab290",
+      "groupId": "8f38bb0be44e1ca102720453bcf56e325921fb22e2582af826561781aa968105",
+      "checks": [],
+      "promptBytes": 36203,
+      "contextChanged": false,
+      "suppliedSources": [
+        {
+          "path": "src/werkzeug/routing/converters.py",
+          "side": "head",
+          "startLine": 1,
+          "endLine": 65,
+          "sha256": "f55abd4effb0c197b2bca334f6811f6fec6e9729fd0c53a0a83e0cccf882a355"
+        },
+        {
+          "path": "src/werkzeug/routing/converters.py",
+          "side": "head",
+          "startLine": 93,
+          "endLine": 219,
+          "sha256": "1086678c033a476a51a04ef4263c84847db29e4993ebbe37c1d213c3f8d7ac75"
+        },
+        {
+          "path": "src/werkzeug/routing/matcher.py",
+          "side": "head",
+          "startLine": 1,
+          "endLine": 65,
+          "sha256": "c40484b12a08ccf1a84ceede7bd4b62e5f49191dfe1e87f7fc250b837c761e86"
+        },
+        {
+          "path": "src/werkzeug/routing/matcher.py",
+          "side": "head",
+          "startLine": 129,
+          "endLine": 203,
+          "sha256": "f0cadca3c0b62bd4b8be27da4ed6e38ae307631020ad765f48df0ed4a8659f3e"
+        },
+        {
+          "path": "src/werkzeug/routing/exceptions.py",
+          "side": "context",
+          "startLine": 1,
+          "endLine": 153,
+          "sha256": "c0d062526524e0eb453a96dd0d2afb28a2948c7ef29fce09ab0062714ba9f29f"
+        }
+      ]
+    },
+    {
+      "caseId": "b97ceaf338ea8746",
+      "groupId": "2a161d6010484af41eb00d6956055868785aa4991d77c9d83915c8dd2275142e",
+      "checks": [],
+      "promptBytes": 20094,
+      "contextChanged": false,
+      "suppliedSources": [
+        {
+          "path": "lib/validator.js",
+          "side": "head",
+          "startLine": 1,
+          "endLine": 116,
+          "sha256": "03c7e434da6ee5dd783525cc6433b343749dceb2ac936c42af85f7e71482ac3f"
+        }
+      ]
+    },
+    {
+      "caseId": "4a6815b333cf875a",
+      "groupId": "ea9ba4b37de5679a5acb612a61d4d3ac687750b86aab47f9242a3eedc1df7ea1",
+      "checks": [],
+      "promptBytes": 22365,
+      "contextChanged": false,
+      "suppliedSources": [
+        {
+          "path": "postcode_regexes.go",
+          "side": "head",
+          "startLine": 1,
+          "endLine": 148,
+          "sha256": "60f068047454d3b630d54f302c360bcdd362c35c8c583d7c6b555827957016dd"
+        }
+      ]
+    },
+    {
+      "caseId": "75b0bbd970b121f5",
+      "groupId": "8ceb5c96f6a98bb336b1000e468a3f139008680f731bc8c357eca0b3157c1dce",
+      "checks": [],
+      "promptBytes": 33751,
+      "contextChanged": false,
+      "suppliedSources": [
+        {
+          "path": "map_claims.go",
+          "side": "head",
+          "startLine": 1,
+          "endLine": 116,
+          "sha256": "c13fea313db7885ed4e89f51c9b610f0b831afbe5467d05fb5ca1a96bea9aab8"
+        },
+        {
+          "path": "validator.go",
+          "side": "context",
+          "startLine": 1,
+          "endLine": 331,
+          "sha256": "45df52ab0d3e05fa7660c175cc379c37f4a462f465466e97c4e56aa61c1737c9"
+        },
+        {
+          "path": "claims.go",
+          "side": "context",
+          "startLine": 1,
+          "endLine": 17,
+          "sha256": "c9bf2712acd8b1dc1ce196799a5acc99ced90ecd9e1b772f28104aa5e5b4621f"
+        }
+      ]
+    },
+    {
+      "caseId": "583a929812817a27",
+      "groupId": "5528721b0c036b4d6e6253442ed4583fb2eaa0d3e79dc95980b44b908ccd9235",
+      "checks": [
+        {
+          "path": "src/locale/de/_lib/match/index.ts",
+          "requiredTextSha256": "5fcc9cafdcb8701bce6fa7ebba357b5512398beecb4c00c66844daa911ffbc1d",
+          "visible": true
+        },
+        {
+          "path": "src/locale/de/_lib/match/index.ts",
+          "requiredTextSha256": "9d1d1abbc606be2015d5d741d9976ac26ec1bbdcc5e003a2f52cccbf3245de55",
+          "visible": true
+        }
+      ],
+      "promptBytes": 25973,
+      "contextChanged": true,
+      "suppliedSources": [
+        {
+          "path": "src/locale/de/_lib/match/index.ts",
+          "side": "head",
+          "startLine": 96,
+          "endLine": 119,
+          "sha256": "efd805aa5f2c9b1c31253dc4bf2a3075146a33deed3e1df0aa0849c0433cb261"
+        },
+        {
+          "path": "src/locale/de/_lib/match/index.ts",
+          "side": "head",
+          "startLine": 120,
+          "endLine": 136,
+          "sha256": "6560b633914691813bcfedcc1b739aa4135e7ee776ebf3ca04502304a9b5f6b0"
+        },
+        {
+          "path": "src/locale/de/_lib/match/index.ts",
+          "side": "head",
+          "startLine": 1,
+          "endLine": 24,
+          "sha256": "f3a43810c8ba24081252babcd3209a8e0a51b289b34b5c5d846a06ebdf946f16"
+        },
+        {
+          "path": "src/locale/de/_lib/match/index.ts",
+          "side": "head",
+          "startLine": 25,
+          "endLine": 48,
+          "sha256": "0f347d1bc74a1d59063a2464038d8be1ce9117a1c213db42a93163d7e16dc422"
+        },
+        {
+          "path": "src/locale/de/_lib/match/index.ts",
+          "side": "head",
+          "startLine": 49,
+          "endLine": 72,
+          "sha256": "493fc6b65d405d7de9a38641bf76285badf70e1518bad832c6bfa96b09f57a7c"
+        },
+        {
+          "path": "src/locale/de/_lib/match/index.ts",
+          "side": "head",
+          "startLine": 73,
+          "endLine": 95,
+          "sha256": "c165a152be708a112eb028e5d6aac56b54b2bbbde208476563061c6529f1f5ef"
+        },
+        {
+          "path": "src/locale/de-AT/index.ts",
+          "side": "context",
+          "startLine": 1,
+          "endLine": 28,
+          "sha256": "d2dc4362d10a5f783d5b56fa1966cb333eff6da4838af8237038c3339b2b4649"
+        },
+        {
+          "path": "src/locale/_lib/buildMatchFn/index.ts",
+          "side": "context",
+          "startLine": 1,
+          "endLine": 137,
+          "sha256": "e2a12fc55ab81f49365161beed75e105cc6a02b222636960231c5a011408023c"
+        }
+      ]
+    },
+    {
+      "caseId": "b969054cb402d174",
+      "groupId": "fa460a1012819d7ac053aec396bbf3d7f3d62d03cb3956d03da3278287e23e8a",
+      "checks": [],
+      "promptBytes": 50102,
+      "contextChanged": false,
+      "suppliedSources": [
+        {
+          "path": "src/urllib3/response.py",
+          "side": "head",
+          "startLine": 1,
+          "endLine": 119,
+          "sha256": "1d6b6156fa3e0ba525f2ce95ef2b0374e4220b3b51c8c6ffa000c4946d1f7d66"
+        },
+        {
+          "path": "src/urllib3/response.py",
+          "side": "head",
+          "startLine": 834,
+          "endLine": 971,
+          "sha256": "4cfc0b0e59d2bac4dbb2e7ae1e7d01dd0b6c5d908dca71a17cb07c457e76992e"
+        },
+        {
+          "path": "src/urllib3/response.py",
+          "side": "head",
+          "startLine": 1322,
+          "endLine": 1448,
+          "sha256": "020c6efe3f9b2b045b1bd91fec0ed772d79e78f8c3ec75be8119126be49759d8"
+        },
+        {
+          "path": "src/urllib3/exceptions.py",
+          "side": "context",
+          "startLine": 1,
+          "endLine": 336,
+          "sha256": "8503c7a2aa38cb0e3a7ac3525647225505d5520031580825b21e8c6f242d6be4"
+        }
+      ]
+    },
+    {
+      "caseId": "5f671002513957ec",
+      "groupId": "2bf55021d95531060789d488f423f1454121d2e0d6052dd6f2130fd29e6cc831",
+      "checks": [
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "requiredTextSha256": "65313a47b3247942cdb3af9ad39b8007e868c40b9e2cadba15bcddf491f840ed",
+          "visible": true
+        },
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "requiredTextSha256": "9e7c2687fef385f235845d0904f47c1b079177ed13862fdd99fc852a08579d52",
+          "visible": true
+        },
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "requiredTextSha256": "6e7360537cf883c3cc5b9127e012fb64b0a3ab6fecbf734b6ee8f9150f26da0d",
+          "visible": true
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "requiredTextSha256": "4fc149fc58c13881c073668d8a186a98190ab1969865c3910ac79c5d8b76bda9",
+          "visible": true
+        }
+      ],
+      "promptBytes": 70163,
+      "contextChanged": true,
+      "suppliedSources": [
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "side": "head",
+          "startLine": 430,
+          "endLine": 453,
+          "sha256": "43303981ba41c87cec770b07710e0dbe3d5acff4305eef27b8a8bbe64df8de19"
+        },
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "side": "head",
+          "startLine": 454,
+          "endLine": 477,
+          "sha256": "280aa9fddf4808bc3c308ddd55c381536f0a866668bfb3418cca10e2bcf55f95"
+        },
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "side": "head",
+          "startLine": 478,
+          "endLine": 501,
+          "sha256": "b29c2fdc111bbeaf2ef6309a309733ea51ad848bbda8cbe62c42dc4a6c0071fd"
+        },
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "side": "head",
+          "startLine": 502,
+          "endLine": 520,
+          "sha256": "2b8ce7e23afc1003d944e6db7bd4331c935e5e6373a2c5c8b07051a82436abd6"
+        },
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "side": "head",
+          "startLine": 577,
+          "endLine": 600,
+          "sha256": "eb78367f639344fa0c6161fd3120adafef5f33e6469ca4f7f753cb31768ae1ab"
+        },
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "side": "head",
+          "startLine": 601,
+          "endLine": 624,
+          "sha256": "96f26a9c9baddac19bb818f967ee341ef3c0e0f39704fab5ae50288767721ffe"
+        },
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "side": "head",
+          "startLine": 625,
+          "endLine": 648,
+          "sha256": "b1d110193e5d3ae532d67ca85035bf57337eec8e91fd1cbb05bbee98cf5d76ab"
+        },
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "side": "head",
+          "startLine": 649,
+          "endLine": 672,
+          "sha256": "7a91d6233ab99f5fa607f56d464ba1666cb0e3925e765b5b304d0ef5a045c7a1"
+        },
+        {
+          "path": "src/urllib3/poolmanager.py",
+          "side": "head",
+          "startLine": 673,
+          "endLine": 685,
+          "sha256": "34c726ec9e06bed8ec7b7110df7f2420407192de64435c4d1e6b8632621cfb37"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 68,
+          "endLine": 91,
+          "sha256": "9d4ff1dfa2494b889719f187750ab1b0bf76373fd6d85d8fe409a9986859eadf"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 92,
+          "endLine": 95,
+          "sha256": "13b6a6e2809a70be2aed513c1ef5d691a32febebf10894be87db1a6983e1385f"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 573,
+          "endLine": 596,
+          "sha256": "4ae56d64997ad3fa5a0515c4d236af1052528de2f3b4af25baeb95c8265d9d16"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 597,
+          "endLine": 610,
+          "sha256": "fbed2e4803d79c3fa4e545e62e0d46d517970a4285adc7f6841ab71afdb65894"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 1,
+          "endLine": 24,
+          "sha256": "0bdc744c572718f473faf2bb113312f9f7fb4b1bdf3ff19ae5890d69fa700cc9"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 25,
+          "endLine": 48,
+          "sha256": "40913f49df846ecbd1d9984c75db211a4175a40c70585e24509f9f23775ccdc5"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 49,
+          "endLine": 65,
+          "sha256": "46b92fff4801142f59f9cd5934c0a0165afe17ec6c522e5931bf987e9c908078"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 519,
+          "endLine": 542,
+          "sha256": "057e7c4c6333e9a8aa3b4b52ce20f5822fc293a907b09f9b1d326b1185202ede"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 543,
+          "endLine": 566,
+          "sha256": "30a7e21973df619c94dfe77c0248f5131058bd0753eace92aeb503876dd8b05c"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 567,
+          "endLine": 572,
+          "sha256": "a8c45e02cdd750cf946dcd81826d45bfcbc7e753aa17fa9e99914a15a597a87b"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 611,
+          "endLine": 634,
+          "sha256": "3b05538bb1e120bbf827be6f0dd7a483613d903313ce7eb9c6c311860a2705e4"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 635,
+          "endLine": 658,
+          "sha256": "e130626d23c704fa991489f5640c1cf6bfe2af33376dcef667b51a58abcad738"
+        },
+        {
+          "path": "src/urllib3/connectionpool.py",
+          "side": "head",
+          "startLine": 659,
+          "endLine": 660,
+          "sha256": "8f43a04010b7fff5d47c4854165e159cf72c31cb4eecebf4ad5218a9e3ed723e"
+        },
+        {
+          "path": "src/urllib3/util/retry.py",
+          "side": "context",
+          "startLine": 1,
+          "endLine": 572,
+          "sha256": "2eda8108de2cb2b5b19edad348893f05c77601836f299166c35a56f5a9a80078"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "mode": "OLD_ANSWERS_WITH_EXPANDED_CONTEXT",
+  "modelCalls": 0,
+  "planSha256": "c676e0d1545451aee10213c49fd504dc7107c52b1edc87d1386ef9a4c1af2f5c",
+  "reproducedGroups": 20,
+  "checks": [
+    {
+      "caseId": "d4747ffd12496cee",
+      "groupId": "02756d8ffb32930744e7b9b39e2309afe2d31571cc3292b9fb5afa27c3616f21",
+      "status": "SAVED_OUTPUTS_PRESERVED",
+      "savedCompletions": 2
+    },
+    {
+      "caseId": "70e6a979dc9381f9",
+      "groupId": "e210ccd64325e15f1c5659cfec90a6a5561d1b004682f567de50754f9665dd2e",
+      "status": "SAVED_OUTPUTS_PRESERVED",
+      "savedCompletions": 1
+    },
+    {
+      "caseId": "51091435eadba160",
+      "groupId": "54c367d377f2df97b17301f12e3e370af425ba04640445983a2c2a8fab669a6f",
+      "status": "SAVED_OUTPUTS_PRESERVED",
+      "savedCompletions": 1
+    },
+    {
+      "caseId": "dd43227342557c64",
+      "groupId": "c4af6005406dab545f3e0635c6e3cddc73063bc672a883a78ed258766fc22dd5",
+      "status": "SAVED_OUTPUTS_PRESERVED",
+      "savedCompletions": 1
+    },
+    {
+      "caseId": "8fc23dc79226a831",
+      "groupId": "20cb9f56602a8629582260c430de2831c8772c3a6998305805b4e9c31765f053",
+      "status": "SAVED_OUTPUTS_PRESERVED",
+      "savedCompletions": 2
+    },
+    {
+      "caseId": "73f947a3438b08ca",
+      "groupId": "7e75d4e7084997220ac109e21cb859e1143783732498de689ed2fdfad0f14548",
+      "status": "SAVED_OUTPUTS_PRESERVED",
+      "savedCompletions": 2
+    },
+    {
+      "caseId": "b0da4aa25757618d",
+      "groupId": "1ae932efc05d0912cd1e5c53423ee43633f55dec3121564fcbbb2c3f1c7a4a23",
+      "status": "SAVED_OUTPUTS_PRESERVED",
+      "savedCompletions": 1
+    },
+    {
+      "caseId": "d66689d9e2e6d16a",
+      "groupId": "0c24966d3aee6e3f32f188a5bb33efe41d7c83cf4435921fb235f7d773a94a0c",
+      "status": "SAVED_OUTPUTS_PRESERVED",
+      "savedCompletions": 2
+    },
+    {
+      "caseId": "8f016590068938b4",
+      "groupId": "31f39917a0ef1825207e0301c71fce6c53e948d14fb333058139b859d078a43f",
+      "status": "SAVED_OUTPUTS_PRESERVED",
+      "savedCompletions": 1
+    },
+    {
+      "caseId": "0c19657b3c989c2e",
+      "groupId": "bad09fd79e781734ca080526dc5bb4b3a1d0894ac0f60a485592b7250c4db50b",
+      "status": "SAVED_OUTPUTS_PRESERVED",
+      "savedCompletions": 2
+    },
+    {
+      "caseId": "2c89028ec24be586",
+      "groupId": "d61dc636751ae002c7af6a908859052ed93071b55be9cd1dca9bf3edb3b9bcdb",
+      "status": "SAVED_OUTPUTS_PRESERVED",
+      "savedCompletions": 2
+    },
+    {
+      "caseId": "b9a68de2e34fd255",
+      "groupId": "df53a79759199e96e0d9d08ed8329aad3aa5fd0dea533961cc16ca3541ebaf0a",
+      "status": "SAVED_OUTPUTS_PRESERVED",
+      "savedCompletions": 2
+    },
+    {
+      "caseId": "d372ac3abc75caaf",
+      "groupId": "e2fa63cad3daa17d6615c44f8b9b0c6fd7f928627a6be3e180955be9bc81365f",
+      "status": "SAVED_OUTPUTS_PRESERVED",
+      "savedCompletions": 1
+    },
+    {
+      "caseId": "89c08137a80ab290",
+      "groupId": "8f38bb0be44e1ca102720453bcf56e325921fb22e2582af826561781aa968105",
+      "status": "SAVED_OUTPUTS_PRESERVED",
+      "savedCompletions": 2
+    },
+    {
+      "caseId": "b97ceaf338ea8746",
+      "groupId": "2a161d6010484af41eb00d6956055868785aa4991d77c9d83915c8dd2275142e",
+      "status": "SAVED_OUTPUTS_PRESERVED",
+      "savedCompletions": 1
+    },
+    {
+      "caseId": "4a6815b333cf875a",
+      "groupId": "ea9ba4b37de5679a5acb612a61d4d3ac687750b86aab47f9242a3eedc1df7ea1",
+      "status": "SAVED_OUTPUTS_PRESERVED",
+      "savedCompletions": 1
+    },
+    {
+      "caseId": "75b0bbd970b121f5",
+      "groupId": "8ceb5c96f6a98bb336b1000e468a3f139008680f731bc8c357eca0b3157c1dce",
+      "status": "SAVED_OUTPUTS_PRESERVED",
+      "savedCompletions": 1
+    },
+    {
+      "caseId": "583a929812817a27",
+      "groupId": "5528721b0c036b4d6e6253442ed4583fb2eaa0d3e79dc95980b44b908ccd9235",
+      "status": "SAVED_OUTPUTS_PRESERVED",
+      "savedCompletions": 1
+    },
+    {
+      "caseId": "b969054cb402d174",
+      "groupId": "fa460a1012819d7ac053aec396bbf3d7f3d62d03cb3956d03da3278287e23e8a",
+      "status": "SAVED_OUTPUTS_PRESERVED",
+      "savedCompletions": 2
+    },
+    {
+      "caseId": "5f671002513957ec",
+      "groupId": "2bf55021d95531060789d488f423f1454121d2e0d6052dd6f2130fd29e6cc831",
+      "status": "SAVED_OUTPUTS_PRESERVED",
+      "savedCompletions": 2
+    }
+  ],
+  "note": "Reuses original draft and verification answers. Shows that existing source evidence still validates with the new context; does not measure new detections or clear prior uncertainty."
+}
