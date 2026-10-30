@@ -35,6 +35,9 @@ and install the GitHub App. Findings appear as inline comments and in the dashbo
 
 **Results so far, in one page:** [benchmark results](docs/benchmark-results.md).
 
+GitLab checks backend, frontend, CLI packaging and offline benchmarks on branch
+pushes and merge requests. See [automatic checks and their limits](docs/gitlab-ci.md).
+
 The [review-quality benchmark](benchmarks/README.md) contains 192 paired buggy/fixed
 changes, including reconstructions from six pinned public bug-fix PRs. It supports
 offline scanners, live AI runs, usage/cost accounting, explicit finding adjudication,
