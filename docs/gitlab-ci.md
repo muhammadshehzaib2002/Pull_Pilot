@@ -28,6 +28,10 @@ Check progress under **Build > Pipelines** in the project. Failed checks make th
 pipeline fail. To require a successful pipeline before merging, enable GitLab's
 **Pipelines must succeed** project setting; this file does not change that setting.
 
+For AI reviews of customer merge requests, use the separate
+[review-report template](gitlab-merge-request-review.md). Our own pipeline tests
+that template with fake AI responses and never activates its paid review job.
+
 The routing regression checks can also be run locally after installing dependencies:
 
 ```sh

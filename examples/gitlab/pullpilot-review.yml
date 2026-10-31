@@ -1,0 +1,71 @@
+# Copy into your project and include locally; see docs/gitlab-merge-request-review.md.
+# Runs the published CLI. This is separate from Pull Pilot's own test pipeline.
+pullpilot-review:
+  image: node:22-bookworm
+  stage: test
+  timeout: 15m
+  interruptible: true
+  before_script: []
+  after_script: []
+  dependencies: []
+  variables:
+    GIT_DEPTH: "0"
+    GIT_SUBMODULE_STRATEGY: none
+    # Avoid the extra AI convention-classification call in this first template.
+    PULLPILOT_RULE_DISCOVERY: "off"
+  rules:
+    # Fork MRs are excluded, including pipelines run in the parent project.
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_SOURCE_PROJECT_ID == $CI_PROJECT_ID && $CI_MERGE_REQUEST_TARGET_PROJECT_ID == $CI_PROJECT_ID'
+    - when: never
+  script:
+    - |
+      set -eu
+      fail() { printf '%s\n' "Pull Pilot: $*" >&2; exit 1; }
+      [ "${CI_PIPELINE_SOURCE:-}" = "merge_request_event" ] || fail "An MR pipeline is required."
+      [ -n "${CI_PROJECT_ID:-}" ] || fail "Missing project identity."
+      [ "${CI_MERGE_REQUEST_SOURCE_PROJECT_ID:-}" = "$CI_PROJECT_ID" ] || fail "Fork MRs are excluded."
+      [ "${CI_MERGE_REQUEST_TARGET_PROJECT_ID:-}" = "$CI_PROJECT_ID" ] || fail "Fork MRs are excluded."
+      cd "${CI_PROJECT_DIR:?Missing project directory}"
+
+      base="${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}"
+      case "${CI_MERGE_REQUEST_EVENT_TYPE:-}" in
+        detached) head="${CI_COMMIT_SHA:-}" ;;
+        merged_result|merge_train) head="${CI_MERGE_REQUEST_SOURCE_BRANCH_SHA:-}" ;;
+        *) fail "Unsupported or missing MR pipeline type." ;;
+      esac
+      for sha in "$base" "$head"; do
+        [ "${#sha}" -eq 40 ] || fail "Missing or invalid MR commit SHA."
+        case "$sha" in *[!0-9a-f]*) fail "Invalid MR commit SHA." ;; esac
+        git cat-file -e "$sha^{commit}" || fail "MR history is unavailable; use GIT_DEPTH: 0."
+      done
+      git merge-base --is-ancestor "$base" "$head" || fail "The MR diff base is not an ancestor of its source head."
+      # Merged-result/train checkouts contain a synthetic merge. Review the source
+      # commit instead, so local rules/context and the reviewed diff agree.
+      git -c core.hooksPath=/dev/null -c submodule.recurse=false checkout --quiet --detach "$head"
+
+      PULLPILOT_PROVIDER="$(printf '%s' "${PULLPILOT_PROVIDER:-}" | tr '[:lower:]' '[:upper:]')"
+      export PULLPILOT_PROVIDER
+      case "$PULLPILOT_PROVIDER" in
+        OLLAMA) [ -n "${PULLPILOT_OLLAMA_URL:-}" ] || fail "Set PULLPILOT_OLLAMA_URL to a reachable server." ;;
+        OPENAI|GEMINI|CLAUDE|GROK|GROQ|DEEPSEEK)
+          [ -n "${PULLPILOT_API_KEY:-}" ] || fail "Set PULLPILOT_API_KEY in GitLab CI/CD variables." ;;
+        *) fail "Set PULLPILOT_PROVIDER to a supported provider." ;;
+      esac
+      # A fresh directory prevents saved runner/repository config being reused.
+      PULLPILOT_CONFIG_DIR="$(mktemp -d /tmp/pullpilot-config.XXXXXX)"
+      export PULLPILOT_CONFIG_DIR
+      trap 'rm -rf -- "$PULLPILOT_CONFIG_DIR"' EXIT
+      # The pinned npm package already contains its engine; run no install hooks.
+      npm install --global --ignore-scripts --no-audit --no-fund pullpilot@1.2.0
+      # Do not print the JSON report into the job log. Both report files are saved
+      # by --output even when some review groups fail and the CLI exits nonzero.
+      pullpilot review --from "$base" --to "$head" --timeout 10 \
+        --format json --no-progress --output .pullpilot-review > /dev/null
+      printf '%s\n' "Pull Pilot report saved. Download report.md or report.json from this job's artifacts."
+  artifacts:
+    when: always
+    access: developer
+    expire_in: 7 days
+    paths:
+      - .pullpilot-review/report.md
+      - .pullpilot-review/report.json

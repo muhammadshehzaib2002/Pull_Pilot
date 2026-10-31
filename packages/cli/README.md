@@ -128,6 +128,14 @@ also depends on the host agent following the supplied rules and reading context.
 Exit codes: 0 means completion, including reviews with findings; 1 means a
 review or setup failure; 2 means invalid command usage.
 
+## GitLab merge-request reports
+
+The [GitLab CI template](https://gitlab.com/muhammadshehzaib/pull_pilot/-/blob/master/docs/gitlab-merge-request-review.md)
+uses the published CLI to review same-project merge requests and save downloadable
+Markdown/JSON reports. Configure a provider key or a reachable Ollama server in
+CI. This first version produces artifacts rather than MR comments or hosted
+dashboard integration. It is separate from the pipeline that tests Pull Pilot.
+
 ## Audit the full project with your coding agent
 
 CLI 1.1.0 adds full-file scan preparation, including unchanged files:

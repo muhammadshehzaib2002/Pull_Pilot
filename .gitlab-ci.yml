@@ -64,9 +64,9 @@ offline-benchmarks:
   variables:
     DATABASE_URL: 'postgresql://ci:ci@127.0.0.1:5432/pullpilot_ci_test'
   script:
-    - node --test scripts/gitlab-ci.test.cjs
     - npm run prisma:generate
     - npm run build --workspace=apps/backend
+    - node --test scripts/*.test.cjs
     - npm run benchmark:test
     - npm run benchmark -- --mode scanners --out .benchmark-runs/ci
   artifacts:

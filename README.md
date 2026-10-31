@@ -38,6 +38,9 @@ and install the GitHub App. Findings appear as inline comments and in the dashbo
 GitLab checks backend, frontend, CLI packaging and offline benchmarks on branch
 pushes and merge requests. See [automatic checks and their limits](docs/gitlab-ci.md).
 
+To run Pull Pilot on your own GitLab merge requests and download review reports,
+use the [GitLab review template](docs/gitlab-merge-request-review.md).
+
 The [review-quality benchmark](benchmarks/README.md) contains 192 paired buggy/fixed
 changes, including reconstructions from six pinned public bug-fix PRs. It supports
 offline scanners, live AI runs, usage/cost accounting, explicit finding adjudication,
