@@ -21,15 +21,17 @@ function inheritRun(previous,cohort,planned){
  for(const key of ['workflow','mode','model','implementationSha256','lockfileSha256','config','authentication','apiKeyFallback','cliVersion']){
   if(sha(previous.cohort[key])!==sha(cohort[key]))throw Error('Continuation changes agent review inputs or authentication');
  }
+ if(Boolean(previous.cohort.verifyFindings)!==Boolean(cohort.verifyFindings))throw Error('Continuation changes the agent review inputs or authentication');
  if(previous.cohort.reviewInputsSha256!==cohort.reviewInputsSha256&&!(prefix==='CODEX'&&previous.cohort.recipe===LEGACY_RECIPE))throw Error('Continuation changes the agent client or prompt contract');
  if(cohort.maxSessions<previous.sessionsStarted||!previous.planned.every(old=>planned.some(p=>p.caseId===old.caseId&&p.snapshotSha256===old.snapshotSha256)))throw Error('Continuation must preserve prior frozen inputs and session usage');
  const seen=new Set();let sessions=0;
  const results=previous.results.map(old=>{
   if(seen.has(old.caseId)||!previous.planned.some(p=>p.caseId===old.caseId&&p.snapshotSha256===old.snapshotSha256)||!Array.isArray(old.groups)||!Array.isArray(old.usage)||!Array.isArray(old.findings))throw Error('Invalid preceding subscription result');
-  seen.add(old.caseId);sessions+=old.groups.length;
+  // A verified group records its draft and verifier sessions; older groups used one session each.
+  const groupSessions=old.groups.reduce((n,g)=>n+(g.sessions??1),0);seen.add(old.caseId);sessions+=groupSessions;
   if(new Set(old.groups.map(g=>g.id)).size!==old.groups.length||old.status==='STARTED')throw Error('Unconfirmed agent session cannot be replayed');
   const value=structuredClone(old);value.reusedFrom={runId:previous.id,cohortHash:previous.cohortHash,originalStatus:old.status};
-  const confirmedGroups=old.groups.every(g=>g.status==='COMPLETE')&&old.usage.length===old.groups.length;
+  const confirmedGroups=old.groups.every(g=>g.status==='COMPLETE')&&old.usage.length===groupSessions;
   if(old.reason===`${prefix}_SESSION_BUDGET`&&!confirmedGroups)throw Error('Budget continuation has unconfirmed groups');
   if(confirmedGroups&&stopReasons(prefix).includes(old.reason)){
    value.resumePending=true;delete value.reason;value.status='PENDING';
@@ -53,8 +55,10 @@ function summary(dataset,manifest,run,agent=CODEX){
   apiCostUsd:null,remainingPlanAllowance:run.planLimitSnapshots?.at(-1)??null,precision:null,recall:null,f1:null,coverage,
   note:agent.note+' Fixed-context delegated baseline only; no search/read investigation loop, deterministic scanners or hosted queue/delivery. Findings are unadjudicated. Not pooled with other agent or hosted API results.'};
 }
-async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',binary=process.platform==='win32'?'codex.exe':'codex',backend,agent=CODEX,execute=agent.launch,auth=agent.preflight,temporaryRoot=os.tmpdir(),priorRun,limits=agent.limits}){
+async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',binary=process.platform==='win32'?'codex.exe':'codex',backend,agent=CODEX,execute=agent.launch,auth=agent.preflight,temporaryRoot=os.tmpdir(),priorRun,limits=agent.limits,verifyFindings=false,maxUsedPercent=null}){
  if(!['plan','live'].includes(mode)||![maxCases,maxSessions].every(n=>Number.isSafeInteger(n)&&n>0&&n<=1000))throw Error('Invalid subscription benchmark limits');
+ if(maxUsedPercent!==null&&!(Number.isSafeInteger(maxUsedPercent)&&maxUsedPercent>0&&maxUsedPercent<=100))throw Error('Invalid plan usage stop');
+ if(verifyFindings&&agent.id!=='codex')throw Error('Finding verification is supported for the Codex adapter only');
  const lock=validateLock(read(path.join(store,'lock.json'))),dataset=read(path.join(store,'dataset.json')),manifest=read(path.join(store,'preparation.json'));
  if(lock.comparisonRecipe!=='merge-base-v1'||sha(lock.upstream)!==sha(dataset.upstream))throw Error('Invalid AACR source identity');
  const selected=lock.cases.slice(0,maxCases);for(const item of selected){const s=validateSnapshot(getObject(store,item.snapshotSha256));
@@ -65,6 +69,8 @@ async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',b
  const cohort={workflow:agent.workflow,mode,model,datasetSha256:lock.datasetSha256,implementationSha256:implementationHash(),recipe,config,
   reviewInputsSha256:sha([TASK_PROMPT,...agent.clientFiles.map(n=>[n,sha(fs.readFileSync(path.join(__dirname,n)))])]),
   lockfileSha256:sha(fs.readFileSync(path.join(root,'package-lock.json'))),maxCases,maxSessions,authentication:agent.authentication,apiKeyFallback:false,
+  ...(verifyFindings?{verifyFindings:true,keepPossibleFindings:true,verificationSchemaSha256:sha(fs.readFileSync(path.join(__dirname,'finding-verification-output-schema.json')))}:{}),
+  ...(maxUsedPercent!==null?{maxUsedPercent}:{}),
   ...(priorRun?{continuationOf:{runId:priorRun.id,cohortHash:priorRun.cohortHash,artifactSha256:sha(priorRun)}}:{})};
  if(mode==='live')Object.assign(cohort,await auth(binary));
  const cohortHash=sha(cohort),file=path.join(out,`${agent.id}-run.json`);fs.mkdirSync(out,{recursive:true});
@@ -99,21 +105,38 @@ async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',b
     if(run.sessionsStarted>=maxSessions)throw Object.assign(Error('limit'),{reason:`${agent.prefix}_SESSION_BUDGET`});
     const allowance=await limits(binary);run.planLimitSnapshots??=[];run.planLimitSnapshots.push(allowance);save();
     if(allowance.exhausted)throw Object.assign(Error('limit'),{reason:`${agent.prefix}_PLAN_LIMIT`});
+    // Optional earlier stop, checked before each group; an unreadable window stops rather than guessing.
+    if(maxUsedPercent!==null){
+     if(!allowance.primary||!allowance.secondary)throw Object.assign(Error('limit'),{reason:`${agent.prefix}_PLAN_LIMIT_UNCONFIRMED`});
+     if([allowance.primary,allowance.secondary].some(w=>w.usedPercent>=maxUsedPercent))throw Object.assign(Error('limit'),{reason:`${agent.prefix}_PLAN_LIMIT`});
+    }
     const temp=fs.realpathSync(fs.mkdtempSync(path.join(temporaryRoot,`pullpilot-${agent.id}-`)));
     try{
      const schema=path.join(temp,'output-schema.json');fs.copyFileSync(path.join(__dirname,'codex-output-schema.json'),schema);
+     const verificationSchema=path.join(temp,'verification-schema.json');
+     if(verifyFindings)fs.copyFileSync(path.join(__dirname,'finding-verification-output-schema.json'),verificationSchema);
+     const dispatch=async(prompt,schemaFile)=>{
+      const entry=result.groups.at(-1);run.sessionsStarted++;if(verifyFindings)entry.sessions++;save();
+      const response=await execute(binary,agent.execArgs({model,schema:schemaFile}),{cwd:temp,input:prompt,timeoutMs:180000});
+      let parsed;try{parsed=agent.parseEvents(response,model);}catch(error){result.usage.push(...(error.usage??[]));save();throw error;}
+      result.usage.push(...parsed.usage);save();return parsed.raw;
+     };
      const provider=new class extends BaseAiProvider{
+      // Reached only with verification on: the production draft and verifier requests each use one session.
+      async completeJson(request){return dispatch(TASK_PROMPT+request.systemPrompt+'\n\n'+request.userPrompt,
+       request.completionKind==='finding-verification'?verificationSchema:schema);}
       async analyzeCode(diff,rules,ctx,options){const request=this.prepareReview(agent.provider,diff,rules,ctx,options);
        const prompt=TASK_PROMPT+request.systemPrompt+'\n\n'+request.userPrompt;
-       const args=agent.execArgs({model,schema});
-       run.sessionsStarted++;result.groups.push({id:group.id,status:'STARTED',promptSha256:sha(prompt),promptBytes:Buffer.byteLength(prompt)});save();
-       const response=await execute(binary,args,{cwd:temp,input:prompt,timeoutMs:180000});
-       let parsed;try{parsed=agent.parseEvents(response,model);}catch(error){result.usage.push(...(error.usage??[]));save();throw error;}
-       result.usage.push(...parsed.usage);save();return this.reviewResponse(parsed.raw,diff,ctx,request.maxContextChars);
+       result.groups.push({id:group.id,status:'STARTED',promptSha256:sha(prompt),promptBytes:Buffer.byteLength(prompt),...(verifyFindings?{sessions:0}:{})});save();
+       if(!verifyFindings)return this.reviewResponse(await dispatch(prompt,schema),diff,ctx,request.maxContextChars);
+       return this.verifiedReviewResponse(agent.provider,await this.reviewDraft(request,options),diff,ctx,request,options);
       }
      }('');
-     const findings=await provider.analyzeCode(group.diff,resolved[group.id].ownerRules,grouping.contextForReviewGroup(context,group),{reviewGuidance:resolved[group.id].guidance,otherChanges:grouping.otherChangesForGroup?.(plan,group)||undefined});
-     result.findings=deduplicate([...result.findings,...findings]);result.groups.at(-1).status='COMPLETE';
+     const possible=[];
+     const findings=await provider.analyzeCode(group.diff,resolved[group.id].ownerRules,grouping.contextForReviewGroup(context,group),{reviewGuidance:resolved[group.id].guidance,otherChanges:grouping.otherChangesForGroup?.(plan,group)||undefined,
+      ...(verifyFindings?{verifyFindings:true,checkAdditionalFindings:false,keepPossibleFindings:true,onPossibleFindings:value=>possible.push(...value),
+       onFindingVerification:report=>{(result.verification??=[]).push({groupId:group.id,...report});}}:{})});
+     result.findings=deduplicate([...result.findings,...findings,...possible]);result.groups.at(-1).status='COMPLETE';
      for(const f of result.coverage.files)if(f.groupId===group.id)f.status='REVIEWED';save();
     }finally{
      if(path.dirname(temp)!==fs.realpathSync(temporaryRoot)||!path.basename(temp).startsWith(`pullpilot-${agent.id}-`))throw Error('Temporary workspace boundary changed');
@@ -134,13 +157,15 @@ async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',b
  run.status=run.stopReason||run.results.some(r=>['ERROR','UNCONFIRMED','PARTIAL'].includes(r.status))?'PARTIAL':'FINISHED';run.finishedAt=new Date().toISOString();save();return summary(dataset,manifest,run,agent);
 }
 async function main(){
- const opts=cliArgs(process.argv.slice(2),['store','out','mode','model','max-cases','max-sessions','codex','continue-from']);
+ const opts=cliArgs(process.argv.slice(2),['store','out','mode','model','max-cases','max-sessions','codex','continue-from','verify-findings','max-used-percent']);
+ if(opts['verify-findings']!==undefined&&!['true','false'].includes(opts['verify-findings']))throw Error('Use --verify-findings true or false');
  if(!opts.out||!opts.model)throw Error('Require --out directory --model Codex-model');
  const {ensureBuilt}=require('../run.cjs');ensureBuilt();const backend=file=>require(path.join(root,'apps/backend/dist',file));
  const store=path.resolve(opts.store??'.benchmark-datasets/aacr'),out=path.resolve(opts.out);
  const priorRun=opts['continue-from']?read(opts['continue-from']):undefined;
  if(priorRun&&path.resolve(opts['continue-from'])===path.join(out,'codex-run.json'))throw Error('Continuation requires a new output directory');
- const value=await runCodex({store,out,model:opts.model,mode:opts.mode??'plan',maxCases:Number(opts['max-cases']??5),maxSessions:Number(opts['max-sessions']??10),binary:opts.codex??(process.platform==='win32'?'codex.exe':'codex'),backend,priorRun});
+ const value=await runCodex({store,out,model:opts.model,mode:opts.mode??'plan',maxCases:Number(opts['max-cases']??5),maxSessions:Number(opts['max-sessions']??10),binary:opts.codex??(process.platform==='win32'?'codex.exe':'codex'),backend,priorRun,
+  verifyFindings:opts['verify-findings']==='true',maxUsedPercent:opts['max-used-percent']===undefined?null:Number(opts['max-used-percent'])});
  writeJson(path.join(out,'codex-summary.json'),value);writeJson(path.join(out,'codex-coverage.json'),value.coverage);
  if(value.status!=='PLANNED_ONLY'){
   const run=read(path.join(out,'codex-run.json')),dataset=read(path.join(store,'dataset.json'));

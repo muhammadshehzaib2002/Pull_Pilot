@@ -95,3 +95,48 @@ test('a timed-out review stays unconfirmed while later PRs can consume verified 
  assert.equal(calls,2);assert.equal(value.status,'PARTIAL');assert.equal(value.completedPRs,1);assert.equal(value.sessionsStarted,2);assert.equal(value.meteredSessions,1);
  const run=read(path.join(store,'run','codex-run.json'));assert.equal(run.results[0].reason,'CODEX_TIMEOUT_UNCONFIRMED');assert.equal(run.results[0].groups[0].status,'FAILED');
 });
+
+const answer=value=>({exitCode:0,stdout:stream({type:'item.completed',item:{type:'agent_message',text:JSON.stringify(value)}},{type:'turn.completed',usage:{input_tokens:100,output_tokens:10,cached_input_tokens:0}}),stderr:''});
+test('opt-in verification runs the production verifier as a second session and keeps possible findings',async t=>{
+ const {store,backend,auth}=fixture(t);const limits=async()=>({primary:{usedPercent:10},secondary:{usedPercent:5},exhausted:false});
+ // Cite the evidence ID exactly as the prompt shows it for the added line, as a real reviewer would.
+ const finding=(issue,id)=>({filePath:'app.ts',lineNumber:0,anchorId:null,anchorText:'',agentType:'BUG',priority:'HIGH',issue,suggestion:'Restore the previous value.',
+  evidence:{trigger:'Any caller reads the value.',before:'It returned 1.',after:'It returns 2.',fixPreserves:'Other exports keep working.',references:[{id}]}});
+ const schemas=[];let calls=0,ref;
+ const execute=async(_binary,args,{input})=>{calls++;schemas.push(path.basename(args[args.indexOf('--output-schema')+1]));assert.equal(input.includes('HIDDEN_BENCHMARK_ANSWER'),false);
+  if(calls===1){ref=/\[new 1 [^\]]*evidence (e1_[a-f0-9]{32})\] export const value = 2;/.exec(input)[1];
+   return answer({schemaVersion:2,findings:[finding('Callers now receive the wrong configured value.',ref),finding('A dependent total is now miscalculated.',ref)]});}
+  const data=JSON.parse(/\n(\{"candidates":.*\})\nEND_UNTRUSTED_CANDIDATES_/.exec(input)[1]);
+  return answer({schemaVersion:1,decisions:data.candidates.map((c,i)=>i===0?{candidateId:c.candidateId,verdict:'CONFIRMED',reason:'The shown line changes the value.',remedy:'KEEP',references:[{id:ref}]}
+   :{candidateId:c.candidateId,verdict:'UNVERIFIABLE',reason:'The dependent total is not supplied.',remedy:'KEEP',references:[]})});};
+ const value=await runCodex({store,out:path.join(store,'run'),model:'gpt-6.1-sol',mode:'live',backend,auth,limits,execute,verifyFindings:true,maxUsedPercent:70});
+ assert.equal(calls,2);assert.deepEqual(schemas,['output-schema.json','verification-schema.json']);
+ assert.equal(value.completedPRs,1);assert.equal(value.sessionsStarted,2);assert.equal(value.meteredSessions,2);assert.equal(value.candidateReports,2);
+ const run=read(path.join(store,'run','codex-run.json'));
+ assert.equal(run.cohort.verifyFindings,true);assert.equal(run.cohort.maxUsedPercent,70);assert.equal(run.results[0].groups[0].sessions,2);
+ assert.deepEqual(run.results[0].findings.map(f=>f.confidence??'CONFIRMED').sort(),['CONFIRMED','POSSIBLE']);
+ assert.equal(run.results[0].verification[0].confirmed,1);assert.equal(run.results[0].verification[0].unverifiable,1);
+});
+test('the chosen usage stop ends the run before any session, and an unreadable window stops too',async t=>{
+ const {store,backend,auth}=fixture(t);let calls=0;const execute=async()=>{calls++;return answer({schemaVersion:2,findings:[]});};
+ const opts={store,model:'gpt-6.1-sol',mode:'live',backend,auth,execute,maxUsedPercent:70};
+ for(const [name,snapshot,reason] of [['primary',{primary:{usedPercent:70},secondary:{usedPercent:5}},'CODEX_PLAN_LIMIT'],['weekly',{primary:{usedPercent:5},secondary:{usedPercent:71}},'CODEX_PLAN_LIMIT'],
+  ['unknown',{primary:{usedPercent:5},secondary:null},'CODEX_PLAN_LIMIT_UNCONFIRMED']]){
+  const value=await runCodex({...opts,out:path.join(store,name),limits:async()=>({...snapshot,exhausted:false})});
+  assert.equal(value.stopReason,reason);assert.equal(value.sessionsStarted,0);assert.equal(value.coverage.find(c=>c.caseId==='case').status,'PENDING');
+ }
+ assert.equal(calls,0);
+ const priorRun=read(path.join(store,'primary','codex-run.json'));
+ const resumed=await runCodex({...opts,out:path.join(store,'resumed'),priorRun,limits:async()=>({primary:{usedPercent:10},secondary:{usedPercent:5},exhausted:false})});
+ assert.equal(calls,1);assert.equal(resumed.completedPRs,1);
+ await assert.rejects(runCodex({...opts,out:path.join(store,'bad'),maxUsedPercent:0,limits:async()=>({})}),/usage stop/);
+});
+test('continuation counts both sessions of a verified group and refuses to mix verified and unverified runs',()=>{
+ const cohort={workflow:'CODEX_PLAN_DELEGATED_FIXED_CONTEXT',mode:'live',model:'model',implementationSha256:'engine',lockfileSha256:'lock',config:{},authentication:'chatgpt',apiKeyFallback:false,cliVersion:'test',reviewInputsSha256:'recipe',maxSessions:4,verifyFindings:true};
+ const planned=[{caseId:'first',snapshotSha256:'snapshot'}];
+ const previous={id:'prior',cohort,cohortHash:sha(cohort),planned,sessionsStarted:2,results:[{caseId:'first',snapshotSha256:'snapshot',status:'ERROR',reason:'CODEX_PLAN_LIMIT',findings:[],usage:[{},{}],groups:[{id:'group',status:'COMPLETE',sessions:2}]}]};
+ const next=inheritRun(previous,cohort,planned);assert.equal(next.sessionsStarted,2);assert.equal(next.results[0].resumePending,true);
+ const {verifyFindings,...unverified}=cohort;assert.equal(verifyFindings,true);
+ assert.throws(()=>inheritRun(previous,unverified,planned),/review inputs/);
+ const short=structuredClone(previous);short.results[0].usage=[{}];assert.equal(inheritRun(short,cohort,planned).results[0].resumePending,undefined);
+});

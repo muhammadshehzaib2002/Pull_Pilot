@@ -195,6 +195,17 @@ npm.cmd run benchmark:aacr:codex -- --mode plan --model gpt-6.1-sol --max-cases 
 npm.cmd run benchmark:aacr:codex -- --mode live --model gpt-6.1-sol --max-cases 5 --max-sessions 10 --out .benchmark-runs/aacr-codex-live-v1
 ```
 
+Two optional settings bring the run closer to the current product and leave the
+older behavior unchanged when omitted:
+
+- `--verify-findings true` runs the production finding verifier after each
+  group's review, as a second session. Confirmed findings and **worth a look**
+  (possible) findings are both kept; possible ones carry `confidence: "POSSIBLE"`.
+  A verified run cannot continue an unverified one, or the reverse.
+- `--max-used-percent 70` stops before the next group once either Codex usage
+  window reaches 70%, or when a window cannot be read. Continue later with
+  `--continue-from` into a new folder; nothing is replayed.
+
 On Windows, the runner launches native `codex.exe` without a shell. Use
 `--codex C:\path\to\codex.exe` if it is not on PATH. Use a model available to
 your signed-in account. Starting each code group consumes a Codex session;
