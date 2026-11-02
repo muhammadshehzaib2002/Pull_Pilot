@@ -13,8 +13,8 @@ expected targets, up from 6, with no warnings on the 10 fixed controls.
 ULID (validator #1660) and JSON output (fast-json-stringify #899) are now
 confirmed. date-fns #4179 was found and verified, then discarded when evidence
 validation failed the whole review over one context file cited as `head`.
-Commit `c27b9aa` fixes that, and an offline replay confirms the target; a live
-re-run at or after `c27b9aa` is still needed. urllib3 #5126 still omits the
+Commit `c27b9aa` fixes that; a live re-run at `c27b9aa` confirmed the target and
+kept the fixed control silent. urllib3 #5126 still omits the
 credential-on-redirect consequence.
 
 Inputs were rebuilt from pinned public sources. All 20 committed visibility

@@ -50,7 +50,7 @@
   "limits": [
     "Diagnostic reuse of already inspected cases, not an unseen holdout.",
     "Ten pairs from six repositories, one run each; no general accuracy claim.",
-    "The live run used the frozen 7ca709f reviewer; the date-fns recovery at c27b9aa is an offline replay of saved answers, not a new live review."
+    "The main live run used the frozen 7ca709f reviewer; the date-fns pair was re-run live at c27b9aa with the same inputs (3 sessions): the bug was confirmed and the fixed control had no warnings."
   ],
   "cases": [
     {
@@ -172,6 +172,18 @@
         "result": "PRIMARY_TARGET_CONFIRMED",
         "modelCalls": 0,
         "note": "The saved draft and verifier answers confirmed the target; the verifier cited the de-AT context file as head, which 7ca709f rejected for the whole group."
+      },
+      "liveRecheckAtFix": {
+        "commit": "c27b9aa",
+        "ranOn": "2026-11-02",
+        "status": "COMPLETE",
+        "outcome": "PRIMARY_TARGET_CONFIRMED",
+        "modelSessions": 2,
+        "finding": {
+          "filePath": "src/locale/de/_lib/match/index.ts",
+          "lineNumber": 31,
+          "issue": "Parsing Austrian January dates containing “Jänner” now fails: de-AT shares this matcher, and its wide month pattern no longer accepts the previously supported name."
+        }
       }
     },
     {
@@ -309,7 +321,14 @@
       "status": "COMPLETE",
       "confirmedFindings": [],
       "possibleFindings": 0,
-      "followupOutcome": "NO_WARNINGS"
+      "followupOutcome": "NO_WARNINGS",
+      "liveRecheckAtFix": {
+        "commit": "c27b9aa",
+        "ranOn": "2026-11-02",
+        "status": "COMPLETE",
+        "outcome": "NO_WARNINGS",
+        "modelSessions": 1
+      }
     },
     {
       "caseId": "b969054cb402d174",

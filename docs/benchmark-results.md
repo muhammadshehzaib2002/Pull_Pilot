@@ -19,8 +19,8 @@ The audit made no new model calls or accuracy-improvement claim.
   successful pairs. It used the same reviewer (`7ca709f`) and model. The ULID
   and JSON-output targets are now confirmed. The Austrian month bug was found
   and verified, then lost when Pull Pilot rejected the whole review over one
-  mislabelled citation. That is fixed in `c27b9aa`, and an offline replay
-  confirms the bug; a live re-run at the fix is pending. The proxy-redirect
+  mislabelled citation. That is fixed in `c27b9aa`, and a live re-run at the
+  fix confirmed the bug with no warning on its fixed version. The proxy-redirect
   credential risk is still not reported. 19 of 20 reviews completed, with 31
   model sessions. Inputs were rebuilt from pinned public sources, and all 20
   reviewer-visibility records match. Findings were compared with the targets by
@@ -56,7 +56,7 @@ The audit made no new model calls or accuracy-improvement claim.
 
 | Run | What was tested | Result | Model | Report |
 | --- | --- | --- | --- | --- |
-| Missing-code follow-up, run 2026-11-02 | Same 20 cases and unchanged reviewer at `7ca709f`; more connecting code supplied in four bug/fix pairs; inputs rebuilt from pinned sources, all 20 visibility records matched | Strict expected targets: 8 of 10 confirmed (was 6). 1 found and verified, then discarded by whole-review evidence validation (fixed in `c27b9aa`, offline replay confirms it). 1 related only (proxy credential risk). No warnings on 10 fixed controls. 19 of 20 reviews completed; 31 model sessions. AI-assisted target comparison | Codex (`gpt-6.1-sol`) | [follow-up results](../benchmarks/evaluations/paired-context-followup-20261031/README.md) |
+| Missing-code follow-up, run 2026-11-02 | Same 20 cases and unchanged reviewer at `7ca709f`; more connecting code supplied in four bug/fix pairs; inputs rebuilt from pinned sources, all 20 visibility records matched | Strict expected targets: 8 of 10 confirmed (was 6). 1 found and verified, then discarded by whole-review evidence validation (fixed in `c27b9aa`; live re-run at the fix confirms it, fixed control silent). 1 related only (proxy credential risk). No warnings on 10 fixed controls. 19 of 20 reviews completed; 31 model sessions. AI-assisted target comparison | Codex (`gpt-6.1-sol`) | [follow-up results](../benchmarks/evaluations/paired-context-followup-20261031/README.md) |
 | Fresh public-fix paired baseline, 2026-10-31 | Ten locally unused-by-checked-PR-identity merged fixes: ten reverse-fix bug reconstructions and ten forward fixed controls; unchanged reviewer at `7ca709f` | All 20 complete. Eight buggy changes had confirmed supported findings; two only possible. Strict expected consequences: six confirmed, two possible, two not explicitly reported despite related valid findings. No warnings on ten fixed controls. Thirty model sessions; twenty groups replayed offline | Codex (`gpt-6.1-sol`) | [balanced baseline](../benchmarks/evaluations/fresh-pr-pairs-20261031/README.md) |
 | Current-version targeted retest, 2026-10-31 | The exact original Cline nonce-reuse and WaveTerm token-logging PR snapshots; commit `c78059f`, rules on, finding verification on | Both target occurrences reported and confirmed by the product verifier. Four groups completed; seven model sessions; four groups reproduced offline. One observation per case, no general recall or precision claim | Codex (`gpt-6.1-sol`) | [current results](../benchmarks/evaluations/current-version-two-case-20261031/README.md) |
 | Historical missed-reference source audit, 2026-10-31 | 20 unmatched security references from 14 PRs in the older completed-review cohort | Two supported distinct occurrences, two duplicates, eleven non-actionable claims, five unresolved. Zero new model calls. The two supported targets were subsequently detected in the separate current-version retest above | Codex-assisted source assessment | [audit](missed-defect-audit-20261031.md) |

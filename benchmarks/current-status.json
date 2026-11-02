@@ -58,7 +58,6 @@
   ],
   "remainingMeasurement": [
     "Fresh full-cohort recall and reference adjudication beyond this reconstructed ten-pair sample",
-    "A live review of date-fns #4179 at c27b9aa or later; the 2026-11-02 recovery is an offline replay",
     "The urllib3 #5126 credential-on-redirect consequence, still not reported with full connecting code",
     "More unseen defects, clean original PRs and independent human validation",
     "Other configured providers, rollout settings and deployed website behavior"
@@ -217,7 +216,11 @@
         "outcome": "FOUND_AND_VERIFIED_THEN_REVIEW_DISCARDED",
         "baseline": "PRIMARY_TARGET_POSSIBLE",
         "fix": "c27b9aa",
-        "offlineReplayAtFix": "PRIMARY_TARGET_CONFIRMED"
+        "liveRecheckAtFix": {
+          "commit": "c27b9aa",
+          "outcome": "PRIMARY_TARGET_CONFIRMED",
+          "fixedControl": "NO_WARNINGS"
+        }
       },
       {
         "repository": "urllib3/urllib3",

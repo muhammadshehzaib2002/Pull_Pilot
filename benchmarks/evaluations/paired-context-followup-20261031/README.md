@@ -17,7 +17,7 @@ What changed for the four repaired pairs:
 
 - **ULID check (validator #1660).** This was possible before. It is now confirmed, and the review names the exact problem: identifiers whose first character is above 7 overflow 128 bits but are accepted.
 - **JSON output (fast-json-stringify #899).** The review now explains the expected risk: a leftover setting makes a later serializer bypass its schema and return properties the schema would drop.
-- **Austrian month name (date-fns #4179).** The reviewer found the "Jänner" bug and the verifier confirmed it. Pull Pilot then rejected the whole review. The verifier had cited the Austrian locale file, which was shown as surrounding code, but labelled it as the changed version. The tested reviewer treated that as citing code it was never shown. Commit `c27b9aa` fixes this. Replaying the saved answers through the fixed code confirms the bug, with zero new AI calls. A fresh live review at the fixed commit is still pending.
+- **Austrian month name (date-fns #4179).** The reviewer found the "Jänner" bug and the verifier confirmed it. Pull Pilot then rejected the whole review. The verifier had cited the Austrian locale file, which was shown as surrounding code, but labelled it as the changed version. The tested reviewer treated that as citing code it was never shown. Commit `c27b9aa` fixes this. A live re-run at `c27b9aa`, with the same inputs, confirmed the bug and gave no warnings on the fixed version (3 sessions).
 - **Proxy redirect (urllib3 #5126).** Still not caught. The review found real redirect problems: headers stripped on same-origin redirects, a stale Host header, and a crash when headers are `None`. It still did not report the expected risk, which is credentials being kept on a redirect to the proxy origin.
 
 The other six buggy examples were found again, as in the first run.
@@ -62,7 +62,7 @@ The same additions were made to each buggy/fixed pair, which changes 8 review in
 
 - This reused cases we had already inspected. It is not a test of unseen bugs.
 - It covers ten pairs from six repositories, with one run each. It does not support a general accuracy claim.
-- The date-fns recovery is an offline replay at `c27b9aa`, not a new live review.
+- The date-fns pair was re-run live at `c27b9aa`; the other 18 reviews used the frozen `7ca709f` reviewer.
 - The [original results](../fresh-pr-pairs-20261031/README.md) are kept unchanged for comparison.
 
 ## Running it again
