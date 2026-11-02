@@ -30,17 +30,35 @@ describe('versioned review evidence', () => {
     const reference = index.resolve({ ...citation, side: 'head' });
     expect(reference.side).toBe('after'); expect(index.isChanged(reference)).toBe(true);
   });
-  it('does not alias pre-change or unrelated context citations to head source', () => {
+  it('does not alias pre-change, shifted or invented citations to head source', () => {
     const context: ReviewContext = { files: [{ path: 'caller.ts', content: 'call();', reasons: ['caller'], hops: 1 }],
       droppedPaths: [], treeTruncated: false, incomplete: false,
       changedSource: [{ path: 'a.ts', startLine: 70, endLine: 70, totalLines: 100, content: 'handleCallback(token);' }] };
     const index = reviewSourceIndex(diff, context, 60000);
     for (const reference of [
       { path: 'a.ts', side: 'before', lineNumber: 70, text: 'handleCallback(token);' },
-      { path: 'caller.ts', side: 'after', lineNumber: 1, text: 'call();' },
+      { path: 'caller.ts', side: 'before', lineNumber: 1, text: 'call();' },
+      { path: 'caller.ts', side: 'head', lineNumber: 1, text: 'invented();' },
+      { path: 'caller.ts', side: 'head', lineNumber: 2, text: 'call();' },
       { path: 'a.ts', side: 'after', lineNumber: 71, text: 'handleCallback(token);' },
       { path: 'a.ts', side: 'after', lineNumber: 70, text: 'inventedCall();' },
     ]) expect(() => index.resolve(reference)).toThrowError(expect.objectContaining({ validationCode: 'reference-not-supplied' }));
+  });
+  it('resolves a head or after label on an exact context-file line to that unchanged context line', () => {
+    const context: ReviewContext = { files: [{ path: 'caller.ts', content: 'call();', reasons: ['caller'], hops: 1 }],
+      droppedPaths: [], treeTruncated: false, incomplete: false };
+    const index = reviewSourceIndex(diff, context, 60000);
+    for (const side of ['head', 'after']) {
+      const reference = index.resolve({ path: 'caller.ts', side, lineNumber: 1, text: 'call();' });
+      expect(reference).toMatchObject({ path: 'caller.ts', side: 'context', lineNumber: 1 });
+      expect(index.isChanged(reference)).toBe(false);
+    }
+  });
+  it('resolves a context label on an exact head excerpt line without making it a changed line', () => {
+    const context: ReviewContext = { files: [], droppedPaths: [], treeTruncated: false, incomplete: false,
+      changedSource: [{ path: 'a.ts', startLine: 70, endLine: 70, totalLines: 100, content: 'handleCallback(token);' }] };
+    const reference = reviewSourceIndex(diff, context, 60000).resolve({ path: 'a.ts', side: 'context', lineNumber: 70, text: 'handleCallback(token);' });
+    expect(reference).toMatchObject({ path: 'a.ts', side: 'head', lineNumber: 70 });
   });
   it('rejects contradictory head and after source at the same post-change coordinate', () => {
     const context: ReviewContext = { files: [], droppedPaths: [], treeTruncated: false, incomplete: false,

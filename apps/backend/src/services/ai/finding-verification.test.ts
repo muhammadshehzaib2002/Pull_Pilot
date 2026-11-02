@@ -46,7 +46,8 @@ describe('source-backed finding verification', () => {
       references: [{ path: 'caller.ts', side: 'context', lineNumber: 1, text: 'deferCleanupIgnoringError();' }] });
     expect(apply(envelope(rejected))).toMatchObject({ findings: [], report: { rejected: 1, confirmed: 0 } });
     rejected.references[0]!.text = 'inventedCaller();';
-    expect(() => apply(envelope(rejected))).toThrowError(expect.objectContaining({ validationCode: 'reference-not-supplied' }));
+    expect(apply(envelope(rejected))).toMatchObject({ findings: [], possible: [{ issue: finding.issue, confidence: 'POSSIBLE' }],
+      report: { status: 'PARTIAL', rejected: 0, unverifiable: 1 } });
   });
   it('does not silently turn missing evidence into a clean review', () => {
     const result = apply(envelope(decision(finding, { verdict: 'UNVERIFIABLE', reason: 'The registration/caller is not supplied.', references: [] })));
@@ -77,16 +78,39 @@ describe('source-backed finding verification', () => {
     expect(() => apply(envelope(first, first), [finding, other])).toThrow();
     expect(() => apply(envelope({ ...decision(), reason: '' }))).toThrow();
   });
-  it('rejects confirmation based only on unchanged context or on omitted source', () => {
-    expect(() => apply(envelope(decision(finding, { references: [{ path: 'caller.ts', side: 'context', lineNumber: 2, text: 'register(paymentHandler);' }] })))).toThrow();
-    expect(() => apply(envelope(decision(finding, { verdict: 'REJECTED', references: [{ path: 'caller.ts', side: 'context', lineNumber: 2, text: 'register(paymentHandler);' }] })), [finding], context, 0)).toThrow();
-    expect(() => apply(envelope(decision(finding, { references: [{ id: 'e1_' + '0'.repeat(32) }] })))).toThrow();
+  it('downgrades confirmation on unchanged context or omitted source to possible instead of failing the group', () => {
+    const unsupported = [
+      apply(envelope(decision(finding, { references: [{ path: 'caller.ts', side: 'context', lineNumber: 2, text: 'register(paymentHandler);' }] }))),
+      apply(envelope(decision(finding, { verdict: 'REJECTED', references: [{ path: 'caller.ts', side: 'context', lineNumber: 2, text: 'register(paymentHandler);' }] })), [finding], context, 0),
+      apply(envelope(decision(finding, { references: [{ id: 'e1_' + '0'.repeat(32) }] }))),
+    ];
+    for (const result of unsupported) expect(result).toMatchObject({ findings: [], possible: [{ issue: finding.issue, confidence: 'POSSIBLE' }],
+      report: { status: 'PARTIAL', confirmed: 0, rejected: 0, unverifiable: 1 } });
   });
-  it('accepts actually read head source, but rejects contradictory overlapping excerpts', () => {
+  it('keeps the other confirmed findings when one decision cites source that was never supplied', () => {
+    const other = { ...finding, issue: 'A separate real defect.' };
+    const ids = verificationCandidates([finding, other]);
+    const result = apply(envelope({ ...decision(), candidateId: ids[0]!.candidateId },
+      { ...decision(other), candidateId: ids[1]!.candidateId, references: [ref, { path: 'caller.ts', side: 'context', lineNumber: 1, text: 'inventedCaller();' }] }),
+      [finding, other]);
+    expect(result.findings).toEqual([finding]);
+    expect(result.possible).toMatchObject([{ issue: other.issue, confidence: 'POSSIBLE' }]);
+    expect(result.report).toMatchObject({ status: 'PARTIAL', confirmed: 1, unverifiable: 1 });
+  });
+  it('confirms a finding whose context-file citation is labelled head when the text matches exactly', () => {
+    const result = apply(envelope(decision(finding, { references: [ref, { path: 'caller.ts', side: 'head', lineNumber: 2, text: 'register(paymentHandler);' }] })));
+    expect(result).toMatchObject({ findings: [finding], possible: [], report: { status: 'COMPLETE', confirmed: 1 } });
+  });
+  it('still fails the group on a malformed reference rather than guessing', () => {
+    expect(() => apply(envelope(decision(finding, { references: [{ id: 'not-a-reference' }] }))))
+      .toThrowError(expect.objectContaining({ validationCode: 'reference-shape' }));
+  });
+  it('accepts actually read head source, but never rejects on contradictory overlapping excerpts', () => {
     const sources = [{ path: 'caller.ts', side: 'head' as const, startLine: 90, content: 'return observedError;' }];
     const raw = envelope(decision(finding, { verdict: 'REJECTED', references: [{ path: 'caller.ts', side: 'head', lineNumber: 90, text: 'return observedError;' }] }));
     expect(applyFindingVerification(raw, [finding], diff, context, 60000, sources).report.rejected).toBe(1);
-    expect(() => applyFindingVerification(raw, [finding], diff, context, 60000, [...sources, { ...sources[0]!, content: 'return success;' }])).toThrow();
+    expect(applyFindingVerification(raw, [finding], diff, context, 60000, [...sources, { ...sources[0]!, content: 'return success;' }]))
+      .toMatchObject({ possible: [{ issue: finding.issue }], report: { rejected: 0, unverifiable: 1 } });
   });
   it('uses exact IDs regardless of verdict order and never adopts verifier edits to the issue/severity', () => {
     const second = { ...finding, issue: 'Another introduced defect.' };

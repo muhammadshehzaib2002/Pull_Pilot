@@ -8,7 +8,7 @@ import { reviewEvidenceReferences } from './review-evidence-references';
 const invalid = (code: ReviewValidationCode): never => { throw new AiRequestError('ai-invalid-response', 'AI', undefined, code); };
 const key = (path: string, side: string, line: number) => JSON.stringify([path, side, line]);
 // Diff "after" and numbered "head" excerpts describe the same post-change file.
-// Keep before/context namespaces separate and retain the actual supplied side.
+// Index before/context separately; resolve() may alias context to head when the exact text matches.
 const sourceKey = (path: string, side: string, line: number) => key(path, side === 'head' ? 'after' : side, line);
 const hash = (line: string) => createHash('sha256').update(line).digest('hex');
 const safePath = (path: string) => Boolean(path) && path.length <= 1024 && !path.startsWith('/') &&
@@ -61,11 +61,15 @@ export function reviewSourceIndex(diff: string, context: ReviewContext | undefin
     if (typeof r.path !== 'string' || !safePath(r.path) || !Number.isSafeInteger(r.lineNumber) ||
         !['before', 'after', 'head', 'context'].includes(String(r.side)) ||
         typeof r.text !== 'string' || !r.text.trim() || r.text.length > 1024) return invalid('reference-shape');
-    const id = sourceKey(r.path, String(r.side), r.lineNumber as number);
-    if (ambiguous.has(id) || lines.get(id) !== r.text.trim()) return invalid('reference-not-supplied');
+    const requested = sourceKey(r.path, String(r.side), r.lineNumber as number), text = r.text.trim();
+    if (ambiguous.has(requested)) return invalid('reference-not-supplied');
+    // Context files are read at head, so head/after/context labels on an exact line are one file; before stays separate.
+    const keys = r.side === 'before' ? [requested] : [requested, ...['after', 'context'].map(s => sourceKey(r.path as string, s, r.lineNumber as number))];
+    const id = keys.find(k => !ambiguous.has(k) && lines.get(k) === text);
+    if (!id) return invalid('reference-not-supplied');
     const requestedSide = r.side as FindingEvidence['references'][number]['side'];
     const actualSides = suppliedSides.get(id)!;
-    const side = actualSides.has(requestedSide) ? requestedSide : actualSides.has('after') ? 'after' : 'head';
+    const side = actualSides.has(requestedSide) ? requestedSide : actualSides.has('after') ? 'after' : actualSides.has('head') ? 'head' : 'context';
     return { path: r.path, side,
       lineNumber: r.lineNumber as number, sourceLineHash: hash(r.text.trim()) };
   };

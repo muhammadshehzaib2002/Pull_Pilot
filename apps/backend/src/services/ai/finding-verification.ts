@@ -69,6 +69,14 @@ export function verificationRequest(provider: string, original: JsonCompletionRe
 }
 
 const invalid = (): never => { throw new AiRequestError('ai-invalid-response', 'AI', undefined, 'verification-shape'); };
+const UNSUPPORTED_CITATION = 'The verifier cited source that was not supplied or not changed, so this finding could not be decided.';
+/** Returns undefined only for an unsupplied citation; malformed references still fail the group. */
+function resolveSupplied<T>(resolve: () => T): T | undefined {
+  try { return resolve(); } catch (error) {
+    if (error instanceof AiRequestError && error.validationCode === 'reference-not-supplied') return undefined;
+    throw error;
+  }
+}
 
 /** Validate transport, completeness and actual source matches; not a semantic proof. */
 export function applyFindingVerification(raw: unknown, findings: AiSuggestion[], diff: string, context: ReviewContext | undefined,
@@ -100,9 +108,15 @@ export function applyFindingVerification(raw: unknown, findings: AiSuggestion[],
       continue;
     }
     if (!value.references.length || value.references.length > 4) return invalid();
-    const references = value.references.map(source.resolve);
-    if (value.verdict === 'REJECTED') { report.rejected++; continue; }
-    if (!references.some(source.isChanged)) return invalid();
+    // Unsupported proof downgrades only this candidate to possible; it can neither confirm, reject nor fail the group.
+    const cited = value.references;
+    const references = resolveSupplied(() => cited.map(source.resolve));
+    if (references && value.verdict === 'REJECTED') { report.rejected++; continue; }
+    if (!references || !references.some(source.isChanged)) {
+      report.unverifiable++; report.status = 'PARTIAL';
+      possible.set(value.candidateId, { ...byId.get(value.candidateId)!, confidence: 'POSSIBLE', uncertainty: UNSUPPORTED_CITATION });
+      continue;
+    }
     const finding = byId.get(value.candidateId)!;
     if (value.remedy === 'BEHAVIOR_ONLY') {
       if (typeof value.suggestion !== 'string' || !value.suggestion.trim() || value.suggestion.length > 600 ||

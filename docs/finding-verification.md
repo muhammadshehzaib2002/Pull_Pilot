@@ -28,9 +28,14 @@ This is a model cross-check, not independent adjudication or executable proof.
   original evidence. Missing, duplicate and foreign decisions fail validation.
 - Confirmation and rejection require exact references to source actually shown.
   Confirmations need a changed-line reference. Rejections may use an unchanged
-  caller or contract that contradicts the claim. Unknown IDs, wrong coordinates,
-  omitted lines and conflicting excerpts fail validation. Matching source is
-  necessary but does not prove the model's inference is correct.
+  caller or contract that contradicts the claim. If a decision cites an unknown ID,
+  wrong coordinates, omitted lines or conflicting excerpts, or a confirmation cites
+  no changed line, only that candidate becomes **worth a look**. The other
+  decisions in the group still count. Malformed references still fail the group.
+  A head, after or context label on a post-change line is accepted when the text
+  matches that exact line, because context files are read at head. Pre-change
+  (`before`) citations never alias. Matching source is necessary but does not
+  prove the model's inference is correct.
 - Unsupported or unsafe fix advice can be replaced with a bounded description of
   behavior to restore. The defect's identity, severity and source evidence remain;
   the old fix-preservation explanation is replaced. The replacement is manual
