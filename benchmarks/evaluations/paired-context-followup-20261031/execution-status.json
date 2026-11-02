@@ -1,8 +1,28 @@
 {
-  "status": "NOT_STARTED_ALLOWANCE_BUFFER",
-  "modelCalls": 0,
-  "checkedAt": "2026-10-30T23:07:44.234Z",
-  "planSha256": "c676e0d1545451aee10213c49fd504dc7107c52b1edc87d1386ef9a4c1af2f5c",
+  "status": "COMPLETE_WITH_ONE_FAILED_REVIEW",
+  "ranOn": "2026-11-02",
+  "modelSessions": 31,
+  "completedReviews": 19,
   "plannedReviews": 20,
-  "note": "At least one subscription window reached the preset 80 percent stop threshold. No model request was started; no API fallback."
+  "failedReview": {
+    "repository": "date-fns/date-fns",
+    "number": 4179,
+    "variant": "bug",
+    "reason": "ai-invalid-response",
+    "validationCode": "reference-not-supplied"
+  },
+  "transientStops": [
+    {
+      "reason": "CODEX_REQUEST_FAILED",
+      "modelUsage": 0,
+      "handling": "Remaining 12 unstarted reviews ran as a second batch with identical inputs."
+    }
+  ],
+  "previousAttempt": {
+    "status": "NOT_STARTED_ALLOWANCE_BUFFER",
+    "checkedAt": "2026-10-30T23:07:44.234Z",
+    "modelCalls": 0
+  },
+  "results": "results.json",
+  "apiKeyFallback": false
 }

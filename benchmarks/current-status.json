@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedOn": "2026-10-31",
+  "updatedOn": "2026-11-02",
   "purpose": "Latest evidence for tracked review-capability benchmark cases; read alongside historical reports.",
   "latestTargetedRetest": {
     "status": "COMPLETE",
@@ -58,7 +58,8 @@
   ],
   "remainingMeasurement": [
     "Fresh full-cohort recall and reference adjudication beyond this reconstructed ten-pair sample",
-    "Benchmark input-context fidelity for unresolved candidates; test separately without overwriting frozen outcomes",
+    "A live review of date-fns #4179 at c27b9aa or later; the 2026-11-02 recovery is an offline replay",
+    "The urllib3 #5126 credential-on-redirect consequence, still not reported with full connecting code",
     "More unseen defects, clean original PRs and independent human validation",
     "Other configured providers, rollout settings and deployed website behavior"
   ],
@@ -175,41 +176,58 @@
     ]
   },
   "latestContextFollowup": {
-    "status": "NOT_STARTED_ALLOWANCE_BUFFER",
+    "status": "COMPLETE_WITH_ONE_FAILED_REVIEW",
+    "ranOn": "2026-11-02",
     "report": "benchmarks/evaluations/paired-context-followup-20261031/README.md",
+    "results": "benchmarks/evaluations/paired-context-followup-20261031/results.json",
     "protocol": "benchmarks/evaluations/paired-context-followup-20261031/protocol.json",
-    "planSha256": "c676e0d1545451aee10213c49fd504dc7107c52b1edc87d1386ef9a4c1af2f5c",
     "testedCommit": "7ca709f719556f24ca0f2cd2ee3e5d6e2c00ab13",
     "implementationSha256": "0c486dc34c6586a727538be988baa11fdaafac42548ead7c88d58291879e991d",
     "model": "gpt-6.1-sol",
+    "reasoningEffort": "medium",
     "plannedReviews": 20,
-    "completedReviews": 0,
-    "newModelCalls": 0,
-    "changedContexts": 8,
-    "unchangedContexts": 12,
+    "completedReviews": 19,
+    "modelSessions": 31,
+    "inputsRebuiltFromPinnedSources": true,
+    "reviewerVisibilityRecordsMatched": 20,
     "requiredSourceChecksPassed": 28,
-    "oldAnswerGroupsCompatible": 20,
+    "strictPrimaryTargetsConfirmed": 8,
+    "baselineStrictPrimaryTargetsConfirmed": 6,
+    "foundAndVerifiedThenDiscarded": 1,
+    "relatedOnlyConsequenceNotExplicit": 1,
+    "fixedControlsWithWarnings": 0,
     "reviewerChanged": false,
     "promptsChanged": false,
-    "improvementMeasured": false,
-    "pendingPairs": [
+    "pairs": [
       {
         "repository": "go-playground/validator",
-        "number": 1660
-      },
-      {
-        "repository": "date-fns/date-fns",
-        "number": 4179
+        "number": 1660,
+        "outcome": "PRIMARY_TARGET_CONFIRMED",
+        "baseline": "PRIMARY_TARGET_POSSIBLE"
       },
       {
         "repository": "fastify/fast-json-stringify",
-        "number": 899
+        "number": 899,
+        "outcome": "PRIMARY_TARGET_CONFIRMED",
+        "baseline": "CONSEQUENCE_NOT_EXPLICIT"
+      },
+      {
+        "repository": "date-fns/date-fns",
+        "number": 4179,
+        "outcome": "FOUND_AND_VERIFIED_THEN_REVIEW_DISCARDED",
+        "baseline": "PRIMARY_TARGET_POSSIBLE",
+        "fix": "c27b9aa",
+        "offlineReplayAtFix": "PRIMARY_TARGET_CONFIRMED"
       },
       {
         "repository": "urllib3/urllib3",
-        "number": 5126
+        "number": 5126,
+        "outcome": "RELATED_FINDINGS_ONLY_CONSEQUENCE_NOT_EXPLICIT",
+        "baseline": "CONSEQUENCE_NOT_EXPLICIT",
+        "reopenWhen": "A live review reports credentials kept on a redirect to the proxy origin."
       }
     ],
-    "reason": "Subscription usage check reached the existing 80 percent stop threshold before inference. Full source-context comparison prepared; no detection gaps marked resolved."
+    "assessment": "AI-assisted comparison with predeclared targets; per-finding source inspection and independent human review pending.",
+    "reason": "Supplying the connecting code turned both possible-only targets into confirmed detections and one related-only result into an explicit consequence, with no fixed-control warnings. One confirmed detection was lost to whole-group evidence validation; fixed in c27b9aa."
   }
 }

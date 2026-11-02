@@ -1,23 +1,30 @@
-# AACR benchmark handoff — updated 2026-10-31
+# AACR benchmark handoff — updated 2026-11-02
 
 Read this before continuing the benchmark. No model calls are needed to inspect
 the saved state or regenerate its report.
 
-## Prepared missing-code follow-up: live reviews pending (2026-10-31)
+## Latest: missing-code follow-up completed (2026-11-02)
 
-Read the [plain-language follow-up](../evaluations/paired-context-followup-20261031/README.md)
-before reopening the four partly successful paired-baseline cases. Connecting
-code is now supplied to both versions of those four pairs. All 28 rendered-source
-checks passed and all 20 old answer groups remain compatible. This is offline
-input validation, not a new detection result. The live runner stopped before
-inference at the existing 80% subscription threshold; zero new AI calls were
-made. The same 20-review comparison is prepared with unchanged reviewer,
-prompts and model. New findings still need source assessment after execution.
-Do not mark any pending target resolved. Keep the original baseline and the
-Cline/WaveTerm detections unchanged. The protocol and runnable command are in
-the follow-up report; private inputs are required.
+Read the [follow-up results](../evaluations/paired-context-followup-20261031/README.md)
+and [per-case results](../evaluations/paired-context-followup-20261031/results.json)
+before reopening any paired-baseline case. With connecting code supplied, the
+unchanged reviewer at `7ca709f` (`gpt-6.1-sol`, medium) confirmed 8 of 10 strict
+expected targets, up from 6, with no warnings on the 10 fixed controls.
+ULID (validator #1660) and JSON output (fast-json-stringify #899) are now
+confirmed. date-fns #4179 was found and verified, then discarded when evidence
+validation failed the whole review over one context file cited as `head`.
+Commit `c27b9aa` fixes that, and an offline replay confirms the target; a live
+re-run at or after `c27b9aa` is still needed. urllib3 #5126 still omits the
+credential-on-redirect consequence.
 
-## Latest: separate 20-change public-fix paired baseline (2026-10-31)
+Inputs were rebuilt from pinned public sources. All 20 committed visibility
+records match, but per-case input hashes differ because of one equal-length
+context label. The run had two batches, because a zero-usage Codex request
+failure stopped the first; no review was repeated. Findings were compared with
+the targets with AI assistance. Per-finding source inspection is pending. Keep
+the original baseline and the Cline/WaveTerm detections unchanged.
+
+## Separate 20-change public-fix paired baseline (2026-10-31)
 
 The unchanged reviewer at `7ca709f`, with `gpt-6.1-sol`, reviewed ten new public
 fix pairs: ten reverse-fix regressions and ten forward fixed controls. All twenty

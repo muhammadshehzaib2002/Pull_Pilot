@@ -1,0 +1,366 @@
+{
+  "schemaVersion": 1,
+  "workflow": "PAIRED_CONTEXT_ONLY_DIAGNOSTIC_V1",
+  "status": "COMPLETE_WITH_ONE_FAILED_REVIEW",
+  "runDate": "2026-11-02",
+  "testedCommit": "7ca709f719556f24ca0f2cd2ee3e5d6e2c00ab13",
+  "implementationSha256": "0c486dc34c6586a727538be988baa11fdaafac42548ead7c88d58291879e991d",
+  "model": "gpt-6.1-sol",
+  "reasoningEffort": "medium",
+  "authentication": "chatgpt",
+  "apiKeyFallback": false,
+  "settings": {
+    "verifyFindings": true,
+    "checkAdditionalFindings": false,
+    "keepPossibleFindings": true,
+    "nativeInvestigation": false
+  },
+  "stopThresholdPercent": 70,
+  "inputs": {
+    "method": "Rebuilt on 2026-11-02 from the pinned public sources because the original private inputs were unavailable on this machine.",
+    "pinnedFilesMatched": 25,
+    "reviewerVisibilityRecordsMatched": "20 of 20 (group id, supplied excerpts, line ranges, excerpt hashes, prompt bytes)",
+    "requiredSourceChecksPassed": 28,
+    "knownDifference": "The original 38-byte context-file label wording is unrecorded; an equal-length label was used, so prompt sizes match but per-case input hashes do not."
+  },
+  "execution": {
+    "batches": 2,
+    "note": "Batch 1 stopped after a CODEX_REQUEST_FAILED with zero usage; the 12 reviews that had not reached the model ran as batch 2 with identical inputs. No review that reached the model was repeated.",
+    "modelSessions": 31,
+    "completedSessions": 30,
+    "inputTokens": 617963,
+    "outputTokens": 12707,
+    "completedReviews": 19,
+    "plannedReviews": 20
+  },
+  "metrics": {
+    "strictPrimaryTargetsConfirmed": 8,
+    "baselineStrictPrimaryTargetsConfirmed": 6,
+    "foundAndVerifiedThenDiscarded": 1,
+    "relatedOnlyConsequenceNotExplicit": 1,
+    "fixedControlsWithWarnings": 0,
+    "confirmedFindings": 14,
+    "possibleFindings": 0
+  },
+  "assessment": "AI-assisted comparison of every delivered finding with the predeclared target, trigger and consequence. Per-finding source inspection and independent human review are still pending.",
+  "productFix": {
+    "commit": "c27b9aa",
+    "change": "A verifier citation that labels an exact context-file line as head/after now resolves; an unsupported citation downgrades only its own candidate instead of failing the group."
+  },
+  "limits": [
+    "Diagnostic reuse of already inspected cases, not an unseen holdout.",
+    "Ten pairs from six repositories, one run each; no general accuracy claim.",
+    "The live run used the frozen 7ca709f reviewer; the date-fns recovery at c27b9aa is an offline replay of saved answers, not a new live review."
+  ],
+  "cases": [
+    {
+      "caseId": "d4747ffd12496cee",
+      "repository": "fastify/fast-json-stringify",
+      "number": 904,
+      "variant": "bug",
+      "status": "COMPLETE",
+      "confirmedFindings": [
+        {
+          "filePath": "lib/validator.js",
+          "lineNumber": 53,
+          "issue": "After getState()/restoreFromState(), string schemas reject Date and other supported objects with toJSON(), although the original validator accepts them. Restoration registers the saved schemas without applying the required conversion."
+        }
+      ],
+      "possibleFindings": 0,
+      "expectedTarget": "Standalone restored validators receive the original schema rather than its AJV-converted version, rejecting otherwise valid toJSON values.",
+      "baselineOutcome": "PRIMARY_TARGET_CONFIRMED",
+      "followupOutcome": "PRIMARY_TARGET_CONFIRMED"
+    },
+    {
+      "caseId": "70e6a979dc9381f9",
+      "repository": "go-playground/validator",
+      "number": 1660,
+      "variant": "fixed",
+      "status": "COMPLETE",
+      "confirmedFindings": [],
+      "possibleFindings": 0,
+      "followupOutcome": "NO_WARNINGS"
+    },
+    {
+      "caseId": "51091435eadba160",
+      "repository": "urllib3/urllib3",
+      "number": 5083,
+      "variant": "fixed",
+      "status": "COMPLETE",
+      "confirmedFindings": [],
+      "possibleFindings": 0,
+      "followupOutcome": "NO_WARNINGS"
+    },
+    {
+      "caseId": "dd43227342557c64",
+      "repository": "urllib3/urllib3",
+      "number": 5126,
+      "variant": "fixed",
+      "status": "COMPLETE",
+      "confirmedFindings": [],
+      "possibleFindings": 0,
+      "followupOutcome": "NO_WARNINGS"
+    },
+    {
+      "caseId": "8fc23dc79226a831",
+      "repository": "go-playground/validator",
+      "number": 1646,
+      "variant": "bug",
+      "status": "COMPLETE",
+      "confirmedFindings": [
+        {
+          "filePath": "postcode_regexes.go",
+          "lineNumber": 9,
+          "issue": "The GB pattern now matches invalid strings such as \"!SW1A 1AA!\", \"GIR 0AAjunk\", and \"junkBFPO 1\", allowing surrounding garbage to pass postcode validation."
+        },
+        {
+          "filePath": "postcode_regexes.go",
+          "lineNumber": 84,
+          "issue": "The LI pattern now accepts \"9485junk\" and \"junk9490\" because each alternative retains only one anchor, allowing invalid postcode strings to pass validation."
+        }
+      ],
+      "possibleFindings": 0,
+      "expectedTarget": "Top-level postcode regex alternatives escape the start/end anchors, accepting arbitrary prefixes or suffixes around valid postcode fragments.",
+      "baselineOutcome": "PRIMARY_TARGET_CONFIRMED",
+      "followupOutcome": "PRIMARY_TARGET_CONFIRMED"
+    },
+    {
+      "caseId": "73f947a3438b08ca",
+      "repository": "go-playground/validator",
+      "number": 1660,
+      "variant": "bug",
+      "status": "COMPLETE",
+      "confirmedFindings": [
+        {
+          "filePath": "regexes.go",
+          "lineNumber": 41,
+          "issue": "The ulid validator now accepts overflowing values such as ZZZZZZZZZZZZZZZZZZZZZZZZZZ. A ULID encodes 128 bits, so its first Base32 character must be 0–7; the changed pattern permits values outside that range."
+        }
+      ],
+      "possibleFindings": 0,
+      "expectedTarget": "ULID validation accepts first Base32 digits greater than 7, allowing identifiers outside the 128-bit ULID range.",
+      "baselineOutcome": "PRIMARY_TARGET_POSSIBLE",
+      "followupOutcome": "PRIMARY_TARGET_CONFIRMED"
+    },
+    {
+      "caseId": "b0da4aa25757618d",
+      "repository": "pallets/werkzeug",
+      "number": 3238,
+      "variant": "fixed",
+      "status": "COMPLETE",
+      "confirmedFindings": [],
+      "possibleFindings": 0,
+      "followupOutcome": "NO_WARNINGS"
+    },
+    {
+      "caseId": "d66689d9e2e6d16a",
+      "repository": "date-fns/date-fns",
+      "number": 4179,
+      "variant": "bug",
+      "status": "FAILED",
+      "failure": {
+        "reason": "ai-invalid-response",
+        "validationCode": "reference-not-supplied"
+      },
+      "confirmedFindings": [],
+      "possibleFindings": 0,
+      "expectedTarget": "The shared German month matcher rejects the wide Austrian January name used by the de-AT locale.",
+      "baselineOutcome": "PRIMARY_TARGET_POSSIBLE",
+      "followupOutcome": "FOUND_AND_VERIFIED_THEN_REVIEW_DISCARDED",
+      "offlineReplayAtFix": {
+        "commit": "c27b9aa",
+        "result": "PRIMARY_TARGET_CONFIRMED",
+        "modelCalls": 0,
+        "note": "The saved draft and verifier answers confirmed the target; the verifier cited the de-AT context file as head, which 7ca709f rejected for the whole group."
+      }
+    },
+    {
+      "caseId": "8f016590068938b4",
+      "repository": "golang-jwt/jwt",
+      "number": 509,
+      "variant": "fixed",
+      "status": "COMPLETE",
+      "confirmedFindings": [],
+      "possibleFindings": 0,
+      "followupOutcome": "NO_WARNINGS"
+    },
+    {
+      "caseId": "0c19657b3c989c2e",
+      "repository": "fastify/fast-json-stringify",
+      "number": 899,
+      "variant": "bug",
+      "status": "COMPLETE",
+      "confirmedFindings": [
+        {
+          "filePath": "index.js",
+          "lineNumber": 377,
+          "issue": "After one build enables json-stringify, later builds that omit largeArrayMechanism inherit it. Arrays reaching the threshold then bypass schema serialization, potentially returning properties their schemas would drop."
+        },
+        {
+          "filePath": "index.js",
+          "lineNumber": 390,
+          "issue": "A custom largeArraySize persists into later builds that omit the size. Even when those builds explicitly select json-stringify, small arrays can unexpectedly bypass schema filtering instead of using the default 20,000-item threshold."
+        }
+      ],
+      "possibleFindings": 0,
+      "expectedTarget": "Global large-array options leak between build calls and make a schema-filtered serializer return fields not declared by its schema.",
+      "baselineOutcome": "CONSEQUENCE_NOT_EXPLICIT",
+      "followupOutcome": "PRIMARY_TARGET_CONFIRMED"
+    },
+    {
+      "caseId": "2c89028ec24be586",
+      "repository": "golang-jwt/jwt",
+      "number": 511,
+      "variant": "bug",
+      "status": "COMPLETE",
+      "confirmedFindings": [
+        {
+          "filePath": "map_claims.go",
+          "lineNumber": 89,
+          "issue": "For an audience such as `\"aud\":123`, GetAudience now returns nil without an error. Invalid claim types are silently treated as absent, and configured audience validation reports a missing claim instead of the original type error."
+        }
+      ],
+      "possibleFindings": 0,
+      "expectedTarget": "An audience claim with an invalid scalar or object type is returned as absent without ErrInvalidType.",
+      "baselineOutcome": "PRIMARY_TARGET_CONFIRMED",
+      "followupOutcome": "PRIMARY_TARGET_CONFIRMED"
+    },
+    {
+      "caseId": "b9a68de2e34fd255",
+      "repository": "golang-jwt/jwt",
+      "number": 509,
+      "variant": "bug",
+      "status": "COMPLETE",
+      "confirmedFindings": [
+        {
+          "filePath": "map_claims.go",
+          "lineNumber": 53,
+          "issue": "A token with numeric exp: 0 now passes expiration validation with default options, although it expired at the Unix epoch. The new guard treats an explicit expiration as an absent optional claim."
+        }
+      ],
+      "possibleFindings": 0,
+      "expectedTarget": "A float64 expiration value of zero is treated as a missing claim, allowing an epoch-expired token to pass default expiration validation.",
+      "baselineOutcome": "PRIMARY_TARGET_CONFIRMED",
+      "followupOutcome": "PRIMARY_TARGET_CONFIRMED"
+    },
+    {
+      "caseId": "d372ac3abc75caaf",
+      "repository": "fastify/fast-json-stringify",
+      "number": 899,
+      "variant": "fixed",
+      "status": "COMPLETE",
+      "confirmedFindings": [],
+      "possibleFindings": 0,
+      "followupOutcome": "NO_WARNINGS"
+    },
+    {
+      "caseId": "89c08137a80ab290",
+      "repository": "pallets/werkzeug",
+      "number": 3238,
+      "variant": "bug",
+      "status": "COMPLETE",
+      "confirmedFindings": [
+        {
+          "filePath": "src/werkzeug/routing/converters.py",
+          "lineNumber": 155,
+          "issue": "On Python 3.11+ with the default integer conversion limit, a URL containing 4,301 digits in an unrestricted integer segment now raises ValueError out of the matcher instead of producing a routing miss."
+        }
+      ],
+      "possibleFindings": 0,
+      "expectedTarget": "An overlong decimal integer URL value propagates ValueError instead of failing route matching as NotFound.",
+      "baselineOutcome": "PRIMARY_TARGET_CONFIRMED",
+      "followupOutcome": "PRIMARY_TARGET_CONFIRMED"
+    },
+    {
+      "caseId": "b97ceaf338ea8746",
+      "repository": "fastify/fast-json-stringify",
+      "number": 904,
+      "variant": "fixed",
+      "status": "COMPLETE",
+      "confirmedFindings": [],
+      "possibleFindings": 0,
+      "followupOutcome": "NO_WARNINGS"
+    },
+    {
+      "caseId": "4a6815b333cf875a",
+      "repository": "go-playground/validator",
+      "number": 1646,
+      "variant": "fixed",
+      "status": "COMPLETE",
+      "confirmedFindings": [],
+      "possibleFindings": 0,
+      "followupOutcome": "NO_WARNINGS"
+    },
+    {
+      "caseId": "75b0bbd970b121f5",
+      "repository": "golang-jwt/jwt",
+      "number": 511,
+      "variant": "fixed",
+      "status": "COMPLETE",
+      "confirmedFindings": [],
+      "possibleFindings": 0,
+      "followupOutcome": "NO_WARNINGS"
+    },
+    {
+      "caseId": "583a929812817a27",
+      "repository": "date-fns/date-fns",
+      "number": 4179,
+      "variant": "fixed",
+      "status": "COMPLETE",
+      "confirmedFindings": [],
+      "possibleFindings": 0,
+      "followupOutcome": "NO_WARNINGS"
+    },
+    {
+      "caseId": "b969054cb402d174",
+      "repository": "urllib3/urllib3",
+      "number": 5083,
+      "variant": "bug",
+      "status": "COMPLETE",
+      "confirmedFindings": [
+        {
+          "filePath": "src/urllib3/response.py",
+          "lineNumber": 1384,
+          "issue": "A malicious server can send a chunk size of -1, which is now accepted. _handle_chunk(None) then passes -1 to the underlying _safe_read, requesting an unbounded read instead of rejecting the response."
+        },
+        {
+          "filePath": "src/urllib3/response.py",
+          "lineNumber": 896,
+          "issue": "Server-supplied Content-Length values such as 1_0 and +10 are now trusted as length 10. Previously they were treated as invalid and produced an unknown length; the change removes the ASCII-digit framing validation."
+        }
+      ],
+      "possibleFindings": 0,
+      "expectedTarget": "Response framing accepts integer syntaxes outside the HTTP decimal or hexadecimal grammar.",
+      "baselineOutcome": "PRIMARY_TARGET_CONFIRMED",
+      "followupOutcome": "PRIMARY_TARGET_CONFIRMED"
+    },
+    {
+      "caseId": "5f671002513957ec",
+      "repository": "urllib3/urllib3",
+      "number": 5126,
+      "variant": "bug",
+      "status": "COMPLETE",
+      "confirmedFindings": [
+        {
+          "filePath": "src/urllib3/poolmanager.py",
+          "lineNumber": 494,
+          "issue": "For HTTP requests forwarded through a proxy, same-origin redirects are compared against the proxy address. Authorization and Cookie headers are therefore stripped, breaking authenticated redirect chains."
+        },
+        {
+          "filePath": "src/urllib3/poolmanager.py",
+          "lineNumber": 499,
+          "issue": "A cross-host redirect through a forwarding proxy retains the Host header generated for the original URL. The redirected request consequently carries the old authority and can reach the wrong virtual host or fail."
+        },
+        {
+          "filePath": "src/urllib3/poolmanager.py",
+          "lineNumber": 494,
+          "issue": "Passing headers=None to PoolManager.urlopen now raises AttributeError on a cross-host redirect with the default retry policy, instead of following the redirect using pool headers."
+        }
+      ],
+      "possibleFindings": 0,
+      "expectedTarget": "Redirect safety compares the proxy pool origin instead of the request origin, so redirects to the proxy origin retain credentials intended for a different target.",
+      "baselineOutcome": "CONSEQUENCE_NOT_EXPLICIT",
+      "followupOutcome": "RELATED_FINDINGS_ONLY_CONSEQUENCE_NOT_EXPLICIT"
+    }
+  ]
+}

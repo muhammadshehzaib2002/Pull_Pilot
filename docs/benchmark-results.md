@@ -14,14 +14,19 @@ The audit made no new model calls or accuracy-improvement claim.
 
 ## Headline
 
-- **Missing-code follow-up prepared; new AI reviews have not run.** We added
-  connecting code to the four partly successful bug/fix pairs and prepared all
-  20 reviews with the same model and reviewer. All 28 checks of required code
-  visibility passed, and the 20 old saved review groups still validate with the
-  new inputs. The subscription usage check stopped execution before the first
-  model request at the preset 80% threshold. No new detection score or reviewer
-  improvement is claimed. See the [follow-up status and next steps](../benchmarks/evaluations/paired-context-followup-20261031/README.md).
-- **Latest balanced baseline: 20 completed reviews, no warnings on ten fixed
+- **Latest: with the missing code supplied, 8 of 10 expected bugs were found, up from 6, and there were still no warnings on the 10 fixed controls.**
+  The 2 November run supplied the connecting code to the four partly
+  successful pairs. It used the same reviewer (`7ca709f`) and model. The ULID
+  and JSON-output targets are now confirmed. The Austrian month bug was found
+  and verified, then lost when Pull Pilot rejected the whole review over one
+  mislabelled citation. That is fixed in `c27b9aa`, and an offline replay
+  confirms the bug; a live re-run at the fix is pending. The proxy-redirect
+  credential risk is still not reported. 19 of 20 reviews completed, with 31
+  model sessions. Inputs were rebuilt from pinned public sources, and all 20
+  reviewer-visibility records match. Findings were compared with the targets by
+  an AI and have not been source-checked one by one. See the
+  [follow-up results](../benchmarks/evaluations/paired-context-followup-20261031/README.md).
+- **Balanced baseline (31 Oct), before the follow-up: 20 completed reviews, no warnings on ten fixed
   controls.** On ten new-to-the-checked-local-inventory public-fix pairs, eight
   bug reconstructions produced confirmed valid findings and two produced only
   possible findings. Strict matching confirmed six expected target consequences;
@@ -51,7 +56,7 @@ The audit made no new model calls or accuracy-improvement claim.
 
 | Run | What was tested | Result | Model | Report |
 | --- | --- | --- | --- | --- |
-| Missing-code follow-up, prepared 2026-10-31 | Same 20 cases and unchanged reviewer at `7ca709f`; more connecting code supplied in four bug/fix pairs | Live run not started: usage stop threshold reached. Zero new model calls. All 28 source-visibility checks passed; all 20 old answer groups remain compatible. Original scores unchanged | Planned Codex (`gpt-6.1-sol`) | [pending follow-up](../benchmarks/evaluations/paired-context-followup-20261031/README.md) |
+| Missing-code follow-up, run 2026-11-02 | Same 20 cases and unchanged reviewer at `7ca709f`; more connecting code supplied in four bug/fix pairs; inputs rebuilt from pinned sources, all 20 visibility records matched | Strict expected targets: 8 of 10 confirmed (was 6). 1 found and verified, then discarded by whole-review evidence validation (fixed in `c27b9aa`, offline replay confirms it). 1 related only (proxy credential risk). No warnings on 10 fixed controls. 19 of 20 reviews completed; 31 model sessions. AI-assisted target comparison | Codex (`gpt-6.1-sol`) | [follow-up results](../benchmarks/evaluations/paired-context-followup-20261031/README.md) |
 | Fresh public-fix paired baseline, 2026-10-31 | Ten locally unused-by-checked-PR-identity merged fixes: ten reverse-fix bug reconstructions and ten forward fixed controls; unchanged reviewer at `7ca709f` | All 20 complete. Eight buggy changes had confirmed supported findings; two only possible. Strict expected consequences: six confirmed, two possible, two not explicitly reported despite related valid findings. No warnings on ten fixed controls. Thirty model sessions; twenty groups replayed offline | Codex (`gpt-6.1-sol`) | [balanced baseline](../benchmarks/evaluations/fresh-pr-pairs-20261031/README.md) |
 | Current-version targeted retest, 2026-10-31 | The exact original Cline nonce-reuse and WaveTerm token-logging PR snapshots; commit `c78059f`, rules on, finding verification on | Both target occurrences reported and confirmed by the product verifier. Four groups completed; seven model sessions; four groups reproduced offline. One observation per case, no general recall or precision claim | Codex (`gpt-6.1-sol`) | [current results](../benchmarks/evaluations/current-version-two-case-20261031/README.md) |
 | Historical missed-reference source audit, 2026-10-31 | 20 unmatched security references from 14 PRs in the older completed-review cohort | Two supported distinct occurrences, two duplicates, eleven non-actionable claims, five unresolved. Zero new model calls. The two supported targets were subsequently detected in the separate current-version retest above | Codex-assisted source assessment | [audit](missed-defect-audit-20261031.md) |

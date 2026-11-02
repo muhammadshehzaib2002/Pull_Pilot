@@ -3,10 +3,12 @@
 For every recorded result on one page, see [benchmark results](../docs/benchmark-results.md).
 
 The [missing-code follow-up](evaluations/paired-context-followup-20261031/README.md)
-adds connecting source to four existing bug/fix pairs and prepares the same 20
-reviews. All 28 source-visibility checks passed. New AI reviews have not started:
-the subscription reached the preset usage threshold. The old scores remain
-unchanged; no reviewer improvement has been measured.
+ran on 2026-11-02. It adds connecting source to four existing bug/fix pairs. The
+unchanged reviewer confirmed 8 of 10 expected targets, up from 6, with no
+warnings on the 10 fixed controls. One more target was verified but lost to
+whole-review evidence validation, which is fixed in `c27b9aa`. The proxy-redirect
+credential consequence is still not reported. The original baseline scores are
+kept unchanged.
 
 The [2026-10-31 paired baseline](evaluations/fresh-pr-pairs-20261031/README.md)
 completed ten reverse-fix bug reconstructions and ten fixed controls from newly
