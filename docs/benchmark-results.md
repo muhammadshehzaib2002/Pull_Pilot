@@ -14,7 +14,12 @@ The audit made no new model calls or accuracy-improvement claim.
 
 ## Headline
 
-- **Latest: with the missing code supplied, 8 of 10 expected bugs were found, up from 6, and there were still no warnings on the 10 fixed controls.**
+- **Latest: on the same Alibaba pull requests, today's Pull Pilot pointed at almost twice as many known bugs as on 28 October.**
+  It located 30 of 193, up from 17, and 6 of 21 security bugs, up from 2. These
+  are the 52 pull requests both runs completed, scored by location (same file,
+  within 3 lines), with no AI judging. The run is partial: 75 of 106 attempted
+  before the usage stop. See the [re-check](../benchmarks/evaluations/aacr-recheck-20261102/README.md).
+- **With the missing code supplied (2 Nov), 8 of 10 expected bugs were found, up from 6, and there were still no warnings on the 10 fixed controls.**
   The 2 November run supplied the connecting code to the four partly
   successful pairs. It used the same reviewer (`7ca709f`) and model. The ULID
   and JSON-output targets are now confirmed. The Austrian month bug was found
@@ -56,6 +61,7 @@ The audit made no new model calls or accuracy-improvement claim.
 
 | Run | What was tested | Result | Model | Report |
 | --- | --- | --- | --- | --- |
+| Alibaba AACR re-check, 2026-11-02 | Same 106 PRs as 2026-10-28; reviewer `c27b9aa` with finding verification on; 75 attempted, 71 completed before the usage stop | On the 52 PRs both runs completed, location-matched real defects 30/193 (15.5%) vs 17/193 (8.8%); security 6/21 vs 2/21; silent reviews 24 vs 26. All 71 completed: 49/296 defects, 11/29 security. Model-free location proxy; no AI or human judging | Codex (`gpt-6.1-sol`) | [re-check](../benchmarks/evaluations/aacr-recheck-20261102/README.md) |
 | Missing-code follow-up, run 2026-11-02 | Same 20 cases and unchanged reviewer at `7ca709f`; more connecting code supplied in four bug/fix pairs; inputs rebuilt from pinned sources, all 20 visibility records matched | Strict expected targets: 8 of 10 confirmed (was 6). 1 found and verified, then discarded by whole-review evidence validation (fixed in `c27b9aa`; live re-run at the fix confirms it, fixed control silent). 1 related only (proxy credential risk). No warnings on 10 fixed controls. 19 of 20 reviews completed; 31 model sessions. AI-assisted target comparison | Codex (`gpt-6.1-sol`) | [follow-up results](../benchmarks/evaluations/paired-context-followup-20261031/README.md) |
 | Fresh public-fix paired baseline, 2026-10-31 | Ten locally unused-by-checked-PR-identity merged fixes: ten reverse-fix bug reconstructions and ten forward fixed controls; unchanged reviewer at `7ca709f` | All 20 complete. Eight buggy changes had confirmed supported findings; two only possible. Strict expected consequences: six confirmed, two possible, two not explicitly reported despite related valid findings. No warnings on ten fixed controls. Thirty model sessions; twenty groups replayed offline | Codex (`gpt-6.1-sol`) | [balanced baseline](../benchmarks/evaluations/fresh-pr-pairs-20261031/README.md) |
 | Current-version targeted retest, 2026-10-31 | The exact original Cline nonce-reuse and WaveTerm token-logging PR snapshots; commit `c78059f`, rules on, finding verification on | Both target occurrences reported and confirmed by the product verifier. Four groups completed; seven model sessions; four groups reproduced offline. One observation per case, no general recall or precision claim | Codex (`gpt-6.1-sol`) | [current results](../benchmarks/evaluations/current-version-two-case-20261031/README.md) |

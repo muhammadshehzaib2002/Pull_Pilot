@@ -2,6 +2,11 @@
 
 For every recorded result on one page, see [benchmark results](../docs/benchmark-results.md).
 
+The [2026-11-02 AACR re-check](evaluations/aacr-recheck-20261102/README.md) ran today's
+reviewer on the same 106 Alibaba PRs. On the 52 both runs completed, location
+matching found 30 of 193 real defects, up from 17, and 6 of 21 security
+references, up from 2. It is partial, 75 of 106 attempted, and has no AI judging yet.
+
 The [missing-code follow-up](evaluations/paired-context-followup-20261031/README.md)
 ran on 2026-11-02. It adds connecting source to four existing bug/fix pairs. The
 unchanged reviewer confirmed 8 of 10 expected targets, up from 6, with no

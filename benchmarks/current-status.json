@@ -57,7 +57,7 @@
     "Preserve historical predictions and full-cohort matching scores. Do not replace them with this targeted result or claim general accuracy."
   ],
   "remainingMeasurement": [
-    "Fresh full-cohort recall and reference adjudication beyond this reconstructed ten-pair sample",
+    "Finish the remaining 31 AACR PRs with --continue-from, then AI or human judging of the 2026-11-02 findings; location matching is only a proxy",
     "The urllib3 #5126 credential-on-redirect consequence, still not reported with full connecting code",
     "More unseen defects, clean original PRs and independent human validation",
     "Other configured providers, rollout settings and deployed website behavior"
@@ -232,5 +232,37 @@
     ],
     "assessment": "AI-assisted comparison with predeclared targets; per-finding source inspection and independent human review pending.",
     "reason": "Supplying the connecting code turned both possible-only targets into confirmed detections and one related-only result into an explicit consequence, with no fixed-control warnings. One confirmed detection was lost to whole-group evidence validation; fixed in c27b9aa."
+  },
+  "latestAacrRecheck": {
+    "status": "PARTIAL_USAGE_STOP",
+    "ranOn": "2026-11-02",
+    "report": "benchmarks/evaluations/aacr-recheck-20261102/README.md",
+    "results": "benchmarks/evaluations/aacr-recheck-20261102/results.json",
+    "reviewerCommit": "c27b9aa",
+    "runnerCommit": "05abc47",
+    "model": "gpt-6.1-sol",
+    "verifyFindings": true,
+    "plannedPRs": 106,
+    "attemptedPRs": 75,
+    "completedPRs": 71,
+    "commonCompletedPRsWithPrevious": 52,
+    "scoring": "Model-free location match: same file, line within reference range +/-3",
+    "commonDefectsLocated": {
+      "previous": "17/193",
+      "current": "30/193",
+      "currentConfirmedOnly": "23/193"
+    },
+    "commonSecurityLocated": {
+      "previous": "2/21",
+      "current": "6/21",
+      "currentConfirmedOnly": "4/21"
+    },
+    "commonSilentReviews": {
+      "previous": 26,
+      "current": 24
+    },
+    "allCompletedDefectsLocated": "49/296",
+    "allCompletedSecurityLocated": "11/29",
+    "notComparableWith": "The 2026-10-28 AI-judged headline (31 of 360 defects)"
   }
 }

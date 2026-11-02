@@ -206,6 +206,12 @@ older behavior unchanged when omitted:
   window reaches 70%, or when a window cannot be read. Continue later with
   `--continue-from` into a new folder; nothing is replayed.
 
+Compare two runs without any model call with
+`node benchmarks/aacr/location-score.cjs --old <published status> --new <codex-run.json> --dataset .benchmark-datasets/aacr/dataset.json --out <file>`.
+It scores only PRs both runs completed and counts a finding as locating a reference
+when it names the same file within the reference line range ±3. That is a proxy,
+not a semantic match.
+
 On Windows, the runner launches native `codex.exe` without a shell. Use
 `--codex C:\path\to\codex.exe` if it is not on PATH. Use a model available to
 your signed-in account. Starting each code group consumes a Codex session;

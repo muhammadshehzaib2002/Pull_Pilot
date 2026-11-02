@@ -3,7 +3,20 @@
 Read this before continuing the benchmark. No model calls are needed to inspect
 the saved state or regenerate its report.
 
-## Latest: missing-code follow-up completed (2026-11-02)
+## Latest: AACR re-check with the current reviewer (2026-11-02)
+
+Read the [re-check](../evaluations/aacr-recheck-20261102/README.md) first. It
+reran the same 106 PRs with reviewer `c27b9aa`, `gpt-6.1-sol`, and finding
+verification on. The runner gained `--verify-findings` and `--max-used-percent`
+in `05abc47`. The run stopped at the usage limit after 75 PRs, 71 completed. On
+the 52 PRs both runs completed, location matching found 30 of 193 real defects,
+up from 17, and 6 of 21 security references, up from 2. This is a model-free
+proxy with no AI judging yet. The saved run, private, is at
+`.benchmark-runs/aacr-full-20261102/live-v3/codex-run.json`. Continue it with
+`--continue-from` into a new folder; the store with the 106-PR lock is at
+`.benchmark-datasets/aacr-106`.
+
+## Missing-code follow-up completed (2026-11-02)
 
 Read the [follow-up results](../evaluations/paired-context-followup-20261031/README.md)
 and [per-case results](../evaluations/paired-context-followup-20261031/results.json)

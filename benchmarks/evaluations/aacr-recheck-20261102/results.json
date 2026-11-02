@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "workflow": "AACR_CODEX_VERIFIED_RECHECK_V1",
+  "ranOn": "2026-11-02",
+  "runnerCommit": "05abc47",
+  "reviewerCommit": "c27b9aa",
+  "model": "gpt-6.1-sol",
+  "settings": {
+    "verifyFindings": true,
+    "keepPossibleFindings": true,
+    "builtinRules": "on",
+    "nativeInvestigation": false,
+    "usageStop": "70% for the first two batches, then 85% at the owner's request"
+  },
+  "cohort": {
+    "pullRequests": "The same 106 PRs as the 2026-10-28 run, in prepared-lock.v1.json order",
+    "snapshotsIdenticalToPrevious": 71,
+    "snapshotsRepreparedWithCurrentPreparation": 35,
+    "preparation": "175 of 196 prepared on 2026-11-02; 21 unavailable (11 pinned commits gone, 9 over review size limits, 1 licence)"
+  },
+  "execution": {
+    "status": "PARTIAL_USAGE_STOP",
+    "batches": 3,
+    "attemptedPRs": 75,
+    "completedPRs": 71,
+    "notAttemptedPRs": 31,
+    "failed": [
+      {
+        "caseId": "bluewave-labs__Checkmate@32b54ddf11ea27b8ed85d2139fe38e0dcb7f3d43",
+        "status": "ERROR",
+        "reason": "CODEX_REVIEW_VALIDATION_FAILED"
+      },
+      {
+        "caseId": "laravel__framework@180c25ff94ae2dff26d2ca5f8bf779af1e8fc8c2",
+        "status": "ERROR",
+        "reason": "CODEX_REVIEW_VALIDATION_FAILED"
+      },
+      {
+        "caseId": "langflow-ai__langflow@bcfe6f9ded091cd360b3212b6e9f5a58cbcdac5e",
+        "status": "PARTIAL",
+        "reason": null
+      },
+      {
+        "caseId": "vllm-project__vllm@6217b0c46176fa51196d862e02e1b3722eefa4de",
+        "status": "ERROR",
+        "reason": "CODEX_PLAN_LIMIT"
+      }
+    ],
+    "modelSessions": 181,
+    "inputTokens": 5436558,
+    "outputTokens": 77368,
+    "findings": 85,
+    "possibleFindings": 15,
+    "verifier": {
+      "candidates": 85,
+      "confirmed": 70,
+      "rejected": 0,
+      "unverifiable": 15
+    }
+  },
+  "comparisonOnCommonCompletedPRs": {
+    "schemaVersion": 1,
+    "method": "Location match: same file, line within the reference range ±3. Model-free proxy, not a semantic judgment.",
+    "commonCompletedPRs": 52,
+    "previous": {
+      "reviews": 52,
+      "silentReviews": 26,
+      "findings": 31,
+      "findingsLocatingAReference": 21,
+      "all": {
+        "found": 21,
+        "total": 329
+      },
+      "defects": {
+        "found": 17,
+        "total": 193
+      },
+      "humanDefects": {
+        "found": 6,
+        "total": 34
+      },
+      "security": {
+        "found": 2,
+        "total": 21
+      }
+    },
+    "current": {
+      "reviews": 52,
+      "silentReviews": 24,
+      "findings": 47,
+      "findingsLocatingAReference": 32,
+      "all": {
+        "found": 36,
+        "total": 329
+      },
+      "defects": {
+        "found": 30,
+        "total": 193
+      },
+      "humanDefects": {
+        "found": 7,
+        "total": 34
+      },
+      "security": {
+        "found": 6,
+        "total": 21
+      }
+    },
+    "currentConfirmedOnly": {
+      "reviews": 52,
+      "silentReviews": 26,
+      "findings": 39,
+      "findingsLocatingAReference": 26,
+      "all": {
+        "found": 28,
+        "total": 329
+      },
+      "defects": {
+        "found": 23,
+        "total": 193
+      },
+      "humanDefects": {
+        "found": 7,
+        "total": 34
+      },
+      "security": {
+        "found": 4,
+        "total": 21
+      }
+    }
+  },
+  "allCompletedPRs": {
+    "reviews": 71,
+    "silentReviews": 31,
+    "findings": 77,
+    "findingsLocatingAReference": 54,
+    "all": {
+      "found": 61,
+      "total": 516
+    },
+    "defects": {
+      "found": 49,
+      "total": 296
+    },
+    "humanDefects": {
+      "found": 12,
+      "total": 60
+    },
+    "security": {
+      "found": 11,
+      "total": 29
+    }
+  },
+  "limits": [
+    "Location matching is a model-free proxy: a finding on the right lines can describe a different problem, and a correct finding a few lines away is missed.",
+    "No AI or human judging was run; the 2026-10-28 headline (31 of 360 defects) used AI judging and is not directly comparable to these location scores.",
+    "31 of 106 PRs were not attempted before the usage stop; full-cohort recall is still unmeasured.",
+    "35 PR inputs were re-prepared with current preparation code and are not byte-identical to the previous run."
+  ]
+}
