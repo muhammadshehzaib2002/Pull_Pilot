@@ -59,6 +59,37 @@ Inputs were prepared on 3 November from the pinned public sources, and all 35 we
 
 Same as 2 November: a finding **points at** a known issue when it names the same file and a line inside that issue's range, give or take 3 lines ([location-score.cjs](../../aacr/location-score.cjs)). The comparison file is `benchmarks/aacr/codex-status.v2.json`, the 28 October run. It reproduces the 52 shared pull requests reported on 2 November exactly. This is a rough proxy: a finding on the right lines can describe a different problem, and a correct finding a few lines away is missed.
 
+## What is saved here, so nothing depends on a local folder
+
+The 2 November run's local folder was deleted, which lost its per-PR findings and its input fingerprints. This run commits both:
+
+- **Every finding and each PR's outcome:** [codex-status.v3.json](../../aacr/codex-status.v3.json), in the same format as the 28 October `codex-status.v2.json`. The AI judging step can start from this. Its summary says 161 PRs are "source unavailable" and 1 review failed. Both come from the tool reading a store that held only these 35 PRs: the 161 were simply not part of this run, and it counts laravel (no model call) and langflow (`PARTIAL`) separately from failures.
+- **Input fingerprints:** [input-fingerprints.json](input-fingerprints.json) holds each PR's snapshot hash and diff hash. A later run can prove it reviewed the same diffs.
+- **The PR list and order:** [prepared-lock.remaining-20261103.json](../../aacr/prepared-lock.remaining-20261103.json).
+- **Run identity:** run `9faa8569-19e9-41af-88ed-51ca8f2f6c37`, cohort hash `374d391c…`, Codex CLI 0.162.0. These and all totals are in [results.json](results.json).
+
+Not committed: the prepared source snapshots, which are copies of other projects' code, and the raw run file. Both stay in the ignored `.benchmark-datasets/` and `.benchmark-runs/` folders.
+
+## How to redo it
+
+From the repository root at reviewer `c27b9aa`, after `npm ci`, `npx prisma generate` in `apps/backend`, and `npm run build --workspace=apps/backend`:
+
+```sh
+npm run benchmark:aacr:import
+# prepare each PR in the lock (no model calls)
+for id in $(node -e 'require("./benchmarks/aacr/prepared-lock.remaining-20261103.json").cases.forEach(c=>console.log(c.id))'); do
+  node benchmarks/aacr/prepare.cjs --case "$id" --limit 1 --concurrency 1
+done
+# then reorder .benchmark-datasets/aacr/lock.json to match prepared-lock.remaining-20261103.json, and compare against input-fingerprints.json
+node benchmarks/aacr/codex.cjs --mode live --model gpt-6.1-sol --max-cases 35 --max-sessions 150 \
+  --verify-findings true --max-used-percent 85 --out .benchmark-runs/aacr-remaining-20261103/live-v1
+node benchmarks/aacr/location-score.cjs --old benchmarks/aacr/codex-status.v2.json \
+  --new .benchmark-runs/aacr-remaining-20261103/live-v1/codex-run.json \
+  --dataset .benchmark-datasets/aacr/dataset.json --out .benchmark-runs/aacr-remaining-20261103/location-score.json
+```
+
+The lock's `datasetSha256` covers the case list, so the reordered store lock must match the committed file exactly.
+
 ## Limits and next steps
 
 - **Location matching is not a semantic judgment.** Run the AI judging step, or have a person check a sample, before quoting these numbers externally.

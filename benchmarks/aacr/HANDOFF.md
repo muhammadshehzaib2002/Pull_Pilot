@@ -16,7 +16,9 @@ proxy with no AI judging yet. That saved run was later deleted.
 **Finished 2026-11-03.** The 31 unattempted PRs and the 4 failures were reviewed
 in a separate run with the same settings, joined by adding totals: 103 of 106
 completed. See the [completed re-check](../evaluations/aacr-recheck-completion-20261103/README.md);
-its lock is `prepared-lock.remaining-20261103.json`. Checkmate, laravel and
+its lock is `prepared-lock.remaining-20261103.json`, every finding is in
+`codex-status.v3.json`, and per-PR diff hashes are in the report's
+`input-fingerprints.json`, so judging needs no local run folder. Checkmate, laravel and
 langflow fail the same way every time. Next: AI judging of the findings.
 
 ## Missing-code follow-up completed (2026-11-02)
