@@ -234,7 +234,7 @@
     "reason": "Supplying the connecting code turned both possible-only targets into confirmed detections and one related-only result into an explicit consequence, with no fixed-control warnings. One confirmed detection was lost to whole-group evidence validation; fixed in c27b9aa."
   },
   "latestAacrRecheck": {
-    "status": "PARTIAL_USAGE_STOP",
+    "status": "FINISHED_WITH_FAILED_REVIEWS",
     "ranOn": "2026-11-02",
     "report": "benchmarks/evaluations/aacr-recheck-20261102/README.md",
     "results": "benchmarks/evaluations/aacr-recheck-20261102/results.json",
@@ -243,26 +243,31 @@
     "model": "gpt-6.1-sol",
     "verifyFindings": true,
     "plannedPRs": 106,
-    "attemptedPRs": 75,
-    "completedPRs": 71,
-    "commonCompletedPRsWithPrevious": 52,
+    "attemptedPRs": 106,
+    "completedPRs": 103,
+    "commonCompletedPRsWithPrevious": 84,
     "scoring": "Model-free location match: same file, line within reference range +/-3",
     "commonDefectsLocated": {
-      "previous": "17/193",
-      "current": "30/193",
-      "currentConfirmedOnly": "23/193"
+      "previous": "36/338",
+      "current": "53/338",
+      "currentConfirmedOnly": "42/338"
     },
     "commonSecurityLocated": {
-      "previous": "2/21",
-      "current": "6/21",
-      "currentConfirmedOnly": "4/21"
+      "previous": "2/26",
+      "current": "7/26",
+      "currentConfirmedOnly": "5/26"
     },
     "commonSilentReviews": {
-      "previous": 26,
-      "current": 24
+      "previous": 40,
+      "current": 38
     },
-    "allCompletedDefectsLocated": "49/296",
-    "allCompletedSecurityLocated": "11/29",
-    "notComparableWith": "The 2026-10-28 AI-judged headline (31 of 360 defects)"
+    "allCompletedDefectsLocated": "72/441",
+    "allCompletedSecurityLocated": "12/34",
+    "notComparableWith": "The 2026-10-28 AI-judged headline (31 of 360 defects)",
+    "completedOn": "2026-11-03",
+    "completionReport": "benchmarks/evaluations/aacr-recheck-completion-20261103/README.md",
+    "completionResults": "benchmarks/evaluations/aacr-recheck-completion-20261103/results.json",
+    "failedPRs": 3,
+    "joinMethod": "Two runs with identical reviewer, runner, model and settings, joined by adding totals; not a --continue-from continuation"
   }
 }

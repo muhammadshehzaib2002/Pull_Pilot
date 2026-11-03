@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 1,
+  "workflow": "AACR_CODEX_VERIFIED_RECHECK_V1",
+  "ranOn": "2026-11-03",
+  "runnerCommit": "05abc47",
+  "reviewerCommit": "c27b9aa",
+  "model": "gpt-6.1-sol",
+  "cliVersion": "codex-cli 0.162.0",
+  "completes": "benchmarks/evaluations/aacr-recheck-20261102",
+  "settings": {
+    "verifyFindings": true,
+    "keepPossibleFindings": true,
+    "builtinRules": "on",
+    "nativeInvestigation": false,
+    "usageStop": "85%"
+  },
+  "cohort": {
+    "pullRequests": "PRs 76-106 of prepared-lock.v1.json (not attempted on 2026-11-02) plus the four that failed on 2026-11-02 (positions 26, 58, 73, 75), in lock order",
+    "lock": "benchmarks/aacr/prepared-lock.remaining-20261103.json",
+    "lockDatasetSha256": "6c7f3eef7010ff9b246af15c05557bdc228b6e334d815cd79424b9b1d98a7ef3",
+    "snapshotsIdenticalToOct28": 1,
+    "snapshotsRepreparedWithCurrentPreparation": 34,
+    "preparation": "All 35 prepared on 2026-11-03 from pinned public sources with preparation code unchanged since 2026-10-27; 0 unavailable"
+  },
+  "execution": {
+    "status": "FINISHED_WITH_FAILED_REVIEWS",
+    "runId": "9faa8569-19e9-41af-88ed-51ca8f2f6c37",
+    "cohortHash": "374d391c4c5b80aa25832a5395b670f20b93b2b82edd6d3d2beeb3d8f5519132",
+    "startedAt": "2026-11-03T10:51:04.126Z",
+    "finishedAt": "2026-11-03T11:24:55.634Z",
+    "plannedPRs": 35,
+    "completedPRs": 32,
+    "failed": [
+      {
+        "caseId": "bluewave-labs__Checkmate@32b54ddf11ea27b8ed85d2139fe38e0dcb7f3d43",
+        "status": "ERROR",
+        "reason": "CODEX_REVIEW_VALIDATION_FAILED",
+        "sameAsNov2": true
+      },
+      {
+        "caseId": "laravel__framework@180c25ff94ae2dff26d2ca5f8bf779af1e8fc8c2",
+        "status": "ERROR",
+        "reason": "CODEX_REVIEW_VALIDATION_FAILED",
+        "sameAsNov2": true
+      },
+      {
+        "caseId": "langflow-ai__langflow@bcfe6f9ded091cd360b3212b6e9f5a58cbcdac5e",
+        "status": "PARTIAL",
+        "reason": null,
+        "sameAsNov2": true
+      }
+    ],
+    "modelSessions": 100,
+    "inputTokens": 3127887,
+    "outputTokens": 43798,
+    "findings": 48,
+    "possibleFindings": 7,
+    "verifier": {
+      "candidates": 48,
+      "confirmed": 41,
+      "rejected": 0,
+      "unverifiable": 7
+    },
+    "finalPlanUsage": {
+      "observedAt": "2026-11-03T11:24:29.844Z",
+      "primary": {
+        "usedPercent": 83,
+        "windowMinutes": 300,
+        "resetsAt": 1793721119
+      },
+      "secondary": {
+        "usedPercent": 41,
+        "windowMinutes": 10080,
+        "resetsAt": 1793868878
+      },
+      "exhausted": false
+    }
+  },
+  "thisRunComparisonWithOct28": {
+    "schemaVersion": 1,
+    "method": "Location match: same file, line within the reference range ±3. Model-free proxy, not a semantic judgment.",
+    "commonCompletedPRs": 32,
+    "previous": {
+      "reviews": 32,
+      "silentReviews": 14,
+      "findings": 26,
+      "findingsLocatingAReference": 15,
+      "all": {
+        "found": 19,
+        "total": 226
+      },
+      "defects": {
+        "found": 19,
+        "total": 145
+      },
+      "humanDefects": {
+        "found": 5,
+        "total": 21
+      },
+      "security": {
+        "found": 0,
+        "total": 5
+      }
+    },
+    "current": {
+      "reviews": 32,
+      "silentReviews": 14,
+      "findings": 38,
+      "findingsLocatingAReference": 20,
+      "all": {
+        "found": 24,
+        "total": 226
+      },
+      "defects": {
+        "found": 23,
+        "total": 145
+      },
+      "humanDefects": {
+        "found": 6,
+        "total": 21
+      },
+      "security": {
+        "found": 1,
+        "total": 5
+      }
+    },
+    "currentConfirmedOnly": {
+      "reviews": 32,
+      "silentReviews": 15,
+      "findings": 33,
+      "findingsLocatingAReference": 16,
+      "all": {
+        "found": 20,
+        "total": 226
+      },
+      "defects": {
+        "found": 19,
+        "total": 145
+      },
+      "humanDefects": {
+        "found": 5,
+        "total": 21
+      },
+      "security": {
+        "found": 1,
+        "total": 5
+      }
+    }
+  },
+  "thisRunAllCompleted": {
+    "reviews": 32,
+    "silentReviews": 14,
+    "findings": 38,
+    "findingsLocatingAReference": 20,
+    "all": {
+      "found": 24,
+      "total": 226
+    },
+    "defects": {
+      "found": 23,
+      "total": 145
+    },
+    "humanDefects": {
+      "found": 6,
+      "total": 21
+    },
+    "security": {
+      "found": 1,
+      "total": 5
+    }
+  },
+  "combinedWithNov2": {
+    "note": "2026-11-02 totals plus this run. The two runs share reviewer, runner, model and settings but are separate sessions on different days.",
+    "completedPRs": 103,
+    "failedPRs": 3,
+    "commonCompletedWithOct28": {
+      "commonCompletedPRs": 84,
+      "previous": {
+        "reviews": 84,
+        "silentReviews": 40,
+        "findings": 57,
+        "findingsLocatingAReference": 36,
+        "all": {
+          "found": 40,
+          "total": 555
+        },
+        "defects": {
+          "found": 36,
+          "total": 338
+        },
+        "humanDefects": {
+          "found": 11,
+          "total": 55
+        },
+        "security": {
+          "found": 2,
+          "total": 26
+        }
+      },
+      "current": {
+        "reviews": 84,
+        "silentReviews": 38,
+        "findings": 85,
+        "findingsLocatingAReference": 52,
+        "all": {
+          "found": 60,
+          "total": 555
+        },
+        "defects": {
+          "found": 53,
+          "total": 338
+        },
+        "humanDefects": {
+          "found": 13,
+          "total": 55
+        },
+        "security": {
+          "found": 7,
+          "total": 26
+        }
+      },
+      "currentConfirmedOnly": {
+        "reviews": 84,
+        "silentReviews": 41,
+        "findings": 72,
+        "findingsLocatingAReference": 42,
+        "all": {
+          "found": 48,
+          "total": 555
+        },
+        "defects": {
+          "found": 42,
+          "total": 338
+        },
+        "humanDefects": {
+          "found": 12,
+          "total": 55
+        },
+        "security": {
+          "found": 5,
+          "total": 26
+        }
+      }
+    },
+    "allCompleted": {
+      "reviews": 103,
+      "silentReviews": 45,
+      "findings": 115,
+      "findingsLocatingAReference": 74,
+      "all": {
+        "found": 85,
+        "total": 742
+      },
+      "defects": {
+        "found": 72,
+        "total": 441
+      },
+      "humanDefects": {
+        "found": 18,
+        "total": 81
+      },
+      "security": {
+        "found": 12,
+        "total": 34
+      }
+    }
+  },
+  "limits": [
+    "Location matching is a model-free proxy: a finding on the right lines can describe a different problem, and a correct finding a few lines away is missed.",
+    "No AI or human judging was run; the 2026-10-28 headline (31 of 360 defects) used AI judging and is not directly comparable.",
+    "The 2026-11-02 saved run was deleted, so this is a separate run joined by adding totals, not a --continue-from continuation.",
+    "34 of the 35 inputs are not byte-identical to 2026-10-28. They were built with the same preparation code as the 35 re-prepared on 2026-11-02, but no diff hashes from that run survive to prove a byte match."
+  ]
+}

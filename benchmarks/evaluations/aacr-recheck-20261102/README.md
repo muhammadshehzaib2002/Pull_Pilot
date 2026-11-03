@@ -49,6 +49,6 @@ The runner stopped before each new group of files once usage reached 70%, raised
 
 ## Limits and next steps
 
-- **This is partial.** 31 pull requests remain. Finish them with `--continue-from` on the saved run, without repeating any review.
+- **Finished on 3 November.** The 31 remaining pull requests and the 4 that failed were reviewed in a separate run; see the [completed re-check](../aacr-recheck-completion-20261103/README.md). 103 of 106 now have results.
 - **Location matching is not a semantic judgment.** Run the AI judging step, or have a person check a sample, before quoting these numbers externally.
 - No independent human review has been done.

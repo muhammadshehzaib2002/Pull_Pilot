@@ -1,4 +1,4 @@
-# AACR benchmark handoff — updated 2026-11-02
+# AACR benchmark handoff — updated 2026-11-03
 
 Read this before continuing the benchmark. No model calls are needed to inspect
 the saved state or regenerate its report.
@@ -11,10 +11,13 @@ verification on. The runner gained `--verify-findings` and `--max-used-percent`
 in `05abc47`. The run stopped at the usage limit after 75 PRs, 71 completed. On
 the 52 PRs both runs completed, location matching found 30 of 193 real defects,
 up from 17, and 6 of 21 security references, up from 2. This is a model-free
-proxy with no AI judging yet. The saved run, private, is at
-`.benchmark-runs/aacr-full-20261102/live-v3/codex-run.json`. Continue it with
-`--continue-from` into a new folder; the store with the 106-PR lock is at
-`.benchmark-datasets/aacr-106`.
+proxy with no AI judging yet. That saved run was later deleted.
+
+**Finished 2026-11-03.** The 31 unattempted PRs and the 4 failures were reviewed
+in a separate run with the same settings, joined by adding totals: 103 of 106
+completed. See the [completed re-check](../evaluations/aacr-recheck-completion-20261103/README.md);
+its lock is `prepared-lock.remaining-20261103.json`. Checkmate, laravel and
+langflow fail the same way every time. Next: AI judging of the findings.
 
 ## Missing-code follow-up completed (2026-11-02)
 
