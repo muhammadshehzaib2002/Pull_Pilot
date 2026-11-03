@@ -81,7 +81,7 @@ describe('additional distinct-defect review', () => {
   });
   it('rejects forged additional citations instead of falling back to the earlier draft', async () => {
     const provider = new Provider('unused');
-    const forged = candidate(1); forged.evidence.references[0]!.id = 'e1_' + '0'.repeat(32);
+    const forged = candidate(1); forged.evidence.references[0]!.id = 'e1_' + '0'.repeat(12);
     provider.replies = [review(candidate(0)), review(forged)];
     await expect(provider.analyzeCode(diff, [], undefined, enabled)).rejects.toMatchObject({ validationCode: 'reference-not-supplied' });
     expect(provider.requests).toHaveLength(2);

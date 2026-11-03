@@ -3,7 +3,7 @@ import { DiffFilterService } from '../diff-filter.service';
 import { contextPromptBundle, type ReviewContext } from './context-prompt';
 import { AiRequestError, type ReviewValidationCode } from './ai-request-policy';
 import type { FindingEvidence } from './finding-taxonomy';
-import { reviewEvidenceReferences } from './review-evidence-references';
+import { EVIDENCE_ID, reviewEvidenceReferences } from './review-evidence-references';
 
 const invalid = (code: ReviewValidationCode): never => { throw new AiRequestError('ai-invalid-response', 'AI', undefined, code); };
 const key = (path: string, side: string, line: number) => JSON.stringify([path, side, line]);
@@ -52,7 +52,7 @@ export function reviewSourceIndex(diff: string, context: ReviewContext | undefin
     if (!ref || typeof ref !== 'object' || Array.isArray(ref)) return invalid('reference-shape');
     const r = ref as Record<string, unknown>;
     if (Object.hasOwn(r, 'id')) {
-      if (Object.keys(r).length !== 1 || typeof r.id !== 'string' || !/^e1_[a-f0-9]{32}$/.test(r.id)) return invalid('reference-shape');
+      if (Object.keys(r).length !== 1 || typeof r.id !== 'string' || !EVIDENCE_ID.test(r.id)) return invalid('reference-shape');
       const resolved = catalog.get(r.id);
       if (!resolved) return invalid('reference-not-supplied');
       if (ambiguous.has(sourceKey(resolved.path, resolved.side, resolved.lineNumber))) return invalid('reference-not-supplied');

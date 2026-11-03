@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reviewEvidenceReferences } from './review-evidence-references';
+import { EVIDENCE_ID, reviewEvidenceReferences } from './review-evidence-references';
 import { labelledReviewDiff } from './review-anchors';
 import { validateReviewEvidence } from './review-evidence-validation';
 import { normalizeAiError } from './ai-request-policy';
@@ -44,15 +44,24 @@ describe('server evidence reference IDs', () => {
     expect(() => validate([{ id: refs[2].id }], diff.replace('new.ts', 'other.ts'))).toThrow();
   });
 
-  it.each([null, [], {}, { id: null }, { id: 'invented' }, { id: 'e1_' + '0'.repeat(32) },
+  it('issues short IDs that stay distinct across a large single-file change', () => {
+    const lines = Array.from({ length: 3000 }, (_, i) => `+row(${i});`);
+    const large = [...reviewEvidenceReferences(`diff --git a/a.ts b/a.ts\n@@ -0,0 +1,3000 @@\n${lines.join('\n')}`).keys()];
+    expect(large).toHaveLength(3000);
+    expect(large.every(id => EVIDENCE_ID.test(id))).toBe(true);
+    expect(refs.every(ref => EVIDENCE_ID.test(ref.id))).toBe(true);
+  });
+
+  it.each([null, [], {}, { id: null }, { id: 'invented' }, { id: 'e1_' + '0'.repeat(12) },
+    { id: 'e1_' + '0'.repeat(32) }, { id: refs[0].id + '0'.repeat(20) },
     { id: refs[0].id, path: 'old.ts' }, { id: refs[0].id, text: 'guard();' },
-    { id: refs[0].id, side: 'after', lineNumber: 99 }, { id: ['e1_' + '0'.repeat(32)] },
+    { id: refs[0].id, side: 'after', lineNumber: 99 }, { id: ['e1_' + '0'.repeat(12)] },
   ])('rejects invalid or mixed references without guessing: %j', ref => {
     expect(() => validate([ref])).toThrowError(expect.objectContaining({ reason: 'ai-invalid-response' }));
   });
 
   it('does not authorize ID-looking text embedded in source or use context as a changed cause', () => {
-    const fake = 'e1_' + '0'.repeat(32);
+    const fake = 'e1_' + '0'.repeat(12);
     const input = `diff --git a/a.ts b/a.ts\n@@ -1,2 +1,2 @@\n context();\n-old();\n+const label = "evidence ${fake}";`;
     expect(reviewEvidenceReferences(input).has(fake)).toBe(false);
     expect(() => validate([{ id: fake }], input)).toThrow();

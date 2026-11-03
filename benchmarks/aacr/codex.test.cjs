@@ -104,7 +104,7 @@ test('opt-in verification runs the production verifier as a second session and k
   evidence:{trigger:'Any caller reads the value.',before:'It returned 1.',after:'It returns 2.',fixPreserves:'Other exports keep working.',references:[{id}]}});
  const schemas=[];let calls=0,ref;
  const execute=async(_binary,args,{input})=>{calls++;schemas.push(path.basename(args[args.indexOf('--output-schema')+1]));assert.equal(input.includes('HIDDEN_BENCHMARK_ANSWER'),false);
-  if(calls===1){ref=/\[new 1 [^\]]*evidence (e1_[a-f0-9]{32})\] export const value = 2;/.exec(input)[1];
+  if(calls===1){ref=/\[new 1 [^\]]*evidence (e1_[a-f0-9]{12})\] export const value = 2;/.exec(input)[1];
    return answer({schemaVersion:2,findings:[finding('Callers now receive the wrong configured value.',ref),finding('A dependent total is now miscalculated.',ref)]});}
   const data=JSON.parse(/\n(\{"candidates":.*\})\nEND_UNTRUSTED_CANDIDATES_/.exec(input)[1]);
   return answer({schemaVersion:1,decisions:data.candidates.map((c,i)=>i===0?{candidateId:c.candidateId,verdict:'CONFIRMED',reason:'The shown line changes the value.',remedy:'KEEP',references:[{id:ref}]}

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { contextForReviewGroup, explainReviewGroup, otherChangesForGroup, planReviewGroups, planSourceGroups, reviewGroupLimits } from './review-groups';
+import { contextForReviewGroup, coverageForPlan, explainReviewGroup, finishCoverage, otherChangesForGroup, planReviewGroups, planSourceGroups, reviewGroupLimits } from './review-groups';
 import { contextPromptBundle, type ReviewContext } from './ai/context-prompt';
 const diff = (path: string, source = 'export const value = 2;') =>
   `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -1 +1 @@\n-export const value = 1;\n+${source}`;
@@ -196,5 +196,24 @@ describe('split pull requests', () => {
     const plan = planReviewGroups([diff('src/a.ts'), diff('src/b.ts')].join('\n\n'), [], undefined, { maxFiles: 6, maxDiffBytes: 12 * 1024, maxGroups: 16 });
     expect(plan.groups).toHaveLength(1);
     expect(otherChangesForGroup(plan, plan.groups[0])).toBe('');
+  });
+});
+
+describe('finished review coverage', () => {
+  const reviewAll = (input: string) => {
+    const plan = planReviewGroups(input);
+    const coverage = coverageForPlan(plan);
+    for (const file of coverage.files) if (file.groupId) file.status = 'REVIEWED';
+    return finishCoverage(coverage);
+  };
+  it('counts a file with no changed text lines as nothing left to review', () => {
+    const emptyInit = 'diff --git a/pkg/__init__.py b/pkg/__init__.py\nnew file mode 100644\nindex 0000000..e69de29';
+    const coverage = reviewAll([diff('pkg/a.py'), emptyInit].join('\n\n'));
+    expect(coverage.files).toEqual(expect.arrayContaining([expect.objectContaining({ path: 'pkg/__init__.py', status: 'SKIPPED', reason: 'NO_TEXT_CHANGES' })]));
+    expect(coverage.status).toBe('COMPLETE');
+  });
+  it('still reports a binary file as not reviewed', () => {
+    const coverage = reviewAll([diff('src/a.ts'), 'diff --git a/a.png b/a.png\nBinary files a/a.png and b/a.png differ'].join('\n\n'));
+    expect(coverage.status).toBe('PARTIAL');
   });
 });

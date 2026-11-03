@@ -40,6 +40,6 @@ test('Claude Code answers still pass PullPilot evidence validation and report us
 
 test('Claude Code answers citing an unknown line are rejected, not returned as findings', async () => {
   const provider = claudeCodeProvider(BaseAiProvider, { model: 'claude-test', binary: 'claude',
-    launch: reply({ schemaVersion: 2, findings: [finding('e1_' + '0'.repeat(32))] }) });
+    launch: reply({ schemaVersion: 2, findings: [finding('e1_' + '0'.repeat(12))] }) });
   await assert.rejects(provider.analyzeCode(item.diff, [], undefined, {}), e => e.validationCode === 'reference-not-supplied');
 });

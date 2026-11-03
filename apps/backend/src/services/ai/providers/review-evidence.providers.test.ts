@@ -113,7 +113,7 @@ describe.each(Object.keys(providers) as ProviderName[])('%s evidence policy', na
     const { system, user } = prompts(name);
     expect(system).toContain('the server resolves them');
     expect(user).toContain(`[old 1 evidence ${ref.id}; no inline anchor] verifySignature();`);
-    finding.evidence.references[0].id = 'e1_' + '0'.repeat(32);
+    finding.evidence.references[0].id = 'e1_' + '0'.repeat(12);
     respond(name, { schemaVersion: 2, findings: [finding] });
     await expect(new providers[name]('test-key').analyzeCode(deletion)).rejects.toMatchObject({ validationCode: 'reference-not-supplied' });
   });

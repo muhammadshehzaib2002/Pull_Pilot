@@ -18,7 +18,14 @@ in a separate run with the same settings, joined by adding totals: 103 of 106
 completed. See the [completed re-check](../evaluations/aacr-recheck-completion-20261103/README.md);
 its lock is `prepared-lock.remaining-20261103.json`, every finding is in
 `codex-status.v3.json`, and per-PR diff hashes are in the report's
-`input-fingerprints.json`, so judging needs no local run folder. Checkmate, laravel and
+`input-fingerprints.json`, so judging needs no local run folder.
+
+**The three repeat failures were Pull Pilot bugs, fixed after `82e63e2`.**
+laravel and Checkmate: per-line evidence labels (32 hex each) tripled a 33-38 KB
+single-file change past the 96 KB prompt cap, so the request was refused before
+any model call; labels are now 12 hex. langflow: an empty `__init__.py` marked the
+whole review `PARTIAL`; files with no changed text now count as done. Results from
+reviewer `c27b9aa` and later runs are not like-for-like, because the prompt changed. Checkmate, laravel and
 langflow fail the same way every time. Next: AI judging of the findings.
 
 ## Missing-code follow-up completed (2026-11-02)

@@ -279,7 +279,8 @@ export function coverageForPlan(plan: ReviewGroupPlan): ReviewCoverage {
 export function finishCoverage(coverage: ReviewCoverage): ReviewCoverage {
   const reviewed = coverage.files.filter(file => file.status === 'REVIEWED');
   return { ...coverage, completedGroups: new Set(reviewed.map(file => file.groupId)).size,
-    status: coverage.files.every(file => file.status === 'REVIEWED' || file.reason === 'IGNORE_RULE')
+    // A file with no changed text lines (empty, renamed, mode-only) leaves nothing unreviewed.
+    status: coverage.files.every(file => file.status === 'REVIEWED' || file.reason === 'IGNORE_RULE' || file.reason === 'NO_TEXT_CHANGES')
       && !coverage.investigations?.some(item => item.status === 'PARTIAL')
       && !coverage.findingVerifications?.some(item => item.status === 'PARTIAL')
       && !coverage.additionalReviews?.some(item => item.status === 'LIMITED') ? 'COMPLETE' : 'PARTIAL' };

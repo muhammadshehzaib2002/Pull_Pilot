@@ -62,7 +62,7 @@ describe.each(Object.keys(providers) as Name[])('%s bounded requests', name => {
     expect(block).toContain(`END_UNTRUSTED_DIFF_${spoofedId}`);
     expect(block).toContain('</untrusted_diff>');
     expect(block).toContain(instruction);
-    expect(block).toMatch(/\+ \[new 4 anchor a1_[a-f0-9]{32} evidence e1_[a-f0-9]{32}\] next\(\)/);
+    expect(block).toMatch(/\+ \[new 4 anchor a1_[a-f0-9]{32} evidence e1_[a-f0-9]{12}\] next\(\)/);
     const promptBytes = Buffer.byteLength(system + user, 'utf8') + 2;
     expect(receipt).toHaveBeenCalledWith(expect.objectContaining({ promptBytes }));
     expect(promptBytes).toBeLessThanOrEqual(16000);
@@ -130,5 +130,19 @@ describe('other changed files in a grouped PR', () => {
     vi.stubEnv('AI_MAX_PROMPT_BYTES', String(Buffer.byteLength(plain.systemPrompt + plain.userPrompt, 'utf8') + 2 + 10));
     const request = new Probe('').prepare('GROQ', diff, [], undefined, { otherChanges: list });
     expect(request.userPrompt).not.toContain('OTHER FILES CHANGED');
+  });
+});
+
+describe('large single-file changes under the default budget', () => {
+  class Exposed extends BaseAiProvider { prepare(d: string, rules: string[]) { return this.prepareReview('CODEX', d, rules); } }
+  it('fits a 30 KB change of 700 short lines, as the 64 KB diff limit promises', () => {
+    vi.stubEnv('AI_MAX_PROMPT_BYTES', undefined);
+    const rows = (sign: string, n: number) => Array.from({ length: n }, (_, i) => `${sign}            ['user${i}@example.com', true],`);
+    const big = ['diff --git a/tests/EmailTest.php b/tests/EmailTest.php', '--- a/tests/EmailTest.php', '+++ b/tests/EmailTest.php',
+      '@@ -1,350 +1,350 @@', ...rows('-', 350), ...rows('+', 350)].join('\n');
+    expect(Buffer.byteLength(big)).toBeGreaterThan(29 * 1024);
+    const rules = Array.from({ length: 5 }, (_, i) => `RULE ${i}: ${'check the changed behaviour carefully. '.repeat(3)}`);
+    const request = new Exposed('').prepare(big, rules);
+    expect(Buffer.byteLength(request.systemPrompt + request.userPrompt) + 2).toBeLessThanOrEqual(promptByteLimit('CODEX'));
   });
 });

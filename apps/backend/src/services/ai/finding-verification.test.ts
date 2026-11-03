@@ -82,7 +82,7 @@ describe('source-backed finding verification', () => {
     const unsupported = [
       apply(envelope(decision(finding, { references: [{ path: 'caller.ts', side: 'context', lineNumber: 2, text: 'register(paymentHandler);' }] }))),
       apply(envelope(decision(finding, { verdict: 'REJECTED', references: [{ path: 'caller.ts', side: 'context', lineNumber: 2, text: 'register(paymentHandler);' }] })), [finding], context, 0),
-      apply(envelope(decision(finding, { references: [{ id: 'e1_' + '0'.repeat(32) }] }))),
+      apply(envelope(decision(finding, { references: [{ id: 'e1_' + '0'.repeat(12) }] }))),
     ];
     for (const result of unsupported) expect(result).toMatchObject({ findings: [], possible: [{ issue: finding.issue, confidence: 'POSSIBLE' }],
       report: { status: 'PARTIAL', confirmed: 0, rejected: 0, unverifiable: 1 } });
