@@ -88,19 +88,19 @@ async function buildWorkspace(storeDir, workRoot, item) {
   return work;
 }
 
-/** The first N PRs, in lock order, that the saved Pull Pilot run completed. */
+/** The first N PRs in lock order; with a saved Pull Pilot status, only the ones it completed. */
 function selectCases(lock, status, maxCases) {
-  const done = new Set(status.coverage.filter(c => c.status === 'COMPLETE').map(c => c.caseId));
-  return lock.cases.filter(c => done.has(c.id)).slice(0, maxCases);
+  const done = status && new Set(status.coverage.filter(c => c.status === 'COMPLETE').map(c => c.caseId));
+  return lock.cases.filter(c => !done || done.has(c.id)).slice(0, maxCases);
 }
 
 async function run(opts) {
-  const lock = read(opts.lock), status = read(opts.status), cases = selectCases(lock, status, opts.maxCases);
+  const lock = read(opts.lock), status = opts.status ? read(opts.status) : null, cases = selectCases(lock, status, opts.maxCases);
   const runFile = path.join(opts.out, 'plain-codex-run.json');
   fs.mkdirSync(opts.out, { recursive: true });
   const identity = await preflight(opts.codex);
   const value = fs.existsSync(runFile) ? read(runFile) : { schemaVersion: 1, workflow: 'CODEX_PLAIN_REVIEW', model: opts.model,
-    cliVersion: identity.cliVersion, prompt: PROMPT, comparedWith: path.basename(opts.status), lockSha256: lock.datasetSha256,
+    cliVersion: identity.cliVersion, prompt: PROMPT, comparedWith: opts.status ? path.basename(opts.status) : null, lockSha256: lock.datasetSha256,
     startedAt: new Date().toISOString(), plannedPRs: cases.map(c => c.id), results: [] };
   for (const item of cases) {
     if (value.results.some(r => r.caseId === item.id && r.status === 'COMPLETE')) continue;
@@ -130,8 +130,8 @@ async function run(opts) {
 
 async function main() {
   const o = cliArgs(process.argv.slice(2), ['lock', 'status', 'max-cases', 'model', 'out', 'store', 'work', 'max-used-percent', 'timeout-minutes', 'codex']);
-  if (!o.lock || !o.status || !o.out) throw Error('Require --lock --status --out');
-  await run({ lock: path.resolve(o.lock), status: path.resolve(o.status), out: path.resolve(o.out), maxCases: Number(o['max-cases'] ?? 20),
+  if (!o.lock || !o.out) throw Error('Require --lock --out (--status optional)');
+  await run({ lock: path.resolve(o.lock), status: o.status && path.resolve(o.status), out: path.resolve(o.out), maxCases: Number(o['max-cases'] ?? 20),
     model: o.model ?? 'gpt-6.1-sol', store: path.resolve(o.store ?? '.benchmark-datasets/aacr-plain'),
     work: path.resolve(o.work ?? path.join(os.tmpdir(), 'pullpilot-plain-codex')), maxUsedPercent: Number(o['max-used-percent'] ?? 85),
     timeoutMs: Number(o['timeout-minutes'] ?? 20) * 60000, codex: o.codex ?? 'codex',

@@ -41,4 +41,15 @@ test('picks only PRs the saved Pull Pilot run completed, in lock order', () => {
   const lock = { cases: [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }] };
   const status = { coverage: [{ caseId: 'd', status: 'COMPLETE' }, { caseId: 'b', status: 'COMPLETE' }, { caseId: 'c', status: 'FAILED' }, { caseId: 'a', status: 'COMPLETE' }] };
   assert.deepEqual(selectCases(lock, status, 2).map(c => c.id), ['a', 'b']);
+  assert.deepEqual(selectCases(lock, null, 3).map(c => c.id), ['a', 'b', 'c']);
+});
+
+const { sum, pullPilotCompleted } = require('./plain-codex-score.cjs');
+test('joins the two Pull Pilot batches without counting a PR twice', () => {
+  const lock = { cases: ['a', 'b', 'c', 'd', 'e'].map(id => ({ id })) };
+  const nov2 = { execution: { attemptedPRs: 3, failed: [{ caseId: 'b' }, { caseId: 'c' }] } };
+  const nov3 = { coverage: [{ caseId: 'c', status: 'COMPLETE' }, { caseId: 'd', status: 'COMPLETE' }, { caseId: 'e', status: 'ERROR' }] };
+  assert.deepEqual([...pullPilotCompleted(lock, nov2, nov3)].sort(), ['a', 'c', 'd']);
+  assert.deepEqual(sum({ reviews: 2, defects: { found: 1, total: 5 } }, { reviews: 3, defects: { found: 2, total: 4 } }),
+    { reviews: 5, defects: { found: 3, total: 9 } });
 });

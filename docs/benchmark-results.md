@@ -14,11 +14,12 @@ The audit made no new model calls or accuracy-improvement claim.
 
 ## Headline
 
-- **First check against Codex on its own (5 Nov): close to a tie on 20 pull requests.**
-  Same model, same 20 Alibaba PRs. Pull Pilot pointed at 14 of 79 known bugs, plain
-  Codex at 12; Pull Pilot caught 1 of 5 security bugs, plain Codex none. Too small
-  to show either is better. See the
-  [plain Codex comparison](../benchmarks/evaluations/plain-codex-20261105/README.md).
+- **Against Codex on its own (5 Nov), same model, same 103 Alibaba PRs: a tie on ordinary bugs, Pull Pilot ahead on security.**
+  Plain Codex with a plain prompt pointed at 79 of 441 known bugs, Pull Pilot 72.
+  Pull Pilot pointed at 12 of 34 security bugs, plain Codex 4. Most of Pull Pilot's
+  security matches come from a batch whose per-PR findings were lost, so they cannot
+  be checked one by one. See the
+  [full comparison](../benchmarks/evaluations/plain-codex-full-20261105/README.md).
 - **Latest: on the same Alibaba pull requests, today's Pull Pilot pointed at about half again as many known bugs as on 28 October.**
   On the 84 pull requests both runs completed, it located 53 of 338, up from 36,
   and 7 of 26 security bugs, up from 2. Across all 103 of 106 that completed, it
@@ -67,7 +68,8 @@ The audit made no new model calls or accuracy-improvement claim.
 
 | Run | What was tested | Result | Model | Report |
 | --- | --- | --- | --- | --- |
-| Pull Pilot vs plain Codex, 2026-11-05 | The first 20 PRs the 2026-11-03 re-check completed; plain Codex with a plain prompt, read-only shell, no Pull Pilot code | Known bugs: Pull Pilot 14/79, plain Codex 12/79; security 1/5 vs 0/5; findings 28 vs 35; silent reviews 8 vs 4. Pull Pilot side is the saved 3 Nov run, not same-day. Model-free location proxy | Codex (`gpt-6.1-sol`) | [comparison](../benchmarks/evaluations/plain-codex-20261105/README.md) |
+| Pull Pilot vs plain Codex, all PRs, 2026-11-05 | All 106 AACR PRs; scored on the 103 the 2/3 Nov re-check completed; plain Codex with a plain prompt, read-only shell, no Pull Pilot code | Known bugs: Pull Pilot 72/441, plain Codex 79/441; security 12/34 vs 4/34; findings 115 vs 138 (64% vs 59% on a known issue); silent reviews 45 vs 28. Plain Codex completed all 106. Pull Pilot side not same-day. Model-free location proxy | Codex (`gpt-6.1-sol`) | [full comparison](../benchmarks/evaluations/plain-codex-full-20261105/README.md) |
+| Pull Pilot vs plain Codex, first 20, 2026-11-05 | The first 20 PRs the 2026-11-03 re-check completed; plain Codex with a plain prompt, read-only shell, no Pull Pilot code | Known bugs: Pull Pilot 14/79, plain Codex 12/79; security 1/5 vs 0/5; findings 28 vs 35; silent reviews 8 vs 4. Pull Pilot side is the saved 3 Nov run, not same-day. Model-free location proxy | Codex (`gpt-6.1-sol`) | [comparison](../benchmarks/evaluations/plain-codex-20261105/README.md) |
 | Alibaba AACR re-check finished, 2026-11-03 | The 31 PRs not attempted on 2026-11-02 plus its 4 failures; same reviewer, runner, model and settings; separate run joined by adding totals | 32 of 35 completed (Checkmate, laravel, langflow failed again the same way). Together with 2026-11-02: 103 of 106 completed; 72/441 defects (16.3%), 12/34 security. On the 84 PRs completed by both the 28 Oct run and the re-check: 53/338 defects vs 36/338, security 7/26 vs 2/26. Model-free location proxy; no AI or human judging | Codex (`gpt-6.1-sol`) | [completed re-check](../benchmarks/evaluations/aacr-recheck-completion-20261103/README.md) |
 | Alibaba AACR re-check, 2026-11-02 | Same 106 PRs as 2026-10-28; reviewer `c27b9aa` with finding verification on; 75 attempted, 71 completed before the usage stop | On the 52 PRs both runs completed, location-matched real defects 30/193 (15.5%) vs 17/193 (8.8%); security 6/21 vs 2/21; silent reviews 24 vs 26. All 71 completed: 49/296 defects, 11/29 security. Model-free location proxy; no AI or human judging | Codex (`gpt-6.1-sol`) | [re-check](../benchmarks/evaluations/aacr-recheck-20261102/README.md) |
 | Missing-code follow-up, run 2026-11-02 | Same 20 cases and unchanged reviewer at `7ca709f`; more connecting code supplied in four bug/fix pairs; inputs rebuilt from pinned sources, all 20 visibility records matched | Strict expected targets: 8 of 10 confirmed (was 6). 1 found and verified, then discarded by whole-review evidence validation (fixed in `c27b9aa`; live re-run at the fix confirms it, fixed control silent). 1 related only (proxy credential risk). No warnings on 10 fixed controls. 19 of 20 reviews completed; 31 model sessions. AI-assisted target comparison | Codex (`gpt-6.1-sol`) | [follow-up results](../benchmarks/evaluations/paired-context-followup-20261031/README.md) |
@@ -83,9 +85,8 @@ The audit made no new model calls or accuracy-improvement claim.
 
 ## Not measured yet
 
-- **Only a small comparison with Codex on its own, and none with Claude Code.** The
-  5 November plain-Codex check covers 20 PRs; a full-cohort and Claude Code run are
-  still needed.
+- **No comparison with Claude Code on its own.** Plain Codex was compared on
+  5 November; Claude Code and a false-warning check on fixed versions are still needed.
 - **No CodeRabbit comparison.** A runner exists, but no account has been used.
 - **No false-warning rate on real pull requests.** The public dataset only has
   pull requests with known problems. The new paired baseline supplies ten fixed
