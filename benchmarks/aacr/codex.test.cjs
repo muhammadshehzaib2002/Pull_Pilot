@@ -140,3 +140,12 @@ test('continuation counts both sessions of a verified group and refuses to mix v
  assert.throws(()=>inheritRun(previous,unverified,planned),/review inputs/);
  const short=structuredClone(previous);short.results[0].usage=[{}];assert.equal(inheritRun(short,cohort,planned).results[0].resumePending,undefined);
 });
+
+test('Codex answer schemas accept the evidence IDs the reviewer issues', () => {
+ // Codex must echo these IDs; a stale length in a schema rejects every review that has a finding.
+ const {EVIDENCE_ID}=require(path.resolve(__dirname,'../../apps/backend/dist/services/ai/review-evidence-references.js'));
+ const patterns=[];const walk=v=>{if(v&&typeof v==='object'){if(typeof v.pattern==='string'&&v.pattern.startsWith('^e1_'))patterns.push(v.pattern);Object.values(v).forEach(walk);}};
+ for(const file of ['codex-output-schema.json','finding-verification-output-schema.json'])walk(read(path.join(__dirname,file)));
+ assert.ok(patterns.length>=5);
+ for(const p of patterns)assert.equal(p,EVIDENCE_ID.source);
+});

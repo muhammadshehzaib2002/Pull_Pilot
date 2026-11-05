@@ -55,7 +55,7 @@
                       "properties": {
                         "id": {
                           "type": "string",
-                          "pattern": "^e1_[a-f0-9]{32}$"
+                          "pattern": "^e1_[a-f0-9]{12}$"
                         }
                       }
                     },
@@ -141,7 +141,7 @@
                       "properties": {
                         "id": {
                           "type": "string",
-                          "pattern": "^e1_[a-f0-9]{32}$"
+                          "pattern": "^e1_[a-f0-9]{12}$"
                         }
                       }
                     },
@@ -231,7 +231,7 @@
                       "properties": {
                         "id": {
                           "type": "string",
-                          "pattern": "^e1_[a-f0-9]{32}$"
+                          "pattern": "^e1_[a-f0-9]{12}$"
                         }
                       }
                     },
@@ -315,7 +315,7 @@
                       "properties": {
                         "id": {
                           "type": "string",
-                          "pattern": "^e1_[a-f0-9]{32}$"
+                          "pattern": "^e1_[a-f0-9]{12}$"
                         }
                       }
                     },
