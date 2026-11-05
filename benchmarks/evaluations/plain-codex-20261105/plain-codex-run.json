@@ -1,0 +1,812 @@
+{
+  "schemaVersion": 1,
+  "workflow": "CODEX_PLAIN_REVIEW",
+  "model": "gpt-6.1-sol",
+  "cliVersion": "codex-cli 0.162.0",
+  "prompt": "Review the change in the last commit of this repository for bugs. Run `git diff HEAD~1 HEAD` to see it, and read any other files you need. Report real problems the change introduces: bugs, security issues, crashes, data loss or wrong behaviour. Skip style nits. For each problem give the file path relative to the repository root, the line number in the new version of the file, a severity and a short explanation. If you find no real problems, return an empty list.",
+  "comparedWith": "codex-status.v3.json",
+  "lockSha256": "6c7f3eef7010ff9b246af15c05557bdc228b6e334d815cd79424b9b1d98a7ef3",
+  "startedAt": "2026-11-05T10:00:39.108Z",
+  "plannedPRs": [
+    "vllm-project__vllm@6217b0c46176fa51196d862e02e1b3722eefa4de",
+    "google-gemini__gemini-cli@c6e624883852318b71baa2a060c933bb5de591ef",
+    "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+    "ollama__ollama@b6002f6b6c69370f8c18a9e6c1cafa8463273a6b",
+    "bitcoin__bitcoin@724546e28a5778e1c3f5100406ed7237f76aab55",
+    "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+    "browser-use__browser-use@0b21e50ca640581ecd46990475c8b223eaa05045",
+    "gofr-dev__gofr@b9cdcbb2b9fc78499d15d51ffbb7c861592b0efe",
+    "google-gemini__gemini-cli@e7ed0a410ae510cda8b53ea20f3d758bd90a0f00",
+    "timescale__timescaledb@7148e5c7d90c9da819a8ca77b79664fac300ca60",
+    "kestra-io__kestra@06e7c6e48e22420da5bb0bf3188bc00f73974c9a",
+    "infiniflow__ragflow@2d06022b78536bd22a0fd83f38804f39aa34cce8",
+    "valkey-io__valkey@ecb3abd53e891861ce996506689336b6442ec8fb",
+    "ollama__ollama@2ed14f2a28867c017426b41a9ff6bfc52c981a43",
+    "keycloak__keycloak@04ad5d530007517b60e2bf8706542556078d17f7",
+    "cline__cline@cb4d5c90460885942cbbae0298b95f4ee5682086",
+    "valkey-io__valkey@866fa4a4c9635bae6f0a6b59a78954083ff5ff1a",
+    "browser-use__browser-use@72f1585f9add5b72e829eaee3b5bff684e0b08d3",
+    "gofr-dev__gofr@2c0c0997cad66a1ee1e47f95db6a830394157c00",
+    "browser-use__browser-use@aab7b3bb54e2b15ee3b32ad7de74c91fc8b22f52"
+  ],
+  "results": [
+    {
+      "caseId": "vllm-project__vllm@6217b0c46176fa51196d862e02e1b3722eefa4de",
+      "status": "COMPLETE",
+      "findings": [],
+      "dropped": 0,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 77236,
+          "outputTokens": 476,
+          "cachedInputTokens": 56704
+        }
+      ],
+      "commands": [
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD'",
+        "/bin/zsh -lc 'rg --files -g AGENTS.md'",
+        "/bin/zsh -lc 'cat vllm/distributed/kv_transfer/kv_connector/v1/multi_connector.py'",
+        "/bin/zsh -lc \"rg -n 'def shutdown|\\\\.shutdown\\\\(' vllm/distributed/kv_transfer vllm/v1/worker vllm/v1/core tests/v1/kv_connector\"",
+        "/bin/zsh -lc \"sed -n '190,245p' vllm/distributed/kv_transfer/kv_connector/v1/base.py\ncat vllm/distributed/kv_transfer/kv_transfer_state.py\nrg -n 'shutdown|__del__' vllm/distributed/kv_transfer/kv_connector tests/v1/kv_connector tests -g '*multi*'\"",
+        "/bin/zsh -lc \"rg -n 'def shutdown' vllm/distributed/kv_transfer/kv_connector\nsed -n '1180,1200p' vllm/v1/core/sched/scheduler.py\nsed -n '595,625p' vllm/v1/worker/gpu_worker.py\nrg --files tests | rg 'multi_connector|kv_connector'\"",
+        "/bin/zsh -lc \"sed -n '1,150p' tests/v1/kv_connector/unit/test_multi_connector.py\ncat vllm/distributed/kv_transfer/kv_connector/factory.py\""
+      ],
+      "outsideRepoCommands": [],
+      "seconds": 43,
+      "usageAfter": 1
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@c6e624883852318b71baa2a060c933bb5de591ef",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "integration-tests/extensions-install.test.ts",
+          "lineNumber": 28,
+          "severity": "HIGH",
+          "issue": "The test inherits the real user's home directory: runCommand only changes cwd, while extension storage uses os.homedir(). Running the integration suite therefore permanently deletes any existing ~/.gemini/extensions/test-extension, including its files and enablement settings, without restoring it. Run these commands with an isolated temporary home directory."
+        }
+      ],
+      "dropped": 0,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 156741,
+          "outputTokens": 873,
+          "cachedInputTokens": 123648
+        }
+      ],
+      "commands": [
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD'",
+        "/bin/zsh -lc 'rg --files -g AGENTS.md'",
+        "/bin/zsh -lc \"rg -n 'install|uninstall|update|homedir|GEMINI_CLI_HOME' packages/cli/src/commands/extensions* packages/cli/src/config/extension* integration-tests package.json vitest*\"",
+        "/bin/zsh -lc 'cat integration-tests/test-helper.ts'",
+        "/bin/zsh -lc 'rg --files packages/cli/src/commands/extensions integration-tests | head -65'",
+        "/bin/zsh -lc \"rg -n 'homedir|GEMINI_CLI_HOME|HOME|extensions|setupFiles' integration-tests/vitest* integration-tests/*setup* packages/cli/src/config/extension.ts packages/cli/src/commands/extensions package.json\"",
+        "/bin/zsh -lc 'cat packages/cli/src/config/extension.ts'",
+        "/bin/zsh -lc 'cat integration-tests/vitest.config.ts integration-tests/globalSetup.ts packages/cli/src/commands/extensions/install.ts packages/cli/src/commands/extensions/update.ts packages/cli/src/commands/extensions/uninstall.ts'",
+        "/bin/zsh -lc \"rg -n 'HOME|homedir|GEMINI_CLI_INTEGRATION_TEST|test:integration|vitest' scripts/run-integration* scripts/test* package.json packages/core/src/config/storage.ts packages/cli/src/config/extensions/github.ts packages/cli/src/config/extensions/update.ts .github/workflows/integration*\"",
+        "/bin/zsh -lc 'nl -ba integration-tests/extensions-install.test.ts; cat scripts/test-integration.js'",
+        "/bin/zsh -lc \"rg -n 'HOME|homedir|GEMINI_CLI_INTEGRATION_TEST|test:integration|vitest' scripts package.json packages/core/src/config/storage.ts packages/cli/src/config/extensions/github.ts packages/cli/src/config/extensions/update.ts\"",
+        "/bin/zsh -lc \"cat packages/cli/src/config/extensions/update.ts; rg -n -A65 'checkForExtensionUpdate' packages/cli/src/config/extensions/github.ts\""
+      ],
+      "outsideRepoCommands": [],
+      "seconds": 65,
+      "usageAfter": 1
+    },
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "status": "COMPLETE",
+      "findings": [],
+      "dropped": 0,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 99060,
+          "outputTokens": 479,
+          "cachedInputTokens": 70656
+        }
+      ],
+      "commands": [
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD'",
+        "/bin/zsh -lc \"rg --files -g AGENTS.md -g '*libav*' -g '*vd_lavc*'\"",
+        "/bin/zsh -lc \"rg -n 'mp_rand_|mp_round_next_power_of_2' .\"",
+        "/bin/zsh -lc 'cat misc/random.c misc/io_utils.c common/playlist.c'",
+        "/bin/zsh -lc \"sed -n '400,440p' common/common.c\nsed -n '1,155p' common/common.h\nrg -n 'random.c|io_utils.c|playlist.c|FUZZING_BUILD' meson.build test* fuzz* .github osdep 2>/dev/null\"",
+        "/bin/zsh -lc \"git log -1 --format=fuller\nrg -n 'mp_raw_time_ns|mp_time_init' osdep/timer* meson.build\nrg --files | rg '(\"'^test/|random|AGENTS)'\"'\"",
+        "/bin/zsh -lc \"cat test/meson.build\ncat osdep/timer-darwin.c\nsed -n '75,115p' osdep/timer-win32.c\nsed -n '1,80p' osdep/timer.c\""
+      ],
+      "outsideRepoCommands": [],
+      "seconds": 51,
+      "usageAfter": 3
+    },
+    {
+      "caseId": "ollama__ollama@b6002f6b6c69370f8c18a9e6c1cafa8463273a6b",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "ml/backend/ggml/ggml.go",
+          "lineNumber": 1037,
+          "severity": "HIGH",
+          "issue": "Ints() exposes invalid memory during fit estimation. With AllocMemory=false, GGML assigns tensors a placeholder pointer equal to the buffer alignment, rather than allocated storage. The new slice wraps that pointer; reserveWorstCaseGraph then dereferences it in Llama 4's attention-temperature loop or Mllama's EncoderCache.StartForward, crashing the runner during model fitting. Preserve accessible host positions or avoid reading tensor storage during reservation."
+        }
+      ],
+      "dropped": 0,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 323728,
+          "outputTokens": 1423,
+          "cachedInputTokens": 279424
+        }
+      ],
+      "commands": [
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD'",
+        "/bin/zsh -lc \"rg --files -g AGENTS.md -g go.mod -g '*test*' -g 'package.json'\"",
+        "/bin/zsh -lc \"sed -n '450,740p' runner/ollamarunner/runner.go; sed -n '950,1115p' runner/ollamarunner/runner.go\"",
+        "/bin/zsh -lc \"rg -n 'func .* (Input|FromIntSlice|Arange|Compute|Close|Empty)|func .*sync|sync:' ml/backend/ggml/ggml.go; sed -n '280,335p' model/model.go; sed -n '190,255p' kvcache/causal.go\"",
+        "/bin/zsh -lc \"sed -n '650,980p' ml/backend/ggml/ggml.go; rg -n 'curPositions|input.Batch\\\\{' --glob '*.go'\"",
+        "/bin/zsh -lc \"rg -n 'allocMemory|b.input|buft.*dummy|buffer.*dummy' ml/backend/ggml/ggml.go ml/backend/ggml --glob '*.{go,cpp,h}'; sed -n '275,385p' kvcache/causal.go; rg -n 'dummy|alloc_buffer' ml/backend/ggml --glob '*.{cpp,h}'\"",
+        "/bin/zsh -lc \"sed -n '460,530p' ml/backend/ggml/ggml.go; rg -n 'input:|input =|set.*buffer|fake|meta' ml/backend/ggml/ggml.go; rg -n '0x1000|0x100|alloc.*buffer|buffer_get_base' ml/backend/ggml/ggml/src/ggml-alloc.c ml/backend/ggml/ggml/src/ggml-backend.cpp ml/backend/ggml/*.cpp\"",
+        "/bin/zsh -lc \"sed -n '150,305p' ml/backend/ggml/ggml.go; rg -n 'AllocMemory|allocMemory|buffer_type' ml/backend/ggml/ggml.go ml/backend/ggml/*.c ml/backend/ggml/*.h\"",
+        "/bin/zsh -lc \"rg -n 'buft_set_alloc|buft_get_alloc|alloc ==|\"'!.*alloc|0x1000'\"' ml/backend/ggml/ggml/src/ggml-backend.cpp; sed -n '30,65p' ml/backend/ggml/ggml/src/ggml-backend.cpp; rg -n 'get_base' ml/backend/ggml/ggml/src/ggml-backend.cpp; rg -n 'reserveWorstCaseGraph|AllocMemory' runner/ollamarunner/runner.go\"",
+        "/bin/zsh -lc \"sed -n '120,145p' ml/backend/ggml/ggml/src/ggml-backend.cpp; sed -n '1685,1730p' ml/backend/ggml/ggml/src/ggml-backend.cpp; nl -ba kvcache/encoder.go | sed -n '85,108p'; nl -ba ml/backend/ggml/ggml.go | sed -n '1025,1045p'; sed -n '1180,1230p' runner/ollamarunner/runner.go; rg -n '\\\\.Floats\\\\(\\\\)|\\\\.Bytes\\\\(\\\\)' model kvcache --glob '*.go'\"",
+        "/bin/zsh -lc \"rg -n 'attentionTemperatureTuning|attention.temperature|attention_temperature' model/models/llama4; sed -n '1,110p' model/models/mllama/model.go; sed -n '220,232p' model/models/llama4/model_text.go; rg -n 'func ggml_get_data|void \\\\* ggml_get_data' ml/backend/ggml/ggml/src/ggml.c; rg -n 'func .*Dim' ml/backend/ggml/ggml.go; rg -n '\\\\.Ints\\\\(' --glob '*.go'; rg --files -g AGENTS.md ..\""
+      ],
+      "outsideRepoCommands": [],
+      "seconds": 70,
+      "usageAfter": 3
+    },
+    {
+      "caseId": "bitcoin__bitcoin@724546e28a5778e1c3f5100406ed7237f76aab55",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/bitcoin-cli.cpp",
+          "lineNumber": 585,
+          "severity": "MEDIUM",
+          "issue": "The conditional expression produces a temporary std::string that is destroyed at the end of this statement, leaving services as a dangling string_view. The following strprintf reads invalid memory, potentially corrupting the header or crashing bitcoin-cli -netinfo at detail levels 1–4. Store services as std::string to preserve its lifetime."
+        }
+      ],
+      "dropped": 0,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 65810,
+          "outputTokens": 397,
+          "cachedInputTokens": 44416
+        }
+      ],
+      "commands": [
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD'",
+        "/bin/zsh -lc 'rg --files -g AGENTS.md'",
+        "/bin/zsh -lc \"sed -n '330,720p' src/bitcoin-cli.cpp\"",
+        "/bin/zsh -lc \"rg -n 'FormatServices|localservicesnames|netinfo' src/bitcoin-cli.cpp test/functional/interface_bitcoin_cli.py src/rpc/net.cpp | head -100\"",
+        "/bin/zsh -lc \"rg -n 'strprintf|using.*format|std::string format' src/tinyformat.h src/util/strencodings.h src/util/string.h | tail -30; sed -n '660,695p' src/rpc/net.cpp; nl -ba src/bitcoin-cli.cpp | sed -n '580,590p'\""
+      ],
+      "outsideRepoCommands": [],
+      "seconds": 43,
+      "usageAfter": 5
+    },
+    {
+      "caseId": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "pkg/shellexec/shellexec.go",
+          "lineNumber": 552,
+          "severity": "HIGH",
+          "issue": "Removing the direct environment update breaks command blocks. They launch the shell with `-c` without loading Wave's startup scripts, so the swap token is never redeemed. Consequently, `cmd:env`, the environment captured by `wsh run`, and the JWT needed by commands invoking `wsh` are lost."
+        },
+        {
+          "filePath": "pkg/blockcontroller/blockcontroller.go",
+          "lineNumber": 401,
+          "severity": "MEDIUM",
+          "issue": "When `cmd:nowsh` is true locally, this early return skips resolving the configured shell path. StartLocalShellProc then detects the default shell instead, ignoring both `term:localshellpath` metadata and settings. Commands requiring the configured shell can therefore fail or execute with different semantics."
+        },
+        {
+          "filePath": "pkg/blockcontroller/blockcontroller.go",
+          "lineNumber": 544,
+          "severity": "MEDIUM",
+          "issue": "The SSH branch checks the connection's WshEnabled flag instead of connUnion.WshEnabled. On a connection with integration enabled, a block specifying `cmd:nowsh: true` now receives a JWT and authenticated shell integration despite explicitly disabling it."
+        },
+        {
+          "filePath": "pkg/blockcontroller/blockcontroller.go",
+          "lineNumber": 412,
+          "severity": "MEDIUM",
+          "issue": "Init-script selection uses the remote account's detected shell, but StartRemoteShellProc and StartWslShellProc prioritize `conn:shellpath`. If the account uses bash and the connection selects fish, for example, `cmd:initscript.bash` is selected and evaluated by fish, causing syntax errors or incorrect initialization. Resolve the shell type using the same configuration precedence as the launcher."
+        }
+      ],
+      "dropped": 0,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 178346,
+          "outputTokens": 1161,
+          "cachedInputTokens": 123392
+        }
+      ],
+      "commands": [
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD'",
+        "/bin/zsh -lc 'rg --files -g AGENTS.md -g go.mod -g package.json'",
+        "/bin/zsh -lc \"sed -n '1,620p' pkg/shellexec/shellexec.go\"",
+        "/bin/zsh -lc \"sed -n '300,590p' pkg/blockcontroller/blockcontroller.go; rg -n 'SwapToken|ScriptText|swaptoken|SWAPTOKEN' pkg/util/shellutil cmd/wsh pkg | head -150\"",
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD -- pkg/blockcontroller/blockcontroller.go'",
+        "/bin/zsh -lc \"sed -n '1,180p' pkg/util/shellutil/shellutil.go; cat pkg/util/shellutil/tokenswap.go; sed -n '110,180p' cmd/wsh/cmd/wshcmd-root.go; sed -n '60,115p' pkg/wshutil/wshproxy.go\"",
+        "/bin/zsh -lc \"sed -n '35,155p' cmd/wsh/cmd/wshcmd-run.go; rg -n 'cmd:nowsh|cmd:env|conn:shellpath|cmd:initscript' docs frontend pkg/wconfig | head -90; nl -ba pkg/blockcontroller/blockcontroller.go | sed -n '250,290p;400,422p;540,585p'; nl -ba pkg/shellexec/shellexec.go | sed -n '498,555p'\"",
+        "/bin/zsh -lc \"rg -n 'GetConfigShellPath|func GetShellTypeFromShellPath|GetConn\\\\(|GetWslConn\\\\(' pkg --glob '*.go'\""
+      ],
+      "outsideRepoCommands": [],
+      "seconds": 76,
+      "usageAfter": 6
+    },
+    {
+      "caseId": "browser-use__browser-use@0b21e50ca640581ecd46990475c8b223eaa05045",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "browser_use/browser/browser.py",
+          "lineNumber": 291,
+          "severity": "MEDIUM",
+          "issue": "BrowserConfig explicitly accepts chrome_remote_debugging_port=None, but this passes None to socket.connect_ex(), raising TypeError before any built-in browser can launch. Handle None by omitting the debugging flag and port check, or reject it during configuration validation. The user-provided browser path also constructs an invalid localhost:None endpoint."
+        }
+      ],
+      "dropped": 0,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 100154,
+          "outputTokens": 625,
+          "cachedInputTokens": 73728
+        }
+      ],
+      "commands": [
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD'",
+        "/bin/zsh -lc \"rg --files -g AGENTS.md -g pyproject.toml -g '*test*'\"",
+        "/bin/zsh -lc \"sed -n '1,400p' browser_use/browser/browser.py\"",
+        "/bin/zsh -lc \"rg -n 'CHROME_ARGS|chrome_remote_debugging_port|remote-debugging-port|user-data-dir' browser_use tests examples pyproject.toml\"",
+        "/bin/zsh -lc \"sed -n '1,165p' tests/test_browser.py; sed -n '1,95p' browser_use/browser/chrome.py; sed -n '1,100p' pyproject.toml; command -v python3; ls -a\"",
+        "/bin/zsh -lc \"python3 -B -c 'import socket; s = socket.socket(); s.connect_ex((\\\"localhost\\\", None))'\""
+      ],
+      "outsideRepoCommands": [],
+      "seconds": 64,
+      "usageAfter": 8
+    },
+    {
+      "caseId": "gofr-dev__gofr@b9cdcbb2b9fc78499d15d51ffbb7c861592b0efe",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "pkg/gofr/http/responder.go",
+          "lineNumber": 31,
+          "severity": "MEDIUM",
+          "issue": "Status selection still receives the Response wrapper instead of its Data. Returning Response{Headers: ...} with a nil payload and an error now produces 206 instead of the error's status (such as 404 or 500). A successful POST with the same empty payload changes from 202 to 201. Unwrap Data before calculating the status."
+        },
+        {
+          "filePath": "pkg/gofr/http/responder.go",
+          "lineNumber": 32,
+          "severity": "MEDIUM",
+          "issue": "Wrapping response.File or response.Raw in Response.Data to add custom headers previously worked because the handler unwrapped Data before dispatch. This branch now JSON-encodes those structs as ordinary data: file downloads become JSON containing base64 content, and raw responses gain an unintended envelope."
+        },
+        {
+          "filePath": "pkg/gofr/http/responder.go",
+          "lineNumber": 32,
+          "severity": "LOW",
+          "issue": "Assigning the nil Metadata map to an interface{} makes the interface non-nil, so omitempty does not omit it. Existing responses without metadata now contain \"metadata\":null, contrary to the documented optional-field behavior. Empty metadata maps likewise serialize as {} instead of being omitted."
+        }
+      ],
+      "dropped": 0,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 81983,
+          "outputTokens": 695,
+          "cachedInputTokens": 52352
+        }
+      ],
+      "commands": [
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD'",
+        "/bin/zsh -lc 'rg --files -g AGENTS.md -g go.mod'",
+        "/bin/zsh -lc 'cat pkg/gofr/http/responder.go pkg/gofr/handler.go'",
+        "/bin/zsh -lc \"rg -n 'response.Response|resTypes.Response|response.Raw|response.File|func getStatusCode' pkg examples | head -100\"",
+        "/bin/zsh -lc \"sed -n '1,180p' pkg/gofr/handler_test.go\nsed -n '85,260p' pkg/gofr/http/responder_test.go\ncat pkg/gofr/http/response/raw.go pkg/gofr/http/response/file.go\nnl -ba pkg/gofr/http/responder.go | head -55\""
+      ],
+      "outsideRepoCommands": [],
+      "seconds": 42,
+      "usageAfter": 9
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@e7ed0a410ae510cda8b53ea20f3d758bd90a0f00",
+      "status": "COMPLETE",
+      "findings": [],
+      "dropped": 0,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 88206,
+          "outputTokens": 521,
+          "cachedInputTokens": 57216
+        }
+      ],
+      "commands": [
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD'",
+        "/bin/zsh -lc 'rg --files -g AGENTS.md -g package.json'",
+        "/bin/zsh -lc \"rg -n 'new (LSTool|ReadFileTool|GrepTool|GlobTool|ReadManyFilesTool)|getTargetDir\\\\(|targetDir\\\\s*=' packages/core/src/config/config.ts packages --glob '*.ts'\"",
+        "/bin/zsh -lc \"cat package.json packages/core/package.json; sed -n '1,95p' packages/core/src/utils/fileUtils.ts; rg --files -g '*ls*test*' -g AGENTS.md -g '*edit*test*'\"",
+        "/bin/zsh -lc \"sed -n '155,260p' packages/core/src/config/config.ts; sed -n '330,350p' packages/core/src/config/config.ts; sed -n '525,580p' packages/core/src/config/config.ts; rg -n 'LSTool|ReadFileTool|ReadManyFilesTool|GlobTool|GrepTool|isWithinRoot' --glob '*.ts' --glob '\"'!packages/core/src/tools/*'\"'\""
+      ],
+      "outsideRepoCommands": [],
+      "seconds": 44,
+      "usageAfter": 10
+    },
+    {
+      "caseId": "timescale__timescaledb@7148e5c7d90c9da819a8ca77b79664fac300ca60",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "sql/policy_api.sql",
+          "lineNumber": 94,
+          "severity": "MEDIUM",
+          "issue": "The new argument is silently ignored: policy_refresh_cagg_add() never reads argument 10, and policy_refresh_cagg_add_internal() never saves refresh_newest_first in the job configuration. Passing false therefore still refreshes newest first, because the configuration getter defaults to true."
+        },
+        {
+          "filePath": "tsl/src/continuous_aggs/refresh.c",
+          "lineNumber": 1145,
+          "severity": "MEDIUM",
+          "issue": "Ascending order breaks the unbounded-window adjustments below, which still assume descending order: the first batch receives an unbounded end and the last receives an unbounded start. With refresh_newest_first=false in the job configuration and NULL offsets, batches overlap and can refresh the entire window in the first batch, defeating buckets_per_batch and max_batches_per_execution. Apply these adjustments to the appropriate endpoints for the selected order."
+        }
+      ],
+      "dropped": 0,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 73162,
+          "outputTokens": 634,
+          "cachedInputTokens": 48128
+        }
+      ],
+      "commands": [
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD'",
+        "/bin/zsh -lc 'rg --files -g AGENTS.md'",
+        "/bin/zsh -lc \"rg -n 'buckets_per_batch|max_batches_per_execution|ts_policy_refresh_cagg_add' tsl/src/bgw_policy/continuous_aggregate_api.c src\"",
+        "/bin/zsh -lc \"sed -n '340,454p' tsl/src/bgw_policy/job.c; sed -n '950,1220p' tsl/src/continuous_aggs/refresh.c\"",
+        "/bin/zsh -lc \"sed -n '625,760p' tsl/src/bgw_policy/continuous_aggregate_api.c; sed -n '1210,1260p' tsl/src/continuous_aggs/refresh.c; nl -ba sql/policy_api.sql | sed -n '80,107p'; sed -n '275,335p' tsl/test/sql/cagg_refresh_policy_incremental.sql\"",
+        "/bin/zsh -lc \"rg -n 'refresh_newest_first|policy_refresh_cagg_add_internal' tsl/src src sql | head -65\""
+      ],
+      "outsideRepoCommands": [],
+      "seconds": 57,
+      "usageAfter": 10
+    },
+    {
+      "caseId": "kestra-io__kestra@06e7c6e48e22420da5bb0bf3188bc00f73974c9a",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "core/src/main/java/io/kestra/plugin/core/execution/Assert.java",
+          "lineNumber": 89,
+          "severity": "MEDIUM",
+          "issue": "The conditions property is parsed before rendering. A dynamic list expression such as `conditions: \"{{ vars.conditions }}\"` therefore throws a JSON parsing exception instead of evaluating the assertions. Resolve the property expression before parsing the list."
+        },
+        {
+          "filePath": "core/src/main/java/io/kestra/plugin/core/execution/Assert.java",
+          "lineNumber": 94,
+          "severity": "MEDIUM",
+          "issue": "A null condition is counted as successful: rendering null returns null, and isFalsy(null) returns false. Thus `conditions: [null]` passes, although the existing truthiness rules treat null as false."
+        },
+        {
+          "filePath": "core/src/main/java/io/kestra/plugin/core/execution/Assert.java",
+          "lineNumber": 53,
+          "severity": "LOW",
+          "issue": "The example emits literal `\\n\" +` characters into the task ID. Copying this example produces an invalid task ID, preventing the example flow from being accepted."
+        },
+        {
+          "filePath": "core/src/main/java/io/kestra/plugin/core/output/OutputValues.java",
+          "lineNumber": 54,
+          "severity": "LOW",
+          "issue": "The example now references `outputs.output_values.²` instead of the emitted `values.taskrun_data` field. Running the published example fails when the Log task renders this expression."
+        }
+      ],
+      "dropped": 0,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 72258,
+          "outputTokens": 891,
+          "cachedInputTokens": 46464
+        }
+      ],
+      "commands": [
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD'",
+        "/bin/zsh -lc 'rg --files -g AGENTS.md'",
+        "/bin/zsh -lc 'cat core/src/main/java/io/kestra/core/models/property/Property.java core/src/main/java/io/kestra/core/utils/TruthUtils.java'",
+        "/bin/zsh -lc \"rg -n 'isTruthy|Property<List<String>>|getExpression\\\\(\\\\)' core/src/main/java/io/kestra/plugin/core core/src/main/java/io/kestra/core/models/property | head -100\"",
+        "/bin/zsh -lc \"cat core/src/main/java/io/kestra/plugin/core/execution/Fail.java; rg -n 'String render\\\\(|RunContextProperty.*render\\\\(' core/src/main/java/io/kestra/core/runners/RunContext.java core/src/main/java/io/kestra/core/runners/DefaultRunContext.java; rg -n 'String render\\\\(|return null|isStrictVariables' core/src/main/java/io/kestra/core/runners/VariableRenderer.java; cat core/src/main/java/io/kestra/core/runners/RunContextProperty.java\"",
+        "/bin/zsh -lc \"nl -ba core/src/main/java/io/kestra/plugin/core/execution/Assert.java; nl -ba core/src/main/java/io/kestra/plugin/core/output/OutputValues.java | head -85; rg -n 'getExamples\\\\(|examples\\\\(\\\\)' core/src/test | head -30\""
+      ],
+      "outsideRepoCommands": [],
+      "seconds": 53,
+      "usageAfter": 11
+    },
+    {
+      "caseId": "infiniflow__ragflow@2d06022b78536bd22a0fd83f38804f39aa34cce8",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "web/src/components/api-service/embed-modal/index.tsx",
+          "lineNumber": 21,
+          "severity": "HIGH",
+          "issue": "The new import references `languageOptions`, but `@/locales/config` does not export it. This causes a missing-export compilation error; builds that tolerate it receive undefined options, leaving the locale selector empty. Export the options or import them from a module that defines them."
+        }
+      ],
+      "dropped": 0,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 86062,
+          "outputTokens": 492,
+          "cachedInputTokens": 62592
+        }
+      ],
+      "commands": [
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD'",
+        "/bin/zsh -lc 'rg --files -g AGENTS.md'",
+        "/bin/zsh -lc \"rg -n 'visible_avatar|avatarHidden|locale' web/src/pages/chat* web/src/locales/config* web/src/components/api-service/embed-modal/index.tsx\"",
+        "/bin/zsh -lc 'cat agent/component/rewrite.py; cat web/src/components/api-service/embed-modal/index.tsx; cat web/src/locales/config.ts'",
+        "/bin/zsh -lc \"rg -n 'languageOptions|avatarHidden|locale:' web/src/locales web/src/pages/user-setting web/src/pages/chat/shared-hooks.ts web/src/pages/chat/share/large.tsx; cat web/package.json; cat web/tsconfig.json\"",
+        "/bin/zsh -lc \"cat web/src/pages/chat/shared-hooks.ts; cat web/src/pages/chat/share/large.tsx; rg -n 'EmbedModal|embed-modal' web/src; rg -n 'language.*Options|Language.*Options' web/src/hooks web/src/constants; ls web/node_modules/.bin/tsc\""
+      ],
+      "outsideRepoCommands": [],
+      "seconds": 63,
+      "usageAfter": 12
+    },
+    {
+      "caseId": "valkey-io__valkey@ecb3abd53e891861ce996506689336b6442ec8fb",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/config.c",
+          "lineNumber": 552,
+          "severity": "MEDIUM",
+          "issue": "Renaming now updates only current_name, but COMMAND LIST, COMMAND INFO and COMMAND DOCS still emit fullname. With `rename-command SET VSET`, discovery reports `set` even though only `VSET` is executable, and `COMMAND LIST FILTERBY PATTERN VSET` returns no match. Update command discovery and its filtering to use the current name so clients can discover and identify renamed commands correctly."
+        }
+      ],
+      "dropped": 0,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 129264,
+          "outputTokens": 954,
+          "cachedInputTokens": 81792
+        }
+      ],
+      "commands": [
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD'",
+        "/bin/zsh -lc 'rg --files -g AGENTS.md'",
+        "/bin/zsh -lc \"rg -n 'fullname|current_name|commandSetType|ACLCreateUser|ACLClearCommandID' src/module.c src/server.c src/config.c src/server.h\"",
+        "/bin/zsh -lc \"sed -n '500,570p' src/config.c; sed -n '3100,3235p' src/server.c; rg -n 'rename|COMMAND INFO|command info' tests/unit/introspection.tcl tests/unit/other.tcl\"",
+        "/bin/zsh -lc \"rg -n -- '->fullname|commandSetType|hashtableCommandGetKey' src --glob '*.[ch]'\"",
+        "/bin/zsh -lc \"sed -n '12090,12215p' src/module.c; sed -n '4970,5040p' src/server.c; sed -n '5160,5350p' src/server.c; sed -n '1200,1245p' tests/unit/introspection.tcl; rg -n 'rename-command' tests/unit/module* tests -g '*.tcl'\"",
+        "/bin/zsh -lc \"rg -n 'lookupCommandBySdsLogic|lookupCommandBySds\\\\(|moduleLoadFromQueue|ACLLoadUsersAtStartup' src/server.c src/module.c; rg -n 'COMMAND LIST|command list|rename' src/commands/command-list.json valkey.conf; rg --files -g 'valkey-server' -g 'redis-server' -g '*test*' | head -20; sed -n '3240,3330p' src/server.c; sed -n '1380,1445p' src/module.c\"",
+        "/bin/zsh -lc \"git status --short; nl -ba src/config.c | sed -n '540,558p'; rg -n 'ACLLoadConfiguredUsers|ACLHashPassword|ACLCreateUser|time_independent_strcmp|ACLCountCategoryBits|ACLClearCommandID|ACLSelectorFlags' --glob '\"'!acl.c'\"' .\""
+      ],
+      "outsideRepoCommands": [],
+      "seconds": 68,
+      "usageAfter": 13
+    },
+    {
+      "caseId": "ollama__ollama@2ed14f2a28867c017426b41a9ff6bfc52c981a43",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "server/internal/client/ollama/registry.go",
+          "lineNumber": 488,
+          "severity": "HIGH",
+          "issue": "Chunksum errors are only traced and then discarded. If the chunksums endpoint returns an error (such as 404 or 500), no download task fails, so g.Wait() can succeed and Pull links the manifest despite missing layers. Chunked creation errors are similarly discarded by the continue above. Propagate these errors before committing the manifest."
+        },
+        {
+          "filePath": "server/internal/cache/blob/chunked.go",
+          "lineNumber": 53,
+          "severity": "HIGH",
+          "issue": "Writing chunks directly into the final cache file can make an incomplete blob appear complete. If the last chunk finishes before an earlier chunk fails or the pull is canceled, the file already has the expected size, with holes or incomplete data elsewhere. Subsequent pulls accept it as cached based solely on size and permanently skip repairing it. Keep incomplete downloads separate until all chunks are verified, or invalidate the file on failure."
+        },
+        {
+          "filePath": "server/internal/client/ollama/registry.go",
+          "lineNumber": 499,
+          "severity": "HIGH",
+          "issue": "Blob requests now use http.NewRequestWithContext instead of r.newRequest, dropping the configured Authorization header. Layers below the chunking threshold download directly from the registry, so pulls from authenticated registries now fail with 401 even though fetching the manifest succeeds. Preserve authentication for direct registry blob requests."
+        }
+      ],
+      "dropped": 0,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 102988,
+          "outputTokens": 975,
+          "cachedInputTokens": 67200
+        }
+      ],
+      "commands": [
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD'",
+        "/bin/zsh -lc 'rg --files -g AGENTS.md -g go.mod'",
+        "/bin/zsh -lc \"sed -n '420,580p' server/internal/client/ollama/registry.go; sed -n '400,520p' server/internal/cache/blob/cache.go; cat server/internal/cache/blob/chunked.go; sed -n '800,920p' server/internal/client/ollama/registry.go\"",
+        "/bin/zsh -lc \"rg -n 'newRequest|Authorization|ErrCached|internal/registry|Status == \\\"success\\\"|resp.Status|func .*IsFullyQualified' server/internal/client/ollama cmd/cmd.go api/client.go server/routes.go server/internal/internal/names\"",
+        "/bin/zsh -lc \"nl -ba server/internal/cache/blob/chunked.go; nl -ba server/internal/client/ollama/registry.go | sed -n '470,515p'; nl -ba server/internal/registry/server.go | sed -n '275,345p'; sed -n '1230,1265p' server/routes.go; sed -n '1310,1360p' server/routes.go; sed -n '110,175p' api/client.go; sed -n '80,155p' server/internal/internal/names/name.go; sed -n '770,825p' cmd/cmd.go; cat go.mod | head -20\"",
+        "/bin/zsh -lc \"rg -n 'success|error|pull' app/src -g '*.*'\""
+      ],
+      "outsideRepoCommands": [],
+      "seconds": 53,
+      "usageAfter": 14
+    },
+    {
+      "caseId": "keycloak__keycloak@04ad5d530007517b60e2bf8706542556078d17f7",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "tests/base/pom.xml",
+          "lineNumber": 146,
+          "severity": "MEDIUM",
+          "issue": "The mixed-cluster profile only sets a Maven project property. Surefire does not pass arbitrary project properties to the test JVM, and Config reads system properties, environment variables and keycloak-test.properties. Consequently, activating -Pmixed-cluster alone still runs the default server. Pass kc.test.server through Surefire's systemPropertyVariables."
+        },
+        {
+          "filePath": "tests/clustering/src/test/resources/keycloak-test.properties",
+          "lineNumber": 2,
+          "severity": "MEDIUM",
+          "issue": "No shared database is selected for the new clustering module. Without KC_TEST_DATABASE, the framework defaults to DevMemDatabaseSupplier, so each container gets its own H2 database and JDBC discovery cannot join the nodes into one cluster. The default test run therefore starts independent servers while reporting a cluster size of two. Configure postgres by default or reject databases that cannot be shared."
+        },
+        {
+          "filePath": "test-framework/clustering/src/main/java/org/keycloak/testframework/server/ClusteredKeycloakServer.java",
+          "lineNumber": 141,
+          "severity": "MEDIUM",
+          "issue": "The returned URLs hard-code localhost even though mapped ports belong to the Docker host. With a remote Docker daemon or a containerized test runner, startup can succeed but clients connect to the wrong machine. Use the underlying Testcontainers container's getHost() for both application and management URLs."
+        }
+      ],
+      "dropped": 0,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 216154,
+          "outputTokens": 1864,
+          "cachedInputTokens": 173184
+        }
+      ],
+      "commands": [
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD'",
+        "/bin/zsh -lc 'rg --files -g AGENTS.md'",
+        "/bin/zsh -lc 'cat test-framework/core/src/main/java/org/keycloak/testframework/server/AbstractKeycloakServerSupplier.java test-framework/core/src/main/java/org/keycloak/testframework/database/AbstractContainerTestDatabase.java'",
+        "/bin/zsh -lc 'cat quarkus/tests/junit5/src/main/java/org/keycloak/it/utils/DockerKeycloakDistribution.java'",
+        "/bin/zsh -lc \"rg -n 'ConfigProperty|injectConfig|numContainer' test-framework/core/src/main/java; cat test-framework/core/src/main/java/org/keycloak/testframework/server/KeycloakServerConfigBuilder.java\"",
+        "/bin/zsh -lc 'cat test-framework/core/src/main/java/org/keycloak/testframework/injection/Extensions.java test-framework/core/src/main/java/org/keycloak/testframework/database/TestDatabaseSupplier.java test-framework/core/pom.xml'",
+        "/bin/zsh -lc \"rg -n 'getJdbcUrl\\\\(|getProjectDir\\\\(|DockerKeycloakDistribution\\\\(' test-framework quarkus/tests | head -100; cat tests/pom.xml\"",
+        "/bin/zsh -lc \"cat test-framework/core/src/main/java/org/keycloak/testframework/config/Config.java; cat quarkus/tests/junit5/src/main/java/org/keycloak/it/utils/Maven.java; rg -n 'jdbc-ping|JDBC_PING|cache-stack' model/infinispan/src/main/java quarkus/config-api/src/main/java | head -60\"",
+        "/bin/zsh -lc \"rg --files /Users/macbookpro/.m2/repository/io/quarkus 2>/dev/null | rg 'bootstrap.*(sources.jar|jar)\"'$'\"' | head -20\"",
+        "/bin/zsh -lc \"rg -n 'database|surefire|kc.test.server' tests/base/pom.xml pom.xml test-framework/core/src/main/java/org/keycloak/testframework/DefaultTestFrameworkExtension.java test-framework/db-postgres -g '*.java' -g '*.xml'; rg -n 'start-dev|isDevMode|cache.*local' quarkus/runtime/src/main/java/org/keycloak/quarkus/runtime/configuration/mappers/CachingPropertyMappers.java\"",
+        "/bin/zsh -lc \"cat test-framework/core/src/main/java/org/keycloak/testframework/injection/Supplier.java; rg --files test-framework | rg '(Database.*Supplier|Postgres|TestFrameworkExtension.java)\"'$'\"'; cat quarkus/tests/junit5/src/main/java/org/keycloak/it/junit5/extension/DistributionType.java\"",
+        "/bin/zsh -lc 'cat test-framework/core/src/main/java/org/keycloak/testframework/CoreTestFrameworkExtension.java test-framework/core/src/main/java/org/keycloak/testframework/database/*Supplier.java test-framework/db-postgres/src/main/java/org/keycloak/testframework/database/*.java'",
+        "/bin/zsh -lc \"cat test-framework/core/src/main/java/org/keycloak/testframework/injection/ReflectionUtils.java; sed -n '120,145p' tests/base/pom.xml; cat test-framework/core/src/main/java/org/keycloak/testframework/server/DistributionKeycloakServer.java\"",
+        "/bin/zsh -lc \"rg -n 'getOutputStream\\\\(|getErrorStream\\\\(|fetchErrorStream' quarkus/tests/junit5/src/main/java/org/keycloak/it/junit5/extension; rg -n 'getJdbcUrl|serverConfig' test-framework -g '*.java'; rg --files /private/tmp /opt /usr/local 2>/dev/null | rg 'quarkus-bootstrap.*jar\"'$'\"' | head -15\"",
+        "/bin/zsh -lc \"sed -n '1350,1395p' pom.xml; cat test-framework/core/src/main/java/org/keycloak/testframework/database/JBossLogConsumer.java; rg -n 'Network.SHARED|withNetwork|TESTCONTAINERS_HOST_OVERRIDE' test-framework quarkus/tests/junit5/src/main/java\"",
+        "/bin/zsh -lc \"rg -n 'kc.test.server|systemProperties|systemPropertyVariables|promoteUser' pom.xml tests/pom.xml tests/base/pom.xml; nl -ba tests/base/pom.xml | tail -25; nl -ba tests/clustering/src/test/resources/keycloak-test.properties; nl -ba test-framework/clustering/src/main/java/org/keycloak/testframework/server/ClusteredKeycloakServer.java | tail -45\""
+      ],
+      "outsideRepoCommands": [
+        "/bin/zsh -lc \"rg --files /Users/macbookpro/.m2/repository/io/quarkus 2>/dev/null | rg 'bootstrap.*(sources.jar|jar)\"'$'\"' | head -20\"",
+        "/bin/zsh -lc \"rg -n 'getOutputStream\\\\(|getErrorStream\\\\(|fetchErrorStream' quarkus/tests/junit5/src/main/java/org/keycloak/it/junit5/extension; rg -n 'getJdbcUrl|serverConfig' test-framework -g '*.java'; rg --files /private/tmp /opt /usr/local 2>/dev/null | rg 'quarkus-bootstrap.*jar\"'$'\"' | head -15\""
+      ],
+      "seconds": 151,
+      "usageAfter": 16
+    },
+    {
+      "caseId": "cline__cline@cb4d5c90460885942cbbae0298b95f4ee5682086",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/api/providers/openai.ts",
+          "lineNumber": 17,
+          "severity": "MEDIUM",
+          "issue": "Matching \"deepseek\" anywhere in the URL incorrectly bypasses AzureOpenAI for valid Azure OpenAI resources such as https://deepseek-team.openai.azure.com/openai. These previously working configurations now lose Azure's api-key header, api-version parameter, and deployment routing, causing requests to fail. Detect Azure DeepSeek inference endpoints specifically rather than matching arbitrary resource or path names."
+        }
+      ],
+      "dropped": 0,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 68709,
+          "outputTokens": 580,
+          "cachedInputTokens": 44160
+        }
+      ],
+      "commands": [
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD'",
+        "/bin/zsh -lc \"rg --files -g AGENTS.md -g package.json -g '*terminal*'\"",
+        "/bin/zsh -lc 'cat src/api/providers/openai.ts\ncat src/api/providers/deepseek.ts'",
+        "/bin/zsh -lc 'rg --files src/api/transform src/api/providers | head -60\ncat package.json'",
+        "/bin/zsh -lc \"rg -n 'deepseek-r1|deepseek-reasoner|openAiApiVersion|openAiBaseUrl|azure.com' src webview-ui/src package.json\"",
+        "/bin/zsh -lc \"cat src/api/transform/r1-format.ts\nsed -n '640,750p' webview-ui/src/components/settings/ApiOptions.tsx\nsed -n '410,455p' src/shared/api.ts\"",
+        "/bin/zsh -lc \"ls node_modules/openai\nnl -ba src/api/providers/openai.ts | head -70\nrg -n 'Azure|azure|DeepSeek' docs -g '*.md'\""
+      ],
+      "outsideRepoCommands": [],
+      "seconds": 39,
+      "usageAfter": 17
+    },
+    {
+      "caseId": "valkey-io__valkey@866fa4a4c9635bae6f0a6b59a78954083ff5ff1a",
+      "status": "COMPLETE",
+      "findings": [],
+      "dropped": 0,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 39999,
+          "outputTokens": 198,
+          "cachedInputTokens": 34688
+        }
+      ],
+      "commands": [
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD'",
+        "/bin/zsh -lc 'rg --files -g AGENTS.md'",
+        "/bin/zsh -lc \"rg -n 'redis_config|server_config|serverConfig' src/valkey-benchmark.c\"",
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD --stat; git status --short'"
+      ],
+      "outsideRepoCommands": [
+        "/bin/zsh -lc \"rg -n 'redis_config|server_config|serverConfig' src/valkey-benchmark.c\""
+      ],
+      "seconds": 38,
+      "usageAfter": 18
+    },
+    {
+      "caseId": "browser-use__browser-use@72f1585f9add5b72e829eaee3b5bff684e0b08d3",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "browser_use/llm/google/chat.py",
+          "lineNumber": 78,
+          "severity": "HIGH",
+          "issue": "Changing the default from None to 0 causes every default request to include thinking_config. Supported non-thinking models such as gemini-2.0-flash and Gemma reject this configuration, so previously working calls now fail unless callers explicitly pass thinking_budget=None."
+        },
+        {
+          "filePath": "browser_use/llm/google/chat.py",
+          "lineNumber": 202,
+          "severity": "MEDIUM",
+          "issue": "The request hardcodes thinking_budget=-1 instead of using self.thinking_budget. Explicit budgets, including 0 to disable thinking, are silently ignored and dynamic thinking is enabled instead, increasing latency and token costs and potentially consuming the output budget before an answer is produced."
+        }
+      ],
+      "dropped": 0,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 101803,
+          "outputTokens": 646,
+          "cachedInputTokens": 74880
+        }
+      ],
+      "commands": [
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD'",
+        "/bin/zsh -lc \"rg --files -g AGENTS.md -g pyproject.toml -g '*test*'\"",
+        "/bin/zsh -lc \"sed -n '1,220p' browser_use/llm/google/chat.py; sed -n '385,480p' browser_use/llm/google/chat.py; rg -n 'google-genai|thinking_budget|HttpRetryOptions|retry_options' pyproject.toml uv.lock browser_use/llm tests/ci/test_llm*\"",
+        "/bin/zsh -lc \"ls -a; python -c 'import google.genai; print(google.genai.__file__)'; rg -n 'ChatGoogle\\\\(|gemma|gemini-2.0|thinking_budget' tests/ci/test_llm_gemini_type_field_fix.py browser_use/llm/tests/test_chat_models.py examples docs | head -90\"",
+        "/bin/zsh -lc \"python3 -c 'import google.genai; print(google.genai.__file__)'; nl -ba browser_use/llm/google/chat.py | sed -n '72,83p;195,207p;370,414p'; cat CLAUDE.md\""
+      ],
+      "outsideRepoCommands": [],
+      "seconds": 40,
+      "usageAfter": 18
+    },
+    {
+      "caseId": "gofr-dev__gofr@2c0c0997cad66a1ee1e47f95db6a830394157c00",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "examples/using-cron-jobs/main_test.go",
+          "lineNumber": 4,
+          "severity": "HIGH",
+          "issue": "testutil is imported twice under the same name, causing a redeclaration compilation error. The cron example tests and the examples CI suite cannot build."
+        },
+        {
+          "filePath": "pkg/gofr/datasource/file/sftp/go.mod",
+          "lineNumber": 1,
+          "severity": "HIGH",
+          "issue": "Deleting this module file brings the SFTP package into the root module, but the root go.mod does not require github.com/pkg/sftp. Root package builds and tests now fail with 'no required module provides package github.com/pkg/sftp'."
+        },
+        {
+          "filePath": "examples/http-server/main_test.go",
+          "lineNumber": 70,
+          "severity": "MEDIUM",
+          "issue": "The Errors test allocates a fresh HTTP port without starting a server on it; the Health test repeats this at line 126. Previously both used the server started by the first integration test. Requests now fail with connection refused, and the Errors test panics when accessing the nil response's Body."
+        },
+        {
+          "filePath": "pkg/gofr/context_test.go",
+          "lineNumber": 98,
+          "severity": "MEDIUM",
+          "issue": "Replacing the synchronously started httptest server with the app's HTTP port introduces a startup race. app.Run starts asynchronously and launches another goroutine to bind the listener, while the test immediately dials without waiting or retrying. The test can fail with connection refused."
+        }
+      ],
+      "dropped": 0,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 152095,
+          "outputTokens": 1253,
+          "cachedInputTokens": 116352
+        }
+      ],
+      "commands": [
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD'",
+        "/bin/zsh -lc 'rg --files -g AGENTS.md -g go.mod'",
+        "/bin/zsh -lc 'cat examples/http-server/main_test.go examples/using-http-service/main_test.go examples/using-cron-jobs/main_test.go'",
+        "/bin/zsh -lc \"rg -n 'GRPC_PORT|grpcRegistered|grpcServer|func New|func \\\\(.*Run' pkg/gofr/gofr.go; cat pkg/gofr/testutil/port.go; command -v go\"",
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD --stat; git diff HEAD~1 HEAD -- pkg/gofr/context_test.go pkg/gofr/datasource/pubsub/nats/go.sum'",
+        "/bin/zsh -lc \"cat pkg/gofr/datasource/file/sftp/file.go; sed -n '65,140p' pkg/gofr/gofr.go; sed -n '155,220p' pkg/gofr/gofr.go; rg -n 'func.*Run|ListenAndServe' pkg/gofr/http.go; nl -ba examples/using-cron-jobs/main_test.go | head -20; go test ./examples/using-cron-jobs -run '\"'^$'\"'\"",
+        "/bin/zsh -lc \"git diff HEAD~1 HEAD -- pkg/gofr/datasource/file/ftp/go.mod pkg/gofr/datasource/file/s3/go.mod pkg/gofr/datasource/file/sftp/go.mod; rg -n 'sftp|pkg/sftp' go.mod pkg/gofr/datasource/file/sftp .github; sed -n '75,125p' pkg/gofr/context_test.go\"",
+        "/bin/zsh -lc \"cat go.mod; rg -n 'pkg/sftp|kr/fs' go.sum; nl -ba pkg/gofr/context_test.go | sed -n '90,105p'; nl -ba examples/http-server/main_test.go | sed -n '65,75p;122,130p'; rg -n 'go test|go mod|sftp' .github/workflows\"",
+        "/bin/zsh -lc \"git diff HEAD~1 HEAD -- pkg/gofr/datasource/file/sftp/go.sum; rg --files -g AGENTS.md -g '*work*' -g '*sftp*'; sed -n '1,100p' pkg/gofr/http_server.go\""
+      ],
+      "outsideRepoCommands": [],
+      "seconds": 69,
+      "usageAfter": 19
+    },
+    {
+      "caseId": "browser-use__browser-use@aab7b3bb54e2b15ee3b32ad7de74c91fc8b22f52",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "browser_use/browser/browser.py",
+          "lineNumber": 283,
+          "severity": "HIGH",
+          "issue": "Hard-coding channel='chrome' makes the default browser require a system Google Chrome installation. The documented setup installs bundled Chromium with `playwright install chromium`, so previously working installations without Google Chrome now fail to launch."
+        },
+        {
+          "filePath": "browser_use/agent/service.py",
+          "lineNumber": 261,
+          "severity": "MEDIUM",
+          "issue": "This unconditionally overwrites the caller's new_context_config.disable_security setting. For example, configuring BrowserContextConfig(disable_security=True) while leaving BrowserConfig.disable_security at its default now re-enables certificate checks and CSP enforcement, breaking workflows using self-signed HTTPS sites or requiring CSP bypass."
+        },
+        {
+          "filePath": "browser_use/browser/context.py",
+          "lineNumber": 414,
+          "severity": "MEDIUM",
+          "issue": "Headed contexts no longer receive no_viewport=True. They therefore use the default fixed 1280×720 viewport instead of following the browser window, so maximizing or resizing the window no longer expands the page as it did before."
+        }
+      ],
+      "dropped": 0,
+      "usage": [
+        {
+          "provider": "CODEX_PLAN",
+          "model": "gpt-6.1-sol",
+          "inputTokens": 96443,
+          "outputTokens": 926,
+          "cachedInputTokens": 69504
+        }
+      ],
+      "commands": [
+        "/bin/zsh -lc 'git diff HEAD~1 HEAD'",
+        "/bin/zsh -lc \"rg --files -g AGENTS.md -g pyproject.toml -g '*test*'\"",
+        "/bin/zsh -lc \"sed -n '1,340p' browser_use/browser/browser.py\"",
+        "/bin/zsh -lc \"rg -n 'shadowRoot|shadow_root|disable_security|browser_window_size|playwright install|patchright|browser_class' browser_use/dom/buildDomTree.js browser_use/browser/context.py tests/test_browser.py tests/test_context.py README.md Dockerfile pyproject.toml .github\"",
+        "/bin/zsh -lc \"sed -n '1,100p' README.md; sed -n '120,190p' browser_use/browser/context.py; sed -n '385,455p' browser_use/browser/context.py; sed -n '235,280p' browser_use/agent/service.py; rg -n 'isinstance\\\\(.*(Page|ElementHandle)|except .*TimeoutError|from playwright|browser_class.*(firefox|webkit)' browser_use tests docs examples | head -75; ls -a\"",
+        "/bin/zsh -lc \"sed -n '1,250p' browser_use/controller/registry/service.py; sed -n '950,990p' browser_use/dom/buildDomTree.js; rg -n 'patchright|playwright' .github docs/quickstart.mdx pyproject.toml; nl -ba browser_use/browser/browser.py | sed -n '277,289p'; nl -ba browser_use/browser/context.py | sed -n '410,428p'\"",
+        "/bin/zsh -lc \"python -c 'import importlib.util; print({m: bool(importlib.util.find_spec(m)) for m in [\\\"patchright\\\", \\\"playwright\\\", \\\"pydantic\\\"]})'\""
+      ],
+      "outsideRepoCommands": [],
+      "seconds": 52,
+      "usageAfter": 20
+    }
+  ],
+  "finishedAt": "2026-11-05T10:20:41.981Z"
+}

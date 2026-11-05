@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "method": "Location match: same file, line within the reference range ±3. Model-free proxy, not a semantic judgment.",
+  "commonCompletedPRs": 20,
+  "previous": {
+    "reviews": 20,
+    "silentReviews": 8,
+    "findings": 28,
+    "findingsLocatingAReference": 13,
+    "all": {
+      "found": 14,
+      "total": 112
+    },
+    "defects": {
+      "found": 14,
+      "total": 79
+    },
+    "humanDefects": {
+      "found": 5,
+      "total": 14
+    },
+    "security": {
+      "found": 1,
+      "total": 5
+    }
+  },
+  "current": {
+    "reviews": 20,
+    "silentReviews": 4,
+    "findings": 35,
+    "findingsLocatingAReference": 15,
+    "all": {
+      "found": 14,
+      "total": 112
+    },
+    "defects": {
+      "found": 12,
+      "total": 79
+    },
+    "humanDefects": {
+      "found": 4,
+      "total": 14
+    },
+    "security": {
+      "found": 0,
+      "total": 5
+    }
+  },
+  "currentConfirmedOnly": {
+    "reviews": 20,
+    "silentReviews": 4,
+    "findings": 35,
+    "findingsLocatingAReference": 15,
+    "all": {
+      "found": 14,
+      "total": 112
+    },
+    "defects": {
+      "found": 12,
+      "total": 79
+    },
+    "humanDefects": {
+      "found": 4,
+      "total": 14
+    },
+    "security": {
+      "found": 0,
+      "total": 5
+    }
+  }
+}
