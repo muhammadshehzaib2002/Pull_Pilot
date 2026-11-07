@@ -295,7 +295,7 @@ export default function HistoryPage() {
     <div className="dashboard-grid">
       <Sidebar user={user} />
       <main className="main-content">
-        <WorkspaceHeader title="History" eyebrow="EVERY REVIEW, IN ONE PLACE">
+        <WorkspaceHeader title="History">
           Every review across your connected repositories, filterable by repo or pull request.
         </WorkspaceHeader>
 

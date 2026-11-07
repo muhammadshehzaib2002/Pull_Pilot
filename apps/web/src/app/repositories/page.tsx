@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { GitBranch, Plus, Trash2, Play, ArrowUpRight, History, ShieldCheck, Terminal, KeyRound, GitPullRequest, Check, LoaderCircle } from 'lucide-react';
+import { GitBranch, Plus, Trash2, Play, ArrowUpRight, History, ShieldCheck, KeyRound, GitPullRequest, Check, LoaderCircle } from 'lucide-react';
 import { Sidebar } from '../../components/Sidebar';
 import { WorkspaceHeader } from '../../components/WorkspaceHeader';
 import { Pagination } from '../../components/Pagination';
@@ -166,9 +166,9 @@ export default function RepositoriesPage() {
 
   return (
     <div className={`dashboard-grid ${styles.page}`}>
-      <Sidebar user={user ?? null} theme="dark" />
+      <Sidebar user={user ?? null} />
       <main className="main-content">
-        <WorkspaceHeader title="Repositories" eyebrow="YOUR CODE, CONNECTED" action={<Link href={ROUTES.HISTORY} className={styles.secondaryButton}><History size={15} aria-hidden="true" /> Review history</Link>}>
+        <WorkspaceHeader title="Repositories" action={<Link href={ROUTES.HISTORY} className={styles.secondaryButton}><History size={15} aria-hidden="true" /> Review history</Link>}>
           Bring your repositories together. Catch issues before they become part of your codebase.
         </WorkspaceHeader>
 
@@ -254,8 +254,7 @@ export default function RepositoriesPage() {
                 {!waiting && !loadError && <Pagination page={page} totalPages={pagination?.totalPages ?? 1} total={pagination?.total} noun="repositories" busy={loadingRepos} onChange={goToPage} />}
                 <section className={styles.localReview} aria-labelledby="local-review-heading">
                   <div className={styles.localCopy}>
-                    <span className={styles.eyebrow}><Terminal size={13} aria-hidden="true" /> BEFORE YOU PUSH</span>
-                    <h2 id="local-review-heading">Great reviews start locally.</h2>
+                    <h2 id="local-review-heading">Review local changes</h2>
                     <p>Use Pull Pilot with Claude Code, Codex or another coding assistant, right where you write code. Delegated review uses your agent’s model.</p>
                     <Link href="/local-review" className={styles.localLink}>Set up local review <ArrowUpRight size={15} aria-hidden="true" /></Link>
                   </div>
@@ -273,7 +272,7 @@ export default function RepositoriesPage() {
                   <h2>Connect a repository</h2>
                   <p>Add your GitHub repository to start reviewing pull requests and pushes.</p>
                   <label className={styles.fieldLabel} htmlFor="repository-name">Repository</label>
-                  <input id="repository-name" value={fullName} onChange={e => setFullName(e.target.value)} placeholder="owner/repository" className={styles.input} autoCapitalize="none" autoCorrect="off" spellCheck={false} required disabled={busy || waiting} aria-describedby="repository-help" />
+                  <input id="repository-name" name="repository" autoComplete="off" value={fullName} onChange={e => setFullName(e.target.value)} placeholder="owner/repository" className={styles.input} autoCapitalize="none" autoCorrect="off" spellCheck={false} required disabled={busy || waiting} aria-describedby="repository-help" />
                   <p id="repository-help" className={styles.help}>For example, vercel/next.js</p>
                   <button type="submit" disabled={busy || waiting} className={styles.primaryButton}>{busy ? <LoaderCircle size={15} className="spin" aria-hidden="true" /> : <Plus size={15} aria-hidden="true" />}{busy ? 'Connecting…' : 'Connect repository'}</button>
                   <div className={styles.divider}><span>or use the GitHub App</span></div>
@@ -281,18 +280,18 @@ export default function RepositoriesPage() {
                   <div className={styles.providerNote}><KeyRound size={15} aria-hidden="true" /><p>Choose your review provider in the <Link href={ROUTES.VAULT}>API Key Vault</Link>.</p></div>
                 </form>
                 <div className={styles.stepsCard}>
-                  <span className={styles.eyebrow}>FROM CODE TO CONFIDENCE</span>
+                  <h2>Repository setup</h2>
                   <ol>
-                    <li><span>01</span><div><h3>Connect your code</h3><p>Add a repository or install the GitHub App.</p></div></li>
-                    <li><span>02</span><div><h3>Make the rules yours</h3><p>Set review guidelines for your team.</p></div></li>
-                    <li><span>03</span><div><h3>Review every change</h3><p>Get feedback on pull requests and pushes.</p></div></li>
+                    <li><span>1</span><div><h3>Connect a repository</h3><p>Add a repository or install the GitHub App.</p></div></li>
+                    <li><span>2</span><div><h3>Configure review rules</h3><p>Set review guidelines for your team.</p></div></li>
+                    <li><span>3</span><div><h3>Open a pull request</h3><p>Get feedback on pull requests and pushes.</p></div></li>
                   </ol>
                 </div>
               </aside>
             </div>
           </>
         )}
-        <footer className={styles.footer}><span>Pull Pilot <span>/</span> A second look at every change.</span><Link href="/support">Need a hand? <ArrowUpRight size={12} aria-hidden="true" /></Link></footer>
+        <footer className={styles.footer}><span>Pull Pilot</span><Link href="/support">Support <ArrowUpRight size={12} aria-hidden="true" /></Link></footer>
       </main>
     </div>
   );

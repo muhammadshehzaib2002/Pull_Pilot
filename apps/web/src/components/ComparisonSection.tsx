@@ -12,7 +12,6 @@ export function ComparisonSection() {
     <section id="compare" className={styles.section}>
       <div className={styles.sectionInner}>
         <div className={styles.sectionHead}>
-          <span className={styles.label}>Review coverage</span>
           <h2 className={styles.title}>Know what a review covers</h2>
           <p className={styles.subtitle}>
             Pull Pilot reviews GitHub changes and supplies findings for a developer to verify. It can miss bugs and report false positives.

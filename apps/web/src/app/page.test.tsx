@@ -30,7 +30,21 @@ describe('public product claims', () => {
   it('leads with agent installation and a short request while offering hosted review', async () => {
     const user = userEvent.setup();
     const { container } = render(<HomePage />);
-    expect(screen.getByRole('heading', { level: 1, name: 'Install Pull Pilot. Just ask your agent.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Code review before you push.' })).toBeInTheDocument();
+    const example = within(screen.getByRole('figure', { name: 'Example code review' }));
+    const code = () => example.getByRole('region', { name: /Example code/ });
+    expect(code()).toHaveTextContent('const user = db.user.findUnique');
+    await user.click(example.getByRole('button', { name: 'Show suggested change' }));
+    expect(code()).toHaveTextContent('const user = await db.user.findUnique');
+    await user.click(example.getByRole('button', { name: 'Show original code' }));
+    expect(code()).toHaveTextContent('const user = db.user.findUnique');
+    await user.click(example.getByRole('button', { name: /webhooks\.ts/ }));
+    await user.click(example.getByRole('button', { name: 'Show suggested change' }));
+    expect(code()).toHaveTextContent('return res.status(401).end();');
+    await user.click(example.getByRole('tab', { name: /Review summary/ }));
+    expect(example.getByRole('heading', { name: '2 findings across 2 files' })).toBeInTheDocument();
+    await user.click(example.getByRole('button', { name: /Await the query before checking its result/ }));
+    expect(code()).toHaveTextContent('const user = db.user.findUnique');
     expect(screen.getByRole('link', { name: 'Set up agent review' })).toHaveAttribute('href', '/local-review#install-cli');
     expect(screen.getByRole('link', { name: 'Review GitHub pull requests' })).toHaveAttribute('href', '#github-setup');
     expect(container.querySelector('#github-setup')).toBeInTheDocument();
@@ -51,7 +65,7 @@ describe('public product claims', () => {
     }
     expect(container.querySelector('a[href*="/downloads/"], a[href$=".tgz"]')).toBeNull();
     expect(screen.getAllByRole('link', { name: 'Set up local review' }).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Local reviews do not include hosted repository context discovery/)).toBeInTheDocument();
+    expect(screen.getByText(/^Local reviews do not include hosted repository context discovery/)).toBeVisible();
   });
   it('explains the cloud-key versus local-server requirement in the FAQ', async () => {
     const user = userEvent.setup(); render(<HomePage />);

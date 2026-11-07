@@ -2,9 +2,8 @@ import Link from 'next/link';
 import { ArrowUpRight, ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-export function WorkspaceHeader({ title, eyebrow, children, action }: {
+export function WorkspaceHeader({ title, children, action }: {
   title: string;
-  eyebrow: string;
   children: ReactNode;
   action?: ReactNode;
 }) {
@@ -15,8 +14,7 @@ export function WorkspaceHeader({ title, eyebrow, children, action }: {
     </div>
     <header className="workspace-header">
       <div>
-        <span className="workspace-eyebrow"><span aria-hidden="true" />{eyebrow}</span>
-        <h1 className="page-title">{title}<span className="title-accent" aria-hidden="true">.</span></h1>
+        <h1 className="page-title">{title}</h1>
         <div className="page-header-subtitle">{children}</div>
       </div>
       {action}

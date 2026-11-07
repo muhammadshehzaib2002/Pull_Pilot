@@ -54,7 +54,7 @@ export default function LocalReviewPage() {
   return (
     <div className={styles.page}>
       <Navbar />
-      <main className={`${styles.section} ${styles.guideSection}`}>
+      <main id="main-content" tabIndex={-1} className={`${styles.section} ${styles.guideSection}`}>
         <div className={styles.guideBody}>
           <div>
             <p className={styles.label}>Before you push</p>

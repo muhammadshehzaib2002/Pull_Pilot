@@ -30,7 +30,6 @@ export function UseCasesSection() {
     <section id="use-cases" className={styles.section}>
       <div className={styles.sectionInner}>
         <div className={styles.sectionHead}>
-          <span className={styles.label}>Quick start</span>
           <h2 className={styles.title}>Set up your review workflow</h2>
           <p className={styles.subtitle}>
             Start with agent skills for local review before pushing, or install the GitHub App for pull request feedback. Setup is required for either workflow.
@@ -39,7 +38,6 @@ export function UseCasesSection() {
         <div className={styles.workflowGrid}>
           <article className={`${styles.workflowCard} ${styles.localWorkflowCard}`}>
             <div>
-              <span className={styles.label}>Start here · Before you push</span>
               <h3 className={styles.workflowTitle}>Review locally with your coding agent</h3>
               <p className={styles.subtitle}>Install the skills once, then just ask. Your agent reviews with its own model, with no separate Pull Pilot provider API key.</p>
             </div>
@@ -65,7 +63,6 @@ export function UseCasesSection() {
           </article>
           <article id="github-setup" className={styles.workflowCard}>
             <div>
-              <span className={styles.label}>On GitHub</span>
               <h3 className={styles.workflowTitle}>Review GitHub pull requests</h3>
               <p className={styles.subtitle}>Automatic feedback on new and updated PRs, with review history in your dashboard.</p>
             </div>

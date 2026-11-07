@@ -304,7 +304,7 @@ export default function EngineeringRulesPage() {
     <div className="dashboard-grid">
       <Sidebar user={user} />
       <main className="main-content main-content-form">
-        <WorkspaceHeader title="Engineering Rules" eyebrow="YOUR TEAM, YOUR STANDARDS">
+        <WorkspaceHeader title="Engineering Rules">
           Repository-specific rules, stored in your account instead of <code className="mono">.aipr.yml</code>. Pattern rules are checked against every added line; model rules are handed to the AI reviewer.
         </WorkspaceHeader>
 

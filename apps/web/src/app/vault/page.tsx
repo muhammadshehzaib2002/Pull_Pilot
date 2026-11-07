@@ -90,7 +90,7 @@ export default function VaultPage() {
     <div className="dashboard-grid">
       <Sidebar user={user} />
       <main className="main-content main-content-form">
-        <WorkspaceHeader title="API Key Vault" eyebrow="YOUR PROVIDER, YOUR CHOICE">
+        <WorkspaceHeader title="API Key Vault">
           Your provider key is encrypted with AES-256-GCM before it is stored.
         </WorkspaceHeader>
 

@@ -12,7 +12,6 @@ import { BRAND_NAME } from '../config/brand';
 interface SidebarProps {
   user: AuthUser | null;
   isConnected?: boolean;
-  theme?: 'light' | 'dark';
 }
 
 interface NavItem {
@@ -29,7 +28,7 @@ const NAV: NavItem[] = [
   { href: '/vault', label: 'API Key Vault', Icon: Key },
 ];
 
-export function Sidebar({ user, isConnected, theme = 'dark' }: SidebarProps) {
+export function Sidebar({ user, isConnected }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [logoutError, setLogoutError] = useState<string | null>(null);
@@ -63,7 +62,7 @@ export function Sidebar({ user, isConnected, theme = 'dark' }: SidebarProps) {
           cursor: 'pointer',
         }}
       >
-        <BrandLogo size={24} mono={theme === 'dark'} />
+        <BrandLogo size={32} />
         <span style={{ fontWeight: 700, fontSize: '0.95rem', letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>
           {BRAND_NAME}
         </span>
@@ -80,12 +79,17 @@ export function Sidebar({ user, isConnected, theme = 'dark' }: SidebarProps) {
               data-active={active ? 'true' : 'false'}
               aria-current={active ? 'page' : undefined}
             >
-              <Icon size={16} strokeWidth={2} />
+              <Icon size={16} strokeWidth={2} aria-hidden="true" />
               <span>{label}</span>
             </Link>
           );
         })}
       </nav>
+
+      <div className="sidebar-local-review">
+        <Link href="/local-review">Local review setup</Link>
+        <p>Use Pull Pilot in your coding agent.</p>
+      </div>
 
       <div className="sidebar-account" style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
         {typeof isConnected === 'boolean' && (
@@ -102,7 +106,7 @@ export function Sidebar({ user, isConnected, theme = 'dark' }: SidebarProps) {
           <div className="user-card">
             {user.avatarUrl && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={user.avatarUrl} alt={user.username} className="avatar" />
+              <img src={user.avatarUrl} alt={user.username} className="avatar" width={32} height={32} />
             )}
             <div style={{ overflow: 'hidden' }}>
               <div

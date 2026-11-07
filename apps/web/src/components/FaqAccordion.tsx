@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { BRAND_NAME } from '../config/brand';
 import { codeRetentionFaq } from '../config/privacy';
 import { CLI_NPM_RELEASE } from '../config/cli-release';
@@ -51,8 +50,7 @@ export function FaqAccordion() {
     <section id="faq" className={styles.section}>
       <div className={styles.sectionInner}>
       <div className={styles.sectionHead}>
-        <span className={styles.label}>FAQ</span>
-        <h2 className={styles.title}>Frequently Asked Questions</h2>
+        <h2 className={styles.title}>Frequently asked questions</h2>
         <p className={styles.subtitle}>
           Agent skills, local reviews and GitHub App integration.
         </p>
@@ -67,12 +65,14 @@ export function FaqAccordion() {
                 onClick={() => toggle(idx)}
                 className={styles.faqQuestion}
                 aria-expanded={isOpen}
+                aria-controls={`faq-answer-${idx}`}
               >
                 <span>{faq.q}</span>
                 <ChevronDown
                   size={18}
+                  aria-hidden="true"
                   style={{
-                    color: 'rgba(255,255,255,0.5)',
+                    color: 'var(--text-muted)',
                     transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
                     transition: 'transform 0.2s ease',
                     flexShrink: 0,
@@ -81,19 +81,10 @@ export function FaqAccordion() {
                 />
               </button>
 
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.2, ease: 'easeInOut' }}
-                  >
-                    <div className={styles.faqAnswer}>{faq.a}</div>
-                    {faq.href && <Link href={faq.href} className={styles.inlineLink}>Open the local review guide →</Link>}
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              <div id={`faq-answer-${idx}`} hidden={!isOpen}>
+                <div className={styles.faqAnswer}>{faq.a}</div>
+                {faq.href && <Link href={faq.href} className={styles.inlineLink}>Open the local review guide</Link>}
+              </div>
             </div>
           );
         })}

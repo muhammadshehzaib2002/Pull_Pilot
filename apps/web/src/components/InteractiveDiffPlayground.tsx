@@ -148,9 +148,9 @@ export function InteractiveDiffPlayground() {
           style={{
             display: 'inline-flex',
             padding: 4,
-            background: 'rgba(255,255,255,0.04)',
+            background: 'var(--surface)',
             borderRadius: 8,
-            border: '1px solid rgba(255,255,255,0.16)',
+            border: '1px solid var(--border)',
           }}
         >
           {PRESETS.map((preset) => (
@@ -162,8 +162,8 @@ export function InteractiveDiffPlayground() {
                 borderRadius: 6,
                 fontSize: '0.85rem',
                 fontWeight: 500,
-                color: activeTab === preset.id ? '#ffffff' : 'rgba(255,255,255,0.55)',
-                background: activeTab === preset.id ? 'rgba(255,255,255,0.1)' : 'transparent',
+                color: activeTab === preset.id ? 'var(--accent)' : 'var(--text-secondary)',
+                background: activeTab === preset.id ? 'var(--accent-soft)' : 'transparent',
                 transition: 'all 0.15s ease',
               }}
             >
@@ -178,7 +178,7 @@ export function InteractiveDiffPlayground() {
           style={{
             height: 36,
             fontSize: '0.84rem',
-            background: isFixed ? '#2bde5e' : undefined,
+            background: isFixed ? 'var(--success)' : undefined,
           }}
         >
           {isFixed ? (

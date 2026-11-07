@@ -16,7 +16,7 @@
 export const BRAND_NAME = 'Pull Pilot';
 
 /** Short positioning line, reused in titles and social cards. */
-export const BRAND_TAGLINE = 'Beautiful Code by Default';
+export const BRAND_TAGLINE = 'Local and GitHub Code Review';
 
 /** Byline for metadata and JSON-LD. */
 export const BRAND_AUTHOR = `${BRAND_NAME} Team`;

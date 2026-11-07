@@ -1,41 +1,44 @@
-/* Pull Pilot shared theme — the homepage palette across every route. */
+/* Product neutrals, navy navigation and a restrained copper brand accent. */
 :root {
-  color-scheme: dark;
-  --brand-primary: #2bde5e;
-  --brand-gradient: #f3f6f4;
-  --brand-gradient-hover: #dcf9e5;
-  --on-primary: #0b140e;
-  --bg-main: #060806;
-  --bg-subtle: #090c0a;
-  --bg-elevated: #151c17;
-  --surface: #0d100e;
-  --surface-hover: #161e18;
-  --surface-active: #14251a;
+  color-scheme: light;
+  --brand-primary: #ad482b;
+  --brand-gradient: #ad482b;
+  --brand-gradient-hover: #923b23;
+  --on-primary: #ffffff;
+  --bg-main: #f8fafc;
+  --bg-subtle: #f1f4f8;
+  --bg-elevated: #eaeef3;
+  --surface: #ffffff;
+  --surface-hover: #f0f3f7;
+  --surface-active: #fbede6;
   --bg: var(--bg-main);
   --bg-card: var(--surface);
-  --text-primary: #f3f6f4;
-  --text-secondary: #a0ada4;
-  --text-muted: #89988e;
+  --text-primary: #1f2937;
+  --text-secondary: #576575;
+  --text-muted: #626f7d;
   --text-dark: var(--text-primary);
-  --accent: #2bde5e;
-  --accent-light: #98f2b2;
-  --accent-soft: #14251a;
-  --success: #75e993;
-  --success-soft: #14271b;
-  --danger: #ff989c;
-  --danger-soft: #2b171b;
-  --warning: #f4c56a;
-  --warning-soft: #292315;
-  --info: #a0c4ff;
-  --info-soft: #172332;
-  --purple: #d0b0ff;
-  --purple-soft: #241c30;
-  --border: #27332b;
-  --border-subtle: #1d261f;
-  --border-strong: #425347;
-  --border-accent: #315b3d;
+  --accent: #ad482b;
+  --accent-light: #cc6b49;
+  --accent-soft: #fbede6;
+  --success: #267259;
+  --success-soft: #e8f2ec;
+  --danger: #b63e43;
+  --danger-soft: #f9e9e8;
+  --warning: #946515;
+  --warning-soft: #faf0d8;
+  --info: #365f94;
+  --info-soft: #e9eff8;
+  --purple: #765396;
+  --purple-soft: #f0eaf5;
+  --border: #dce2e9;
+  --border-subtle: #e8edf2;
+  --border-strong: #b8c2cc;
+  --border-accent: #d7a28b;
   --border-color: var(--border);
-  --shadow-bento: none;
+  --line: var(--border);
+  --text: var(--text-primary);
+  --mono: var(--font-jetbrains), Menlo, Monaco, monospace;
+  --shadow-bento: 0 3px 12px rgba(32, 44, 58, 0.025);
   --shadow-bento-hover: 0 0 0 1px var(--border-accent);
   --shadow-pill-nav: none;
   --shadow-btn-primary: none;
@@ -168,8 +171,8 @@
 
 .aceternity-glow-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(43, 222, 94, 0.3);
-  box-shadow: 0 20px 35px -10px rgba(43, 222, 94, 0.12), 0 0 0 1px rgba(43, 222, 94, 0.2);
+  border-color: rgba(173, 72, 43, 0.3);
+  box-shadow: 0 20px 35px -10px rgba(173, 72, 43, 0.12), 0 0 0 1px rgba(173, 72, 43, 0.2);
 }
 
 /* =========================================================================
@@ -206,7 +209,7 @@
 
 .pricing-card-featured-v2 {
   border: 2px solid var(--accent);
-  box-shadow: 0 16px 36px -8px rgba(43, 222, 94, 0.2), 0 0 0 1px rgba(43, 222, 94, 0.15);
+  box-shadow: 0 16px 36px -8px rgba(173, 72, 43, 0.2), 0 0 0 1px rgba(173, 72, 43, 0.15);
 }
 
 @media (max-width: 960px) {
@@ -263,7 +266,7 @@
 .footer-social-icon:hover {
   color: var(--accent);
   background: var(--accent-soft);
-  border-color: rgba(43, 222, 94, 0.2);
+  border-color: rgba(173, 72, 43, 0.2);
 }
 
 .footer-bottom-link {
@@ -352,7 +355,7 @@ button {
   background: radial-gradient(130% 120% at 50% 10%, var(--accent) 0%, var(--accent) 30%, #60a5fa 60%, #93c5fd 85%, #dbeafe 100%);
   border-radius: 24px;
   overflow: hidden;
-  box-shadow: 0px 24px 48px -12px rgba(43, 222, 94, 0.25);
+  box-shadow: 0px 24px 48px -12px rgba(173, 72, 43, 0.25);
 }
 
 /* =========================================================================
@@ -686,7 +689,7 @@ button {
 .pricing-card-featured-v2 {
   background: var(--surface);
   border: 2px solid var(--accent);
-  box-shadow: 0px 20px 36px -10px rgba(43, 222, 94, 0.18), 0px 0px 0px 1px var(--accent);
+  box-shadow: 0px 20px 36px -10px rgba(173, 72, 43, 0.18), 0px 0px 0px 1px var(--accent);
 }
 
 .pill-switch-container {
@@ -727,7 +730,7 @@ button {
 }
 
 .faq-item:hover {
-  border-color: rgba(43, 222, 94, 0.3);
+  border-color: rgba(173, 72, 43, 0.3);
 }
 
 .faq-question-btn {
@@ -901,7 +904,7 @@ button {
 
 .text-input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(43, 222, 94, 0.15);
+  box-shadow: 0 0 0 3px rgba(173, 72, 43, 0.15);
 }
 
 .field {
@@ -939,7 +942,7 @@ button {
 }
 
 .provider-chip:hover {
-  border-color: rgba(43, 222, 94, 0.3);
+  border-color: rgba(173, 72, 43, 0.3);
   background: var(--bg-subtle);
 }
 
@@ -982,7 +985,7 @@ button {
 
 .history-row:hover {
   background: var(--bg-subtle);
-  border-color: rgba(43, 222, 94, 0.2);
+  border-color: rgba(173, 72, 43, 0.2);
 }
 
 .history-row[data-active='true'] {
@@ -1390,7 +1393,7 @@ button {
 
 .eh-input-pill:focus-within {
   border-color: var(--brand-primary);
-  box-shadow: 0 0 0 3px rgba(43, 222, 94, 0.1);
+  box-shadow: 0 0 0 3px rgba(173, 72, 43, 0.1);
 }
 
 .eh-input-pill-repo {
@@ -1478,8 +1481,8 @@ button {
   display: flex;
   align-items: flex-start;
   gap: 0.65rem;
-  background: rgba(43, 222, 94, 0.05);
-  border: 1px solid rgba(43, 222, 94, 0.15);
+  background: rgba(173, 72, 43, 0.05);
+  border: 1px solid rgba(173, 72, 43, 0.15);
   border-left: 3.5px solid var(--accent);
   border-radius: 10px;
   padding: 0.75rem 1rem;
@@ -1544,7 +1547,7 @@ button {
 .eh-stat-card:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-bento-hover);
-  border-color: rgba(43, 222, 94, 0.3);
+  border-color: rgba(173, 72, 43, 0.3);
 }
 
 .eh-stat-card.eh-card-active {
@@ -1588,7 +1591,7 @@ button {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--brand-primary);
-  background: rgba(43, 222, 94, 0.09);
+  background: rgba(173, 72, 43, 0.09);
   padding: 2px 8px;
   border-radius: 12px;
 }
@@ -1708,7 +1711,7 @@ button {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: rgba(43, 222, 94, 0.08);
+  background: rgba(173, 72, 43, 0.08);
   color: var(--brand-primary);
   display: flex;
   align-items: center;
@@ -1825,7 +1828,7 @@ button {
 }
 
 .eh-table tbody tr:hover {
-  background-color: rgba(43, 222, 94, 0.03);
+  background-color: rgba(173, 72, 43, 0.03);
 }
 
 .eh-table tbody tr:last-child td {

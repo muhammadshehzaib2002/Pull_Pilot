@@ -82,7 +82,7 @@ export default function DashboardPage() {
       <Sidebar user={user} isConnected={isConnected} />
 
       <main className="main-content">
-        <WorkspaceHeader title="Engineering Health" eyebrow="YOUR WORKSPACE, AT A GLANCE">
+        <WorkspaceHeader title="Engineering Health">
           Evidence-backed PR trends, review activity, and usage across your connected repositories.
         </WorkspaceHeader>
 

@@ -10,7 +10,6 @@ export function LocalReviewDownload() {
     <section id="local-review-download" className={styles.section} aria-labelledby="local-download-title">
       <div className={`${styles.sectionInner} ${styles.downloadPanel}`}>
         <div className={styles.downloadCopy}>
-          <span className={styles.label}>Install skills, then just ask</span>
           <h2 id="local-download-title" className={styles.title}>Catch issues before you push</h2>
           <p className={styles.heroText}>Install the CLI, add the skills for your coding agent, and ask for a review in your own project.</p>
           <ul className={styles.downloadBenefits}>
@@ -24,10 +23,10 @@ export function LocalReviewDownload() {
             </a>
             <Link href="/local-review" className={styles.btnGhost}>Agent setup guide</Link>
           </div>
-          <p className={styles.subtitle}>npm v{CLI_NPM_RELEASE.version} · Git and Node.js required · Your coding agent needs its normal access.</p>
+          <p className={styles.subtitle}>npm v{CLI_NPM_RELEASE.version}. Requires Git, Node.js and access to your coding agent.</p>
         </div>
         <div id="local-review-install" className={styles.downloadInstall}>
-          <span className={styles.label}><Terminal size={18} aria-hidden="true" /> Three steps to agent review</span>
+          <h3 className={styles.installTitle}>Install in your project</h3>
           {!CLI_NPM_RELEASE.agentSkillsAvailable && <p><strong>Use the {CLI_ARCHIVE_RELEASE.version} archive or a source build for agent skills today.</strong> npm currently provides {CLI_NPM_RELEASE.version}. <Link href="/local-review#install-archive" className={styles.inlineLink}>Download and install the archive</Link>, or <Link href="/local-review#build-from-source" className={styles.inlineLink}>build from source</Link>.</p>}
           <ol className={styles.quickStartSteps}>
             <li>
