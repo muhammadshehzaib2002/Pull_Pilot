@@ -82,6 +82,13 @@ GROK, GROQ, DEEPSEEK and OLLAMA. Ollama uses `model` and `ollama_url` settings
 instead of a provider key. `pullpilot llm test` sends a small live test review
 to the configured provider.
 
+Saved keys are bound to the selected provider. Changing the saved provider clears
+its key; select the new provider, then save its own key. Keys saved by older CLI
+versions have no provider binding and must be re-saved before use. A
+`PULLPILOT_PROVIDER` override never reuses a key saved for another provider.
+`PULLPILOT_API_KEY` remains an explicit credential for the selected cloud provider;
+provider-native variables such as `OPENAI_API_KEY` are scoped to that provider.
+
 `--investigate` lets the selected model find files, search literal source and
 read numbered lines while reviewing. Every provider supports the protocol;
 the chosen model/server must support tools. Unsupported tools fail clearly,
@@ -98,7 +105,11 @@ pullpilot config set ollama_url http://localhost:11434/v1
 pullpilot review --investigate
 ```
 
-No cloud API key is needed for local Ollama. For OpenAI, `pullpilot config set
+No cloud API key is needed for local Ollama, and `PULLPILOT_API_KEY` is not forwarded
+to it. If your Ollama endpoint requires authentication, explicitly set
+`OLLAMA_API_KEY` or save an `api_key` while OLLAMA is selected.
+
+For OpenAI, `pullpilot config set
 model <available-model-id>` selects a Responses-compatible model, including
 Codex API models your API account can access. This uses your API credentials;
 it does not use Codex subscription sign-in tokens. Delegated Codex reviews use

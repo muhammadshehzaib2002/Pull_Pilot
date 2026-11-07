@@ -7,10 +7,10 @@ const path = require('node:path');
 const PROVIDERS = ['OPENAI', 'GEMINI', 'CLAUDE', 'GROK', 'GROQ', 'DEEPSEEK', 'OLLAMA'];
 const KEYS = ['provider', 'api_key', 'model', 'ollama_url'];
 
-/** Provider-native key variables, checked after PULLPILOT_API_KEY. */
+/** Provider-native key variables; Ollama never borrows the generic cloud key. */
 const KEY_ENV = {
   OPENAI: ['OPENAI_API_KEY'], GEMINI: ['GEMINI_API_KEY', 'GOOGLE_API_KEY'], CLAUDE: ['ANTHROPIC_API_KEY'],
-  GROK: ['XAI_API_KEY', 'GROK_API_KEY'], GROQ: ['GROQ_API_KEY'], DEEPSEEK: ['DEEPSEEK_API_KEY'], OLLAMA: [],
+  GROK: ['XAI_API_KEY', 'GROK_API_KEY'], GROQ: ['GROQ_API_KEY'], DEEPSEEK: ['DEEPSEEK_API_KEY'], OLLAMA: ['OLLAMA_API_KEY'],
 };
 
 /** Backend variable that sets each provider's model. */
@@ -65,7 +65,17 @@ function validateValue(key, value) {
 
 function setValue(key, value, env = process.env) {
   const config = readConfig(env);
-  config[key] = validateValue(key, value);
+  const validated = validateValue(key, value);
+  if (key === 'api_key') {
+    const provider = selectedProvider(config, env);
+    if (!provider) throw new ConfigError('Select a provider before saving its key: pullpilot config set provider <provider>');
+    config.api_key_provider = provider;
+  }
+  if (key === 'provider' && config.api_key_provider !== validated) {
+    delete config.api_key;
+    delete config.api_key_provider;
+  }
+  config[key] = validated;
   if (key === 'model' && config.provider && MODEL_ENV[config.provider] === null) {
     throw new ConfigError(`${config.provider} uses a fixed model in Pull Pilot; a model cannot be set for it.`);
   }
@@ -77,6 +87,8 @@ function unsetValue(key, env = process.env) {
   if (!KEYS.includes(key)) throw new ConfigError(`Unknown key "${key}". Use one of: ${KEYS.join(', ')}.`);
   const config = readConfig(env);
   delete config[key];
+  if (key === 'api_key' || key === 'provider') delete config.api_key_provider;
+  if (key === 'provider') delete config.api_key;
   writeConfig(config, env);
 }
 
@@ -85,18 +97,27 @@ function mask(secret) {
   return secret.length <= 8 ? '****' : `${secret.slice(0, 4)}…${secret.slice(-4)}`;
 }
 
-/** Saved settings overlaid by PULLPILOT_* and provider-native environment variables. */
-function resolveSettings(env = process.env) {
-  const saved = readConfig(env);
+function selectedProvider(saved, env) {
   const provider = (env.PULLPILOT_PROVIDER || saved.provider || '').toUpperCase() || null;
   if (provider && !PROVIDERS.includes(provider)) throw new ConfigError(`Unknown provider "${provider}".`);
-  let apiKey = env.PULLPILOT_API_KEY || null;
+  return provider;
+}
+
+/** Saved keys require an explicit matching provider binding, including after env overrides. */
+function resolveSettings(env = process.env) {
+  const saved = readConfig(env);
+  const provider = selectedProvider(saved, env);
+  let apiKey = provider && provider !== 'OLLAMA' ? env.PULLPILOT_API_KEY || null : null;
   let keySource = apiKey ? 'PULLPILOT_API_KEY' : null;
   if (!apiKey && provider) {
     const name = (KEY_ENV[provider] || []).find(variable => env[variable]);
     if (name) { apiKey = env[name]; keySource = name; }
   }
-  if (!apiKey && saved.api_key) { apiKey = saved.api_key; keySource = 'config file'; }
+  // Legacy unbound keys are never inferred from saved.provider: it may already
+  // have been changed by an older CLI. Re-saving is the only safe migration.
+  if (!apiKey && provider && saved.api_key_provider === provider && typeof saved.api_key === 'string' && saved.api_key) {
+    apiKey = saved.api_key; keySource = 'config file';
+  }
   return {
     provider,
     apiKey,

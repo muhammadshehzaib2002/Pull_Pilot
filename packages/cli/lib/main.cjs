@@ -40,6 +40,8 @@ Target (default: staged, unstaged and untracked changes):
 
 Environment: PULLPILOT_PROVIDER, PULLPILOT_API_KEY, PULLPILOT_MODEL, PULLPILOT_OLLAMA_URL,
 or the provider's own key variable (ANTHROPIC_API_KEY, OPENAI_API_KEY, ...).
+PULLPILOT_API_KEY applies to cloud providers; authenticated Ollama uses OLLAMA_API_KEY
+or an api_key saved while OLLAMA is selected.
 
 context always prints JSON (--json is accepted).
 

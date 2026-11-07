@@ -4,8 +4,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const engine = require('./engine.cjs');
-const { PROVIDERS } = require('./config.cjs');
-const { makeRepo, run, write } = require('./fixtures.cjs');
+const { PROVIDERS, resolveSettings, setValue } = require('./config.cjs');
+const { makeRepo, run, write, tempConfigDir } = require('./fixtures.cjs');
 const git = require('./git.cjs');
 const delegate = require('./delegate.cjs');
 
@@ -43,6 +43,29 @@ test('a chosen model and Ollama URL are handed to the backend', () => {
 
 test('a cloud provider without a key is refused before any request', () => {
   assert.throws(() => engine.createProvider({ provider: 'CLAUDE', apiKey: null }, engine.loadBackend(), {}), /No API key for CLAUDE/);
+});
+
+test('a provider switch refuses the old key before loading a cloud provider', t => {
+  const env = { PULLPILOT_CONFIG_DIR: tempConfigDir(t) };
+  setValue('provider', 'OPENAI', env);
+  setValue('api_key', 'dummy-openai-secret', env);
+  const settings = resolveSettings({ ...env, PULLPILOT_PROVIDER: 'GROQ' });
+  assert.throws(() => engine.createProvider(settings, () => {
+    assert.fail('a cloud provider must not be loaded with the previous provider\'s key');
+  }, env), /No API key for GROQ/);
+});
+
+test('keyless Ollama receives no cloud credential at provider construction', t => {
+  const env = { PULLPILOT_CONFIG_DIR: tempConfigDir(t), PULLPILOT_API_KEY: 'dummy-generic-cloud-secret' };
+  setValue('provider', 'OPENAI', env);
+  setValue('api_key', 'dummy-saved-openai-secret', env);
+  const settings = resolveSettings({ ...env, PULLPILOT_PROVIDER: 'OLLAMA' });
+  let received;
+  const provider = engine.createProvider(settings, () => ({ OllamaProvider: class {
+    constructor(apiKey) { received = apiKey; }
+  } }), env);
+  assert.ok(provider);
+  assert.equal(received, '');
 });
 
 test('a missing build explains how to build it', () => {
