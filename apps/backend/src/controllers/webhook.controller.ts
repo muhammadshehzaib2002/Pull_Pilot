@@ -2,7 +2,6 @@ import { Request, Response } from 'express';
 import { analysisQueue } from '../config/queue';
 import prisma from '../config/prisma';
 import { QuotaService, type QuotaCheckResult } from '../services/quota.service';
-import { postQuotaNoticeOnce } from '../services/quota-notice.service';
 import { GitHubAppService } from '../services/github-app.service';
 import { RepositoryContextCache } from '../services/repository-context-cache.service';
 import { createCommitReview } from '../services/commit-review.service';
@@ -263,28 +262,14 @@ export class WebhookController {
           where: { id: newJob.id },
           data: { status: 'SKIPPED', results: { reason: 'quota-exceeded', details: quota.reason } },
         });
-        if (jobType === 'PULL_REQUEST' && payload.installation?.id) {
-          try {
-            const ghService = await GitHubAppService.getInstallationService(payload.installation.id);
-            const [owner, repoName] = repoFullName.split('/');
-            await postQuotaNoticeOnce({
-              githubRepoId: BigInt(githubRepoId), pullNumber: Number(refId),
-              billingMonth: quota.usage.billingMonth || QuotaService.getCurrentBillingMonth(),
-            }, ghService, owner, repoName,
-            QuotaService.getQuotaExceededComment(quota.usage.current, quota.usage.limit ?? 50));
-          } catch {
-            console.warn('Could not post quota notice comment on GitHub.');
-          }
-        }
         return res.status(200).json({ status: 'SKIPPED', reason: 'quota-exceeded', usage: quota.usage });
       };
 
-      // 7. Enforce current quota for new and reclaimed quota-blocked reviews.
+      // 7. Verify the usage owner, including for legacy quota-blocked reviews.
       const quotaCheck = await QuotaService.checkQuota(dbRepo.installationId, isPrivate, dbRepo.userId);
       if (!quotaCheck.allowed) return await skipForQuota(quotaCheck);
 
-      // Reserve only for the claimed job. The conditional ledger increment
-      // closes quota races between distinct commits.
+      // Record usage once for the claimed job. Reviews have no plan-based cap.
       const reservation = await QuotaService.reserveReview(dbRepo.installationId, isPrivate, dbRepo.userId, newJob.id);
       if (!reservation.allowed) return await skipForQuota(reservation);
 

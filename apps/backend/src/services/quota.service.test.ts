@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { QuotaService, FREE_TIER_PRIVATE_LIMIT } from './quota.service';
+import { QuotaService } from './quota.service';
 import prisma from '../config/prisma';
 
 vi.mock('../config/prisma', () => ({
@@ -55,7 +55,7 @@ describe('QuotaService', () => {
       expect(result.usage.limit).toBeNull();
     });
 
-    it('allows private reviews when within the 50 reviews/month free quota', async () => {
+    it('reports private review usage without a cap on the free plan', async () => {
       (prisma.installation.findUnique as any).mockResolvedValueOnce({
         id: 'inst-123', userId: 'user',
         plan: 'FREE',
@@ -69,10 +69,10 @@ describe('QuotaService', () => {
       const result = await QuotaService.checkQuota('inst-123', true);
       expect(result.allowed).toBe(true);
       expect(result.usage.current).toBe(42);
-      expect(result.usage.limit).toBe(FREE_TIER_PRIVATE_LIMIT);
+      expect(result.usage.limit).toBeNull();
     });
 
-    it('rejects private reviews when monthly free quota is reached (>= 50)', async () => {
+    it.each([50, 500])('allows free private reviews after %i reviews this month', async count => {
       (prisma.installation.findUnique as any).mockResolvedValueOnce({
         id: 'inst-123', userId: 'user',
         plan: 'FREE',
@@ -80,14 +80,14 @@ describe('QuotaService', () => {
 
       (prisma.usageLedger.aggregate as any).mockResolvedValueOnce({ _sum: {
         publicReviewsCount: 5,
-        privateReviewsCount: 50,
+        privateReviewsCount: count,
       } });
 
       const result = await QuotaService.checkQuota('inst-123', true);
-      expect(result.allowed).toBe(false);
-      expect(result.reason).toContain('Monthly free tier quota exceeded');
-      expect(result.usage.current).toBe(50);
-      expect(result.usage.limit).toBe(50);
+      expect(result.allowed).toBe(true);
+      expect(result.reason).toBeUndefined();
+      expect(result.usage.current).toBe(count);
+      expect(result.usage.limit).toBeNull();
     });
 
     it('allows unlimited private reviews for INDIE and TEAM plans', async () => {
@@ -104,12 +104,4 @@ describe('QuotaService', () => {
     });
   });
 
-  describe('getQuotaExceededComment', () => {
-    it('returns formatted markdown notification with upgrade info', () => {
-      const comment = QuotaService.getQuotaExceededComment(50, 50);
-      expect(comment).toContain('Free Tier Monthly Limit Reached');
-      expect(comment).toContain('50 of 50');
-      expect(comment).toContain('Indie Plan');
-    });
-  });
 });

@@ -67,8 +67,8 @@ describe('BillingController', () => {
         usage: {
           publicReviewsUsed: 5,
           privateReviewsUsed: 12,
-          privateReviewLimit: 50,
-          privateReviewsRemaining: 38,
+          privateReviewLimit: null,
+          privateReviewsRemaining: null,
         },
       };
       mocked.getUserBillingOverview.mockResolvedValueOnce(fakeOverview);

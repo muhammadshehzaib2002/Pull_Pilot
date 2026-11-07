@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 
 const { mockApi } = vi.hoisted(() => ({
   mockApi: vi.fn(),
@@ -9,23 +10,12 @@ vi.mock('../lib/api', () => ({
   api: mockApi,
 }));
 
-vi.mock('next/link', () => ({
-  default: ({ href, children, ...rest }: any) => (
-    <a href={typeof href === 'string' ? href : '#'} {...rest}>
-      {children}
-    </a>
-  ),
-}));
-
 vi.mock('lucide-react', () => {
-  const stub = (name: string) => (props: any) => (
-    <span data-testid={`icon-${name}`} aria-label={name} {...props} />
-  );
+  const stub = (name: string) => function MockIcon(props: ComponentProps<'span'>) {
+    return <span data-testid={`icon-${name}`} aria-label={name} {...props} />;
+  };
   return {
-    Sparkles: stub('Sparkles'),
-    ArrowUpRight: stub('ArrowUpRight'),
     CheckCircle2: stub('CheckCircle2'),
-    AlertTriangle: stub('AlertTriangle'),
     ShieldCheck: stub('ShieldCheck'),
   };
 });
@@ -45,7 +35,7 @@ describe('UsageMeter component', () => {
     });
   });
 
-  it('renders Free Tier quota with remaining count and progress bar', async () => {
+  it('shows unlimited reviews and monthly usage on the free plan', async () => {
     mockApi.mockResolvedValueOnce({
       plan: 'FREE',
       billingCycle: 'monthly',
@@ -54,23 +44,24 @@ describe('UsageMeter component', () => {
         billingMonth: '2026-09',
         publicReviewsUsed: 5,
         privateReviewsUsed: 20,
-        privateReviewLimit: 50,
-        privateReviewsRemaining: 30,
+        privateReviewLimit: null,
+        privateReviewsRemaining: null,
         isLimitReached: false,
       },
     });
 
-    render(<UsageMeter />);
+    const { container } = render(<UsageMeter />);
 
     await waitFor(() => {
-      expect(screen.getByText('Free Tier Quota')).toBeInTheDocument();
-      expect(screen.getByText(/20 of 50 private reviews used/)).toBeInTheDocument();
-      expect(screen.getByText('40%')).toBeInTheDocument();
+      expect(screen.getByText('Review usage')).toBeInTheDocument();
+      expect(screen.getByText('Unlimited public and private reviews')).toBeInTheDocument();
+      expect(screen.getByText(/5 public · 20 private reviews this month/)).toBeInTheDocument();
+      expect(container.querySelector('.progress-track')).toBeNull();
       expect(screen.queryByRole('link', { name: /upgrade/i })).not.toBeInTheDocument();
     });
   });
 
-  it('displays warning alert banner when monthly free quota is reached', async () => {
+  it('never shows quota warnings even if an older API returns a reached limit', async () => {
     mockApi.mockResolvedValueOnce({
       plan: 'FREE',
       billingCycle: 'monthly',
@@ -88,15 +79,16 @@ describe('UsageMeter component', () => {
     render(<UsageMeter />);
 
     await waitFor(() => {
-      expect(screen.getByText(/Monthly private quota reached/i)).toBeInTheDocument();
-      expect(screen.getByText('100%')).toBeInTheDocument();
+      expect(screen.getByText('Unlimited public and private reviews')).toBeInTheDocument();
+      expect(screen.getByText(/12 public · 50 private reviews this month/)).toBeInTheDocument();
+      expect(screen.queryByText(/quota|100%/i)).not.toBeInTheDocument();
       expect(screen.queryByText(/\$\d|Upgrade to/i)).not.toBeInTheDocument();
     });
   });
 
-  it('renders active plan status for paid INDIE plan', async () => {
+  it.each(['INDIE', 'TEAM'])('shows the same unlimited access for the %s plan', async plan => {
     mockApi.mockResolvedValueOnce({
-      plan: 'INDIE',
+      plan,
       billingCycle: 'monthly',
       subscriptionStatus: 'active',
       usage: {
@@ -112,8 +104,8 @@ describe('UsageMeter component', () => {
     render(<UsageMeter />);
 
     await waitFor(() => {
-      expect(screen.getByText('INDIE Plan Active')).toBeInTheDocument();
-      expect(screen.getByText(/Unlimited private & public reviews active/i)).toBeInTheDocument();
+      expect(screen.getByText('Review usage')).toBeInTheDocument();
+      expect(screen.getByText('Unlimited public and private reviews')).toBeInTheDocument();
       expect(screen.queryByRole('link', { name: /billing/i })).not.toBeInTheDocument();
     });
   });

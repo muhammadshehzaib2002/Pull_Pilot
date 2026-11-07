@@ -1,22 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Sparkles, CheckCircle2, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, ShieldCheck } from 'lucide-react';
 import { api } from '../lib/api';
 
 interface BillingUsageResponse {
-  plan: 'FREE' | 'INDIE' | 'TEAM';
-  billingCycle: string;
-  subscriptionStatus: string;
-  currentPeriodEnd: string | null;
-  cancelAtPeriodEnd: boolean;
   usage: {
     billingMonth: string;
     publicReviewsUsed: number;
     privateReviewsUsed: number;
-    privateReviewLimit: number | null;
-    privateReviewsRemaining: number | null;
-    isLimitReached: boolean;
   };
 }
 
@@ -42,83 +34,26 @@ export function UsageMeter() {
 
   if (loading || !data) return null;
 
-  const { plan, usage } = data;
-  const isFree = plan === 'FREE';
-  const limit = usage.privateReviewLimit || 50;
-  const used = usage.privateReviewsUsed;
-  const percentage = Math.min(100, Math.round((used / limit) * 100));
-
-  let barColor = 'var(--accent)';
-  if (percentage >= 100) barColor = 'var(--danger)';
-  else if (percentage >= 75) barColor = 'var(--warning)';
+  const { usage } = data;
 
   return (
     <div className="usage-meter-card">
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          {isFree ? (
-            <Sparkles size={16} color="var(--accent)" />
-          ) : (
-            <ShieldCheck size={16} color="var(--success)" />
-          )}
+          <ShieldCheck size={16} color="var(--success)" />
           <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>
-            {plan === 'FREE' ? 'Free Tier Quota' : `${plan} Plan Active`}
+            Review usage
           </span>
         </div>
       </div>
 
-      {isFree ? (
-        <>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-            <span>
-              {used} of {limit} private reviews used ({usage.privateReviewsRemaining ?? 0} left)
-            </span>
-            <span>{percentage}%</span>
-          </div>
-
-          <div className="progress-track">
-            <div
-              className="progress-bar-fill"
-              style={{
-                width: `${percentage}%`,
-                background: barColor,
-              }}
-            />
-          </div>
-
-          {usage.isLimitReached ? (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                padding: '0.5rem 0.75rem',
-                background: 'rgba(229, 72, 77, 0.12)',
-                borderRadius: '6px',
-                fontSize: '0.8rem',
-                color: '#ff8588',
-                marginTop: '0.5rem',
-              }}
-            >
-              <AlertTriangle size={14} />
-              <span>
-                Monthly private quota reached. Private reviews will be available again when your monthly quota resets.
-              </span>
-            </div>
-          ) : (
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-              Public repository reviews do not use your private review quota.
-            </div>
-          )}
-        </>
-      ) : (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
-          <CheckCircle2 size={15} color="var(--success)" />
-          <span>
-            Unlimited private & public reviews active ({used} private reviews run this cycle).
-          </span>
-        </div>
-      )}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
+        <CheckCircle2 size={15} color="var(--success)" />
+        <span>Unlimited public and private reviews</span>
+      </div>
+      <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>
+        {usage.publicReviewsUsed} public · {usage.privateReviewsUsed} private reviews this month
+      </div>
     </div>
   );
 }

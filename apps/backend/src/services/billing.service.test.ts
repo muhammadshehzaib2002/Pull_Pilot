@@ -502,7 +502,7 @@ describe('BillingService.syncEntitlements', () => {
 });
 
 describe('BillingService.getUserBillingOverview', () => {
-  it('reports FREE with a 50 private review cap when not subscribed', async () => {
+  it('reports unlimited private reviews when not subscribed', async () => {
     db.installation.findMany.mockResolvedValueOnce([{ id: 'inst_1' }]);
     db.subscription.findFirst.mockResolvedValueOnce(null);
     db.usageLedger.aggregate.mockResolvedValueOnce({ _sum: { publicReviewsCount: 3, privateReviewsCount: 45 } });
@@ -511,8 +511,8 @@ describe('BillingService.getUserBillingOverview', () => {
 
     expect(overview.plan).toBe('FREE');
     expect(overview.subscriptionStatus).toBe('inactive');
-    expect(overview.usage.privateReviewLimit).toBe(50);
-    expect(overview.usage.privateReviewsRemaining).toBe(5);
+    expect(overview.usage.privateReviewLimit).toBeNull();
+    expect(overview.usage.privateReviewsRemaining).toBeNull();
     expect(overview.usage.isLimitReached).toBe(false);
   });
 
@@ -535,7 +535,7 @@ describe('BillingService.getUserBillingOverview', () => {
     expect(overview.usage.isLimitReached).toBe(false);
   });
 
-  it('treats a canceled subscription as FREE even if the row says INDIE', async () => {
+  it('keeps private reviews unlimited after a paid subscription is canceled', async () => {
     db.installation.findMany.mockResolvedValueOnce([{ id: 'inst_1' }]);
     db.subscription.findFirst.mockResolvedValueOnce(null); // no entitling paid subscription
     db.subscription.findFirst.mockResolvedValueOnce({
@@ -550,6 +550,8 @@ describe('BillingService.getUserBillingOverview', () => {
     const overview = await BillingService.getUserBillingOverview('user-123');
 
     expect(overview.plan).toBe('FREE');
-    expect(overview.usage.isLimitReached).toBe(true);
+    expect(overview.usage.privateReviewLimit).toBeNull();
+    expect(overview.usage.privateReviewsRemaining).toBeNull();
+    expect(overview.usage.isLimitReached).toBe(false);
   });
 });

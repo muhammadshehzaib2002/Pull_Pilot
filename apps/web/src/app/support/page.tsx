@@ -21,7 +21,7 @@ const FAQS = [
   },
   {
     q: 'Where can I check my review usage?',
-    a: 'Your dashboard shows your private review usage and remaining quota. If your monthly quota is reached, private reviews become available again when it resets.',
+    a: 'Your dashboard shows your public and private review counts for the month. Both are unlimited, and you can connect multiple private repositories without upgrading. You provide your own AI provider key and pay any provider charges directly.',
   },
   {
     q: 'Can I review before pushing with Claude Code, Codex or another coding assistant?',

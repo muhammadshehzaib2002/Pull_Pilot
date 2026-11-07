@@ -18,7 +18,7 @@ export default function TermsPage() {
 
         <h1 className="public-page-title">Terms of Service</h1>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginBottom: '2.5rem' }}>
-          Last updated: September 1, 2026 • Effective immediately
+          Last updated: November 8, 2026 • Effective immediately
         </p>
 
         <div className="legal-prose">
@@ -37,7 +37,7 @@ export default function TermsPage() {
             PullPilot offers both free and paid tiers:
           </p>
           <ul>
-            <li><strong>Free Tier:</strong> Includes unlimited reviews on public open-source repositories and up to 50 reviews per calendar month on private repositories.</li>
+            <li><strong>Free Tier:</strong> Includes unlimited reviews on public and private repositories, with no limit on the number of connected private repositories. You provide your own AI provider key and pay any provider charges directly.</li>
             <li><strong>Paid Plans (Indie / Team):</strong> Subscriptions are purchased and billed securely through <strong>Polar</strong>, which acts as the merchant of record for all billing, tax collection, and recurring invoicing.</li>
             <li><strong>Cancellation:</strong> You may cancel or downgrade your subscription at any time from the billing page. Cancellations take effect at the end of the current billing cycle.</li>
           </ul>

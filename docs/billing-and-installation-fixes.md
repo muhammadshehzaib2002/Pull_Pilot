@@ -1,5 +1,19 @@
 # Billing and installation fixes
 
+Current policy (2026-11-08): public and private reviews are unlimited on every
+plan, and accounts can connect multiple private repositories. The historical
+50-review cap and single-private-repository restriction described in section 28
+have been removed. Account usage, idempotent reservation receipts and refunds
+remain for accurate reporting and recovery. The UI and API report unlimited
+access, and new webhook processing does not post quota upgrade notices.
+No database migration is needed for this policy change. Restart the API and
+workers together and deploy the updated web build; older processes still enforce
+the former policy. Legacy quota-blocked webhook jobs can be reclaimed on redelivery.
+
+Validation: 257 backend tests and 5 usage UI tests passed; API and web production
+builds and lint on the changed web files passed. Seven PostgreSQL recovery
+integration tests were skipped because `RECOVERY_TEST_DATABASE_URL` was not set.
+
 Code audit confirmed issues 24, 26, 27, 28, 29, and 30 on the starting revision
 `d92ddcc`. Fixes are committed and pushed individually in that order.
 

@@ -71,8 +71,8 @@ export const AVAILABLE_PLANS: BillingPlanInfo[] = [
     description: 'Perfect for open-source contributors and individual side projects.',
     features: [
       'Your own AI key — 0% markup, paid directly by you to the provider',
-      'Unlimited reviews on Public Repositories',
-      '50 reviews / month on 1 Private Repository',
+      'Unlimited reviews on Public & Private Repositories',
+      'Connect multiple private repositories',
       '.aipr.yml repository configuration',
     ],
   },
@@ -459,10 +459,6 @@ export class BillingService {
     totalPublicReviews = ledgerTotals._sum.publicReviewsCount ?? 0;
     totalPrivateReviews = ledgerTotals._sum.privateReviewsCount ?? 0;
 
-    const privateReviewLimit = plan === 'FREE' ? 50 : null;
-    const privateReviewsRemaining =
-      privateReviewLimit !== null ? Math.max(0, privateReviewLimit - totalPrivateReviews) : null;
-
     return {
       plan,
       billingCycle: subscription?.billingCycle || 'monthly',
@@ -473,9 +469,10 @@ export class BillingService {
         billingMonth: currentMonth,
         publicReviewsUsed: totalPublicReviews,
         privateReviewsUsed: totalPrivateReviews,
-        privateReviewLimit,
-        privateReviewsRemaining,
-        isLimitReached: privateReviewLimit !== null && totalPrivateReviews >= privateReviewLimit,
+        // Retained for older clients; all plans now have unlimited reviews.
+        privateReviewLimit: null,
+        privateReviewsRemaining: null,
+        isLimitReached: false,
       },
       availablePlans: AVAILABLE_PLANS,
     };

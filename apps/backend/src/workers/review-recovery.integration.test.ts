@@ -91,7 +91,7 @@ describe.skipIf(!url)('review recovery and quota transactions on PostgreSQL', ()
     expect(saved.status).toBe('QUEUED'); expect(saved.quotaRefundedAt).toBeNull();
     expect((await ledgerFor(job.id)).privateReviewsCount).toBe(ledger.privateReviewsCount);
   });
-  it('allows only one concurrent reservation for the last account slot across connection types', async () => {
+  it('allows concurrent private reviews beyond the former cap across connection types', async () => {
     const source = await db.repository.findUniqueOrThrow({ where: { id: repositoryId } });
     const direct = await db.repository.create({ data: {
       userId, githubRepoId: source.githubRepoId, fullName: source.fullName, isPrivate: true,
@@ -105,14 +105,17 @@ describe.skipIf(!url)('review recovery and quota transactions on PostgreSQL', ()
       quota.reserveReview(installationId, true, userId, installedJob.id),
       quota.reserveReview(null, true, userId, directJob.id),
     ]);
-    expect(results.filter(result => result.allowed)).toHaveLength(1);
-    expect((await quota.getAccountUsage(userId, billingMonth)).privateReviewsCount).toBe(50);
+    expect(results.every(result => result.allowed && result.usage.limit === null)).toBe(true);
+    // Earlier tests can retain legacy installation usage; both new reservations
+    // must be recorded once in the account ledger regardless of that history.
+    const account = await db.usageLedger.findUniqueOrThrow({ where: { userId_billingMonth: { userId, billingMonth } } });
+    expect(account.privateReviewsCount).toBe(51);
   });
-  it('denies Free reviews on a different private repository before spending quota', async () => {
+  it('allows free reviews on a different connected private repository', async () => {
     const second = await db.repository.create({ data: { userId, githubRepoId: BigInt(Date.now()) + 1n, fullName: 'recovery/second', isPrivate: true } });
     const job = await db.analysisJob.create({ data: { repositoryId: second.id, eventType: 'PUSH', referenceId: randomUUID() } });
     const result = await quota.reserveReview(null, true, userId, job.id);
-    expect(result.allowed).toBe(false); expect(result.reason).toContain('one active private repository');
-    expect((await db.analysisJob.findUniqueOrThrow({ where: { id: job.id } })).quotaLedgerId).toBeNull();
+    expect(result.allowed).toBe(true); expect(result.usage.limit).toBeNull();
+    expect((await db.analysisJob.findUniqueOrThrow({ where: { id: job.id } })).quotaLedgerId).not.toBeNull();
   });
 });

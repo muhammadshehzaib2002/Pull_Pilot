@@ -2,8 +2,6 @@ import prisma from '../config/prisma';
 import type { Prisma } from '@prisma/client';
 import { EntitlementService } from './entitlement.service';
 
-export const FREE_TIER_PRIVATE_LIMIT = 50;
-
 export interface QuotaCheckResult {
   allowed: boolean;
   reason?: string;
@@ -40,13 +38,12 @@ export class QuotaService {
     const billingMonth = this.getCurrentBillingMonth();
     const owner = userId ?? (installationId ? (await prisma.installation.findUnique({ where: { id: installationId } }))?.userId : null);
     const tier = owner ? (await EntitlementService.getSubscription(owner))?.plan ?? 'FREE' : 'FREE';
-    const limit = isPrivate && tier === 'FREE' ? FREE_TIER_PRIVATE_LIMIT : null;
+    const limit = null;
     if (!owner) return { allowed: false, reason: 'A usage owner is required to review a repository.',
       usage: { current: 0, limit, isPrivate, tier, billingMonth } };
     const totals = await this.getAccountUsage(owner, billingMonth);
     const current = isPrivate ? totals.privateReviewsCount : totals.publicReviewsCount;
-    const allowed = limit === null || current < limit;
-    return { allowed, ...(allowed ? {} : { reason: 'Monthly free tier quota exceeded (' + current + '/' + limit + ' private reviews used this month).' }),
+    return { allowed: true,
       usage: { current, limit, isPrivate, tier, billingMonth } };
   }
 
@@ -72,9 +69,9 @@ export class QuotaService {
         const tier = (await EntitlementService.getSubscription(userId, tx))?.plan ?? 'FREE';
         const totals = await this.getAccountUsage(userId, ledger.billingMonth, tx);
         return { allowed: true, usage: { current: isPrivate ? totals.privateReviewsCount : totals.publicReviewsCount,
-          limit: isPrivate && tier === 'FREE' ? FREE_TIER_PRIVATE_LIMIT : null, tier, isPrivate, billingMonth: ledger.billingMonth } };
+          limit: null, tier, isPrivate, billingMonth: ledger.billingMonth } };
       }
-      const result = await this.reserveWithin(tx, isPrivate, userId, job.repository.githubRepoId);
+      const result = await this.reserveWithin(tx, isPrivate, userId);
       if (result.allowed) {
         const ledger = await tx.usageLedger.findUniqueOrThrow({ where: { userId_billingMonth: { userId, billingMonth: result.usage.billingMonth } } });
         await tx.analysisJob.update({ where: { id: jobId }, data: {
@@ -85,27 +82,13 @@ export class QuotaService {
     });
   }
 
-  private static async reserveWithin(tx: Prisma.TransactionClient, isPrivate: boolean, userId: string, githubRepoId: bigint): Promise<QuotaCheckResult> {
+  private static async reserveWithin(tx: Prisma.TransactionClient, isPrivate: boolean, userId: string): Promise<QuotaCheckResult> {
     const billingMonth = this.getCurrentBillingMonth();
     const tier = (await EntitlementService.getSubscription(userId, tx))?.plan ?? 'FREE';
-    const limit = isPrivate && tier === 'FREE' ? FREE_TIER_PRIVATE_LIMIT : null;
+    const limit = null;
     const totals = await this.getAccountUsage(userId, billingMonth, tx);
     const current = isPrivate ? totals.privateReviewsCount : totals.publicReviewsCount;
     const usage = { current, limit, isPrivate, tier, billingMonth };
-    if (limit !== null) {
-      // App installations can import many repositories. Free access covers the
-      // earliest connected active private repository, across every connection.
-      const eligible = await tx.repository.findFirst({
-        where: { userId, isPrivate: true, isActive: true },
-        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-        select: { githubRepoId: true },
-      });
-      if (!eligible || eligible.githubRepoId !== githubRepoId) {
-        return { allowed: false, reason: 'Free plan supports one active private repository. Disconnect the other private repository or upgrade.', usage };
-      }
-      if (current >= limit) return { allowed: false,
-        reason: 'Monthly free tier quota exceeded (' + current + '/' + limit + ' private reviews used this month).', usage };
-    }
     await tx.usageLedger.upsert({
       where: { userId_billingMonth: { userId, billingMonth } },
       update: {}, create: { userId, billingMonth, publicReviewsCount: 0, privateReviewsCount: 0 },
@@ -115,17 +98,4 @@ export class QuotaService {
     return { allowed: true, usage: { ...usage, current: current + 1 } };
   }
 
-  /**
-   * Generates a markdown notification comment when the free tier quota is reached.
-   */
-  public static getQuotaExceededComment(usageCount: number, limit: number): string {
-    return `### ⚠️ AI PR Reviewer — Free Tier Monthly Limit Reached
-
-This repository is on the **Free Plan** and has used **${usageCount} of ${limit}** private pull request reviews for this billing cycle.
-
-- **Public Repositories**: Free & Unlimited forever.
-- **Need more private reviews?** Upgrade to the **Indie Plan** ($2/month or $10/year) for unlimited reviews across all your repositories. You keep paying your AI provider at their own rates — the subscription is platform fee only.
-
-Reviews will automatically resume at the start of next month.`;
-  }
 }

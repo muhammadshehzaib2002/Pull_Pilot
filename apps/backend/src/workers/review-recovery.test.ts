@@ -154,7 +154,7 @@ describe('abandoned review reconciliation', () => {
 });
 
 describe('durable quota reservation and terminal refunds', () => {
-  it('shares the last Free slot across legacy installations and direct connections', async () => {
+  it('records concurrent free reviews past the former cap across installation and direct connections', async () => {
     const month = QuotaService.getCurrentBillingMonth();
     state.installations.push({ id: 'other-install', userId: 'user', plan: 'FREE' });
     state.ledgers.push({ id: 'old-install', installationId: 'install', billingMonth: month, privateReviewsCount: 20 },
@@ -167,18 +167,17 @@ describe('durable quota reservation and terminal refunds', () => {
       QuotaService.reserveReview('install', true, 'user', 'installed-job'),
       QuotaService.reserveReview(null, true, 'user', 'direct-job'),
     ]);
-    expect(results.filter(r => r.allowed)).toHaveLength(1);
-    expect((await QuotaService.getAccountUsage('user', month)).privateReviewsCount).toBe(50);
-    expect(state.jobs.filter((j: any) => j.quotaLedgerId)).toHaveLength(1);
+    expect(results.every(r => r.allowed && r.usage.limit === null)).toBe(true);
+    expect((await QuotaService.getAccountUsage('user', month)).privateReviewsCount).toBe(51);
+    expect(state.jobs.filter((j: any) => j.quotaLedgerId)).toHaveLength(2);
   });
-  it('blocks a second private repository without charging and lets it take over after disconnection', async () => {
+  it('allows a second private repository while the first remains connected', async () => {
     state.repos.push({ ...state.repos[0], id: 'second', githubRepoId: 2n, installationId: null });
     const row = review({ repositoryId: 'second', status: 'QUEUED', quotaLedgerId: null });
-    const denied = await QuotaService.reserveReview(null, true, 'user', 'job');
-    expect(denied.allowed).toBe(false); expect(denied.reason).toContain('one active private repository');
-    expect(row.quotaLedgerId).toBeNull();
-    state.repos[0].isActive = false;
-    expect((await QuotaService.reserveReview(null, true, 'user', 'job')).allowed).toBe(true);
+    const result = await QuotaService.reserveReview(null, true, 'user', 'job');
+    expect(result.allowed).toBe(true); expect(result.usage.limit).toBeNull();
+    expect(row.quotaLedgerId).toBeTruthy();
+    expect(state.repos[0].isActive).toBe(true);
   });
   it('leaves paid private repositories and public repositories unrestricted', async () => {
     state.repos.push({ ...state.repos[0], id: 'second', githubRepoId: 2n, installationId: null });
@@ -215,10 +214,12 @@ describe('durable quota reservation and terminal refunds', () => {
     await expect(QuotaService.reserveReview('other-install', true, 'user', 'job')).rejects.toThrow('unavailable');
     expect(db.usageLedger.updateMany).not.toHaveBeenCalled();
   });
-  it('does not create a receipt or spend quota when the free limit is reached', async () => {
+  it('records free private reviews beyond the former monthly limit', async () => {
     const row = review({ quotaLedgerId: null }); state.ledgers.push({ id: 'full', installationId: 'install', billingMonth: QuotaService.getCurrentBillingMonth(), privateReviewsCount: 50, publicReviewsCount: 0 });
-    expect((await QuotaService.reserveReview('install', true, 'user', 'job')).allowed).toBe(false);
-    expect(row.quotaLedgerId).toBeNull(); expect(state.ledgers.at(-1).privateReviewsCount).toBe(50);
+    const result = await QuotaService.reserveReview('install', true, 'user', 'job');
+    expect(result.allowed).toBe(true); expect(result.usage.limit).toBeNull();
+    expect(row.quotaLedgerId).toBeTruthy();
+    expect((await QuotaService.getAccountUsage('user', QuotaService.getCurrentBillingMonth())).privateReviewsCount).toBe(51);
   });
   it('rolls back a charge if saving its receipt fails', async () => {
     review({ quotaLedgerId: null }); db.analysisJob.update.mockRejectedValueOnce(new Error('receipt write failed'));

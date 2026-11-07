@@ -106,7 +106,7 @@ Language-specific review guidance and path-scoped owner rules are available behi
 - **GitHub App Integration (Pull Pilot)** — 1-click installation across individual repositories or entire organizations with automated PR & push webhooks
 - **Review lifecycle and retries** — persisted progress states, cancellation and timeout handling, and a distinct retrying state for transient failures
 - **Webhook idempotency** — review identity includes the repository, event/reference, and commit SHA so duplicate deliveries do not enqueue duplicate reviews
-- **Quota reservations** — review paths reserve usage atomically when accepted, including manual, webhook, and polling-triggered reviews
+- **Unlimited public and private reviews** — no monthly private-review cap or limit on connected private repositories. Manual, webhook, and polling-triggered reviews record usage atomically; bring your own AI provider key.
 - **Background processing** — BullMQ + Redis with retries, exponential backoff, and bounded concurrency
 - **Local reviews in Claude Code, Codex and Cursor** — the `pullpilot` CLI reviews workspace changes, a commit or a branch before you push, with your own provider or delegated to the coding agent's model. See [the plugin guide](plugins/pull-pilot/README.md).
 
@@ -166,7 +166,7 @@ QUEUED → FETCHING → ANALYZING → GENERATING → POSTING → COMPLETED
                          └──── transient failure ──→ RETRYING → FETCHING
 ```
 
-`FAILED` is used when attempts are exhausted. `CANCELLED` and `TIMEOUT` represent reviews stopped by a user or by the configured review timeout; `SKIPPED` is used when a review cannot or should not proceed (for example, a quota or eligibility check). Retries keep the job non-terminal while another attempt is scheduled.
+`FAILED` is used when attempts are exhausted. `CANCELLED` and `TIMEOUT` represent reviews stopped by a user or by the configured review timeout; `SKIPPED` is used when a review cannot or should not proceed (for example, a missing API key or revoked repository access). Retries keep the job non-terminal while another attempt is scheduled.
 
 Webhook-triggered reviews are deduplicated by repository, event type, reference, and commit SHA. Usage is reserved atomically when a review is accepted, rather than charged again when the worker completes it. Installation ownership is established through the authenticated GitHub App setup flow and checked against the signed installation webhook before repository access is linked.
 
