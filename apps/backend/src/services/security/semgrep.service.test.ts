@@ -3,6 +3,9 @@ import { readdir, readFile } from 'fs/promises';
 import { join } from 'path';
 import { runSemgrep, type SemgrepRunner } from './semgrep.service';
 
+const { execFileMock } = vi.hoisted(() => ({ execFileMock: vi.fn() }));
+vi.mock('child_process', () => ({ execFile: execFileMock }));
+
 const VALID_OUTPUT = JSON.stringify({
   results: [
     {
@@ -98,6 +101,110 @@ describe('runSemgrep', () => {
     expect(result.degraded).toBe(false);
   });
 
+  it.each([2, 3, 4, 5, 7, 8, 13, -1])('reports an error exit %i as degraded even with clean JSON', async exitCode => {
+    const result = await runSemgrep({
+      files: new Map([['src/app.js', 'const x = 1;']]),
+      runner: async () => ({ stdout: '{"results":[],"errors":[]}', stderr: '', exitCode }),
+    });
+    expect(result.degraded).toBe(true);
+    expect(result.reason).toContain(`exited with code ${exitCode}`);
+    expect(result.findings).toEqual([]);
+  });
+
+  it('accepts the findings-only exit code without treating findings as a scanner failure', async () => {
+    const result = await runSemgrep({
+      files: new Map([['src/app.js', 'const x = 1;']]),
+      runner: async () => ({ stdout: VALID_OUTPUT, stderr: '', exitCode: 1 }),
+    });
+    expect(result.degraded).toBe(false);
+    expect(result.findings).toHaveLength(2);
+  });
+
+  it('does not treat exit 1 without findings as a clean successful scan', async () => {
+    const result = await runSemgrep({
+      files: new Map([['src/app.js', 'const x = 1;']]),
+      runner: async () => ({ stdout: '{"results":[]}', stderr: '', exitCode: 1 }),
+    });
+    expect(result.degraded).toBe(true);
+    expect(result.reason).toContain('without usable findings');
+  });
+
+  it.each([0, 2])('preserves partial findings with errors on exit %i without exposing diagnostics', async exitCode => {
+    const output = { ...JSON.parse(VALID_OUTPUT), errors: [{ message: 'private-source secret-token', code: 3 }] };
+    const result = await runSemgrep({
+      files: new Map([['src/app.js', 'const x = 1;']]),
+      runner: async () => ({ stdout: JSON.stringify(output), stderr: 'private-stderr', exitCode }),
+    });
+    expect(result.degraded).toBe(true);
+    expect(result.findings).toHaveLength(2);
+    expect(result.reason).toContain('1 scan error(s)');
+    expect(result.reason).not.toMatch(/private-|secret-token/);
+  });
+
+  it.each(['null', '[]', 'true', '{}', '{"errors":[]}', '{"results":{}}', '{"results":null}', '{"results":[null]}'])
+    ('rejects a malformed JSON report: %s', async stdout => {
+      const result = await runSemgrep({ files: new Map([['src/app.js', 'x']]), runner: runnerReturning(stdout) });
+      expect(result.degraded).toBe(true);
+      expect(result.findings).toEqual([]);
+    });
+
+  it('keeps valid results when another finding is malformed', async () => {
+    const output = JSON.parse(VALID_OUTPUT);
+    output.results.push(null, { check_id: 'invalid', path: 'src/app.js', start: { line: -1 } },
+      { ...output.results[0], extra: { message: { unexpected: true } } });
+    const result = await runSemgrep({ files: new Map([['src/app.js', 'x']]), runner: runnerReturning(JSON.stringify(output)) });
+    expect(result.degraded).toBe(true);
+    expect(result.reason).toContain('malformed findings');
+    expect(result.findings).toHaveLength(2);
+  });
+
+  it('accepts arbitrary rule metadata without dropping a valid finding', async () => {
+    const output = JSON.parse(VALID_OUTPUT);
+    output.results[0].extra.metadata = { description: { custom: 'rule metadata' }, severity: null };
+    output.results[0].extra.severity = 'ERROR';
+    const result = await runSemgrep({ files: new Map([['src/app.js', 'x']]), runner: runnerReturning(JSON.stringify(output)) });
+    expect(result.degraded).toBe(false);
+    expect(result.findings).toHaveLength(2);
+    expect(result.findings[0].priority).toBe('HIGH');
+    expect(result.findings[0].issue).toContain('Possible SQL injection');
+  });
+
+  it.each([
+    ['errors', {}], ['skipped_rules', {}], ['skipped_rules', [{ rule_id: 'invalid-rule' }]],
+  ])('discloses incomplete coverage from %s metadata', async (field, value) => {
+    const output = { ...JSON.parse(VALID_OUTPUT), [String(field)]: value };
+    const result = await runSemgrep({ files: new Map([['src/app.js', 'x']]), runner: runnerReturning(JSON.stringify(output)) });
+    expect(result.degraded).toBe(true);
+    expect(result.findings).toHaveLength(2);
+    expect(result.reason).toMatch(/invalid .* field|skipped rule/);
+  });
+
+  it.each([
+    [{ killed: true, signal: 'SIGTERM', code: 1 }, 'timed out or was interrupted'],
+    [{ signal: 'SIGKILL', code: 1 }, 'timed out or was interrupted'],
+    [{ code: 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER', killed: true }, 'output exceeded'],
+    [{ code: 'EACCES' }, 'could not run'],
+    [{}, 'could not run'],
+  ])('the default runner preserves process failures even with usable partial output: %j', async (error, reason) => {
+    execFileMock.mockImplementationOnce((_bin, _args, _options, callback) => {
+      callback(error, VALID_OUTPUT, 'private-stderr');
+    });
+    const result = await runSemgrep({ files: new Map([['src/app.js', 'x']]) });
+    expect(result.degraded).toBe(true);
+    expect(result.reason).toContain(reason);
+    expect(result.reason).not.toContain('private-stderr');
+    expect(result.findings).toHaveLength(2);
+  });
+
+  it('the default runner accepts a real findings-only exit without inventing a process failure', async () => {
+    execFileMock.mockImplementationOnce((_bin, _args, _options, callback) => {
+      callback({ code: 1 }, VALID_OUTPUT, '');
+    });
+    const result = await runSemgrep({ files: new Map([['src/app.js', 'x']]) });
+    expect(result.degraded).toBe(false);
+    expect(result.findings).toHaveLength(2);
+  });
+
   it('reports a degraded run when there are no files to scan', async () => {
     const result = await runSemgrep({ files: new Map(), runner: runnerReturning(VALID_OUTPUT) });
     expect(result.findings).toEqual([]);
@@ -149,7 +256,7 @@ describe('runSemgrep', () => {
     });
     expect(result.findings).toEqual([]);
     expect(result.degraded).toBe(true);
-    expect(result.reason).toContain('spawn failed');
+    expect(result.reason).toBe('semgrep pass failed');
     warn.mockRestore();
   });
 });

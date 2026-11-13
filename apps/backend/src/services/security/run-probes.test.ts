@@ -99,6 +99,54 @@ describe('runSecurityProbes — SAST coverage truthfulness', () => {
     expect(sast.status).toBe('FAIL');
     expect(sast.findingCount).toBe(1);
   });
+
+  it.each([
+    [2, '{"results":[]}'],
+    [0, '{"results":[],"errors":[{"message":"Parse error"}]}'],
+    [0, '{"unexpected":true}'],
+  ])('never reports PASS for failed or incomplete Semgrep output (exit %i)', async (exitCode, stdout) => {
+    const outcome = await runSecurityProbes(config(), diffFor(['const x = 1;']), {
+      semgrep: { files: new Map([['src/app.js', 'x']]), runner: async () => ({ stdout, stderr: '', exitCode }) },
+    });
+    const sast = outcome.checks.find(c => c.probe === 'SAST')!;
+    expect(sast.status).toBe('DEGRADED');
+    expect(sast.findingCount).toBe(0);
+    expect(sast.detail).toContain('Semgrep extra pass incomplete');
+  });
+
+  it('retains Semgrep findings and a coverage caveat when its scan partly fails', async () => {
+    const output = { ...JSON.parse(SEMGREP_FINDING), errors: [{ message: 'Parse error in another file' }] };
+    const outcome = await runSecurityProbes(config(), diffFor(['const x = 1;']), {
+      semgrep: { files: new Map([['src/app.js', 'x']]),
+        runner: async () => ({ stdout: JSON.stringify(output), stderr: '', exitCode: 2 }) },
+    });
+    const sast = outcome.checks.find(c => c.probe === 'SAST')!;
+    expect(sast.status).toBe('FAIL');
+    expect(sast.findingCount).toBe(1);
+    expect(sast.detail).toContain('1 scan error(s)');
+    expect(outcome.findings.some(f => f.ruleKey === 'semgrep:javascript.lang.security.audit.sqli')).toBe(true);
+  });
+
+  it('retains built-in and Semgrep findings together on a partial scan', async () => {
+    const outcome = await runSecurityProbes(config(), diffFor(['db.query(`SELECT * FROM t WHERE id = ${id}`);']), {
+      semgrep: { files: new Map([['src/app.js', 'x']]),
+        runner: async () => ({ stdout: SEMGREP_FINDING, stderr: '', exitCode: 2 }) },
+    });
+    const sast = outcome.checks.find(c => c.probe === 'SAST')!;
+    expect(sast.status).toBe('FAIL');
+    const findings = outcome.findings.filter(f => f.source === 'SAST');
+    expect(findings.some(f => f.ruleKey.startsWith('semgrep:'))).toBe(true);
+    expect(findings.some(f => !f.ruleKey.startsWith('semgrep:'))).toBe(true);
+    expect(sast.findingCount).toBe(findings.length);
+    expect(sast.detail).toContain('exited with code 2');
+  });
+
+  it('marks an explicitly requested Semgrep scan with no files as incomplete', async () => {
+    const outcome = await runSecurityProbes(config(), diffFor(['const x = 1;']), { semgrep: { files: new Map() } });
+    const sast = outcome.checks.find(c => c.probe === 'SAST')!;
+    expect(sast.status).toBe('DEGRADED');
+    expect(sast.detail).toContain('no scannable');
+  });
 });
 
 describe('runSecurityProbes — orchestration', () => {

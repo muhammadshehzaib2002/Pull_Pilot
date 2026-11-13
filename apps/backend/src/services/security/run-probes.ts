@@ -77,31 +77,31 @@ export async function runSecurityProbes(
  * check row so the durable per-probe trail stays at one SAST record.
  *
  * When the optional pass was requested but could not run, the row becomes
- * DEGRADED (or FAIL if the built-in rules still flagged something) with the
+ * DEGRADED (or FAIL if either scanner flagged something) with the
  * Semgrep reason in `detail` — an unavailable scanner must never read as a
  * clean, full-coverage scan.
  */
 async function runSast(diff: string, semgrep?: SemgrepOptions): Promise<SecurityProbeResult> {
   const builtIn = await runIsolatedProbe('sast', diff);
 
-  if (semgrep && semgrep.files.size > 0) {
+  if (semgrep) {
     const extra = await runSemgrep(semgrep);
+    const findings = [...builtIn.findings, ...extra.findings];
     if (extra.degraded) {
       return {
-        findings: builtIn.findings,
+        findings,
         checks: [
           checkForProbeWithStatus(
             'SAST',
             'sast',
             'Static code security scan',
             'DEGRADED',
-            builtIn.findings.length,
-            [`Semgrep extra pass skipped: ${extra.reason}.`, builtIn.checks[0]?.detail].filter(Boolean).join(' '),
+            findings.length,
+            [`Semgrep extra pass incomplete: ${extra.reason}.`, builtIn.checks[0]?.detail].filter(Boolean).join(' '),
           ),
         ],
       };
     }
-    const findings = [...builtIn.findings, ...extra.findings];
     return {
       findings,
       checks: [builtIn.checks[0]?.detail

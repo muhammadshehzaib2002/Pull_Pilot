@@ -141,7 +141,7 @@ dependencies to **OSV.dev**, and SAST to **Semgrep** (opt-in).
 | `secrets` | `true` | Credential scan — API keys, tokens, JWT signatures, connection strings; reported redacted. |
 | `dependencies` | `true` | Advisory lookup for new/changed dependency ranges in `package.json`, `requirements*.txt`, `go.mod`, and `Gemfile`, plus newly resolved exact versions in lockfiles: `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock` (npm), `go.sum` (Go), `Gemfile.lock` (RubyGems), `Cargo.lock` (crates.io), and `poetry.lock` (PyPI) — including transitive packages. |
 | `osv` | `true` | Query the live OSV.dev advisory database for dependencies. When off — or unreachable — the probe falls back to a small bundled offline registry. |
-| `semgrep` | `false` | Run the external **Semgrep** scanner as an extra SAST pass. Requires the `semgrep` binary; when it is absent the SAST probe is marked `DEGRADED` and the built-in rules still run. |
+| `semgrep` | `false` | Run the external **Semgrep** scanner as an extra SAST pass. Requires the `semgrep` binary. Missing binaries, process failures, malformed reports, scan errors and skipped rules disclose incomplete coverage: the SAST probe is `DEGRADED` if there are no findings, or `FAIL` with an incomplete-coverage detail if findings exist. Valid partial findings and built-in results are retained. |
 | `block_on_critical_secret` | `true` | When a hardcoded credential is found, the review verdict is `BLOCK`. |
 
 The secrets probe checks added lines in included files, including comments.
@@ -178,6 +178,13 @@ clean one. Semgrep is opt-in because it needs the `semgrep` binary on the host
 and its findings are folded into the SAST probe. The tunables (`OSV_API_URL`,
 `OSV_QUERY_TIMEOUT_MS`, `OSV_MAX_BATCH`, `SEMGREP_BIN`, `SEMGREP_RULES`,
 `SEMGREP_TIMEOUT_MS`) live in the backend environment.
+
+Semgrep process outcomes and report errors are checked separately, following its
+[exit-code contract](https://docs.semgrep.dev/cli-reference#exit-codes) and
+[JSON report fields](https://docs.semgrep.dev/semgrep-appsec-platform/json-and-sarif).
+Valid JSON alone does not establish a completed scan. Partial findings remain
+visible with an incomplete-coverage detail; raw scanner diagnostics are not
+included in that detail.
 
 Lockfiles remain excluded from the AI prompt by default; the dependency security
 probe still inspects their changed package/version entries even when the review's
