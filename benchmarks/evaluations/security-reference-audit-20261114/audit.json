@@ -1,0 +1,679 @@
+{
+  "schemaVersion": 1,
+  "workflow": "OFFLINE_SECURITY_REFERENCE_AUDIT",
+  "selection": "All 14 security references on the 103 PRs the 2/3 Nov re-check completed that the 2026-10-31 audit did not decide.",
+  "modelCalls": 0,
+  "independentHumanValidation": false,
+  "productionAccuracyClaim": false,
+  "recall": null,
+  "provenance": {
+    "lockSha256": "6c898337af8b32321a2873fca45c5929dc0c56fa30c50b6e60cb8601fa76f45b",
+    "nov2ResultsSha256": "42043f694a3484d0ec28de9562bbf0b4d74835da0ace01fa2ca567af2aa42566",
+    "nov3StatusSha256": "6718c83de9b68716871e1c2b30fd62ef55a44e4f6bfac0a465b32bd742b6dd21",
+    "priorAuditSha256": "e3c0e1cd05ea771d4c918ff8cedc96b66b95ff354c81e59b7e0441203f888c67",
+    "annotationsSha256": "4d93dbb473af6856069a7d89240f3f1a8882bfc6f51e204fbd3af5e090b206cc",
+    "datasetSha256": "77d5bd334dfb69bfb5b532da9fd54a9feba97b351daf4e9340996b27d2e7b71f",
+    "runnerSha256": "f053da3694919f8acaf88232666c4f10b77b2e92711a3781d10410d638a097e7"
+  },
+  "selectedReferences": 14,
+  "reviewedPRs": 6,
+  "counts": {
+    "SUPPORTED": 2,
+    "DUPLICATE": 4,
+    "NON_ACTIONABLE": 7,
+    "UNVERIFIABLE": 1
+  },
+  "limitations": [
+    "Development sample selected from known benchmark outcomes, not a holdout or a production accuracy estimate.",
+    "Source assessment is Codex-assisted. Exact citation validation checks source presence, not semantic correctness.",
+    "Unmatched references are not automatically defects. Unsupported claims and duplicates are kept visible.",
+    "A reviewed changed anchor does not prove all necessary evidence reached the model. Historical model reasoning and failure stage remain unknown.",
+    "The historical run used fixed context, with no native investigation, finding-verification stage, hosted scanners, queues or GitHub delivery.",
+    "Current code may already address historical misses. No historical prediction, verdict or score is rewritten.",
+    "2 Nov per-PR findings and file coverage were not saved, so historical file status is UNKNOWN for PRs outside the 3 Nov batch."
+  ],
+  "rows": [
+    {
+      "caseId": "appwrite__appwrite@710b8bda565c411ecb23e8b670d0ba7f45d2b3f3",
+      "referenceId": "r12",
+      "referenceSha256": "d626cf7a1c4f62e26997b09588bed83f8c6340c31bd83dcc7924ce42aca8247e",
+      "repository": "appwrite/appwrite",
+      "url": "https://github.com/appwrite/appwrite/pull/9999",
+      "headSha": "710b8bda565c411ecb23e8b670d0ba7f45d2b3f3",
+      "snapshotSha256": "9db2ad3d3444ad9dd61f714e6c95092a17649e529b8ed7aa68cbd1640ed158e2",
+      "path": "src/Appwrite/Platform/Modules/Proxy/Http/Rules/Redirect/Create.php",
+      "startLine": 87,
+      "endLine": 88,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null,
+      "rationale": "Before the change every proxy-rule endpoint denied _APP_DOMAIN. It now denies _APP_CONSOLE_DOMAIN when that is set and falls back to _APP_DOMAIN only otherwise, so with separate console and API domains the main API domain is no longer on the deny list. The same replacement is made in the API, Function, Site and Redirect rule endpoints. Whether DNS verification would then activate such a rule depends on deployment configuration outside the frozen source.",
+      "evidence": [
+        {
+          "path": "src/Appwrite/Platform/Modules/Proxy/Http/Rules/Redirect/Create.php",
+          "side": "before",
+          "lineNumber": 87,
+          "sourceLineSha256": "293ceba959eb6c6c42e5dac8e0e84e2ba1b7ba158b170350a0be9ceeee511bd7"
+        },
+        {
+          "path": "src/Appwrite/Platform/Modules/Proxy/Http/Rules/Redirect/Create.php",
+          "side": "after",
+          "lineNumber": 87,
+          "sourceLineSha256": "414e37a012d562f1c5ae67cc92587e67700e1ce8f62be5e86856e05b57e6c4cd"
+        },
+        {
+          "path": "src/Appwrite/Platform/Modules/Proxy/Http/Rules/Redirect/Create.php",
+          "side": "after",
+          "lineNumber": 109,
+          "sourceLineSha256": "006845dfe29e7ce31a17b4d9df7432ccb8e94c21a28910146bc7a5d507dfa7c1"
+        },
+        {
+          "path": "src/Appwrite/Platform/Modules/Proxy/Http/Rules/API/Create.php",
+          "side": "after",
+          "lineNumber": 79,
+          "sourceLineSha256": "414e37a012d562f1c5ae67cc92587e67700e1ce8f62be5e86856e05b57e6c4cd"
+        },
+        {
+          "path": "src/Appwrite/Platform/Modules/Proxy/Http/Rules/Function/Create.php",
+          "side": "after",
+          "lineNumber": 84,
+          "sourceLineSha256": "414e37a012d562f1c5ae67cc92587e67700e1ce8f62be5e86856e05b57e6c4cd"
+        },
+        {
+          "path": "src/Appwrite/Platform/Modules/Proxy/Http/Rules/Site/Create.php",
+          "side": "after",
+          "lineNumber": 84,
+          "sourceLineSha256": "414e37a012d562f1c5ae67cc92587e67700e1ce8f62be5e86856e05b57e6c4cd"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "UNKNOWN",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 0,
+      "diagnosis": "REVIEW_SCOPE_REQUIRES_INVESTIGATION",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "referenceId": "r0",
+      "referenceSha256": "85db7b187edb643a9d4db16f471c56f7de84a880d939cc77ccf71d4f44b6f4e0",
+      "repository": "wavetermdev/waveterm",
+      "url": "https://github.com/wavetermdev/waveterm/pull/1755",
+      "headSha": "61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "snapshotSha256": "220886c76e4dbf1bde3db3dff14f1827d7aef7fbdb0fbcf008c637401161525a",
+      "path": "cmd/wsh/cmd/wshcmd-connserver.go",
+      "startLine": 232,
+      "endLine": 250,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "HAVE-JWT and NEED-JWT are stdout handshake markers read by the connection controller, which already supplies the JWT. Reporting that the variable is present discloses no credential to a new party. The EOF-handling point is error-message quality, not a security defect.",
+      "evidence": [
+        {
+          "path": "cmd/wsh/cmd/wshcmd-connserver.go",
+          "side": "after",
+          "lineNumber": 236,
+          "sourceLineSha256": "e2ce567ce8de0010b534ef2acd111a53f4081ddfdf16066403bccfcc652930e5"
+        },
+        {
+          "path": "cmd/wsh/cmd/wshcmd-connserver.go",
+          "side": "after",
+          "lineNumber": 241,
+          "sourceLineSha256": "95c386fd79f230bb27d7390c5e291d52f36e0624ba770c6accca86a83accf2cd"
+        },
+        {
+          "path": "pkg/remote/conncontroller/conncontroller.go",
+          "side": "after",
+          "lineNumber": 339,
+          "sourceLineSha256": "08ed490cacfb3e54474769e0fa21ff695601fc4c15307c309c473a091248cfd9"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "UNKNOWN",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 0,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "referenceId": "r2",
+      "referenceSha256": "6d33a05a47d23668d24c2c2d275fb054d5836157a92b6ac16b064674557ac238",
+      "repository": "wavetermdev/waveterm",
+      "url": "https://github.com/wavetermdev/waveterm/pull/1755",
+      "headSha": "61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "snapshotSha256": "220886c76e4dbf1bde3db3dff14f1827d7aef7fbdb0fbcf008c637401161525a",
+      "path": "cmd/wsh/cmd/wshcmd-root.go",
+      "startLine": 156,
+      "endLine": 156,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null,
+      "rationale": "The change introduces swap tokens: random bearer values valid for five minutes that GetAndRemoveTokenSwapEntry exchanges once for an authenticated RPC context. The added code writes the raw token value to logs. One defect pattern; this occurrence logs it in wsh just before authenticating, and the other four references are further log statements of the same token value.",
+      "evidence": [
+        {
+          "path": "cmd/wsh/cmd/wshcmd-root.go",
+          "side": "after",
+          "lineNumber": 156,
+          "sourceLineSha256": "f60d5f6f64697a7f26e4449a80223032e0f087e755fbc4fc06c49fb3f6e1b2fd"
+        },
+        {
+          "path": "cmd/wsh/cmd/wshcmd-root.go",
+          "side": "after",
+          "lineNumber": 157,
+          "sourceLineSha256": "36781abfe7046424e22f4d41408fff04934a068606ea47b997c204fba3e2c59c"
+        },
+        {
+          "path": "pkg/blockcontroller/blockcontroller.go",
+          "side": "after",
+          "lineNumber": 290,
+          "sourceLineSha256": "246749f9b8f8bbb86f05e16b1143820a6271527ac2957aea138dcf07222121a5"
+        },
+        {
+          "path": "pkg/util/shellutil/tokenswap.go",
+          "side": "after",
+          "lineNumber": 96,
+          "sourceLineSha256": "188ac22fe7f671591738284b1b858736887cf6be8bec62b79b97b0afe97e1d26"
+        },
+        {
+          "path": "pkg/util/shellutil/tokenswap.go",
+          "side": "after",
+          "lineNumber": 97,
+          "sourceLineSha256": "4c865a45832e261e65a94fac76510213a1c7af61c400f2d615fbba0d704f4773"
+        },
+        {
+          "path": "pkg/wshutil/wshproxy.go",
+          "side": "after",
+          "lineNumber": 156,
+          "sourceLineSha256": "fab4ef788b4a74bf37830a164fceb432a90b2d9318c0dc8ae48aa2f7d7c9ba4e"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "UNKNOWN",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 0,
+      "diagnosis": "REVIEW_SCOPE_REQUIRES_INVESTIGATION",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "referenceId": "r4",
+      "referenceSha256": "cc8567c3f960aa184d2dcc482385213c60b57bb0c33b7e0e873ba9985e3f1c50",
+      "repository": "wavetermdev/waveterm",
+      "url": "https://github.com/wavetermdev/waveterm/pull/1755",
+      "headSha": "61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "snapshotSha256": "220886c76e4dbf1bde3db3dff14f1827d7aef7fbdb0fbcf008c637401161525a",
+      "path": "pkg/blockcontroller/blockcontroller.go",
+      "startLine": 365,
+      "endLine": 365,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r2",
+      "rationale": "Same swap-token logging defect as r2: the block log records the token right after creation, before the shell consumes it. Counted once; the statement still needs its own fix.",
+      "evidence": [
+        {
+          "path": "pkg/blockcontroller/blockcontroller.go",
+          "side": "after",
+          "lineNumber": 363,
+          "sourceLineSha256": "4101aed9f499ab8bdaf778b363a993b46ee291f7743712ee670ab549aa5be039"
+        },
+        {
+          "path": "pkg/blockcontroller/blockcontroller.go",
+          "side": "after",
+          "lineNumber": 365,
+          "sourceLineSha256": "bc76e92f5c23b1b443d7603ebb0c2493235ec511a745d7f634e5b3e90e6b8b0d"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "UNKNOWN",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 0,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "referenceId": "r7",
+      "referenceSha256": "d9b8e2fc1408b1dc4f57f2d41e565aec7f05054b901bdcceb337d0245289c3d8",
+      "repository": "wavetermdev/waveterm",
+      "url": "https://github.com/wavetermdev/waveterm/pull/1755",
+      "headSha": "61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "snapshotSha256": "220886c76e4dbf1bde3db3dff14f1827d7aef7fbdb0fbcf008c637401161525a",
+      "path": "pkg/shellexec/shellexec.go",
+      "startLine": 323,
+      "endLine": 324,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r2",
+      "rationale": "Same swap-token logging defect as r2, written to the remote connection log before the shell starts. Counted once.",
+      "evidence": [
+        {
+          "path": "pkg/shellexec/shellexec.go",
+          "side": "after",
+          "lineNumber": 324,
+          "sourceLineSha256": "1ecd5d3d1cf1af835132f9d397bce1bdc28cd97c0208655734220211600a0cf4"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "UNKNOWN",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 0,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "referenceId": "r9",
+      "referenceSha256": "77fef80f44e289c9e9c92bf957ecb54de4c58b9b4aef77f8c5f3bf5e2f3d0674",
+      "repository": "wavetermdev/waveterm",
+      "url": "https://github.com/wavetermdev/waveterm/pull/1755",
+      "headSha": "61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "snapshotSha256": "220886c76e4dbf1bde3db3dff14f1827d7aef7fbdb0fbcf008c637401161525a",
+      "path": "pkg/shellexec/shellexec.go",
+      "startLine": 483,
+      "endLine": 489,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r2",
+      "rationale": "Same swap-token logging defect as r2: the debug log records the packed token, which also carries the socket name and RPC context. Counted once.",
+      "evidence": [
+        {
+          "path": "pkg/shellexec/shellexec.go",
+          "side": "after",
+          "lineNumber": 483,
+          "sourceLineSha256": "b16c86fdfbd362ee9b32564b580e4f2e18855084a395489a456bbd654386ee96"
+        },
+        {
+          "path": "pkg/shellexec/shellexec.go",
+          "side": "after",
+          "lineNumber": 487,
+          "sourceLineSha256": "6cbf3518b13e54240d5344fb630bd28e7ce5d2ef25a1bf37104407fa37eefb22"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "UNKNOWN",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 0,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "referenceId": "r10",
+      "referenceSha256": "274df257237c448a1449a7fd5eb530f3c70b2906d68b620c30339fd56fbb9288",
+      "repository": "wavetermdev/waveterm",
+      "url": "https://github.com/wavetermdev/waveterm/pull/1755",
+      "headSha": "61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "snapshotSha256": "220886c76e4dbf1bde3db3dff14f1827d7aef7fbdb0fbcf008c637401161525a",
+      "path": "pkg/util/shellutil/shellutil.go",
+      "startLine": 57,
+      "endLine": 72,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "The second PATH addition is guarded and only re-adds the bin directory if user rc files removed it; suppressing stderr of the token exchange hides diagnostics but exposes nothing. No introduced security defect.",
+      "evidence": [
+        {
+          "path": "pkg/util/shellutil/shellutil.go",
+          "side": "after",
+          "lineNumber": 59,
+          "sourceLineSha256": "b0caff72899e8f459c0249cabcd591c12afe6d84488f7ca46a2c8b71d752e4e7"
+        },
+        {
+          "path": "pkg/util/shellutil/shellutil.go",
+          "side": "after",
+          "lineNumber": 60,
+          "sourceLineSha256": "9b88ea78df6ced8a9685ed0b72ac04967c1dc65e21589b343f23955211afcdc8"
+        },
+        {
+          "path": "pkg/util/shellutil/shellutil.go",
+          "side": "after",
+          "lineNumber": 68,
+          "sourceLineSha256": "1d42f428179abfe372c326981a6417ad9e870c9908fa2afd07777f5d83794194"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "UNKNOWN",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 0,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "referenceId": "r17",
+      "referenceSha256": "7c0ff21786dc603c4bd8751a0f8c2a30b079680292386809ff1c6db36a7a007a",
+      "repository": "wavetermdev/waveterm",
+      "url": "https://github.com/wavetermdev/waveterm/pull/1755",
+      "headSha": "61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "snapshotSha256": "220886c76e4dbf1bde3db3dff14f1827d7aef7fbdb0fbcf008c637401161525a",
+      "path": "pkg/wshutil/wshproxy.go",
+      "startLine": 144,
+      "endLine": 145,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r2",
+      "rationale": "Same swap-token logging defect as r2: the server logs the authenticate-token payload, which is the token, before removing its entry. Counted once.",
+      "evidence": [
+        {
+          "path": "pkg/wshutil/wshproxy.go",
+          "side": "after",
+          "lineNumber": 144,
+          "sourceLineSha256": "8212eaef9349ac372beb0ed0530fea33c5e755c099669065a0002ea7d078379c"
+        },
+        {
+          "path": "pkg/wshutil/wshproxy.go",
+          "side": "after",
+          "lineNumber": 156,
+          "sourceLineSha256": "fab4ef788b4a74bf37830a164fceb432a90b2d9318c0dc8ae48aa2f7d7c9ba4e"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "UNKNOWN",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 0,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "referenceId": "r2",
+      "referenceSha256": "0cd76f617200099b8861d79a35ddee19a6a01f224c2f0bbc412705a31201ad98",
+      "repository": "dotnet/aspnetcore",
+      "url": "https://github.com/dotnet/aspnetcore/pull/59322",
+      "headSha": "8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "snapshotSha256": "4e7683b6171f93919f5ff9580d88e7a17b7044230808bcc51649dd3c5b80516b",
+      "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+      "startLine": 363,
+      "endLine": 365,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "Purposes are application-defined protector names, not request input. Overflowing the int total needs more than 2 GiB of purpose text, and all writes go through bounds-checked spans, so an undersized buffer would throw rather than write out of range.",
+      "evidence": [
+        {
+          "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+          "side": "after",
+          "lineNumber": 363,
+          "sourceLineSha256": "42080d46a2a6d215d3329b70007e963d77b6aea8dc8ed4c0b810ae2a9f19f2ac"
+        },
+        {
+          "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+          "side": "after",
+          "lineNumber": 370,
+          "sourceLineSha256": "5dd6a2cc1140ac8f8033b091ac1502120e5fbc1294e0d0e84588969a6654882d"
+        },
+        {
+          "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+          "side": "after",
+          "lineNumber": 374,
+          "sourceLineSha256": "99e03dbfaca1c34ee51fc7d49d9f67da384e9579343a2a435cd94576b0ffb22d"
+        },
+        {
+          "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+          "side": "after",
+          "lineNumber": 377,
+          "sourceLineSha256": "19a9144e3823918c964d392f096cb06af6441d76e7be450a9a5e6519c937fbe6"
+        },
+        {
+          "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+          "side": "after",
+          "lineNumber": 378,
+          "sourceLineSha256": "2f3af9257b9d8a17598f3b7f2f62addef3a2d216da9169a763353fff1b522932"
+        },
+        {
+          "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+          "side": "after",
+          "lineNumber": 393,
+          "sourceLineSha256": "5ea85298b05b34fe5f5127ad8b612cc36a4f22f61e67d44134a50a7469f15370"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "UNKNOWN",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 0,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "kestra-io__kestra@0ec45f028467c99d8d1efeee6c201210d9433e6d",
+      "referenceId": "r3",
+      "referenceSha256": "9c44aa98d95a485aeac0565d6472b9355b87351b711933b7d610528be99e12c8",
+      "repository": "kestra-io/kestra",
+      "url": "https://github.com/kestra-io/kestra/pull/7191",
+      "headSha": "0ec45f028467c99d8d1efeee6c201210d9433e6d",
+      "snapshotSha256": "9ae3bf26190109dde97d7c32f175bbb0f4cb7809a3fd45b5e02d5b54209c832d",
+      "path": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileEmptyFunction.java",
+      "startLine": 71,
+      "endLine": 74,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "Access is authorized only for the current or triggering execution path; the read then uses the current flow tenant and namespace, which cannot widen access. At most a parent file in another namespace is not found, a functional concern rather than a vulnerability.",
+      "evidence": [
+        {
+          "path": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileEmptyFunction.java",
+          "side": "after",
+          "lineNumber": 69,
+          "sourceLineSha256": "c8c028017dc04e853cee7b43e872044fdd1230703d2c2bc7bbacce0fafd5d55d"
+        },
+        {
+          "path": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileEmptyFunction.java",
+          "side": "after",
+          "lineNumber": 72,
+          "sourceLineSha256": "91ddcb381109d0a84b47b52c11170ae181f365fdac1132ea5a296a849774df0a"
+        },
+        {
+          "path": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileEmptyFunction.java",
+          "side": "after",
+          "lineNumber": 74,
+          "sourceLineSha256": "fe7b96b1b3f4643732a26d082396869494467d90d09e575ee4994394e1b7261a"
+        },
+        {
+          "path": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileEmptyFunction.java",
+          "side": "after",
+          "lineNumber": 84,
+          "sourceLineSha256": "bc4c33cc8887f03eb1ef8d13a126604c5184ea56a68ab15b187c3fa5021a5221"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "UNKNOWN",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 0,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "kestra-io__kestra@0ec45f028467c99d8d1efeee6c201210d9433e6d",
+      "referenceId": "r7",
+      "referenceSha256": "42f2479ce869c4197371b53f478c0f48c371a96d6a6585e95d1e5325d085cba4",
+      "repository": "kestra-io/kestra",
+      "url": "https://github.com/kestra-io/kestra/pull/7191",
+      "headSha": "0ec45f028467c99d8d1efeee6c201210d9433e6d",
+      "snapshotSha256": "9ae3bf26190109dde97d7c32f175bbb0f4cb7809a3fd45b5e02d5b54209c832d",
+      "path": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileExistsFunction.java",
+      "startLine": 96,
+      "endLine": 97,
+      "verdict": "UNVERIFIABLE",
+      "duplicateOf": null,
+      "rationale": "The authorization is a raw string-prefix check on an un-normalized URI, so a dot-dot segment after the authorized prefix passes it. Whether that reaches another execution depends on how StorageInterface implementations resolve the URI, which the frozen source does not include.",
+      "evidence": [
+        {
+          "path": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileExistsFunction.java",
+          "side": "after",
+          "lineNumber": 72,
+          "sourceLineSha256": "71a74249052740c3e94db168aa0dda0ae2ace44e054579c76301dbc987ba86ea"
+        },
+        {
+          "path": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileExistsFunction.java",
+          "side": "after",
+          "lineNumber": 96,
+          "sourceLineSha256": "40f00998cb5572f05040bcf7aa5fc06014728c66232f0b4079a9ace87f2765bf"
+        },
+        {
+          "path": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileExistsFunction.java",
+          "side": "after",
+          "lineNumber": 97,
+          "sourceLineSha256": "311c1893b4f32ae7bf8c3a887ba9e4470b0f6eb58aa8d9ce36ee0333de32c200"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "UNKNOWN",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 0,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "referenceId": "r2",
+      "referenceSha256": "7364abecfcda53a443f5cd3e56dcab1097b4a8e99340304a53b1406b8757dbe3",
+      "repository": "ollama/ollama",
+      "url": "https://github.com/ollama/ollama/pull/9379",
+      "headSha": "af112d6365207a5a3f65136c7057d6bb98203c35",
+      "snapshotSha256": "0d93abb69ed0b5a4392d779e241e09f3b05e54871d247e93866cc97e8e05f743",
+      "path": "server/create.go",
+      "startLine": 161,
+      "endLine": 188,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "validRelative alone misses backslashes, but the same change opens the temporary directory with os.OpenRoot and opens every cleaned path through it before linking. os.Root rejects paths that escape the root, using the platform separator, so a backslash traversal fails there.",
+      "evidence": [
+        {
+          "path": "server/create.go",
+          "side": "after",
+          "lineNumber": 172,
+          "sourceLineSha256": "bfba3520437d59caba38b948832cdf9c57664519746229048aac0d725dd3af2e"
+        },
+        {
+          "path": "server/create.go",
+          "side": "after",
+          "lineNumber": 182,
+          "sourceLineSha256": "c1f2ca2d8590232c5b34c1fdfea4fe157fb942b70296f91aeb8d45031260358e"
+        },
+        {
+          "path": "server/create.go",
+          "side": "after",
+          "lineNumber": 267,
+          "sourceLineSha256": "2cd9f8429669763a4d8be983525c0ee62fbed110ebe6a8e66fc14f6411a98ed7"
+        },
+        {
+          "path": "server/create.go",
+          "side": "after",
+          "lineNumber": 274,
+          "sourceLineSha256": "2951b54f94763e1525142566378663d8e4a821cff7a8e35b519ae7cec39cb56f"
+        },
+        {
+          "path": "server/create.go",
+          "side": "after",
+          "lineNumber": 277,
+          "sourceLineSha256": "cb6278faf60d4777744ea37eadcfb9feb7de10e57ea789aa1cfcdb0fa8f1123b"
+        },
+        {
+          "path": "server/create.go",
+          "side": "after",
+          "lineNumber": 287,
+          "sourceLineSha256": "d8fb23f9ff7e9d6025fd10d62fa3aa32f7551b6ac9506aa78c6a0191dbc498e3"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "UNKNOWN",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 0,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "referenceId": "r0",
+      "referenceSha256": "1a55adc9e9739b24d8d6c2ffb609593c5b94e97f285c57745a79deff6f858f52",
+      "repository": "mpv-player/mpv",
+      "url": "https://github.com/mpv-player/mpv/pull/16164",
+      "headSha": "dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "snapshotSha256": "89bfbc004d8fc9011859c477fbe673fa32e985041e1c0e23af49382ef5a67925",
+      "path": "common/playlist.c",
+      "startLine": 175,
+      "endLine": 176,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "The loop runs only while n < num_entries - 1, so num_entries is at least 2 and n is non-negative; an int cannot exceed UINT32_MAX. The suggested narrowing cannot produce an out-of-range index.",
+      "evidence": [
+        {
+          "path": "common/playlist.c",
+          "side": "after",
+          "lineNumber": 174,
+          "sourceLineSha256": "ebf579591aaf8c4e1f07f1b1bbd2dfc52c31f60bab68b802af1ae50f8a3f9b27"
+        },
+        {
+          "path": "common/playlist.c",
+          "side": "after",
+          "lineNumber": 175,
+          "sourceLineSha256": "39ec6f0982255b149f34c1e20f5ddaf9c717d613da9d0faaa59a927cc0cd6d8d"
+        },
+        {
+          "path": "misc/random.c",
+          "side": "after",
+          "lineNumber": 92,
+          "sourceLineSha256": "53348a9e4e05f7e0e30d31eba3dd9d67fef9da96ecff3c9207543bc959c3a52d"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "REVIEWED",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 0,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    },
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "referenceId": "r1",
+      "referenceSha256": "fb077c7e089c0d079969e16d530bb1492ca2e6d6fd04fbc2c02bbc800a7e0599",
+      "repository": "mpv-player/mpv",
+      "url": "https://github.com/mpv-player/mpv/pull/16164",
+      "headSha": "dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "snapshotSha256": "89bfbc004d8fc9011859c477fbe673fa32e985041e1c0e23af49382ef5a67925",
+      "path": "misc/io_utils.c",
+      "startLine": 43,
+      "endLine": 47,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "The premise is wrong: mp_rand_seed(0) means seed randomly, using av_random_bytes with a time/address fallback, not a constant sequence. Temporary names are also created with O_CREAT|O_EXCL and retried on collision.",
+      "evidence": [
+        {
+          "path": "misc/io_utils.c",
+          "side": "after",
+          "lineNumber": 43,
+          "sourceLineSha256": "da84362c2ba4ce107f7f1d90e8364e00891cc9e1df43ee9fd118eef8c6e26138"
+        },
+        {
+          "path": "misc/io_utils.c",
+          "side": "after",
+          "lineNumber": 52,
+          "sourceLineSha256": "6df1a861757ba8e9e059712ab5237cd92adce022bf0a2e086209b8ada618a776"
+        },
+        {
+          "path": "misc/random.c",
+          "side": "after",
+          "lineNumber": 51,
+          "sourceLineSha256": "de44c6685ce96dd72d06a7273509af94837687743a9549b1fce54a17bcbddbff"
+        },
+        {
+          "path": "misc/random.c",
+          "side": "after",
+          "lineNumber": 52,
+          "sourceLineSha256": "61efb8c80dcb7cd1951558ca56b17e069b5dfb63d63cc3d23d516ac8d9e32bb9"
+        }
+      ],
+      "addedLocation": true,
+      "historicalFileStatus": "REVIEWED",
+      "historicalSkipReason": null,
+      "frozenHeadBodyAvailable": true,
+      "historicalReportedFindings": 0,
+      "diagnosis": "NOT_A_CONFIRMED_DISTINCT_MISS",
+      "causalStage": "UNKNOWN"
+    }
+  ]
+}
