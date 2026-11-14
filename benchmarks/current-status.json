@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedOn": "2026-11-02",
+  "updatedOn": "2026-11-14",
   "purpose": "Latest evidence for tracked review-capability benchmark cases; read alongside historical reports.",
   "latestTargetedRetest": {
     "status": "COMPLETE",
@@ -48,6 +48,42 @@
         "lineNumber": 262
       },
       "reopenWhen": "A fresh failing review, a relevant code regression, or evidence from a different configuration establishes a detection gap."
+    },
+    {
+      "id": "appwrite-api-domain-deny-list",
+      "caseId": "appwrite__appwrite@710b8bda565c411ecb23e8b670d0ba7f45d2b3f3",
+      "repository": "appwrite/appwrite",
+      "target": "_APP_DOMAIN dropped from the proxy-rule deny list when _APP_CONSOLE_DOMAIN is set",
+      "status": "DETECTED_IN_LATEST_RETEST",
+      "targetReported": true,
+      "providerVerified": true,
+      "testedCommit": "7c3300a",
+      "model": "claude-sonnet-5-5",
+      "historicalEvidence": "benchmarks/evaluations/security-reference-audit-20261114/audit.json",
+      "currentEvidence": "benchmarks/evaluations/security-rerun-20261114/results.json",
+      "findingLocation": {
+        "path": "src/Appwrite/Platform/Modules/Proxy/Http/Rules/Redirect/Create.php",
+        "lineNumber": 87
+      },
+      "reopenWhen": "A fresh failing review, a relevant code regression, or evidence from a different configuration establishes a detection gap."
+    },
+    {
+      "id": "waveterm-swap-token-logging",
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "repository": "wavetermdev/waveterm",
+      "target": "Single-use swap tokens written to logs at five sites",
+      "status": "DETECTED_IN_LATEST_RETEST",
+      "targetReported": true,
+      "providerVerified": true,
+      "testedCommit": "7c3300a",
+      "model": "claude-sonnet-5-5",
+      "historicalEvidence": "benchmarks/evaluations/security-reference-audit-20261114/audit.json",
+      "currentEvidence": "benchmarks/evaluations/security-rerun-20261114/results.json",
+      "findingLocation": {
+        "path": "pkg/blockcontroller/blockcontroller.go",
+        "lineNumber": 365
+      },
+      "reopenWhen": "A fresh failing review, a relevant code regression, or evidence from a different configuration establishes a detection gap."
     }
   ],
   "interpretation": [
@@ -57,8 +93,9 @@
     "Preserve historical predictions and full-cohort matching scores. Do not replace them with this targeted result or claim general accuracy."
   ],
   "remainingMeasurement": [
-    "Finish the remaining 31 AACR PRs with --continue-from, then AI or human judging of the 2026-11-02 findings; location matching is only a proxy",
-    "The urllib3 #5126 credential-on-redirect consequence, still not reported with full connecting code",
+    "AI or human judging of the 2026-11-02/03 AACR findings; location matching is only a proxy",
+    "The urllib3 #5126 credential-on-redirect consequence, still not reported with full connecting code (rechecked 2026-11-14 with Claude Code, with and without a checklist line)",
+    "A replacement for gpt-6.1-sol, which Codex no longer offers on this account; new-model runs are a new configuration",
     "More unseen defects, clean original PRs and independent human validation",
     "Other configured providers, rollout settings and deployed website behavior"
   ],
@@ -268,6 +305,61 @@
     "completionReport": "benchmarks/evaluations/aacr-recheck-completion-20261103/README.md",
     "completionResults": "benchmarks/evaluations/aacr-recheck-completion-20261103/results.json",
     "failedPRs": 3,
-    "joinMethod": "Two runs with identical reviewer, runner, model and settings, joined by adding totals; not a --continue-from continuation"
+    "joinMethod": "Two runs with identical reviewer, runner, model and settings, joined by adding totals; not a --continue-from continuation",
+    "completionNote": "Finished 2026-11-03 (see completionReport); the earlier remainingMeasurement entry about 31 unattempted PRs is resolved."
+  },
+  "securityReferenceAudit": {
+    "status": "COMPLETE",
+    "ranOn": "2026-11-14",
+    "modelCalls": 0,
+    "report": "benchmarks/evaluations/security-reference-audit-20261114/README.md",
+    "audit": "benchmarks/evaluations/security-reference-audit-20261114/audit.json",
+    "annotations": "benchmarks/aacr/security-reference-audit-20261114.json",
+    "scope": "All 14 security references on the 103 completed AACR PRs not decided by the 2026-10-31 audit",
+    "counts": {
+      "SUPPORTED": 2,
+      "DUPLICATE": 4,
+      "NON_ACTIONABLE": 7,
+      "UNVERIFIABLE": 1
+    },
+    "allThirtyFourReferences": {
+      "supportedDistinctDefects": 4,
+      "duplicates": 6,
+      "nonActionable": 18,
+      "unverifiable": 6
+    },
+    "assessment": "Claude-assisted source inspection with exact line citations; no independent human validation."
+  },
+  "latestSecurityRerun": {
+    "status": "COMPLETE",
+    "ranOn": "2026-11-14",
+    "report": "benchmarks/evaluations/security-rerun-20261114/README.md",
+    "results": "benchmarks/evaluations/security-rerun-20261114/results.json",
+    "score": "benchmarks/evaluations/security-rerun-20261114/score.json",
+    "testedCommit": "7c3300a",
+    "runner": "benchmarks/aacr/claude.cjs",
+    "model": "claude-sonnet-5-5 (Claude Code 2.1.322)",
+    "verifyFindings": true,
+    "lock": "benchmarks/aacr/prepared-lock.security-20261114.json",
+    "completedPRs": 6,
+    "plannedPRs": 6,
+    "sessions": 21,
+    "supportedDefectsLocated": "2/2",
+    "referencesLocated": "7/14",
+    "perPrFindingsCommitted": true,
+    "comparability": "New model and runner; not comparable like-for-like with gpt-6.1-sol runs."
+  },
+  "latestUrllib3Recheck": {
+    "status": "NOT_DETECTED",
+    "ranOn": "2026-11-14",
+    "report": "benchmarks/evaluations/urllib3-5126-recheck-20261114/README.md",
+    "results": "benchmarks/evaluations/urllib3-5126-recheck-20261114/results.json",
+    "model": "claude-sonnet-5-5",
+    "reviewers": {
+      "without": "b87d1cb",
+      "with": "7c3300a (reverted in 45e5ab3)"
+    },
+    "outcome": "RELATED_FINDINGS_ONLY_CONSEQUENCE_NOT_EXPLICIT in both; fixed controls silent",
+    "reopenWhen": "Still open: a live review must report credentials kept on a redirect to the proxy origin."
   }
 }

@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "method": "Location match (same file, line within reference range ±3) on audited references; a proxy, not a semantic judgment.",
+  "runId": "fd9d0ef8-ba4d-4e0d-a290-865687d6c083",
+  "model": "sonnet",
+  "reviewerImplementationSha256": "ad55cedd4619afa57fb078c07ff3b8bd15396edf0615f50cb36280dd26e45555",
+  "references": 14,
+  "located": 7,
+  "supportedOrDuplicateReferences": 6,
+  "supportedOrDuplicateLocated": 5,
+  "distinctSupportedDefects": 2,
+  "distinctSupportedDefectsLocated": 2,
+  "nonActionableOrUnverifiableLocated": 2,
+  "prs": [
+    {
+      "caseId": "appwrite__appwrite@710b8bda565c411ecb23e8b670d0ba7f45d2b3f3",
+      "status": "COMPLETE",
+      "findings": 4,
+      "possible": 0
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "status": "COMPLETE",
+      "findings": 6,
+      "possible": 1
+    },
+    {
+      "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "status": "COMPLETE",
+      "findings": 0,
+      "possible": 0
+    },
+    {
+      "caseId": "kestra-io__kestra@0ec45f028467c99d8d1efeee6c201210d9433e6d",
+      "status": "COMPLETE",
+      "findings": 3,
+      "possible": 0
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "status": "COMPLETE",
+      "findings": 0,
+      "possible": 0
+    },
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "status": "COMPLETE",
+      "findings": 0,
+      "possible": 0
+    }
+  ],
+  "rows": [
+    {
+      "caseId": "appwrite__appwrite@710b8bda565c411ecb23e8b670d0ba7f45d2b3f3",
+      "referenceId": "r12",
+      "verdict": "SUPPORTED",
+      "duplicateOf": null,
+      "reviewStatus": "COMPLETE",
+      "located": true,
+      "locatedConfidence": "CONFIRMED"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "referenceId": "r0",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "reviewStatus": "COMPLETE",
+      "located": false,
+      "locatedConfidence": null
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "referenceId": "r2",
+      "verdict": "SUPPORTED",
+      "duplicateOf": null,
+      "reviewStatus": "COMPLETE",
+      "located": true,
+      "locatedConfidence": "CONFIRMED"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "referenceId": "r4",
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r2",
+      "reviewStatus": "COMPLETE",
+      "located": true,
+      "locatedConfidence": "CONFIRMED"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "referenceId": "r7",
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r2",
+      "reviewStatus": "COMPLETE",
+      "located": true,
+      "locatedConfidence": "CONFIRMED"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "referenceId": "r9",
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r2",
+      "reviewStatus": "COMPLETE",
+      "located": false,
+      "locatedConfidence": null
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "referenceId": "r10",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "reviewStatus": "COMPLETE",
+      "located": false,
+      "locatedConfidence": null
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "referenceId": "r17",
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r2",
+      "reviewStatus": "COMPLETE",
+      "located": true,
+      "locatedConfidence": "CONFIRMED"
+    },
+    {
+      "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "referenceId": "r2",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "reviewStatus": "COMPLETE",
+      "located": false,
+      "locatedConfidence": null
+    },
+    {
+      "caseId": "kestra-io__kestra@0ec45f028467c99d8d1efeee6c201210d9433e6d",
+      "referenceId": "r3",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "reviewStatus": "COMPLETE",
+      "located": true,
+      "locatedConfidence": "CONFIRMED"
+    },
+    {
+      "caseId": "kestra-io__kestra@0ec45f028467c99d8d1efeee6c201210d9433e6d",
+      "referenceId": "r7",
+      "verdict": "UNVERIFIABLE",
+      "duplicateOf": null,
+      "reviewStatus": "COMPLETE",
+      "located": true,
+      "locatedConfidence": "CONFIRMED"
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "referenceId": "r2",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "reviewStatus": "COMPLETE",
+      "located": false,
+      "locatedConfidence": null
+    },
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "referenceId": "r0",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "reviewStatus": "COMPLETE",
+      "located": false,
+      "locatedConfidence": null
+    },
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "referenceId": "r1",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "reviewStatus": "COMPLETE",
+      "located": false,
+      "locatedConfidence": null
+    }
+  ]
+}

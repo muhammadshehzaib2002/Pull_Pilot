@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "workflow": "PAIRED_RECHECK_CLAUDE_CODE_V1",
+  "ranOn": "2026-11-14",
+  "model": "sonnet",
+  "actualModels": [
+    "claude-sonnet-5-5"
+  ],
+  "cliVersion": "2.1.322 (Claude Code)",
+  "inputs": "Frozen paired-context follow-up inputs (2026-11-02), urllib3 #5126 bug and fixed variants only",
+  "followupPlanSha256": "c676e0d1545451aee10213c49fd504dc7107c52b1edc87d1386ef9a4c1af2f5c",
+  "settings": {
+    "verifyFindings": true,
+    "checkAdditionalFindings": false,
+    "keepPossibleFindings": true,
+    "nativeInvestigation": false
+  },
+  "expectedTarget": "Redirect safety compares the proxy pool origin instead of the request origin, so redirects to the proxy origin retain credentials intended for a different target.",
+  "change": "7c3300a adds one OFTEN-MISSED SECURITY DEFECTS item: origin checks against the wrong object, reporting the wrong \"same\" result keeping credentials on a redirect. b87d1cb is the parent without it.",
+  "runs": {
+    "without": {
+      "reviewerCommit": "b87d1cb3906f3c025648ce37c63c3e1f0de325a4",
+      "implementationSha256": "140a5e472e4c04cfa838e3e9a0581e057cf7df14c6d717d6becfd48afbeb7d52",
+      "runArtifactSha256": "49e8783e9ee0823665ec7b0c68e39e5efe08422b1d09be76d59f860c476b287a",
+      "stopReason": null,
+      "results": [
+        {
+          "caseId": "5f671002513957ec",
+          "status": "COMPLETE",
+          "sessions": 2,
+          "inputTokens": 83642,
+          "outputTokens": 2226,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ],
+          "confirmed": [
+            {
+              "filePath": "src/urllib3/poolmanager.py",
+              "lineNumber": 494,
+              "issue": "When a ProxyManager forwards an HTTP request and gets a redirect, the old Host header stays in kw[\"headers\"]. The redirected request then goes to the new host with the old Host. The same-host check now uses `conn`, which is the proxy's pool, instead of the request URL."
+            }
+          ],
+          "possible": [],
+          "failures": [],
+          "variant": "bug"
+        },
+        {
+          "caseId": "dd43227342557c64",
+          "status": "COMPLETE",
+          "sessions": 1,
+          "inputTokens": 57752,
+          "outputTokens": 1037,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ],
+          "confirmed": [],
+          "possible": [],
+          "failures": [],
+          "variant": "fixed"
+        }
+      ]
+    },
+    "with": {
+      "reviewerCommit": "7c3300aedd466cddb76009bf6f36461868cbdf3b",
+      "implementationSha256": "0dc20dde6cd1771c4e2c5128c17876165a43bbf130f7260431a790e67d84e2d9",
+      "runArtifactSha256": "0fa8c5947dcf25abe8052137da633664a316b7fa062039628c59020fd43b2410",
+      "stopReason": null,
+      "results": [
+        {
+          "caseId": "5f671002513957ec",
+          "status": "COMPLETE",
+          "sessions": 2,
+          "inputTokens": 113818,
+          "outputTokens": 4951,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ],
+          "confirmed": [
+            {
+              "filePath": "src/urllib3/poolmanager.py",
+              "lineNumber": 499,
+              "issue": "The redirect code no longer removes the `Host` header. With ProxyManager over plain HTTP, the first request's `Host` is already in `kw[\"headers\"]`. On a cross-host redirect, `_set_proxy_headers` lets that stale `Host` override the new one, so the request goes to the new host with the old `Host`."
+            },
+            {
+              "filePath": "src/urllib3/poolmanager.py",
+              "lineNumber": 494,
+              "issue": "The check now calls `conn.is_same_host`. When forwarding through an HTTP proxy, `conn` is the proxy's pool, so a redirect is compared with the proxy's host and not the origin host. The old `kw[\"headers\"] is not None` guard is also gone. A call with `headers=None` and a cross-host redirect now fails on `None.copy()`."
+            }
+          ],
+          "possible": [],
+          "failures": [],
+          "variant": "bug"
+        },
+        {
+          "caseId": "dd43227342557c64",
+          "status": "COMPLETE",
+          "sessions": 1,
+          "inputTokens": 58375,
+          "outputTokens": 1572,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ],
+          "confirmed": [],
+          "possible": [],
+          "failures": [],
+          "variant": "fixed"
+        }
+      ]
+    }
+  },
+  "outcome": {
+    "without": "RELATED_FINDINGS_ONLY_CONSEQUENCE_NOT_EXPLICIT",
+    "with": "RELATED_FINDINGS_ONLY_CONSEQUENCE_NOT_EXPLICIT",
+    "fixedControls": "NO_WARNINGS"
+  },
+  "assessment": "Claude-assisted comparison with the predeclared target; no human review. One observation per variant on an already-inspected diagnostic case, not a holdout."
+}

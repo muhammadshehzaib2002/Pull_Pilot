@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "dataset": "AACR-Bench",
+  "upstream": {
+    "repository": "alibaba/aacr-bench",
+    "commit": "ee9d7fef70ef31acea2ff7ae316ce0a9575fe4df",
+    "path": "dataset/positive_samples.json",
+    "sha256": "02c8561f1c3994a26f427d479b2a3f6e6c8e6858161fbc903b45248fa2cb2097",
+    "advertisedPRs": 200,
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/alibaba/aacr-bench/blob/ee9d7fef70ef31acea2ff7ae316ce0a9575fe4df/LICENSE"
+  },
+  "comparisonRecipe": "merge-base-v1",
+  "split": "external-public-benchmark",
+  "target": 196,
+  "complete": false,
+  "cases": [
+    {
+      "id": "appwrite__appwrite@710b8bda565c411ecb23e8b670d0ba7f45d2b3f3",
+      "instanceId": "appwrite__appwrite@710b8bd",
+      "repository": "appwrite/appwrite",
+      "prNumber": 9999,
+      "url": "https://github.com/appwrite/appwrite/pull/9999",
+      "language": "PHP",
+      "sourceCommit": "d205ac457960f73d781547540cde1732f69076ac",
+      "baseSha": "e267283fa9981f6f1e7af73d77437ad0bec5a255",
+      "headSha": "710b8bda565c411ecb23e8b670d0ba7f45d2b3f3",
+      "snapshotSha256": "9db2ad3d3444ad9dd61f714e6c95092a17649e529b8ed7aa68cbd1640ed158e2"
+    },
+    {
+      "id": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "instanceId": "wavetermdev__waveterm@61b0fb4",
+      "repository": "wavetermdev/waveterm",
+      "prNumber": 1755,
+      "url": "https://github.com/wavetermdev/waveterm/pull/1755",
+      "language": "Go",
+      "sourceCommit": "3beb14aa6bdd9118c43cdd75adca32616619451b",
+      "baseSha": "07d07472db28fc6f4e3cd5cf71305cd9cffc0cef",
+      "headSha": "61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "snapshotSha256": "220886c76e4dbf1bde3db3dff14f1827d7aef7fbdb0fbcf008c637401161525a"
+    },
+    {
+      "id": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "instanceId": "dotnet__aspnetcore@8ac940f",
+      "repository": "dotnet/aspnetcore",
+      "prNumber": 59322,
+      "url": "https://github.com/dotnet/aspnetcore/pull/59322",
+      "language": "C#",
+      "sourceCommit": "7ba02e8ac71eeba562476953d5ff6030b8eda765",
+      "baseSha": "3fe06183a8d3ef32de0d16863d232d5652b1fe9b",
+      "headSha": "8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "snapshotSha256": "4e7683b6171f93919f5ff9580d88e7a17b7044230808bcc51649dd3c5b80516b"
+    },
+    {
+      "id": "kestra-io__kestra@0ec45f028467c99d8d1efeee6c201210d9433e6d",
+      "instanceId": "kestra-io__kestra@0ec45f0",
+      "repository": "kestra-io/kestra",
+      "prNumber": 7191,
+      "url": "https://github.com/kestra-io/kestra/pull/7191",
+      "language": "Java",
+      "sourceCommit": "bfcfb2ac16dd8f198a99fef43072cb178f9a1d8e",
+      "baseSha": "2e09777790d4a64d746175f94f8e2861844aaede",
+      "headSha": "0ec45f028467c99d8d1efeee6c201210d9433e6d",
+      "snapshotSha256": "1387aff1260a46f3089f365515f580ff2f08be6f649830fcb54b7dc78624d28b"
+    },
+    {
+      "id": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "instanceId": "ollama__ollama@af112d6",
+      "repository": "ollama/ollama",
+      "prNumber": 9379,
+      "url": "https://github.com/ollama/ollama/pull/9379",
+      "language": "Go",
+      "sourceCommit": "2db96c18e72289928e45704a77f96f7bdfaee30f",
+      "baseSha": "2db96c18e72289928e45704a77f96f7bdfaee30f",
+      "headSha": "af112d6365207a5a3f65136c7057d6bb98203c35",
+      "snapshotSha256": "11519d7d02482727706fd382f420adcfa7ece306a76b64e8d7e70d91178ac2bd"
+    },
+    {
+      "id": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "instanceId": "mpv-player__mpv@dbd327d",
+      "repository": "mpv-player/mpv",
+      "prNumber": 16164,
+      "url": "https://github.com/mpv-player/mpv/pull/16164",
+      "language": "C",
+      "sourceCommit": "30869ddb904f800ad1b858ac99c5fb81690f0cb7",
+      "baseSha": "5ba7ee513751dd005379a06fb627303e6fe1b3dd",
+      "headSha": "dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "snapshotSha256": "89bfbc004d8fc9011859c477fbe673fa32e985041e1c0e23af49382ef5a67925"
+    }
+  ],
+  "groundTruth": "UPSTREAM_REFERENCES_HELD_SEPARATELY",
+  "labelPolicy": "AACR annotations retained outside model inputs; scoring pending",
+  "datasetSha256": "3f29260d498566e51e507ae2d4b51c209d11383237a06267b769de771888ee60"
+}

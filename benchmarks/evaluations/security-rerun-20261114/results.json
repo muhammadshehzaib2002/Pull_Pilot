@@ -1,0 +1,404 @@
+{
+  "schemaVersion": 1,
+  "workflow": "CLAUDE_CODE_PLAN_DELEGATED_FIXED_CONTEXT",
+  "ranOn": "2026-11-14",
+  "runId": "fd9d0ef8-ba4d-4e0d-a290-865687d6c083",
+  "cohortHash": "6f188ab370f6e7875048ff7238f06f6736226d695f20ed2ebca869d38a0d5f6a",
+  "runArtifactSha256": "5531a8a8cad98e7e5129702d71d8f96a300d20e7aa28ccbab7b59aede04d4020",
+  "reviewerCommit": "7c3300a",
+  "implementationSha256": "ad55cedd4619afa57fb078c07ff3b8bd15396edf0615f50cb36280dd26e45555",
+  "model": "sonnet",
+  "actualModels": [
+    "claude-sonnet-5-5"
+  ],
+  "cliVersion": "2.1.322 (Claude Code)",
+  "settings": {
+    "verifyFindings": true,
+    "keepPossibleFindings": true,
+    "builtinRules": "on",
+    "nativeInvestigation": false,
+    "usageStop": "CLI-reported limits only"
+  },
+  "lock": "benchmarks/aacr/prepared-lock.security-20261114.json",
+  "lockDatasetSha256": "3f29260d498566e51e507ae2d4b51c209d11383237a06267b769de771888ee60",
+  "status": "FINISHED",
+  "sessionsStarted": 21,
+  "inputTokens": 1120089,
+  "outputTokens": 23745,
+  "prs": [
+    {
+      "caseId": "appwrite__appwrite@710b8bda565c411ecb23e8b670d0ba7f45d2b3f3",
+      "snapshotSha256": "9db2ad3d3444ad9dd61f714e6c95092a17649e529b8ed7aa68cbd1640ed158e2",
+      "status": "COMPLETE",
+      "groups": 3,
+      "files": [
+        {
+          "path": "app/config/templates/site.php",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "app/controllers/api/console.php",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "app/controllers/general.php",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "app/views/general/error.phtml",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/Appwrite/Platform/Modules/Functions/Http/Executions/Create.php",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/Appwrite/Platform/Modules/Functions/Workers/Builds.php",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/Appwrite/Platform/Modules/Proxy/Http/Rules/API/Create.php",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/Appwrite/Platform/Modules/Proxy/Http/Rules/Function/Create.php",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/Appwrite/Platform/Modules/Proxy/Http/Rules/Redirect/Create.php",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/Appwrite/Platform/Modules/Proxy/Http/Rules/Site/Create.php",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/Appwrite/Platform/Workers/Functions.php",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/Appwrite/Vcs/Comment.php",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "src/Executor/Executor.php",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "tests/e2e/Services/Projects/ProjectsCustomServerTest.php",
+          "status": "REVIEWED"
+        }
+      ],
+      "findings": [
+        {
+          "filePath": "src/Appwrite/Platform/Modules/Proxy/Http/Rules/API/Create.php",
+          "lineNumber": 79,
+          "priority": "MEDIUM",
+          "agentType": "SECURITY",
+          "confidence": "CONFIRMED",
+          "issue": "If _APP_CONSOLE_DOMAIN is set and differs from _APP_DOMAIN, only the console domain is added to the denied list. A user could then create an API rule for the _APP_DOMAIN hostname, which was denied before.",
+          "suggestion": "Keep _APP_DOMAIN in the denied list. Also add _APP_CONSOLE_DOMAIN when it is set, instead of replacing one with the other. Check whether _APP_DOMAIN is still a reserved platform host in this deployment."
+        },
+        {
+          "filePath": "src/Appwrite/Platform/Modules/Proxy/Http/Rules/Function/Create.php",
+          "lineNumber": 84,
+          "priority": "MEDIUM",
+          "agentType": "SECURITY",
+          "confidence": "CONFIRMED",
+          "issue": "If _APP_CONSOLE_DOMAIN is set and differs from _APP_DOMAIN, _APP_DOMAIN is dropped from the denied list. A user could then create a function rule for that hostname, which was blocked before.",
+          "suggestion": "Deny both _APP_DOMAIN and _APP_CONSOLE_DOMAIN, adding the console domain only when it is set."
+        },
+        {
+          "filePath": "src/Appwrite/Platform/Modules/Proxy/Http/Rules/Redirect/Create.php",
+          "lineNumber": 87,
+          "priority": "MEDIUM",
+          "agentType": "SECURITY",
+          "confidence": "CONFIRMED",
+          "issue": "If _APP_CONSOLE_DOMAIN is set and differs from _APP_DOMAIN, _APP_DOMAIN is dropped from the denied list. A user could then create a redirect rule for that hostname, which was blocked before.",
+          "suggestion": "Deny both _APP_DOMAIN and _APP_CONSOLE_DOMAIN, adding the console domain only when it is set."
+        },
+        {
+          "filePath": "src/Appwrite/Platform/Modules/Proxy/Http/Rules/Site/Create.php",
+          "lineNumber": 84,
+          "priority": "MEDIUM",
+          "agentType": "SECURITY",
+          "confidence": "CONFIRMED",
+          "issue": "If _APP_CONSOLE_DOMAIN is set and differs from _APP_DOMAIN, _APP_DOMAIN is dropped from the denied list. A user could then create a site rule for that hostname, which was blocked before.",
+          "suggestion": "Deny both _APP_DOMAIN and _APP_CONSOLE_DOMAIN, adding the console domain only when it is set."
+        }
+      ]
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "snapshotSha256": "220886c76e4dbf1bde3db3dff14f1827d7aef7fbdb0fbcf008c637401161525a",
+      "status": "COMPLETE",
+      "groups": 5,
+      "files": [
+        {
+          "path": "cmd/wsh/cmd/wshcmd-connserver.go",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "cmd/wsh/cmd/wshcmd-root.go",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "cmd/wsh/cmd/wshcmd-token.go",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "frontend/app/store/wshclientapi.ts",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "frontend/types/gotypes.d.ts",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/blockcontroller/blockcontroller.go",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/remote/conncontroller/conncontroller.go",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/remote/conncontroller/tokenswap.go",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/shellexec/shellexec.go",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/util/ds/syncmap.go",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/util/ds/syncmap_test.go",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/util/shellutil/shellquote.go",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/util/shellutil/shellutil.go",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/util/shellutil/tokenswap.go",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/waveapp/waveapp.go",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/wavebase/wavebase.go",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/wshrpc/wshclient/wshclient.go",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/wshrpc/wshremote/wshremote.go",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/wshrpc/wshrpctypes.go",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/wshrpc/wshserver/wshserver.go",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/wshutil/wshproxy.go",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "pkg/wshutil/wshutil.go",
+          "status": "REVIEWED"
+        }
+      ],
+      "findings": [
+        {
+          "filePath": "cmd/wsh/cmd/wshcmd-root.go",
+          "lineNumber": 156,
+          "priority": "MEDIUM",
+          "agentType": "SECURITY",
+          "confidence": "CONFIRMED",
+          "issue": "When `wsh token <token> <shell>` runs, it logs the swap token in plaintext. The token is the credential exchanged for the shell's env vars and init script. It can leak into log output or terminal scrollback, where another reader could replay it before it is consumed.",
+          "suggestion": "Remove the token value from the log line, or log only that an authenticate-token command is being sent. If a trace is needed, log a redacted form such as a length or short hash."
+        },
+        {
+          "filePath": "pkg/blockcontroller/blockcontroller.go",
+          "lineNumber": 365,
+          "priority": "MEDIUM",
+          "agentType": "SECURITY",
+          "confidence": "CONFIRMED",
+          "issue": "The swap token is a bearer credential. Its Env holds the JWT, and `wsh token` exchanges it for that Env. It is now written in plaintext to the block log. Anyone who can read the block log, or a shared or exported log, can read the token. If the token is still unexpired and unused, they can redeem it.",
+          "suggestion": "Don't log the token value. Log only that a token was created, or log a short non-reversible fingerprint. Apply the same rule to the `log.Printf` in `setupRpcClientWithToken`, which also prints `token.Token`."
+        },
+        {
+          "filePath": "pkg/util/shellutil/shellutil.go",
+          "lineNumber": 158,
+          "priority": "MEDIUM",
+          "agentType": "BUG",
+          "confidence": "CONFIRMED",
+          "issue": "`wsh token` prints multi-line output (one `$env:K = ...` per line plus the init script). PowerShell captures that as a string array, and Invoke-Expression joins the elements with spaces. The joined text is one line, so it likely fails to parse and env/init is silently lost in pwsh.",
+          "suggestion": "Join the captured output into a single newline-separated string before Invoke-Expression, for example by piping it through Out-String. Keep stderr suppressed and the empty-output guard."
+        },
+        {
+          "filePath": "pkg/shellexec/shellexec.go",
+          "lineNumber": 324,
+          "priority": "HIGH",
+          "agentType": "SECURITY",
+          "confidence": "CONFIRMED",
+          "issue": "The one-time swap token is written to the connection log at Info level. The packed token is also logged at Debug level in both the remote and local paths. Anyone who can read the block or connection logs can replay the token to authenticate and get the shell env.",
+          "suggestion": "Remove the token logging, including the packed-token Debugf calls in the remote and local paths. If a diagnostic is needed, log only that a token was generated, or a truncated or hashed identifier."
+        },
+        {
+          "filePath": "pkg/shellexec/shellexec.go",
+          "lineNumber": 324,
+          "priority": "MEDIUM",
+          "agentType": "BUG",
+          "confidence": "POSSIBLE",
+          "issue": "SwapToken is an optional pointer field (`omitempty`). If a caller leaves it nil, `cmdOpts.SwapToken.Token` dereferences nil and panics in StartRemoteShellProc. The old code returned a clean error when the JWT was missing.",
+          "suggestion": "Check for a nil SwapToken before using it. Return a clear error as the old missing-JWT path did, or skip the token logic. Apply the same check to the AddTokenSwapEntry calls."
+        },
+        {
+          "filePath": "pkg/wshutil/wshproxy.go",
+          "lineNumber": 144,
+          "priority": "MEDIUM",
+          "agentType": "SECURITY",
+          "confidence": "CONFIRMED",
+          "issue": "The handler logs the whole AUTHENTICATETOKEN payload, which is the one-time swap token. Anyone who can read the logs can replay the token before it is redeemed and receive the shell env vars and init script. The logging runs before any validation.",
+          "suggestion": "Remove this log line, or log only that an authenticatetoken command arrived. Never log msg.Data or the token value. The similar token log in wshcmd-root.go setupRpcClientWithToken should get the same treatment."
+        }
+      ]
+    },
+    {
+      "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "snapshotSha256": "4e7683b6171f93919f5ff9580d88e7a17b7044230808bcc51649dd3c5b80516b",
+      "status": "COMPLETE",
+      "groups": 1,
+      "files": [
+        {
+          "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+          "status": "REVIEWED"
+        }
+      ],
+      "findings": []
+    },
+    {
+      "caseId": "kestra-io__kestra@0ec45f028467c99d8d1efeee6c201210d9433e6d",
+      "snapshotSha256": "1387aff1260a46f3089f365515f580ff2f08be6f649830fcb54b7dc78624d28b",
+      "status": "COMPLETE",
+      "groups": 3,
+      "files": [
+        {
+          "path": "core/src/main/java/io/kestra/core/runners/pebble/Extension.java",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileEmptyFunction.java",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileExistsFunction.java",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/src/test/java/io/kestra/core/runners/pebble/functions/FileEmptyFunctionTest.java",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "core/src/test/java/io/kestra/core/runners/pebble/functions/FileExistsFunctionTest.java",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "ui/src/assets/docs/basic.md",
+          "status": "REVIEWED"
+        }
+      ],
+      "findings": [
+        {
+          "filePath": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileEmptyFunction.java",
+          "lineNumber": 101,
+          "priority": "MEDIUM",
+          "agentType": "SECURITY",
+          "confidence": "CONFIRMED",
+          "issue": "The ownership check is a raw string prefix test on an unnormalized URI. A template path like kestra:///ns/flow/executions/<currentId>/../../other/executions/<otherId>/x.ion passes it and may read another execution's file if storage resolves '..'.",
+          "suggestion": "Normalize the URI and reject '..' segments (and encoded variants) before the prefix check. Then use the normalized URI for the storage call. Keep the current-execution and parent-trigger authorization."
+        },
+        {
+          "filePath": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileExistsFunction.java",
+          "lineNumber": 97,
+          "priority": "MEDIUM",
+          "agentType": "SECURITY",
+          "confidence": "CONFIRMED",
+          "issue": "The authorization is a raw string prefix check without normalization. A path with '../' after the current execution prefix passes it, so fileExists can probe files of other executions or flows and reveal whether they exist.",
+          "suggestion": "Normalize the URI and reject '..' segments (and encoded variants) before the prefix comparison. Use the normalized URI for storageInterface.exists."
+        },
+        {
+          "filePath": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileEmptyFunction.java",
+          "lineNumber": 75,
+          "priority": "MEDIUM",
+          "agentType": "PERFORMANCE",
+          "confidence": "CONFIRMED",
+          "issue": "fileEmpty loads the whole file into memory and decodes it just to test emptiness. A large internal-storage file (hundreds of MB or more) can cause heavy allocation or OOM in the executor while rendering a template.",
+          "suggestion": "Determine blankness without buffering the whole file, for example by streaming and stopping at the first non-whitespace character. Keep the same boolean result."
+        }
+      ]
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "snapshotSha256": "11519d7d02482727706fd382f420adcfa7ece306a76b64e8d7e70d91178ac2bd",
+      "status": "COMPLETE",
+      "groups": 1,
+      "files": [
+        {
+          "path": "server/create.go",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "server/create_test.go",
+          "status": "REVIEWED"
+        }
+      ],
+      "findings": []
+    },
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "snapshotSha256": "89bfbc004d8fc9011859c477fbe673fa32e985041e1c0e23af49382ef5a67925",
+      "status": "COMPLETE",
+      "groups": 1,
+      "files": [
+        {
+          "path": "common/playlist.c",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "misc/io_utils.c",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "misc/random.c",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "misc/random.h",
+          "status": "REVIEWED"
+        },
+        {
+          "path": "player/main.c",
+          "status": "REVIEWED"
+        }
+      ],
+      "findings": []
+    }
+  ]
+}

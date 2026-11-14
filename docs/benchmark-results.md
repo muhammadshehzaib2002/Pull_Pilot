@@ -14,6 +14,18 @@ The audit made no new model calls or accuracy-improvement claim.
 
 ## Headline
 
+- **Latest (14 Nov): the "12 of 34 security bugs" counts mostly non-bugs.** All 34
+  security references on the 103 Alibaba PRs have now been checked against the source.
+  Only **4 are distinct real defects**; the rest are 6 duplicates, 18 non-actionable
+  comments and 6 that cannot be verified. See the
+  [new audit](../benchmarks/evaluations/security-reference-audit-20261114/README.md).
+  All four have since been detected in targeted retests: Cline and WaveTerm on 31 Oct,
+  and Appwrite and the second WaveTerm case on 14 Nov, when the six PRs holding the
+  newly audited references were
+  [re-reviewed with Claude Code](../benchmarks/evaluations/security-rerun-20261114/README.md),
+  with every per-PR finding saved. That run used a new model (`claude-sonnet-5-5`),
+  because Codex no longer offers `gpt-6.1-sol` here. urllib3 #5126 is
+  [still not caught](../benchmarks/evaluations/urllib3-5126-recheck-20261114/README.md).
 - **Against Codex on its own (5 Nov), same model, same 103 Alibaba PRs: a tie on ordinary bugs, Pull Pilot ahead on security.**
   Plain Codex with a plain prompt pointed at 79 of 441 known bugs, Pull Pilot 72.
   Pull Pilot pointed at 12 of 34 security bugs, plain Codex 4. Most of Pull Pilot's
@@ -68,6 +80,9 @@ The audit made no new model calls or accuracy-improvement claim.
 
 | Run | What was tested | Result | Model | Report |
 | --- | --- | --- | --- | --- |
+| urllib3 #5126 recheck, 2026-11-14 | Bug and fixed versions with the 2 Nov inputs; reviewer `b87d1cb` and `7c3300a` (one extra checklist line, later reverted) | Credential-on-redirect consequence not reported by either; related defects found; fixed controls silent. 6 sessions | Claude Code (`claude-sonnet-5-5`) | [recheck](../benchmarks/evaluations/urllib3-5126-recheck-20261114/README.md) |
+| Security-audit PRs re-reviewed, 2026-11-14 | The 6 AACR PRs holding the 14 newly audited security references; reviewer `7c3300a`, verification on | 6 of 6 completed. Both supported defects reported and confirmed (2/2); 7 of 14 references located; no findings on the 3 PRs with only non-actionable references. Per-PR findings committed. New model, not like-for-like | Claude Code (`claude-sonnet-5-5`) | [re-run](../benchmarks/evaluations/security-rerun-20261114/README.md) |
+| Security-reference source audit, 2026-11-14 | The 14 security references on the 103 completed AACR PRs not covered on 31 Oct | 2 supported, 4 duplicates, 7 non-actionable, 1 unverifiable. With 31 Oct: 4 distinct defects among all 34. Zero model calls | Claude-assisted source assessment | [audit](../benchmarks/evaluations/security-reference-audit-20261114/README.md) |
 | Pull Pilot vs plain Codex, all PRs, 2026-11-05 | All 106 AACR PRs; scored on the 103 the 2/3 Nov re-check completed; plain Codex with a plain prompt, read-only shell, no Pull Pilot code | Known bugs: Pull Pilot 72/441, plain Codex 79/441; security 12/34 vs 4/34; findings 115 vs 138 (64% vs 59% on a known issue); silent reviews 45 vs 28. Plain Codex completed all 106. Pull Pilot side not same-day. Model-free location proxy | Codex (`gpt-6.1-sol`) | [full comparison](../benchmarks/evaluations/plain-codex-full-20261105/README.md) |
 | Pull Pilot vs plain Codex, first 20, 2026-11-05 | The first 20 PRs the 2026-11-03 re-check completed; plain Codex with a plain prompt, read-only shell, no Pull Pilot code | Known bugs: Pull Pilot 14/79, plain Codex 12/79; security 1/5 vs 0/5; findings 28 vs 35; silent reviews 8 vs 4. Pull Pilot side is the saved 3 Nov run, not same-day. Model-free location proxy | Codex (`gpt-6.1-sol`) | [comparison](../benchmarks/evaluations/plain-codex-20261105/README.md) |
 | Alibaba AACR re-check finished, 2026-11-03 | The 31 PRs not attempted on 2026-11-02 plus its 4 failures; same reviewer, runner, model and settings; separate run joined by adding totals | 32 of 35 completed (Checkmate, laravel, langflow failed again the same way). Together with 2026-11-02: 103 of 106 completed; 72/441 defects (16.3%), 12/34 security. On the 84 PRs completed by both the 28 Oct run and the re-check: 53/338 defects vs 36/338, security 7/26 vs 2/26. Model-free location proxy; no AI or human judging | Codex (`gpt-6.1-sol`) | [completed re-check](../benchmarks/evaluations/aacr-recheck-completion-20261103/README.md) |

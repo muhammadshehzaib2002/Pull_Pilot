@@ -1,7 +1,28 @@
-# AACR benchmark handoff — updated 2026-11-03
+# AACR benchmark handoff — updated 2026-11-14
 
 Read this before continuing the benchmark. No model calls are needed to inspect
 the saved state or regenerate its report.
+
+## Latest: all 34 security references audited, six PRs re-reviewed (2026-11-14)
+
+The [security-reference audit](../evaluations/security-reference-audit-20261114/README.md)
+covers the 14 references the 2026-10-31 audit left out, with zero model calls.
+Across all 34 security references on the 103 completed PRs, 4 are supported
+distinct defects: Cline nonce reuse, WaveTerm token logging (90a57d5), Appwrite's
+dropped API-domain deny entry and WaveTerm swap-token logging (61b0fb4). The rest
+are 6 duplicates, 18 non-actionable and 6 unverifiable.
+
+The six PRs holding the 14 references were [re-reviewed](../evaluations/security-rerun-20261114/README.md)
+with **Claude Code `claude-sonnet-5-5`**, reviewer `7c3300a`, verification on. The
+per-PR findings are committed this time. Both new supported defects were reported
+and confirmed. **`gpt-6.1-sol` is no longer offered by Codex on this account**
+(`model_not_found`; the runner now reports `CODEX_MODEL_UNAVAILABLE`). Any new Codex
+run uses a different model and is a new configuration. The account also reports
+only one usage window, so `--max-used-percent` stops with
+`CODEX_PLAN_LIMIT_UNCONFIRMED` until the runner accepts a single window.
+
+urllib3 #5126 is still open: a one-line checklist experiment did not help and was
+reverted. See the [recheck](../evaluations/urllib3-5126-recheck-20261114/README.md).
 
 ## Latest: AACR re-check with the current reviewer (2026-11-02)
 
