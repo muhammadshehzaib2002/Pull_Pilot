@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["findings", "coverage"],
+  "properties": {
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["filePath", "lineNumber", "severity", "issue"],
+        "properties": {
+          "filePath": { "type": "string" },
+          "lineNumber": { "type": "integer" },
+          "severity": { "type": "string", "enum": ["Critical", "High", "Medium"] },
+          "issue": { "type": "string" }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total_files", "reviewed_files", "skipped_files"],
+      "properties": {
+        "total_files": { "type": "integer" },
+        "reviewed_files": { "type": "integer" },
+        "skipped_files": { "type": "integer" }
+      }
+    }
+  }
+}

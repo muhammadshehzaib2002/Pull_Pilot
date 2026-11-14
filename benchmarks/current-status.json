@@ -97,7 +97,8 @@
     "The urllib3 #5126 credential-on-redirect consequence, still not reported with full connecting code (rechecked 2026-11-14 with Claude Code, with and without a checklist line)",
     "A replacement for gpt-6.1-sol, which Codex no longer offers on this account; new-model runs are a new configuration",
     "More unseen defects, clean original PRs and independent human validation",
-    "Other configured providers, rollout settings and deployed website behavior"
+    "Other configured providers, rollout settings and deployed website behavior",
+    "Finish the Pull Pilot vs Alibaba OCR comparison on Claude (claude-sonnet-5-5); stopped 2026-11-14 after 1 shared PR. See benchmarks/evaluations/ocr-vs-pullpilot-claude-20261114/README.md"
   ],
   "latestBalancedBaseline": {
     "status": "COMPLETE",

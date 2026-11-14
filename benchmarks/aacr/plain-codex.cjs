@@ -61,7 +61,8 @@ function parsePlainEvents(result, model) {
 }
 
 const gitEnv = () => ({ ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null' });
-const gitRun = (cwd, args) => execFileSync('git', ['-c', 'credential.helper=', '-c', 'core.hooksPath=', ...args],
+// core.longpaths: some PRs (e.g. ppy/osu) have paths past Windows' 260-character limit; ignored elsewhere.
+const gitRun = (cwd, args) => execFileSync('git', ['-c', 'credential.helper=', '-c', 'core.hooksPath=', '-c', 'core.longpaths=true', ...args],
   { cwd, env: gitEnv(), stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
 
 /** Full-blob depth-1 fetch of one commit into a bare cache; the prepared AACR cache drops blobs over 64 KB. */
@@ -80,7 +81,8 @@ async function buildWorkspace(storeDir, workRoot, item) {
   const work = path.join(workRoot, item.instanceId.replace(/[^\w.@-]/g, '_'));
   fs.rmSync(work, { recursive: true, force: true }); fs.mkdirSync(work, { recursive: true });
   const id = ['-c', 'user.name=benchmark', '-c', 'user.email=benchmark@example.invalid', '-c', 'commit.gpgsign=false'];
-  const extract = sha => execFileSync('sh', ['-c', 'git -C "$1" archive --format=tar "$2" | tar -x -C "$3"', 'sh', cache, sha, work], { env: gitEnv(), stdio: 'ignore' });
+  // tar runs inside the workspace: `tar -C C:\...` reads the drive letter as a remote host on Windows.
+  const extract = sha => execFileSync('sh', ['-c', 'git -C "$1" archive --format=tar "$2" | tar -x', 'sh', cache, sha], { cwd: work, env: gitEnv(), stdio: 'ignore' });
   gitRun(work, ['init', '--quiet']);
   extract(item.baseSha); gitRun(work, ['add', '-A', '-f']); gitRun(work, [...id, 'commit', '--quiet', '--allow-empty', '-m', 'base']);
   for (const name of fs.readdirSync(work)) if (name !== '.git') fs.rmSync(path.join(work, name), { recursive: true, force: true });
