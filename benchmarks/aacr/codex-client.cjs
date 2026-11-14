@@ -44,14 +44,16 @@ function parseEvents(result,model){
     inputTokens:u.input_tokens,outputTokens:u.output_tokens,cachedInputTokens:Number.isSafeInteger(u.cached_input_tokens)?u.cached_input_tokens:null,cacheWriteTokens:null});
   }
   if(['turn.failed','error'].includes(event.type))failed=true;
-  if(event.item?.type&&!['agent_message','reasoning'].includes(event.item.type))tools=true;
+  // `error` items are CLI notices (e.g. model-metadata fallback), not tool use; turn.failed reports real failures.
+  if(event.item?.type&&!['agent_message','reasoning','error'].includes(event.item.type))tools=true;
   if(event.type==='item.completed'&&event.item?.type==='agent_message')final=event.item.text;
  }
  if(tools)throw failure('CODEX_UNEXPECTED_TOOL_ACTIVITY',usage);
  if(result.expired)throw failure('CODEX_TIMEOUT_UNCONFIRMED',usage);
  if(result.exitCode||failed||!completed){
   const messages=result.stdout+'\n'+result.stderr;
-  const reason=/usage limit|rate.limit|quota|credits.*(?:exhaust|insufficient)/i.test(messages)?'CODEX_PLAN_LIMIT'
+  const reason=/model_not_found|model is not supported/i.test(messages)?'CODEX_MODEL_UNAVAILABLE'
+   :/usage limit|rate.limit|quota|credits.*(?:exhaust|insufficient)/i.test(messages)?'CODEX_PLAN_LIMIT'
    :/sign in|not logged|authentication|forced.login/i.test(messages)?'CODEX_CHATGPT_LOGIN_REQUIRED'
    :'CODEX_REQUEST_FAILED';throw failure(reason,usage);
  }

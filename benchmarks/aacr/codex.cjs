@@ -58,7 +58,7 @@ function summary(dataset,manifest,run,agent=CODEX){
 async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',binary=process.platform==='win32'?'codex.exe':'codex',backend,agent=CODEX,execute=agent.launch,auth=agent.preflight,temporaryRoot=os.tmpdir(),priorRun,limits=agent.limits,verifyFindings=false,maxUsedPercent=null}){
  if(!['plan','live'].includes(mode)||![maxCases,maxSessions].every(n=>Number.isSafeInteger(n)&&n>0&&n<=1000))throw Error('Invalid subscription benchmark limits');
  if(maxUsedPercent!==null&&!(Number.isSafeInteger(maxUsedPercent)&&maxUsedPercent>0&&maxUsedPercent<=100))throw Error('Invalid plan usage stop');
- if(verifyFindings&&agent.id!=='codex')throw Error('Finding verification is supported for the Codex adapter only');
+ if(verifyFindings&&!['codex','claude'].includes(agent.id))throw Error('Finding verification is supported for the Codex and Claude Code adapters only');
  const lock=validateLock(read(path.join(store,'lock.json'))),dataset=read(path.join(store,'dataset.json')),manifest=read(path.join(store,'preparation.json'));
  if(lock.comparisonRecipe!=='merge-base-v1'||sha(lock.upstream)!==sha(dataset.upstream))throw Error('Invalid AACR source identity');
  const selected=lock.cases.slice(0,maxCases);for(const item of selected){const s=validateSnapshot(getObject(store,item.snapshotSha256));

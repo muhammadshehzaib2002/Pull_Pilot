@@ -22,6 +22,9 @@ test('only complete JSON sessions with metered usage become review responses',()
  assert.throws(()=>parseEvents({exitCode:1,stdout:stream({type:'error',message:'usage limit reached'}),stderr:''},'model'),e=>e.reason==='CODEX_PLAN_LIMIT');
  assert.throws(()=>parseEvents({exitCode:0,stdout:stream(message)},'model'),e=>e.reason==='CODEX_REQUEST_FAILED');
  assert.throws(()=>parseEvents({exitCode:0,stdout:stream({type:'item.started',item:{type:'command_execution'}},message,complete)},'model'),e=>e.reason==='CODEX_UNEXPECTED_TOOL_ACTIVITY');
+ const unsupported={type:'turn.failed',error:{message:'{"status":400,"error":{"message":"The m model is not supported when using Codex with a ChatGPT account.","code":"model_not_found"}}'}};
+ assert.throws(()=>parseEvents({exitCode:1,stdout:stream({type:'item.completed',item:{type:'error',message:'Model metadata for `m` not found.'}},unsupported),stderr:''},'model'),e=>e.reason==='CODEX_MODEL_UNAVAILABLE');
+ assert.doesNotThrow(()=>parseEvents({exitCode:0,stdout:stream({type:'item.completed',item:{type:'error',message:'notice'}},message,complete)},'model'));
 });
 function fixture(t){
  const store=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'pullpilot-codex-test-')));t.after(()=>{assert.equal(path.dirname(store),fs.realpathSync(os.tmpdir()));fs.rmSync(store,{recursive:true,force:true});});

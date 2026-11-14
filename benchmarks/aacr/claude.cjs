@@ -11,14 +11,15 @@ const CLAUDE={id:'claude',prefix:'CLAUDE_CODE',provider:'CLAUDE',workflow:'CLAUD
 function runClaude(options){return runCodex({...options,agent:CLAUDE,binary:options.binary??client.findBinary()});}
 function claudeSummary(dataset,manifest,run){return summary(dataset,manifest,run,CLAUDE);}
 async function main(){
- const opts=cliArgs(process.argv.slice(2),['store','out','mode','model','max-cases','max-sessions','claude','continue-from']);
+ const opts=cliArgs(process.argv.slice(2),['store','out','mode','model','max-cases','max-sessions','claude','continue-from','verify-findings']);
+ if(opts['verify-findings']!==undefined&&!['true','false'].includes(opts['verify-findings']))throw Error('Use --verify-findings true or false');
  if(!opts.out||!opts.model)throw Error('Require --out directory --model Claude-model');
  const {ensureBuilt}=require('../run.cjs');ensureBuilt();
  const store=path.resolve(opts.store??'.benchmark-datasets/aacr'),out=path.resolve(opts.out);
  const priorRun=opts['continue-from']?read(opts['continue-from']):undefined;
  if(priorRun&&path.resolve(opts['continue-from'])===path.join(out,'claude-run.json'))throw Error('Continuation requires a new output directory');
  const value=await runClaude({store,out,model:opts.model,mode:opts.mode??'plan',maxCases:Number(opts['max-cases']??5),maxSessions:Number(opts['max-sessions']??10),
-  ...(opts.claude?{binary:opts.claude}:{}),backend:file=>require(path.join(root,'apps/backend/dist',file)),priorRun});
+  ...(opts.claude?{binary:opts.claude}:{}),backend:file=>require(path.join(root,'apps/backend/dist',file)),priorRun,verifyFindings:opts['verify-findings']==='true'});
  writeJson(path.join(out,'claude-summary.json'),value);writeJson(path.join(out,'claude-coverage.json'),value.coverage);
  if(value.status!=='PLANNED_ONLY'){
   const run=read(path.join(out,'claude-run.json')),dataset=read(path.join(store,'dataset.json'));
