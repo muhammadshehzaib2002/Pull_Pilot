@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "id": "4744f96b-9fdb-48f4-8367-05075728e633",
+  "cohort": {
+    "workflow": "CLAUDE_CODE_PLAN_DELEGATED_FIXED_CONTEXT",
+    "mode": "live",
+    "model": "claude-sonnet-5-5",
+    "datasetSha256": "19c8a2307902fca84fe12f5c8cd26ad79d2632576868c6bae07acd67e77c277f",
+    "implementationSha256": "e59d6ec0c9806e919aeb55a59740b84bc0fd654f4430ba419fdbe7810d453527",
+    "recipe": "49f29f00017a29f993569b2a58105c5ba88aca5f5b1669b6e16ba5686ab887b4",
+    "config": {
+      "version": 1,
+      "ignore": [
+        "dist/**",
+        "build/**",
+        "node_modules/**",
+        "**/*.min.js",
+        "**/*.min.css",
+        "**/*.map",
+        "**/*.lock",
+        "package-lock.json",
+        "yarn.lock",
+        "pnpm-lock.yaml",
+        "**/*.svg",
+        "**/*.png",
+        "**/*.jpg",
+        "**/*.jpeg"
+      ],
+      "min_severity": "low",
+      "guidelines": [],
+      "language": "en",
+      "summarize": true,
+      "context": {
+        "enabled": true,
+        "max_files": 25,
+        "max_hops": 2,
+        "max_tokens": 30000
+      },
+      "security": {
+        "enabled": true,
+        "sast": true,
+        "secrets": true,
+        "dependencies": true,
+        "osv": true,
+        "semgrep": false,
+        "block_on_critical_secret": true
+      },
+      "review_rules": {
+        "version": 1,
+        "builtin_packs": true,
+        "scoped": []
+      }
+    },
+    "reviewInputsSha256": "89046ab3dff5394ab4b1cb0d6f0efc0fdb0d6ba3f3544a4d2d06cfaf9f280901",
+    "lockfileSha256": "c5d03e73997e761ca02be229be06309cfc9019cab6d5d548118a835115314ce3",
+    "maxCases": 1,
+    "maxSessions": 20,
+    "authentication": "claude.ai",
+    "apiKeyFallback": false,
+    "verifyFindings": true,
+    "keepPossibleFindings": true,
+    "verificationSchemaSha256": "d5569de398e809ce4b0b636976081eec05fece3e26c57fe77250570cf9bd275c",
+    "cliVersion": "2.1.322 (Claude Code)"
+  },
+  "cohortHash": "5c9570e8b982410745ec27aae32ac8073b5cc79e21e78e61d93f220e5b86cbb4",
+  "startedAt": "2026-11-14T00:23:09.772Z",
+  "planned": [
+    {
+      "caseId": "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
+      "snapshotSha256": "d12ae50da7fea625e8d03623d42176c2c9c4d84da59f04c7bd2e9933405a329e"
+    }
+  ],
+  "sessionsStarted": 2,
+  "results": [
+    {
+      "caseId": "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
+      "snapshotSha256": "d12ae50da7fea625e8d03623d42176c2c9c4d84da59f04c7bd2e9933405a329e",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "tsl/src/hypercore/hypercore_handler.c",
+          "lineNumber": 109,
+          "issue": "hypercore_open_compressed() takes a `mode` argument but always opens the compressed relation with AccessShareLock. Callers that ask for RowExclusiveLock (delete, decompress-update, index delete), RowShareLock (tuple_lock) or AccessExclusiveLock (compress_and_swap_heap) now get only a weak lock. Writes and the relation swap can then run concurrently with other sessions.",
+          "suggestion": "Pass the `mode` parameter to table_open() so each caller gets the lock level it asked for. Check every call site again afterwards, especially compress_and_swap_heap (AccessExclusiveLock) and the write paths (RowExclusiveLock).",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_01f37e5bacb86dc4415c2071422577cd",
+          "evidence": {
+            "version": 2,
+            "trigger": "Any caller passing a mode other than AccessShareLock, e.g. hypercore_tuple_delete with RowExclusiveLock or compress_and_swap_heap with AccessExclusiveLock.",
+            "before": "The call sites used table_open(compressed_relid, <requested lock>), for example RowExclusiveLock or AccessExclusiveLock.",
+            "after": "The helper ignores `mode` and always takes AccessShareLock. Writes and the compression swap run without the intended lock, which risks concurrency anomalies and corruption.",
+            "fixPreserves": "Each caller keeps its original lock level: RowExclusive for writes, RowShare for tuple locks, AccessExclusive for the compress/swap.",
+            "references": [
+              {
+                "path": "tsl/src/hypercore/hypercore_handler.c",
+                "side": "after",
+                "lineNumber": 109,
+                "sourceLineHash": "ef5f8f71afa56aac8409424fe1602da48b1b82b9408e704cd1f62629b46710bd"
+              }
+            ]
+          }
+        }
+      ],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 53177,
+          "outputTokens": 1986,
+          "cachedInputTokens": 26998,
+          "cacheWriteTokens": 26173,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 50125,
+          "outputTokens": 617,
+          "cachedInputTokens": 27000,
+          "cacheWriteTokens": 23121,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "e9448467b6eb9d5df417c5a156dbd76b6441a03b6ad1449ef6adbb1b7ef36a56",
+          "status": "COMPLETE",
+          "promptSha256": "b82433c37240bb6b5042fccdb803d875c060b4907e7cf3317aea80efb251e933",
+          "promptBytes": 58127,
+          "sessions": 2
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "tsl/src/hypercore/hypercore_handler.c",
+            "groupId": "e9448467b6eb9d5df417c5a156dbd76b6441a03b6ad1449ef6adbb1b7ef36a56",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "tsl/src/hypercore/hypercore_handler.c",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "19c05fca9cd8ce13f57acb60de40da2aacbc7c2969e7f26d7225437df0c68281",
+          "promptBytes": 710,
+          "candidatePromptBytes": 710
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "e9448467b6eb9d5df417c5a156dbd76b6441a03b6ad1449ef6adbb1b7ef36a56",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 1,
+          "confirmed": 1,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ]
+    }
+  ],
+  "qualityEligible": false,
+  "status": "FINISHED",
+  "planLimitSnapshots": [
+    {
+      "observedAt": "2026-11-14T00:23:10.317Z",
+      "monitoring": "CLI_REPORTED_LIMITS",
+      "remainingAllowance": null,
+      "exhausted": false
+    }
+  ],
+  "finishedAt": "2026-11-14T00:23:34.799Z"
+}

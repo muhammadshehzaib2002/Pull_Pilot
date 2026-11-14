@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "workflow": "ALIBABA_OCR_DELEGATE_CLAUDE_CODE",
+  "model": "claude-sonnet-5-5",
+  "cliVersion": "2.1.322 (Claude Code)",
+  "ocrCommandSha256": "771a285166783f879e27610abb175c70e6065335b44c22e0fbd248b421b8734a",
+  "promptSha256": "91de143c22c22542d15643caaca28172fb51f91b7993b06d6ebce3ac27efc33e",
+  "allowedTools": [
+    "Bash(ocr *)",
+    "Bash(git *)",
+    "Read",
+    "Grep",
+    "Glob"
+  ],
+  "adaptations": [
+    "ocr delegate preview --commit HEAD in place of user arguments",
+    "report-only in place of auto-fix",
+    "structured JSON output"
+  ],
+  "lockSha256": "19c8a2307902fca84fe12f5c8cd26ad79d2632576868c6bae07acd67e77c277f",
+  "startedAt": "2026-11-14T00:23:50.344Z",
+  "plannedPRs": [
+    "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
+    "ppy__osu@87697a72e333d1468a35d4a3fec388319cc16e2a",
+    "ClickHouse__ClickHouse@73ecc7d809300ed1c29e1078712c531ebddcb181",
+    "mudler__LocalAI@e466450c007539a2b1e4d2951c6756ff004a2b52",
+    "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+    "mrdoob__three.js@b55b9e97f6d0f5829e4d8fc364949e72b0d9e98c",
+    "filamentphp__filament@77874d0c3782a257101c3fb578144a6950f3dc9c",
+    "langflow-ai__langflow@b1cbdbad29eb3fe3895de1663b2e77b3943b1aef",
+    "linera-io__linera-protocol@8fb32bb8a463a3b19e291426f83833027739f868",
+    "immich-app__immich@d38f1f55f42d600d05058e70d6ccee9679623591",
+    "timescale__timescaledb@f84194cb231ad14a2f03b5ead75e99d64826972f",
+    "dotnet__aspnetcore@0ce67cdee87e9fee014ba95c11e8e36b8913041c",
+    "nextcloud__server@51b5ea92ccb5f4683b0f52840a01031e1ed0baa3",
+    "langflow-ai__langflow@9513d152197e5336fbc00eb6b891f1ffb25ad62d",
+    "openai__codex@8c952af20fe791cc0c5d0a59089d3329968b4373",
+    "immich-app__immich@91b3b6aebd3a02a4ac158b21ce469138df893178",
+    "libsdl-org__SDL@15267271865f73c996719238425f1604fc2fa205",
+    "microsoft__semantic-kernel@a712b62f7804121730a95d34195cad365eb350b7",
+    "bitcoin__bitcoin@e98c51fcce9ae3f441a416cab32a5c85756c6c64",
+    "dbeaver__dbeaver@ed40132dcb3c6ab5502056b7de0e47c0858ec016",
+    "sveltejs__svelte@4bf1f915d3374721f8a1655b1a151c1c423b1a3c",
+    "infiniflow__ragflow@a63caa1087852ada98964678be26b7c4d8363af6",
+    "juspay__hyperswitch@59ec03ceef191dcada50380ec20cd843b80a87b6",
+    "PowerShell__PowerShell@ec952ce3b70c87885ed756ffca2bec128f07c51b",
+    "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+    "bluewave-labs__Checkmate@32b54ddf11ea27b8ed85d2139fe38e0dcb7f3d43",
+    "appwrite__appwrite@710b8bda565c411ecb23e8b670d0ba7f45d2b3f3",
+    "vllm-project__vllm@075f1b5b8015e343f25b45d36ccff571cb39739b",
+    "CherryHQ__cherry-studio@5644b00b87e07fa1acd84d4ec93f9f2fb1205090",
+    "valkey-io__valkey@1379171021c18b009fa02c42088e82caf0e33203",
+    "dotnet__aspnetcore@2f372e8ff137aa24114269576fc1912f12ff5402",
+    "FreeCAD__FreeCAD@39c5968bdc6c0b20d94d4a629cd43eafee1e56d0",
+    "sveltejs__svelte@44bec4c8b172a47ff300f754463555bbb694bb05",
+    "filamentphp__filament@d47632c0583bac481d4ce7cc9b6b1711d0f8e0fc",
+    "comfyanonymous__ComfyUI@b55c2247654476fbc744e572ba7a834fd9378745",
+    "linera-io__linera-protocol@024925dfbeff5daaecdd2cd733cda2825eff1bb7",
+    "google-gemini__gemini-cli@d64b61ef89f01ecdc0e095a995d47522245a0065",
+    "dotnet__aspnetcore@742f022e92563bd6fb87d1c752f25fd14e1b2a43",
+    "wavetermdev__waveterm@4b7637fb17fb0f937d67f12a63f3f370a3343117",
+    "mrdoob__three.js@7388f600209ce8a98f7211cd0e93a170b6e98d61",
+    "laravel__framework@0a5238acfc4ca99c363283bf3bb16e20905f2a39",
+    "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+    "juspay__hyperswitch@5e0fa17a5e9e977daa4b896e1dfc2de61f526113",
+    "google-gemini__gemini-cli@6fd82699700fc19ea30a7b29a059f392ccfbb2cc",
+    "PowerShell__PowerShell@ea07b93a40f64274505e3a070c1fd91684ff2959",
+    "filamentphp__filament@912f080f3bf9873c1d059bcb9df485e3d8939220",
+    "vllm-project__vllm@a800045d0e2473ce173865edb83967cd210dec4c",
+    "astral-sh__uv@61b521f4e9a1e8bdba760394740814f25cc108c2",
+    "immich-app__immich@9032c7e021872a913e28de2e79bd9ab9806e7413",
+    "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+    "gofr-dev__gofr@5e284aec0447be34c96a252e959067c8bcd9cd4c",
+    "mrdoob__three.js@96ab0720fc65368e32ee3f2389cb192f96d8adff",
+    "comfyanonymous__ComfyUI@0bb60235132cc72daea81427107a40ba1ccb5ddf",
+    "linera-io__linera-protocol@3535ddb83de7dfae5db1732a7f1535031d31380a",
+    "cline__cline@7d18fb9df620c61420c6939df22fb6f7af836bb2",
+    "ppy__osu@748ab3d4863f6ea4bf6a3fffccb50e5cd616937b",
+    "kestra-io__kestra@0ec45f028467c99d8d1efeee6c201210d9433e6d",
+    "laravel__framework@180c25ff94ae2dff26d2ca5f8bf779af1e8fc8c2",
+    "infiniflow__ragflow@705123406ec7cd5eb1f9be26f6c5c31357aeffc9",
+    "unionlabs__union@d840723278f1d4cecc02ac540385725a1c54ca84",
+    "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+    "valkey-io__valkey@8b2137d6cd7c8b898352b8bcb035402958d92707",
+    "microsoft__PowerToys@c1cedce10cfe7436da12580ea231d5837520ef69",
+    "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+    "alibaba__spring-ai-alibaba@4bc73055c7b33f53433d9725eab5010b85a59632",
+    "langflow-ai__langflow@623929065f9ae45792afce2eb3185dad353df78e",
+    "juspay__hyperswitch@0231de6ae6795ef7fa85e5ab87b6fe46a4955333",
+    "libsdl-org__SDL@96dfef35c4b0b89f2f8d9c2ecc4f5e3a25d3e7a0",
+    "bluewave-labs__Checkmate@29e03a6294edfe43b49eba20fe49099cef601d34",
+    "filamentphp__filament@871ec75815e1f92da141e9aef80f287f7779dfe7",
+    "valkey-io__valkey@36f37c0bafa72c091a9a3725b9a026a056130892",
+    "ollama__ollama@0b52f186fb4af8fa7d4f6a71967f922eb6b69cdc",
+    "langflow-ai__langflow@bcfe6f9ded091cd360b3212b6e9f5a58cbcdac5e",
+    "gofr-dev__gofr@dc0b3e630423b72cb9b2f273fdc18a5c11d12984",
+    "vllm-project__vllm@6217b0c46176fa51196d862e02e1b3722eefa4de",
+    "google-gemini__gemini-cli@c6e624883852318b71baa2a060c933bb5de591ef",
+    "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+    "ollama__ollama@b6002f6b6c69370f8c18a9e6c1cafa8463273a6b",
+    "bitcoin__bitcoin@724546e28a5778e1c3f5100406ed7237f76aab55",
+    "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+    "browser-use__browser-use@0b21e50ca640581ecd46990475c8b223eaa05045",
+    "gofr-dev__gofr@b9cdcbb2b9fc78499d15d51ffbb7c861592b0efe",
+    "google-gemini__gemini-cli@e7ed0a410ae510cda8b53ea20f3d758bd90a0f00",
+    "timescale__timescaledb@7148e5c7d90c9da819a8ca77b79664fac300ca60",
+    "kestra-io__kestra@06e7c6e48e22420da5bb0bf3188bc00f73974c9a",
+    "infiniflow__ragflow@2d06022b78536bd22a0fd83f38804f39aa34cce8",
+    "valkey-io__valkey@ecb3abd53e891861ce996506689336b6442ec8fb",
+    "ollama__ollama@2ed14f2a28867c017426b41a9ff6bfc52c981a43",
+    "keycloak__keycloak@04ad5d530007517b60e2bf8706542556078d17f7",
+    "cline__cline@cb4d5c90460885942cbbae0298b95f4ee5682086",
+    "valkey-io__valkey@866fa4a4c9635bae6f0a6b59a78954083ff5ff1a",
+    "browser-use__browser-use@72f1585f9add5b72e829eaee3b5bff684e0b08d3",
+    "gofr-dev__gofr@2c0c0997cad66a1ee1e47f95db6a830394157c00",
+    "browser-use__browser-use@aab7b3bb54e2b15ee3b32ad7de74c91fc8b22f52",
+    "gofr-dev__gofr@49ab39432cf4892ee84569099b8065dfe45fae92",
+    "vllm-project__vllm@3fe18934d7f33b98812d7402463fe171c24efc77",
+    "ollama__ollama@c2d08dd67a9bcf15e52a2f15b1fad888afffcd32",
+    "kestra-io__kestra@3c2a2765fcd06d7fe127e362ddc9a706d4073047",
+    "immich-app__immich@5f4759196534661bd332085514878d0efbb7ce84",
+    "immich-app__immich@966c3f22d034c230a14bb21b02627ef6d00eec68",
+    "google-gemini__gemini-cli@77ea28a234023019ddda3f4a5f7a81b3514d3eb8",
+    "keycloak__keycloak@805c204a9dbfb5b8128de8f70c9f3fbd6d6583f9",
+    "cline__cline@d0a8db831cbe657faf792f00c0e3325de0b75fb4",
+    "google-gemini__gemini-cli@4c150ab4befb2a727b493d732d8d3d01f388e492",
+    "electron__electron@100ad244b742d221ad129e96bef934e8128403a9",
+    "electron__electron@2cc56562e22cd36c70f0b632c3297d62c3c58b06"
+  ],
+  "results": [
+    {
+      "caseId": "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "tsl/src/hypercore/hypercore_handler.c",
+          "lineNumber": 109,
+          "severity": "High",
+          "issue": "hypercore_open_compressed() ignores its `mode` argument and always calls table_open(..., AccessShareLock). Callers that pass RowExclusiveLock, RowShareLock or AccessExclusiveLock now get only AccessShareLock. These callers are hypercore_tuple_delete, hypercore_index_delete_tuples, hypercore_decompress_update_segment, hypercore_tuple_lock and compress_and_swap_heap. The compressed relation is no longer properly locked for writes, deletes or the heap swap, so concurrent DDL or conflicting access can interleave. The matching table_close(..., RowExclusiveLock/AccessExclusiveLock) calls then release locks that were never taken, which causes 'lock not held' warnings or errors and can drop locks taken elsewhere. Fix: `return table_open(hcinfo->compressed_relid, mode);`."
+        },
+        {
+          "filePath": "tsl/src/hypercore/hypercore_handler.c",
+          "lineNumber": 2172,
+          "severity": "High",
+          "issue": "compress_and_swap_heap requests AccessExclusiveLock on the old compressed relation, but the helper downgrades it to AccessShareLock. The relation is then swapped or dropped without an exclusive lock. Any later table_close or lock release with AccessExclusiveLock will mismatch the lock actually held."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 41047,
+          "outputTokens": 1144,
+          "cachedInputTokens": 33345,
+          "cacheWriteTokens": 7694,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule tsl/src/hypercore/hypercore_handler.c; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- tsl/src/hypercore/hypercore_handler.c"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"table_open(hcinfo->compressed_relid, AccessShareLock)\\|hypercore_open_compressed(rel, AccessExclusiveLock)\" tsl/src/hypercore/hypercore_handler.c"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "grep -n \"table_open(hcinfo->compressed_relid, AccessShareLock)\\|hypercore_open_compressed(rel, AccessExclusiveLock)\" tsl/src/hypercore/hypercore_handler.c"
+        }
+      ],
+      "seconds": 33
+    },
+    {
+      "caseId": "ppy__osu@87697a72e333d1468a35d4a3fec388319cc16e2a",
+      "status": "FAILED",
+      "reason": "WORKSPACE_FAILED",
+      "detail": "Command failed: git -c credential.helper= -c core.hooksPath= add -A -f\nfatal: unable to stat 'Templates/Rulesets/ruleset-scrolling-empty/osu.Game.Rulesets.EmptyScrolling.Tests/osu.Game.Rulesets.EmptyScrolling.Tests.csproj': Filename too long\n",
+      "findings": [],
+      "usage": [],
+      "tools": [],
+      "denied": [],
+      "outsideRepoTools": [],
+      "seconds": 36
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@73ecc7d809300ed1c29e1078712c531ebddcb181",
+      "status": "FAILED",
+      "reason": "WORKSPACE_FAILED",
+      "detail": "Command failed: sh -c git -C \"$1\" archive --format=tar \"$2\" | tar -x sh d:\\allProjects\\ai-pr-reviewer\\.benchmark-datasets\\aacr-plain\\repos\\ClickHouse__ClickHouse.git 9e13a594de549fd477e1b90be9fbd57068889548",
+      "findings": [],
+      "usage": [],
+      "tools": [],
+      "denied": [],
+      "outsideRepoTools": [],
+      "seconds": 88
+    }
+  ]
+}

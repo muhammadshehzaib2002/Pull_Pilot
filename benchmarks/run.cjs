@@ -31,6 +31,11 @@ function inputFor(item) {
   ], droppedPaths: [], treeTruncated: false, incomplete: false,
     ...(item.changedSource ? { changedSource: item.changedSource, changedSourceIncomplete: true } : {}) } };
 }
+/** File hash that ignores CRLF/LF, so the same commit fingerprints the same on Windows and macOS checkouts. */
+function fileSha(file) {
+  return sha(fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'));
+}
+
 function implementationHash() {
   const base = path.join(root, 'apps/backend/src');
   const files = [];
@@ -38,7 +43,7 @@ function implementationHash() {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
       const target = path.join(dir, entry.name);
       if (entry.isDirectory()) visit(target);
-      else if (entry.name.endsWith('.ts') && !entry.name.endsWith('.test.ts')) files.push([path.relative(base, target).replaceAll('\\', '/'), sha(fs.readFileSync(target))]);
+      else if (entry.name.endsWith('.ts') && !entry.name.endsWith('.test.ts')) files.push([path.relative(base, target).replaceAll('\\', '/'), fileSha(target)]);
     }
   }
   visit(base);
@@ -295,4 +300,4 @@ async function main() {
   if (run.results.some(r => r.status !== 'ok')) process.exitCode = 2;
 }
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
-module.exports = { args, inputFor, implementationHash, ensureBuilt };
+module.exports = { args, inputFor, implementationHash, ensureBuilt, fileSha };

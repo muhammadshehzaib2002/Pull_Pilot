@@ -5,13 +5,11 @@ the saved state or regenerate its report.
 
 ## In progress: Pull Pilot vs Alibaba OCR on Claude (2026-11-14)
 
-Both tools ran on the 106 AACR PRs with `claude-sonnet-5-5` through Claude Code 2.1.322: Pull Pilot via
-`claude.cjs`, OCR v1.13.3 via its official delegation mode (`ocr-delegate-claude.cjs`). Stopped at 95% of
-the 5-hour usage window with only 1 PR completed by both (a tie on that PR). Private state:
-`.benchmark-runs/ocr-claude-full-v1/` and `.benchmark-runs/pp-claude-full-v1/`. Continue with the commands in
-the [partial report](../evaluations/ocr-vs-pullpilot-claude-20261114/README.md); Pull Pilot needs a new `--out`
-folder per continuation and the same Claude Code version. ClickHouse workspace extraction on Windows is
-still undiagnosed.
+Run from any PC with `npm run benchmark:ocr-compare -- setup`, then `-- run`; commit and push
+`benchmarks/evaluations/ocr-vs-pullpilot-claude-20261114/state/` afterwards. Both tools use `claude-sonnet-5-5`
+through Claude Code 2.1.322 (pinned; setup installs it privately if needed). Alibaba OCR progress carries
+over; Pull Pilot starts a new chain because the first one was interrupted mid-PR and its fingerprint now
+ignores line endings. See the [guide and limits](../evaluations/ocr-vs-pullpilot-claude-20261114/README.md).
 
 ## Latest: all 34 security references audited, six PRs re-reviewed (2026-11-14)
 

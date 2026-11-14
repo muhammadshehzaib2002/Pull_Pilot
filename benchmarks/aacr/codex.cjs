@@ -64,12 +64,12 @@ async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',b
  const selected=lock.cases.slice(0,maxCases);for(const item of selected){const s=validateSnapshot(getObject(store,item.snapshotSha256));
   if(!dataset.instances.some(i=>i.id===item.id&&i.repository===s.repository&&i.headSha===s.headSha&&i.baseSha===(s.provenance?.sourceCommit??s.baseSha)))throw Error('Source dataset association mismatch');}
  const config={...backend('services/config.service.js').DEFAULT_AIPR_CONFIG,review_rules:{version:1,builtin_packs:true,scoped:[]},guidelines:[]};
- const {implementationHash}=require('../run.cjs');
- const recipe=sha(agent.runtimeFiles.map(n=>[n,sha(fs.readFileSync(path.join(__dirname,n)))]));
+ const {implementationHash,fileSha}=require('../run.cjs');
+ const recipe=sha(agent.runtimeFiles.map(n=>[n,fileSha(path.join(__dirname,n))]));
  const cohort={workflow:agent.workflow,mode,model,datasetSha256:lock.datasetSha256,implementationSha256:implementationHash(),recipe,config,
-  reviewInputsSha256:sha([TASK_PROMPT,...agent.clientFiles.map(n=>[n,sha(fs.readFileSync(path.join(__dirname,n)))])]),
-  lockfileSha256:sha(fs.readFileSync(path.join(root,'package-lock.json'))),maxCases,maxSessions,authentication:agent.authentication,apiKeyFallback:false,
-  ...(verifyFindings?{verifyFindings:true,keepPossibleFindings:true,verificationSchemaSha256:sha(fs.readFileSync(path.join(__dirname,'finding-verification-output-schema.json')))}:{}),
+  reviewInputsSha256:sha([TASK_PROMPT,...agent.clientFiles.map(n=>[n,fileSha(path.join(__dirname,n))])]),
+  lockfileSha256:fileSha(path.join(root,'package-lock.json')),maxCases,maxSessions,authentication:agent.authentication,apiKeyFallback:false,
+  ...(verifyFindings?{verifyFindings:true,keepPossibleFindings:true,verificationSchemaSha256:fileSha(path.join(__dirname,'finding-verification-output-schema.json'))}:{}),
   ...(maxUsedPercent!==null?{maxUsedPercent}:{}),
   ...(priorRun?{continuationOf:{runId:priorRun.id,cohortHash:priorRun.cohortHash,artifactSha256:sha(priorRun)}}:{})};
  if(mode==='live')Object.assign(cohort,await auth(binary));

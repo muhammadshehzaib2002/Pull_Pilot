@@ -1,0 +1,2228 @@
+{
+  "schemaVersion": 1,
+  "id": "4d2c5311-3360-46cb-bca5-f6e8d8ed331a",
+  "cohort": {
+    "workflow": "CLAUDE_CODE_PLAN_DELEGATED_FIXED_CONTEXT",
+    "mode": "live",
+    "model": "claude-sonnet-5-5",
+    "datasetSha256": "19c8a2307902fca84fe12f5c8cd26ad79d2632576868c6bae07acd67e77c277f",
+    "implementationSha256": "e59d6ec0c9806e919aeb55a59740b84bc0fd654f4430ba419fdbe7810d453527",
+    "recipe": "49f29f00017a29f993569b2a58105c5ba88aca5f5b1669b6e16ba5686ab887b4",
+    "config": {
+      "version": 1,
+      "ignore": [
+        "dist/**",
+        "build/**",
+        "node_modules/**",
+        "**/*.min.js",
+        "**/*.min.css",
+        "**/*.map",
+        "**/*.lock",
+        "package-lock.json",
+        "yarn.lock",
+        "pnpm-lock.yaml",
+        "**/*.svg",
+        "**/*.png",
+        "**/*.jpg",
+        "**/*.jpeg"
+      ],
+      "min_severity": "low",
+      "guidelines": [],
+      "language": "en",
+      "summarize": true,
+      "context": {
+        "enabled": true,
+        "max_files": 25,
+        "max_hops": 2,
+        "max_tokens": 30000
+      },
+      "security": {
+        "enabled": true,
+        "sast": true,
+        "secrets": true,
+        "dependencies": true,
+        "osv": true,
+        "semgrep": false,
+        "block_on_critical_secret": true
+      },
+      "review_rules": {
+        "version": 1,
+        "builtin_packs": true,
+        "scoped": []
+      }
+    },
+    "reviewInputsSha256": "89046ab3dff5394ab4b1cb0d6f0efc0fdb0d6ba3f3544a4d2d06cfaf9f280901",
+    "lockfileSha256": "c5d03e73997e761ca02be229be06309cfc9019cab6d5d548118a835115314ce3",
+    "maxCases": 106,
+    "maxSessions": 1000,
+    "authentication": "claude.ai",
+    "apiKeyFallback": false,
+    "verifyFindings": true,
+    "keepPossibleFindings": true,
+    "verificationSchemaSha256": "d5569de398e809ce4b0b636976081eec05fece3e26c57fe77250570cf9bd275c",
+    "continuationOf": {
+      "runId": "4744f96b-9fdb-48f4-8367-05075728e633",
+      "cohortHash": "5c9570e8b982410745ec27aae32ac8073b5cc79e21e78e61d93f220e5b86cbb4",
+      "artifactSha256": "a82cce5033c4d09c1ffe0e1b5838c383403c30b87300f6209fa6d864f0b4c755"
+    },
+    "cliVersion": "2.1.322 (Claude Code)"
+  },
+  "cohortHash": "996b05336d5e3d2966119dbbd235e65c276bce1f0ebe686a1720492151fde5d3",
+  "startedAt": "2026-11-14T00:23:52.002Z",
+  "planned": [
+    {
+      "caseId": "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
+      "snapshotSha256": "d12ae50da7fea625e8d03623d42176c2c9c4d84da59f04c7bd2e9933405a329e"
+    },
+    {
+      "caseId": "ppy__osu@87697a72e333d1468a35d4a3fec388319cc16e2a",
+      "snapshotSha256": "949cc53df97fd06def47ecb25f95dd27f66fcb53510b41bc70dc22f95cda032f"
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@73ecc7d809300ed1c29e1078712c531ebddcb181",
+      "snapshotSha256": "8fe83b90dcc7569ae4c8297dd052c5200ad97a472a0bd8d2ee17faf9644a3f69"
+    },
+    {
+      "caseId": "mudler__LocalAI@e466450c007539a2b1e4d2951c6756ff004a2b52",
+      "snapshotSha256": "40f9af883cca35e97fc898c644336a8cca3f60f94a157726ba473f72f33c1f73"
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+      "snapshotSha256": "af8cb3cd893547c31d42d54aa18267bb9b45c53f460a9fd2a62d4c0e552d1cdc"
+    },
+    {
+      "caseId": "mrdoob__three.js@b55b9e97f6d0f5829e4d8fc364949e72b0d9e98c",
+      "snapshotSha256": "f7d306b398cf294c64879376ae0596cca0d787d53b7bb2a01215dafb8dbd4cde"
+    },
+    {
+      "caseId": "filamentphp__filament@77874d0c3782a257101c3fb578144a6950f3dc9c",
+      "snapshotSha256": "7c83328e5880fc078209794da747ce2b6804635db37a4b9f309da044a407d321"
+    },
+    {
+      "caseId": "langflow-ai__langflow@b1cbdbad29eb3fe3895de1663b2e77b3943b1aef",
+      "snapshotSha256": "e1a2fcfc183cac69fcd554f09560a7ad64c68f09770ff348689584bb2b838567"
+    },
+    {
+      "caseId": "linera-io__linera-protocol@8fb32bb8a463a3b19e291426f83833027739f868",
+      "snapshotSha256": "7e571aa9967b583b83ddf95d96b8641b4014dd294d041302fc54965451419167"
+    },
+    {
+      "caseId": "immich-app__immich@d38f1f55f42d600d05058e70d6ccee9679623591",
+      "snapshotSha256": "41688e44aee4ff9914e6622799734e09e055412985fb0abf548dcdba308b443a"
+    },
+    {
+      "caseId": "timescale__timescaledb@f84194cb231ad14a2f03b5ead75e99d64826972f",
+      "snapshotSha256": "08f98d729f0c87000c74a315fcc299d0df113a61def1b9779ea2110c5990327d"
+    },
+    {
+      "caseId": "dotnet__aspnetcore@0ce67cdee87e9fee014ba95c11e8e36b8913041c",
+      "snapshotSha256": "41d16d182fe95f6225c314bdb81df4557e1eaf2263a106724156541bfefd4c13"
+    },
+    {
+      "caseId": "nextcloud__server@51b5ea92ccb5f4683b0f52840a01031e1ed0baa3",
+      "snapshotSha256": "4f6be5467028033f9d93def958056b2053e01ec71cad839d3796e6af1842187d"
+    },
+    {
+      "caseId": "langflow-ai__langflow@9513d152197e5336fbc00eb6b891f1ffb25ad62d",
+      "snapshotSha256": "ad2b729641771eaf7b8e7637f410d60381e9a75834dcd0ead7269eabe34ea742"
+    },
+    {
+      "caseId": "openai__codex@8c952af20fe791cc0c5d0a59089d3329968b4373",
+      "snapshotSha256": "9b16d16907caebad6772412aaef7ab5787844d8b362ec81ca954a58fff4e5e94"
+    },
+    {
+      "caseId": "immich-app__immich@91b3b6aebd3a02a4ac158b21ce469138df893178",
+      "snapshotSha256": "9fdb1addf00039ed3946609b1b91b100ad527ae723ebb172c831e066e69865ab"
+    },
+    {
+      "caseId": "libsdl-org__SDL@15267271865f73c996719238425f1604fc2fa205",
+      "snapshotSha256": "15b02a4fdd811661e82b0cb886b25f90dfb0764a13bc8844d79d322ee645ff9c"
+    },
+    {
+      "caseId": "microsoft__semantic-kernel@a712b62f7804121730a95d34195cad365eb350b7",
+      "snapshotSha256": "25813ad2b5526a40dc346f55c372806bfd5320bc3df765cdb641c011ca6b8af9"
+    },
+    {
+      "caseId": "bitcoin__bitcoin@e98c51fcce9ae3f441a416cab32a5c85756c6c64",
+      "snapshotSha256": "d34f7b98378312ba8e2370b3ac9a77184eea91ad2750cc70b8be075ed861bc2c"
+    },
+    {
+      "caseId": "dbeaver__dbeaver@ed40132dcb3c6ab5502056b7de0e47c0858ec016",
+      "snapshotSha256": "2a94c88e5a5a3d4291274e81449c2fae870d40a9c40ddf72f7b98947bdcfa602"
+    },
+    {
+      "caseId": "sveltejs__svelte@4bf1f915d3374721f8a1655b1a151c1c423b1a3c",
+      "snapshotSha256": "f18f5a0e433a3412b02caf2a91e6dab41d68c83953cfccd32f3da940922c3858"
+    },
+    {
+      "caseId": "infiniflow__ragflow@a63caa1087852ada98964678be26b7c4d8363af6",
+      "snapshotSha256": "b936d56ebbf6ad20150bf4b1af421a740e61add117e0143ed20a7188012f30e2"
+    },
+    {
+      "caseId": "juspay__hyperswitch@59ec03ceef191dcada50380ec20cd843b80a87b6",
+      "snapshotSha256": "ac8f605492bd940e14f0b449d03134b4e33bee5d2e55c40f748f235707b711b2"
+    },
+    {
+      "caseId": "PowerShell__PowerShell@ec952ce3b70c87885ed756ffca2bec128f07c51b",
+      "snapshotSha256": "0b4e9e2e2ec0d811e342c102566020e1c86d7b47e23a2217c6523d7ccff64221"
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "snapshotSha256": "0d93abb69ed0b5a4392d779e241e09f3b05e54871d247e93866cc97e8e05f743"
+    },
+    {
+      "caseId": "bluewave-labs__Checkmate@32b54ddf11ea27b8ed85d2139fe38e0dcb7f3d43",
+      "snapshotSha256": "3468a528e52075bcdc5eaf5b273ba072ae619e02d47838fe946d5e3e075302e1"
+    },
+    {
+      "caseId": "appwrite__appwrite@710b8bda565c411ecb23e8b670d0ba7f45d2b3f3",
+      "snapshotSha256": "9db2ad3d3444ad9dd61f714e6c95092a17649e529b8ed7aa68cbd1640ed158e2"
+    },
+    {
+      "caseId": "vllm-project__vllm@075f1b5b8015e343f25b45d36ccff571cb39739b",
+      "snapshotSha256": "034e9a695dfecfee1e1073e887a5c14fdd3c4ce288aaf98036135a838e7f42bb"
+    },
+    {
+      "caseId": "CherryHQ__cherry-studio@5644b00b87e07fa1acd84d4ec93f9f2fb1205090",
+      "snapshotSha256": "04c269b84e55b6e194572dc2f212f5ecdcd5abae170852dbf79daf5ab3bdf096"
+    },
+    {
+      "caseId": "valkey-io__valkey@1379171021c18b009fa02c42088e82caf0e33203",
+      "snapshotSha256": "c68f6c307c7033d1b7902d1d464217dbc07bec8e40e508df827679ebb6f796ce"
+    },
+    {
+      "caseId": "dotnet__aspnetcore@2f372e8ff137aa24114269576fc1912f12ff5402",
+      "snapshotSha256": "f1407cbc8e1fca33f7c0ed6a7cadde9440c164d6e635ffb9a628bf2ecab94ba0"
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@39c5968bdc6c0b20d94d4a629cd43eafee1e56d0",
+      "snapshotSha256": "446c9d732b19798e8844deca81f6fd446759b7413e6c4aefea4fd35a01944f38"
+    },
+    {
+      "caseId": "sveltejs__svelte@44bec4c8b172a47ff300f754463555bbb694bb05",
+      "snapshotSha256": "04bef622165a6b864eceaf88f9022e94bf81eec885ebc5a4c2fda77702863248"
+    },
+    {
+      "caseId": "filamentphp__filament@d47632c0583bac481d4ce7cc9b6b1711d0f8e0fc",
+      "snapshotSha256": "5a70a2f7e8aff329a20c8f446e6d00056a2d43d66d8ec1d9176670fb7960fb91"
+    },
+    {
+      "caseId": "comfyanonymous__ComfyUI@b55c2247654476fbc744e572ba7a834fd9378745",
+      "snapshotSha256": "782ec57a13ec8a3b4868178244a991b3228f1016d02d8e6b5e19d1d53b199a28"
+    },
+    {
+      "caseId": "linera-io__linera-protocol@024925dfbeff5daaecdd2cd733cda2825eff1bb7",
+      "snapshotSha256": "ecb947261c9638fc4047b6437b1a58ccfcb6c973ebfdf58cb6e776245426e824"
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@d64b61ef89f01ecdc0e095a995d47522245a0065",
+      "snapshotSha256": "f72ccb68d41deab49ee75f2d3a698c4b3b0845f9757dfef0686eeeb023ece4aa"
+    },
+    {
+      "caseId": "dotnet__aspnetcore@742f022e92563bd6fb87d1c752f25fd14e1b2a43",
+      "snapshotSha256": "1ffbfae45a4643c121db461054eb3b349e0724c11054fedfb19fa758ad6483ee"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@4b7637fb17fb0f937d67f12a63f3f370a3343117",
+      "snapshotSha256": "5d52d23a2fd4441c0e88a4b8c47d1038ef46f601ccb607ea8a1dbb1e32884514"
+    },
+    {
+      "caseId": "mrdoob__three.js@7388f600209ce8a98f7211cd0e93a170b6e98d61",
+      "snapshotSha256": "2c3b19b2e57e53c9c27cd3eac8c8dfe204e82341d1f0aa79eb6629daa523ddc7"
+    },
+    {
+      "caseId": "laravel__framework@0a5238acfc4ca99c363283bf3bb16e20905f2a39",
+      "snapshotSha256": "c50b741000839385bdab6035f92370efbd29a3cee18e0e1edeba198467f6087e"
+    },
+    {
+      "caseId": "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+      "snapshotSha256": "b69578d0361fd843d9271d188a6533c964a9e225ff9ee2b9330b9658f16e9592"
+    },
+    {
+      "caseId": "juspay__hyperswitch@5e0fa17a5e9e977daa4b896e1dfc2de61f526113",
+      "snapshotSha256": "09a661f0cd5aa3fcf51a5319888e0cc4c281552c7d82bd26f6c2e1aa6f90c15c"
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@6fd82699700fc19ea30a7b29a059f392ccfbb2cc",
+      "snapshotSha256": "d3763a601bf75d70a08e2e979041a291b2db562a4edd41876af2de2d8d74b773"
+    },
+    {
+      "caseId": "PowerShell__PowerShell@ea07b93a40f64274505e3a070c1fd91684ff2959",
+      "snapshotSha256": "f85e37ada48568bbd8f8668ebc40392528fca4c6caa85ab20a145003beade3ca"
+    },
+    {
+      "caseId": "filamentphp__filament@912f080f3bf9873c1d059bcb9df485e3d8939220",
+      "snapshotSha256": "e9347766cbf59aae4f25b9c0d675857314cfda38b1704c880fb68996d93cc1a2"
+    },
+    {
+      "caseId": "vllm-project__vllm@a800045d0e2473ce173865edb83967cd210dec4c",
+      "snapshotSha256": "b7efc809e481cc01ea3de256e191a6077a696b70360fd332950e5fbfce392be5"
+    },
+    {
+      "caseId": "astral-sh__uv@61b521f4e9a1e8bdba760394740814f25cc108c2",
+      "snapshotSha256": "17d4c64a33c83cd8511ad9369ad47505c14f165e579f2030cd9ee4aeae53da45"
+    },
+    {
+      "caseId": "immich-app__immich@9032c7e021872a913e28de2e79bd9ab9806e7413",
+      "snapshotSha256": "84e87d03266adcc7303f79694a6326af7fb7567cf60b7161529e4b6c4aed95b8"
+    },
+    {
+      "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "snapshotSha256": "4e7683b6171f93919f5ff9580d88e7a17b7044230808bcc51649dd3c5b80516b"
+    },
+    {
+      "caseId": "gofr-dev__gofr@5e284aec0447be34c96a252e959067c8bcd9cd4c",
+      "snapshotSha256": "4d9ddf6eb78935d55eff7f25adadee4ffb779c68d28decc5daf1792aad737f04"
+    },
+    {
+      "caseId": "mrdoob__three.js@96ab0720fc65368e32ee3f2389cb192f96d8adff",
+      "snapshotSha256": "033e79c2fe7e9eeb097fae3df8e6da16760b38adf9b62dec944d9bd70d721304"
+    },
+    {
+      "caseId": "comfyanonymous__ComfyUI@0bb60235132cc72daea81427107a40ba1ccb5ddf",
+      "snapshotSha256": "b85f1d58e86f84fd03a2e401f22ad098cecbc52f71e50665cef1bdaced19ac98"
+    },
+    {
+      "caseId": "linera-io__linera-protocol@3535ddb83de7dfae5db1732a7f1535031d31380a",
+      "snapshotSha256": "ecfa3fd6a8e7aa860c8cace2af5d463a81e359eb5508e2fb4e40f3080233bf73"
+    },
+    {
+      "caseId": "cline__cline@7d18fb9df620c61420c6939df22fb6f7af836bb2",
+      "snapshotSha256": "2d3d5c5c128fc9d05827783e9e40b1dc01d0306b44424b5c45a5bd2af9ad1d31"
+    },
+    {
+      "caseId": "ppy__osu@748ab3d4863f6ea4bf6a3fffccb50e5cd616937b",
+      "snapshotSha256": "2bffc1855f50c98890a309248379fe216e7b946db9924dcbef6d122b138a2ef7"
+    },
+    {
+      "caseId": "kestra-io__kestra@0ec45f028467c99d8d1efeee6c201210d9433e6d",
+      "snapshotSha256": "9ae3bf26190109dde97d7c32f175bbb0f4cb7809a3fd45b5e02d5b54209c832d"
+    },
+    {
+      "caseId": "laravel__framework@180c25ff94ae2dff26d2ca5f8bf779af1e8fc8c2",
+      "snapshotSha256": "b61351f3604a91b9de7cccda49877e8c25548e9f9280f4357996588aa6f0cedc"
+    },
+    {
+      "caseId": "infiniflow__ragflow@705123406ec7cd5eb1f9be26f6c5c31357aeffc9",
+      "snapshotSha256": "ee12a448c613392be808d63f0f07a46b13eca02ce6bbc18054eafef37e88df1b"
+    },
+    {
+      "caseId": "unionlabs__union@d840723278f1d4cecc02ac540385725a1c54ca84",
+      "snapshotSha256": "da2d4be16ac6d7580478d8f827e29c08c1922fc41794d6d6e33410b5bdca5538"
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "snapshotSha256": "6ee413803100154707d726b9a07010e864a0e5f94c2816a678f0cb4e473848a0"
+    },
+    {
+      "caseId": "valkey-io__valkey@8b2137d6cd7c8b898352b8bcb035402958d92707",
+      "snapshotSha256": "122faa0fe0ea3ef8e780e2ea27372e75b6e86a1d958e86c2f1a5775e84060c19"
+    },
+    {
+      "caseId": "microsoft__PowerToys@c1cedce10cfe7436da12580ea231d5837520ef69",
+      "snapshotSha256": "3d93e533b1a65387a3b17d6b6815aeb5f997144deda5194aa0d50e57d4b79e5d"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "snapshotSha256": "220886c76e4dbf1bde3db3dff14f1827d7aef7fbdb0fbcf008c637401161525a"
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@4bc73055c7b33f53433d9725eab5010b85a59632",
+      "snapshotSha256": "7e36d348bb21dd8f592da2691494ce3cce81f127a2093333e301c882072114de"
+    },
+    {
+      "caseId": "langflow-ai__langflow@623929065f9ae45792afce2eb3185dad353df78e",
+      "snapshotSha256": "261f3956fff445e4a496933a34b97a69f402a5981057da9036b1dda10f9a102c"
+    },
+    {
+      "caseId": "juspay__hyperswitch@0231de6ae6795ef7fa85e5ab87b6fe46a4955333",
+      "snapshotSha256": "26bf8159f93a77ca5bc38f1c8343f2b8a249ddb5000fcc3140af543fb3ffbe8b"
+    },
+    {
+      "caseId": "libsdl-org__SDL@96dfef35c4b0b89f2f8d9c2ecc4f5e3a25d3e7a0",
+      "snapshotSha256": "bc0f022c32495d04803b09e2d612926cb4380ff15f991cba0409438508181bf6"
+    },
+    {
+      "caseId": "bluewave-labs__Checkmate@29e03a6294edfe43b49eba20fe49099cef601d34",
+      "snapshotSha256": "a9397b4442404533c2ea2c370428856cb57978a61fb7364e6d599631cb74b02c"
+    },
+    {
+      "caseId": "filamentphp__filament@871ec75815e1f92da141e9aef80f287f7779dfe7",
+      "snapshotSha256": "b6312013e939394f653f4d67d2a6cade1e9f0b158be0d6d83669b2c197e0363e"
+    },
+    {
+      "caseId": "valkey-io__valkey@36f37c0bafa72c091a9a3725b9a026a056130892",
+      "snapshotSha256": "883f567ad2297718d21467fe728dcd2f81736670388aa58fa2860717ec80262a"
+    },
+    {
+      "caseId": "ollama__ollama@0b52f186fb4af8fa7d4f6a71967f922eb6b69cdc",
+      "snapshotSha256": "3477877768ea4a77f21f158974a1353f913bcca25135c1cbc3d86322c3a18ca6"
+    },
+    {
+      "caseId": "langflow-ai__langflow@bcfe6f9ded091cd360b3212b6e9f5a58cbcdac5e",
+      "snapshotSha256": "71ad6330edcf5da83c185073df98a3fb4397654cefd4c0dbe74e76017729f331"
+    },
+    {
+      "caseId": "gofr-dev__gofr@dc0b3e630423b72cb9b2f273fdc18a5c11d12984",
+      "snapshotSha256": "437c116eeebd81f339c7168d5d3bc6f7697e923a7bd59ab2620f5cc5b913962b"
+    },
+    {
+      "caseId": "vllm-project__vllm@6217b0c46176fa51196d862e02e1b3722eefa4de",
+      "snapshotSha256": "b7364e626cde34750f4ab5805c31749ff8210f9c8d3394fc09a3a5540937b821"
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@c6e624883852318b71baa2a060c933bb5de591ef",
+      "snapshotSha256": "c3ec2b7fa65a8a195863f359c27f8b18ae47aa0aaafda034945c0f55523e7c84"
+    },
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "snapshotSha256": "89bfbc004d8fc9011859c477fbe673fa32e985041e1c0e23af49382ef5a67925"
+    },
+    {
+      "caseId": "ollama__ollama@b6002f6b6c69370f8c18a9e6c1cafa8463273a6b",
+      "snapshotSha256": "f253b40f0a802ad7d578e3778cb319f88f5b92ffebf1595ae22039b5755758aa"
+    },
+    {
+      "caseId": "bitcoin__bitcoin@724546e28a5778e1c3f5100406ed7237f76aab55",
+      "snapshotSha256": "e759bbe327e19897f88b15ae0bda4bf3e2fc19879256a375c2192ed90bf533a1"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+      "snapshotSha256": "1575a1baf8c96ea5468856a1736aa031ac9f1e4b18d3b195ba44c010a2759bdb"
+    },
+    {
+      "caseId": "browser-use__browser-use@0b21e50ca640581ecd46990475c8b223eaa05045",
+      "snapshotSha256": "d5e6e2af4364ac20aa689088583753be64780a7bbd9839072702d319cf45a3b2"
+    },
+    {
+      "caseId": "gofr-dev__gofr@b9cdcbb2b9fc78499d15d51ffbb7c861592b0efe",
+      "snapshotSha256": "ec07a921329b35933c6f13dbee7ebd0729f2f40299a9ae8785dc99435fd2538e"
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@e7ed0a410ae510cda8b53ea20f3d758bd90a0f00",
+      "snapshotSha256": "1ddc4310f8a1bab2cbe0d759ad0e76005c01d9765d8ae8bb18ad88b331c8a8af"
+    },
+    {
+      "caseId": "timescale__timescaledb@7148e5c7d90c9da819a8ca77b79664fac300ca60",
+      "snapshotSha256": "8f5d60f4e91e0606cd616086f48f8793e80c3eaebd025413e17c100930ba5d2b"
+    },
+    {
+      "caseId": "kestra-io__kestra@06e7c6e48e22420da5bb0bf3188bc00f73974c9a",
+      "snapshotSha256": "3a18b1f09106b206d05bbe260d7a56afe3a5653629844703a43713595ab95c67"
+    },
+    {
+      "caseId": "infiniflow__ragflow@2d06022b78536bd22a0fd83f38804f39aa34cce8",
+      "snapshotSha256": "573c1cc1098fbc451fe8bc21361fe75d3408030038659956f088a32262c82540"
+    },
+    {
+      "caseId": "valkey-io__valkey@ecb3abd53e891861ce996506689336b6442ec8fb",
+      "snapshotSha256": "ffe209948af47c8f3dc23b123de35fd854555f54a04de3c7e771a7f3a0b7357d"
+    },
+    {
+      "caseId": "ollama__ollama@2ed14f2a28867c017426b41a9ff6bfc52c981a43",
+      "snapshotSha256": "e53c953702016b35f4d4a2a7f128f415b32d69a5402fc9de98220efb4cc3b21f"
+    },
+    {
+      "caseId": "keycloak__keycloak@04ad5d530007517b60e2bf8706542556078d17f7",
+      "snapshotSha256": "b2af2523b8498f70397e54e70f059be4de2095c9920fd73c090f39fe82c403d9"
+    },
+    {
+      "caseId": "cline__cline@cb4d5c90460885942cbbae0298b95f4ee5682086",
+      "snapshotSha256": "5db3398460d9837424f531669635a97b00ca26839dc403a1205c6fcaafd6d396"
+    },
+    {
+      "caseId": "valkey-io__valkey@866fa4a4c9635bae6f0a6b59a78954083ff5ff1a",
+      "snapshotSha256": "9780945d26ed863dd2d2d9af6b01b7a5a2883086150a2ee9815ebc62d27d3625"
+    },
+    {
+      "caseId": "browser-use__browser-use@72f1585f9add5b72e829eaee3b5bff684e0b08d3",
+      "snapshotSha256": "571621447261e53bfda971b3c4825171eee1581262452cbb7acda6a6e262ce82"
+    },
+    {
+      "caseId": "gofr-dev__gofr@2c0c0997cad66a1ee1e47f95db6a830394157c00",
+      "snapshotSha256": "b5acd6c2a5df698a779847c31960d54b2804be38d8ac31acf5b11d0b96d69ed7"
+    },
+    {
+      "caseId": "browser-use__browser-use@aab7b3bb54e2b15ee3b32ad7de74c91fc8b22f52",
+      "snapshotSha256": "f481941baf9b35443e1e1c143f69bd07350c4e90cf4f74bc07e3850751881af6"
+    },
+    {
+      "caseId": "gofr-dev__gofr@49ab39432cf4892ee84569099b8065dfe45fae92",
+      "snapshotSha256": "7c9496eaa85f199e5d5a031586d2c90c677c7a28ef83d11439cd60c78decb36e"
+    },
+    {
+      "caseId": "vllm-project__vllm@3fe18934d7f33b98812d7402463fe171c24efc77",
+      "snapshotSha256": "59d67faa5cc7a37ba75cee08513e8b00f524dbc75486e844ab599b3bb7b750b1"
+    },
+    {
+      "caseId": "ollama__ollama@c2d08dd67a9bcf15e52a2f15b1fad888afffcd32",
+      "snapshotSha256": "e6fa506c014920183fcdbda49456f83fd00730e3643f4c160ef7e0b3068b0285"
+    },
+    {
+      "caseId": "kestra-io__kestra@3c2a2765fcd06d7fe127e362ddc9a706d4073047",
+      "snapshotSha256": "cf7c999d51fedb112dcea1e3690e2250c3873e65961098f712ed68447392fdc1"
+    },
+    {
+      "caseId": "immich-app__immich@5f4759196534661bd332085514878d0efbb7ce84",
+      "snapshotSha256": "14811680985978d7e4326faf6034c1821c1d4794ccefca8c33b024b35847d01e"
+    },
+    {
+      "caseId": "immich-app__immich@966c3f22d034c230a14bb21b02627ef6d00eec68",
+      "snapshotSha256": "7e2d17730ff450cf05c96bc95db6bc61d7042edfd60f7c6f7de801b8136bc92c"
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@77ea28a234023019ddda3f4a5f7a81b3514d3eb8",
+      "snapshotSha256": "6ab40e40e0b37061570eda57e5e9a6d694a49dd66d4299c45fb42eced2caa025"
+    },
+    {
+      "caseId": "keycloak__keycloak@805c204a9dbfb5b8128de8f70c9f3fbd6d6583f9",
+      "snapshotSha256": "64fe3839ef7116445860041519e2879b6bc4accf9657a6fa5a72726b71541dff"
+    },
+    {
+      "caseId": "cline__cline@d0a8db831cbe657faf792f00c0e3325de0b75fb4",
+      "snapshotSha256": "e06b45ecd2e03e932725637c4f51634ae9e56c73cb0154b7fd6a3d1b55e3d0d2"
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@4c150ab4befb2a727b493d732d8d3d01f388e492",
+      "snapshotSha256": "787670ae9fb353363957e83e7ee898d289fab12fcb6b63e67430153744294603"
+    },
+    {
+      "caseId": "electron__electron@100ad244b742d221ad129e96bef934e8128403a9",
+      "snapshotSha256": "aa41e33d37f08ce084d89af29b1fd5031095d5724963f181fd92f60a8d1ee288"
+    },
+    {
+      "caseId": "electron__electron@2cc56562e22cd36c70f0b632c3297d62c3c58b06",
+      "snapshotSha256": "ec4c2f6f222835e9a37e7825f7a31016583e8adf2fb75a295c994e11068c5e7f"
+    }
+  ],
+  "sessionsStarted": 20,
+  "results": [
+    {
+      "caseId": "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
+      "snapshotSha256": "d12ae50da7fea625e8d03623d42176c2c9c4d84da59f04c7bd2e9933405a329e",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "tsl/src/hypercore/hypercore_handler.c",
+          "lineNumber": 109,
+          "issue": "hypercore_open_compressed() takes a `mode` argument but always opens the compressed relation with AccessShareLock. Callers that ask for RowExclusiveLock (delete, decompress-update, index delete), RowShareLock (tuple_lock) or AccessExclusiveLock (compress_and_swap_heap) now get only a weak lock. Writes and the relation swap can then run concurrently with other sessions.",
+          "suggestion": "Pass the `mode` parameter to table_open() so each caller gets the lock level it asked for. Check every call site again afterwards, especially compress_and_swap_heap (AccessExclusiveLock) and the write paths (RowExclusiveLock).",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_01f37e5bacb86dc4415c2071422577cd",
+          "evidence": {
+            "version": 2,
+            "trigger": "Any caller passing a mode other than AccessShareLock, e.g. hypercore_tuple_delete with RowExclusiveLock or compress_and_swap_heap with AccessExclusiveLock.",
+            "before": "The call sites used table_open(compressed_relid, <requested lock>), for example RowExclusiveLock or AccessExclusiveLock.",
+            "after": "The helper ignores `mode` and always takes AccessShareLock. Writes and the compression swap run without the intended lock, which risks concurrency anomalies and corruption.",
+            "fixPreserves": "Each caller keeps its original lock level: RowExclusive for writes, RowShare for tuple locks, AccessExclusive for the compress/swap.",
+            "references": [
+              {
+                "path": "tsl/src/hypercore/hypercore_handler.c",
+                "side": "after",
+                "lineNumber": 109,
+                "sourceLineHash": "ef5f8f71afa56aac8409424fe1602da48b1b82b9408e704cd1f62629b46710bd"
+              }
+            ]
+          }
+        }
+      ],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 53177,
+          "outputTokens": 1986,
+          "cachedInputTokens": 26998,
+          "cacheWriteTokens": 26173,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 50125,
+          "outputTokens": 617,
+          "cachedInputTokens": 27000,
+          "cacheWriteTokens": 23121,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "e9448467b6eb9d5df417c5a156dbd76b6441a03b6ad1449ef6adbb1b7ef36a56",
+          "status": "COMPLETE",
+          "promptSha256": "b82433c37240bb6b5042fccdb803d875c060b4907e7cf3317aea80efb251e933",
+          "promptBytes": 58127,
+          "sessions": 2
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "tsl/src/hypercore/hypercore_handler.c",
+            "groupId": "e9448467b6eb9d5df417c5a156dbd76b6441a03b6ad1449ef6adbb1b7ef36a56",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "tsl/src/hypercore/hypercore_handler.c",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "19c05fca9cd8ce13f57acb60de40da2aacbc7c2969e7f26d7225437df0c68281",
+          "promptBytes": 710,
+          "candidatePromptBytes": 710
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "e9448467b6eb9d5df417c5a156dbd76b6441a03b6ad1449ef6adbb1b7ef36a56",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 1,
+          "confirmed": 1,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "reusedFrom": {
+        "runId": "4744f96b-9fdb-48f4-8367-05075728e633",
+        "cohortHash": "5c9570e8b982410745ec27aae32ac8073b5cc79e21e78e61d93f220e5b86cbb4",
+        "originalStatus": "COMPLETE"
+      }
+    },
+    {
+      "caseId": "ppy__osu@87697a72e333d1468a35d4a3fec388319cc16e2a",
+      "snapshotSha256": "949cc53df97fd06def47ecb25f95dd27f66fcb53510b41bc70dc22f95cda032f",
+      "status": "COMPLETE",
+      "findings": [],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 30292,
+          "outputTokens": 273,
+          "cachedInputTokens": 16102,
+          "cacheWriteTokens": 14184,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "bd4e120dabb391abe7dfcd53af46401e4a0ad7a41330f0cf50a3d84568203557",
+          "status": "COMPLETE",
+          "promptSha256": "d7f2bf40e9c5fcef65e6d9c79b172bca491bc12068b8e04da6b300156d1da858",
+          "promptBytes": 34099,
+          "sessions": 1
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "osu.Game.Rulesets.Osu/Mods/OsuModSuddenDeath.cs",
+            "groupId": "bd4e120dabb391abe7dfcd53af46401e4a0ad7a41330f0cf50a3d84568203557",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "osu.Game.Rulesets.Osu/Mods/OsuModSuddenDeath.cs",
+              "packIds": [
+                "csharp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "1f987bda33e8ac4ea66aa10b0ea151d206100db8bcc5c9789f9a42ac03d06600",
+          "promptBytes": 714,
+          "candidatePromptBytes": 714
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "bd4e120dabb391abe7dfcd53af46401e4a0ad7a41330f0cf50a3d84568203557",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ]
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@73ecc7d809300ed1c29e1078712c531ebddcb181",
+      "snapshotSha256": "8fe83b90dcc7569ae4c8297dd052c5200ad97a472a0bd8d2ee17faf9644a3f69",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/Functions/base64Encode.cpp",
+          "lineNumber": 26,
+          "issue": "The new argument description for base64Encode says the plaintext is \"to decode\". The function encodes. The generated user-facing docs will describe the wrong operation.",
+          "suggestion": "Change the description to say the plaintext column or constant to encode.",
+          "agentType": "CORRECTNESS",
+          "priority": "LOW",
+          "verifiedAnchor": "a1_4e5dec4ce0770a83d08ca85665fbb991",
+          "evidence": {
+            "version": 2,
+            "trigger": "Documentation generated from the registered FunctionDocumentation for base64Encode.",
+            "before": "The argument description was \"String column or constant.\", with no wrong verb.",
+            "after": "The argument description now says \"to decode\" for an encoding function.",
+            "fixPreserves": "Keeps the argument name, type and the other documentation fields unchanged.",
+            "references": [
+              {
+                "path": "src/Functions/base64Encode.cpp",
+                "side": "after",
+                "lineNumber": 26,
+                "sourceLineHash": "9d03f888f7618c35fec358cc63ed028e70c799f07515c80f637a5a7226eb6f6f"
+              }
+            ]
+          }
+        },
+        {
+          "filePath": "src/Functions/base64URLDecode.cpp",
+          "lineNumber": 27,
+          "issue": "The base64URLDecode argument description says the string is \"to encode\". The function decodes. The generated docs will mislead users about what the function does.",
+          "suggestion": "Change the description to say the string column or constant to decode.",
+          "agentType": "CORRECTNESS",
+          "priority": "LOW",
+          "verifiedAnchor": "a1_34de6efb085e321a383dfb6e77167c06",
+          "evidence": {
+            "version": 2,
+            "trigger": "Documentation generated from the registered FunctionDocumentation for base64URLDecode.",
+            "before": "The argument description was \"String column or constant. If the string is not a valid Base64-encoded value, an exception is thrown.\", with no wrong verb.",
+            "after": "The argument description now says \"to encode\" for a decoding function.",
+            "fixPreserves": "Keeps the argument name, type and the exception note unchanged.",
+            "references": [
+              {
+                "path": "src/Functions/base64URLDecode.cpp",
+                "side": "after",
+                "lineNumber": 27,
+                "sourceLineHash": "c7a428acc50c6e1951190850257b1bd02bcbacc518301b870a172acc37d59dcf"
+              }
+            ]
+          }
+        },
+        {
+          "filePath": "src/Functions/empty.cpp",
+          "lineNumber": 236,
+          "issue": "The new String-category docs for empty and notEmpty are built, but the shown registration calls still pass documentation_empty and documentation_not_empty. The string docs never reach the registry, so the change does nothing.",
+          "suggestion": "Check how the empty and notEmpty registrations use the new documentation. Either register the string documentation where it is meant to apply, or merge it into the existing documentation objects. Otherwise remove the unused variables.",
+          "agentType": "CORRECTNESS",
+          "priority": "LOW",
+          "verifiedAnchor": "a1_acbadd3f6bf092f9b5e196f5db8318ab",
+          "evidence": {
+            "version": 2,
+            "trigger": "Loading the function factory with the shown registration lines (239-240), which use documentation_not_empty and documentation_empty.",
+            "before": "Only the array/UUID documentation was built and registered.",
+            "after": "The documentation_*_string objects are constructed and then discarded, so the added documentation has no effect.",
+            "fixPreserves": "Keeps the existing registration of empty and notEmpty working, and makes the documentation that was written actually take effect.",
+            "references": [
+              {
+                "path": "src/Functions/empty.cpp",
+                "side": "after",
+                "lineNumber": 236,
+                "sourceLineHash": "ab7e5f0fda2dc4e3f8e3823edcee6632a06d4b4350a80f1db2dafa1cb8f415b6"
+              }
+            ]
+          }
+        }
+      ],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 63717,
+          "outputTokens": 1787,
+          "cachedInputTokens": 32427,
+          "cacheWriteTokens": 31284,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 30442,
+          "outputTokens": 368,
+          "cachedInputTokens": 2106,
+          "cacheWriteTokens": 28334,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 68901,
+          "outputTokens": 598,
+          "cachedInputTokens": 35244,
+          "cacheWriteTokens": 33651,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 33757,
+          "outputTokens": 1060,
+          "cachedInputTokens": 1076,
+          "cacheWriteTokens": 32679,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 32466,
+          "outputTokens": 1278,
+          "cachedInputTokens": 2106,
+          "cacheWriteTokens": 30358,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 48807,
+          "outputTokens": 328,
+          "cachedInputTokens": 25332,
+          "cacheWriteTokens": 23469,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "78cb2fb9ae5a7116338d927d7cc13100937b4cf76d1f898d9602e38a755cb048",
+          "status": "COMPLETE",
+          "promptSha256": "d7b27452f6d81ea2ab00b7aa7ca0f49c38c6a1a9fc6afcf3b39613e7ee6b362c",
+          "promptBytes": 69124,
+          "sessions": 2
+        },
+        {
+          "id": "0f4bdaa07579ba030959d978498ba32441436ca8bf8cb376c5d93405bc88d123",
+          "status": "COMPLETE",
+          "promptSha256": "471837385293fc2982fe2a476c28ffb379d58e2081530a55df04f0701d8147ed",
+          "promptBytes": 74088,
+          "sessions": 1
+        },
+        {
+          "id": "e939c5c2237b1ab169cb09a32890f2e918b14869a012e737e7a1b97ebe04945e",
+          "status": "COMPLETE",
+          "promptSha256": "3cf4f772818774b21488f7b5307b13d8c3f2bddf3b86829c749f244243533e61",
+          "promptBytes": 73066,
+          "sessions": 2
+        },
+        {
+          "id": "e202f8b2ec54eeb4f7c0fff5828cba6be0b50a81df3d31fa8051d5742968cdee",
+          "status": "COMPLETE",
+          "promptSha256": "2dabb9cd0bab38205a576c8068b70894dbbab01ec19f5791524729fd13869152",
+          "promptBytes": 54733,
+          "sessions": 1
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 4,
+        "completedGroups": 4,
+        "files": [
+          {
+            "path": "src/Functions/base64Decode.cpp",
+            "groupId": "78cb2fb9ae5a7116338d927d7cc13100937b4cf76d1f898d9602e38a755cb048",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/base64Encode.cpp",
+            "groupId": "78cb2fb9ae5a7116338d927d7cc13100937b4cf76d1f898d9602e38a755cb048",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/base64URLDecode.cpp",
+            "groupId": "78cb2fb9ae5a7116338d927d7cc13100937b4cf76d1f898d9602e38a755cb048",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/compareSubstrings.cpp",
+            "groupId": "78cb2fb9ae5a7116338d927d7cc13100937b4cf76d1f898d9602e38a755cb048",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/concat.cpp",
+            "groupId": "0f4bdaa07579ba030959d978498ba32441436ca8bf8cb376c5d93405bc88d123",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/concatWithSeparator.cpp",
+            "groupId": "0f4bdaa07579ba030959d978498ba32441436ca8bf8cb376c5d93405bc88d123",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/convertCharset.cpp",
+            "groupId": "0f4bdaa07579ba030959d978498ba32441436ca8bf8cb376c5d93405bc88d123",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/decodeHTMLComponent.cpp",
+            "groupId": "e939c5c2237b1ab169cb09a32890f2e918b14869a012e737e7a1b97ebe04945e",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/decodeXMLComponent.cpp",
+            "groupId": "e939c5c2237b1ab169cb09a32890f2e918b14869a012e737e7a1b97ebe04945e",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/empty.cpp",
+            "groupId": "e939c5c2237b1ab169cb09a32890f2e918b14869a012e737e7a1b97ebe04945e",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/encodeXMLComponent.cpp",
+            "groupId": "e939c5c2237b1ab169cb09a32890f2e918b14869a012e737e7a1b97ebe04945e",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/endsWith.cpp",
+            "groupId": "e939c5c2237b1ab169cb09a32890f2e918b14869a012e737e7a1b97ebe04945e",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/endsWithUTF8.cpp",
+            "groupId": "e939c5c2237b1ab169cb09a32890f2e918b14869a012e737e7a1b97ebe04945e",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/extractTextFromHTML.cpp",
+            "groupId": "e202f8b2ec54eeb4f7c0fff5828cba6be0b50a81df3d31fa8051d5742968cdee",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "tests/queries/0_stateless/02415_all_new_functions_must_be_documented.reference",
+            "groupId": "0f4bdaa07579ba030959d978498ba32441436ca8bf8cb376c5d93405bc88d123",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "tests/queries/0_stateless/02415_all_new_functions_must_have_version_information.reference",
+            "groupId": "e202f8b2ec54eeb4f7c0fff5828cba6be0b50a81df3d31fa8051d5742968cdee",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "src/Functions/base64Decode.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/Functions/base64Encode.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/Functions/base64URLDecode.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/Functions/compareSubstrings.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "6f1e73b8ffcf4c343fa29deb59da8b68c90c9b237259c2a76efc9796c7d16e3b",
+          "promptBytes": 810,
+          "candidatePromptBytes": 810
+        },
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "src/Functions/concat.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/Functions/concatWithSeparator.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/Functions/convertCharset.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "tests/queries/0_stateless/02415_all_new_functions_must_be_documented.reference",
+              "packIds": [],
+              "packVersions": [],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0,
+              "fallback": "UNKNOWN_FILE_TYPE"
+            }
+          ],
+          "hash": "9e2da2459f13723c6cebbf0993b5a857d856be874b769c5233a18ebb819b5c62",
+          "promptBytes": 772,
+          "candidatePromptBytes": 772
+        },
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "src/Functions/decodeHTMLComponent.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/Functions/decodeXMLComponent.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/Functions/empty.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/Functions/encodeXMLComponent.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/Functions/endsWith.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/Functions/endsWithUTF8.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "0320cbdea56d17ccd6976cb6ee1e1beda8948a6d68b9cb099585b474a97c648a",
+          "promptBytes": 876,
+          "candidatePromptBytes": 876
+        },
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "src/Functions/extractTextFromHTML.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "tests/queries/0_stateless/02415_all_new_functions_must_have_version_information.reference",
+              "packIds": [],
+              "packVersions": [],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0,
+              "fallback": "UNKNOWN_FILE_TYPE"
+            }
+          ],
+          "hash": "bcd186fde37ce938358cec536e9b2fb64241184a4ef838c918d003ed4f41c6fb",
+          "promptBytes": 710,
+          "candidatePromptBytes": 710
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "78cb2fb9ae5a7116338d927d7cc13100937b4cf76d1f898d9602e38a755cb048",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 2,
+          "confirmed": 2,
+          "rejected": 0,
+          "unverifiable": 0
+        },
+        {
+          "groupId": "0f4bdaa07579ba030959d978498ba32441436ca8bf8cb376c5d93405bc88d123",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        },
+        {
+          "groupId": "e939c5c2237b1ab169cb09a32890f2e918b14869a012e737e7a1b97ebe04945e",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 1,
+          "confirmed": 1,
+          "rejected": 0,
+          "unverifiable": 0
+        },
+        {
+          "groupId": "e202f8b2ec54eeb4f7c0fff5828cba6be0b50a81df3d31fa8051d5742968cdee",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ]
+    },
+    {
+      "caseId": "mudler__LocalAI@e466450c007539a2b1e4d2951c6756ff004a2b52",
+      "snapshotSha256": "40f9af883cca35e97fc898c644336a8cca3f60f94a157726ba473f72f33c1f73",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "core/http/endpoints/openai/completion.go",
+          "lineNumber": 183,
+          "issue": "The diff removes `totalTokenUsage.Prompt += ...` and `totalTokenUsage.Completion += ...` and adds only the timing sums. For any non-streaming /v1/completions request, the usage in the response now reports 0 prompt, completion and total tokens.",
+          "suggestion": "Restore the accumulation of Prompt and Completion into totalTokenUsage in the loop. Keep the new timing accumulation next to it, as edit.go does.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_101f9ea25fa1096353df9b0a8ac7be86",
+          "evidence": {
+            "version": 2,
+            "trigger": "A non-streaming completion request. The per-prompt loop sums `tokenUsage` into `totalTokenUsage`, which then feeds the `usage` struct. edit.go still keeps its Prompt and Completion sums.",
+            "before": "totalTokenUsage.Prompt and Completion were summed from each ComputeChoices result, so usage held real token counts.",
+            "after": "Only the timing fields are summed. Prompt and Completion stay 0, so the response usage shows PromptTokens=0, CompletionTokens=0 and TotalTokens=0.",
+            "fixPreserves": "Usage still reports the summed prompt and completion tokens, and the opt-in timing fields still work.",
+            "references": [
+              {
+                "path": "core/http/endpoints/openai/completion.go",
+                "side": "before",
+                "lineNumber": 173,
+                "sourceLineHash": "3a407e202fd0656b27389ba7b3a6dcd507b5a1570a206ee0b5812241e8951a50"
+              }
+            ]
+          }
+        }
+      ],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 49784,
+          "outputTokens": 547,
+          "cachedInputTokens": 25711,
+          "cacheWriteTokens": 24067,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 59982,
+          "outputTokens": 525,
+          "cachedInputTokens": 30821,
+          "cacheWriteTokens": 29155,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 59269,
+          "outputTokens": 1431,
+          "cachedInputTokens": 30285,
+          "cacheWriteTokens": 28978,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 56430,
+          "outputTokens": 750,
+          "cachedInputTokens": 30090,
+          "cacheWriteTokens": 26334,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 45565,
+          "outputTokens": 302,
+          "cachedInputTokens": 23724,
+          "cacheWriteTokens": 21835,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "15dde68468c4dc50ce9a08d6788d044de50dd6588ae7d73e38f16b254a04c276",
+          "status": "COMPLETE",
+          "promptSha256": "3a80546564f89d3a3efa3b10a0dcf162ae43db2736f0437578421afccd48d216",
+          "promptBytes": 52107,
+          "sessions": 1
+        },
+        {
+          "id": "8c96fbeaa29206593b0f68b5222609663185b0438c3fa858546c899647d2ac1b",
+          "status": "COMPLETE",
+          "promptSha256": "7c0dd8e3012caeed220b4488977d5e4302e4b607250b99507d7fa90a4059c741",
+          "promptBytes": 61724,
+          "sessions": 1
+        },
+        {
+          "id": "136d432f5779e0734217d4c60479fae3fb4db36b04a302e63156ac682ab41869",
+          "status": "COMPLETE",
+          "promptSha256": "558cd55c47c3d73942b6182055c0fdfa35455528f7f74156eec707be44952b6c",
+          "promptBytes": 60261,
+          "sessions": 2
+        },
+        {
+          "id": "8647ad781fc1c164c7366a6454998bdd859177156c74f041233fe1d56d62fa3b",
+          "status": "COMPLETE",
+          "promptSha256": "f284f3863c89b1c7cbcc8feee7a6c3172ba289473d3329c2a667acdf558caa1a",
+          "promptBytes": 47573,
+          "sessions": 1
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 4,
+        "completedGroups": 4,
+        "files": [
+          {
+            "path": "backend/backend.proto",
+            "groupId": "15dde68468c4dc50ce9a08d6788d044de50dd6588ae7d73e38f16b254a04c276",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "backend/cpp/llama/grpc-server.cpp",
+            "groupId": "15dde68468c4dc50ce9a08d6788d044de50dd6588ae7d73e38f16b254a04c276",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/backend/llm.go",
+            "groupId": "15dde68468c4dc50ce9a08d6788d044de50dd6588ae7d73e38f16b254a04c276",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/cli/run.go",
+            "groupId": "15dde68468c4dc50ce9a08d6788d044de50dd6588ae7d73e38f16b254a04c276",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/config/application_config.go",
+            "groupId": "8647ad781fc1c164c7366a6454998bdd859177156c74f041233fe1d56d62fa3b",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/jina/rerank.go",
+            "groupId": "8647ad781fc1c164c7366a6454998bdd859177156c74f041233fe1d56d62fa3b",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/localai/tts.go",
+            "groupId": "15dde68468c4dc50ce9a08d6788d044de50dd6588ae7d73e38f16b254a04c276",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/localai/vad.go",
+            "groupId": "15dde68468c4dc50ce9a08d6788d044de50dd6588ae7d73e38f16b254a04c276",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/openai/assistant.go",
+            "groupId": "8c96fbeaa29206593b0f68b5222609663185b0438c3fa858546c899647d2ac1b",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/openai/chat.go",
+            "groupId": "8c96fbeaa29206593b0f68b5222609663185b0438c3fa858546c899647d2ac1b",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/openai/completion.go",
+            "groupId": "136d432f5779e0734217d4c60479fae3fb4db36b04a302e63156ac682ab41869",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/openai/edit.go",
+            "groupId": "136d432f5779e0734217d4c60479fae3fb4db36b04a302e63156ac682ab41869",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/openai/embeddings.go",
+            "groupId": "8c96fbeaa29206593b0f68b5222609663185b0438c3fa858546c899647d2ac1b",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/openai/files.go",
+            "groupId": "136d432f5779e0734217d4c60479fae3fb4db36b04a302e63156ac682ab41869",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/openai/image.go",
+            "groupId": "136d432f5779e0734217d4c60479fae3fb4db36b04a302e63156ac682ab41869",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/openai/inference.go",
+            "groupId": "136d432f5779e0734217d4c60479fae3fb4db36b04a302e63156ac682ab41869",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/openai/list.go",
+            "groupId": "136d432f5779e0734217d4c60479fae3fb4db36b04a302e63156ac682ab41869",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/openai/transcription.go",
+            "groupId": "8647ad781fc1c164c7366a6454998bdd859177156c74f041233fe1d56d62fa3b",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/routes/openai.go",
+            "groupId": "8647ad781fc1c164c7366a6454998bdd859177156c74f041233fe1d56d62fa3b",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/schema/openai.go",
+            "groupId": "8647ad781fc1c164c7366a6454998bdd859177156c74f041233fe1d56d62fa3b",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "backend/backend.proto",
+              "packIds": [
+                "protobuf"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "backend/cpp/llama/grpc-server.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/backend/llm.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/cli/run.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/endpoints/localai/tts.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/endpoints/localai/vad.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "d07a5eef51fea22e90e6fd37fb53de9b8b0c8bb5fdfa4565edd9bc29a82679c0",
+          "promptBytes": 1843,
+          "candidatePromptBytes": 1843
+        },
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "core/http/endpoints/openai/assistant.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/endpoints/openai/chat.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/endpoints/openai/embeddings.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "f11b3857f1d97aa8cd55a18c170e15236c8a4896a68938c15763f0f90d0ab8c2",
+          "promptBytes": 908,
+          "candidatePromptBytes": 908
+        },
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "core/http/endpoints/openai/completion.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/endpoints/openai/edit.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/endpoints/openai/files.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/endpoints/openai/image.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/endpoints/openai/inference.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/endpoints/openai/list.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "e8d88d5007e7b79dfab8497a6a7d770fea11bfbf6138b2301e4fdd7001083107",
+          "promptBytes": 1021,
+          "candidatePromptBytes": 1021
+        },
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "core/config/application_config.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/endpoints/jina/rerank.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/endpoints/openai/transcription.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/routes/openai.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/schema/openai.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "3076b479111c959e9ff0d0d9ff7c73f8bb30519ec946143c0a5f7e322164671b",
+          "promptBytes": 958,
+          "candidatePromptBytes": 958
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "15dde68468c4dc50ce9a08d6788d044de50dd6588ae7d73e38f16b254a04c276",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        },
+        {
+          "groupId": "8c96fbeaa29206593b0f68b5222609663185b0438c3fa858546c899647d2ac1b",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        },
+        {
+          "groupId": "136d432f5779e0734217d4c60479fae3fb4db36b04a302e63156ac682ab41869",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 1,
+          "confirmed": 1,
+          "rejected": 0,
+          "unverifiable": 0
+        },
+        {
+          "groupId": "8647ad781fc1c164c7366a6454998bdd859177156c74f041233fe1d56d62fa3b",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ]
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+      "snapshotSha256": "af8cb3cd893547c31d42d54aa18267bb9b45c53f460a9fd2a62d4c0e552d1cdc",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+          "lineNumber": 84,
+          "issue": "A tool call that gives only text and targetLanguage now gets null back. The schema marks sourceLanguage optional with default zh, but nothing applies that default. A missing field deserializes to null, so the new guard returns null and no translation happens.",
+          "suggestion": "Apply the documented default when sourceLanguage is blank or null, for example by normalizing it to zh before validating. Alternatively, add a canonical-constructor default. Keep rejecting a blank text or targetLanguage.",
+          "agentType": "BUG",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_cbabdcd966fdca0e78af9facaa8d0ca6",
+          "evidence": {
+            "version": 2,
+            "trigger": "The LLM calls the tool with text and targetLanguage but omits sourceLanguage. The field is declared required=false and described as default zh. The record is deserialized by Jackson, so the missing field is null.",
+            "before": "sourceLanguage was hardcoded to zh, so the request was translated.",
+            "after": "The new hasText(sourceLanguage) check fails and apply returns null without calling the API, so the call silently fails.",
+            "fixPreserves": "Preserves the documented default of zh for an omitted sourceLanguage, and still returns null for a missing text or targetLanguage.",
+            "references": [
+              {
+                "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+                "side": "after",
+                "lineNumber": 84,
+                "sourceLineHash": "f543bdc1d72a665ea186c24460969888565e03ca7992d0d12151e6acbc5afa78"
+              }
+            ]
+          },
+          "confidence": "POSSIBLE",
+          "uncertainty": "The new guard does reject a null sourceLanguage, and the old code hardcoded zh. But the Request record also has a single-arg constructor annotated with @JsonProperty. Which constructor Jackson uses for a tool call with text and targetLanguage depends on the Jackson version and its creator detection, and that isn't shown. If the canonical constructor is used, sourceLanguage is null and apply returns null. Otherwise the defaults apply. The supplied source can't settle this."
+        }
+      ],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 62711,
+          "outputTokens": 1711,
+          "cachedInputTokens": 31883,
+          "cacheWriteTokens": 30822,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 29385,
+          "outputTokens": 1085,
+          "cachedInputTokens": 2106,
+          "cacheWriteTokens": 27277,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "d1682950a01d96ddef4e6117475d201812180e17b209f3343676839e6566112b",
+          "status": "COMPLETE",
+          "promptSha256": "4afa12d5d8fe005f1a306c2f8de47f87b5a4ecf519821220c740d5683fc0ba20",
+          "promptBytes": 66706,
+          "sessions": 2
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/pom.xml",
+            "groupId": "d1682950a01d96ddef4e6117475d201812180e17b209f3343676839e6566112b",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateAutoConfiguration.java",
+            "groupId": "d1682950a01d96ddef4e6117475d201812180e17b209f3343676839e6566112b",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateProperties.java",
+            "groupId": "d1682950a01d96ddef4e6117475d201812180e17b209f3343676839e6566112b",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+            "groupId": "d1682950a01d96ddef4e6117475d201812180e17b209f3343676839e6566112b",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/pom.xml",
+              "packIds": [
+                "manifests"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateAutoConfiguration.java",
+              "packIds": [
+                "java"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateProperties.java",
+              "packIds": [
+                "java"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+              "packIds": [
+                "java"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "f0f942535f8aa1859173702891f0a0efd955484ae3169bb3329ad16bb8baf45f",
+          "promptBytes": 1685,
+          "candidatePromptBytes": 1685
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "d1682950a01d96ddef4e6117475d201812180e17b209f3343676839e6566112b",
+          "version": 1,
+          "status": "PARTIAL",
+          "candidates": 1,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 1
+        }
+      ]
+    },
+    {
+      "caseId": "mrdoob__three.js@b55b9e97f6d0f5829e4d8fc364949e72b0d9e98c",
+      "snapshotSha256": "f7d306b398cf294c64879376ae0596cca0d787d53b7bb2a01215dafb8dbd4cde",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/renderers/webgpu/nodes/WGSLNodeBuilder.js",
+          "lineNumber": 1903,
+          "issue": "Compute nodes created with a 1- or 2-element workgroupSize, such as compute(node, 1024, [64]) or [8, 8], now throw during shader build. The old code joined the array into @workgroup_size and accepted 1–3 elements. The ComputeNode docs still describe the parameter as Array<number>.",
+          "suggestion": "Don't reject shorter arrays. Pad missing entries with 1 before generating the shader, for example [x, y=1, z=1], and reject only arrays with more than 3 entries or invalid values. Alternatively, normalize the size in ComputeNode so the backend always receives 3 elements.",
+          "agentType": "BUG",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_c1f598256f009958e85eb023da92d6ba",
+          "evidence": {
+            "version": 2,
+            "trigger": "A user calls compute(node, count, [64]) or [8, 8]. ComputeNode.updateDispatchCount already handles arrays of any length, and the old backend accepted 1–3 elements.",
+            "before": "The array was joined into the @workgroup_size attribute, so 1–3 elements built a valid shader.",
+            "after": "Any array whose length is not 3 throws 'workgroupSize must have 3 elements', so the shader build fails.",
+            "fixPreserves": "Existing 1D and 2D workgroup sizes keep working. The dispatch count math and the 3-value @workgroup_size output stay consistent.",
+            "references": [
+              {
+                "path": "src/renderers/webgpu/nodes/WGSLNodeBuilder.js",
+                "side": "after",
+                "lineNumber": 1903,
+                "sourceLineHash": "dcd7899b548655fec3ddfbb5e52dd16880bd4204d4620f84698d8359090265c5"
+              }
+            ]
+          }
+        }
+      ],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 81913,
+          "outputTokens": 2289,
+          "cachedInputTokens": 41202,
+          "cacheWriteTokens": 40705,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 39010,
+          "outputTokens": 621,
+          "cachedInputTokens": 2106,
+          "cacheWriteTokens": 36902,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "b10893faf62261634742edf114e26a803df5d84fe7711b0ed2bcaff16c21ee5c",
+          "status": "COMPLETE",
+          "promptSha256": "be7c4effe5b8007a46abab55b062fdea4ce6a64eb67cfabc7d0ccf980bad0cec",
+          "promptBytes": 77933,
+          "sessions": 2
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "src/nodes/gpgpu/ComputeNode.js",
+            "groupId": "b10893faf62261634742edf114e26a803df5d84fe7711b0ed2bcaff16c21ee5c",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/renderers/common/Renderer.js",
+            "groupId": "b10893faf62261634742edf114e26a803df5d84fe7711b0ed2bcaff16c21ee5c",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/renderers/webgpu/WebGPUBackend.js",
+            "groupId": "b10893faf62261634742edf114e26a803df5d84fe7711b0ed2bcaff16c21ee5c",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/renderers/webgpu/nodes/WGSLNodeBuilder.js",
+            "groupId": "b10893faf62261634742edf114e26a803df5d84fe7711b0ed2bcaff16c21ee5c",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "src/nodes/gpgpu/ComputeNode.js",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/renderers/common/Renderer.js",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/renderers/webgpu/WebGPUBackend.js",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/renderers/webgpu/nodes/WGSLNodeBuilder.js",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "c47eb4e8d9f807d3237e4b287d9d1712438a11b289d9ffd4695510be177aeacf",
+          "promptBytes": 813,
+          "candidatePromptBytes": 813
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "b10893faf62261634742edf114e26a803df5d84fe7711b0ed2bcaff16c21ee5c",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 1,
+          "confirmed": 1,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ]
+    },
+    {
+      "caseId": "filamentphp__filament@77874d0c3782a257101c3fb578144a6950f3dc9c",
+      "snapshotSha256": "7c83328e5880fc078209794da747ce2b6804635db37a4b9f309da044a407d321",
+      "status": "STARTED",
+      "findings": [],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 31836,
+          "outputTokens": 1892,
+          "cachedInputTokens": 16336,
+          "cacheWriteTokens": 15494,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "9400c0a6689397bf6ea4c8540121e1bb762b7fc5fa0e1ddb9a2b4a9099bf9be7",
+          "status": "STARTED",
+          "promptSha256": "7daa22fce9034e621c3b084aaf4f2d403e51c3628deb85c6beeede1e6554dc1e",
+          "promptBytes": 36149,
+          "sessions": 2
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "IN_PROGRESS",
+        "totalGroups": 1,
+        "completedGroups": 0,
+        "files": [
+          {
+            "path": "packages/actions/src/Exports/Jobs/PrepareCsvExport.php",
+            "groupId": "9400c0a6689397bf6ea4c8540121e1bb762b7fc5fa0e1ddb9a2b4a9099bf9be7",
+            "status": "PENDING"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "packages/actions/src/Exports/Jobs/PrepareCsvExport.php",
+              "packIds": [
+                "php"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "e6186952774e712b3a026817c8f049dc736898b2cb4c0a46dbfaa576eea3a809",
+          "promptBytes": 730,
+          "candidatePromptBytes": 730
+        }
+      ]
+    }
+  ],
+  "qualityEligible": false,
+  "continuationNote": "Prior receipts reused without replay; different orchestration cohorts remain ineligible for controlled quality claims.",
+  "status": "RUNNING",
+  "planLimitSnapshots": [
+    {
+      "observedAt": "2026-11-14T00:23:52.540Z",
+      "monitoring": "CLI_REPORTED_LIMITS",
+      "remainingAllowance": null,
+      "exhausted": false
+    },
+    {
+      "observedAt": "2026-11-14T00:23:57.467Z",
+      "monitoring": "CLI_REPORTED_LIMITS",
+      "remainingAllowance": null,
+      "exhausted": false
+    },
+    {
+      "observedAt": "2026-11-14T00:24:14.167Z",
+      "monitoring": "CLI_REPORTED_LIMITS",
+      "remainingAllowance": null,
+      "exhausted": false
+    },
+    {
+      "observedAt": "2026-11-14T00:24:21.943Z",
+      "monitoring": "CLI_REPORTED_LIMITS",
+      "remainingAllowance": null,
+      "exhausted": false
+    },
+    {
+      "observedAt": "2026-11-14T00:24:45.856Z",
+      "monitoring": "CLI_REPORTED_LIMITS",
+      "remainingAllowance": null,
+      "exhausted": false
+    },
+    {
+      "observedAt": "2026-11-14T00:24:51.619Z",
+      "monitoring": "CLI_REPORTED_LIMITS",
+      "remainingAllowance": null,
+      "exhausted": false
+    },
+    {
+      "observedAt": "2026-11-14T00:24:59.466Z",
+      "monitoring": "CLI_REPORTED_LIMITS",
+      "remainingAllowance": null,
+      "exhausted": false
+    },
+    {
+      "observedAt": "2026-11-14T00:25:08.585Z",
+      "monitoring": "CLI_REPORTED_LIMITS",
+      "remainingAllowance": null,
+      "exhausted": false
+    },
+    {
+      "observedAt": "2026-11-14T00:25:29.510Z",
+      "monitoring": "CLI_REPORTED_LIMITS",
+      "remainingAllowance": null,
+      "exhausted": false
+    },
+    {
+      "observedAt": "2026-11-14T00:25:36.028Z",
+      "monitoring": "CLI_REPORTED_LIMITS",
+      "remainingAllowance": null,
+      "exhausted": false
+    },
+    {
+      "observedAt": "2026-11-14T00:26:02.608Z",
+      "monitoring": "CLI_REPORTED_LIMITS",
+      "remainingAllowance": null,
+      "exhausted": false
+    },
+    {
+      "observedAt": "2026-11-14T00:26:28.998Z",
+      "monitoring": "CLI_REPORTED_LIMITS",
+      "remainingAllowance": null,
+      "exhausted": false
+    }
+  ]
+}
