@@ -22,5 +22,5 @@ REMEDIATION POSTCONDITIONS:
 
 /** Security patterns real reviews missed; a changed line introducing one is reportable from its own semantics. */
 export const REVIEW_SECURITY_CHECKS = `
-OFTEN-MISSED SECURITY DEFECTS: secrets or personal data logged or returned; untrusted data built into SQL, shell, paths or templates; path checks without normalization or "\\" handling; authorizing one tenant or resource but using another; reused one-time nonces or codes; origin checks against the wrong object, such as a proxy or pool instead of the request URL (also report the wrong "same" result keeping credentials on a redirect); wrapping unsigned subtraction or unchecked length sums; predictable randomness for security. Trust-boundary input is attacker-controlled, so a changed line introducing one is reportable without the full caller chain.
+OFTEN-MISSED SECURITY DEFECTS: secrets or personal data logged or returned; untrusted data built into SQL, shell, paths or templates; path checks without normalization or "\\" handling; authorizing one tenant or resource but using another; reused one-time nonces or codes; wrapping unsigned subtraction or unchecked length sums; predictable randomness for security. Trust-boundary input is attacker-controlled, so a changed line introducing one is reportable without the full caller chain.
 `;
