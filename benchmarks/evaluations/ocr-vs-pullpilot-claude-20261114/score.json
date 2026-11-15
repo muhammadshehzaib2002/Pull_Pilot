@@ -3,13 +3,13 @@
   "method": "Location match: same file, line within the reference range ±3. Model-free proxy, not a semantic judgment.",
   "model": "claude-sonnet-5-5",
   "plannedPRs": {
-    "pullPilot": 22,
+    "pullPilot": 24,
     "ocr": 106
   },
   "completedPRs": {
-    "pullPilot": 21,
-    "ocr": 26,
-    "both": 21
+    "pullPilot": 23,
+    "ocr": 28,
+    "both": 23
   },
   "failed": {
     "pullPilot": [
@@ -22,17 +22,17 @@
     "ocr": []
   },
   "pullPilot": {
-    "reviews": 21,
-    "silentReviews": 10,
+    "reviews": 23,
+    "silentReviews": 12,
     "findings": 15,
     "findingsLocatingAReference": 14,
     "all": {
       "found": 15,
-      "total": 165
+      "total": 178
     },
     "defects": {
       "found": 10,
-      "total": 83
+      "total": 87
     },
     "humanDefects": {
       "found": 1,
@@ -43,17 +43,17 @@
       "total": 3
     },
     "confirmedOnly": {
-      "reviews": 21,
-      "silentReviews": 12,
+      "reviews": 23,
+      "silentReviews": 14,
       "findings": 12,
       "findingsLocatingAReference": 11,
       "all": {
         "found": 11,
-        "total": 165
+        "total": 178
       },
       "defects": {
         "found": 6,
-        "total": 83
+        "total": 87
       },
       "humanDefects": {
         "found": 1,
@@ -65,22 +65,22 @@
       }
     },
     "tokensOnCommonPRs": {
-      "inputTokens": 2208175,
-      "outputTokens": 43454
+      "inputTokens": 2375026,
+      "outputTokens": 45203
     }
   },
   "ocr": {
-    "reviews": 21,
-    "silentReviews": 3,
+    "reviews": 23,
+    "silentReviews": 5,
     "findings": 43,
     "findingsLocatingAReference": 26,
     "all": {
       "found": 30,
-      "total": 165
+      "total": 178
     },
     "defects": {
       "found": 20,
-      "total": 83
+      "total": 87
     },
     "humanDefects": {
       "found": 4,
@@ -91,10 +91,10 @@
       "total": 3
     },
     "tokensOnCommonPRs": {
-      "inputTokens": 820531,
-      "outputTokens": 25081
+      "inputTokens": 894552,
+      "outputTokens": 26609
     },
-    "flaggedToolCalls": 20
+    "flaggedToolCalls": 22
   },
   "referencesLocated": {
     "both": 10,

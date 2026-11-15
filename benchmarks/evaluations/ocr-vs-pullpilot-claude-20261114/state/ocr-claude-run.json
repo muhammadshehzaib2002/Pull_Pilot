@@ -1835,7 +1835,155 @@
         }
       ],
       "seconds": 29
+    },
+    {
+      "caseId": "appwrite__appwrite@710b8bda565c411ecb23e8b670d0ba7f45d2b3f3",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "app/controllers/general.php",
+          "lineNumber": 812,
+          "severity": "High",
+          "issue": "The router bypass now compares the request host only with _APP_CONSOLE_DOMAIN when that variable is set. Requests to _APP_DOMAIN (the API endpoint) no longer match, so they go through the custom-domain router and can be treated as unknown or custom domains. _APP_CONSOLE_DOMAIN is not defined in any env or compose file, and nothing else in the repo sets it. Any deployment that sets it for VCS comment links will break API routing."
+        },
+        {
+          "filePath": "src/Executor/Executor.php",
+          "lineNumber": 203,
+          "severity": "Medium",
+          "issue": "The default Host header sent to the executor is now the console domain instead of _APP_DOMAIN. The executor and runtime use this host to reach the Appwrite API. If the console domain differs from the API domain, requests are misrouted."
+        },
+        {
+          "filePath": "app/controllers/general.php",
+          "lineNumber": 861,
+          "severity": "Medium",
+          "issue": "$envDomain is used to derive the main domain for cookie and CORS or platform host handling. It now follows the console domain, which changes the behavior for API hosts that use _APP_DOMAIN."
+        },
+        {
+          "filePath": "src/Appwrite/Platform/Modules/Proxy/Http/Rules/API/Create.php",
+          "lineNumber": 79,
+          "severity": "Medium",
+          "issue": "Only the console domain is added to the denied domains. If _APP_CONSOLE_DOMAIN is set, _APP_DOMAIN is no longer blocked, so users can create proxy rules for the main API domain. The same applies to the Function, Site and Redirect Create.php files."
+        },
+        {
+          "filePath": "app/controllers/api/console.php",
+          "lineNumber": 47,
+          "severity": "Medium",
+          "issue": "The `isDomainValid` result for the console variables now reflects the console domain rather than _APP_DOMAIN. The same expression is duplicated, and this changes the meaning of the existing flag."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 14,
+        "reviewed_files": 14,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 40599,
+          "outputTokens": 1133,
+          "cachedInputTokens": 32764,
+          "cacheWriteTokens": 7827,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD | head -400"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -rn \"_APP_CONSOLE_DOMAIN\" --include=* . -I 2>/dev/null | grep -v \"^./vendor\" | grep -v \"getEnv\" | head"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 280,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "grep -rn \"_APP_CONSOLE_DOMAIN\" --include=* . -I 2>/dev/null | grep -v \"^./vendor\" | grep -v \"getEnv\" | head"
+        }
+      ],
+      "seconds": 304
+    },
+    {
+      "caseId": "vllm-project__vllm@075f1b5b8015e343f25b45d36ccff571cb39739b",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "vllm/v1/core/kv_cache_manager.py",
+          "lineNumber": 425,
+          "severity": "Medium",
+          "issue": "`_untouch` puts blocks back with `free_block_queue.append`. That puts them at the tail of the LRU free queue, not where they were before `_touch` removed them. When allocation fails, the cached prefix blocks end up as the most recently used, so eviction order changes. Also, `_touch` only removes blocks whose ref_cnt was 0 from the queue, but `_untouch` re-appends any block that reaches 0, so the two aren't symmetric. Restore the original order, or free the blocks in reverse order, as `free` does."
+        },
+        {
+          "filePath": "vllm/v1/core/kv_cache_manager.py",
+          "lineNumber": 70,
+          "severity": "Medium",
+          "issue": "`req_to_blocks` is now a `defaultdict`. When `allocate_slots` returns None for a waiting request, `self.req_to_blocks[request.request_id]` has already created an empty entry. That entry is never cleaned up if the request is aborted or never scheduled. Any later `req_to_blocks[...]` lookup on an unknown request ID also creates an entry silently instead of raising KeyError."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 3,
+        "reviewed_files": 2,
+        "skipped_files": 1
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 40902,
+          "outputTokens": 1220,
+          "cachedInputTokens": 32422,
+          "cacheWriteTokens": 8472,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule vllm/v1/core/kv_cache_manager.py vllm/v1/core/scheduler.py; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- vllm/v1/core"
+        },
+        {
+          "name": "Bash",
+          "input": "sed -n 170,195p vllm/v1/core/kv_cache_manager.py"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 22,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "sed -n 170,195p vllm/v1/core/kv_cache_manager.py"
+        }
+      ],
+      "seconds": 31
     }
   ],
-  "finishedAt": "2026-11-15T19:42:31.294Z"
+  "finishedAt": "2026-11-15T20:18:42.607Z"
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "08cd21e3-8f31-4672-98ac-460a577a059e",
+  "id": "5a98c2d8-efb2-49af-870f-ac0c05f86a6d",
   "cohort": {
     "workflow": "CLAUDE_CODE_PLAN_DELEGATED_FIXED_CONTEXT",
     "mode": "live",
@@ -53,7 +53,7 @@
     },
     "reviewInputsSha256": "ebf944852a94eb552848986c31a854aeb5a7495af2becc9ffc2b7e4f25df749b",
     "lockfileSha256": "c48330a4dce95403d9702478cb8f2cf4bfb6734fbce8579897396f0aa7abde49",
-    "maxCases": 22,
+    "maxCases": 24,
     "maxSessions": 1000,
     "authentication": "claude.ai",
     "apiKeyFallback": false,
@@ -61,14 +61,14 @@
     "keepPossibleFindings": true,
     "verificationSchemaSha256": "ea021cc6d109dda43b38d8c7c90b4925c205c27ed777610d2815b8986253d043",
     "continuationOf": {
-      "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
-      "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
-      "artifactSha256": "170520a5572110bcf602e907d4ad85a711ce0a61be837a0f2071ac0fac483ecf"
+      "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+      "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
+      "artifactSha256": "4fcc3dafd8c716f320713f4b445527fb01cf75f494bd5d4313c364f54f258a87"
     },
     "cliVersion": "2.1.322 (Claude Code)"
   },
-  "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
-  "startedAt": "2026-11-15T19:42:33.050Z",
+  "cohortHash": "b8a1a523d451206d7d26b844fef1d8b29d7acbc0abe002e2a8b60dd0c77f0d84",
+  "startedAt": "2026-11-15T20:18:44.805Z",
   "planned": [
     {
       "caseId": "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
@@ -157,9 +157,17 @@
     {
       "caseId": "infiniflow__ragflow@a63caa1087852ada98964678be26b7c4d8363af6",
       "snapshotSha256": "b936d56ebbf6ad20150bf4b1af421a740e61add117e0143ed20a7188012f30e2"
+    },
+    {
+      "caseId": "juspay__hyperswitch@59ec03ceef191dcada50380ec20cd843b80a87b6",
+      "snapshotSha256": "ac8f605492bd940e14f0b449d03134b4e33bee5d2e55c40f748f235707b711b2"
+    },
+    {
+      "caseId": "PowerShell__PowerShell@ec952ce3b70c87885ed756ffca2bec128f07c51b",
+      "snapshotSha256": "0b4e9e2e2ec0d811e342c102566020e1c86d7b47e23a2217c6523d7ccff64221"
     }
   ],
-  "sessionsStarted": 51,
+  "sessionsStarted": 53,
   "results": [
     {
       "caseId": "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
@@ -272,8 +280,8 @@
         }
       ],
       "reusedFrom": {
-        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
-        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+        "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
         "originalStatus": "COMPLETE"
       }
     },
@@ -352,8 +360,8 @@
         }
       ],
       "reusedFrom": {
-        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
-        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+        "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
         "originalStatus": "COMPLETE"
       }
     },
@@ -884,8 +892,8 @@
         }
       ],
       "reusedFrom": {
-        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
-        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+        "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
         "originalStatus": "COMPLETE"
       }
     },
@@ -1468,8 +1476,8 @@
         }
       ],
       "reusedFrom": {
-        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
-        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+        "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
         "originalStatus": "COMPLETE"
       }
     },
@@ -1635,8 +1643,8 @@
         }
       ],
       "reusedFrom": {
-        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
-        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+        "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
         "originalStatus": "COMPLETE"
       }
     },
@@ -1802,8 +1810,8 @@
         }
       ],
       "reusedFrom": {
-        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
-        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+        "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
         "originalStatus": "COMPLETE"
       }
     },
@@ -1918,8 +1926,8 @@
         }
       ],
       "reusedFrom": {
-        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
-        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+        "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
         "originalStatus": "COMPLETE"
       }
     },
@@ -1998,8 +2006,8 @@
         }
       ],
       "reusedFrom": {
-        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
-        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+        "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
         "originalStatus": "COMPLETE"
       }
     },
@@ -2146,8 +2154,8 @@
         }
       ],
       "reusedFrom": {
-        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
-        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+        "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
         "originalStatus": "COMPLETE"
       }
     },
@@ -2425,8 +2433,8 @@
         }
       ],
       "reusedFrom": {
-        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
-        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+        "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
         "originalStatus": "COMPLETE"
       }
     },
@@ -2645,8 +2653,8 @@
         }
       ],
       "reusedFrom": {
-        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
-        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+        "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
         "originalStatus": "COMPLETE"
       }
     },
@@ -2844,8 +2852,8 @@
         }
       ],
       "reusedFrom": {
-        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
-        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+        "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
         "originalStatus": "COMPLETE"
       }
     },
@@ -3256,8 +3264,8 @@
         }
       ],
       "reusedFrom": {
-        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
-        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+        "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
         "originalStatus": "COMPLETE"
       }
     },
@@ -3389,8 +3397,8 @@
         }
       ],
       "reusedFrom": {
-        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
-        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+        "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
         "originalStatus": "COMPLETE"
       }
     },
@@ -3783,8 +3791,8 @@
         }
       ],
       "reusedFrom": {
-        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
-        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+        "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
         "originalStatus": "COMPLETE"
       }
     },
@@ -4022,8 +4030,8 @@
         }
       ],
       "reusedFrom": {
-        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
-        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+        "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
         "originalStatus": "COMPLETE"
       }
     },
@@ -4136,8 +4144,8 @@
         }
       ],
       "reusedFrom": {
-        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
-        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+        "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
         "originalStatus": "COMPLETE"
       }
     },
@@ -4230,8 +4238,8 @@
         }
       ],
       "reusedFrom": {
-        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
-        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+        "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
         "originalStatus": "COMPLETE"
       }
     },
@@ -4411,8 +4419,8 @@
         }
       ],
       "reusedFrom": {
-        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
-        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+        "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
         "originalStatus": "COMPLETE"
       }
     },
@@ -4508,8 +4516,8 @@
         }
       ],
       "reusedFrom": {
-        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
-        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+        "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
         "originalStatus": "COMPLETE"
       }
     },
@@ -4637,7 +4645,12 @@
           "rejected": 0,
           "unverifiable": 0
         }
-      ]
+      ],
+      "reusedFrom": {
+        "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+        "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
+        "originalStatus": "COMPLETE"
+      }
     },
     {
       "caseId": "infiniflow__ragflow@a63caa1087852ada98964678be26b7c4d8363af6",
@@ -4749,7 +4762,230 @@
           "candidatePromptBytes": 665
         }
       ],
-      "reason": "CLAUDE_CODE_PLAN_LIMIT"
+      "reason": "CLAUDE_CODE_PLAN_LIMIT",
+      "reusedFrom": {
+        "runId": "08cd21e3-8f31-4672-98ac-460a577a059e",
+        "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
+        "originalStatus": "ERROR"
+      }
+    },
+    {
+      "caseId": "juspay__hyperswitch@59ec03ceef191dcada50380ec20cd843b80a87b6",
+      "snapshotSha256": "ac8f605492bd940e14f0b449d03134b4e33bee5d2e55c40f748f235707b711b2",
+      "status": "COMPLETE",
+      "findings": [],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 62862,
+          "outputTokens": 737,
+          "cachedInputTokens": 32155,
+          "cacheWriteTokens": 30701,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "8bcb700eb0edc07184e03df609e1c58fd71b1aec5a669c886bbd0a15eb5e8aeb",
+          "status": "COMPLETE",
+          "promptSha256": "8a1dfe966601fd8df44b88205062533c90a31e03003d8f7d3cf934f06072caa3",
+          "promptBytes": 71623,
+          "sessions": 1
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "crates/api_models/src/admin.rs",
+            "groupId": "8bcb700eb0edc07184e03df609e1c58fd71b1aec5a669c886bbd0a15eb5e8aeb",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "crates/api_models/src/events/payment.rs",
+            "groupId": "8bcb700eb0edc07184e03df609e1c58fd71b1aec5a669c886bbd0a15eb5e8aeb",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "crates/api_models/src/events/refund.rs",
+            "groupId": "8bcb700eb0edc07184e03df609e1c58fd71b1aec5a669c886bbd0a15eb5e8aeb",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "crates/api_models/src/payment_methods.rs",
+            "groupId": "8bcb700eb0edc07184e03df609e1c58fd71b1aec5a669c886bbd0a15eb5e8aeb",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "crates/api_models/src/payments.rs",
+            "groupId": "8bcb700eb0edc07184e03df609e1c58fd71b1aec5a669c886bbd0a15eb5e8aeb",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "crates/api_models/src/admin.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "crates/api_models/src/events/payment.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "crates/api_models/src/events/refund.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "crates/api_models/src/payment_methods.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "crates/api_models/src/payments.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "983d9ccab758d9d54a20961bcfeefd0e26035252f242b7555af9b8b3dfc818fa",
+          "promptBytes": 854,
+          "candidatePromptBytes": 854
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "8bcb700eb0edc07184e03df609e1c58fd71b1aec5a669c886bbd0a15eb5e8aeb",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ]
+    },
+    {
+      "caseId": "PowerShell__PowerShell@ec952ce3b70c87885ed756ffca2bec128f07c51b",
+      "snapshotSha256": "0b4e9e2e2ec0d811e342c102566020e1c86d7b47e23a2217c6523d7ccff64221",
+      "status": "COMPLETE",
+      "findings": [],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 103989,
+          "outputTokens": 1012,
+          "cachedInputTokens": 36696,
+          "cacheWriteTokens": 67285,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "385377ae4aad30516307c47e8db796afa05445aa675de1c939676e5bb452a615",
+          "status": "COMPLETE",
+          "promptSha256": "f277883220dfc5e5d10976c4e6c4919a0d207b84657efe13ad00456f1d9310fe",
+          "promptBytes": 77599,
+          "sessions": 1
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "src/System.Management.Automation/engine/CommandCompletion/CompletionCompleters.cs",
+            "groupId": "385377ae4aad30516307c47e8db796afa05445aa675de1c939676e5bb452a615",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "src/System.Management.Automation/engine/CommandCompletion/CompletionCompleters.cs",
+              "packIds": [
+                "csharp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "b2ea5ba8ae0b946fce128f56f38aeb01c802cdd623a1d370ef6cb2d635a73c49",
+          "promptBytes": 748,
+          "candidatePromptBytes": 748
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "385377ae4aad30516307c47e8db796afa05445aa675de1c939676e5bb452a615",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ]
     }
   ],
   "qualityEligible": false,
@@ -4757,18 +4993,17 @@
   "status": "PARTIAL",
   "planLimitSnapshots": [
     {
-      "observedAt": "2026-11-15T19:42:33.980Z",
+      "observedAt": "2026-11-15T20:18:45.841Z",
       "monitoring": "CLI_REPORTED_LIMITS",
       "remainingAllowance": null,
       "exhausted": false
     },
     {
-      "observedAt": "2026-11-15T19:42:48.802Z",
+      "observedAt": "2026-11-15T20:18:55.411Z",
       "monitoring": "CLI_REPORTED_LIMITS",
       "remainingAllowance": null,
       "exhausted": false
     }
   ],
-  "stopReason": "CLAUDE_CODE_PLAN_LIMIT",
-  "finishedAt": "2026-11-15T19:43:05.360Z"
+  "finishedAt": "2026-11-15T20:19:07.963Z"
 }
