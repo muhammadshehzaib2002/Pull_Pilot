@@ -189,30 +189,6 @@
       "seconds": 33
     },
     {
-      "caseId": "ppy__osu@87697a72e333d1468a35d4a3fec388319cc16e2a",
-      "status": "FAILED",
-      "reason": "WORKSPACE_FAILED",
-      "detail": "Command failed: git -c credential.helper= -c core.hooksPath= add -A -f\nfatal: unable to stat 'Templates/Rulesets/ruleset-scrolling-empty/osu.Game.Rulesets.EmptyScrolling.Tests/osu.Game.Rulesets.EmptyScrolling.Tests.csproj': Filename too long\n",
-      "findings": [],
-      "usage": [],
-      "tools": [],
-      "denied": [],
-      "outsideRepoTools": [],
-      "seconds": 36
-    },
-    {
-      "caseId": "ClickHouse__ClickHouse@73ecc7d809300ed1c29e1078712c531ebddcb181",
-      "status": "FAILED",
-      "reason": "WORKSPACE_FAILED",
-      "detail": "Command failed: sh -c git -C \"$1\" archive --format=tar \"$2\" | tar -x sh d:\\allProjects\\ai-pr-reviewer\\.benchmark-datasets\\aacr-plain\\repos\\ClickHouse__ClickHouse.git 9e13a594de549fd477e1b90be9fbd57068889548",
-      "findings": [],
-      "usage": [],
-      "tools": [],
-      "denied": [],
-      "outsideRepoTools": [],
-      "seconds": 88
-    },
-    {
       "caseId": "mudler__LocalAI@e466450c007539a2b1e4d2951c6756ff004a2b52",
       "status": "COMPLETE",
       "findings": [
@@ -270,27 +246,1596 @@
       "seconds": 26
     },
     {
-      "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
-      "status": "FAILED",
-      "reason": "GIT_FETCH_FAILED",
-      "findings": [],
-      "usage": [],
-      "tools": [],
+      "caseId": "ppy__osu@87697a72e333d1468a35d4a3fec388319cc16e2a",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "osu.Game.Rulesets.Osu/Mods/OsuModSuddenDeath.cs",
+          "lineNumber": 22,
+          "severity": "Medium",
+          "issue": "The setting is labelled \"PFC mode\" but its description says it only fails on a slider tail miss. PFC normally means no misses at all, so the name is misleading. The property is called SliderTailMiss, which doesn't match the label either. The new setting also has no test and no default-value documentation."
+        },
+        {
+          "filePath": "osu.Game.Rulesets.Osu/Mods/OsuModSuddenDeath.cs",
+          "lineNumber": 28,
+          "severity": "Medium",
+          "issue": "The tail-miss check relies on `result.Type == HitResult.IgnoreMiss`. If slider tails are judged with another result type, such as SliderTailHit/LargeTickMiss, the option silently does nothing. The override also repeats the base class's fail condition instead of calling base.FailCondition, so the two can drift apart."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 20417,
+          "outputTokens": 820,
+          "cachedInputTokens": 18737,
+          "cacheWriteTokens": 1674,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule osu.Game.Rulesets.Osu/Mods/OsuModSuddenDeath.cs; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- osu.Game.Rulesets.Osu/Mods/OsuModSuddenDeath.cs"
+        }
+      ],
       "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
       "outsideRepoTools": [],
-      "seconds": 536
+      "seconds": 157
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@73ecc7d809300ed1c29e1078712c531ebddcb181",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/Functions/empty.cpp",
+          "lineNumber": 197,
+          "severity": "Medium",
+          "issue": "The new string-specific documentation objects (documentation_empty_string and documentation_not_empty_string, with their descriptions, examples and so on) are built but never passed to registerFunction. The registrations at lines 239-240 still use the old documentation. This is dead code, and the string docs the commit meant to add never appear. Either register or use them, or remove them."
+        },
+        {
+          "filePath": "src/Functions/concat.cpp",
+          "lineNumber": 317,
+          "severity": "Medium",
+          "issue": "The concatAssumeInjective example is not runnable or accurate. It queries a `key_val` table that is never created. Its output shows `concat(key1, key2)` as the column name, but the query selects `concat(key1, key2)` while grouping by `concatAssumeInjective(key1, key2)`. That is an inconsistent query, and the shown rows are probably not what the query would return. Doc examples may be run as tests, so this could fail or mislead. The injective docs also reuse `introduced_in {1,1}`, and the argument types for the injective variant differ from the base function."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 16,
+        "reviewed_files": 14,
+        "skipped_files": 2
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 57132,
+          "outputTokens": 1217,
+          "cachedInputTokens": 43851,
+          "cacheWriteTokens": 13271,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src | grep -v '^index' | head -900"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/Functions/compareSubstrings.cpp src/Functions/concat.cpp src/Functions/concatWithSeparator.cpp src/Functions/empty.cpp src/Functions/endsWith.cpp src/Functions/endsWithUTF8.cpp | grep -v '^index'"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"_string\\|registerFunction\" src/Functions/empty.cpp | tail -20; git --no-pager show HEAD -- src/Functions/extractTextFromHTML.cpp src/Functions/convertCharset.cpp src/Functions/encodeXMLComponent.cpp | grep '^[+-]' | grep -v '^+++\\|^---'"
+        }
+      ],
+      "denied": [],
+      "turns": 6,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 31,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "grep -n \"_string\\|registerFunction\" src/Functions/empty.cpp | tail -20; git --no-pager show HEAD -- src/Functions/extractTextFromHTML.cpp src/Functions/convertCharset.cpp src/Functions/encodeXMLComponent.cpp | grep '^[+-]' | grep -v '^+++\\|^---'"
+        }
+      ],
+      "seconds": 250
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+          "lineNumber": 84,
+          "severity": "Medium",
+          "issue": "apply() now returns null when sourceLanguage is blank. The field is declared optional and described as 'default is zh', but the one-argument constructor is the only place the default is applied. If the model omits sourceLanguage in the tool-call JSON, Jackson passes null to the canonical constructor and the translation is silently skipped. Default null or blank sourceLanguage to LANGUAGE_CODE_ZH and targetLanguage to LANGUAGE_CODE_EN, instead of returning null."
+        },
+        {
+          "filePath": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+          "lineNumber": 105,
+          "severity": "Medium",
+          "issue": "The catch block logs only e.getMessage() and returns null. The stack trace is lost, and the caller cannot tell an API failure from invalid input. An InterruptedException from response.get() is also swallowed without restoring the thread's interrupt flag. Log the exception itself, call Thread.currentThread().interrupt() for InterruptedException, and return an error Response or rethrow."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 4,
+        "reviewed_files": 4,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 26321,
+          "outputTokens": 1041,
+          "cachedInputTokens": 19036,
+          "cacheWriteTokens": 7279,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 21,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 32
     },
     {
       "caseId": "mrdoob__three.js@b55b9e97f6d0f5829e4d8fc364949e72b0d9e98c",
-      "status": "FAILED",
-      "reason": "GIT_FETCH_TIMEOUT",
-      "findings": [],
-      "usage": [],
-      "tools": [],
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/renderers/webgpu/WebGPUBackend.js",
+          "lineNumber": 1329,
+          "severity": "High",
+          "issue": "When dispatchSize isn't valid, `dispatchSize` is reassigned to `computeNodeData`, not `computeNodeData.dispatchSize`. The fallback branch then writes x/y onto the node data object and reads `dispatchSize.z`, which is undefined. The `{x:0,y:1,z:1}` object it initializes is never used. A stale `y` is also never reset when the count drops back under the limit. Use `computeNodeData.dispatchSize` in the fallback."
+        },
+        {
+          "filePath": "src/nodes/gpgpu/ComputeNode.js",
+          "lineNumber": 233,
+          "severity": "Medium",
+          "issue": "`compute( node, [x,y,z] )` sets `count = null`. The ComputeNode code that derives `dispatchCount` from `count` is unchanged, so it may produce 0 or NaN dispatches whenever no explicit dispatchSize is passed to `renderer.compute`."
+        },
+        {
+          "filePath": "src/renderers/webgpu/nodes/WGSLNodeBuilder.js",
+          "lineNumber": 1903,
+          "severity": "Medium",
+          "issue": "The new check throws if `workgroupSize.length !== 3`. This breaks existing callers that pass `[64]` or `[8, 8]`. Pad the array with 1s instead of throwing."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 4,
+        "reviewed_files": 4,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 24609,
+          "outputTokens": 1266,
+          "cachedInputTokens": 18838,
+          "cacheWriteTokens": 5765,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/nodes/gpgpu/ComputeNode.js src/renderers/common/Renderer.js src/renderers/webgpu/WebGPUBackend.js src/renderers/webgpu/nodes/WGSLNodeBuilder.js | head -50; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
       "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 641,
+        "downloadedChangedFiles": 0
+      },
       "outsideRepoTools": [],
-      "seconds": 601
+      "seconds": 46
+    },
+    {
+      "caseId": "filamentphp__filament@77874d0c3782a257101c3fb578144a6950f3dc9c",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "packages/actions/src/Exports/Jobs/PrepareCsvExport.php",
+          "lineNumber": 79,
+          "severity": "High",
+          "issue": "`$originalOrders` comes from `reject()->unique()`, which preserves the original keys. If the first order was rejected (e.g. the key order was first and another order follows), index 0 doesn't exist, so `$originalOrders[0]` raises an 'Undefined array key 0' error and the export prep fails. Raw orders have no `column`/`direction` keys, so they also trigger undefined key errors. Use `$originalOrders->values()` and `->first()`/`shift()`, and guard missing keys the way the loop below does."
+        },
+        {
+          "filePath": "packages/actions/src/Exports/Jobs/PrepareCsvExport.php",
+          "lineNumber": 72,
+          "severity": "Medium",
+          "issue": "The reject now only drops the qualified key name, so an unqualified `id` order is kept. The reorder then puts the original order first and no longer adds the primary key as a tiebreaker. Ordering becomes non-deterministic for non-unique columns. Chunked ID pagination can then duplicate or skip records. The PK is also dropped from the `orderBy` list."
+        },
+        {
+          "filePath": "packages/actions/src/Exports/Jobs/PrepareCsvExport.php",
+          "lineNumber": 153,
+          "severity": "Medium",
+          "issue": "`distinct($qualifiedKeyName)` is now applied only when the first order is the key. On pgsql the first order is now often a non-key column. In that case `SELECT DISTINCT ON` is skipped, so joins that duplicate rows can produce duplicate IDs and duplicate exported rows. The check also reads `$query->getQuery()->orders`, not the `$baseQuery` orders used below, and it fails when there are no orders."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 35356,
+          "outputTokens": 1249,
+          "cachedInputTokens": 28957,
+          "cacheWriteTokens": 6391,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule packages/actions/src/Exports/Jobs/PrepareCsvExport.php; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- packages/actions/src/Exports/Jobs/PrepareCsvExport.php"
+        },
+        {
+          "name": "Read",
+          "input": "D:\\allProjects\\ai-pr-reviewer\\.benchmark-runs\\w\\filamentphp__filament@77874d0\\packages\\actions\\src\\Exports\\Jobs\\PrepareCsvExport.php"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 293,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Read",
+          "input": "D:\\allProjects\\ai-pr-reviewer\\.benchmark-runs\\w\\filamentphp__filament@77874d0\\packages\\actions\\src\\Exports\\Jobs\\PrepareCsvExport.php"
+        }
+      ],
+      "seconds": 54
+    },
+    {
+      "caseId": "langflow-ai__langflow@b1cbdbad29eb3fe3895de1663b2e77b3943b1aef",
+      "status": "COMPLETE",
+      "findings": [],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 22863,
+          "outputTokens": 291,
+          "cachedInputTokens": 18736,
+          "cacheWriteTokens": 4121,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/backend/base/langflow/graph/graph/utils.py; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/backend/base/langflow/graph/graph/utils.py"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 126,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 22
+    },
+    {
+      "caseId": "linera-io__linera-protocol@8fb32bb8a463a3b19e291426f83833027739f868",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "linera-core/src/chain_worker/state/mod.rs",
+          "lineNumber": 31,
+          "severity": "High",
+          "issue": "The import was changed from `ClonableView` to `CloneableView`, but the trait is still named `ClonableView` everywhere else. That includes `linera_views::views` and all its other users. No `CloneableView` exists, so this fails to compile with an unresolved import. Revert the change, or rename the trait and its derive macro across the workspace."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 5,
+        "reviewed_files": 5,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 33841,
+          "outputTokens": 654,
+          "cachedInputTokens": 28851,
+          "cacheWriteTokens": 4982,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule examples/matching-engine/tests/transaction.rs linera-base/src/prometheus_util.rs linera-core/src/chain_worker/state/mod.rs linera-core/src/client/mod.rs linera-sdk/src/abis/fungible.rs | head -50"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -rn \"ClonableView\\|CloneableView\" --include=*.rs . | head -20"
+        }
+      ],
+      "denied": [],
+      "turns": 6,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 28,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "grep -rn \"ClonableView\\|CloneableView\" --include=*.rs . | head -20"
+        }
+      ],
+      "seconds": 20
+    },
+    {
+      "caseId": "immich-app__immich@d38f1f55f42d600d05058e70d6ccee9679623591",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "web/src/service-worker/index.ts",
+          "lineNumber": 78,
+          "severity": "High",
+          "issue": "MessageEvent.origin on a BroadcastChannel message is an empty string. `new URL(urlstring, event.origin)` therefore throws a TypeError for relative URLs such as `/api/assets/...`. That breaks both cancel and preload. Use `sw.location.origin` as the base. The same problem is on line 87."
+        },
+        {
+          "filePath": "web/src/service-worker/index.ts",
+          "lineNumber": 87,
+          "severity": "High",
+          "issue": "Same `event.origin` base problem as on line 78. Preload messages throw for relative URLs, and nothing catches the error. `immichAsset(url)` is also called without handling its result."
+        },
+        {
+          "filePath": "web/src/service-worker/index.ts",
+          "lineNumber": 51,
+          "severity": "High",
+          "issue": "The handler re-fetches with `fetch(url)` and drops the original Request. Range headers, credentials and other request details are lost. Requests for `/original` (videos) that use Range will get a full 200 response, which breaks seeking and partial content. Pass `event.request` or its headers through, and skip caching or intercepting Range requests."
+        },
+        {
+          "filePath": "web/src/service-worker/index.ts",
+          "lineNumber": 60,
+          "severity": "Medium",
+          "issue": "Authenticated asset responses, including originals, are cached persistently and keyed only by URL. Nothing clears the cache on logout or user switch. Original files can be large, and the cache is unbounded with no eviction. `cache.put` is also not awaited or passed to `event.waitUntil`, and its failure (for example a quota error) is an unhandled rejection."
+        },
+        {
+          "filePath": "web/src/service-worker/index.ts",
+          "lineNumber": 54,
+          "severity": "Medium",
+          "issue": "`pendingLoads` is keyed by URL and holds a single AbortController. Concurrent requests for the same URL overwrite each other's controller, and the first `finally` deletes the second's entry. A cancel from one component (thumbnail destroy) aborts a load that other consumers of the same URL still need, so they get `Response.error()`. Aborted fetches also return an error response instead of failing cleanly."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 9,
+        "reviewed_files": 9,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 34123,
+          "outputTokens": 1416,
+          "cachedInputTokens": 29194,
+          "cacheWriteTokens": 4921,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-color HEAD -- web Makefile e2e/src/api"
+        },
+        {
+          "name": "Bash",
+          "input": "cd web/src/service-worker && grep -n \"event.origin\\|fetch(url\\|cache.put\\|pendingLoads.set\\|respondWith\" index.ts"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 160,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "cd web/src/service-worker && grep -n \"event.origin\\|fetch(url\\|cache.put\\|pendingLoads.set\\|respondWith\" index.ts"
+        }
+      ],
+      "seconds": 36
+    },
+    {
+      "caseId": "timescale__timescaledb@f84194cb231ad14a2f03b5ead75e99d64826972f",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "tsl/src/compression/compression.c",
+          "lineNumber": 1406,
+          "severity": "Medium",
+          "issue": "bulk_writer_build captures mycid once with GetCurrentCommandId(true). The old row_compressor_append_sorted_rows fetched a fresh command id on every call. recompress_chunk_segmentwise_impl now builds one BulkWriter and reuses it across many recompress_segment calls. Each call ends in CommandCounterIncrement(), so later inserts into the compressed chunk use a stale cid. Tuples written after a CCI get a cmin older than the current command. That can change visibility and ordering relative to the interleaved deletes of old compressed batches, which use newer cids. Refresh writer->mycid before each append, for example at the start of row_compressor_append_sorted_rows or after the CCI."
+        },
+        {
+          "filePath": "tsl/src/hypercore/hypercore_handler.c",
+          "lineNumber": 2193,
+          "severity": "Medium",
+          "issue": "row_compressor_init and build_column_map now look up compressed column attnums through settings->fd.compress_relid. They no longer use the relation being written. In compress_and_swap_heap the target is new_compressed_rel, a freshly made heap, not the settings' compressed relation. The attnum lookups and the per-column metadata maps are therefore resolved against a different relation than the tuple descriptor passed in. This works only while both relations have identical attribute numbering, including dropped columns. It is fragile and could silently misplace columns. Resolve attnums from the passed compressed_tupdesc by name instead."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 5,
+        "reviewed_files": 5,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 128257,
+          "outputTokens": 4102,
+          "cachedInputTokens": 95627,
+          "cacheWriteTokens": 32618,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD | head -1200"
+        },
+        {
+          "name": "Read",
+          "input": "C:\\Users\\TOSHIBA\\.claude\\projects\\D--allProjects-ai-pr-reviewer--benchmark-runs-w-timescale--timescaledb-f84194c\\25a2f0b7-cbbb-4667-899e-e7c909319269\\tool-results\\bbairbnmz.txt"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -rnE \"row_compressor_init|build_decompressor|row_decompressor_decompress_row_to_table|->in_rel|\\.in_rel|batches_deleted|delete_only|row_compressor_close|->out_rel|\\.index_oid|resultRelInfo|->bistate|\\.mycid\" tsl/src --include=*.c --include=*.h | grep -vE \"^tsl/src/(nodes|continuous)\" | head -60"
+        },
+        {
+          "name": "Read",
+          "input": "C:\\Users\\TOSHIBA\\.claude\\projects\\D--allProjects-ai-pr-reviewer--benchmark-runs-w-timescale--timescaledb-f84194c\\25a2f0b7-cbbb-4667-899e-e7c909319269\\tool-results\\bbairbnmz.txt"
+        },
+        {
+          "name": "Bash",
+          "input": "sed -n 2170,2215p tsl/src/hypercore/hypercore_handler.c; sed -n 3770,3815p tsl/src/hypercore/hypercore_handler.c"
+        }
+      ],
+      "denied": [],
+      "turns": 8,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 52,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Read",
+          "input": "C:\\Users\\TOSHIBA\\.claude\\projects\\D--allProjects-ai-pr-reviewer--benchmark-runs-w-timescale--timescaledb-f84194c\\25a2f0b7-cbbb-4667-899e-e7c909319269\\tool-results\\bbairbnmz.txt"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -rnE \"row_compressor_init|build_decompressor|row_decompressor_decompress_row_to_table|->in_rel|\\.in_rel|batches_deleted|delete_only|row_compressor_close|->out_rel|\\.index_oid|resultRelInfo|->bistate|\\.mycid\" tsl/src --include=*.c --include=*.h | grep -vE \"^tsl/src/(nodes|continuous)\" | head -60"
+        },
+        {
+          "name": "Read",
+          "input": "C:\\Users\\TOSHIBA\\.claude\\projects\\D--allProjects-ai-pr-reviewer--benchmark-runs-w-timescale--timescaledb-f84194c\\25a2f0b7-cbbb-4667-899e-e7c909319269\\tool-results\\bbairbnmz.txt"
+        },
+        {
+          "name": "Bash",
+          "input": "sed -n 2170,2215p tsl/src/hypercore/hypercore_handler.c; sed -n 3770,3815p tsl/src/hypercore/hypercore_handler.c"
+        }
+      ],
+      "seconds": 54
+    },
+    {
+      "caseId": "dotnet__aspnetcore@0ce67cdee87e9fee014ba95c11e8e36b8913041c",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/Shared/HttpSys/NativeInterop/SocketAddress.cs",
+          "lineNumber": 34,
+          "severity": "High",
+          "issue": "GetPort casts the port to (short) before IPAddress.NetworkToHostOrder(short). That returns a signed short. Any port above 32767 after byte-swapping, such as 40000, becomes negative when widened to int. The old code returned a correct 0..65535 value. Fix: use ushort, e.g. `BinaryPrimitives.ReverseEndianness(_sockaddr.sin_port)` or `(ushort)IPAddress.NetworkToHostOrder((short)port)`."
+        },
+        {
+          "filePath": "src/Shared/HttpSys/NativeInterop/SocketAddress.cs",
+          "lineNumber": 58,
+          "severity": "High",
+          "issue": "The same signed-short problem is in the IPv6 GetPort. Ports above 32767 come back as negative ints. Convert through ushort."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 5,
+        "reviewed_files": 2,
+        "skipped_files": 3
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 23337,
+          "outputTokens": 1017,
+          "cachedInputTokens": 18956,
+          "cacheWriteTokens": 4375,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/Shared/HttpSys/NativeInterop/SocketAddress.cs src/Shared/HttpSys/RequestProcessing/NativeRequestContext.cs | head -50; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/Shared/HttpSys src/Servers/HttpSys/src/NativeMethods.txt"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 464,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 123
+    },
+    {
+      "caseId": "nextcloud__server@51b5ea92ccb5f4683b0f52840a01031e1ed0baa3",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "lib/public/L10N/ILanguageIterator.php",
+          "lineNumber": 39,
+          "severity": "Medium",
+          "issue": "Changing `next()` to `next(): void` and removing `#[\\ReturnTypeWillChange]` makes this a breaking change to a public interface. Any existing implementation of `next()` without a `: void` return type will now cause a fatal signature-compatibility error."
+        },
+        {
+          "filePath": "lib/public/Security/ICrypto.php",
+          "lineNumber": 16,
+          "severity": "Medium",
+          "issue": "The docblock example now calls `\\OCP\\Server::getCrypto()`, which doesn't exist. `OCP\\Server` only has `get()`, so the example should be `\\OCP\\Server::get(ICrypto::class)->encrypt(...)`."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 17,
+        "reviewed_files": 17,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 42528,
+          "outputTokens": 827,
+          "cachedInputTokens": 33595,
+          "cacheWriteTokens": 8925,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- lib"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"^use\" lib/public/Util.php; grep -n \"^use\" lib/public/AppFramework/Http/Response.php | head -20"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 225,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "grep -n \"^use\" lib/public/Util.php; grep -n \"^use\" lib/public/AppFramework/Http/Response.php | head -20"
+        }
+      ],
+      "seconds": 99
+    },
+    {
+      "caseId": "langflow-ai__langflow@9513d152197e5336fbc00eb6b891f1ffb25ad62d",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/backend/base/langflow/graph/vertex/base.py",
+          "lineNumber": 637,
+          "severity": "High",
+          "issue": "Deadlock. get_result() holds self._lock (non-reentrant asyncio.Lock) while calling _get_result(). _get_result now awaits _log_transaction_async(), which does `async with self._lock` again on the same vertex. The task blocks forever the first time a flow_id is set. The same happens in ComponentVertex._get_result, which is also reached through get_result()."
+        },
+        {
+          "filePath": "src/backend/base/langflow/graph/vertex/base.py",
+          "lineNumber": 637,
+          "severity": "Medium",
+          "issue": "Transaction logging is no longer fire-and-forget. Each call now awaits all earlier logging tasks (asyncio.gather) while holding the vertex lock. This serializes result retrieval behind DB logging. If any logging task raised, gather would propagate that exception into the build path. The tasks were cleared from the set before the gather, so they are never retried."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 2,
+        "reviewed_files": 2,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 35843,
+          "outputTokens": 940,
+          "cachedInputTokens": 29884,
+          "cacheWriteTokens": 5951,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/backend/base/langflow/graph/vertex/base.py src/backend/base/langflow/graph/vertex/vertex_types.py; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "cd src/backend/base/langflow/graph/vertex; grep -n \"_lock\" base.py | head; grep -n \"_get_result\\|_lock\" vertex_types.py | head"
+        },
+        {
+          "name": "Bash",
+          "input": "cd src/backend/base/langflow/graph/vertex; sed -n 615,625p base.py"
+        }
+      ],
+      "denied": [],
+      "turns": 6,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 136,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "cd src/backend/base/langflow/graph/vertex; grep -n \"_lock\" base.py | head; grep -n \"_get_result\\|_lock\" vertex_types.py | head"
+        },
+        {
+          "name": "Bash",
+          "input": "cd src/backend/base/langflow/graph/vertex; sed -n 615,625p base.py"
+        }
+      ],
+      "seconds": 31
+    },
+    {
+      "caseId": "openai__codex@8c952af20fe791cc0c5d0a59089d3329968b4373",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "codex-rs/protocol/src/models.rs",
+          "lineNumber": 52,
+          "severity": "High",
+          "issue": "`#[serde(skip_serializing)]` on `ResponseItem::Reasoning.id` (a required `String`, no `#[serde(default)]`) means serialized items have no `id`. `ResponseItem` is also serialized into rollout/session files and read back on resume. Deserializing those items will then fail with a missing `id` field. Message, FunctionCall and LocalShellCall ids are also lost from persisted history and from any other consumer of the serialized form. Skip the ids only when building the API request, or add `#[serde(default)]` to `id`."
+        },
+        {
+          "filePath": "codex-rs/core/src/client.rs",
+          "lineNumber": 198,
+          "severity": "Medium",
+          "issue": "`store` is now hard-coded to false for every provider and auth mode. `disable_response_storage` was removed from Config, ConfigToml, profiles, the MCP `Profile` protocol and the CLI overrides, so it can no longer be set. Existing configs and clients that set the field lose that control without any warning, and the removal of the `Profile` field in the protocol is a breaking API change. Providers that depend on server-side storage, such as non-ZDR Azure or other Responses API setups, no longer get it. Some of them may fail when sent reasoning items without ids."
+        },
+        {
+          "filePath": "codex-rs/core/src/client.rs",
+          "lineNumber": 168,
+          "severity": "Medium",
+          "issue": "`include` now requests `reasoning.encrypted_content` whenever reasoning is set, regardless of provider. Providers that don't support this include value may reject the request. The `AuthMode` import in client.rs is probably unused now, which can break builds that deny warnings."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 13,
+        "reviewed_files": 13,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 46083,
+          "outputTokens": 1187,
+          "cachedInputTokens": 35275,
+          "cacheWriteTokens": 10800,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD | head -600"
+        },
+        {
+          "name": "Bash",
+          "input": "cd codex-rs; grep -n \"AuthMode\" core/src/client.rs | head -5; sed -n 40,60p protocol/src/models.rs; grep -rn \"disable_response_storage\" --include=*.rs --include=*.md .. | head"
+        }
+      ],
+      "denied": [
+        {
+          "name": "Bash",
+          "input": "{\"command\":\"cd codex-rs; grep -n \\\"AuthMode\\\" core/src/client.rs | head -5; sed -n 40,60p protocol/src/models.rs; grep -rn \\\"disable_response_storage\\\" --include=*.rs --include=*.md .. | head\"}"
+        }
+      ],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 12,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "cd codex-rs; grep -n \"AuthMode\" core/src/client.rs | head -5; sed -n 40,60p protocol/src/models.rs; grep -rn \"disable_response_storage\" --include=*.rs --include=*.md .. | head"
+        }
+      ],
+      "seconds": 22
+    },
+    {
+      "caseId": "immich-app__immich@91b3b6aebd3a02a4ac158b21ce469138df893178",
+      "status": "COMPLETE",
+      "findings": [],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 6,
+        "reviewed_files": 6,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 31313,
+          "outputTokens": 341,
+          "cachedInputTokens": 27816,
+          "cacheWriteTokens": 3489,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- server/src e2e/src/utils.ts"
+        },
+        {
+          "name": "Bash",
+          "input": "sed -n 170,200p server/src/services/asset.service.ts"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 169,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "sed -n 170,200p server/src/services/asset.service.ts"
+        }
+      ],
+      "seconds": 32
+    },
+    {
+      "caseId": "libsdl-org__SDL@15267271865f73c996719238425f1604fc2fa205",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/joystick/hidapi/SDL_hidapi_8bitdo.c",
+          "lineNumber": 259,
+          "severity": "Medium",
+          "issue": "Report ID 0x04 is now accepted for every 8BitDo device. HandleStatePacket parses it with the Ultimate 2 layout, and the sensor and extra-button offsets assume the longer reports. SN30/SF30/Pro 2 reports are probably laid out differently, so button and axis mapping may be wrong or the parser may read past the packet. It also does not check the report length before indexing."
+        },
+        {
+          "filePath": "src/joystick/hidapi/SDL_hidapi_8bitdo.c",
+          "lineNumber": 157,
+          "severity": "Medium",
+          "issue": "The new branch sets sensors, rumble and powerstate support whenever feature report 0x06 reads successfully. That read only shows the report exists, not that the device supports those features. The code also never checks the report length. The SN30/SF30/Pro 2 devices may lack these features, and the OpenDevice and Rumble paths may then send unsupported output reports."
+        },
+        {
+          "filePath": "src/joystick/SDL_joystick.c",
+          "lineNumber": 3182,
+          "severity": "Medium",
+          "issue": "These PIDs (0x6000, 0x6001, 0x6003, 0x6006, 0x6101) are classic 8BitDo controllers that used to be handled by the generic HID or Switch drivers. Routing them all to the 8BitDo driver changes their behavior and can break existing mappings. The commit comments in usb_ids.h say some of them need a special mode (B+START, or the mode switch set to D), but nothing checks for that mode. The code also has a formatting typo: `||product_id`."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 3,
+        "reviewed_files": 3,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 31991,
+          "outputTokens": 1073,
+          "cachedInputTokens": 27781,
+          "cacheWriteTokens": 4202,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/joystick/SDL_joystick.c src/joystick/hidapi/SDL_hidapi_8bitdo.c src/joystick/usb_ids.h >/dev/null; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"USB_PACKET_LENGTH\\|0x04\\|data\\[0\\]\\|size < \\|size !=\" src/joystick/hidapi/SDL_hidapi_8bitdo.c | head -40"
+        },
+        {
+          "name": "Bash",
+          "input": "sed -n 125,150p src/joystick/hidapi/SDL_hidapi_8bitdo.c"
+        }
+      ],
+      "denied": [],
+      "turns": 6,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 151,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "grep -n \"USB_PACKET_LENGTH\\|0x04\\|data\\[0\\]\\|size < \\|size !=\" src/joystick/hidapi/SDL_hidapi_8bitdo.c | head -40"
+        },
+        {
+          "name": "Bash",
+          "input": "sed -n 125,150p src/joystick/hidapi/SDL_hidapi_8bitdo.c"
+        }
+      ],
+      "seconds": 29
+    },
+    {
+      "caseId": "microsoft__semantic-kernel@a712b62f7804121730a95d34195cad365eb350b7",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "dotnet/samples/Demos/ModelContextProtocolPlugin/Program.cs",
+          "lineNumber": 79,
+          "severity": "Medium",
+          "issue": "Typo in agent instructions: \"GitGub\" should be \"GitHub\". The model sees this text."
+        },
+        {
+          "filePath": "dotnet/samples/Demos/ModelContextProtocolPlugin/Program.cs",
+          "lineNumber": 87,
+          "severity": "Medium",
+          "issue": "`///` is used on a regular comment. It should be `//`. It can trigger XML doc warnings, which may fail the build if warnings are treated as errors."
+        },
+        {
+          "filePath": "dotnet/samples/Demos/ModelContextProtocolPlugin/Program.cs",
+          "lineNumber": 93,
+          "severity": "Medium",
+          "issue": "The prompt string is duplicated from the earlier `prompt` variable. Reuse `prompt`. The thread is also never cleaned up, for example with `await thread.DeleteAsync()` in a finally block. Samples usually do this."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 2,
+        "reviewed_files": 1,
+        "skipped_files": 1
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 21216,
+          "outputTokens": 621,
+          "cachedInputTokens": 18820,
+          "cacheWriteTokens": 2390,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule dotnet/samples/Demos/ModelContextProtocolPlugin/Program.cs; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 57,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 49
+    },
+    {
+      "caseId": "bitcoin__bitcoin@e98c51fcce9ae3f441a416cab32a5c85756c6c64",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/init.cpp",
+          "lineNumber": 1601,
+          "severity": "Medium",
+          "issue": "-proxy values are split on the last '=' with no check for unix socket paths. A valid path such as `-proxy=unix:/tmp/a=b` is read as proxy `unix:/tmp/a` for network `b`. That fails with 'Unrecognized network', or it silently picks the wrong socket when the suffix is a valid network name. CheckHostPortOptions (around line 1224) has the same problem: it strips the suffix before SplitHostPort, so it reports misleading errors for such paths. This is a regression, because paths containing '=' worked before. Fix it by treating the whole value as the path when it starts with `unix:` and the suffix is not a known network name, or by documenting that the path may not contain '='."
+        },
+        {
+          "filePath": "src/init.cpp",
+          "lineNumber": 1216,
+          "severity": "Medium",
+          "issue": "`-bind` is newly added to the CheckHostPortOptions validation list with suffix_allowed=true and unix=false. This is a behavior change that the commit does not mention: -bind values that were not validated here before are now rejected with an invalid-port error. It also does not match the commit's stated purpose, which is -proxy network suffixes."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 5,
+        "reviewed_files": 4,
+        "skipped_files": 1
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 30222,
+          "outputTokens": 1174,
+          "cachedInputTokens": 18835,
+          "cacheWriteTokens": 11381,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/init.cpp src/torcontrol.cpp src/torcontrol.h test/functional/feature_proxy.py; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src test"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 141,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 30
+    },
+    {
+      "caseId": "dbeaver__dbeaver@ed40132dcb3c6ab5502056b7de0e47c0858ec016",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "plugins/org.jkiss.dbeaver.model/src/org/jkiss/dbeaver/model/struct/DBSObjectFilter.java",
+          "lineNumber": 196,
+          "severity": "Medium",
+          "issue": "matchesPattern now gets names that can come from DBPOverloadedObject.getOverloadedName(). Implementations are not guaranteed to return non-null, for example because they build the name from fields that may be null. A null name makes Pattern.matcher(null) throw an NPE. The old code only passed getName(). Skip null names in atLeastOneNameMatchesPattern, or have the caller pass only non-null names."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 2,
+        "reviewed_files": 2,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 48781,
+          "outputTokens": 1419,
+          "cachedInputTokens": 40321,
+          "cacheWriteTokens": 8450,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule plugins/org.jkiss.dbeaver.model/src/org/jkiss/dbeaver/model/navigator/DBNDatabaseNode.java plugins/org.jkiss.dbeaver.model/src/org/jkiss/dbeaver/model/struct/DBSObjectFilter.java"
+        },
+        {
+          "name": "Bash",
+          "input": "cd plugins/org.jkiss.dbeaver.model/src/org/jkiss/dbeaver/model; cat struct/DBPOverloadedObject.java 2>/dev/null | tail -20; grep -rn \"getOverloadedName\" /d/allProjects/ai-pr-reviewer/.benchmark-runs/w/dbeaver__dbeaver@ed40132/plugins --include=*.java | head; grep -n \"import.*DBPOverloaded\" navigator/DBNDatabaseNode.java; sed -n 195,215p struct/DBSObjectFilter.java"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -rn \"getOverloadedName\" -A8 /d/allProjects/ai-pr-reviewer/.benchmark-runs/w/dbeaver__dbeaver@ed40132/plugins/org.jkiss.dbeaver.ext.mysql/src/org/jkiss/dbeaver/ext/mysql/model/MySQLTableIndex.java /d/allProjects/ai-pr-reviewer/.benchmark-runs/w/dbeaver__dbeaver@ed40132/plugins/org.jkiss.dbeaver.ext.postgresql/src/org/jkiss/dbeaver/ext/postgresql/model/PostgreDependency.java | head -30; grep -n \"DBPOverloadedObject\" /d/allProjects/ai-pr-reviewer/.benchmark-runs/w/dbeaver__dbeaver@ed40132/plugins/org.jkiss.dbeaver.model/src/org/jkiss/dbeaver/model/navigator/DBNDatabaseNode.java"
+        }
+      ],
+      "denied": [],
+      "turns": 7,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 54,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "cd plugins/org.jkiss.dbeaver.model/src/org/jkiss/dbeaver/model; cat struct/DBPOverloadedObject.java 2>/dev/null | tail -20; grep -rn \"getOverloadedName\" /d/allProjects/ai-pr-reviewer/.benchmark-runs/w/dbeaver__dbeaver@ed40132/plugins --include=*.java | head; grep -n \"import.*DBPOverloaded\" navigator/DBNDatabaseNode.java; sed -n 195,215p struct/DBSObjectFilter.java"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -rn \"getOverloadedName\" -A8 /d/allProjects/ai-pr-reviewer/.benchmark-runs/w/dbeaver__dbeaver@ed40132/plugins/org.jkiss.dbeaver.ext.mysql/src/org/jkiss/dbeaver/ext/mysql/model/MySQLTableIndex.java /d/allProjects/ai-pr-reviewer/.benchmark-runs/w/dbeaver__dbeaver@ed40132/plugins/org.jkiss.dbeaver.ext.postgresql/src/org/jkiss/dbeaver/ext/postgresql/model/PostgreDependency.java | head -30; grep -n \"DBPOverloadedObject\" /d/allProjects/ai-pr-reviewer/.benchmark-runs/w/dbeaver__dbeaver@ed40132/plugins/org.jkiss.dbeaver.model/src/org/jkiss/dbeaver/model/navigator/DBNDatabaseNode.java"
+        }
+      ],
+      "seconds": 88
+    },
+    {
+      "caseId": "sveltejs__svelte@4bf1f915d3374721f8a1655b1a151c1c423b1a3c",
+      "status": "COMPLETE",
+      "findings": [],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 4,
+        "reviewed_files": 4,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 54133,
+          "outputTokens": 2294,
+          "cachedInputTokens": 45605,
+          "cacheWriteTokens": 8518,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule packages/svelte/src/internal/client/dom/blocks/if.js | head -50"
+        },
+        {
+          "name": "Bash",
+          "input": "cd packages/svelte/src/compiler/phases/3-transform/client/visitors; sed -n 55,80p IfBlock.js"
+        },
+        {
+          "name": "Bash",
+          "input": "sed -n 40,54p IfBlock.js"
+        }
+      ],
+      "denied": [],
+      "turns": 7,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 7,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "cd packages/svelte/src/compiler/phases/3-transform/client/visitors; sed -n 55,80p IfBlock.js"
+        },
+        {
+          "name": "Bash",
+          "input": "sed -n 40,54p IfBlock.js"
+        }
+      ],
+      "seconds": 99
+    },
+    {
+      "caseId": "infiniflow__ragflow@a63caa1087852ada98964678be26b7c4d8363af6",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "graphrag/entity_resolution.py",
+          "lineNumber": 115,
+          "severity": "Medium",
+          "issue": "The lambda passed to nursery.start_soon captures `merging_nodes` by reference. The tasks only start running after the loop ends, or at least after later iterations rebind the variable. So several tasks can merge the last connected component, and the earlier components may never be merged. Bind the value at definition time, for example `nursery.start_soon(self._merge_graph_nodes, graph, merging_nodes, change)`."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 3,
+        "reviewed_files": 3,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 23858,
+          "outputTokens": 927,
+          "cachedInputTokens": 18775,
+          "cacheWriteTokens": 5077,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule graphrag/entity_resolution.py graphrag/general/extractor.py graphrag/utils.py"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 99,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 19
+    },
+    {
+      "caseId": "juspay__hyperswitch@59ec03ceef191dcada50380ec20cd843b80a87b6",
+      "status": "COMPLETE",
+      "findings": [],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 5,
+        "reviewed_files": 5,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 53384,
+          "outputTokens": 1213,
+          "cachedInputTokens": 44791,
+          "cacheWriteTokens": 8583,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule crates/api_models/src/admin.rs crates/api_models/src/events/payment.rs crates/api_models/src/events/refund.rs crates/api_models/src/payment_methods.rs crates/api_models/src/payments.rs | head -50"
+        },
+        {
+          "name": "Bash",
+          "input": "cd crates/api_models/src; grep -n \"events::\\|payment_methods::\\|PaymentIdType\\|ExtendedCardInfoResponse\" events/payment.rs | head -30; grep -n \"fmt::\\|de::\\|Deserializer\\|url::\" payments.rs admin.rs | head -30"
+        },
+        {
+          "name": "Bash",
+          "input": "cd crates/api_models/src; sed -n 262,272p events/payment.rs; sed -n 316,324p events/payment.rs; grep -n \"payments::\" events/payment.rs | head"
+        }
+      ],
+      "denied": [],
+      "turns": 7,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 104,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "cd crates/api_models/src; grep -n \"events::\\|payment_methods::\\|PaymentIdType\\|ExtendedCardInfoResponse\" events/payment.rs | head -30; grep -n \"fmt::\\|de::\\|Deserializer\\|url::\" payments.rs admin.rs | head -30"
+        },
+        {
+          "name": "Bash",
+          "input": "cd crates/api_models/src; sed -n 262,272p events/payment.rs; sed -n 316,324p events/payment.rs; grep -n \"payments::\" events/payment.rs | head"
+        }
+      ],
+      "seconds": 75
+    },
+    {
+      "caseId": "PowerShell__PowerShell@ec952ce3b70c87885ed756ffca2bec128f07c51b",
+      "status": "COMPLETE",
+      "findings": [],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 20637,
+          "outputTokens": 315,
+          "cachedInputTokens": 18748,
+          "cacheWriteTokens": 1883,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/System.Management.Automation/engine/CommandCompletion/CompletionCompleters.cs; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/System.Management.Automation/engine/CommandCompletion/CompletionCompleters.cs"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 154,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 28
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "server/create.go",
+          "lineNumber": 276,
+          "severity": "High",
+          "issue": "root.OpenFile with O_CREATE does not create parent directories. Any file in a subdirectory (e.g. \"sub/tokenizer.json\") now fails with ENOENT and is reported as errFilePath. Before this change, createLink did MkdirAll for these paths. This rejects legitimate nested safetensors layouts. Fix: call root.MkdirAll(filepath.Dir(fp)) first (Go 1.25+), or validate with filepath.IsLocal and skip the create-probe. The probe also leaves empty files behind in tmpDir."
+        },
+        {
+          "filePath": "server/create.go",
+          "lineNumber": 100,
+          "severity": "Medium",
+          "issue": "errFilePath was added to the bad-request list for adapters (line 118) but not for the r.Files conversion path. Path validation errors from convertFromSafetensors for model files are returned as a generic server error instead of 400."
+        },
+        {
+          "filePath": "server/create.go",
+          "lineNumber": 160,
+          "severity": "Medium",
+          "issue": "validRelative only checks '/' separators. On Windows, backslash paths and drive-letter paths (\"..\\\\x\", \"C:\\\\x\") are not rejected at the handler. The check is also inconsistent: \"a/../b\" is rejected, but \"foo/..\" and \"a//../b\" are handled by ad hoc string matching. Use filepath.IsLocal (and ToSlash) instead. The later os.Root check is the only real protection on those paths."
+        },
+        {
+          "filePath": "server/create.go",
+          "lineNumber": 279,
+          "severity": "Medium",
+          "issue": "The error wraps the underlying cause with %v, so it is lost. Internal OS errors, including the temp directory path, are also exposed to the client in the 400 response. Use %w for the cause or omit it."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 2,
+        "reviewed_files": 1,
+        "skipped_files": 1
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 52859,
+          "outputTokens": 1377,
+          "cachedInputTokens": 44576,
+          "cacheWriteTokens": 8273,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule server/create.go; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- server/create.go"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"badReq\\|convertModelFromFiles\\|errFilePath\" server/create.go; sed -n 262,300p server/create.go"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"func createLink\" -A25 server/*.go"
+        }
+      ],
+      "denied": [],
+      "turns": 6,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 39,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "grep -n \"badReq\\|convertModelFromFiles\\|errFilePath\" server/create.go; sed -n 262,300p server/create.go"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"func createLink\" -A25 server/*.go"
+        }
+      ],
+      "seconds": 24
+    },
+    {
+      "caseId": "bluewave-labs__Checkmate@32b54ddf11ea27b8ed85d2139fe38e0dcb7f3d43",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "server/src/service/infrastructure/networkService.js",
+          "lineNumber": 157,
+          "severity": "High",
+          "issue": "When expectedValue is set, the function now returns inside that block, so the jsonPath check below never runs. Monitors with both expectedValue and jsonPath lose the JSON-path validation. Also, `payload.includes` throws if the payload is an object, and an invalid regex throws. If matchMethod is unrecognized, ok stays false and the monitor is marked down. A matching result also never validates the jsonPath result."
+        },
+        {
+          "filePath": "server/src/service/infrastructure/networkService.js",
+          "lineNumber": 312,
+          "severity": "High",
+          "issue": "In the ambiguous-match branch, `dockerResponse.status = 404` is overwritten by `status = false`, and `code` is never set. The intended line is `code = 404`. The ambiguity check is also faulty: an exact name match combined with a partial ID match (a container named like a hex prefix of another container's ID) is reported as ambiguous and marked down. The log and message also say \"Using ... match\" even though the check is rejected."
+        },
+        {
+          "filePath": "server/src/service/infrastructure/networkService.js",
+          "lineNumber": 1,
+          "severity": "Medium",
+          "issue": "The unused `import { match } from \"assert\"` is a stray auto-import. It should be removed."
+        },
+        {
+          "filePath": "server/src/db/mongo/migration/0001_migrateStatusWindowThreshold.js",
+          "lineNumber": 4,
+          "severity": "High",
+          "issue": "The migration is not idempotent and runs on every startup. Any monitor with a threshold below 1 is multiplied by 100 each time. The new validation has a minimum of 1, so values below 1 are legacy values, but a migrated value such as 0.5 becomes 50 and is safe. Values equal to exactly 1, which was a legitimate old 100% threshold, are not migrated and become a 1% threshold. The migration also swallows errors, and it uses `monitor.save()`, which runs validation and hooks. Use `updateMany` with a pipeline and a migration-version marker."
+        },
+        {
+          "filePath": "server/src/service/infrastructure/statusService.js",
+          "lineNumber": 161,
+          "severity": "Medium",
+          "issue": "Changing recovery from `<=` to `<` means a monitor with a 100% threshold, or one with a failure rate exactly at the threshold, cannot recover. Failure rate 0 with a threshold of 0 would also never recover. This is a behavior change without a clear rationale."
+        },
+        {
+          "filePath": "server/src/service/infrastructure/SuperSimpleQueue/SuperSimpleQueue.js",
+          "lineNumber": 91,
+          "severity": "Medium",
+          "issue": "`updateJob` now passes `{repeat, data}` instead of the interval. Confirm that the scheduler's updateJob supports this signature. `monitor.toObject()` requires a mongoose document, so callers that pass plain objects will throw."
+        },
+        {
+          "filePath": "client/src/Validation/validation.js",
+          "lineNumber": 134,
+          "severity": "Medium",
+          "issue": "The container regex alternatives are overly permissive and redundant. The first alternative already covers the others, and the 12-64 hex branch is unreachable. The server-side Joi validation of the docker URL may still require a 64-character ID, which would reject names."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 17,
+        "reviewed_files": 10,
+        "skipped_files": 7
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 40817,
+          "outputTokens": 1689,
+          "cachedInputTokens": 31957,
+          "cacheWriteTokens": 8852,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-color HEAD -- server/src client/src/Validation client/src/Components/Table/index.jsx"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"failureRate\\|statusWindowThreshold\" -r server/src client/src | head -30; sed -n 150,215p server/src/service/infrastructure/networkService.js"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 6,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "grep -n \"failureRate\\|statusWindowThreshold\" -r server/src client/src | head -30; sed -n 150,215p server/src/service/infrastructure/networkService.js"
+        }
+      ],
+      "seconds": 29
     }
   ],
-  "finishedAt": "2026-11-15T18:52:40.727Z"
+  "finishedAt": "2026-11-15T19:42:31.294Z"
 }

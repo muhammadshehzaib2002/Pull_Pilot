@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "cdc2712f-e4dd-474b-904f-0ffe3db982b7",
+  "id": "08cd21e3-8f31-4672-98ac-460a577a059e",
   "cohort": {
     "workflow": "CLAUDE_CODE_PLAN_DELEGATED_FIXED_CONTEXT",
     "mode": "live",
@@ -53,17 +53,22 @@
     },
     "reviewInputsSha256": "ebf944852a94eb552848986c31a854aeb5a7495af2becc9ffc2b7e4f25df749b",
     "lockfileSha256": "c48330a4dce95403d9702478cb8f2cf4bfb6734fbce8579897396f0aa7abde49",
-    "maxCases": 2,
+    "maxCases": 22,
     "maxSessions": 1000,
     "authentication": "claude.ai",
     "apiKeyFallback": false,
     "verifyFindings": true,
     "keepPossibleFindings": true,
     "verificationSchemaSha256": "ea021cc6d109dda43b38d8c7c90b4925c205c27ed777610d2815b8986253d043",
+    "continuationOf": {
+      "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
+      "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+      "artifactSha256": "170520a5572110bcf602e907d4ad85a711ce0a61be837a0f2071ac0fac483ecf"
+    },
     "cliVersion": "2.1.322 (Claude Code)"
   },
-  "cohortHash": "8d2c9920c78d5e3fa7eb9af09330a2eed19e1708c68c8c3ac48b773904c31ca6",
-  "startedAt": "2026-11-15T18:52:41.801Z",
+  "cohortHash": "20f3e7574c0e85b6f924145df96f11d30f1b5b9f95f812eedd3efa89bd2e93fc",
+  "startedAt": "2026-11-15T19:42:33.050Z",
   "planned": [
     {
       "caseId": "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
@@ -72,9 +77,89 @@
     {
       "caseId": "ppy__osu@87697a72e333d1468a35d4a3fec388319cc16e2a",
       "snapshotSha256": "949cc53df97fd06def47ecb25f95dd27f66fcb53510b41bc70dc22f95cda032f"
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@73ecc7d809300ed1c29e1078712c531ebddcb181",
+      "snapshotSha256": "8fe83b90dcc7569ae4c8297dd052c5200ad97a472a0bd8d2ee17faf9644a3f69"
+    },
+    {
+      "caseId": "mudler__LocalAI@e466450c007539a2b1e4d2951c6756ff004a2b52",
+      "snapshotSha256": "40f9af883cca35e97fc898c644336a8cca3f60f94a157726ba473f72f33c1f73"
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+      "snapshotSha256": "af8cb3cd893547c31d42d54aa18267bb9b45c53f460a9fd2a62d4c0e552d1cdc"
+    },
+    {
+      "caseId": "mrdoob__three.js@b55b9e97f6d0f5829e4d8fc364949e72b0d9e98c",
+      "snapshotSha256": "f7d306b398cf294c64879376ae0596cca0d787d53b7bb2a01215dafb8dbd4cde"
+    },
+    {
+      "caseId": "filamentphp__filament@77874d0c3782a257101c3fb578144a6950f3dc9c",
+      "snapshotSha256": "7c83328e5880fc078209794da747ce2b6804635db37a4b9f309da044a407d321"
+    },
+    {
+      "caseId": "langflow-ai__langflow@b1cbdbad29eb3fe3895de1663b2e77b3943b1aef",
+      "snapshotSha256": "e1a2fcfc183cac69fcd554f09560a7ad64c68f09770ff348689584bb2b838567"
+    },
+    {
+      "caseId": "linera-io__linera-protocol@8fb32bb8a463a3b19e291426f83833027739f868",
+      "snapshotSha256": "7e571aa9967b583b83ddf95d96b8641b4014dd294d041302fc54965451419167"
+    },
+    {
+      "caseId": "immich-app__immich@d38f1f55f42d600d05058e70d6ccee9679623591",
+      "snapshotSha256": "41688e44aee4ff9914e6622799734e09e055412985fb0abf548dcdba308b443a"
+    },
+    {
+      "caseId": "timescale__timescaledb@f84194cb231ad14a2f03b5ead75e99d64826972f",
+      "snapshotSha256": "08f98d729f0c87000c74a315fcc299d0df113a61def1b9779ea2110c5990327d"
+    },
+    {
+      "caseId": "dotnet__aspnetcore@0ce67cdee87e9fee014ba95c11e8e36b8913041c",
+      "snapshotSha256": "41d16d182fe95f6225c314bdb81df4557e1eaf2263a106724156541bfefd4c13"
+    },
+    {
+      "caseId": "nextcloud__server@51b5ea92ccb5f4683b0f52840a01031e1ed0baa3",
+      "snapshotSha256": "4f6be5467028033f9d93def958056b2053e01ec71cad839d3796e6af1842187d"
+    },
+    {
+      "caseId": "langflow-ai__langflow@9513d152197e5336fbc00eb6b891f1ffb25ad62d",
+      "snapshotSha256": "ad2b729641771eaf7b8e7637f410d60381e9a75834dcd0ead7269eabe34ea742"
+    },
+    {
+      "caseId": "openai__codex@8c952af20fe791cc0c5d0a59089d3329968b4373",
+      "snapshotSha256": "9b16d16907caebad6772412aaef7ab5787844d8b362ec81ca954a58fff4e5e94"
+    },
+    {
+      "caseId": "immich-app__immich@91b3b6aebd3a02a4ac158b21ce469138df893178",
+      "snapshotSha256": "9fdb1addf00039ed3946609b1b91b100ad527ae723ebb172c831e066e69865ab"
+    },
+    {
+      "caseId": "libsdl-org__SDL@15267271865f73c996719238425f1604fc2fa205",
+      "snapshotSha256": "15b02a4fdd811661e82b0cb886b25f90dfb0764a13bc8844d79d322ee645ff9c"
+    },
+    {
+      "caseId": "microsoft__semantic-kernel@a712b62f7804121730a95d34195cad365eb350b7",
+      "snapshotSha256": "25813ad2b5526a40dc346f55c372806bfd5320bc3df765cdb641c011ca6b8af9"
+    },
+    {
+      "caseId": "bitcoin__bitcoin@e98c51fcce9ae3f441a416cab32a5c85756c6c64",
+      "snapshotSha256": "d34f7b98378312ba8e2370b3ac9a77184eea91ad2750cc70b8be075ed861bc2c"
+    },
+    {
+      "caseId": "dbeaver__dbeaver@ed40132dcb3c6ab5502056b7de0e47c0858ec016",
+      "snapshotSha256": "2a94c88e5a5a3d4291274e81449c2fae870d40a9c40ddf72f7b98947bdcfa602"
+    },
+    {
+      "caseId": "sveltejs__svelte@4bf1f915d3374721f8a1655b1a151c1c423b1a3c",
+      "snapshotSha256": "f18f5a0e433a3412b02caf2a91e6dab41d68c83953cfccd32f3da940922c3858"
+    },
+    {
+      "caseId": "infiniflow__ragflow@a63caa1087852ada98964678be26b7c4d8363af6",
+      "snapshotSha256": "b936d56ebbf6ad20150bf4b1af421a740e61add117e0143ed20a7188012f30e2"
     }
   ],
-  "sessionsStarted": 3,
+  "sessionsStarted": 51,
   "results": [
     {
       "caseId": "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
@@ -185,7 +270,12 @@
           "rejected": 0,
           "unverifiable": 0
         }
-      ]
+      ],
+      "reusedFrom": {
+        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
+        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "originalStatus": "COMPLETE"
+      }
     },
     {
       "caseId": "ppy__osu@87697a72e333d1468a35d4a3fec388319cc16e2a",
@@ -260,24 +350,4425 @@
           "rejected": 0,
           "unverifiable": 0
         }
+      ],
+      "reusedFrom": {
+        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
+        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "originalStatus": "COMPLETE"
+      }
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@73ecc7d809300ed1c29e1078712c531ebddcb181",
+      "snapshotSha256": "8fe83b90dcc7569ae4c8297dd052c5200ad97a472a0bd8d2ee17faf9644a3f69",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/Functions/base64Encode.cpp",
+          "lineNumber": 26,
+          "issue": "The generated docs for base64Encode describe the `plaintext` argument as \"to decode\". The function encodes. Anyone reading the reference gets the wrong operation described for this argument.",
+          "suggestion": "Change the argument description to say the plaintext column or constant is to be encoded, for example \"Plaintext column or constant to encode.\"",
+          "agentType": "CORRECTNESS",
+          "priority": "LOW",
+          "verifiedAnchor": "a1_4e5dec4ce0770a83d08ca85665fbb991",
+          "evidence": {
+            "version": 2,
+            "trigger": "Anyone reading the generated documentation for base64Encode's `plaintext` argument.",
+            "before": "The description was \"String column or constant.\", which did not name an operation.",
+            "after": "The description now says \"to decode\", which is the opposite of what the function does.",
+            "fixPreserves": "The argument is still documented as a String column or constant, and the function behavior does not change.",
+            "references": [
+              {
+                "path": "src/Functions/base64Encode.cpp",
+                "side": "after",
+                "lineNumber": 26,
+                "sourceLineHash": "9d03f888f7618c35fec358cc63ed028e70c799f07515c80f637a5a7226eb6f6f"
+              }
+            ]
+          }
+        },
+        {
+          "filePath": "src/Functions/base64URLDecode.cpp",
+          "lineNumber": 27,
+          "issue": "The generated docs for base64URLDecode describe the `encoded` argument as \"to encode\". This is a decode function, so the documentation contradicts the function's behavior.",
+          "suggestion": "Change the wording to \"String column or constant to decode.\", matching the base64Decode description.",
+          "agentType": "CORRECTNESS",
+          "priority": "LOW",
+          "verifiedAnchor": "a1_34de6efb085e321a383dfb6e77167c06",
+          "evidence": {
+            "version": 2,
+            "trigger": "Anyone reading the generated documentation for base64URLDecode's `encoded` argument.",
+            "before": "The description did not say \"to encode\". It only said the string must be a valid Base64 value.",
+            "after": "The description now says \"to encode\", which is the opposite of what the function does.",
+            "fixPreserves": "The note that an exception is thrown for invalid Base64 input stays, and the function behavior does not change.",
+            "references": [
+              {
+                "path": "src/Functions/base64URLDecode.cpp",
+                "side": "after",
+                "lineNumber": 27,
+                "sourceLineHash": "c7a428acc50c6e1951190850257b1bd02bcbacc518301b870a172acc37d59dcf"
+              }
+            ]
+          }
+        },
+        {
+          "filePath": "src/Functions/empty.cpp",
+          "lineNumber": 236,
+          "issue": "The new String-category documentation objects (documentation_empty_string and documentation_not_empty_string) are built but never passed to registerFunction. The registrations still use documentation_empty and documentation_not_empty, so the added docs have no effect.",
+          "suggestion": "Register the string documentation where intended, for example through the String-specific overload or resolver registration. If the existing registration already covers strings, remove the unused ~40 lines of documentation.",
+          "agentType": "CORRECTNESS",
+          "priority": "LOW",
+          "verifiedAnchor": "a1_acbadd3f6bf092f9b5e196f5db8318ab",
+          "evidence": {
+            "version": 2,
+            "trigger": "Any build: the registerFunction calls at the unchanged lines after the added block use only documentation_empty and documentation_not_empty.",
+            "before": "Only the array/UUID documentation objects were built and registered.",
+            "after": "Two extra documentation sets are constructed but never used, so the String docs never reach the registered functions.",
+            "fixPreserves": "Existing empty/notEmpty registration and documentation for arrays and UUIDs stays intact.",
+            "references": [
+              {
+                "path": "src/Functions/empty.cpp",
+                "side": "after",
+                "lineNumber": 236,
+                "sourceLineHash": "ab7e5f0fda2dc4e3f8e3823edcee6632a06d4b4350a80f1db2dafa1cb8f415b6"
+              }
+            ]
+          }
+        }
+      ],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 63908,
+          "outputTokens": 2047,
+          "cachedInputTokens": 32421,
+          "cacheWriteTokens": 31481,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 30505,
+          "outputTokens": 393,
+          "cachedInputTokens": 2106,
+          "cacheWriteTokens": 28397,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 68952,
+          "outputTokens": 647,
+          "cachedInputTokens": 35245,
+          "cacheWriteTokens": 33701,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 33756,
+          "outputTokens": 984,
+          "cachedInputTokens": 1076,
+          "cacheWriteTokens": 32678,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 32462,
+          "outputTokens": 360,
+          "cachedInputTokens": 2106,
+          "cacheWriteTokens": 30354,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 24262,
+          "outputTokens": 499,
+          "cachedInputTokens": 1076,
+          "cacheWriteTokens": 23184,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "78cb2fb9ae5a7116338d927d7cc13100937b4cf76d1f898d9602e38a755cb048",
+          "status": "COMPLETE",
+          "promptSha256": "5b73cb9c7c8c031dfd9dde8d725c94049d782d213b370db70f02c9ca079598f3",
+          "promptBytes": 69124,
+          "sessions": 2
+        },
+        {
+          "id": "0f4bdaa07579ba030959d978498ba32441436ca8bf8cb376c5d93405bc88d123",
+          "status": "COMPLETE",
+          "promptSha256": "ddbcba77e12965855723a8b23db181da9794e264ecd437ac215626129d1fbfb4",
+          "promptBytes": 74088,
+          "sessions": 1
+        },
+        {
+          "id": "e939c5c2237b1ab169cb09a32890f2e918b14869a012e737e7a1b97ebe04945e",
+          "status": "COMPLETE",
+          "promptSha256": "650f85e8f689461569bbf36eb693bb2924cbfa7536197680e23d6c97d245f84c",
+          "promptBytes": 73066,
+          "sessions": 2
+        },
+        {
+          "id": "e202f8b2ec54eeb4f7c0fff5828cba6be0b50a81df3d31fa8051d5742968cdee",
+          "status": "COMPLETE",
+          "promptSha256": "f66befc43a36fe838bb558121025e4d613f354ffc469ef5502e4650e2fd68c77",
+          "promptBytes": 54733,
+          "sessions": 1
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 4,
+        "completedGroups": 4,
+        "files": [
+          {
+            "path": "src/Functions/base64Decode.cpp",
+            "groupId": "78cb2fb9ae5a7116338d927d7cc13100937b4cf76d1f898d9602e38a755cb048",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/base64Encode.cpp",
+            "groupId": "78cb2fb9ae5a7116338d927d7cc13100937b4cf76d1f898d9602e38a755cb048",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/base64URLDecode.cpp",
+            "groupId": "78cb2fb9ae5a7116338d927d7cc13100937b4cf76d1f898d9602e38a755cb048",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/compareSubstrings.cpp",
+            "groupId": "78cb2fb9ae5a7116338d927d7cc13100937b4cf76d1f898d9602e38a755cb048",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/concat.cpp",
+            "groupId": "0f4bdaa07579ba030959d978498ba32441436ca8bf8cb376c5d93405bc88d123",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/concatWithSeparator.cpp",
+            "groupId": "0f4bdaa07579ba030959d978498ba32441436ca8bf8cb376c5d93405bc88d123",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/convertCharset.cpp",
+            "groupId": "0f4bdaa07579ba030959d978498ba32441436ca8bf8cb376c5d93405bc88d123",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/decodeHTMLComponent.cpp",
+            "groupId": "e939c5c2237b1ab169cb09a32890f2e918b14869a012e737e7a1b97ebe04945e",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/decodeXMLComponent.cpp",
+            "groupId": "e939c5c2237b1ab169cb09a32890f2e918b14869a012e737e7a1b97ebe04945e",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/empty.cpp",
+            "groupId": "e939c5c2237b1ab169cb09a32890f2e918b14869a012e737e7a1b97ebe04945e",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/encodeXMLComponent.cpp",
+            "groupId": "e939c5c2237b1ab169cb09a32890f2e918b14869a012e737e7a1b97ebe04945e",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/endsWith.cpp",
+            "groupId": "e939c5c2237b1ab169cb09a32890f2e918b14869a012e737e7a1b97ebe04945e",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/endsWithUTF8.cpp",
+            "groupId": "e939c5c2237b1ab169cb09a32890f2e918b14869a012e737e7a1b97ebe04945e",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Functions/extractTextFromHTML.cpp",
+            "groupId": "e202f8b2ec54eeb4f7c0fff5828cba6be0b50a81df3d31fa8051d5742968cdee",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "tests/queries/0_stateless/02415_all_new_functions_must_be_documented.reference",
+            "groupId": "0f4bdaa07579ba030959d978498ba32441436ca8bf8cb376c5d93405bc88d123",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "tests/queries/0_stateless/02415_all_new_functions_must_have_version_information.reference",
+            "groupId": "e202f8b2ec54eeb4f7c0fff5828cba6be0b50a81df3d31fa8051d5742968cdee",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "src/Functions/base64Decode.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/Functions/base64Encode.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/Functions/base64URLDecode.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/Functions/compareSubstrings.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "6f1e73b8ffcf4c343fa29deb59da8b68c90c9b237259c2a76efc9796c7d16e3b",
+          "promptBytes": 810,
+          "candidatePromptBytes": 810
+        },
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "src/Functions/concat.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/Functions/concatWithSeparator.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/Functions/convertCharset.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "tests/queries/0_stateless/02415_all_new_functions_must_be_documented.reference",
+              "packIds": [],
+              "packVersions": [],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0,
+              "fallback": "UNKNOWN_FILE_TYPE"
+            }
+          ],
+          "hash": "9e2da2459f13723c6cebbf0993b5a857d856be874b769c5233a18ebb819b5c62",
+          "promptBytes": 772,
+          "candidatePromptBytes": 772
+        },
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "src/Functions/decodeHTMLComponent.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/Functions/decodeXMLComponent.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/Functions/empty.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/Functions/encodeXMLComponent.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/Functions/endsWith.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/Functions/endsWithUTF8.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "0320cbdea56d17ccd6976cb6ee1e1beda8948a6d68b9cb099585b474a97c648a",
+          "promptBytes": 876,
+          "candidatePromptBytes": 876
+        },
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "src/Functions/extractTextFromHTML.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "tests/queries/0_stateless/02415_all_new_functions_must_have_version_information.reference",
+              "packIds": [],
+              "packVersions": [],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0,
+              "fallback": "UNKNOWN_FILE_TYPE"
+            }
+          ],
+          "hash": "bcd186fde37ce938358cec536e9b2fb64241184a4ef838c918d003ed4f41c6fb",
+          "promptBytes": 710,
+          "candidatePromptBytes": 710
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "78cb2fb9ae5a7116338d927d7cc13100937b4cf76d1f898d9602e38a755cb048",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 2,
+          "confirmed": 2,
+          "rejected": 0,
+          "unverifiable": 0
+        },
+        {
+          "groupId": "0f4bdaa07579ba030959d978498ba32441436ca8bf8cb376c5d93405bc88d123",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        },
+        {
+          "groupId": "e939c5c2237b1ab169cb09a32890f2e918b14869a012e737e7a1b97ebe04945e",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 1,
+          "confirmed": 1,
+          "rejected": 0,
+          "unverifiable": 0
+        },
+        {
+          "groupId": "e202f8b2ec54eeb4f7c0fff5828cba6be0b50a81df3d31fa8051d5742968cdee",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "reusedFrom": {
+        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
+        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "originalStatus": "COMPLETE"
+      }
+    },
+    {
+      "caseId": "mudler__LocalAI@e466450c007539a2b1e4d2951c6756ff004a2b52",
+      "snapshotSha256": "40f9af883cca35e97fc898c644336a8cca3f60f94a157726ba473f72f33c1f73",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "core/http/endpoints/openai/completion.go",
+          "lineNumber": 183,
+          "issue": "The change removed the accumulation of `totalTokenUsage.Prompt` and `.Completion`. Non-streaming completions now always report prompt_tokens, completion_tokens and total_tokens as 0, even when the backend returns real counts.",
+          "suggestion": "Restore `totalTokenUsage.Prompt += tokenUsage.Prompt` and `totalTokenUsage.Completion += tokenUsage.Completion` in the per-prompt loop. Keep the new timing accumulation next to them, as edit.go does.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_101f9ea25fa1096353df9b0a8ac7be86",
+          "evidence": {
+            "version": 2,
+            "trigger": "Any non-streaming /v1/completions request. The loop calls ComputeChoices for each prompt, and the final response is built from totalTokenUsage.",
+            "before": "totalTokenUsage.Prompt and .Completion were summed per prompt, so the response carried real token counts.",
+            "after": "Only the timing fields are summed. Prompt and Completion stay 0, so the usage block reports zero tokens.",
+            "fixPreserves": "The response keeps reporting the summed prompt and completion token counts, and the opt-in timing fields still work.",
+            "references": [
+              {
+                "path": "core/http/endpoints/openai/completion.go",
+                "side": "before",
+                "lineNumber": 173,
+                "sourceLineHash": "3a407e202fd0656b27389ba7b3a6dcd507b5a1570a206ee0b5812241e8951a50"
+              }
+            ]
+          }
+        },
+        {
+          "filePath": "core/config/application_config.go",
+          "lineNumber": 104,
+          "issue": "When no machine tag is set, WithMachineTag falls back to the server's OS hostname. The new handlers send that value in a LocalAI-Machine-Tag header on every response. Any API client then sees the internal hostname without opting in.",
+          "suggestion": "Don't expose the hostname by default. Send the header only when an operator explicitly sets a tag, or make the hostname fallback an explicit opt-in. Also ignore the os.Hostname error so a failed lookup can't produce an empty value.",
+          "agentType": "SECURITY",
+          "priority": "LOW",
+          "verifiedAnchor": "a1_c2bf92ecdbe4cc72a9a33770c3ad7bd3",
+          "evidence": {
+            "version": 2,
+            "trigger": "WithMachineTag(\"\") is applied and a client calls /v1/rerank or /v1/audio/transcriptions. The handlers call c.Set(\"LocalAI-Machine-Tag\", appConfig.MachineTag).",
+            "before": "No hostname was returned in responses.",
+            "after": "The response header carries the server's OS hostname, which discloses internal infrastructure naming to callers.",
+            "fixPreserves": "Keeps the ability to tag responses with an operator-chosen machine identifier without leaking the hostname by default.",
+            "references": [
+              {
+                "path": "core/config/application_config.go",
+                "side": "after",
+                "lineNumber": 104,
+                "sourceLineHash": "4cd84099089fbb0ab656bedc0daa38516e92ca464985a23f75171b656f66ce31"
+              }
+            ]
+          },
+          "confidence": "POSSIBLE",
+          "uncertainty": "The hostname fallback and the header-setting handlers are in the diff. Whether WithMachineTag(\"\") is ever registered is not shown, because core/cli/run.go and the app wiring are not supplied. Without that, the hostname may never reach a response. The default and any opt-in flag can't be checked."
+        }
+      ],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 49811,
+          "outputTokens": 584,
+          "cachedInputTokens": 25706,
+          "cacheWriteTokens": 24099,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 59907,
+          "outputTokens": 448,
+          "cachedInputTokens": 30822,
+          "cacheWriteTokens": 29079,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 59295,
+          "outputTokens": 1448,
+          "cachedInputTokens": 30277,
+          "cacheWriteTokens": 29012,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 56231,
+          "outputTokens": 597,
+          "cachedInputTokens": 30058,
+          "cacheWriteTokens": 26169,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 46093,
+          "outputTokens": 1307,
+          "cachedInputTokens": 23723,
+          "cacheWriteTokens": 22364,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 21408,
+          "outputTokens": 580,
+          "cachedInputTokens": 2106,
+          "cacheWriteTokens": 19300,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "15dde68468c4dc50ce9a08d6788d044de50dd6588ae7d73e38f16b254a04c276",
+          "status": "COMPLETE",
+          "promptSha256": "c606bf60cf467ae59582899bf4dae074f5f35d97a2e8b25e068de53451e8816b",
+          "promptBytes": 52107,
+          "sessions": 1
+        },
+        {
+          "id": "8c96fbeaa29206593b0f68b5222609663185b0438c3fa858546c899647d2ac1b",
+          "status": "COMPLETE",
+          "promptSha256": "803ab44492727e6885e842a6d78b947b8d9f30f9477b930191ba9c38357cb4f1",
+          "promptBytes": 61724,
+          "sessions": 1
+        },
+        {
+          "id": "136d432f5779e0734217d4c60479fae3fb4db36b04a302e63156ac682ab41869",
+          "status": "COMPLETE",
+          "promptSha256": "ec6266ed4fd13bc3e9d125323193d3074fef427c8326d6a3c8e92709cb973784",
+          "promptBytes": 60261,
+          "sessions": 2
+        },
+        {
+          "id": "8647ad781fc1c164c7366a6454998bdd859177156c74f041233fe1d56d62fa3b",
+          "status": "COMPLETE",
+          "promptSha256": "abba1c45db33ec04ee65f238aaef6484b0caa0741b4ca8ff695414a0147bfd38",
+          "promptBytes": 47573,
+          "sessions": 2
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 4,
+        "completedGroups": 4,
+        "files": [
+          {
+            "path": "backend/backend.proto",
+            "groupId": "15dde68468c4dc50ce9a08d6788d044de50dd6588ae7d73e38f16b254a04c276",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "backend/cpp/llama/grpc-server.cpp",
+            "groupId": "15dde68468c4dc50ce9a08d6788d044de50dd6588ae7d73e38f16b254a04c276",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/backend/llm.go",
+            "groupId": "15dde68468c4dc50ce9a08d6788d044de50dd6588ae7d73e38f16b254a04c276",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/cli/run.go",
+            "groupId": "15dde68468c4dc50ce9a08d6788d044de50dd6588ae7d73e38f16b254a04c276",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/config/application_config.go",
+            "groupId": "8647ad781fc1c164c7366a6454998bdd859177156c74f041233fe1d56d62fa3b",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/jina/rerank.go",
+            "groupId": "8647ad781fc1c164c7366a6454998bdd859177156c74f041233fe1d56d62fa3b",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/localai/tts.go",
+            "groupId": "15dde68468c4dc50ce9a08d6788d044de50dd6588ae7d73e38f16b254a04c276",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/localai/vad.go",
+            "groupId": "15dde68468c4dc50ce9a08d6788d044de50dd6588ae7d73e38f16b254a04c276",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/openai/assistant.go",
+            "groupId": "8c96fbeaa29206593b0f68b5222609663185b0438c3fa858546c899647d2ac1b",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/openai/chat.go",
+            "groupId": "8c96fbeaa29206593b0f68b5222609663185b0438c3fa858546c899647d2ac1b",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/openai/completion.go",
+            "groupId": "136d432f5779e0734217d4c60479fae3fb4db36b04a302e63156ac682ab41869",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/openai/edit.go",
+            "groupId": "136d432f5779e0734217d4c60479fae3fb4db36b04a302e63156ac682ab41869",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/openai/embeddings.go",
+            "groupId": "8c96fbeaa29206593b0f68b5222609663185b0438c3fa858546c899647d2ac1b",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/openai/files.go",
+            "groupId": "136d432f5779e0734217d4c60479fae3fb4db36b04a302e63156ac682ab41869",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/openai/image.go",
+            "groupId": "136d432f5779e0734217d4c60479fae3fb4db36b04a302e63156ac682ab41869",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/openai/inference.go",
+            "groupId": "136d432f5779e0734217d4c60479fae3fb4db36b04a302e63156ac682ab41869",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/openai/list.go",
+            "groupId": "136d432f5779e0734217d4c60479fae3fb4db36b04a302e63156ac682ab41869",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/endpoints/openai/transcription.go",
+            "groupId": "8647ad781fc1c164c7366a6454998bdd859177156c74f041233fe1d56d62fa3b",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/http/routes/openai.go",
+            "groupId": "8647ad781fc1c164c7366a6454998bdd859177156c74f041233fe1d56d62fa3b",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "core/schema/openai.go",
+            "groupId": "8647ad781fc1c164c7366a6454998bdd859177156c74f041233fe1d56d62fa3b",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "backend/backend.proto",
+              "packIds": [
+                "protobuf"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "backend/cpp/llama/grpc-server.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/backend/llm.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/cli/run.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/endpoints/localai/tts.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/endpoints/localai/vad.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "d07a5eef51fea22e90e6fd37fb53de9b8b0c8bb5fdfa4565edd9bc29a82679c0",
+          "promptBytes": 1843,
+          "candidatePromptBytes": 1843
+        },
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "core/http/endpoints/openai/assistant.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/endpoints/openai/chat.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/endpoints/openai/embeddings.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "f11b3857f1d97aa8cd55a18c170e15236c8a4896a68938c15763f0f90d0ab8c2",
+          "promptBytes": 908,
+          "candidatePromptBytes": 908
+        },
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "core/http/endpoints/openai/completion.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/endpoints/openai/edit.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/endpoints/openai/files.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/endpoints/openai/image.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/endpoints/openai/inference.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/endpoints/openai/list.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "e8d88d5007e7b79dfab8497a6a7d770fea11bfbf6138b2301e4fdd7001083107",
+          "promptBytes": 1021,
+          "candidatePromptBytes": 1021
+        },
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "core/config/application_config.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/endpoints/jina/rerank.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/endpoints/openai/transcription.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/http/routes/openai.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "core/schema/openai.go",
+              "packIds": [
+                "go"
+              ],
+              "packVersions": [
+                "1.0.1"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "3076b479111c959e9ff0d0d9ff7c73f8bb30519ec946143c0a5f7e322164671b",
+          "promptBytes": 958,
+          "candidatePromptBytes": 958
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "15dde68468c4dc50ce9a08d6788d044de50dd6588ae7d73e38f16b254a04c276",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        },
+        {
+          "groupId": "8c96fbeaa29206593b0f68b5222609663185b0438c3fa858546c899647d2ac1b",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        },
+        {
+          "groupId": "136d432f5779e0734217d4c60479fae3fb4db36b04a302e63156ac682ab41869",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 1,
+          "confirmed": 1,
+          "rejected": 0,
+          "unverifiable": 0
+        },
+        {
+          "groupId": "8647ad781fc1c164c7366a6454998bdd859177156c74f041233fe1d56d62fa3b",
+          "version": 1,
+          "status": "PARTIAL",
+          "candidates": 1,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 1
+        }
+      ],
+      "reusedFrom": {
+        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
+        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "originalStatus": "COMPLETE"
+      }
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+      "snapshotSha256": "af8cb3cd893547c31d42d54aa18267bb9b45c53f460a9fd2a62d4c0e552d1cdc",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+          "lineNumber": 84,
+          "issue": "sourceLanguage is declared optional (required=false, described as 'default is zh'), but apply() now rejects a null or blank value. A tool call with only text and targetLanguage used to translate from zh. Now it silently returns null and no translation happens.",
+          "suggestion": "Apply the documented default when sourceLanguage is null or blank: use LANGUAGE_CODE_ZH, and use LANGUAGE_CODE_EN for targetLanguage if that default is also intended. Do this before validation, or in the record's canonical constructor. Keep rejecting blank text.",
+          "agentType": "BUG",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_cbabdcd966fdca0e78af9facaa8d0ca6",
+          "evidence": {
+            "version": 2,
+            "trigger": "The LLM tool call omits the optional sourceLanguage and sends text plus targetLanguage. The schema marks sourceLanguage required=false, so Jackson passes null to the canonical constructor.",
+            "before": "sourceLanguage was hardcoded to LANGUAGE_CODE (zh) and never checked, so the request was translated.",
+            "after": "The hasText(request.sourceLanguage) check fails, apply() returns null, and the optional field's 'default is zh' is not honored.",
+            "fixPreserves": "Optional sourceLanguage and targetLanguage default to zh and en. Blank text is still rejected and explicit values are still passed through.",
+            "references": [
+              {
+                "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+                "side": "after",
+                "lineNumber": 84,
+                "sourceLineHash": "f543bdc1d72a665ea186c24460969888565e03ca7992d0d12151e6acbc5afa78"
+              }
+            ]
+          }
+        }
+      ],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 62660,
+          "outputTokens": 1720,
+          "cachedInputTokens": 31881,
+          "cacheWriteTokens": 30773,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 29444,
+          "outputTokens": 536,
+          "cachedInputTokens": 2106,
+          "cacheWriteTokens": 27336,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "d1682950a01d96ddef4e6117475d201812180e17b209f3343676839e6566112b",
+          "status": "COMPLETE",
+          "promptSha256": "8a6a196bcc06929a2a78fa7954074840db38f2b0120761372fab4c7d343bd3e5",
+          "promptBytes": 66706,
+          "sessions": 2
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/pom.xml",
+            "groupId": "d1682950a01d96ddef4e6117475d201812180e17b209f3343676839e6566112b",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateAutoConfiguration.java",
+            "groupId": "d1682950a01d96ddef4e6117475d201812180e17b209f3343676839e6566112b",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateProperties.java",
+            "groupId": "d1682950a01d96ddef4e6117475d201812180e17b209f3343676839e6566112b",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+            "groupId": "d1682950a01d96ddef4e6117475d201812180e17b209f3343676839e6566112b",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/pom.xml",
+              "packIds": [
+                "manifests"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateAutoConfiguration.java",
+              "packIds": [
+                "java"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateProperties.java",
+              "packIds": [
+                "java"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateService.java",
+              "packIds": [
+                "java"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "f0f942535f8aa1859173702891f0a0efd955484ae3169bb3329ad16bb8baf45f",
+          "promptBytes": 1685,
+          "candidatePromptBytes": 1685
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "d1682950a01d96ddef4e6117475d201812180e17b209f3343676839e6566112b",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 1,
+          "confirmed": 1,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "reusedFrom": {
+        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
+        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "originalStatus": "COMPLETE"
+      }
+    },
+    {
+      "caseId": "mrdoob__three.js@b55b9e97f6d0f5829e4d8fc364949e72b0d9e98c",
+      "snapshotSha256": "f7d306b398cf294c64879376ae0596cca0d787d53b7bb2a01215dafb8dbd4cde",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/renderers/webgpu/nodes/WGSLNodeBuilder.js",
+          "lineNumber": 1903,
+          "issue": "A compute node built with a 1- or 2-element workgroupSize, such as compute(fn, count, [8, 8]) or the old [64] default, now throws during shader build. The old code joined any length into @workgroup_size(...), so these shaders compiled.",
+          "suggestion": "Don't reject shorter arrays. Pad missing entries with 1 before destructuring, for example by normalizing to [x, y = 1, z = 1]. Throw only for lengths that are truly invalid, such as more than 3 elements or non-positive values. updateDispatchCount should keep working with the normalized size.",
+          "agentType": "BUG",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_c1f598256f009958e85eb023da92d6ba",
+          "evidence": {
+            "version": 2,
+            "trigger": "A user passes workgroupSize [8, 8] or [64] to compute(). ComputeNode stores it unchanged and WGSLNodeBuilder reads it from this.object.workgroupSize.",
+            "before": "workgroupSize.join(', ') produced a valid @workgroup_size(8, 8) and the shader built.",
+            "after": "The builder throws 'workgroupSize must have 3 elements', so previously working code now fails.",
+            "fixPreserves": "Previously supported 1D and 2D workgroup sizes still compile, and the 3-component instanceIndex computation stays correct.",
+            "references": [
+              {
+                "path": "src/renderers/webgpu/nodes/WGSLNodeBuilder.js",
+                "side": "after",
+                "lineNumber": 1903,
+                "sourceLineHash": "dcd7899b548655fec3ddfbb5e52dd16880bd4204d4620f84698d8359090265c5"
+              }
+            ]
+          }
+        }
+      ],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 82770,
+          "outputTokens": 3686,
+          "cachedInputTokens": 41213,
+          "cacheWriteTokens": 41551,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 39668,
+          "outputTokens": 1106,
+          "cachedInputTokens": 2106,
+          "cacheWriteTokens": 37560,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "b10893faf62261634742edf114e26a803df5d84fe7711b0ed2bcaff16c21ee5c",
+          "status": "COMPLETE",
+          "promptSha256": "ab7159cfbf0995309533da131ceae1ed9ced0d957887f8dc91968a49780bce23",
+          "promptBytes": 77933,
+          "sessions": 2
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "src/nodes/gpgpu/ComputeNode.js",
+            "groupId": "b10893faf62261634742edf114e26a803df5d84fe7711b0ed2bcaff16c21ee5c",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/renderers/common/Renderer.js",
+            "groupId": "b10893faf62261634742edf114e26a803df5d84fe7711b0ed2bcaff16c21ee5c",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/renderers/webgpu/WebGPUBackend.js",
+            "groupId": "b10893faf62261634742edf114e26a803df5d84fe7711b0ed2bcaff16c21ee5c",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/renderers/webgpu/nodes/WGSLNodeBuilder.js",
+            "groupId": "b10893faf62261634742edf114e26a803df5d84fe7711b0ed2bcaff16c21ee5c",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "src/nodes/gpgpu/ComputeNode.js",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/renderers/common/Renderer.js",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/renderers/webgpu/WebGPUBackend.js",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/renderers/webgpu/nodes/WGSLNodeBuilder.js",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "c47eb4e8d9f807d3237e4b287d9d1712438a11b289d9ffd4695510be177aeacf",
+          "promptBytes": 813,
+          "candidatePromptBytes": 813
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "b10893faf62261634742edf114e26a803df5d84fe7711b0ed2bcaff16c21ee5c",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 2,
+          "confirmed": 1,
+          "rejected": 1,
+          "unverifiable": 0
+        }
+      ],
+      "reusedFrom": {
+        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
+        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "originalStatus": "COMPLETE"
+      }
+    },
+    {
+      "caseId": "filamentphp__filament@77874d0c3782a257101c3fb578144a6950f3dc9c",
+      "snapshotSha256": "7c83328e5880fc078209794da747ce2b6804635db37a4b9f309da044a407d321",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "packages/actions/src/Exports/Jobs/PrepareCsvExport.php",
+          "lineNumber": 79,
+          "issue": "On pgsql, `reject()` and `unique()` keep the original collection keys. If the first order is the primary key, as in `orderBy('id')` then `orderBy('name')`, the remaining orders start at key 1. `$originalOrders[0]` is then undefined, so the export fails. Raw orders have no `column` key and hit the same problem.",
+          "suggestion": "Take the first remaining order without relying on key 0, for example by re-indexing the filtered orders or using first(). Then remove only that order from the rest. Skip or handle orders that have no column, such as raw orders. Keep the first remaining order as the primary sort, append the others, and fall back to ordering by the qualified key when none remain.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_21feedfc22e49eb4ad150d46a8061609",
+          "evidence": {
+            "version": 2,
+            "trigger": "The pgsql driver runs an export whose query orders are [qualified key, other column], or whose first remaining order is raw. After `reject`, the collection has no key 0.",
+            "before": "The query was reordered by the qualified key. Every non-key order was re-added in the loop, and no index 0 was read.",
+            "after": "`$originalOrders[0]` is read on a collection with non-sequential keys. This causes an undefined key error or a missing `column` index, and the export job fails.",
+            "fixPreserves": "Original ordering priority, the key-ordered fallback when no other orders remain, and the existing binding handling.",
+            "references": [
+              {
+                "path": "packages/actions/src/Exports/Jobs/PrepareCsvExport.php",
+                "side": "after",
+                "lineNumber": 79,
+                "sourceLineHash": "df3f0367bc496274d3eda2ba7d46412d63de1b17fd0f70bf11b4e1e8504d11a9"
+              }
+            ]
+          }
+        }
+      ],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 31620,
+          "outputTokens": 1716,
+          "cachedInputTokens": 16335,
+          "cacheWriteTokens": 15279,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 14214,
+          "outputTokens": 911,
+          "cachedInputTokens": 2106,
+          "cacheWriteTokens": 12106,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "9400c0a6689397bf6ea4c8540121e1bb762b7fc5fa0e1ddb9a2b4a9099bf9be7",
+          "status": "COMPLETE",
+          "promptSha256": "c147b55ff2953d291ecfbea580148d617842ac9e953319ec7651ac73c4d16b5e",
+          "promptBytes": 36149,
+          "sessions": 2
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "packages/actions/src/Exports/Jobs/PrepareCsvExport.php",
+            "groupId": "9400c0a6689397bf6ea4c8540121e1bb762b7fc5fa0e1ddb9a2b4a9099bf9be7",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "packages/actions/src/Exports/Jobs/PrepareCsvExport.php",
+              "packIds": [
+                "php"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "e6186952774e712b3a026817c8f049dc736898b2cb4c0a46dbfaa576eea3a809",
+          "promptBytes": 730,
+          "candidatePromptBytes": 730
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "9400c0a6689397bf6ea4c8540121e1bb762b7fc5fa0e1ddb9a2b4a9099bf9be7",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 1,
+          "confirmed": 1,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "reusedFrom": {
+        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
+        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "originalStatus": "COMPLETE"
+      }
+    },
+    {
+      "caseId": "langflow-ai__langflow@b1cbdbad29eb3fe3895de1663b2e77b3943b1aef",
+      "snapshotSha256": "e1a2fcfc183cac69fcd554f09560a7ad64c68f09770ff348689584bb2b838567",
+      "status": "COMPLETE",
+      "findings": [],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 19445,
+          "outputTokens": 79,
+          "cachedInputTokens": 1076,
+          "cacheWriteTokens": 18367,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "bcfe127e7a2507177e23d61295490aabff0653a467e015c4da5cf5fcbc3cc06f",
+          "status": "COMPLETE",
+          "promptSha256": "2e84610dbd87d985c5cbc18d566915021c84b70fcdb7ac3da7acd083bff12ca1",
+          "promptBytes": 49251,
+          "sessions": 1
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "src/backend/base/langflow/graph/graph/utils.py",
+            "groupId": "bcfe127e7a2507177e23d61295490aabff0653a467e015c4da5cf5fcbc3cc06f",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "src/backend/base/langflow/graph/graph/utils.py",
+              "packIds": [
+                "python"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "6fab84d32bb6decfd852fb89fc7427660f49110b65b604cd9fb9aff509f31f5c",
+          "promptBytes": 630,
+          "candidatePromptBytes": 630
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "bcfe127e7a2507177e23d61295490aabff0653a467e015c4da5cf5fcbc3cc06f",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "reusedFrom": {
+        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
+        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "originalStatus": "COMPLETE"
+      }
+    },
+    {
+      "caseId": "linera-io__linera-protocol@8fb32bb8a463a3b19e291426f83833027739f868",
+      "snapshotSha256": "7e571aa9967b583b83ddf95d96b8641b4014dd294d041302fc54965451419167",
+      "status": "COMPLETE",
+      "findings": [],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 50335,
+          "outputTokens": 406,
+          "cachedInputTokens": 26057,
+          "cacheWriteTokens": 24272,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "4aefce8b6bf73ff06652b256b9206cdaa46fd85c2001d4d6758cb91f71f2c30f",
+          "status": "COMPLETE",
+          "promptSha256": "049169f22054c219da03b027081e4561972262832e34176863864a420c476360",
+          "promptBytes": 60010,
+          "sessions": 1
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "examples/matching-engine/tests/transaction.rs",
+            "groupId": "4aefce8b6bf73ff06652b256b9206cdaa46fd85c2001d4d6758cb91f71f2c30f",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "linera-base/src/prometheus_util.rs",
+            "groupId": "4aefce8b6bf73ff06652b256b9206cdaa46fd85c2001d4d6758cb91f71f2c30f",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "linera-core/src/chain_worker/state/mod.rs",
+            "groupId": "4aefce8b6bf73ff06652b256b9206cdaa46fd85c2001d4d6758cb91f71f2c30f",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "linera-core/src/client/mod.rs",
+            "groupId": "4aefce8b6bf73ff06652b256b9206cdaa46fd85c2001d4d6758cb91f71f2c30f",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "linera-sdk/src/abis/fungible.rs",
+            "groupId": "4aefce8b6bf73ff06652b256b9206cdaa46fd85c2001d4d6758cb91f71f2c30f",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "examples/matching-engine/tests/transaction.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "linera-base/src/prometheus_util.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "linera-core/src/chain_worker/state/mod.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "linera-core/src/client/mod.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "linera-sdk/src/abis/fungible.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "71c4b8c33ed2993996b50be51de826949c48a872a074182ac9a34638472e68fc",
+          "promptBytes": 854,
+          "candidatePromptBytes": 854
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "4aefce8b6bf73ff06652b256b9206cdaa46fd85c2001d4d6758cb91f71f2c30f",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "reusedFrom": {
+        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
+        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "originalStatus": "COMPLETE"
+      }
+    },
+    {
+      "caseId": "immich-app__immich@d38f1f55f42d600d05058e70d6ccee9679623591",
+      "snapshotSha256": "41688e44aee4ff9914e6622799734e09e055412985fb0abf548dcdba308b443a",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "web/src/service-worker/index.ts",
+          "lineNumber": 60,
+          "issue": "The service worker caches every 200 response for /api/assets/*/original|thumbnail by URL. It serves those from cache without any request to the server, so the server's auth check is skipped. After logout, session expiry, or a revoked share or permission, the browser can still show cached private assets to the next user of that browser profile.",
+          "suggestion": "Don't serve authorization-protected asset responses from a cache that outlives the session without checking access. Options: clear the cache on logout and session change, revalidate with the server, or partition the cache by user and share key. Also make sure the server's Cache-Control semantics are respected.",
+          "agentType": "SECURITY",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_9b284be41d39209f4940890b03b07659",
+          "evidence": {
+            "version": 2,
+            "trigger": "User A views assets, then logs out or has access revoked. Any later GET for the same asset URL on that profile goes through the fetch handler.",
+            "before": "Requests went to the server, which enforced authentication and authorization on every asset fetch.",
+            "after": "immichAsset returns cache.match(url) hits directly. The server is never contacted, so revoked or unauthenticated access still returns the image bytes.",
+            "fixPreserves": "Server-side authorization is still enforced for asset access, and the cache is still used for performance.",
+            "references": [
+              {
+                "path": "web/src/service-worker/index.ts",
+                "side": "after",
+                "lineNumber": 60,
+                "sourceLineHash": "eb56cf2b5b1255c72f4cded6348fb6e982edd0a7fd6acc816fa4284433705e4f"
+              }
+            ]
+          }
+        }
+      ],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 44468,
+          "outputTokens": 323,
+          "cachedInputTokens": 23165,
+          "cacheWriteTokens": 21297,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 25508,
+          "outputTokens": 1655,
+          "cachedInputTokens": 1076,
+          "cacheWriteTokens": 24430,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 24369,
+          "outputTokens": 942,
+          "cachedInputTokens": 2106,
+          "cacheWriteTokens": 22261,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "26bc18f2aa5e2bc27211e19e6d652b321178a64c1c9f82ec2aadf46695bedbd0",
+          "status": "COMPLETE",
+          "promptSha256": "a2b31c7519104ccc24a6ba0ab1ed986445a8f172d8532220bd682a82b8d2a8b8",
+          "promptBytes": 51053,
+          "sessions": 1
+        },
+        {
+          "id": "b031216d6c282e77387c3e33f04e9557937d0f461b4384e422063d2e252d8da5",
+          "status": "COMPLETE",
+          "promptSha256": "e907933762b7ab7297d8aa901cb7effaf6461bee4b82d29af4a4be9b0d020dbb",
+          "promptBytes": 56020,
+          "sessions": 2
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 2,
+        "completedGroups": 2,
+        "files": [
+          {
+            "path": "Makefile",
+            "groupId": "26bc18f2aa5e2bc27211e19e6d652b321178a64c1c9f82ec2aadf46695bedbd0",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "e2e/src/api/specs/oauth.e2e-spec.ts",
+            "groupId": "26bc18f2aa5e2bc27211e19e6d652b321178a64c1c9f82ec2aadf46695bedbd0",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "e2e/src/web/specs/photo-viewer.e2e-spec.ts",
+            "groupId": "26bc18f2aa5e2bc27211e19e6d652b321178a64c1c9f82ec2aadf46695bedbd0",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "e2e/src/web/specs/shared-link.e2e-spec.ts",
+            "groupId": "26bc18f2aa5e2bc27211e19e6d652b321178a64c1c9f82ec2aadf46695bedbd0",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "web/eslint.config.js",
+            "groupId": "26bc18f2aa5e2bc27211e19e6d652b321178a64c1c9f82ec2aadf46695bedbd0",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "web/src/lib/components/asset-viewer/photo-viewer.svelte",
+            "groupId": "26bc18f2aa5e2bc27211e19e6d652b321178a64c1c9f82ec2aadf46695bedbd0",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "web/src/lib/components/assets/thumbnail/image-thumbnail.svelte",
+            "groupId": "b031216d6c282e77387c3e33f04e9557937d0f461b4384e422063d2e252d8da5",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "web/src/lib/utils/sw-messaging.ts",
+            "groupId": "b031216d6c282e77387c3e33f04e9557937d0f461b4384e422063d2e252d8da5",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "web/src/service-worker/index.ts",
+            "groupId": "b031216d6c282e77387c3e33f04e9557937d0f461b4384e422063d2e252d8da5",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "Makefile",
+              "packIds": [],
+              "packVersions": [],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0,
+              "fallback": "UNKNOWN_FILE_TYPE"
+            },
+            {
+              "path": "e2e/src/api/specs/oauth.e2e-spec.ts",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "e2e/src/web/specs/photo-viewer.e2e-spec.ts",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "e2e/src/web/specs/shared-link.e2e-spec.ts",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "web/eslint.config.js",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "web/src/lib/components/asset-viewer/photo-viewer.svelte",
+              "packIds": [],
+              "packVersions": [],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0,
+              "fallback": "UNKNOWN_FILE_TYPE"
+            }
+          ],
+          "hash": "a6c24cc6eb251cc5bd66328b5e8e45cfd884ca1f0a89e0c711b48f9cad688cdb",
+          "promptBytes": 807,
+          "candidatePromptBytes": 807
+        },
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "web/src/lib/components/assets/thumbnail/image-thumbnail.svelte",
+              "packIds": [],
+              "packVersions": [],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0,
+              "fallback": "UNKNOWN_FILE_TYPE"
+            },
+            {
+              "path": "web/src/lib/utils/sw-messaging.ts",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "web/src/service-worker/index.ts",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "a75f97c210497b61aa0c0ba3771f12caed4ad9d23a9c7ac1533264e7d6b8e9cb",
+          "promptBytes": 727,
+          "candidatePromptBytes": 727
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "26bc18f2aa5e2bc27211e19e6d652b321178a64c1c9f82ec2aadf46695bedbd0",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        },
+        {
+          "groupId": "b031216d6c282e77387c3e33f04e9557937d0f461b4384e422063d2e252d8da5",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 1,
+          "confirmed": 1,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "reusedFrom": {
+        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
+        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "originalStatus": "COMPLETE"
+      }
+    },
+    {
+      "caseId": "timescale__timescaledb@f84194cb231ad14a2f03b5ead75e99d64826972f",
+      "snapshotSha256": "08f98d729f0c87000c74a315fcc299d0df113a61def1b9779ea2110c5990327d",
+      "status": "COMPLETE",
+      "findings": [],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 96160,
+          "outputTokens": 1819,
+          "cachedInputTokens": 48263,
+          "cacheWriteTokens": 47891,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 66951,
+          "outputTokens": 422,
+          "cachedInputTokens": 34357,
+          "cacheWriteTokens": 32588,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 67039,
+          "outputTokens": 380,
+          "cachedInputTokens": 34422,
+          "cacheWriteTokens": 32611,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "c3851b4aca07ee589f6006edcf81817e3e4da569eea53a6e74a5957a78c0670c",
+          "status": "COMPLETE",
+          "promptSha256": "0f23a901294f12b159dc15ed53b975a01139ea8709868992f893a5091c972dc0",
+          "promptBytes": 98421,
+          "sessions": 1
+        },
+        {
+          "id": "76bf0c0092fcd796f3fca43c16a17f54edbe6f53135b79a4883a2074d9cc326c",
+          "status": "COMPLETE",
+          "promptSha256": "642d37336e2be9b1f206475ec954ab1966b09f4633b24c1f08c0c0885da233e0",
+          "promptBytes": 75250,
+          "sessions": 1
+        },
+        {
+          "id": "37e6c34f69e2bf6a458930c05c47aa7a20ec9dc424d9b55fbb52949b01f71e68",
+          "status": "COMPLETE",
+          "promptSha256": "2faef8b44c38c6b12180083ef838380a7332bb2bb65c53788dd7dd8c8ec65350",
+          "promptBytes": 74601,
+          "sessions": 1
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 3,
+        "completedGroups": 3,
+        "files": [
+          {
+            "path": "tsl/src/compression/compression.c",
+            "groupId": "c3851b4aca07ee589f6006edcf81817e3e4da569eea53a6e74a5957a78c0670c",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "tsl/src/compression/compression.h",
+            "groupId": "76bf0c0092fcd796f3fca43c16a17f54edbe6f53135b79a4883a2074d9cc326c",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "tsl/src/compression/compression_dml.c",
+            "groupId": "76bf0c0092fcd796f3fca43c16a17f54edbe6f53135b79a4883a2074d9cc326c",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "tsl/src/compression/recompress.c",
+            "groupId": "37e6c34f69e2bf6a458930c05c47aa7a20ec9dc424d9b55fbb52949b01f71e68",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "tsl/src/hypercore/hypercore_handler.c",
+            "groupId": "37e6c34f69e2bf6a458930c05c47aa7a20ec9dc424d9b55fbb52949b01f71e68",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "tsl/src/compression/compression.c",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "1888628b4affd1eb8a1c1bd4abdc0e1155b6af7d239ccd7d399b251e22fc70bc",
+          "promptBytes": 706,
+          "candidatePromptBytes": 706
+        },
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "tsl/src/compression/compression.h",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "tsl/src/compression/compression_dml.c",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "51d8f07a701a423af952f648699a6889d09dec40cfab010661b648c829e5154b",
+          "promptBytes": 746,
+          "candidatePromptBytes": 746
+        },
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "tsl/src/compression/recompress.c",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "tsl/src/hypercore/hypercore_handler.c",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "7cff53aaa83cf7edeecdd9bf8778c911248655cefa933102d92ef08ccc6648bd",
+          "promptBytes": 745,
+          "candidatePromptBytes": 745
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "c3851b4aca07ee589f6006edcf81817e3e4da569eea53a6e74a5957a78c0670c",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        },
+        {
+          "groupId": "76bf0c0092fcd796f3fca43c16a17f54edbe6f53135b79a4883a2074d9cc326c",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        },
+        {
+          "groupId": "37e6c34f69e2bf6a458930c05c47aa7a20ec9dc424d9b55fbb52949b01f71e68",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "reusedFrom": {
+        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
+        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "originalStatus": "COMPLETE"
+      }
+    },
+    {
+      "caseId": "dotnet__aspnetcore@0ce67cdee87e9fee014ba95c11e8e36b8913041c",
+      "snapshotSha256": "41d16d182fe95f6225c314bdb81df4557e1eaf2263a106724156541bfefd4c13",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/Shared/HttpSys/NativeInterop/SocketAddress.cs",
+          "lineNumber": 40,
+          "issue": "The port is converted through a signed short. For any IPv4 port of 32768 or higher (for example an ephemeral client port such as 40000), the result sign-extends to a negative int. The old code returned 0..65535.",
+          "suggestion": "Do the byte swap on the unsigned 16-bit value, for example with ushort and BinaryPrimitives.ReverseEndianness or NetworkToHostOrder, then cast to int through ushort. GetPort must return 0..65535.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_c132c2dce7ee20b75e1924966dcd9b38",
+          "evidence": {
+            "version": 2,
+            "trigger": "A remote or local IPv4 endpoint with a port above 32767, such as an ephemeral client port, read via GetRemoteEndPoint().GetPort().",
+            "before": "Returned (_buffer[2]<<8 & 0xFF00) | _buffer[3], which is always in 0..65535.",
+            "after": "The (short) cast and NetworkToHostOrder(short) give a negative short, which widens to a negative int. RemotePort then reports a wrong or negative port.",
+            "fixPreserves": "GetPort returns the unsigned port value in 0..65535 in host byte order.",
+            "references": [
+              {
+                "path": "src/Shared/HttpSys/NativeInterop/SocketAddress.cs",
+                "side": "after",
+                "lineNumber": 40,
+                "sourceLineHash": "976be00f90f9bc5f1753c656cd03dd087cad7ad0a1823b58e66b74fbb81575af"
+              }
+            ]
+          }
+        },
+        {
+          "filePath": "src/Shared/HttpSys/NativeInterop/SocketAddress.cs",
+          "lineNumber": 62,
+          "issue": "The IPv6 port has the same signed-short problem. Ports of 32768 or higher come back as negative ints, where the old code returned 0..65535.",
+          "suggestion": "Swap the bytes on an unsigned 16-bit value and widen it through ushort, so the result stays in 0..65535.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_0430727e6ded07fa7e0fe2a03ec6dfbf",
+          "evidence": {
+            "version": 2,
+            "trigger": "An IPv6 endpoint with a port above 32767 passed to GetPort().",
+            "before": "Returned an unsigned port computed from the buffer bytes, in 0..65535.",
+            "after": "The (short) cast followed by NetworkToHostOrder(short) sign-extends to a negative int for high ports, so a wrong port is reported.",
+            "fixPreserves": "GetPort returns the unsigned port value in 0..65535 in host byte order.",
+            "references": [
+              {
+                "path": "src/Shared/HttpSys/NativeInterop/SocketAddress.cs",
+                "side": "after",
+                "lineNumber": 62,
+                "sourceLineHash": "32d85d2c9577435b2d153afcfb2c76507a9db79f5cd0526f519ad0abaf6b07a6"
+              }
+            ]
+          }
+        }
+      ],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 53328,
+          "outputTokens": 2444,
+          "cachedInputTokens": 27003,
+          "cacheWriteTokens": 26319,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 25282,
+          "outputTokens": 733,
+          "cachedInputTokens": 2106,
+          "cacheWriteTokens": 23174,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "737f452ffb88e359cfcb11dd9fe56a8e539ca3cd169ed4a4df2dff0035638f49",
+          "status": "COMPLETE",
+          "promptSha256": "84e115fcbea8a695bb6158ae8548ce21e9d5aa4aec9e4c079ac50bc3352de5e0",
+          "promptBytes": 58375,
+          "sessions": 2
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "src/Servers/HttpSys/src/NativeMethods.txt",
+            "groupId": "737f452ffb88e359cfcb11dd9fe56a8e539ca3cd169ed4a4df2dff0035638f49",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Servers/IIS/IIS/src/NativeMethods.txt",
+            "groupId": "737f452ffb88e359cfcb11dd9fe56a8e539ca3cd169ed4a4df2dff0035638f49",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Shared/HttpSys/NativeInterop/SocketAddress.cs",
+            "groupId": "737f452ffb88e359cfcb11dd9fe56a8e539ca3cd169ed4a4df2dff0035638f49",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Shared/HttpSys/RequestProcessing/NativeRequestContext.cs",
+            "groupId": "737f452ffb88e359cfcb11dd9fe56a8e539ca3cd169ed4a4df2dff0035638f49",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/Shared/test/Shared.Tests/NativeMethods.txt",
+            "groupId": "737f452ffb88e359cfcb11dd9fe56a8e539ca3cd169ed4a4df2dff0035638f49",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "src/Servers/HttpSys/src/NativeMethods.txt",
+              "packIds": [],
+              "packVersions": [],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0,
+              "fallback": "UNKNOWN_FILE_TYPE"
+            },
+            {
+              "path": "src/Servers/IIS/IIS/src/NativeMethods.txt",
+              "packIds": [],
+              "packVersions": [],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0,
+              "fallback": "UNKNOWN_FILE_TYPE"
+            },
+            {
+              "path": "src/Shared/HttpSys/NativeInterop/SocketAddress.cs",
+              "packIds": [
+                "csharp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/Shared/HttpSys/RequestProcessing/NativeRequestContext.cs",
+              "packIds": [
+                "csharp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/Shared/test/Shared.Tests/NativeMethods.txt",
+              "packIds": [],
+              "packVersions": [],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0,
+              "fallback": "UNKNOWN_FILE_TYPE"
+            }
+          ],
+          "hash": "5d552b918791217057cd3ee485199c5e8b6a0b3e9a67671184b4920d6851e3d5",
+          "promptBytes": 779,
+          "candidatePromptBytes": 779
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "737f452ffb88e359cfcb11dd9fe56a8e539ca3cd169ed4a4df2dff0035638f49",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 2,
+          "confirmed": 2,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "reusedFrom": {
+        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
+        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "originalStatus": "COMPLETE"
+      }
+    },
+    {
+      "caseId": "nextcloud__server@51b5ea92ccb5f4683b0f52840a01031e1ed0baa3",
+      "snapshotSha256": "4f6be5467028033f9d93def958056b2053e01ec71cad839d3796e6af1842187d",
+      "status": "COMPLETE",
+      "findings": [],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 42079,
+          "outputTokens": 236,
+          "cachedInputTokens": 22014,
+          "cacheWriteTokens": 20059,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 41000,
+          "outputTokens": 351,
+          "cachedInputTokens": 21417,
+          "cacheWriteTokens": 19577,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 22425,
+          "outputTokens": 982,
+          "cachedInputTokens": 1076,
+          "cacheWriteTokens": 21347,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "960e1c4e0d76a9d35439f84b3e1e0e4d8e9ddf4afe462b4e29f401ef20da1842",
+          "status": "COMPLETE",
+          "promptSha256": "456189a15a061bbeb453208331cf367106de164b165356221fd9d4df274a3e4d",
+          "promptBytes": 44945,
+          "sessions": 1
+        },
+        {
+          "id": "5ae44789f189b4e961ed2514afd1c29f748df33f44c0590c27849db1d6a5b278",
+          "status": "COMPLETE",
+          "promptSha256": "57a71fce7de3782c93dde08c86dac92636488188d854a1c4501e57c56a5a2320",
+          "promptBytes": 43541,
+          "sessions": 1
+        },
+        {
+          "id": "c7094967339131c158fad87b0292c5bef8c0efac8bc027812b212939c70082af",
+          "status": "COMPLETE",
+          "promptSha256": "98ea03f5b949e678e942da2b05faea3bae462a1c1b80008ff558587eb6c82c1e",
+          "promptBytes": 48100,
+          "sessions": 1
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 3,
+        "completedGroups": 3,
+        "files": [
+          {
+            "path": "build/psalm-baseline-ocp.xml",
+            "status": "SKIPPED",
+            "reason": "IGNORE_RULE"
+          },
+          {
+            "path": "lib/public/AppFramework/ApiController.php",
+            "groupId": "960e1c4e0d76a9d35439f84b3e1e0e4d8e9ddf4afe462b4e29f401ef20da1842",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "lib/public/AppFramework/App.php",
+            "groupId": "960e1c4e0d76a9d35439f84b3e1e0e4d8e9ddf4afe462b4e29f401ef20da1842",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "lib/public/AppFramework/Http/RedirectToDefaultAppResponse.php",
+            "groupId": "960e1c4e0d76a9d35439f84b3e1e0e4d8e9ddf4afe462b4e29f401ef20da1842",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "lib/public/AppFramework/Http/Response.php",
+            "groupId": "960e1c4e0d76a9d35439f84b3e1e0e4d8e9ddf4afe462b4e29f401ef20da1842",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "lib/public/Defaults.php",
+            "groupId": "960e1c4e0d76a9d35439f84b3e1e0e4d8e9ddf4afe462b4e29f401ef20da1842",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "lib/public/Diagnostics/IQueryLogger.php",
+            "groupId": "5ae44789f189b4e961ed2514afd1c29f748df33f44c0590c27849db1d6a5b278",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "lib/public/EventDispatcher/GenericEvent.php",
+            "groupId": "5ae44789f189b4e961ed2514afd1c29f748df33f44c0590c27849db1d6a5b278",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "lib/public/Files.php",
+            "groupId": "960e1c4e0d76a9d35439f84b3e1e0e4d8e9ddf4afe462b4e29f401ef20da1842",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "lib/public/Files_FullTextSearch/Model/AFilesDocument.php",
+            "groupId": "5ae44789f189b4e961ed2514afd1c29f748df33f44c0590c27849db1d6a5b278",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "lib/public/L10N/ILanguageIterator.php",
+            "groupId": "c7094967339131c158fad87b0292c5bef8c0efac8bc027812b212939c70082af",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "lib/public/Mail/IMailer.php",
+            "groupId": "c7094967339131c158fad87b0292c5bef8c0efac8bc027812b212939c70082af",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "lib/public/Profiler/IProfile.php",
+            "groupId": "c7094967339131c158fad87b0292c5bef8c0efac8bc027812b212939c70082af",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "lib/public/Security/ICrypto.php",
+            "groupId": "5ae44789f189b4e961ed2514afd1c29f748df33f44c0590c27849db1d6a5b278",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "lib/public/Security/IHasher.php",
+            "groupId": "5ae44789f189b4e961ed2514afd1c29f748df33f44c0590c27849db1d6a5b278",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "lib/public/Security/ISecureRandom.php",
+            "groupId": "5ae44789f189b4e961ed2514afd1c29f748df33f44c0590c27849db1d6a5b278",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "lib/public/Util.php",
+            "groupId": "c7094967339131c158fad87b0292c5bef8c0efac8bc027812b212939c70082af",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "lib/public/AppFramework/ApiController.php",
+              "packIds": [
+                "php"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "lib/public/AppFramework/App.php",
+              "packIds": [
+                "php"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "lib/public/AppFramework/Http/RedirectToDefaultAppResponse.php",
+              "packIds": [
+                "php"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "lib/public/AppFramework/Http/Response.php",
+              "packIds": [
+                "php"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "lib/public/Defaults.php",
+              "packIds": [
+                "php"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "lib/public/Files.php",
+              "packIds": [
+                "php"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "8335bbca6d9cb9c2d4f63d6e8ef7cac07f281e1afb6ed6680adc9906fa7c1f2e",
+          "promptBytes": 908,
+          "candidatePromptBytes": 908
+        },
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "lib/public/Diagnostics/IQueryLogger.php",
+              "packIds": [
+                "php"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "lib/public/EventDispatcher/GenericEvent.php",
+              "packIds": [
+                "php"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "lib/public/Files_FullTextSearch/Model/AFilesDocument.php",
+              "packIds": [
+                "php"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "lib/public/Security/ICrypto.php",
+              "packIds": [
+                "php"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "lib/public/Security/IHasher.php",
+              "packIds": [
+                "php"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "lib/public/Security/ISecureRandom.php",
+              "packIds": [
+                "php"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "245e6a0912652adf5c509f68e697aa8457b2945a9ff62aa7f59d0321eb0555cb",
+          "promptBytes": 928,
+          "candidatePromptBytes": 928
+        },
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "lib/public/L10N/ILanguageIterator.php",
+              "packIds": [
+                "php"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "lib/public/Mail/IMailer.php",
+              "packIds": [
+                "php"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "lib/public/Profiler/IProfile.php",
+              "packIds": [
+                "php"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "lib/public/Util.php",
+              "packIds": [
+                "php"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "540ad0a4c58683c17f751eeef50f9d49302c6242c6290d4ca541d4d8cd4dc80f",
+          "promptBytes": 800,
+          "candidatePromptBytes": 800
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "960e1c4e0d76a9d35439f84b3e1e0e4d8e9ddf4afe462b4e29f401ef20da1842",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        },
+        {
+          "groupId": "5ae44789f189b4e961ed2514afd1c29f748df33f44c0590c27849db1d6a5b278",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        },
+        {
+          "groupId": "c7094967339131c158fad87b0292c5bef8c0efac8bc027812b212939c70082af",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "reusedFrom": {
+        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
+        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "originalStatus": "COMPLETE"
+      }
+    },
+    {
+      "caseId": "langflow-ai__langflow@9513d152197e5336fbc00eb6b891f1ffb25ad62d",
+      "snapshotSha256": "ad2b729641771eaf7b8e7637f410d60381e9a75834dcd0ead7269eabe34ea742",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/backend/base/langflow/graph/vertex/base.py",
+          "lineNumber": 637,
+          "issue": "`get_result` holds `self._lock` while it calls `_get_result`. `_get_result` now awaits `_log_transaction_async`, which tries to take the same non-reentrant `asyncio.Lock`. Whenever `flow_id` is set, the vertex waits on itself and the build hangs.",
+          "suggestion": "Don't re-acquire `self._lock` inside `_log_transaction_async` when the caller already holds it. Use a separate lock for `log_transaction_tasks`, or do the task bookkeeping without a lock. Alternatively, call the logger outside the `get_result` critical section. Keep the logging non-blocking for the build.",
+          "agentType": "BUG",
+          "priority": "CRITICAL",
+          "verifiedAnchor": "a1_e81163d5efb29052bb81f10388b7db2f",
+          "evidence": {
+            "version": 2,
+            "trigger": "`Vertex.get_result` runs `async with self._lock` and calls `_get_result` (base.py 621-622). With a truthy `flow_id`, `_get_result` calls `await self._log_transaction_async(...)`. ComponentVertex does the same at vertex_types.py 110 and 149.",
+            "before": "`_log_transaction_async` was a sync function that only created a task. It took no lock, so `get_result` returned normally.",
+            "after": "`_log_transaction_async` is async and does `async with self._lock` while the same coroutine already holds it. The asyncio.Lock is not reentrant, so this deadlocks on every logged get_result.",
+            "fixPreserves": "Transaction logging still happens, the tasks set is still protected, and `get_result` still serializes access to the vertex result without deadlocking.",
+            "references": [
+              {
+                "path": "src/backend/base/langflow/graph/vertex/base.py",
+                "side": "after",
+                "lineNumber": 637,
+                "sourceLineHash": "e2aea667a94ede1b6136a260751895cbd10970186609d6ab7d5aa2dbede656ea"
+              }
+            ]
+          }
+        }
+      ],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 51803,
+          "outputTokens": 1505,
+          "cachedInputTokens": 26552,
+          "cacheWriteTokens": 25245,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 24495,
+          "outputTokens": 369,
+          "cachedInputTokens": 2106,
+          "cacheWriteTokens": 22387,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "f0dc45bbdbf46f61b8c30598fc1f3a50ca71697b83f64266314c35a8d4e7f5cb",
+          "status": "COMPLETE",
+          "promptSha256": "12187381e6e98d0e692178e61ef9b46558b835678a73d297a4ce4dafe3745879",
+          "promptBytes": 66317,
+          "sessions": 2
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "src/backend/base/langflow/graph/vertex/base.py",
+            "groupId": "f0dc45bbdbf46f61b8c30598fc1f3a50ca71697b83f64266314c35a8d4e7f5cb",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/backend/base/langflow/graph/vertex/vertex_types.py",
+            "groupId": "f0dc45bbdbf46f61b8c30598fc1f3a50ca71697b83f64266314c35a8d4e7f5cb",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "src/backend/base/langflow/graph/vertex/base.py",
+              "packIds": [
+                "python"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/backend/base/langflow/graph/vertex/vertex_types.py",
+              "packIds": [
+                "python"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "02a9b32b375b4cfca2969eccf5008dc37c4c7cc988a54fcdbccd4ef0f70eaae8",
+          "promptBytes": 687,
+          "candidatePromptBytes": 687
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "f0dc45bbdbf46f61b8c30598fc1f3a50ca71697b83f64266314c35a8d4e7f5cb",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 1,
+          "confirmed": 1,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "reusedFrom": {
+        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
+        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "originalStatus": "COMPLETE"
+      }
+    },
+    {
+      "caseId": "openai__codex@8c952af20fe791cc0c5d0a59089d3329968b4373",
+      "snapshotSha256": "9b16d16907caebad6772412aaef7ab5787844d8b362ec81ca954a58fff4e5e94",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "codex-rs/protocol/src/models.rs",
+          "lineNumber": 51,
+          "issue": "`Reasoning.id` is a required `String` with no `#[serde(default)]`. It is now never serialized. Any persisted or round-tripped `Reasoning` item, such as a rollout or session file, has no `id` field. Deserializing it fails with a missing-field error.",
+          "suggestion": "Add `#[serde(default, skip_serializing)]` to `Reasoning.id` so deserialization tolerates the missing field. Alternatively, make the field optional. Then check that persisted or round-tripped ResponseItems still deserialize.",
+          "agentType": "BUG",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_057f5df305b265866ef56b75a88e61a7",
+          "evidence": {
+            "version": 2,
+            "trigger": "A `ResponseItem::Reasoning` is serialized, for example to a rollout file, and later deserialized. `id: String` has no serde default, as shown in the context lines.",
+            "before": "`id` was serialized, so the round trip succeeded.",
+            "after": "`id` is omitted on serialization, so deserializing the `Reasoning` item fails with 'missing field `id`'.",
+            "fixPreserves": "The `id` is still omitted from API requests, which fits `store: false`. Items that were serialized without an `id` can still be read back.",
+            "references": [
+              {
+                "path": "codex-rs/protocol/src/models.rs",
+                "side": "after",
+                "lineNumber": 51,
+                "sourceLineHash": "6bb4f05cebf4cf18e6d0bef9aaedd0636a65b010018f91fe3519adf701d0e46a"
+              }
+            ]
+          },
+          "confidence": "POSSIBLE",
+          "uncertainty": "The diff makes Reasoning.id skip serialization, and the field is a required String with no serde default. But the supplied source doesn't show that ResponseItem derives Deserialize. It also doesn't show any rollout or session path that serializes a Reasoning item and reads it back. Without that, the missing-field failure can't be shown."
+        }
+      ],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 76410,
+          "outputTokens": 385,
+          "cachedInputTokens": 39105,
+          "cacheWriteTokens": 37299,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 61438,
+          "outputTokens": 409,
+          "cachedInputTokens": 31607,
+          "cacheWriteTokens": 29825,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 55045,
+          "outputTokens": 1480,
+          "cachedInputTokens": 28120,
+          "cacheWriteTokens": 26919,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 25898,
+          "outputTokens": 887,
+          "cachedInputTokens": 2106,
+          "cacheWriteTokens": 23790,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "685baed98399026301042c9222679d7b091216ba5674305aeec9c0faa26424e2",
+          "status": "COMPLETE",
+          "promptSha256": "d55c49f8670b209fc0a90e33b0f3c5a8ef101042bc45b447c85840385d4cc152",
+          "promptBytes": 93753,
+          "sessions": 1
+        },
+        {
+          "id": "0589c50c2214802220e83684e918d82a7d220ef574c3dd065848b4f19fb533eb",
+          "status": "COMPLETE",
+          "promptSha256": "c651dd912d91107bd87a8d20fbab67c5d89874fc9c984bf597bb92e6b4754c4e",
+          "promptBytes": 74899,
+          "sessions": 1
+        },
+        {
+          "id": "538ecce8ce8df25bd9223eaa6aa282d1f8e7ea46eda7ba0593c45d63fe6b4600",
+          "status": "COMPLETE",
+          "promptSha256": "6c3aa659ef77e45952e769cdafe94c8bfccc5d1cd8dd61dc82a9d759f52b91ef",
+          "promptBytes": 66239,
+          "sessions": 2
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 3,
+        "completedGroups": 3,
+        "files": [
+          {
+            "path": "codex-rs/core/src/client.rs",
+            "groupId": "685baed98399026301042c9222679d7b091216ba5674305aeec9c0faa26424e2",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "codex-rs/core/src/client_common.rs",
+            "groupId": "685baed98399026301042c9222679d7b091216ba5674305aeec9c0faa26424e2",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "codex-rs/core/src/codex.rs",
+            "groupId": "685baed98399026301042c9222679d7b091216ba5674305aeec9c0faa26424e2",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "codex-rs/core/src/config.rs",
+            "groupId": "685baed98399026301042c9222679d7b091216ba5674305aeec9c0faa26424e2",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "codex-rs/core/src/config_profile.rs",
+            "groupId": "685baed98399026301042c9222679d7b091216ba5674305aeec9c0faa26424e2",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "codex-rs/core/tests/suite/client.rs",
+            "groupId": "0589c50c2214802220e83684e918d82a7d220ef574c3dd065848b4f19fb533eb",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "codex-rs/core/tests/suite/prompt_caching.rs",
+            "groupId": "0589c50c2214802220e83684e918d82a7d220ef574c3dd065848b4f19fb533eb",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "codex-rs/exec/src/lib.rs",
+            "groupId": "0589c50c2214802220e83684e918d82a7d220ef574c3dd065848b4f19fb533eb",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "codex-rs/mcp-server/src/codex_message_processor.rs",
+            "groupId": "0589c50c2214802220e83684e918d82a7d220ef574c3dd065848b4f19fb533eb",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "codex-rs/mcp-server/src/codex_tool_config.rs",
+            "groupId": "0589c50c2214802220e83684e918d82a7d220ef574c3dd065848b4f19fb533eb",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "codex-rs/protocol/src/mcp_protocol.rs",
+            "groupId": "0589c50c2214802220e83684e918d82a7d220ef574c3dd065848b4f19fb533eb",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "codex-rs/protocol/src/models.rs",
+            "groupId": "538ecce8ce8df25bd9223eaa6aa282d1f8e7ea46eda7ba0593c45d63fe6b4600",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "codex-rs/tui/src/lib.rs",
+            "groupId": "538ecce8ce8df25bd9223eaa6aa282d1f8e7ea46eda7ba0593c45d63fe6b4600",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "codex-rs/core/src/client.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "codex-rs/core/src/client_common.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "codex-rs/core/src/codex.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "codex-rs/core/src/config.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "codex-rs/core/src/config_profile.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "6650828753028bfcdef936c2922f7a6a35f16d717297be4910edeff7355bb55c",
+          "promptBytes": 823,
+          "candidatePromptBytes": 823
+        },
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "codex-rs/core/tests/suite/client.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "codex-rs/core/tests/suite/prompt_caching.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "codex-rs/exec/src/lib.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "codex-rs/mcp-server/src/codex_message_processor.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "codex-rs/mcp-server/src/codex_tool_config.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "codex-rs/protocol/src/mcp_protocol.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "244317430efb088d1604ff8032c83e90792da359a6b9f0862f242c2222837e69",
+          "promptBytes": 910,
+          "candidatePromptBytes": 910
+        },
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "codex-rs/protocol/src/models.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "codex-rs/tui/src/lib.rs",
+              "packIds": [
+                "rust"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "13e3b60c973230f77926e1951e6235c047be1eb81a84a0a12038e782192d98fe",
+          "promptBytes": 719,
+          "candidatePromptBytes": 719
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "685baed98399026301042c9222679d7b091216ba5674305aeec9c0faa26424e2",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        },
+        {
+          "groupId": "0589c50c2214802220e83684e918d82a7d220ef574c3dd065848b4f19fb533eb",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        },
+        {
+          "groupId": "538ecce8ce8df25bd9223eaa6aa282d1f8e7ea46eda7ba0593c45d63fe6b4600",
+          "version": 1,
+          "status": "PARTIAL",
+          "candidates": 1,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 1
+        }
+      ],
+      "reusedFrom": {
+        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
+        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "originalStatus": "COMPLETE"
+      }
+    },
+    {
+      "caseId": "immich-app__immich@91b3b6aebd3a02a4ac158b21ce469138df893178",
+      "snapshotSha256": "9fdb1addf00039ed3946609b1b91b100ad527ae723ebb172c831e066e69865ab",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "e2e/src/api/specs/asset.e2e-spec.ts",
+          "lineNumber": 809,
+          "issue": "The test asserts that the admin's whole trashed-asset count is 0 after force-deleting one asset. The preceding test, 'should move an asset to the trash', leaves an admin asset in the trash. The count is then at least 1, so the test fails or depends on test order.",
+          "suggestion": "Don't assert on a global trashed total. Check that the specific asset is gone, for example by expecting getAssetInfo for that id to fail with 400. Or empty the admin's trash first, or use a dedicated user, so the count is known.",
+          "agentType": "TESTING",
+          "priority": "MEDIUM",
+          "verifiedAnchor": "a1_030fdc4ba845468f41bf24a0695e9160",
+          "evidence": {
+            "version": 2,
+            "trigger": "The 'should move an asset to the trash' test runs earlier in the same describe block. It trashes an admin asset and never removes it. The new test then queries admin trash statistics.",
+            "before": "There was no test that queried the admin's trashed total after a permanent delete.",
+            "after": "The test expects after.total to be 0 for admin. The earlier trashed asset still counts, so the assertion fails or is order-dependent.",
+            "fixPreserves": "The test still checks that a force delete permanently removes a trashed asset. It no longer depends on state left by other tests.",
+            "references": [
+              {
+                "path": "e2e/src/api/specs/asset.e2e-spec.ts",
+                "side": "after",
+                "lineNumber": 809,
+                "sourceLineHash": "fe2bb63655216fc8e0e06dc5b7e3beb9d5b06d6237b832dd2e0216f56c13a9e9"
+              }
+            ]
+          },
+          "confidence": "POSSIBLE",
+          "uncertainty": "The earlier test visibly leaves a trashed admin asset. The supplied source omits the describe's hooks (beforeAll/afterEach), the other changed files (utils.ts, services), and how getAssetStatistics counts trashed assets. These could reset or isolate admin state, so I can't tell whether the total-0 assertion fails."
+        }
+      ],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 69014,
+          "outputTokens": 1390,
+          "cachedInputTokens": 35152,
+          "cacheWriteTokens": 33856,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 32939,
+          "outputTokens": 1024,
+          "cachedInputTokens": 2106,
+          "cacheWriteTokens": 30831,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 55928,
+          "outputTokens": 503,
+          "cachedInputTokens": 28805,
+          "cacheWriteTokens": 27117,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "5340ff086600c28b34ffe45536d50bf9be0149e0988bced344feb1dfbe397604",
+          "status": "COMPLETE",
+          "promptSha256": "e62a40dd15261d3cec4e51d71d89a5531010ebe6d81c98300938874a98ef2962",
+          "promptBytes": 73242,
+          "sessions": 2
+        },
+        {
+          "id": "d0c14bbcd0d3eb5fca433740c6c9adf3b8a3fcf223053da1693f0771021e3e3c",
+          "status": "COMPLETE",
+          "promptSha256": "9b063c25595624d2ffe8617a37f65fd636af862892b4df3aa2d1ef2b87523c62",
+          "promptBytes": 62776,
+          "sessions": 1
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 2,
+        "completedGroups": 2,
+        "files": [
+          {
+            "path": "e2e/src/api/specs/asset.e2e-spec.ts",
+            "groupId": "5340ff086600c28b34ffe45536d50bf9be0149e0988bced344feb1dfbe397604",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "e2e/src/api/specs/library.e2e-spec.ts",
+            "groupId": "5340ff086600c28b34ffe45536d50bf9be0149e0988bced344feb1dfbe397604",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "e2e/src/api/specs/trash.e2e-spec.ts",
+            "groupId": "d0c14bbcd0d3eb5fca433740c6c9adf3b8a3fcf223053da1693f0771021e3e3c",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "e2e/src/utils.ts",
+            "groupId": "d0c14bbcd0d3eb5fca433740c6c9adf3b8a3fcf223053da1693f0771021e3e3c",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "server/src/services/asset.service.ts",
+            "groupId": "d0c14bbcd0d3eb5fca433740c6c9adf3b8a3fcf223053da1693f0771021e3e3c",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "server/src/services/trash.service.ts",
+            "groupId": "d0c14bbcd0d3eb5fca433740c6c9adf3b8a3fcf223053da1693f0771021e3e3c",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "e2e/src/api/specs/asset.e2e-spec.ts",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "e2e/src/api/specs/library.e2e-spec.ts",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "df2e6535f15e0344ac099887ef7a9bad36dc02f61b519353112c62148303aff5",
+          "promptBytes": 735,
+          "candidatePromptBytes": 735
+        },
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "e2e/src/api/specs/trash.e2e-spec.ts",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "e2e/src/utils.ts",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "server/src/services/asset.service.ts",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "server/src/services/trash.service.ts",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "51dfd97490d8f723005fc00c2b5775730d298dfb85b1e88ed86c467804ed008f",
+          "promptBytes": 792,
+          "candidatePromptBytes": 792
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "5340ff086600c28b34ffe45536d50bf9be0149e0988bced344feb1dfbe397604",
+          "version": 1,
+          "status": "PARTIAL",
+          "candidates": 1,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 1
+        },
+        {
+          "groupId": "d0c14bbcd0d3eb5fca433740c6c9adf3b8a3fcf223053da1693f0771021e3e3c",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "reusedFrom": {
+        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
+        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "originalStatus": "COMPLETE"
+      }
+    },
+    {
+      "caseId": "libsdl-org__SDL@15267271865f73c996719238425f1604fc2fa205",
+      "snapshotSha256": "15b02a4fdd811661e82b0cb886b25f90dfb0764a13bc8844d79d322ee645ff9c",
+      "status": "COMPLETE",
+      "findings": [],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 72569,
+          "outputTokens": 344,
+          "cachedInputTokens": 37205,
+          "cacheWriteTokens": 35358,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "c701e73e6324b6b07b5bd18e4f5b0b0e3c474b3fefbb0a9d9acb44b8153f626b",
+          "status": "COMPLETE",
+          "promptSha256": "c29bdd3795a9756e9523ea074773515b4ba90c30e6f06e5b8f45d2f8c9228d0a",
+          "promptBytes": 80619,
+          "sessions": 1
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "src/joystick/SDL_joystick.c",
+            "groupId": "c701e73e6324b6b07b5bd18e4f5b0b0e3c474b3fefbb0a9d9acb44b8153f626b",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/joystick/hidapi/SDL_hidapi_8bitdo.c",
+            "groupId": "c701e73e6324b6b07b5bd18e4f5b0b0e3c474b3fefbb0a9d9acb44b8153f626b",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/joystick/usb_ids.h",
+            "groupId": "c701e73e6324b6b07b5bd18e4f5b0b0e3c474b3fefbb0a9d9acb44b8153f626b",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "src/joystick/SDL_joystick.c",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/joystick/hidapi/SDL_hidapi_8bitdo.c",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/joystick/usb_ids.h",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "d57fe5d145183ce14ee74710a24987760b469d6fb309803206b52f69cf1a64dc",
+          "promptBytes": 767,
+          "candidatePromptBytes": 767
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "c701e73e6324b6b07b5bd18e4f5b0b0e3c474b3fefbb0a9d9acb44b8153f626b",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "reusedFrom": {
+        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
+        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "originalStatus": "COMPLETE"
+      }
+    },
+    {
+      "caseId": "microsoft__semantic-kernel@a712b62f7804121730a95d34195cad365eb350b7",
+      "snapshotSha256": "25813ad2b5526a40dc346f55c372806bfd5320bc3df765cdb641c011ca6b8af9",
+      "status": "COMPLETE",
+      "findings": [],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 15802,
+          "outputTokens": 79,
+          "cachedInputTokens": 1076,
+          "cacheWriteTokens": 14724,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "4491a60627296f866f93c622b429180700650b5a9b3ccee0f31f45bf2754df11",
+          "status": "COMPLETE",
+          "promptSha256": "8c03e3f5b3718e35a0903391189048d33d7b3685e63623a6fa40f48681fb3650",
+          "promptBytes": 36833,
+          "sessions": 1
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "dotnet/samples/Demos/ModelContextProtocolPlugin/ModelContextProtocolPlugin.csproj",
+            "groupId": "4491a60627296f866f93c622b429180700650b5a9b3ccee0f31f45bf2754df11",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "dotnet/samples/Demos/ModelContextProtocolPlugin/Program.cs",
+            "groupId": "4491a60627296f866f93c622b429180700650b5a9b3ccee0f31f45bf2754df11",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "dotnet/samples/Demos/ModelContextProtocolPlugin/ModelContextProtocolPlugin.csproj",
+              "packIds": [],
+              "packVersions": [],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0,
+              "fallback": "UNKNOWN_FILE_TYPE"
+            },
+            {
+              "path": "dotnet/samples/Demos/ModelContextProtocolPlugin/Program.cs",
+              "packIds": [
+                "csharp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "340e908c392bd51220c8391a19c95d97ff04da309f28282e50af801f6fd1c5c5",
+          "promptBytes": 725,
+          "candidatePromptBytes": 725
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "4491a60627296f866f93c622b429180700650b5a9b3ccee0f31f45bf2754df11",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "reusedFrom": {
+        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
+        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "originalStatus": "COMPLETE"
+      }
+    },
+    {
+      "caseId": "bitcoin__bitcoin@e98c51fcce9ae3f441a416cab32a5c85756c6c64",
+      "snapshotSha256": "d34f7b98378312ba8e2370b3ac9a77184eea91ad2750cc70b8be075ed861bc2c",
+      "status": "COMPLETE",
+      "findings": [],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 58895,
+          "outputTokens": 720,
+          "cachedInputTokens": 30180,
+          "cacheWriteTokens": 28709,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 24837,
+          "outputTokens": 79,
+          "cachedInputTokens": 1076,
+          "cacheWriteTokens": 23759,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "a5dcfcc6a8ea41e460933f5beb31254a469a368b2e459ccd28beef17101742dd",
+          "status": "COMPLETE",
+          "promptSha256": "8839290f222ac975bde390aae616e1fad1e44cf4216748b1d17d6b151225bff5",
+          "promptBytes": 63434,
+          "sessions": 1
+        },
+        {
+          "id": "e37033d64806e9ee22e6da269414317ac82917019841ca8f1f8b4438882dfd49",
+          "status": "COMPLETE",
+          "promptSha256": "76a98ccc64e0c0012682bbfd78142fbf3630c3b21cb421668e2a4b48a648b2cf",
+          "promptBytes": 55481,
+          "sessions": 1
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 2,
+        "completedGroups": 2,
+        "files": [
+          {
+            "path": "doc/tor.md",
+            "groupId": "e37033d64806e9ee22e6da269414317ac82917019841ca8f1f8b4438882dfd49",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/init.cpp",
+            "groupId": "a5dcfcc6a8ea41e460933f5beb31254a469a368b2e459ccd28beef17101742dd",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/torcontrol.cpp",
+            "groupId": "a5dcfcc6a8ea41e460933f5beb31254a469a368b2e459ccd28beef17101742dd",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "src/torcontrol.h",
+            "groupId": "a5dcfcc6a8ea41e460933f5beb31254a469a368b2e459ccd28beef17101742dd",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "test/functional/feature_proxy.py",
+            "groupId": "e37033d64806e9ee22e6da269414317ac82917019841ca8f1f8b4438882dfd49",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "src/init.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/torcontrol.cpp",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "src/torcontrol.h",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "9f208d3db3c7c567a8e1985ef3b99c6eadafdb9e8afa2f6d8c0db03ff063e030",
+          "promptBytes": 725,
+          "candidatePromptBytes": 725
+        },
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "doc/tor.md",
+              "packIds": [],
+              "packVersions": [],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0,
+              "fallback": "UNKNOWN_FILE_TYPE"
+            },
+            {
+              "path": "test/functional/feature_proxy.py",
+              "packIds": [
+                "python"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "ecd9387f5c8c6f1e0a672a14432cefd75928e1da4594a0b4456ca8289e5f9245",
+          "promptBytes": 616,
+          "candidatePromptBytes": 616
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "a5dcfcc6a8ea41e460933f5beb31254a469a368b2e459ccd28beef17101742dd",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        },
+        {
+          "groupId": "e37033d64806e9ee22e6da269414317ac82917019841ca8f1f8b4438882dfd49",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "reusedFrom": {
+        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
+        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "originalStatus": "COMPLETE"
+      }
+    },
+    {
+      "caseId": "dbeaver__dbeaver@ed40132dcb3c6ab5502056b7de0e47c0858ec016",
+      "snapshotSha256": "2a94c88e5a5a3d4291274e81449c2fae870d40a9c40ddf72f7b98947bdcfa602",
+      "status": "COMPLETE",
+      "findings": [],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 47755,
+          "outputTokens": 252,
+          "cachedInputTokens": 24844,
+          "cacheWriteTokens": 22905,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "35767ee45bc5d82d6d707c517912b255eddc1f40a780f5eb61c058b9d673f183",
+          "status": "COMPLETE",
+          "promptSha256": "7e96abf71b465fd773756ff1836e43b3346f823a73f8616d8f56b2dcede267e5",
+          "promptBytes": 59259,
+          "sessions": 1
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "plugins/org.jkiss.dbeaver.model/src/org/jkiss/dbeaver/model/navigator/DBNDatabaseNode.java",
+            "groupId": "35767ee45bc5d82d6d707c517912b255eddc1f40a780f5eb61c058b9d673f183",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "plugins/org.jkiss.dbeaver.model/src/org/jkiss/dbeaver/model/struct/DBSObjectFilter.java",
+            "groupId": "35767ee45bc5d82d6d707c517912b255eddc1f40a780f5eb61c058b9d673f183",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "plugins/org.jkiss.dbeaver.model/src/org/jkiss/dbeaver/model/navigator/DBNDatabaseNode.java",
+              "packIds": [
+                "java"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "plugins/org.jkiss.dbeaver.model/src/org/jkiss/dbeaver/model/struct/DBSObjectFilter.java",
+              "packIds": [
+                "java"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "ccb0ab73bafd79c2af5853346de3ca8071510c7c31657964fe3ad1d6bdab67a8",
+          "promptBytes": 828,
+          "candidatePromptBytes": 828
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "35767ee45bc5d82d6d707c517912b255eddc1f40a780f5eb61c058b9d673f183",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ],
+      "reusedFrom": {
+        "runId": "a84e7ced-146d-4960-8f9f-f7504502422e",
+        "cohortHash": "983cda1da487f5fb06edf6af55a74a9065b72358ab43646450dfeaeb1f0af1a7",
+        "originalStatus": "COMPLETE"
+      }
+    },
+    {
+      "caseId": "sveltejs__svelte@4bf1f915d3374721f8a1655b1a151c1c423b1a3c",
+      "snapshotSha256": "f18f5a0e433a3412b02caf2a91e6dab41d68c83953cfccd32f3da940922c3858",
+      "status": "COMPLETE",
+      "findings": [],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 57028,
+          "outputTokens": 1395,
+          "cachedInputTokens": 28909,
+          "cacheWriteTokens": 28113,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "40987704f86b91583438569d8d6833ca894ab23b5e79ae08a78598654fba3422",
+          "status": "COMPLETE",
+          "promptSha256": "e3a091aa0710a81a2b5ce616b79c5be9143b909c3e196baf9d9fb7b49c804014",
+          "promptBytes": 58167,
+          "sessions": 1
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "packages/svelte/src/compiler/phases/3-transform/client/visitors/Fragment.js",
+            "groupId": "40987704f86b91583438569d8d6833ca894ab23b5e79ae08a78598654fba3422",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "packages/svelte/src/compiler/phases/3-transform/client/visitors/IfBlock.js",
+            "groupId": "40987704f86b91583438569d8d6833ca894ab23b5e79ae08a78598654fba3422",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "packages/svelte/src/compiler/phases/3-transform/server/visitors/IfBlock.js",
+            "groupId": "40987704f86b91583438569d8d6833ca894ab23b5e79ae08a78598654fba3422",
+            "status": "REVIEWED"
+          },
+          {
+            "path": "packages/svelte/src/internal/client/dom/blocks/if.js",
+            "groupId": "40987704f86b91583438569d8d6833ca894ab23b5e79ae08a78598654fba3422",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "packages/svelte/src/compiler/phases/3-transform/client/visitors/Fragment.js",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "packages/svelte/src/compiler/phases/3-transform/client/visitors/IfBlock.js",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "packages/svelte/src/compiler/phases/3-transform/server/visitors/IfBlock.js",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "packages/svelte/src/internal/client/dom/blocks/if.js",
+              "packIds": [
+                "javascript-typescript"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "48f76da36cfbcbca02e8cf524d7298834cda54f20a3398ec4467e9fcbde9fc80",
+          "promptBytes": 944,
+          "candidatePromptBytes": 944
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "40987704f86b91583438569d8d6833ca894ab23b5e79ae08a78598654fba3422",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
       ]
+    },
+    {
+      "caseId": "infiniflow__ragflow@a63caa1087852ada98964678be26b7c4d8363af6",
+      "snapshotSha256": "b936d56ebbf6ad20150bf4b1af421a740e61add117e0143ed20a7188012f30e2",
+      "status": "ERROR",
+      "findings": [],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 24063,
+          "outputTokens": 1561,
+          "cachedInputTokens": 1076,
+          "cacheWriteTokens": 22985,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 0,
+          "actualModels": []
+        }
+      ],
+      "groups": [
+        {
+          "id": "f58ec28b93496ce41572541e014051388a4e5edc51e48588724dd79991f5be99",
+          "status": "FAILED",
+          "promptSha256": "56c4458f7a3ff7278852dbc81554885700a7c895165307ccba0693d92cf281cc",
+          "promptBytes": 58683,
+          "sessions": 2,
+          "reason": "CLAUDE_CODE_PLAN_LIMIT"
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "IN_PROGRESS",
+        "totalGroups": 1,
+        "completedGroups": 0,
+        "files": [
+          {
+            "path": "graphrag/entity_resolution.py",
+            "groupId": "f58ec28b93496ce41572541e014051388a4e5edc51e48588724dd79991f5be99",
+            "status": "FAILED",
+            "reason": "CLAUDE_CODE_PLAN_LIMIT"
+          },
+          {
+            "path": "graphrag/general/extractor.py",
+            "groupId": "f58ec28b93496ce41572541e014051388a4e5edc51e48588724dd79991f5be99",
+            "status": "FAILED",
+            "reason": "CLAUDE_CODE_PLAN_LIMIT"
+          },
+          {
+            "path": "graphrag/utils.py",
+            "groupId": "f58ec28b93496ce41572541e014051388a4e5edc51e48588724dd79991f5be99",
+            "status": "FAILED",
+            "reason": "CLAUDE_CODE_PLAN_LIMIT"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "graphrag/entity_resolution.py",
+              "packIds": [
+                "python"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "graphrag/general/extractor.py",
+              "packIds": [
+                "python"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            },
+            {
+              "path": "graphrag/utils.py",
+              "packIds": [
+                "python"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "7dfb835fbe8fbe88700a06890f2669c6f6eb55123a350421fae307c630d5138b",
+          "promptBytes": 665,
+          "candidatePromptBytes": 665
+        }
+      ],
+      "reason": "CLAUDE_CODE_PLAN_LIMIT"
     }
   ],
   "qualityEligible": false,
-  "status": "FINISHED",
+  "continuationNote": "Prior receipts reused without replay; different orchestration cohorts remain ineligible for controlled quality claims.",
+  "status": "PARTIAL",
   "planLimitSnapshots": [
     {
-      "observedAt": "2026-11-15T18:52:42.460Z",
+      "observedAt": "2026-11-15T19:42:33.980Z",
       "monitoring": "CLI_REPORTED_LIMITS",
       "remainingAllowance": null,
       "exhausted": false
     },
     {
-      "observedAt": "2026-11-15T18:53:02.163Z",
+      "observedAt": "2026-11-15T19:42:48.802Z",
       "monitoring": "CLI_REPORTED_LIMITS",
       "remainingAllowance": null,
       "exhausted": false
     }
   ],
-  "finishedAt": "2026-11-15T18:53:06.964Z"
+  "stopReason": "CLAUDE_CODE_PLAN_LIMIT",
+  "finishedAt": "2026-11-15T19:43:05.360Z"
 }
