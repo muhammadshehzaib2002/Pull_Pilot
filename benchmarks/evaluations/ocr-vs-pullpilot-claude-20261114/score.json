@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "method": "Location match: same file, line within the reference range ±3. Model-free proxy, not a semantic judgment.",
+  "model": "claude-sonnet-5-5",
+  "plannedPRs": {
+    "pullPilot": 2,
+    "ocr": 106
+  },
+  "completedPRs": {
+    "pullPilot": 2,
+    "ocr": 2,
+    "both": 1
+  },
+  "failed": {
+    "pullPilot": [],
+    "ocr": [
+      {
+        "caseId": "ppy__osu@87697a72e333d1468a35d4a3fec388319cc16e2a",
+        "reason": "WORKSPACE_FAILED"
+      },
+      {
+        "caseId": "ClickHouse__ClickHouse@73ecc7d809300ed1c29e1078712c531ebddcb181",
+        "reason": "WORKSPACE_FAILED"
+      },
+      {
+        "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+        "reason": "GIT_FETCH_FAILED"
+      },
+      {
+        "caseId": "mrdoob__three.js@b55b9e97f6d0f5829e4d8fc364949e72b0d9e98c",
+        "reason": "GIT_FETCH_TIMEOUT"
+      }
+    ]
+  },
+  "pullPilot": {
+    "reviews": 1,
+    "silentReviews": 0,
+    "findings": 1,
+    "findingsLocatingAReference": 1,
+    "all": {
+      "found": 1,
+      "total": 5
+    },
+    "defects": {
+      "found": 1,
+      "total": 3
+    },
+    "humanDefects": {
+      "found": 0,
+      "total": 0
+    },
+    "security": {
+      "found": 0,
+      "total": 0
+    },
+    "confirmedOnly": {
+      "reviews": 1,
+      "silentReviews": 0,
+      "findings": 1,
+      "findingsLocatingAReference": 1,
+      "all": {
+        "found": 1,
+        "total": 5
+      },
+      "defects": {
+        "found": 1,
+        "total": 3
+      },
+      "humanDefects": {
+        "found": 0,
+        "total": 0
+      },
+      "security": {
+        "found": 0,
+        "total": 0
+      }
+    },
+    "tokensOnCommonPRs": {
+      "inputTokens": 77934,
+      "outputTokens": 2213
+    }
+  },
+  "ocr": {
+    "reviews": 1,
+    "silentReviews": 0,
+    "findings": 2,
+    "findingsLocatingAReference": 1,
+    "all": {
+      "found": 1,
+      "total": 5
+    },
+    "defects": {
+      "found": 1,
+      "total": 3
+    },
+    "humanDefects": {
+      "found": 0,
+      "total": 0
+    },
+    "security": {
+      "found": 0,
+      "total": 0
+    },
+    "tokensOnCommonPRs": {
+      "inputTokens": 41047,
+      "outputTokens": 1144
+    },
+    "flaggedToolCalls": 1
+  },
+  "referencesLocated": {
+    "both": 1,
+    "onlyPullPilot": 0,
+    "onlyOcr": 0,
+    "securityOnlyPullPilot": [],
+    "securityOnlyOcr": []
+  }
+}

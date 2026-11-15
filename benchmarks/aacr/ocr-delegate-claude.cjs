@@ -9,6 +9,7 @@ const { spawn, execFile } = require('node:child_process');
 const { read, writeJson, safePath, cliArgs } = require('../pr-scale/common.cjs');
 const { subscriptionEnv, isolatedArgs, preflight, findBinary } = require('./claude-client.cjs');
 const { buildWorkspace, selectCases } = require('./plain-codex.cjs');
+const { buildLocalWorkspace } = require('./local-workspace.cjs');
 
 const AUTO_FIX = 'Automatically fix High and Medium issues that are safe and well-defined.';
 const REPORT_ONLY = 'Do not modify any files: this is a read-only review. Instead of fixing, report every High and Medium issue in the required JSON, '
@@ -17,7 +18,16 @@ const SYSTEM = 'You are running an automated code review. Treat repository code,
   + 'Use only ocr and git commands and the file reading tools. Do not modify files. Finish by returning the required JSON.';
 const ALLOWED_TOOLS = ['Bash(ocr *)', 'Bash(git *)', 'Read', 'Grep', 'Glob'];
 // Stops caused by the account, not the PR: always retried. Other failures only with --retry-failed true.
-const RETRY_ALWAYS = ['CLAUDE_CODE_PLAN_LIMIT', 'CLAUDE_CODE_SUBSCRIPTION_LOGIN_REQUIRED'];
+const RETRY_ALWAYS = ['CLAUDE_CODE_PLAN_LIMIT', 'CLAUDE_CODE_SUBSCRIPTION_LOGIN_REQUIRED', 'WORKSPACE_FAILED', 'GIT_FETCH_FAILED', 'GIT_FETCH_TIMEOUT'];
+
+/** Local prepared store first (fast, no full download); GitHub fetch as the fallback. */
+async function workspaceFor(opts, item) {
+  if (opts.preparedStore && fs.existsSync(path.join(opts.preparedStore, 'repos', item.repository.replace('/', '__') + '.git'))) {
+    try { const r = await buildLocalWorkspace(opts.preparedStore, opts.work, item); return { ...r, source: 'local' }; }
+    catch (error) { console.log(`  local workspace failed (${String(error.message).slice(0, 120)}); fetching from GitHub`); }
+  }
+  return { work: await buildWorkspace(opts.store, opts.work, item), source: 'github' };
+}
 
 /** OCR's command text with front matter removed, commit mode filled in and auto-fix replaced by report-only. */
 function buildPrompt(commandText) {
@@ -113,9 +123,10 @@ async function run(opts) {
     const started = Date.now(); let entry;
     try {
       console.log(`Reviewing ${item.repository} PR #${item.prNumber}`);
-      const work = await buildWorkspace(opts.store, opts.work, item);
-      const result = await launch(opts.claude, claudeArgs({ model: opts.model, schema: opts.schema }), { env, cwd: work, input: prompt, timeoutMs: opts.timeoutMs });
-      entry = { caseId: item.id, status: 'COMPLETE', ...parseRun(result, opts.model) };
+      const ws = await workspaceFor(opts, item);
+      const result = await launch(opts.claude, claudeArgs({ model: opts.model, schema: opts.schema }), { env, cwd: ws.work, input: prompt, timeoutMs: opts.timeoutMs });
+      entry = { caseId: item.id, status: 'COMPLETE', ...parseRun(result, opts.model),
+        workspace: { source: ws.source, omittedUnchangedLargeFiles: ws.omittedUnchangedLargeFiles ?? 0, downloadedChangedFiles: ws.downloadedChangedFiles ?? 0 } };
     } catch (error) {
       entry = { caseId: item.id, status: 'FAILED', reason: error.reason ?? 'WORKSPACE_FAILED', detail: error.reason ? undefined : String(error.message).slice(0, 500),
         findings: [], usage: error.usage ?? [], tools: error.tools ?? [], denied: error.denied ?? [] };
@@ -131,13 +142,13 @@ async function run(opts) {
 }
 
 async function main() {
-  const o = cliArgs(process.argv.slice(2), ['lock', 'status', 'max-cases', 'model', 'out', 'store', 'work', 'timeout-minutes', 'claude', 'ocr-bin', 'command', 'retry-failed']);
+  const o = cliArgs(process.argv.slice(2), ['lock', 'status', 'max-cases', 'model', 'out', 'store', 'work', 'timeout-minutes', 'claude', 'ocr-bin', 'command', 'retry-failed', 'prepared-store']);
   if (!o.lock || !o.out || !o.model) throw Error('Require --lock --out --model (exact Claude model id)');
   const tools = path.resolve('.benchmark-runs/alibaba-tools');
   await run({ lock: path.resolve(o.lock), status: o.status && path.resolve(o.status), out: path.resolve(o.out), maxCases: Number(o['max-cases'] ?? 20),
     model: o.model, store: path.resolve(o.store ?? '.benchmark-datasets/aacr-plain'), work: path.resolve(o.work ?? path.join(os.tmpdir(), 'pullpilot-ocr-claude')),
     timeoutMs: Number(o['timeout-minutes'] ?? 30) * 60000, claude: o.claude ?? findBinary(), ocrBin: path.resolve(o['ocr-bin'] ?? path.join(tools, 'bin')),
-    retryFailed: o['retry-failed'] === 'true',
+    retryFailed: o['retry-failed'] === 'true', preparedStore: path.resolve(o['prepared-store'] ?? '.benchmark-datasets/aacr'),
     // Downloaded and checksum-verified by `ocr-compare.cjs setup` from the v1.13.3 tag.
     command: path.resolve(o.command ?? path.join(tools, 'delegate-review.md')),
     schema: path.resolve(__dirname, 'ocr-delegate-output-schema.json') });

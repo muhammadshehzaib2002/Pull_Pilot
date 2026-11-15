@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "id": "cdc2712f-e4dd-474b-904f-0ffe3db982b7",
+  "cohort": {
+    "workflow": "CLAUDE_CODE_PLAN_DELEGATED_FIXED_CONTEXT",
+    "mode": "live",
+    "model": "claude-sonnet-5-5",
+    "datasetSha256": "19c8a2307902fca84fe12f5c8cd26ad79d2632576868c6bae07acd67e77c277f",
+    "implementationSha256": "44a23b64904bc3cd205fe6fed1b43a30954cd27f7520a19c05a7218f3ecd7cd3",
+    "recipe": "d63c099514d42bfcc4c67448f032a9e9e51bbe612c2c9a216e1791f9d41ccb7f",
+    "config": {
+      "version": 1,
+      "ignore": [
+        "dist/**",
+        "build/**",
+        "node_modules/**",
+        "**/*.min.js",
+        "**/*.min.css",
+        "**/*.map",
+        "**/*.lock",
+        "package-lock.json",
+        "yarn.lock",
+        "pnpm-lock.yaml",
+        "**/*.svg",
+        "**/*.png",
+        "**/*.jpg",
+        "**/*.jpeg"
+      ],
+      "min_severity": "low",
+      "guidelines": [],
+      "language": "en",
+      "summarize": true,
+      "context": {
+        "enabled": true,
+        "max_files": 25,
+        "max_hops": 2,
+        "max_tokens": 30000
+      },
+      "security": {
+        "enabled": true,
+        "sast": true,
+        "secrets": true,
+        "dependencies": true,
+        "osv": true,
+        "semgrep": false,
+        "block_on_critical_secret": true
+      },
+      "review_rules": {
+        "version": 1,
+        "builtin_packs": true,
+        "scoped": []
+      }
+    },
+    "reviewInputsSha256": "ebf944852a94eb552848986c31a854aeb5a7495af2becc9ffc2b7e4f25df749b",
+    "lockfileSha256": "c48330a4dce95403d9702478cb8f2cf4bfb6734fbce8579897396f0aa7abde49",
+    "maxCases": 2,
+    "maxSessions": 1000,
+    "authentication": "claude.ai",
+    "apiKeyFallback": false,
+    "verifyFindings": true,
+    "keepPossibleFindings": true,
+    "verificationSchemaSha256": "ea021cc6d109dda43b38d8c7c90b4925c205c27ed777610d2815b8986253d043",
+    "cliVersion": "2.1.322 (Claude Code)"
+  },
+  "cohortHash": "8d2c9920c78d5e3fa7eb9af09330a2eed19e1708c68c8c3ac48b773904c31ca6",
+  "startedAt": "2026-11-15T18:52:41.801Z",
+  "planned": [
+    {
+      "caseId": "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
+      "snapshotSha256": "d12ae50da7fea625e8d03623d42176c2c9c4d84da59f04c7bd2e9933405a329e"
+    },
+    {
+      "caseId": "ppy__osu@87697a72e333d1468a35d4a3fec388319cc16e2a",
+      "snapshotSha256": "949cc53df97fd06def47ecb25f95dd27f66fcb53510b41bc70dc22f95cda032f"
+    }
+  ],
+  "sessionsStarted": 3,
+  "results": [
+    {
+      "caseId": "timescale__timescaledb@2568b018719e25f262255626c474a461da38fc21",
+      "snapshotSha256": "d12ae50da7fea625e8d03623d42176c2c9c4d84da59f04c7bd2e9933405a329e",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "tsl/src/hypercore/hypercore_handler.c",
+          "lineNumber": 109,
+          "issue": "hypercore_open_compressed ignores its `mode` parameter and always takes AccessShareLock. Callers that pass RowExclusiveLock (delete, index_delete_tuples, decompress_update), RowShareLock (tuple_lock) or AccessExclusiveLock (compress_and_swap_heap) now get a weaker lock. Their later table_close calls with the stronger mode try to release a lock that isn't held.",
+          "suggestion": "Pass `mode` through to table_open, so the helper acquires the lock level the caller requested. Then check that every caller's table_close lock mode matches what it asked for.",
+          "agentType": "BUG",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_01f37e5bacb86dc4415c2071422577cd",
+          "evidence": {
+            "version": 2,
+            "trigger": "Any call with a mode other than AccessShareLock. One example is compress_and_swap_heap, which calls hypercore_open_compressed(rel, AccessExclusiveLock) and later closes with AccessExclusiveLock.",
+            "before": "Callers used table_open(compressed_relid, <requested mode>) and took the intended lock level.",
+            "after": "Every caller gets AccessShareLock. Exclusive or write locks are not taken, so concurrent DML or DDL can race with compression or deletes, and releasing the stronger mode at table_close can warn or fail on a lock that isn't held.",
+            "fixPreserves": "Callers keep the lock strength they request, and the lock acquired matches the lock released at table_close.",
+            "references": [
+              {
+                "path": "tsl/src/hypercore/hypercore_handler.c",
+                "side": "after",
+                "lineNumber": 109,
+                "sourceLineHash": "ef5f8f71afa56aac8409424fe1602da48b1b82b9408e704cd1f62629b46710bd"
+              }
+            ]
+          }
+        }
+      ],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 53065,
+          "outputTokens": 1859,
+          "cachedInputTokens": 25916,
+          "cacheWriteTokens": 27143,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 24869,
+          "outputTokens": 354,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 24867,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "e9448467b6eb9d5df417c5a156dbd76b6441a03b6ad1449ef6adbb1b7ef36a56",
+          "status": "COMPLETE",
+          "promptSha256": "bd6b9b00f33ff350c704472c7b56f9d523a2d78de65e61fda1399bf80261e6f6",
+          "promptBytes": 58127,
+          "sessions": 2
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "tsl/src/hypercore/hypercore_handler.c",
+            "groupId": "e9448467b6eb9d5df417c5a156dbd76b6441a03b6ad1449ef6adbb1b7ef36a56",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "tsl/src/hypercore/hypercore_handler.c",
+              "packIds": [
+                "c-cpp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "19c05fca9cd8ce13f57acb60de40da2aacbc7c2969e7f26d7225437df0c68281",
+          "promptBytes": 710,
+          "candidatePromptBytes": 710
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "e9448467b6eb9d5df417c5a156dbd76b6441a03b6ad1449ef6adbb1b7ef36a56",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 1,
+          "confirmed": 1,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ]
+    },
+    {
+      "caseId": "ppy__osu@87697a72e333d1468a35d4a3fec388319cc16e2a",
+      "snapshotSha256": "949cc53df97fd06def47ecb25f95dd27f66fcb53510b41bc70dc22f95cda032f",
+      "status": "COMPLETE",
+      "findings": [],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 15030,
+          "outputTokens": 79,
+          "cachedInputTokens": 1076,
+          "cacheWriteTokens": 13952,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "bd4e120dabb391abe7dfcd53af46401e4a0ad7a41330f0cf50a3d84568203557",
+          "status": "COMPLETE",
+          "promptSha256": "777d0568f3fb2ce733df26d36eb733d435292531715c7370af0fa9a751875ed3",
+          "promptBytes": 34099,
+          "sessions": 1
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "osu.Game.Rulesets.Osu/Mods/OsuModSuddenDeath.cs",
+            "groupId": "bd4e120dabb391abe7dfcd53af46401e4a0ad7a41330f0cf50a3d84568203557",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "osu.Game.Rulesets.Osu/Mods/OsuModSuddenDeath.cs",
+              "packIds": [
+                "csharp"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "1f987bda33e8ac4ea66aa10b0ea151d206100db8bcc5c9789f9a42ac03d06600",
+          "promptBytes": 714,
+          "candidatePromptBytes": 714
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "bd4e120dabb391abe7dfcd53af46401e4a0ad7a41330f0cf50a3d84568203557",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 0,
+          "confirmed": 0,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ]
+    }
+  ],
+  "qualityEligible": false,
+  "status": "FINISHED",
+  "planLimitSnapshots": [
+    {
+      "observedAt": "2026-11-15T18:52:42.460Z",
+      "monitoring": "CLI_REPORTED_LIMITS",
+      "remainingAllowance": null,
+      "exhausted": false
+    },
+    {
+      "observedAt": "2026-11-15T18:53:02.163Z",
+      "monitoring": "CLI_REPORTED_LIMITS",
+      "remainingAllowance": null,
+      "exhausted": false
+    }
+  ],
+  "finishedAt": "2026-11-15T18:53:06.964Z"
+}

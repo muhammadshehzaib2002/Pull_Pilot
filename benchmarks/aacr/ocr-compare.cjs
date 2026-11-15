@@ -136,7 +136,8 @@ function ocrBatch(claude, size, retryFailed = false) {
   const target = Math.min(TOTAL, results(OCR_STATE).length + size);
   log(`Alibaba OCR: PRs up to ${target} of ${TOTAL}${retryFailed ? ' (retrying failures)' : ''}`);
   node(['benchmarks/aacr/ocr-delegate-claude.cjs', '--lock', LOCK, '--max-cases', String(retryFailed ? TOTAL : target), '--model', MODEL,
-    '--claude', claude, '--ocr-bin', path.dirname(ocrPath()), '--out', STATE, '--retry-failed', String(retryFailed)]);
+    '--claude', claude, '--ocr-bin', path.dirname(ocrPath()), '--out', STATE, '--retry-failed', String(retryFailed),
+    '--prepared-store', STORE, '--work', path.join(root, '.benchmark-runs', 'w')]); // short path: Windows 260-char limit
   const run = read(OCR_STATE);
   return { limit: run.stopReason === 'CLAUDE_CODE_PLAN_LIMIT', done: run.results.length >= TOTAL };
 }
@@ -179,44 +180,97 @@ async function runAll(o) {
   const stopAt = Number(o['stop-at'] ?? 0.95), size = Number(o.batch ?? 2);
   const wait = o['wait-for-reset'] === 'true', push = o.push === 'true', awake = wait ? keepAwake() : null;
   // --this-week-only: never use the next weekly allowance. No new batch starts within 20 minutes of the weekly reset.
-  let deadline = Infinity;
+  let deadline = Infinity, why = 'all PRs attempted', last = null;
   const pastDeadline = () => Date.now() >= deadline - 20 * 60000;
   try {
     for (let ppDone = false, ocrDone = false; ;) {
-      if (pastDeadline()) { log(`Weekly reset is near (${new Date(deadline).toLocaleString()}); stopping for good as asked`); break; }
-      const u = probe(claude);
+      if (pastDeadline()) { why = 'weekly reset reached (this week only)'; log(`Weekly reset is near (${new Date(deadline).toLocaleString()}); stopping for good as asked`); break; }
+      const u = probe(claude); if (!u.error) last = u;
       if (o['this-week-only'] === 'true' && deadline === Infinity && u.weekResetsAt) {
         deadline = Date.parse(u.weekResetsAt); log(`This week's allowance only: stopping before ${new Date(deadline).toLocaleString()}`);
       }
       if (u.error) {
-        if (!wait) { log(`Could not read Claude usage (${u.error}); stopping to be safe`); break; }
+        if (!wait) { why = 'could not read Claude usage'; log(`Could not read Claude usage (${u.error}); stopping to be safe`); break; }
         log(`Could not read Claude usage (${u.error}); checking again in 15 minutes`); await sleep(15 * 60000); continue;
       }
       log(`Claude usage: 5-hour ${Math.round(u.fiveHour * 100)}%, weekly ${Math.round(u.week * 100)}%`);
       let blocked = u.used >= stopAt || u.status === 'rejected';
       if (!blocked) {
         if (!ocrDone) { const r = ocrBatch(claude, size); ocrDone = r.done; blocked ||= r.limit; }
-        if (!ppDone && !blocked) { const r = pullPilotBatch(claude, size); ppDone = r.done; blocked ||= r.limit; }
+        if (!ppDone && !blocked && !pastDeadline()) { const r = pullPilotBatch(claude, size); ppDone = r.done; blocked ||= r.limit; }
         if (ppDone && ocrDone) { log('Both tools have attempted all PRs'); break; }
       }
       if (blocked) {
-        score(); saveProgress(push);
-        if (!wait) { log(`Usage limit reached; stopping cleanly. 5-hour window resets ${new Date(resetTime(u)).toLocaleString()}`); break; }
+        score('paused: Claude usage limit', last); saveProgress(push);
+        if (!wait) { why = 'Claude usage limit'; log(`Usage limit reached; stopping cleanly. 5-hour window resets ${new Date(resetTime(u)).toLocaleString()}`); break; }
         const latest = probe(claude), at = resetTime(latest.error ? u : latest) + 3 * 60000;
-        if (at >= deadline - 20 * 60000) { log('The next usage reset is in the new week; stopping for good as asked'); break; }
+        if (at >= deadline - 20 * 60000) { why = 'usage limit reached and the next reset is in the new week (this week only)'; log('The next usage reset is in the new week; stopping for good as asked'); break; }
         log(`Usage limit reached; waiting until ${new Date(at).toLocaleString()} to continue`);
         while (Date.now() < at) await sleep(Math.min(10 * 60000, at - Date.now()));
       }
     }
-    score(); saveProgress(push);
+    score(`stopped: ${why}`, last); saveProgress(push);
   } finally { awake?.kill(); }
 }
 
-function score() {
+/** Plain-language report of everything measured so far, written next to score.json. */
+function writeReport(v, why, usage) {
+  const { score: locScore } = require('./location-score.cjs');
+  const dataset = read(path.join(STORE, 'dataset.json')), instances = new Map(dataset.instances.map(i => [i.id, i]));
+  const own = file => locScore(results(file).filter(r => r.status === 'COMPLETE').map(r => ({ caseId: r.caseId, findings: r.findings ?? [] })), instances);
+  const ppAll = own(PP_STATE), ocrAll = own(OCR_STATE);
+  const f = b => `${b.found} of ${b.total}`, pct = b => b.total ? ` (${Math.round(b.found / b.total * 100)}%)` : '';
+  const k = n => `${Math.round(n / 1000)}k`;
+  const failures = (file, label) => results(file).filter(r => r.status !== 'COMPLETE').map(r => `| ${label} | ${r.caseId.split('@')[0].replace('__', '/')} | ${r.reason ?? r.status} |`);
+  const lead = (a, b) => a === b ? 'tie' : a > b ? 'Pull Pilot' : 'Alibaba OCR';
+  const lines = [
+    '# Pull Pilot vs Alibaba Open Code Review: run report', '',
+    `Written ${new Date().toLocaleString()} (${new Date().toISOString()}). Why it stopped: **${why}**.`, '',
+    `Model \`${MODEL}\` through Claude Code ${CLAUDE_VERSION} on both sides. Scored by location (same file, within 3 lines);`,
+    'no AI or human judging. See [README.md](README.md) for the setup and limits.', '',
+    '## Progress', '',
+    '| | Pull Pilot | Alibaba OCR |', '| --- | --- | --- |',
+    `| PRs completed (of ${TOTAL}) | ${v.completedPRs.pullPilot} | ${v.completedPRs.ocr} |`,
+    `| PRs completed by both | ${v.completedPRs.both} | ${v.completedPRs.both} |`,
+    `| PRs failed | ${v.failed.pullPilot.length} | ${v.failed.ocr.length} |`, '',
+    `## Head to head, on the ${v.completedPRs.both} PRs both completed`, '',
+    '| | Pull Pilot | Alibaba OCR | Ahead |', '| --- | --- | --- | --- |',
+    `| Known defects located | ${f(v.pullPilot.defects)}${pct(v.pullPilot.defects)} | ${f(v.ocr.defects)}${pct(v.ocr.defects)} | ${lead(v.pullPilot.defects.found, v.ocr.defects.found)} |`,
+    `| Security defects located | ${f(v.pullPilot.security)} | ${f(v.ocr.security)} | ${lead(v.pullPilot.security.found, v.ocr.security.found)} |`,
+    `| Human-written defects located | ${f(v.pullPilot.humanDefects)} | ${f(v.ocr.humanDefects)} | ${lead(v.pullPilot.humanDefects.found, v.ocr.humanDefects.found)} |`,
+    `| All reference comments located | ${f(v.pullPilot.all)} | ${f(v.ocr.all)} | ${lead(v.pullPilot.all.found, v.ocr.all.found)} |`,
+    `| Findings made | ${v.pullPilot.findings} | ${v.ocr.findings} | |`,
+    `| Findings on a known issue | ${v.pullPilot.findingsLocatingAReference} | ${v.ocr.findingsLocatingAReference} | |`,
+    `| Silent reviews (no findings) | ${v.pullPilot.silentReviews} | ${v.ocr.silentReviews} | |`,
+    `| Input / output tokens | ${k(v.pullPilot.tokensOnCommonPRs.inputTokens)} / ${k(v.pullPilot.tokensOnCommonPRs.outputTokens)} | ${k(v.ocr.tokensOnCommonPRs.inputTokens)} / ${k(v.ocr.tokensOnCommonPRs.outputTokens)} | ${lead(v.ocr.tokensOnCommonPRs.inputTokens, v.pullPilot.tokensOnCommonPRs.inputTokens) === 'Pull Pilot' ? 'Pull Pilot (fewer)' : 'Alibaba OCR (fewer)'} |`,
+    `| Known issues only this tool located | ${v.referencesLocated.onlyPullPilot} | ${v.referencesLocated.onlyOcr} | |`,
+    `| Known issues both located | ${v.referencesLocated.both} | ${v.referencesLocated.both} | |`, '',
+    '## Each tool on all PRs it completed', '',
+    '| | Pull Pilot | Alibaba OCR |', '| --- | --- | --- |',
+    `| PRs | ${ppAll.reviews} | ${ocrAll.reviews} |`,
+    `| Known defects located | ${f(ppAll.defects)}${pct(ppAll.defects)} | ${f(ocrAll.defects)}${pct(ocrAll.defects)} |`,
+    `| Security defects located | ${f(ppAll.security)} | ${f(ocrAll.security)} |`,
+    `| Findings / on a known issue | ${ppAll.findings} / ${ppAll.findingsLocatingAReference} | ${ocrAll.findings} / ${ocrAll.findingsLocatingAReference} |`, '',
+    '## Failed PRs', '', '| Tool | PR | Reason |', '| --- | --- | --- |',
+    ...failures(PP_STATE, 'Pull Pilot'), ...failures(OCR_STATE, 'Alibaba OCR'), '',
+    '## Claude usage at the end', '',
+    usage && !usage.error ? `5-hour window ${Math.round(usage.fiveHour * 100)}%, weekly ${Math.round(usage.week * 100)}%. Paid extra usage: ${usage.overage ? 'in use' : 'not used'}.` : 'Not available.', '',
+    '## How to read this', '',
+    `- With ${v.completedPRs.both} shared PRs, ${v.completedPRs.both < 30 ? 'differences are not reliable yet; treat this as a progress check' : 'differences of a few defects can still be noise'}.`,
+    '- Location matching is a proxy: a finding on the right lines can describe another problem, and a correct finding a few lines away is missed.',
+    '- Alibaba OCR explores the repository with tools; Pull Pilot receives prepared context. Unchanged files over 64 KB are absent from OCR\'s local workspaces.',
+    '- Not comparable with the earlier `gpt-6.1-sol` results (72 of 441); different model.', '',
+    'Continue later: `npm run benchmark:ocr-compare -- run` (see README).', ''];
+  fs.writeFileSync(path.join(EVAL, 'REPORT.md'), lines.join('\n'));
+  log('report written: benchmarks/evaluations/ocr-vs-pullpilot-claude-20261114/REPORT.md');
+}
+
+function score(why = 'manual score', usage = null) {
   if (!fs.existsSync(PP_STATE) || !fs.existsSync(OCR_STATE)) return log('Nothing to score yet');
   const { report } = require('./ocr-claude-score.cjs');
   const v = report({ pullPilotRun: read(PP_STATE), ocrRun: read(OCR_STATE), dataset: read(path.join(STORE, 'dataset.json')) });
   writeJson(path.join(EVAL, 'score.json'), v);
+  writeReport(v, why, usage);
   const f = b => `${b.found} of ${b.total}`, t = x => `${Math.round(x.inputTokens / 1000)}k`;
   console.log(`\nPRs completed: Pull Pilot ${v.completedPRs.pullPilot}, Alibaba OCR ${v.completedPRs.ocr}, both ${v.completedPRs.both} (of ${TOTAL})\n`);
   console.table({

@@ -211,6 +211,86 @@
       "denied": [],
       "outsideRepoTools": [],
       "seconds": 88
+    },
+    {
+      "caseId": "mudler__LocalAI@e466450c007539a2b1e4d2951c6756ff004a2b52",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "core/http/endpoints/openai/completion.go",
+          "lineNumber": 183,
+          "severity": "High",
+          "issue": "The change replaced the accumulation of `totalTokenUsage.Prompt` and `totalTokenUsage.Completion` with the timing accumulation. It didn't add the timing lines alongside them. The non-streaming completion response now always reports `prompt_tokens`, `completion_tokens` and `total_tokens` as 0. Restore both `+=` lines for Prompt and Completion."
+        },
+        {
+          "filePath": "core/cli/run.go",
+          "lineNumber": 74,
+          "severity": "Medium",
+          "issue": "The `MachineTag` flag's help text is a placeholder (`TODO: write a help string`), and this text shows up in the CLI help output. Replace it with a real description. The description should also say the tag defaults to the hostname."
+        },
+        {
+          "filePath": "core/config/application_config.go",
+          "lineNumber": 104,
+          "severity": "Medium",
+          "issue": "When no tag is set, `WithMachineTag` falls back to the hostname and discards the `os.Hostname()` error. It then sends the hostname in the `LocalAI-Machine-Tag` header on every response. That leaks internal host information to API clients by default, and it silently yields an empty tag if the lookup fails. Make the header opt-in, or leave the tag empty by default. Skip setting the header when the tag is empty."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 20,
+        "reviewed_files": 20,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 31118,
+          "outputTokens": 988,
+          "cachedInputTokens": 13370,
+          "cacheWriteTokens": 17742,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- backend core/backend core/cli core/config core/http/endpoints/openai/chat.go core/http/endpoints/openai/completion.go core/http/endpoints/openai/edit.go core/http/endpoints/openai/inference.go core/http/endpoints/openai/list.go core/http/routes core/schema"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "outsideRepoTools": [],
+      "seconds": 26
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+      "status": "FAILED",
+      "reason": "GIT_FETCH_FAILED",
+      "findings": [],
+      "usage": [],
+      "tools": [],
+      "denied": [],
+      "outsideRepoTools": [],
+      "seconds": 536
+    },
+    {
+      "caseId": "mrdoob__three.js@b55b9e97f6d0f5829e4d8fc364949e72b0d9e98c",
+      "status": "FAILED",
+      "reason": "GIT_FETCH_TIMEOUT",
+      "findings": [],
+      "usage": [],
+      "tools": [],
+      "denied": [],
+      "outsideRepoTools": [],
+      "seconds": 601
     }
-  ]
+  ],
+  "finishedAt": "2026-11-15T18:52:40.727Z"
 }
