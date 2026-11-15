@@ -1,6 +1,6 @@
 # Pull Pilot vs Alibaba Open Code Review: run report
 
-Written 11/16/2026, 1:19:08 AM (2026-11-15T20:19:08.068Z). Why it stopped: **paused: Claude usage limit**.
+Written 11/16/2026, 1:19:17 AM (2026-11-15T20:19:17.316Z). Why it stopped: **stopped: usage limit reached and the next reset is in the new week (this week only)**.
 
 Model `claude-sonnet-5-5` through Claude Code 2.1.322 on both sides. Scored by location (same file, within 3 lines);
 no AI or human judging. See [README.md](README.md) for the setup and limits.
