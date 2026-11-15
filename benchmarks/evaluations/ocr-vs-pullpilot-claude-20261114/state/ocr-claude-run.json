@@ -1983,7 +1983,2370 @@
         }
       ],
       "seconds": 31
+    },
+    {
+      "caseId": "CherryHQ__cherry-studio@5644b00b87e07fa1acd84d4ec93f9f2fb1205090",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/renderer/src/providers/AiProvider/OpenAIProvider.ts",
+          "lineNumber": 513,
+          "severity": "High",
+          "issue": "BLOCK_COMPLETE and processToolUses now run only inside the 'finish' case. If the stream is paused (the generator breaks on CHAT_COMPLETION_PAUSED) or ends without a finish_reason, neither runs. The block is never completed, and tool calls are never executed. The old code ran both after the loop unconditionally."
+        },
+        {
+          "filePath": "src/renderer/src/providers/AiProvider/OpenAIProvider.ts",
+          "lineNumber": 526,
+          "severity": "High",
+          "issue": "The generator `break`s as soon as a chunk has a finish_reason. With stream_options include_usage, OpenAI-compatible APIs send usage in a later chunk with empty choices, so usage and metrics (completion_tokens) are lost. Provider-specific data that arrives after the finish chunk is dropped as well. The old code kept iterating through the whole stream."
+        },
+        {
+          "filePath": "src/renderer/src/providers/AiProvider/OpenAIProvider.ts",
+          "lineNumber": 544,
+          "severity": "High",
+          "issue": "The provider-specific link conversion (convertLinksToOpenRouter, convertLinksToZhipu, convertLinksToHunyuan, and the `delta.annotations` check) was removed. It is replaced by a single convertLinks middleware that runs on every text delta, with no enableWebSearch gating and no isFirstChunk argument. This breaks citations for those providers. It can also rewrite ordinary text when web search is off."
+        },
+        {
+          "filePath": "src/renderer/src/middleware/extractReasoningMiddleware.ts",
+          "lineNumber": 98,
+          "severity": "Medium",
+          "issue": "The TransformStream has no flush(). Any text held in `buffer` as a possible partial tag (for example a trailing '<') is silently dropped when the stream ends. The finish chunk is forwarded without flushing the buffer first."
+        },
+        {
+          "filePath": "src/renderer/src/providers/AiProvider/OpenAIProvider.ts",
+          "lineNumber": 563,
+          "severity": "Medium",
+          "issue": "THINKING_COMPLETE is emitted only when the first text-delta arrives after reasoning. If the response has reasoning and no text (or is paused or errors out), the thinking block is never completed. Reasoning that arrives interleaved with text, or after text has started, is not handled either."
+        },
+        {
+          "filePath": "src/renderer/src/utils/stream.ts",
+          "lineNumber": 24,
+          "severity": "Medium",
+          "issue": "asyncGeneratorToReadableStream has no cancel(), and readableStreamAsyncIterable has no return() and never releases the reader lock. If the consumer stops early or throws, the underlying OpenAI stream and generator are never closed, which leaks the connection. Errors thrown by gen.next() are also not routed to controller.error."
+        },
+        {
+          "filePath": "src/renderer/src/providers/AiProvider/OpenAIProvider.ts",
+          "lineNumber": 505,
+          "severity": "Medium",
+          "issue": "getAppropriateTag returns reasoningTags[0] in every branch, so the 'reasoning' tag is dead code and the claude check does nothing. The previous detection of '###Response' and '</think>' delimiters is dropped."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 6,
+        "reviewed_files": 6,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 50546,
+          "outputTokens": 2223,
+          "cachedInputTokens": 37135,
+          "cacheWriteTokens": 13403,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD | head -900"
+        },
+        {
+          "name": "Bash",
+          "input": "cd src/renderer/src; grep -n \"async function\\* openAIChunkToTextDelta\\|case 'finish'\\|convertLinksMiddleware<\\|case 'text-delta'\\|finishReason)) {\" providers/AiProvider/OpenAIProvider.ts"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 27,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "cd src/renderer/src; grep -n \"async function\\* openAIChunkToTextDelta\\|case 'finish'\\|convertLinksMiddleware<\\|case 'text-delta'\\|finishReason)) {\" providers/AiProvider/OpenAIProvider.ts"
+        }
+      ],
+      "seconds": 33
+    },
+    {
+      "caseId": "valkey-io__valkey@1379171021c18b009fa02c42088e82caf0e33203",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/Makefile",
+          "lineNumber": 349,
+          "severity": "Medium",
+          "issue": "With BUILD_RDMA=module, RDMA_CLIENT_LIBS is appended to the TLS module link line (tls.c). That module doesn't need librdma or libvalkey_rdma. It also fails to link if libvalkey_rdma.a isn't built. The `RDMA_CLIENT_LIBS` definition also sits after the `RDMA_MODULE_CFLAGS` setup. Only the CLI and benchmark links need it."
+        },
+        {
+          "filePath": "src/Makefile",
+          "lineNumber": 344,
+          "severity": "Medium",
+          "issue": "With BUILD_RDMA=yes, `FINAL_LIBS += $(RDMA_LIBS)` is kept and a second `FINAL_LIBS += libvalkey_rdma.a $(RDMA_LIBS)` is added, so RDMA_LIBS appears twice. The server binary and every other target that uses FINAL_LIBS now also link libvalkey_rdma.a. libvalkey_rdma.a also comes after libvalkey.a only by accident of link order, so static link order is fragile."
+        },
+        {
+          "filePath": "src/valkey-benchmark.c",
+          "lineNumber": 395,
+          "severity": "Medium",
+          "issue": "resetClient and createClient use `config.rdma` to decide whether to call writeHandler directly. createClient only sets the `rdma` connect flag for non-cluster clients, and unix-socket connections ignore it. With --rdma plus --cluster or a unix socket, TCP/unix clients get no AE_WRITABLE event and never write, so the benchmark hangs. Use a per-client flag, or reject --rdma combined with those options. Calling writeHandler synchronously from resetClient, which is invoked from readHandler, also risks unbounded recursion and re-entrancy."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 8,
+        "reviewed_files": 7,
+        "skipped_files": 1
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 29554,
+          "outputTokens": 1458,
+          "cachedInputTokens": 18904,
+          "cacheWriteTokens": 10644,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 46,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 33
+    },
+    {
+      "caseId": "dotnet__aspnetcore@2f372e8ff137aa24114269576fc1912f12ff5402",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/SignalR/server/StackExchangeRedis/test/Docker.cs",
+          "lineNumber": 19,
+          "severity": "Medium",
+          "issue": "The Redis image is now pulled from a private mirror registry (dotnetdhmirror-...azurecr.io). External contributors and local developers may not have access to it, so the Redis tests would fail to start. Consider making the image configurable (for example, through an environment variable) with a public default such as redis:7.4."
+        },
+        {
+          "filePath": "src/SignalR/server/StackExchangeRedis/test/Docker.cs",
+          "lineNumber": 20,
+          "severity": "Medium",
+          "issue": "The container name changed to redisTestContainer74, but any code or script that still cleans up or references the old name 'redisTestContainer' will not find it. A stale old container could also keep port 6379 bound, which would make the new container's `run` fail. Check for other references and make sure the old container is removed."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 20462,
+          "outputTokens": 607,
+          "cachedInputTokens": 18742,
+          "cacheWriteTokens": 1714,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/SignalR/server/StackExchangeRedis/test/Docker.cs; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/SignalR/server/StackExchangeRedis/test/Docker.cs"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 465,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 155
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@39c5968bdc6c0b20d94d4a629cd43eafee1e56d0",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/App/Application.cpp",
+          "lineNumber": 1167,
+          "severity": "High",
+          "issue": "Removing `.c_str()` reverts the #6892 Conda fix. The comment above still says 'Conda may inject null characters => remove them'. `std::string(RESOURCEDIR)` is built from a `const char*` and stops at the first NUL anyway, but `.c_str()` was the visible marker of that intent. Dropping it hides the intent, and the change is not needed. The same applies to LIBRARYDIR (line 1182) and DOCDIR (line 1196). If these macros are string literals with embedded NULs, the behavior is the same. If they are std::string-like, behavior changes and the NULs are no longer stripped. Restore `.c_str()` or document why it is safe."
+        },
+        {
+          "filePath": "src/App/Application.cpp",
+          "lineNumber": 421,
+          "severity": "Medium",
+          "issue": "Behavior change in the exception refactor. The old code named this exception \"Base.PyExc_FC_AbortIOException\". The new lambda names it \"Base.AbortIOException\". This changes the `__name__` and repr visible to Python code and to anyone matching on the string. The refactor otherwise preserves the other names, so this is an unintended side effect of the unification."
+        },
+        {
+          "filePath": "src/App/Application.cpp",
+          "lineNumber": 3488,
+          "severity": "Medium",
+          "issue": "The `buf` allocation was moved into an if-initializer (`if (const auto buf = new char[++sz]; ...)`). The raw `new[]` is still deleted manually only inside the success branch, so the else path leaks it. The change also makes `buf` const, so `realpath` and `delete` now depend on const semantics. Use std::vector<char> or std::unique_ptr<char[]> instead."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 100064,
+          "outputTokens": 2003,
+          "cachedInputTokens": 86824,
+          "cacheWriteTokens": 13224,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/App/Application.cpp; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/App/Application.cpp"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/App/Application.cpp"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/App/Application.cpp | grep -n '^[-+]' | grep -v 'addType\\|^[0-9]*:[-+][-+]' | head -300"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/App/Application.cpp | sed -n 100,125p; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/App/Application.cpp | grep -n '^[-+]' | grep -v 'addType\\|^[0-9]*:[-+][-+]' | sed -n 300,500p; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/App/Application.cpp | sed -n 215,300p"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/App/Application.cpp | grep -n '_NSGetExecutablePath' ; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/App/Application.cpp | grep -n -B8 -A25 'const auto buf = new'; grep -n 'PyExc_FC_GeneralError\\|^using\\|^namespace' src/App/Application.cpp | head -20"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n 'std::string(RESOURCEDIR)\\|std::string(LIBRARYDIR)\\|std::string(DOCDIR)\\|AbortIOException\"\\|new char\\[++sz\\]' src/App/Application.cpp"
+        }
+      ],
+      "denied": [],
+      "turns": 9,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 988,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "grep -n 'std::string(RESOURCEDIR)\\|std::string(LIBRARYDIR)\\|std::string(DOCDIR)\\|AbortIOException\"\\|new char\\[++sz\\]' src/App/Application.cpp"
+        }
+      ],
+      "seconds": 210
+    },
+    {
+      "caseId": "sveltejs__svelte@44bec4c8b172a47ff300f754463555bbb694bb05",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "packages/svelte/src/compiler/phases/2-analyze/index.js",
+          "lineNumber": 442,
+          "severity": "High",
+          "issue": "The check for `$$props`/`$$restProps` looks at `module.scope.references`. That is the `<script module>` scope, and `$$props` is normally used in the instance script or the template. The check will almost always pass, so legacy components that use `$$props` or `$$restProps` get `maybe_runes = true`. They then skip legacy `build_expression` handling. Use `instance.scope.references`, and also check the template scope."
+        },
+        {
+          "filePath": "packages/svelte/src/compiler/phases/2-analyze/index.js",
+          "lineNumber": 442,
+          "severity": "Medium",
+          "issue": "`Map.prototype.keys().some(...)` uses iterator helpers. These are unavailable on Node versions before 22 and in older browsers, so the compiler can throw a TypeError there. Use `[...keys].some(...)` or a plain loop instead."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 16,
+        "reviewed_files": 3,
+        "skipped_files": 13
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 22175,
+          "outputTokens": 735,
+          "cachedInputTokens": 19524,
+          "cacheWriteTokens": 2645,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- packages/svelte/src"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 7,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 100
+    },
+    {
+      "caseId": "filamentphp__filament@d47632c0583bac481d4ce7cc9b6b1711d0f8e0fc",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "packages/support/src/helpers.php",
+          "lineNumber": 187,
+          "severity": "Medium",
+          "issue": "On MySQL and MariaDB, the new code builds `json_extract(field, path)` and wraps it in `lower()` without `json_unquote()`. `json_extract` returns a JSON value, not plain text. For string values, the text that gets searched is the quoted, JSON-escaped form. That form includes the surrounding double quotes, `\\\"` escapes and `\\uXXXX` escapes for non-ASCII characters. A search for non-ASCII text, text containing quotes, or text anchored at the start or end of the value can therefore fail to match. Using `json_unquote(json_extract(...))`, or the grammar's `->>` form, would match the plain string. The code also depends on the internal method `Grammar::wrapJsonFieldAndPath` through `invade()` and a `@phpstan-ignore-line`. That method can change between Laravel versions."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 32873,
+          "outputTokens": 946,
+          "cachedInputTokens": 28392,
+          "cacheWriteTokens": 4473,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule packages/support/src/helpers.php; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- packages/support/src/helpers.php"
+        },
+        {
+          "name": "Bash",
+          "input": "sed -n 150,205p packages/support/src/helpers.php"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 293,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "sed -n 150,205p packages/support/src/helpers.php"
+        }
+      ],
+      "seconds": 57
+    },
+    {
+      "caseId": "comfyanonymous__ComfyUI@b55c2247654476fbc744e572ba7a834fd9378745",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "comfy/clip_model.py",
+          "lineNumber": 108,
+          "severity": "High",
+          "issue": "In the DirectML branch, causal_mask is built with torch.empty(...).triu_(1) and never filled. The tensor holds uninitialized memory, and triu_ only zeroes the lower triangle and diagonal. The upper triangle, which is the part that should be masked, keeps garbage values. The result is a wrong or non-deterministic causal mask (possibly NaN) in the CLIP text model. Fill the tensor first, for example with fill_(-torch.finfo(x.dtype).max), which is the original behavior, and only avoid -inf."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 3,
+        "reviewed_files": 3,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 33792,
+          "outputTokens": 665,
+          "cachedInputTokens": 29176,
+          "cacheWriteTokens": 4608,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule comfy/clip_model.py comfy/ldm/flux/math.py comfy/model_management.py; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"^import\\|^from\" comfy/clip_model.py"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 23,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "grep -n \"^import\\|^from\" comfy/clip_model.py"
+        }
+      ],
+      "seconds": 13
+    },
+    {
+      "caseId": "linera-io__linera-protocol@024925dfbeff5daaecdd2cd733cda2825eff1bb7",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "linera-core/src/updater.rs",
+          "lineNumber": 174,
+          "severity": "Medium",
+          "issue": "When no key can reach a quorum, the loop now breaks immediately. Before, it waited out the grace period to gather more error information. The code after the loop builds the `CommunicationError` from `error_scores`, so it may now see incomplete errors and report a less accurate failure. It also changes behavior for every existing caller. Keep the grace wait in that case, or document the change."
+        },
+        {
+          "filePath": "linera-core/src/updater.rs",
+          "lineNumber": 36,
+          "severity": "Medium",
+          "issue": "The default grace period drops from 0.2 to 0.1 for all callers, and every call site in client/mod.rs passes `None`. Fewer validators will contribute before the loop stops, so a refactor-looking change quietly alters validator participation and the data collected. Confirm the new value is intended."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 4,
+        "reviewed_files": 4,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 24517,
+          "outputTokens": 743,
+          "cachedInputTokens": 18802,
+          "cacheWriteTokens": 5709,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule linera-core/src/client/mod.rs linera-core/src/node.rs linera-core/src/updater.rs linera-core/src/worker.rs; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 28,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 17
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@d64b61ef89f01ecdc0e095a995d47522245a0065",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "packages/cli/src/commands/extensions/enable.ts",
+          "lineNumber": 54,
+          "severity": "Medium",
+          "issue": "The scope validation accepts every SettingScope value, including System and SystemDefaults. Both handlers then treat anything other than 'workspace' as User. `--scope system` therefore passes validation but changes the User scope, and the success message still says the scope is \"system\". The same code is in disable.ts. Only user and workspace should be accepted, or the check should fail on anything else. Removing yargs `choices` also dropped the help text and the validation that came with it."
+        },
+        {
+          "filePath": "packages/cli/src/config/extensions/extensionEnablement.ts",
+          "lineNumber": 131,
+          "severity": "Medium",
+          "issue": "`fromFileRule` and `matchesPath` now only match rules that start and end with '/'. The path is normalized with ensureLeadingAndTrailingSlash, but rules already stored in the config file are not. Existing rules such as '/a/b' (no trailing slash) or '/a/b*' compile to a regex that never matches '/a/b/', so those overrides silently stop working. There is no migration. The old behavior also let a rule such as '/a/b*' match sibling directories like '/a/bc'. Legacy rules should be normalized when they are read."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 5,
+        "reviewed_files": 3,
+        "skipped_files": 2
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 24067,
+          "outputTokens": 1368,
+          "cachedInputTokens": 18900,
+          "cacheWriteTokens": 5161,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- packages/cli/src/commands/extensions/disable.ts packages/cli/src/commands/extensions/enable.ts packages/cli/src/config/extensions/extensionEnablement.ts"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 25,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 19
+    },
+    {
+      "caseId": "dotnet__aspnetcore@742f022e92563bd6fb87d1c752f25fd14e1b2a43",
+      "status": "COMPLETE",
+      "findings": [],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 20261,
+          "outputTokens": 301,
+          "cachedInputTokens": 18737,
+          "cacheWriteTokens": 1518,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/Identity/Extensions.Core/src/PasswordHasher.cs; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/Identity/Extensions.Core/src/PasswordHasher.cs"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 466,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 149
+    },
+    {
+      "caseId": "wavetermdev__waveterm@4b7637fb17fb0f937d67f12a63f3f370a3343117",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "pkg/remote/fileshare/s3fs/s3fs.go",
+          "lineNumber": 737,
+          "severity": "High",
+          "issue": "Delete now collects every object under the prefix through the paginated listFilesPrefix, then sends them all in one DeleteObjects call. S3 accepts at most 1000 keys per DeleteObjects request, so deleting a directory with more than 1000 objects fails. This breaks directory moves and overwrites, and it can leave a partial copy behind. Batch the keys in chunks of 1000 or fewer."
+        },
+        {
+          "filePath": "pkg/remote/fileshare/fsutil/fsutil.go",
+          "lineNumber": 138,
+          "severity": "Medium",
+          "issue": "DetermineCopyDestPath returns srcPath as the raw srcConn.Path. The old code ran it through CleanPathPrefix, which strips the leading slash. PrefixCopyInternal now passes this uncleaned path to listEntriesPrefix and pathtree.NewTree, and S3 keys have no leading slash. Directory prefix copies can therefore list nothing or mismatch the tree root. Clean the source path as before."
+        },
+        {
+          "filePath": "pkg/remote/fileshare/fsutil/fsutil.go",
+          "lineNumber": 153,
+          "severity": "Medium",
+          "issue": "The new destination logic only appends the source base name when the destination is an existing directory, or when the source is a directory and the destination is missing without a trailing slash. A file copied to a destination ending in '/' that doesn't exist as a prefix, such as s3://bucket/newdir/, no longer gets the base name added. The old code appended it. destPath then becomes the directory path itself, so the file may be written under the wrong key. Prefix filesystems also have no real directories, so destInfo.IsDir is unreliable for them."
+        },
+        {
+          "filePath": "pkg/remote/fileshare/pathtree/pathtree.go",
+          "lineNumber": 64,
+          "severity": "Medium",
+          "issue": "Debug log.Printf calls were added inside Tree.Add. They fire for every path added, with several lines per object. On large directory copies and S3 tar streams this floods the logs and slows the operation. The same applies to the per-entry 'writing %v' log in s3fs ReadTarStream. Remove these logs or put them behind a debug flag."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 13,
+        "reviewed_files": 12,
+        "skipped_files": 1
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 77200,
+          "outputTokens": 2379,
+          "cachedInputTokens": 54461,
+          "cacheWriteTokens": 22729,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-color HEAD -- pkg frontend | head -900"
+        },
+        {
+          "name": "Read",
+          "input": "C:\\Users\\TOSHIBA\\.claude\\projects\\D--allProjects-ai-pr-reviewer--benchmark-runs-w-wavetermdev--waveterm-4b7637f\\6db8ec96-22f0-48a3-bec3-99e1251ec2a5\\tool-results\\bzrusjuyk.txt"
+        },
+        {
+          "name": "Bash",
+          "input": "cd pkg/remote/fileshare; grep -n \"srcPath = srcConn.Path\" fsutil/fsutil.go; grep -n \"DeleteObjects(ctx\" s3fs/s3fs.go; grep -n 'log.Printf(\"relativePath' pathtree/pathtree.go"
+        }
+      ],
+      "denied": [],
+      "turns": 6,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 46,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Read",
+          "input": "C:\\Users\\TOSHIBA\\.claude\\projects\\D--allProjects-ai-pr-reviewer--benchmark-runs-w-wavetermdev--waveterm-4b7637f\\6db8ec96-22f0-48a3-bec3-99e1251ec2a5\\tool-results\\bzrusjuyk.txt"
+        },
+        {
+          "name": "Bash",
+          "input": "cd pkg/remote/fileshare; grep -n \"srcPath = srcConn.Path\" fsutil/fsutil.go; grep -n \"DeleteObjects(ctx\" s3fs/s3fs.go; grep -n 'log.Printf(\"relativePath' pathtree/pathtree.go"
+        }
+      ],
+      "seconds": 28
+    },
+    {
+      "caseId": "mrdoob__three.js@7388f600209ce8a98f7211cd0e93a170b6e98d61",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/extras/PMREMGenerator.js",
+          "lineNumber": 164,
+          "severity": "Medium",
+          "issue": "JSDoc type for renderTarget in fromCubemap is `{null}`. It should be `{WebGLRenderTarget}`, matching fromEquirectangular. The wrong type produces incorrect docs and typings."
+        },
+        {
+          "filePath": "src/extras/PMREMGenerator.js",
+          "lineNumber": 105,
+          "severity": "Medium",
+          "issue": "The new `@param` tags for fromScene and _blur have no descriptions, and the sigma, near and far defaults are not documented. This does not match the rest of the commit. The `valid-jsdoc` rule is configured with `requireParamDescription: false`, so lint won't catch it."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 24,
+        "reviewed_files": 24,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 32082,
+          "outputTokens": 495,
+          "cachedInputTokens": 19433,
+          "cacheWriteTokens": 12643,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD | head -900"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 599,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 35
+    },
+    {
+      "caseId": "laravel__framework@0a5238acfc4ca99c363283bf3bb16e20905f2a39",
+      "status": "COMPLETE",
+      "findings": [],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 32692,
+          "outputTokens": 413,
+          "cachedInputTokens": 28470,
+          "cacheWriteTokens": 4214,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/Illuminate/Database/Console/Migrations/MigrateMakeCommand.php; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/Illuminate/Database/Console/Migrations/MigrateMakeCommand.php"
+        },
+        {
+          "name": "Bash",
+          "input": "sed -n 95,125p src/Illuminate/Database/Console/Migrations/MigrateMakeCommand.php; grep -rn \"function windows_os\" src | head"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "sed -n 95,125p src/Illuminate/Database/Console/Migrations/MigrateMakeCommand.php; grep -rn \"function windows_os\" src | head"
+        }
+      ],
+      "seconds": 35
+    },
+    {
+      "caseId": "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "rag/utils/infinity_conn.py",
+          "lineNumber": 576,
+          "severity": "High",
+          "issue": "`ty.lower().find(\"cha\")` returns -1 (truthy) when not found and 0 (falsy) when it starts with \"cha\", so the check is inverted. Use `\"cha\" in ty.lower()`. `clmns[v]` also raises KeyError if the column doesn't exist, and if `table_instance` is falsy `clmns` is empty. In addition, `de` is used as the new value even for non-char columns."
+        },
+        {
+          "filePath": "rag/utils/infinity_conn.py",
+          "lineNumber": 595,
+          "severity": "High",
+          "issue": "The `remove` branch for dict values calls `old_v[k]` and `.copy()` and `.remove()` on the result. If the field value is missing or is not a list, this fails. The `remove_opt` entries are also updated with `filter + ' AND id in (...)'`, but the generic `table_instance.update(filter, newValue)` still runs afterward on all rows. If `newValue` is empty after the `remove` key was deleted, this can fail or do a no-op update. Ids are interpolated without escaping quotes."
+        },
+        {
+          "filePath": "rag/utils/infinity_conn.py",
+          "lineNumber": 82,
+          "severity": "Medium",
+          "issue": "The `field_keyword` branch builds `filter_fulltext('{k}', '{v}')` for non-list values without escaping single quotes in `v`. This is inconsistent with the list branch, which does escape, and allows filter injection or broken queries."
+        },
+        {
+          "filePath": "rag/utils/infinity_conn.py",
+          "lineNumber": 560,
+          "severity": "Medium",
+          "issue": "`table_instance.show_columns()` is called on every update, adding an extra round trip. The `table_instance` may also be None here. The earlier `get_table` result is used without a check, and `connPool.release_conn` is skipped if any exception is raised in the new code."
+        },
+        {
+          "filePath": "graphrag/utils.py",
+          "lineNumber": 568,
+          "severity": "Medium",
+          "issue": "In `rebuild_graph`, the `getFields` result is now checked with `len(es_res) == 0` to stop. For Elasticsearch, `getFields` may skip rows, so a page that yields no fields can end pagination early. The relation loop previously returned None on an empty result, and now returns None only if the graph has no nodes. A graph with nodes but no edges is accepted silently."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 2,
+        "reviewed_files": 2,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 25834,
+          "outputTokens": 1077,
+          "cachedInputTokens": 18746,
+          "cacheWriteTokens": 7082,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule graphrag/utils.py rag/utils/infinity_conn.py; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 101,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 23
+    },
+    {
+      "caseId": "juspay__hyperswitch@5e0fa17a5e9e977daa4b896e1dfc2de61f526113",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "crates/api_models/src/payments.rs",
+          "lineNumber": 1182,
+          "severity": "Medium",
+          "issue": "The public API field `encypted_payload` is now `encrypted_payload`, with no `#[serde(alias = \"encypted_payload\")]`. Existing clients that send or read the old misspelled key will break without any error. If the key is not required, serde silently drops it. Add an alias, or confirm that no client uses the old name. The OpenAPI specs were changed to match."
+        },
+        {
+          "filePath": "config/dashboard.toml",
+          "lineNumber": 1,
+          "severity": "Medium",
+          "issue": "The config key `maintainence_alert` is now `maintenance_alert`. If the dashboard frontend or any deployed config overrides still read the old key, the alert silently stops working. Check the consumers of this key before merging."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 28,
+        "reviewed_files": 25,
+        "skipped_files": 3
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 34795,
+          "outputTokens": 1099,
+          "cachedInputTokens": 29770,
+          "cacheWriteTokens": 5017,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- crates config api-reference/hyperswitch_intelligent_router_open_api_spec.yml v2_compatible_migrations | grep -E '^(\\+\\+\\+|[-+][^-+])'"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-color HEAD -- v2_compatible_migrations api-reference-v2/openapi_spec.json | grep -E '^[-+]'; grep -n -B6 -A3 \"partially_refund_payment\" crates/hyperswitch_connectors/src/connectors/worldpay/response.rs; grep -rn \"partiall_refund\\|maintainence\" crates config | head; grep -n -B4 \"encrypted_payload\" crates/api_models/src/payments.rs | head -20"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 112,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 75
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@6fd82699700fc19ea30a7b29a059f392ccfbb2cc",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "packages/core/src/core/subagent.ts",
+          "lineNumber": 382,
+          "severity": "High",
+          "issue": "Any non-string entry in toolConfig.tools is pushed into toolsList as a FunctionDeclaration. BaseTool instances are now allowed in that list, so the planning tool's ReadFile, Grep, Glob and LS tool objects are sent to the model as declarations. A BaseTool has a `schema` property and no top-level `parameters`. The model therefore never gets proper tool declarations, and the request may be rejected. Fix: for `tool instanceof BaseTool`, push `tool.schema`. Only push plain FunctionDeclarations directly."
+        },
+        {
+          "filePath": "packages/core/src/tools/planning-tool.ts",
+          "lineNumber": 139,
+          "severity": "Medium",
+          "issue": "`execute` ignores the `signal` AbortSignal. The planner sub-agent creates its own AbortController, so cancelling the tool call does not stop it. It can keep running for up to 10 minutes and 100 turns. Pass the signal into the sub-agent, or abort on it."
+        },
+        {
+          "filePath": "packages/core/src/tools/planning-tool.ts",
+          "lineNumber": 97,
+          "severity": "Medium",
+          "issue": "The model is hardcoded to 'gemini-2.5-pro'. This ignores the user's configured model and auth type, and it can fail for users without access to that model. Derive the model from `runtimeContext.getModel()`."
+        },
+        {
+          "filePath": "packages/core/src/core/subagent.ts",
+          "lineNumber": 305,
+          "severity": "Medium",
+          "issue": "FunctionDeclaration entries in toolConfig.tools are silently skipped when the subagent registry is built. Tool names that are not found in the registry are also silently dropped. Calls to those tools fail at runtime because the executor now uses the subagent-local registry. Previously the full runtime registry was used. Warn or throw for unknown tools."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 8,
+        "reviewed_files": 6,
+        "skipped_files": 2
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 49515,
+          "outputTokens": 1757,
+          "cachedInputTokens": 36752,
+          "cacheWriteTokens": 12755,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule packages/cli/src/config/config.ts packages/core/src/core/subagent.ts packages/core/src/tools/planning-tool.ts | head -50; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- packages/core/src/tools/planning-tool.ts packages/core/src/core/subagent.ts packages/core/src/config/config.ts packages/core/src/tools/index.ts packages/cli"
+        },
+        {
+          "name": "Bash",
+          "input": "cd packages/core/src/core && grep -n \"toolsList.push(tool)\\|toolsList.push(\" subagent.ts"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 19,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "cd packages/core/src/core && grep -n \"toolsList.push(tool)\\|toolsList.push(\" subagent.ts"
+        }
+      ],
+      "seconds": 21
+    },
+    {
+      "caseId": "PowerShell__PowerShell@ea07b93a40f64274505e3a070c1fd91684ff2959",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/System.Management.Automation/engine/remoting/common/RunspaceConnectionInfo.cs",
+          "lineNumber": 2246,
+          "severity": "Medium",
+          "issue": "The new throw changes behavior. Previously a missing ssh fell through to ProcessStartInfo(string.Empty) and failed later. Now it throws CommandNotFoundException with a null error message argument and a possibly unsuitable message template. It also makes the failure fatal even when the command lookup in the runspace path simply returns null. Check that the exception message is meaningful and that callers handle this exception type."
+        },
+        {
+          "filePath": "src/System.Management.Automation/engine/remoting/common/RunspaceConnectionInfo.cs",
+          "lineNumber": 2230,
+          "severity": "Medium",
+          "issue": "The manual PATH fallback skips relative PATH entries and does not handle quoted entries. Windows PATH entries are sometimes quoted, and TrimEntries does not strip quotes, so valid directories are missed. It also only checks File.Exists and does not check the execute permission on Unix. A non-executable file named ssh earlier in PATH would be picked over a later valid one. The fallback has no tests."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 29651,
+          "outputTokens": 1001,
+          "cachedInputTokens": 26753,
+          "cacheWriteTokens": 2890,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/System.Management.Automation/engine/remoting/common/RunspaceConnectionInfo.cs; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/System.Management.Automation/engine/remoting/common/RunspaceConnectionInfo.cs"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"sshCommand\\|filePath\" src/System.Management.Automation/engine/remoting/common/RunspaceConnectionInfo.cs | sed -n 1,40p"
+        },
+        {
+          "name": "Bash",
+          "input": "sed -n 2185,2206p src/System.Management.Automation/engine/remoting/common/RunspaceConnectionInfo.cs"
+        }
+      ],
+      "denied": [],
+      "turns": 6,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 157,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "grep -n \"sshCommand\\|filePath\" src/System.Management.Automation/engine/remoting/common/RunspaceConnectionInfo.cs | sed -n 1,40p"
+        },
+        {
+          "name": "Bash",
+          "input": "sed -n 2185,2206p src/System.Management.Automation/engine/remoting/common/RunspaceConnectionInfo.cs"
+        }
+      ],
+      "seconds": 26
+    },
+    {
+      "caseId": "filamentphp__filament@912f080f3bf9873c1d059bcb9df485e3d8939220",
+      "status": "COMPLETE",
+      "findings": [],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 3,
+        "reviewed_files": 3,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 20314,
+          "outputTokens": 238,
+          "cachedInputTokens": 18822,
+          "cacheWriteTokens": 1486,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 293,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 53
+    },
+    {
+      "caseId": "vllm-project__vllm@a800045d0e2473ce173865edb83967cd210dec4c",
+      "status": "COMPLETE",
+      "findings": [],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 2,
+        "reviewed_files": 1,
+        "skipped_files": 1
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 34558,
+          "outputTokens": 439,
+          "cachedInputTokens": 29023,
+          "cacheWriteTokens": 5527,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule benchmarks/benchmark_throughput.py; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- benchmarks/benchmark_throughput.py"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"AIMODataset\" -A25 benchmarks/benchmark_dataset.py | head -60; sed -n 315,345p benchmarks/benchmark_throughput.py"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 32,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule benchmarks/benchmark_throughput.py; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- benchmarks/benchmark_throughput.py"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"AIMODataset\" -A25 benchmarks/benchmark_dataset.py | head -60; sed -n 315,345p benchmarks/benchmark_throughput.py"
+        }
+      ],
+      "seconds": 20
+    },
+    {
+      "caseId": "astral-sh__uv@61b521f4e9a1e8bdba760394740814f25cc108c2",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "crates/uv/tests/it/pip_install.rs",
+          "lineNumber": 567,
+          "severity": "High",
+          "issue": "The 'update the mock server' step doesn't change what the server returns. wiremock checks mocks in registration order, and the first mounted mock for GET /requirements.txt with basic_auth still matches, so it keeps returning 'Flask'. The new 'Jinja2' mock is never reached. The last snapshot expects 'Audited 1 package', but the server still serves Flask, so the real output would be 'Audited 7 packages'. The test will fail. Use `server.reset().await` and re-mount the mocks, or give the first mock `.up_to_n_times(1)`. The final `assert_command(\"import flask\")` also doesn't check that anything changed."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 3,
+        "reviewed_files": 2,
+        "skipped_files": 1
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 24217,
+          "outputTokens": 782,
+          "cachedInputTokens": 18790,
+          "cacheWriteTokens": 5421,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule crates/uv/Cargo.toml crates/uv/tests/it/pip_install.rs; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- crates/uv/Cargo.toml crates/uv/tests/it/pip_install.rs"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 51,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 19
+    },
+    {
+      "caseId": "immich-app__immich@9032c7e021872a913e28de2e79bd9ab9806e7413",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "web/src/service-worker/index.ts",
+          "lineNumber": 45,
+          "severity": "High",
+          "issue": "The SSR route handler serves the cached '/' page for every matched route, such as /auth/login, /admin and /albums/.... It always returns the cached root HTML, and the cache is never invalidated unless the version changes. After login or logout, or on any server-rendered route, users may get stale or wrong HTML, such as a root page rendered for a different auth state. It also masks redirects and server-rendered data. Cached HTML for authenticated pages is also kept in the shared cache."
+        },
+        {
+          "filePath": "web/src/service-worker/index.ts",
+          "lineNumber": 62,
+          "severity": "Medium",
+          "issue": "ssr() fetches '/' with no error handling. When offline, fetch rejects and respondWith fails with a network error. cache.put is not awaited and has no catch, so it can cause unhandled rejections. The fetch also ignores the original request's headers and mode, such as navigation redirects."
+        },
+        {
+          "filePath": "web/src/service-worker/index.ts",
+          "lineNumber": 43,
+          "severity": "Medium",
+          "issue": "The route regex is a hardcoded list of app routes that is easy to let drift out of sync with the app's real routes. It is also applied to every GET request, including non-navigation requests such as fetch/XHR to paths like /albums. Those would receive the root HTML. Restrict it to request.mode === 'navigate'."
+        },
+        {
+          "filePath": "web/src/service-worker/index.ts",
+          "lineNumber": 22,
+          "severity": "Medium",
+          "issue": "The install handler precaches all build and files resources with cache.addAll. If any single resource fails, the whole service worker install fails. This is also a large precache for the whole app. skipWaiting is called alongside it, so the new worker activates and takes over while the old page was loaded with different assets. This can cause mismatches between old pages and the new cache."
+        },
+        {
+          "filePath": "web/src/service-worker/index.ts",
+          "lineNumber": 113,
+          "severity": "Medium",
+          "issue": "appResources is only called when the path is already in APP_RESOURCES, so the network-first fallback branch for 'everything else' is dead code. Its cache.put(event.request, ...) is also unawaited. The cache.match(url.pathname) call uses a path string, while addAll stored absolute requests. This can mismatch if the base path is non-root."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 22237,
+          "outputTokens": 1052,
+          "cachedInputTokens": 18720,
+          "cacheWriteTokens": 3511,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule web/src/service-worker/index.ts; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- web/src/service-worker/index.ts"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 160,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 34
+    },
+    {
+      "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+          "lineNumber": 365,
+          "severity": "Medium",
+          "issue": "The array rented from ArrayPool<int> is returned only on the success path, with no try/finally. EncodingUtil.SecureUtf8Encoding is a throwing encoding, so GetByteCount and GetBytes throw on invalid surrogates in a purpose string. When that happens the rented buffer is never returned. The pool recovers by allocating a new array, but the pattern is fragile. Wrap the use in try/finally."
+        },
+        {
+          "filePath": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+          "lineNumber": 20,
+          "severity": "Medium",
+          "issue": "`using System.Buffers.Text;` is not needed, and the new `System.Buffers.Binary` and `System.Buffers` usings are out of order. Only NET10_0_OR_GREATER code uses them, so builds for other target frameworks may warn about unused usings (IDE0005). Move the usings inside an #if or remove the unneeded one."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 58194,
+          "outputTokens": 1552,
+          "cachedInputTokens": 51967,
+          "cacheWriteTokens": 6215,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs"
+        },
+        {
+          "name": "Bash",
+          "input": "cd src/DataProtection/DataProtection/src/KeyManagement; grep -n \"AdditionalAuthenticatedDataTemplate\\|PurposeBinaryWriter\\|WriteBigEndian\" KeyRingBasedDataProtector.cs; grep -rn \"TargetFramework\" ../*.csproj"
+        },
+        {
+          "name": "Grep",
+          "input": "AdditionalAuthenticatedDataTemplate\\(|PurposeBinaryWriter|WriteBigEndian"
+        },
+        {
+          "name": "Grep",
+          "input": "Purposes"
+        }
+      ],
+      "denied": [
+        {
+          "name": "Bash",
+          "input": "{\"command\":\"cd src/DataProtection/DataProtection/src/KeyManagement; grep -n \\\"AdditionalAuthenticatedDataTemplate\\\\|PurposeBinaryWriter\\\\|WriteBigEndian\\\" KeyRingBasedDataProtector.cs; grep -rn \\\"TargetFramework\\\" ../*.csproj\"}"
+        }
+      ],
+      "turns": 7,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 463,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "cd src/DataProtection/DataProtection/src/KeyManagement; grep -n \"AdditionalAuthenticatedDataTemplate\\|PurposeBinaryWriter\\|WriteBigEndian\" KeyRingBasedDataProtector.cs; grep -rn \"TargetFramework\" ../*.csproj"
+        }
+      ],
+      "seconds": 171
+    },
+    {
+      "caseId": "gofr-dev__gofr@5e284aec0447be34c96a252e959067c8bcd9cd4c",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "pkg/gofr/handler.go",
+          "lineNumber": 74,
+          "severity": "High",
+          "issue": "ServeHTTP mutates the shared h.container.Logger on every request. The container is shared by all concurrent requests, so this is a data race on the field. Concurrent requests will log with another request's trace ID. The deferred restore runs in LIFO order across requests, so it can leave a stale ContextLogger installed permanently, and loggers can also get wrapped in each other. On timeout the handler goroutine keeps reading h.container.Logger after ServeHTTP has restored it. Also, the container's other components (datasources, services) keep the original Logger, so they get no trace ID. Instead, put the ContextLogger on the per-request Context, for example a logger field on c, and leave the container alone."
+        },
+        {
+          "filePath": "pkg/gofr/handler.go",
+          "lineNumber": 87,
+          "severity": "Medium",
+          "issue": "The handler goroutine and the panic recovery read h.container.Logger without synchronization while ServeHTTP's deferred function writes it. After a timeout or cancel, ServeHTTP returns while the goroutine is still running, which is a race. The goroutine can then log with the wrong logger, or log without trace info. Capture the request logger in a local variable before starting the goroutine."
+        },
+        {
+          "filePath": "pkg/gofr/logging/logger.go",
+          "lineNumber": 259,
+          "severity": "Medium",
+          "issue": "Trace ID passing uses an in-band magic map, `map[string]any{\"__trace_id__\":...}`, appended to the log args. Any user-logged map with that key is silently swallowed and its value becomes the trace_id. Because ContextLogger always appends the map, a user-supplied one earlier in the args is consumed first and wins. Other Logger implementations that wrap ContextLogger will print the raw map. Use a typed, unexported marker struct instead."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 5,
+        "reviewed_files": 3,
+        "skipped_files": 2
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 28289,
+          "outputTokens": 1488,
+          "cachedInputTokens": 18877,
+          "cacheWriteTokens": 9406,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule pkg/gofr/handler.go pkg/gofr/logging/ctx_logger.go pkg/gofr/logging/logger.go; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- pkg/gofr/handler.go pkg/gofr/logging/ctx_logger.go pkg/gofr/logging/logger.go"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 17,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 21
+    },
+    {
+      "caseId": "mrdoob__three.js@96ab0720fc65368e32ee3f2389cb192f96d8adff",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/geometries/ExtrudeGeometry.js",
+          "lineNumber": 433,
+          "severity": "High",
+          "issue": "Triangulation now uses contractedContourVertices and expandedHoleVertices. These are filled only inside the `for b < bevelSegments` loop, and only when `t == 0`. When bevelEnabled is false, or when extrudePath is set, bevelSegments is 0, so the loop never runs. The arrays stay empty and `triangulateShape` returns no faces, so the front and back caps are missing for every unbeveled extrusion. This is the common `bevelEnabled: false` case. Fix: triangulate the original `vertices` and `holes` when bevelSegments is 0, or fill the arrays outside the loop. Using the bevel-scaled points at b=0 is also unnecessary, because at t=0 the scaling is only `bevelOffset`."
+        },
+        {
+          "filePath": "src/geometries/ExtrudeGeometry.js",
+          "lineNumber": 190,
+          "severity": "Medium",
+          "issue": "`cleanPoints` has two problems. (1) It removes points closer than 0.0002 after the shape's winding has been fixed. That changes the point arrays that `contourMovements` and `holesMovements` are computed from, so the bevel and the faces may no longer match the shape the user passed in. (2) `points[0]` is dereferenced without a length check, so an empty array throws. After splicing, a contour or hole can shrink below 3 points, which is degenerate. It also uses `==` where `===` is required, here and at the `t == 0` checks."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 32749,
+          "outputTokens": 1162,
+          "cachedInputTokens": 28162,
+          "cacheWriteTokens": 4579,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/geometries/ExtrudeGeometry.js; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/geometries/ExtrudeGeometry.js"
+        },
+        {
+          "name": "Bash",
+          "input": "sed -n 60,110p src/geometries/ExtrudeGeometry.js; sed -n 388,404p src/geometries/ExtrudeGeometry.js"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 615,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "sed -n 60,110p src/geometries/ExtrudeGeometry.js; sed -n 388,404p src/geometries/ExtrudeGeometry.js"
+        }
+      ],
+      "seconds": 44
+    },
+    {
+      "caseId": "comfyanonymous__ComfyUI@0bb60235132cc72daea81427107a40ba1ccb5ddf",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "notebooks/comfyui_colab.ipynb",
+          "lineNumber": 240,
+          "severity": "Medium",
+          "issue": "The localtunnel cell and the later iframe cell no longer import time, socket, urllib.request or subprocess, but they still call time.sleep, socket.socket, urllib.request.urlopen and subprocess.Popen. They now only work if the earlier cloudflared cell was run first. If that cell is skipped, they fail with NameError. Restore the imports in each cell, or keep them in a shared cell."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 9,
+        "reviewed_files": 9,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 49146,
+          "outputTokens": 910,
+          "cachedInputTokens": 42618,
+          "cacheWriteTokens": 6518,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule api_server/routes/internal/internal_routes.py comfy/controlnet.py server.py execution.py | head -50"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"time\\.\\|socket\\.\\|urllib\\|subprocess\\|import\" notebooks/comfyui_colab.ipynb | sed -n 1,80p"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"Tensor\" comfy/ldm/modules/sub_quadratic_attention.py | head"
+        }
+      ],
+      "denied": [],
+      "turns": 7,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 22,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "grep -n \"time\\.\\|socket\\.\\|urllib\\|subprocess\\|import\" notebooks/comfyui_colab.ipynb | sed -n 1,80p"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"Tensor\" comfy/ldm/modules/sub_quadratic_attention.py | head"
+        }
+      ],
+      "seconds": 17
+    },
+    {
+      "caseId": "linera-io__linera-protocol@3535ddb83de7dfae5db1732a7f1535031d31380a",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "linera-core/src/chain_worker/state.rs",
+          "lineNumber": 1419,
+          "severity": "High",
+          "issue": "`end` is clamped to `received_log.count()`, but `start` is not. If a client sends `request_received_log_excluding_first_n` greater than the log length, `end < start`. `read(start..end)` is then an inverted range, which can panic or return an error. Before this change, `read(start..)` was handled. Clamp `start` to `count` (`let start = start.min(count)`) before computing `end`."
+        },
+        {
+          "filePath": "linera-core/src/client/mod.rs",
+          "lineNumber": 846,
+          "severity": "Medium",
+          "issue": "The pagination loop trusts the remote validator. A faulty or malicious validator can keep returning at least `CHAIN_INFO_MAX_RECEIVED_LOG_ENTRIES` entries, for example by repeating them. The loop then never ends and `remote_log` grows without bound, which exhausts memory. Cap the number of iterations or total entries. Also check that the response is no larger than the limit."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 3,
+        "reviewed_files": 3,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 23390,
+          "outputTokens": 822,
+          "cachedInputTokens": 18792,
+          "cacheWriteTokens": 4592,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule linera-core/src/chain_worker/mod.rs linera-core/src/chain_worker/state.rs linera-core/src/client/mod.rs; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 35,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 18
+    },
+    {
+      "caseId": "cline__cline@7d18fb9df620c61420c6939df22fb6f7af836bb2",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/integrations/misc/extract-text.ts",
+          "lineNumber": 26,
+          "severity": "High",
+          "issue": "The binary check now runs only when jschardet returns no encoding. Binary files (images, executables) can be detected as some encoding, or as null, and get decoded as text instead of throwing 'Cannot read text'. The file is also read fully into memory before the size check. Run isBinaryFile first, and check the size before reading."
+        },
+        {
+          "filePath": "src/integrations/misc/extract-text.ts",
+          "lineNumber": 29,
+          "severity": "High",
+          "issue": "jschardet returns an object like {encoding, confidence}, and the encoding can be null. It also often guesses wrongly for ASCII or UTF-8 files (for example 'windows-1252' or 'ISO-8859-2'), which corrupts non-ASCII characters. Names it returns may not be supported by iconv-lite, and iconv.decode will throw on those. There is no confidence threshold, no iconv.encodingExists check, and no fallback to UTF-8."
+        },
+        {
+          "filePath": "src/integrations/editor/DiffViewProvider.ts",
+          "lineNumber": 237,
+          "severity": "High",
+          "issue": "The file is first saved as UTF-8 by VS Code. It is then rewritten with iconv.encode after diagnostics have been collected. The comparison `fileEncoding.toLowerCase() !== \"utf8\"` misses names like 'UTF-8' or 'ascii'. A wrong detected encoding such as windows-1252 for a UTF-8 file will corrupt non-ASCII characters on write. Unsupported encoding names will throw, and the rewrite is not atomic. In addition, VS Code's document will be out of sync with the file on disk."
+        },
+        {
+          "filePath": "src/integrations/editor/DiffViewProvider.ts",
+          "lineNumber": 49,
+          "severity": "Medium",
+          "issue": "Encoding detection has the same weaknesses as in extract-text.ts: a null encoding, no confidence threshold, no check that iconv supports the name, and use of `as any`. originalContent is decoded with the detected encoding, but the editor and later steps assume UTF-8. Detection on empty or small files is unreliable. The detection logic is also duplicated three times, so it should be pulled into a shared helper."
+        },
+        {
+          "filePath": "src/integrations/misc/extract-text.ts",
+          "lineNumber": 59,
+          "severity": "Medium",
+          "issue": "The .ipynb path now uses chardet detection before JSON.parse. A misdetected encoding corrupts the content, or breaks the parse when a BOM is present. Notebooks are always UTF-8 JSON, so keep reading them as utf8."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 4,
+        "reviewed_files": 3,
+        "skipped_files": 1
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 23287,
+          "outputTokens": 1175,
+          "cachedInputTokens": 18818,
+          "cacheWriteTokens": 4463,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule package.json src/integrations/editor/DiffViewProvider.ts src/integrations/misc/extract-text.ts; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- package.json src"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 4,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 18
+    },
+    {
+      "caseId": "ppy__osu@748ab3d4863f6ea4bf6a3fffccb50e5cd616937b",
+      "status": "COMPLETE",
+      "findings": [],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 2,
+        "reviewed_files": 2,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 21356,
+          "outputTokens": 773,
+          "cachedInputTokens": 18796,
+          "cacheWriteTokens": 2554,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule osu.Game.Rulesets.Osu/Difficulty/Evaluators/RhythmEvaluator.cs osu.Game/Rulesets/Difficulty/Utils/DifficultyCalculationUtils.cs; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 5,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 52
+    },
+    {
+      "caseId": "kestra-io__kestra@0ec45f028467c99d8d1efeee6c201210d9433e6d",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileEmptyFunction.java",
+          "lineNumber": 75,
+          "severity": "High",
+          "issue": "isBlank on whole file content reads the entire file into memory (readAllBytes), which risks OOM on large files. A file with only whitespace is also treated as empty, which is semantically wrong. Read one byte or check the size instead."
+        },
+        {
+          "filePath": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileEmptyFunction.java",
+          "lineNumber": 22,
+          "severity": "Medium",
+          "issue": "The error message refers to the 'read' function and mentions namespace files. It is copy-pasted and misleading for this function."
+        },
+        {
+          "filePath": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileExistsFunction.java",
+          "lineNumber": 19,
+          "severity": "Medium",
+          "issue": "The error message refers to 'fileSize' instead of this function (copy-paste)."
+        },
+        {
+          "filePath": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileExistsFunction.java",
+          "lineNumber": 97,
+          "severity": "High",
+          "issue": "The authorization check uses a plain startsWith on the unnormalized URI string. A path such as kestra:///ns/flow/executions/<id>/../../other/... passes the prefix check, so a template can probe or read files from other executions or flows. The URI must be normalized before the check. The same flaw is in FileEmptyFunction line 101, where file content is read."
+        },
+        {
+          "filePath": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileExistsFunction.java",
+          "lineNumber": 63,
+          "severity": "Medium",
+          "issue": "The code dereferences the flow and execution variables without a null check. If they are absent, for example outside an execution context, it throws a NullPointerException instead of a PebbleException. The same applies to FileEmptyFunction line 66."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 6,
+        "reviewed_files": 2,
+        "skipped_files": 4
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 31353,
+          "outputTokens": 1219,
+          "cachedInputTokens": 26126,
+          "cacheWriteTokens": 5219,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "cd core/src/main/java/io/kestra/core/runners/pebble; cat functions/FileEmptyFunction.java functions/FileExistsFunction.java; git --no-pager show HEAD -- Extension.java | tail -30; ls functions | head -30"
+        },
+        {
+          "name": "Read",
+          "input": "D:\\allProjects\\ai-pr-reviewer\\.benchmark-runs\\w\\kestra-io__kestra@0ec45f0\\core\\src\\main\\java\\io\\kestra\\core\\runners\\pebble\\functions\\FileEmptyFunction.java"
+        },
+        {
+          "name": "Read",
+          "input": "D:\\allProjects\\ai-pr-reviewer\\.benchmark-runs\\w\\kestra-io__kestra@0ec45f0\\core\\src\\main\\java\\io\\kestra\\core\\runners\\pebble\\functions\\FileExistsFunction.java"
+        }
+      ],
+      "denied": [
+        {
+          "name": "Bash",
+          "input": "{\"command\":\"cd core/src/main/java/io/kestra/core/runners/pebble; cat functions/FileEmptyFunction.java functions/FileExistsFunction.java; git --no-pager show HEAD -- Extension.java | tail -30; ls functions | head -30\"}"
+        }
+      ],
+      "turns": 6,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 23,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "cd core/src/main/java/io/kestra/core/runners/pebble; cat functions/FileEmptyFunction.java functions/FileExistsFunction.java; git --no-pager show HEAD -- Extension.java | tail -30; ls functions | head -30"
+        },
+        {
+          "name": "Read",
+          "input": "D:\\allProjects\\ai-pr-reviewer\\.benchmark-runs\\w\\kestra-io__kestra@0ec45f0\\core\\src\\main\\java\\io\\kestra\\core\\runners\\pebble\\functions\\FileEmptyFunction.java"
+        },
+        {
+          "name": "Read",
+          "input": "D:\\allProjects\\ai-pr-reviewer\\.benchmark-runs\\w\\kestra-io__kestra@0ec45f0\\core\\src\\main\\java\\io\\kestra\\core\\runners\\pebble\\functions\\FileExistsFunction.java"
+        }
+      ],
+      "seconds": 35
+    },
+    {
+      "caseId": "laravel__framework@180c25ff94ae2dff26d2ca5f8bf779af1e8fc8c2",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "tests/Validation/ValidationEmailRuleTest.php",
+          "lineNumber": 235,
+          "severity": "Medium",
+          "issue": "I couldn't run PHP here, so I read the new expectations without executing them. 'user@[IPv6:::]' is commented \"invalid shorthand IPv6\", but the test asserts it passes rfcCompliant(). The test also expects '\"escaped\\\\\\\"quote\"@example.com' to pass rfcCompliant(). In single quotes that string is `\"escaped\\\"quote\"@...`, where the backslash is escaped and the quote after it closes the local part, so it is malformed. The strict test lists the near-identical '\"test\\\\\\\"quote\"@example.com' as failing both modes. These expectations look wrong or only match the current parser by accident, so the test may fail or lock in questionable behavior. Run the suite against the installed egulias/email-validator version to confirm."
+        },
+        {
+          "filePath": "tests/Validation/ValidationEmailRuleTest.php",
+          "lineNumber": 150,
+          "severity": "Medium",
+          "issue": "The commit removes the trailing commas from every multi-line call across the existing tests. This is unrelated churn that breaks the repository's trailing-comma style, and it adds noise to the diff. Restore the commas."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 71198,
+          "outputTokens": 2194,
+          "cachedInputTokens": 54703,
+          "cacheWriteTokens": 16485,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule tests/Validation/ValidationEmailRuleTest.php; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- tests/Validation/ValidationEmailRuleTest.php | head -400"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- tests/Validation/ValidationEmailRuleTest.php | sed -n 400,800p"
+        },
+        {
+          "name": "Bash",
+          "input": "which php; ls vendor 2>/dev/null | head -3"
+        }
+      ],
+      "denied": [],
+      "turns": 6,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 18,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "which php; ls vendor 2>/dev/null | head -3"
+        }
+      ],
+      "seconds": 45
+    },
+    {
+      "caseId": "infiniflow__ragflow@705123406ec7cd5eb1f9be26f6c5c31357aeffc9",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "api/db/services/document_service.py",
+          "lineNumber": 340,
+          "severity": "High",
+          "issue": "get_doc_ids_by_doc_names returns None when no rows match. This includes the default case where doc_names is empty. In document_rm, `doc_ids` is then None, so `doc_ids.append(doc_id)` and the later iteration raise AttributeError or TypeError. Requests that pass only `doc_ids` and no `doc_names` now fail. The old list comprehension always produced a list. Return an empty list instead: `return [doc['id'] for doc in doc_ids]`, with no early `return None`."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 4,
+        "reviewed_files": 4,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 22685,
+          "outputTokens": 738,
+          "cachedInputTokens": 18798,
+          "cacheWriteTokens": 3881,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule api/apps/api_app.py api/db/services/common_service.py api/db/services/document_service.py api/db/services/user_canvas_version.py | head -50"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 101,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 23
+    },
+    {
+      "caseId": "unionlabs__union@d840723278f1d4cecc02ac540385725a1c54ca84",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "voyager/modules/consensus/ethereum/src/main.rs",
+          "lineNumber": 176,
+          "severity": "High",
+          "issue": "The Ethereum execution header timestamp is in seconds, but it is wrapped with Timestamp::from_nanos in both the finalized and non-finalized branches. The returned Timestamp is therefore off by a factor of 1e9. WaitForTimestamp now compares it with a Timestamp built via from_secs (nanoseconds), so `chain_timestamp >= timestamp` is never true and the wait never completes. Use Timestamp::from_secs(...) in both branches."
+        },
+        {
+          "filePath": "lib/voyager-core/src/lib.rs",
+          "lineNumber": 335,
+          "severity": "Medium",
+          "issue": "Timestamp::from_secs uses an unchecked `secs * 1_000_000_000`. It panics in debug builds and silently wraps in release builds for large inputs. Use checked_mul or saturating_mul. Also, the Timestamp newtype doesn't derive Copy or Hash, which makes it awkward to use."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 15,
+        "reviewed_files": 15,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 46863,
+          "outputTokens": 1023,
+          "cachedInputTokens": 35189,
+          "cacheWriteTokens": 11666,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -rn \"timestamp\" lib/voyager-message/src/call.rs | head -30; grep -rn \"query_latest_timestamp\\|timestamp_nanos\" --include=*.rs . | grep -v \"^./voyager/modules\\|target\" | head -20"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 41,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "grep -rn \"timestamp\" lib/voyager-message/src/call.rs | head -30; grep -rn \"query_latest_timestamp\\|timestamp_nanos\" --include=*.rs . | grep -v \"^./voyager/modules\\|target\" | head -20"
+        }
+      ],
+      "seconds": 38
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/extension.ts",
+          "lineNumber": 312,
+          "severity": "High",
+          "issue": "The state check no longer rejects a mismatch. The user can click \"Store\", and closing the prompt also continues, because only \"Cancel\" returns. Any link or web page can then trigger a vscode:// auth URI with an attacker-controlled token. That is a login-CSRF / token-injection risk, because the user can't tell whose token it is. The prompt shows only uri.path, which tells them nothing. Reject on mismatch, or treat a dismissed prompt (undefined) as a cancel."
+        },
+        {
+          "filePath": "src/core/controller/index.ts",
+          "lineNumber": 461,
+          "severity": "High",
+          "issue": "validateAuthState now returns true when state equals the nonce, and it no longer rejects a null state. The nonce is also no longer cleared after use. It is now a per-session constant (readonly, set in the constructor). A captured state value can be replayed for the whole session. The old code treated the nonce as single-use."
+        },
+        {
+          "filePath": "src/services/auth/AuthService.ts",
+          "lineNumber": 33,
+          "severity": "Medium",
+          "issue": "The nonce is generated once per AuthService instance and never rotated. It is also put in the URL that is opened in the browser, so it can leak through browser history or logs. Generate a fresh nonce in createAuthRequest and invalidate it after the callback."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 3,
+        "reviewed_files": 3,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 22445,
+          "outputTokens": 736,
+          "cachedInputTokens": 18761,
+          "cacheWriteTokens": 3678,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/core/controller/index.ts src/extension.ts src/services/auth/AuthService.ts; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 7,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 15
+    },
+    {
+      "caseId": "valkey-io__valkey@8b2137d6cd7c8b898352b8bcb035402958d92707",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/networking.c",
+          "lineNumber": 2065,
+          "severity": "Medium",
+          "issue": "In the single-block case of writeToReplica, nothing checks that bufpos > ref_block_pos. If the offloaded snapshot (io_last_bufpos) equals ref_block_pos, connWrite is called with length 0 and returns 0. The code treats a result <= 0 as WRITE_FLAGS_WRITE_ERROR, so the replica would be disconnected for no reason. The multi-block path returns early when total_bytes == 0, but this path doesn't. Add the same zero-length early return here."
+        },
+        {
+          "filePath": "src/networking.c",
+          "lineNumber": 2096,
+          "severity": "Medium",
+          "issue": "In the multi-block loop of writeToReplica, `nwritten` is an int and `totwritten` is a ssize_t, and both are compared with size_t values. Also, a connWritev result of -1 caused by EAGAIN is treated as a hard write error. If some data was already written, c->nwritten is set to the partial count but WRITE_FLAGS_WRITE_ERROR is still set. postWriteToClient then frees the replica even though the failure was only a would-block. Check errno or the connection state for EAGAIN before setting the error flag."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 7,
+        "reviewed_files": 4,
+        "skipped_files": 3
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 58425,
+          "outputTokens": 2318,
+          "cachedInputTokens": 47630,
+          "cacheWriteTokens": 10785,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/io_threads.c src/networking.c src/replication.c src/server.h"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"nwritten = 0\\|writeToReplica\\|int _writeToClient\\|iovcnt\" src/networking.c | head -40; grep -n \"iovcnt\" src/connection.h"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -rn \"READ_FLAGS_PRIMARY\" src | head; sed -n 5000,5060p src/networking.c"
+        }
+      ],
+      "denied": [],
+      "turns": 6,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 43,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "grep -n \"nwritten = 0\\|writeToReplica\\|int _writeToClient\\|iovcnt\" src/networking.c | head -40; grep -n \"iovcnt\" src/connection.h"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -rn \"READ_FLAGS_PRIMARY\" src | head; sed -n 5000,5060p src/networking.c"
+        }
+      ],
+      "seconds": 37
+    },
+    {
+      "caseId": "microsoft__PowerToys@c1cedce10cfe7436da12580ea231d5837520ef69",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/modules/cmdpal/Microsoft.CmdPal.UI.ViewModels/TopLevelViewModel.cs",
+          "lineNumber": 70,
+          "severity": "Medium",
+          "issue": "The new fallback returns null for unknown item types. This puts null entries into the IContextItem[] that is exposed over the extension API. The old code threw an InvalidCastException. The new code hides the problem and may cause NullReferenceExceptions in consumers. Filter the nulls out (for example with OfType or Where) instead of emitting them."
+        },
+        {
+          "filePath": "src/modules/cmdpal/Microsoft.CmdPal.UI/rd.xml",
+          "lineNumber": 11,
+          "severity": "Medium",
+          "issue": "The new rd.xml entries use Assembly Name=\"Microsoft.CmdPal.Core.ViewModels\", and the types are in the Microsoft.CmdPal.Core.ViewModels namespace. The class CommandContextItemViewModel is in Microsoft.CmdPal.Core.ViewModels/CommandContextItemViewModel.cs, so the assembly name may be right. I did not confirm the namespaces of the other listed types (SeparatorContextItemViewModel, IContextItemViewModel). If any name is wrong, the directive silently does nothing and the AOT/trimming fix does not take effect. Check each name against the source. Also, Dynamic=\"Required All\" on whole WinUI types such as DataTemplate and ListViewItem is broad and increases binary size."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 3,
+        "reviewed_files": 3,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 31785,
+          "outputTokens": 1161,
+          "cachedInputTokens": 27873,
+          "cacheWriteTokens": 3904,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/modules/cmdpal/Microsoft.CmdPal.UI.ViewModels/TopLevelViewModel.cs src/modules/cmdpal/Microsoft.CmdPal.UI/Converters/ContextItemTemplateSelector.cs src/modules/cmdpal/Microsoft.CmdPal.UI/rd.xml"
+        },
+        {
+          "name": "Bash",
+          "input": "cd src/modules/cmdpal; grep -rn \"class CommandContextItemViewModel\" . | head; grep -n \"AssemblyName\\|RootNamespace\" Microsoft.CmdPal.UI.ViewModels/*.csproj; sed -n 50,80p Microsoft.CmdPal.UI.ViewModels/TopLevelViewModel.cs"
+        }
+      ],
+      "denied": [],
+      "turns": 6,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 226,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "cd src/modules/cmdpal; grep -rn \"class CommandContextItemViewModel\" . | head; grep -n \"AssemblyName\\|RootNamespace\" Microsoft.CmdPal.UI.ViewModels/*.csproj; sed -n 50,80p Microsoft.CmdPal.UI.ViewModels/TopLevelViewModel.cs"
+        }
+      ],
+      "seconds": 64
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "pkg/wshutil/wshproxy.go",
+          "lineNumber": 144,
+          "severity": "High",
+          "issue": "The code logs the whole authenticatetoken message, `msg.Data`, which holds the one-time swap token. The token is a credential, so it should not go to logs. Remove this log line or redact the token."
+        },
+        {
+          "filePath": "cmd/wsh/cmd/wshcmd-root.go",
+          "lineNumber": 156,
+          "severity": "High",
+          "issue": "`log.Printf` writes the swap token in plaintext. In the `wsh token` flow the token is a secret that is exchanged for the env vars and init script. Remove the log line, or at least don't print the token."
+        },
+        {
+          "filePath": "pkg/wshutil/wshproxy.go",
+          "lineNumber": 202,
+          "severity": "Medium",
+          "issue": "The `Command_AuthenticateToken` branch in `HandleClientProxyAuth` is empty. It falls through to the 'connection not authenticated' error, so token auth is silently unsupported on this path. Either implement it or remove the dead branch."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 22,
+        "reviewed_files": 6,
+        "skipped_files": 16
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 53579,
+          "outputTokens": 1195,
+          "cachedInputTokens": 39175,
+          "cacheWriteTokens": 14396,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- pkg/util/shellutil/tokenswap.go cmd/wsh/cmd/wshcmd-token.go cmd/wsh/cmd/wshcmd-connserver.go cmd/wsh/cmd/wshcmd-root.go pkg/wshutil/wshproxy.go pkg/remote/conncontroller/conncontroller.go"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"AUTHENTICATETOKEN\\|Command_AuthenticateToken\" pkg/wshutil/wshproxy.go; grep -n \"sending authenticate token\" cmd/wsh/cmd/wshcmd-root.go"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 52,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "grep -n \"AUTHENTICATETOKEN\\|Command_AuthenticateToken\" pkg/wshutil/wshproxy.go; grep -n \"sending authenticate token\" cmd/wsh/cmd/wshcmd-root.go"
+        }
+      ],
+      "seconds": 18
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@4bc73055c7b33f53433d9725eab5010b85a59632",
+      "status": "FAILED",
+      "reason": "CLAUDE_CODE_PLAN_LIMIT",
+      "findings": [],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 0,
+          "actualModels": []
+        }
+      ],
+      "tools": [],
+      "denied": [],
+      "outsideRepoTools": [],
+      "seconds": 25
     }
   ],
-  "finishedAt": "2026-11-15T20:18:42.607Z"
+  "finishedAt": "2026-11-15T21:41:06.884Z",
+  "stopReason": "CLAUDE_CODE_PLAN_LIMIT"
 }

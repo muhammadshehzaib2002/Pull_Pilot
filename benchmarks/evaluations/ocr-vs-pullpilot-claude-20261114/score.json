@@ -3,13 +3,13 @@
   "method": "Location match: same file, line within the reference range ±3. Model-free proxy, not a semantic judgment.",
   "model": "claude-sonnet-5-5",
   "plannedPRs": {
-    "pullPilot": 24,
+    "pullPilot": 60,
     "ocr": 106
   },
   "completedPRs": {
-    "pullPilot": 23,
-    "ocr": 28,
-    "both": 23
+    "pullPilot": 58,
+    "ocr": 64,
+    "both": 58
   },
   "failed": {
     "pullPilot": [
@@ -17,90 +17,105 @@
         "caseId": "infiniflow__ragflow@a63caa1087852ada98964678be26b7c4d8363af6",
         "status": "ERROR",
         "reason": "CLAUDE_CODE_PLAN_LIMIT"
+      },
+      {
+        "caseId": "unionlabs__union@d840723278f1d4cecc02ac540385725a1c54ca84",
+        "status": "ERROR",
+        "reason": "CLAUDE_CODE_PLAN_LIMIT"
       }
     ],
-    "ocr": []
+    "ocr": [
+      {
+        "caseId": "alibaba__spring-ai-alibaba@4bc73055c7b33f53433d9725eab5010b85a59632",
+        "reason": "CLAUDE_CODE_PLAN_LIMIT"
+      }
+    ]
   },
   "pullPilot": {
-    "reviews": 23,
-    "silentReviews": 12,
-    "findings": 15,
-    "findingsLocatingAReference": 14,
+    "reviews": 58,
+    "silentReviews": 27,
+    "findings": 58,
+    "findingsLocatingAReference": 43,
     "all": {
-      "found": 15,
-      "total": 178
+      "found": 47,
+      "total": 434
     },
     "defects": {
-      "found": 10,
-      "total": 87
+      "found": 36,
+      "total": 242
     },
     "humanDefects": {
-      "found": 1,
-      "total": 12
+      "found": 9,
+      "total": 43
     },
     "security": {
-      "found": 0,
-      "total": 3
+      "found": 2,
+      "total": 16
     },
     "confirmedOnly": {
-      "reviews": 23,
-      "silentReviews": 14,
-      "findings": 12,
-      "findingsLocatingAReference": 11,
+      "reviews": 58,
+      "silentReviews": 33,
+      "findings": 46,
+      "findingsLocatingAReference": 36,
       "all": {
-        "found": 11,
-        "total": 178
+        "found": 40,
+        "total": 434
       },
       "defects": {
-        "found": 6,
-        "total": 87
+        "found": 29,
+        "total": 242
       },
       "humanDefects": {
-        "found": 1,
-        "total": 12
+        "found": 8,
+        "total": 43
       },
       "security": {
-        "found": 0,
-        "total": 3
+        "found": 1,
+        "total": 16
       }
     },
     "tokensOnCommonPRs": {
-      "inputTokens": 2375026,
-      "outputTokens": 45203
+      "inputTokens": 6558291,
+      "outputTokens": 142115
     }
   },
   "ocr": {
-    "reviews": 23,
-    "silentReviews": 5,
-    "findings": 43,
-    "findingsLocatingAReference": 26,
+    "reviews": 58,
+    "silentReviews": 10,
+    "findings": 132,
+    "findingsLocatingAReference": 85,
     "all": {
-      "found": 30,
-      "total": 178
+      "found": 110,
+      "total": 434
     },
     "defects": {
-      "found": 20,
-      "total": 87
+      "found": 81,
+      "total": 242
     },
     "humanDefects": {
-      "found": 4,
-      "total": 12
+      "found": 18,
+      "total": 43
     },
     "security": {
-      "found": 0,
-      "total": 3
+      "found": 6,
+      "total": 16
     },
     "tokensOnCommonPRs": {
-      "inputTokens": 894552,
-      "outputTokens": 26609
+      "inputTokens": 2172782,
+      "outputTokens": 65842
     },
-    "flaggedToolCalls": 22
+    "flaggedToolCalls": 47
   },
   "referencesLocated": {
-    "both": 10,
-    "onlyPullPilot": 5,
-    "onlyOcr": 20,
+    "both": 32,
+    "onlyPullPilot": 15,
+    "onlyOcr": 78,
     "securityOnlyPullPilot": [],
-    "securityOnlyOcr": []
+    "securityOnlyOcr": [
+      "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6#2",
+      "filamentphp__filament@d47632c0583bac481d4ce7cc9b6b1711d0f8e0fc#1",
+      "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818#4",
+      "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35#2"
+    ]
   }
 }
