@@ -118,6 +118,7 @@ const ppPlanned = () => fs.existsSync(PP_STATE) ? read(PP_STATE).planned.length 
 
 /** One Pull Pilot batch: continue the committed chain into a fresh folder, then save it back only if it ended cleanly. */
 function pullPilotBatch(claude, size) {
+  const before = new Set(results(PP_STATE).map(r => `${r.caseId}:${r.status}:${r.reason}`));
   const target = Math.min(TOTAL, ppPlanned() + size), out = path.join(root, '.benchmark-runs/ocr-compare', `pp-${Date.now()}`);
   const args = ['benchmarks/aacr/claude.cjs', '--mode', 'live', '--model', MODEL, '--max-cases', String(target), '--max-sessions', '1000',
     '--claude', claude, '--verify-findings', 'true', '--out', out, ...(fs.existsSync(PP_STATE) ? ['--continue-from', PP_STATE] : [])];
@@ -128,8 +129,9 @@ function pullPilotBatch(claude, size) {
   const run = read(file);
   if (run.results.some(r => r.status === 'STARTED')) throw Error(`Pull Pilot batch was interrupted; kept the previous state. Partial folder: ${out}`);
   fs.mkdirSync(STATE, { recursive: true }); fs.copyFileSync(file, PP_STATE);
-  const last = run.results.filter(r => r.reason).at(-1);
-  return { limit: /PLAN_LIMIT/.test(run.stopReason ?? last?.reason ?? ''), done: run.planned.length >= TOTAL && !run.results.some(r => r.status === 'PENDING') };
+  // Only a limit hit in this batch counts; older failures stay in the file.
+  const hit = run.results.some(r => /PLAN_LIMIT/.test(r.reason ?? '') && !before.has(`${r.caseId}:${r.status}:${r.reason}`));
+  return { limit: hit || /PLAN_LIMIT/.test(run.stopReason ?? ''), done: run.planned.length >= TOTAL && !run.results.some(r => r.status === 'PENDING') };
 }
 
 function ocrBatch(claude, size, retryFailed = false) {
@@ -180,7 +182,7 @@ async function runAll(o) {
   const stopAt = Number(o['stop-at'] ?? 0.95), size = Number(o.batch ?? 2);
   const wait = o['wait-for-reset'] === 'true', push = o.push === 'true', awake = wait ? keepAwake() : null;
   // --this-week-only: never use the next weekly allowance. No new batch starts within 20 minutes of the weekly reset.
-  let deadline = Infinity, why = 'all PRs attempted', last = null;
+  let deadline = Infinity, why = 'all PRs attempted', last = null, transient = 0;
   const pastDeadline = () => Date.now() >= deadline - 20 * 60000;
   try {
     for (let ppDone = false, ocrDone = false; ;) {
@@ -199,8 +201,17 @@ async function runAll(o) {
         if (!ocrDone) { const r = ocrBatch(claude, size); ocrDone = r.done; blocked ||= r.limit; }
         if (!ppDone && !blocked && !pastDeadline()) { const r = pullPilotBatch(claude, size); ppDone = r.done; blocked ||= r.limit; }
         if (ppDone && ocrDone) { log('Both tools have attempted all PRs'); break; }
+        if (!blocked) transient = 0;
       }
       if (blocked) {
+        // A runner can report a "limit" from a transient rate-limit error while the account still has room.
+        // Trust the account's own reading: if it is below the stop point, retry after 5 minutes (up to 3 times in a row).
+        const check = probe(claude);
+        if (wait && !check.error && check.status !== 'rejected' && check.used < stopAt && ++transient <= 3) {
+          log(`A runner reported a limit, but usage is ${Math.round(check.used * 100)}%; retrying in 5 minutes (${transient}/3)`);
+          await sleep(5 * 60000); continue;
+        }
+        transient = 0;
         score('paused: Claude usage limit', last); saveProgress(push);
         if (!wait) { why = 'Claude usage limit'; log(`Usage limit reached; stopping cleanly. 5-hour window resets ${new Date(resetTime(u)).toLocaleString()}`); break; }
         const latest = probe(claude), at = resetTime(latest.error ? u : latest) + 3 * 60000;
