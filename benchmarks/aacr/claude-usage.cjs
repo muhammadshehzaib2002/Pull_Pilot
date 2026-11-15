@@ -10,9 +10,9 @@ function parseUsage(stdout) {
   if (!line) return null;
   const info = JSON.parse(line).rate_limit_info ?? {}, w = info.unifiedWindows ?? {};
   const fiveHour = w.five_hour?.utilization ?? null, week = w.seven_day?.utilization ?? null;
+  const iso = s => s ? new Date(s * 1000).toISOString() : null;
   return { status: info.status ?? null, fiveHour, week, used: Math.max(fiveHour ?? 0, week ?? 0),
-    resetsAt: w.five_hour?.resetsAt ? new Date(w.five_hour.resetsAt * 1000).toISOString() : null,
-    overage: info.isUsingOverage === true };
+    resetsAt: iso(w.five_hour?.resetsAt), weekResetsAt: iso(w.seven_day?.resetsAt), overage: info.isUsingOverage === true };
 }
 
 function probe(claude) {

@@ -141,23 +141,75 @@ function ocrBatch(claude, size, retryFailed = false) {
   return { limit: run.stopReason === 'CLAUDE_CODE_PLAN_LIMIT', done: run.results.length >= TOTAL };
 }
 
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/** When the usage window that blocks us resets: the weekly one if it is the full one, else the 5-hour one. */
+function resetTime(u) {
+  const weekly = (u.week ?? 0) >= (u.fiveHour ?? 0) && (u.week ?? 0) >= 0.98;
+  const at = Date.parse((weekly ? u.weekResetsAt : u.resetsAt) ?? '');
+  return Number.isFinite(at) ? at : Date.now() + 30 * 60000;
+}
+
+/** Windows: keep the PC from sleeping while this process runs (reverts automatically when it exits). */
+function keepAwake() {
+  if (process.platform !== 'win32') return null;
+  const ps = `$t=Add-Type -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint f);' -Name P -Namespace W -PassThru;`
+    + `while(Get-Process -Id ${process.pid} -ErrorAction SilentlyContinue){$t::SetThreadExecutionState(0x80000001)|Out-Null;Start-Sleep 60}`;
+  return require('node:child_process').spawn('powershell.exe', ['-NoProfile', '-Command', ps], { stdio: 'ignore', windowsHide: true });
+}
+
+/** Commits only the evaluation folder to the benchmark branch and pushes it, so another PC can continue. */
+function saveProgress(push) {
+  if (!push) return;
+  const git = args => spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+  if (git(['rev-parse', '--abbrev-ref', 'HEAD']).stdout.trim() !== 'benchmark/ocr-vs-pullpilot-claude') return log('Not on the benchmark branch; progress not pushed');
+  git(['add', '--', EVAL]);
+  if (git(['diff', '--cached', '--quiet', '--', EVAL]).status === 0) return;
+  const done = n => results(n).filter(r => r.status === 'COMPLETE').length;
+  git(['commit', '-q', '-m', `bench(ocr-compare): progress, Pull Pilot ${done(PP_STATE)} / OCR ${done(OCR_STATE)} PRs complete\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`, '--', EVAL]);
+  const p = git(['push', '-q']);
+  log(p.status ? `push failed: ${p.stderr.trim()}` : 'progress committed and pushed');
+}
+
 async function runAll(o) {
   const claude = findClaude(o.claude);
   if (!claude) throw Error(`Claude Code ${CLAUDE_VERSION} not found; run setup first`);
   if (!fs.existsSync(ocrPath())) throw Error('OCR not installed; run setup first');
   ensureShell();
   const stopAt = Number(o['stop-at'] ?? 0.95), size = Number(o.batch ?? 2);
-  for (let ppDone = false, ocrDone = false; ;) {
-    const u = probe(claude);
-    if (u.error) { log(`Could not read Claude usage (${u.error}); stopping to be safe`); break; }
-    log(`Claude usage: 5-hour ${Math.round(u.fiveHour * 100)}%, weekly ${Math.round(u.week * 100)}%`);
-    if (u.used >= stopAt || u.status === 'rejected') { log(`Reached ${Math.round(stopAt * 100)}%; stopping cleanly. 5-hour window resets ${u.resetsAt}`); break; }
-    if (!ocrDone) { const r = ocrBatch(claude, size); ocrDone = r.done; if (r.limit) { log('OCR hit the plan limit'); break; } }
-    if (!ppDone) { const r = pullPilotBatch(claude, size); ppDone = r.done; if (r.limit) { log('Pull Pilot hit the plan limit'); break; } }
-    if (ppDone && ocrDone) { log('Both tools have attempted all PRs'); break; }
-  }
-  score({});
-  log('Save progress for another PC: git add benchmarks/evaluations/ocr-vs-pullpilot-claude-20261114 && git commit -m "bench: progress" && git push');
+  const wait = o['wait-for-reset'] === 'true', push = o.push === 'true', awake = wait ? keepAwake() : null;
+  // --this-week-only: never use the next weekly allowance. No new batch starts within 20 minutes of the weekly reset.
+  let deadline = Infinity;
+  const pastDeadline = () => Date.now() >= deadline - 20 * 60000;
+  try {
+    for (let ppDone = false, ocrDone = false; ;) {
+      if (pastDeadline()) { log(`Weekly reset is near (${new Date(deadline).toLocaleString()}); stopping for good as asked`); break; }
+      const u = probe(claude);
+      if (o['this-week-only'] === 'true' && deadline === Infinity && u.weekResetsAt) {
+        deadline = Date.parse(u.weekResetsAt); log(`This week's allowance only: stopping before ${new Date(deadline).toLocaleString()}`);
+      }
+      if (u.error) {
+        if (!wait) { log(`Could not read Claude usage (${u.error}); stopping to be safe`); break; }
+        log(`Could not read Claude usage (${u.error}); checking again in 15 minutes`); await sleep(15 * 60000); continue;
+      }
+      log(`Claude usage: 5-hour ${Math.round(u.fiveHour * 100)}%, weekly ${Math.round(u.week * 100)}%`);
+      let blocked = u.used >= stopAt || u.status === 'rejected';
+      if (!blocked) {
+        if (!ocrDone) { const r = ocrBatch(claude, size); ocrDone = r.done; blocked ||= r.limit; }
+        if (!ppDone && !blocked) { const r = pullPilotBatch(claude, size); ppDone = r.done; blocked ||= r.limit; }
+        if (ppDone && ocrDone) { log('Both tools have attempted all PRs'); break; }
+      }
+      if (blocked) {
+        score(); saveProgress(push);
+        if (!wait) { log(`Usage limit reached; stopping cleanly. 5-hour window resets ${new Date(resetTime(u)).toLocaleString()}`); break; }
+        const latest = probe(claude), at = resetTime(latest.error ? u : latest) + 3 * 60000;
+        if (at >= deadline - 20 * 60000) { log('The next usage reset is in the new week; stopping for good as asked'); break; }
+        log(`Usage limit reached; waiting until ${new Date(at).toLocaleString()} to continue`);
+        while (Date.now() < at) await sleep(Math.min(10 * 60000, at - Date.now()));
+      }
+    }
+    score(); saveProgress(push);
+  } finally { awake?.kill(); }
 }
 
 function score() {
@@ -181,13 +233,13 @@ function score() {
 
 async function main() {
   const [command, ...rest] = process.argv.slice(2);
-  const o = cliArgs(rest, ['claude', 'stop-at', 'batch']);
+  const o = cliArgs(rest, ['claude', 'stop-at', 'batch', 'wait-for-reset', 'push', 'this-week-only']);
   if (command === 'setup') return setup(o);
   if (command === 'run') return runAll(o);
   if (command === 'retry-failed') { const c = findClaude(o.claude); ensureShell(); ocrBatch(c, TOTAL, true); return score(); }
   if (command === 'score') return score();
   if (command === 'usage') { const c = findClaude(o.claude); if (!c) throw Error('Claude Code not found; run setup'); return console.log(probe(c)); }
-  console.log('Usage: node benchmarks/aacr/ocr-compare.cjs setup | run [--stop-at 0.95] [--batch 2] | score | usage | retry-failed  [--claude <path>]');
+  console.log('Usage: node benchmarks/aacr/ocr-compare.cjs setup | run [--stop-at 0.95] [--batch 2] [--wait-for-reset true] [--push true] | score | usage | retry-failed  [--claude <path>]');
 }
 if (require.main === module) main().catch(error => { console.error(`\nStopped: ${error.message}`); process.exitCode = 1; });
 module.exports = { OCR_ASSETS, OCR_COMMAND, CLAUDE_VERSION, MODEL, findClaude };
