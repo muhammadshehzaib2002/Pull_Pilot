@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "method": "Offline request construction with finding verification on; bytes, not tokens. No model calls.",
+  "pullRequests": 58,
+  "groups": 102,
+  "systemBytes": 1630719,
+  "diffBytes": 794912,
+  "labelledDiffBytes": 1113596,
+  "contextBytes": 2516771,
+  "promptBytes": 5261086,
+  "labelOverheadBytes": 318684,
+  "sharePercent": {
+    "system": 31,
+    "labelledDiff": 21,
+    "context": 48
+  },
+  "tooLarge": []
+}

@@ -99,7 +99,7 @@
     "More unseen defects, clean original PRs and independent human validation",
     "Other configured providers, rollout settings and deployed website behavior",
     "The remaining 48 PRs of the Pull Pilot vs Alibaba OCR comparison on Claude (npm run benchmark:ocr-compare -- run); 58 shared PRs so far",
-    "A live run of the 2026-11-17 recall change and short line labels (reviewer commits 7746cc8 and e5ee8a0); no result exists at either commit",
+    "A live run of the 2026-11-17 reviewer changes (recall 7746cc8, short labels e5ee8a0, related context 6f12290, 24 KiB groups 34b60b3); no tokens or detection measured at any of them",
     "Pull Pilot's own Claude Code delegation mode against OCR's (npm run benchmark:aacr:pullpilot-delegate, commit fafa3bb); never run"
   ],
   "latestBalancedBaseline": {
@@ -394,6 +394,6 @@
     },
     "report": "benchmarks/evaluations/ocr-vs-pullpilot-claude-20261114/REPORT.md",
     "limits": "Location proxy only, no AI or human judging. The tools did not have the same repository access. Most AACR security references were found non-actionable by the 2026-11-14 audit, so the security counts are not confirmed vulnerabilities. Does not update full-cohort recall or the two DETECTED_IN_LATEST_RETEST cases.",
-    "followUp": "Reviewer commits 7746cc8 (first-pass prompt) and e5ee8a0 (short line labels) respond to this result. Both are unmeasured live and mark no gap fixed. Offline prompt size on the same 58 PRs: 6,526,382 bytes at 8dfaaf3, 6,404,654 at e5ee8a0 (benchmarks/evaluations/ocr-vs-pullpilot-claude-20261114/prompt-size-*.json)."
+    "followUp": "Reviewer commits 7746cc8 (first-pass prompt), e5ee8a0 (short line labels), 6f12290 (related context only) and 34b60b3 (24 KiB / 10-file groups) respond to this result. None is measured live and no gap is marked fixed. Offline prompt bytes on the same 58 PRs: 6,526,382 at 8dfaaf3 (102 groups), 4,243,302 at 34b60b3 (77 groups); see benchmarks/evaluations/ocr-vs-pullpilot-claude-20261114/prompt-size-*.json."
   }
 }

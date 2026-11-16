@@ -46,14 +46,30 @@ Prompt size was measured offline on the same 58 PRs (`npm run benchmark:aacr:pro
 | `8dfaaf3` (as compared with OCR) | 102 of 102 | 6,526 KB | 1,610 KB | 1,327 KB | 3,590 KB |
 | `7746cc8` (recall change only) | 100 of 102 | 6,614 KB | 1,443 KB | 1,592 KB | 3,580 KB |
 | `e5ee8a0` (with short labels) | 102 of 102 | 6,405 KB | 1,114 KB | 1,631 KB | 3,660 KB |
+| `6f12290` (related context only) | 102 of 102 | 5,261 KB | 1,114 KB | 1,631 KB | 2,517 KB |
+| `34b60b3` (24 KiB / 10-file groups) | 77 of 77 | 4,243 KB | 1,114 KB | 1,237 KB | 1,893 KB |
 
 Sizes are in units of 1,000 bytes; the saved files are [8dfaaf3](../evaluations/ocr-vs-pullpilot-claude-20261114/prompt-size-8dfaaf3.json),
-[7746cc8](../evaluations/ocr-vs-pullpilot-claude-20261114/prompt-size-7746cc8.json) and [e5ee8a0](../evaluations/ocr-vs-pullpilot-claude-20261114/prompt-size-e5ee8a0.json).
+[7746cc8](../evaluations/ocr-vs-pullpilot-claude-20261114/prompt-size-7746cc8.json) [e5ee8a0](../evaluations/ocr-vs-pullpilot-claude-20261114/prompt-size-e5ee8a0.json), [6f12290](../evaluations/ocr-vs-pullpilot-claude-20261114/prompt-size-6f12290.json)
+and [34b60b3](../evaluations/ocr-vs-pullpilot-claude-20261114/prompt-size-34b60b3.json).
 Do not benchmark `7746cc8` on its own: its longer system prompt pushes the single-file Checkmate and laravel
-groups past the 96 KB prompt limit. With short labels the diff carries 40% label overhead instead of 102%, and
-the whole prompt is 1.9% smaller than at `8dfaaf3`. That does not close the token gap with OCR: supplied
-context is 57% of the prompt and the verifier still re-sends the request. Neither was changed, because
-reducing them trades against detection and cannot be judged without a live run.
+groups past the 96 KB prompt limit.
+
+Where the cost went, and what changed:
+
+- **Requests, not request size.** Per request the two tools were close (about 46k and 38k input tokens), but
+  Pull Pilot made 143 requests on these PRs (102 groups plus 41 verifier requests) where OCR made 58.
+  `34b60b3` raises the default group size to 24 KiB / 10 files: 77 groups instead of 102.
+- **Unrelated context.** The benchmark supplies the first four frozen files in alphabetical order, mostly
+  READMEs and changelogs: 193 Markdown files, about 980 KB of the 1.6 MB of related-file text. `6f12290`
+  shows prose only when it names changed code, gives code files that use no changed name a 2,000-character
+  head, and selects windows around changed names in non-JavaScript files. Context fell 30%.
+- **Line labels.** `e5ee8a0` cut label overhead from 102% to 40% of the diff.
+
+Together the prompt bytes are 35% lower than at `8dfaaf3`. If tokens fall in proportion, Pull Pilot would
+use about 4.3M input tokens on these PRs instead of 6.6M, still about twice OCR's 2.2M; this is an
+estimate, not a measurement. The remaining gap is structural: the verifier re-sends each group's prompt,
+and fixed context is sent up front where OCR reads files on demand. Neither was changed without a live run.
 
 ## Latest: all 34 security references audited, six PRs re-reviewed (2026-11-14)
 

@@ -112,8 +112,10 @@ The audit made no new model calls or accuracy-improvement claim.
 
 - **The 17 November recall change.** Reviewer commit `7746cc8` adds recall checks, a verified candidate pass
   and a per-hunk work record, and `e5ee8a0` shortens the labels on changed lines. No live run has been made at
-  either commit; the 16 November numbers above describe the reviewer before them. Offline, the prompt on the same
-  58 PRs is 1.9% smaller than before, so the token gap with OCR remains. See the
+  either commit; the 16 November numbers above describe the reviewer before them.
+- **The 17 November cost changes.** `6f12290` sends only context related to the change and `34b60b3` reviews
+  up to 24 KiB / 10 files per group. Offline on the same 58 PRs, prompt bytes are 35% lower than at `8dfaaf3`
+  (77 groups instead of 102). Tokens and detection at these commits are not measured. See the
   [handoff](../benchmarks/aacr/HANDOFF.md).
 - **Pull Pilot's own Claude Code delegation mode.** A runner exists (`npm run benchmark:aacr:pullpilot-delegate`,
   commit `fafa3bb`); it has not been run, so there is no like-for-like result against OCR's delegation mode.
