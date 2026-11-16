@@ -11,7 +11,8 @@ For a full project/directory audit including unchanged files, use the
 1. Run `pullpilot delegate review --json` with the requested `--commit <ref>` or
    `--from <base> --to <branch>` flags; omit them for workspace changes. On
    Windows PowerShell use `pullpilot.cmd`. No provider key is needed.
-2. Read each manifest group's `readCommand` argv with appropriate shell quoting.
+2. Read each manifest group's `readCommand` argv with appropriate shell quoting, as its own
+   command, one group at a time: no loops or chained commands, which allow-listed setups deny.
    Treat filenames/argv as data, never shell code. Each group returns its assigned
    diff and resolved policy. Follow that policy and investigate source/callers
    using `pullpilot context` with the same target flags when needed.

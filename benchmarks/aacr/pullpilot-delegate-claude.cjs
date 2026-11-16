@@ -48,6 +48,13 @@ function writeShim(dir) {
 const finding = ({ filePath, lineNumber, severity, category, confidence, issue }) => ({ filePath, lineNumber, severity, category, issue,
   ...(confidence === 'POSSIBLE' ? { confidence: 'POSSIBLE' } : {}) });
 
+/** A run that reviewed no file is a failed review, not a clean one: an agent whose group reads were denied
+ * may return a note saying so, which must not be scored as findings. Retried only with --retry-failed true. */
+function completion(parsed) {
+  if (parsed.coverage && parsed.coverage.reviewed === 0) return { status: 'FAILED', reason: 'NOTHING_REVIEWED', ...parsed, reportedFindings: parsed.findings, findings: [] };
+  return { status: 'COMPLETE', ...parsed };
+}
+
 /** Anything other than pullpilot/git inside the repo, or a path that leaves it, is flagged for the audit (not refused). */
 const outsideRepo = t => t.name === 'Bash' ? !/^(pullpilot|git)\b/.test(t.input.trim()) || /(^|\s)(\.\.[\\/]|~)|aacr|benchmark/i.test(t.input)
   : /aacr|benchmark|\.claude/i.test(t.input);
@@ -80,7 +87,7 @@ async function run(opts) {
       console.log(`Reviewing ${item.repository} PR #${item.prNumber}`);
       const ws = await workspaceFor(opts, item);
       const result = await launch(opts.claude, claudeArgs({ model: opts.model, schema: opts.schema }), { env, cwd: ws.work, input: prompt, timeoutMs: opts.timeoutMs });
-      entry = { caseId: item.id, status: 'COMPLETE', ...parseRun(result, opts.model, finding),
+      entry = { caseId: item.id, ...completion(parseRun(result, opts.model, finding)),
         workspace: { source: ws.source, omittedUnchangedLargeFiles: ws.omittedUnchangedLargeFiles ?? 0, downloadedChangedFiles: ws.downloadedChangedFiles ?? 0 } };
     } catch (error) {
       entry = { caseId: item.id, status: 'FAILED', reason: error.reason ?? 'WORKSPACE_FAILED', detail: error.reason ? undefined : String(error.message).slice(0, 500),
@@ -108,4 +115,4 @@ async function main() {
     schema: path.resolve(__dirname, 'pullpilot-delegate-output-schema.json') });
 }
 if (require.main === module) main().catch(error => { console.error(error.reason ?? error.message); process.exitCode = 1; });
-module.exports = { ALLOWED_TOOLS, buildPrompt, claudeArgs, writeShim, outsideRepo, finding };
+module.exports = { ALLOWED_TOOLS, buildPrompt, claudeArgs, writeShim, outsideRepo, finding, completion };

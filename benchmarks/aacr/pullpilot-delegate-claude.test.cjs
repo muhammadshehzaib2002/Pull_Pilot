@@ -2,7 +2,19 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
-const { buildPrompt, claudeArgs, writeShim, outsideRepo, finding } = require('./pullpilot-delegate-claude.cjs');
+const { buildPrompt, claudeArgs, writeShim, outsideRepo, finding, completion } = require('./pullpilot-delegate-claude.cjs');
+
+test('a run that reviewed no file fails instead of scoring its note as a finding', () => {
+  const note = { filePath: 'a.proto', lineNumber: 1, severity: 'LOW', category: 'BUG', issue: 'The review is incomplete.' };
+  assert.deepEqual(completion({ findings: [note], coverage: { reviewed: 0, skipped: 0 } }),
+    { status: 'FAILED', reason: 'NOTHING_REVIEWED', findings: [], reportedFindings: [note], coverage: { reviewed: 0, skipped: 0 } });
+  assert.equal(completion({ findings: [], coverage: { reviewed: 3, skipped: 0 } }).status, 'COMPLETE');
+});
+
+test('the delegate command tells the agent to run each group read on its own', () => {
+  assert.match(buildPrompt(fs.readFileSync(path.resolve(__dirname, '../../plugins/pull-pilot/commands/delegate-review.md'), 'utf8')),
+    /Run each readCommand as its own command, one group at a time, never inside a loop/);
+});
 const { parseRun } = require('./ocr-delegate-claude.cjs');
 
 const command = fs.readFileSync(path.resolve(__dirname, '../../plugins/pull-pilot/commands/delegate-review.md'), 'utf8').replace(/\r\n/g, '\n');

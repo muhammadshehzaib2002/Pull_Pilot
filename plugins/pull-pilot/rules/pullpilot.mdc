@@ -5,7 +5,7 @@ alwaysApply: false
 
 For a Pull Pilot diff review, run `pullpilot delegate review --json` and retain
 any requested `--commit` or `--from/--to` target. Read every group's `readCommand`
-argv; each returns its diff and resolved review policy. For a full audit including
+argv as its own command, one group at a time (no loops or chaining); each returns its diff and resolved review policy. For a full audit including
 unchanged files, first ask the user which branch to audit (show the checked-out
 branch and how far it is behind main; use a `git worktree` for another branch,
 never switch their checkout), then use `pullpilot scan . --json` and read each
