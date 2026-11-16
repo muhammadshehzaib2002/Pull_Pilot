@@ -169,7 +169,7 @@ function saveProgress(push) {
   git(['add', '--', EVAL]);
   if (git(['diff', '--cached', '--quiet', '--', EVAL]).status === 0) return;
   const done = n => results(n).filter(r => r.status === 'COMPLETE').length;
-  git(['commit', '-q', '-m', `bench(ocr-compare): progress, Pull Pilot ${done(PP_STATE)} / OCR ${done(OCR_STATE)} PRs complete\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`, '--', EVAL]);
+  git(['commit', '-q', '-m', `bench(ocr-compare): progress, Pull Pilot ${done(PP_STATE)} / OCR ${done(OCR_STATE)} PRs complete`, '--', EVAL]);
   const p = git(['push', '-q']);
   log(p.status ? `push failed: ${p.stderr.trim()}` : 'progress committed and pushed');
 }
