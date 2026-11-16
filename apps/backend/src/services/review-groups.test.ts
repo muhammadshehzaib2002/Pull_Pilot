@@ -68,7 +68,7 @@ describe('bounded related review groups', () => {
   });
   it('clamps deployment settings and does not accept invalid limits', () => {
     vi.stubEnv('REVIEW_GROUP_MAX_FILES', '100'); vi.stubEnv('REVIEW_GROUP_MAX_DIFF_BYTES', 'NaN'); vi.stubEnv('REVIEW_MAX_GROUPS', '-1');
-    expect(reviewGroupLimits()).toEqual({ maxFiles: 20, maxDiffBytes: 12288, maxGroups: 16 });
+    expect(reviewGroupLimits()).toEqual({ maxFiles: 20, maxDiffBytes: 24576, maxGroups: 16 });
     expect(() => planReviewGroups(diff('a.ts'), [], undefined, { ...limits, maxFiles: 0 })).toThrow();
   });
   it('keeps small cross-directory PRs in one request when they fit', () => {

@@ -65,8 +65,8 @@ Deployment settings (not controlled by a PR's `.aipr.yml`):
 
 | Setting | Default | Maximum | Behavior |
 | --- | --- | --- | --- |
-| `REVIEW_GROUP_MAX_FILES` | 6 | 20 | Changed files per group |
-| `REVIEW_GROUP_MAX_DIFF_BYTES` | 12288 | 65536 | Target UTF-8 diff bytes per group; complete large files remain alone |
+| `REVIEW_GROUP_MAX_FILES` | 10 | 20 | Changed files per group |
+| `REVIEW_GROUP_MAX_DIFF_BYTES` | 24576 | 65536 | Target UTF-8 diff bytes per group; complete large files remain alone |
 | `REVIEW_MAX_GROUPS` | 16 | 32 | Maximum main-review calls; excess plans stop before any group is dispatched |
 | `REVIEW_GROUP_TIMEOUT_MS` | 180000 | 600000 | Time limit for one group's AI call (minimum 30000); a group over it is marked `ai-group-timeout` |
 

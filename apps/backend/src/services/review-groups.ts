@@ -36,10 +36,12 @@ const setting = (value: string | undefined, fallback: number, max: number) => {
   const parsed = Number(value);
   return Number.isSafeInteger(parsed) && parsed > 0 ? Math.min(parsed, max) : fallback;
 };
+// Each group is a separate model request that repeats the review rules and its own context. On the 58-PR
+// AACR comparison, 24 KiB / 10 files gave 77 groups instead of 102 (12 KiB / 6) and every group still fit.
 export function reviewGroupLimits(): ReviewGroupLimits {
   return {
-    maxFiles: setting(process.env.REVIEW_GROUP_MAX_FILES, 6, 20),
-    maxDiffBytes: setting(process.env.REVIEW_GROUP_MAX_DIFF_BYTES, 12 * 1024, 64 * 1024),
+    maxFiles: setting(process.env.REVIEW_GROUP_MAX_FILES, 10, 20),
+    maxDiffBytes: setting(process.env.REVIEW_GROUP_MAX_DIFF_BYTES, 24 * 1024, 64 * 1024),
     maxGroups: setting(process.env.REVIEW_MAX_GROUPS, 16, 32),
   };
 }
