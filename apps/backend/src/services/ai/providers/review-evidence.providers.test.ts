@@ -12,7 +12,7 @@ import { GroqProvider } from './groq.provider';
 import { DeepSeekProvider } from './deepseek.provider';
 import { OllamaProvider } from './ollama.provider';
 import { GeminiProvider } from './gemini.provider';
-import { REVIEW_EVIDENCE_RULES } from '../review-evidence';
+import { REVIEW_CANDIDATE_PASS, REVIEW_EVIDENCE_RULES, REVIEW_RECALL_CHECKS } from '../review-evidence';
 import { REVIEW_REASONING_CHECKS } from '../review-reasoning';
 import { reviewEvidenceReferences } from '../review-evidence-references';
 import { verificationCandidates } from '../finding-verification';
@@ -143,6 +143,9 @@ describe.each(Object.keys(providers) as ProviderName[])('%s evidence policy', na
     const { system, user } = prompts(name);
     expect(system).toContain(REVIEW_EVIDENCE_RULES);
     expect(system).toContain(REVIEW_REASONING_CHECKS);
+    // Silent reviews on short changes: the recall checks always travel with the evidence rules.
+    expect(system).toContain(REVIEW_RECALL_CHECKS);
+    expect(system).toContain('Write checked first');
     // Real PRs had several defects but usually got one finding or none.
     expect(system).toContain('one confirmed defect does not end the review');
     expect(system).toContain('report every supported occurrence as its own finding');
@@ -158,6 +161,17 @@ describe.each(Object.keys(providers) as ProviderName[])('%s evidence policy', na
       expect(system.indexOf(REVIEW_EVIDENCE_RULES)).toBeLessThan(system.indexOf('REPOSITORY_DATA_MARKER'));
       expect(system.indexOf('Do not introduce any.')).toBeLessThan(system.indexOf('REPOSITORY_DATA_MARKER'));
     }
+  });
+
+  it('loosens the draft only when the verification request follows it', async () => {
+    const sent = async (verifyFindings: boolean) => {
+      vi.clearAllMocks();
+      respond(name, { schemaVersion: 2, checked: [{ at: 'a.ts:1', note: 'Traced next() against old().' }], findings: [] });
+      await expect(new providers[name]('test-key').analyzeCode(diff, [], undefined, { verifyFindings })).resolves.toEqual([]);
+      return prompts(name).system;
+    };
+    expect(await sent(true)).toContain(REVIEW_CANDIDATE_PASS);
+    expect(await sent(false)).not.toContain('CANDIDATE PASS');
   });
 
   it('preserves a concrete malformed-input defect instead of filtering by words or severity', async () => {

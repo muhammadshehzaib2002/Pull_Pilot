@@ -14,10 +14,11 @@ class PromptProbe extends BaseAiProvider {
 }
 afterEach(() => vi.unstubAllEnvs());
 
-// 16,000 bytes of code context plus room for the mandatory security checklist added to the system prompt.
-const BUDGET = 16500;
+// 16,000 bytes of code context plus room for the mandatory security checklist, and later the recall checks,
+// candidate pass and work record (2,907 bytes) added to the system prompt.
+const BUDGET = 19500;
 describe('frozen p-map async context regression', () => {
-  it.each(corpus.cases)('preserves the source-index contract for $id at 16,500 bytes', (item: any) => {
+  it.each(corpus.cases)('preserves the source-index contract for $id at 19,500 bytes', (item: any) => {
     vi.stubEnv('AI_MAX_PROMPT_BYTES', String(BUDGET));
     vi.stubEnv('GROQ_MAX_PROMPT_BYTES', String(BUDGET));
     const context: ReviewContext = { files: [

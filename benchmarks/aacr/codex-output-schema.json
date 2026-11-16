@@ -1,9 +1,18 @@
 {
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "findings"],
+  "required": ["schemaVersion", "checked", "findings"],
   "properties": {
     "schemaVersion": {"type": "integer", "enum": [2]},
+    "checked": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["at", "note"],
+        "properties": {"at": {"type": "string"}, "note": {"type": "string"}}
+      }
+    },
     "findings": {
       "type": "array",
       "maxItems": 10,
