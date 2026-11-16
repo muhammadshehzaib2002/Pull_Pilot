@@ -69,7 +69,16 @@ Where the cost went, and what changed:
 Together the prompt bytes are 35% lower than at `8dfaaf3`. If tokens fall in proportion, Pull Pilot would
 use about 4.3M input tokens on these PRs instead of 6.6M, still about twice OCR's 2.2M; this is an
 estimate, not a measurement. The remaining gap is structural: the verifier re-sends each group's prompt,
-and fixed context is sent up front where OCR reads files on demand. Neither was changed without a live run.
+and fixed context is sent up front where OCR reads files on demand.
+
+Pull Pilot has two ways to read files on demand, and the comparison used neither: Claude Code delegation mode
+(`pullpilot delegate review`, where the agent reads with `pullpilot context` commands; runner `npm run benchmark:aacr:pullpilot-delegate`)
+and hosted investigation tools (`REVIEW_INVESTIGATION_ENABLED=true`, off by default). `279484a` stops the tool mode from
+also pasting related files: they are listed by path, changed-file source is kept within 20 lines of each hunk,
+and citations are checked against what was shown or read. First request with tools on, same 58 PRs: 3,747,070 ->
+3,130,773 bytes (-16%), context -40% (`npm run benchmark:aacr:prompt-size -- --investigation true`). Each tool turn
+re-sends that request. Whether tool mode costs less in total than fixed context depends on turn count, which is
+not measured; tool mode stays opt-in. Two single-file groups (Checkmate, laravel) are too large for tool mode.
 
 ## Latest: all 34 security references audited, six PRs re-reviewed (2026-11-14)
 
