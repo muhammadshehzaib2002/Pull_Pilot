@@ -1,15 +1,43 @@
-# AACR benchmark handoff — updated 2026-11-14
+# AACR benchmark handoff — updated 2026-11-17
 
 Read this before continuing the benchmark. No model calls are needed to inspect
 the saved state or regenerate its report.
 
-## In progress: Pull Pilot vs Alibaba OCR on Claude (2026-11-14)
+## Partial: Pull Pilot vs Alibaba OCR on Claude (58 of 106 PRs, 2026-11-16)
 
-Run from any PC with `npm run benchmark:ocr-compare -- setup`, then `-- run`; commit and push
-`benchmarks/evaluations/ocr-vs-pullpilot-claude-20261114/state/` afterwards. Both tools use `claude-sonnet-5-5`
-through Claude Code 2.1.322 (pinned; setup installs it privately if needed). Alibaba OCR progress carries
-over; Pull Pilot starts a new chain because the first one was interrupted mid-PR and its fingerprint now
-ignores line endings. See the [guide and limits](../evaluations/ocr-vs-pullpilot-claude-20261114/README.md).
+The run stopped at the weekly usage boundary. On the 58 PRs both tools completed with `claude-sonnet-5-5`
+(Claude Code 2.1.322, branch commit `13aaf09`): known defects Pull Pilot 36/242, OCR 81/242; security 2/16 vs
+6/16; silent reviews 27 vs 10; input tokens 6,558k vs 2,173k. Location proxy only. Full numbers are in the
+[report](../evaluations/ocr-vs-pullpilot-claude-20261114/REPORT.md); continue with
+`npm run benchmark:ocr-compare -- run` (see the [guide](../evaluations/ocr-vs-pullpilot-claude-20261114/README.md)).
+
+What the saved results show about Pull Pilot's side:
+
+- The first pass is where findings are lost. It raised 60 candidates on 58 PRs; the verifier rejected 2.
+- Short changes are the weak spot: 16 of the 22 PRs with a diff of 4 KB or less were silent. The low C# and PHP
+  counts are the same problem (8 of 9 C# PRs and 6 of 7 PHP PRs were silent), not missing rule packs.
+- Coverage was not the cause: all but one known issue was in a file Pull Pilot reviewed.
+- The comparison was not like for like. OCR's delegation mode lets Claude read the repository; the Pull Pilot
+  adapter allows no tools. Pull Pilot's own delegation mode (`pullpilot delegate review`) was not run.
+
+## Not measured: recall change of 2026-11-17
+
+Reviewer commit `7746cc8` changes the first-pass prompt: recall checks before a silent answer, a candidate
+pass sent only when the verifier follows, and a per-hunk work record. Commit `fafa3bb` adds a runner for
+Pull Pilot's delegation mode and a `--cases` option for the fixed-context adapter. **Neither has had a live
+run.** Do not describe the silent-review gap as fixed until one exists. To measure on a sample of the 58 PRs,
+with a JSON array of case IDs in `cases.json`:
+
+```sh
+node benchmarks/aacr/claude.cjs --mode live --model claude-sonnet-5-5 --verify-findings true \
+  --max-sessions 200 --cases cases.json --out .benchmark-runs/recall-fixed
+npm run benchmark:aacr:pullpilot-delegate -- --lock benchmarks/aacr/prepared-lock.v1.json --cases cases.json \
+  --model claude-sonnet-5-5 --prepared-store .benchmark-datasets/aacr --work .benchmark-runs/w \
+  --out .benchmark-runs/recall-delegate
+```
+
+Both use the Claude subscription. Compare with the saved 16 November results on the same PRs; because the
+prompt was written after reading those results, the same PRs are not a held-out test.
 
 ## Latest: all 34 security references audited, six PRs re-reviewed (2026-11-14)
 

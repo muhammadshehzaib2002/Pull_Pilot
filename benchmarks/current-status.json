@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedOn": "2026-11-14",
+  "updatedOn": "2026-11-17",
   "purpose": "Latest evidence for tracked review-capability benchmark cases; read alongside historical reports.",
   "latestTargetedRetest": {
     "status": "COMPLETE",
@@ -98,7 +98,9 @@
     "A replacement for gpt-6.1-sol, which Codex no longer offers on this account; new-model runs are a new configuration",
     "More unseen defects, clean original PRs and independent human validation",
     "Other configured providers, rollout settings and deployed website behavior",
-    "Finish the Pull Pilot vs Alibaba OCR comparison on Claude (claude-sonnet-5-5) with npm run benchmark:ocr-compare -- run; 1 shared PR so far. See benchmarks/evaluations/ocr-vs-pullpilot-claude-20261114/README.md"
+    "The remaining 48 PRs of the Pull Pilot vs Alibaba OCR comparison on Claude (npm run benchmark:ocr-compare -- run); 58 shared PRs so far",
+    "A live run of the 2026-11-17 recall change (reviewer commit 7746cc8); no result exists at that commit",
+    "Pull Pilot's own Claude Code delegation mode against OCR's (npm run benchmark:aacr:pullpilot-delegate, commit fafa3bb); never run"
   ],
   "latestBalancedBaseline": {
     "status": "COMPLETE",
@@ -362,5 +364,36 @@
     },
     "outcome": "RELATED_FINDINGS_ONLY_CONSEQUENCE_NOT_EXPLICIT in both; fixed controls silent",
     "reopenWhen": "Still open: a live review must report credentials kept on a redirect to the proxy origin."
+  },
+  "latestOcrComparison": {
+    "status": "PARTIAL",
+    "date": "2026-11-16",
+    "commit": "13aaf09",
+    "model": "claude-sonnet-5-5",
+    "claudeCode": "2.1.322",
+    "configuration": "Pull Pilot fixed-context Claude adapter, no tools, finding verification on, rule packs on; Alibaba OCR v1.13.3 Claude Code delegation mode with repository read access",
+    "completedByBoth": 58,
+    "of": 106,
+    "pullPilot": {
+      "defects": "36/242",
+      "security": "2/16",
+      "humanDefects": "9/43",
+      "findings": 58,
+      "findingsOnAKnownIssue": 43,
+      "silentReviews": 27,
+      "inputTokens": 6558291
+    },
+    "alibabaOcr": {
+      "defects": "81/242",
+      "security": "6/16",
+      "humanDefects": "18/43",
+      "findings": 132,
+      "findingsOnAKnownIssue": 85,
+      "silentReviews": 10,
+      "inputTokens": 2172782
+    },
+    "report": "benchmarks/evaluations/ocr-vs-pullpilot-claude-20261114/REPORT.md",
+    "limits": "Location proxy only, no AI or human judging. The tools did not have the same repository access. Most AACR security references were found non-actionable by the 2026-11-14 audit, so the security counts are not confirmed vulnerabilities. Does not update full-cohort recall or the two DETECTED_IN_LATEST_RETEST cases.",
+    "followUp": "Reviewer commit 7746cc8 changes the first-pass prompt in response. It is unmeasured and marks no gap fixed."
   }
 }

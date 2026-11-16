@@ -1,6 +1,7 @@
 # Pull Pilot vs Alibaba Open Code Review on Claude
 
-**Status: in progress. No result yet; do not use for any claim.**
+**Status: partial. 58 of 106 PRs completed by both tools; see [REPORT.md](REPORT.md). Location proxy only, and the
+two tools did not have the same repository access, so do not use it as a general ranking.**
 
 Both tools review the same 106 AACR-Bench pull requests with the same Claude
 model, and are scored on the PRs both complete. Everything needed to continue is

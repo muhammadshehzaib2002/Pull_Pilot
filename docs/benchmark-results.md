@@ -14,6 +14,15 @@ The audit made no new model calls or accuracy-improvement claim.
 
 ## Headline
 
+- **Latest (16 Nov): against Alibaba Open Code Review on Claude, Pull Pilot's fixed-context adapter located fewer than half as many known bugs.**
+  On the 58 Alibaba PRs both tools completed with `claude-sonnet-5-5`, Pull Pilot pointed at 36 of 242 known
+  defects and OCR at 81. Pull Pilot returned nothing on 27 PRs (OCR on 10), most of them short changes: 16 of
+  the 22 PRs with a diff of 4 KB or less were silent. Its verifier rejected only 2 of 60 candidates, so the
+  loss is in the first pass. Pull Pilot's findings landed on a known issue more often (74% against 64%) and it
+  used about three times the input tokens. The two sides did not have the same access: OCR could read the
+  repository, the Pull Pilot adapter could not, and Pull Pilot's own delegation mode was not run. Scored by
+  location only, on 58 of 106 PRs. See the [report](../benchmarks/evaluations/ocr-vs-pullpilot-claude-20261114/REPORT.md).
+  A [recall change](../benchmarks/aacr/HANDOFF.md) made on 17 Nov in response has **not been measured**.
 - **Latest (14 Nov): the "12 of 34 security bugs" counts mostly non-bugs.** All 34
   security references on the 103 Alibaba PRs have now been checked against the source.
   Only **4 are distinct real defects**; the rest are 6 duplicates, 18 non-actionable
@@ -81,7 +90,7 @@ The audit made no new model calls or accuracy-improvement claim.
 | Run | What was tested | Result | Model | Report |
 | --- | --- | --- | --- | --- |
 | urllib3 #5126 recheck, 2026-11-14 | Bug and fixed versions with the 2 Nov inputs; reviewer `b87d1cb` and `7c3300a` (one extra checklist line, later reverted) | Credential-on-redirect consequence not reported by either; related defects found; fixed controls silent. 6 sessions | Claude Code (`claude-sonnet-5-5`) | [recheck](../benchmarks/evaluations/urllib3-5126-recheck-20261114/README.md) |
-| Pull Pilot vs Alibaba OCR on Claude, 2026-11-14 (incomplete) | AACR PRs; Pull Pilot Claude adapter vs OCR v1.13.3 official Claude Code delegation mode, same model | **Stopped at 95% of the Claude usage window.** Only 1 PR completed by both: each located the same 1 of 3 defects; OCR used 41k input tokens vs 103k. Pull Pilot alone on 6 PRs: 4/29 defects, 0/2 security. OCR lost 2 PRs to Windows workspace errors. No claim either way | Claude Code (`claude-sonnet-5-5`) | [run guide and partial result](../benchmarks/evaluations/ocr-vs-pullpilot-claude-20261114/README.md) |
+| Pull Pilot vs Alibaba OCR on Claude, 2026-11-14 to 16 (partial: 58 of 106 PRs) | AACR PRs; Pull Pilot fixed-context Claude adapter (no tools, verification on) vs OCR v1.13.3 official Claude Code delegation mode (may read the repository); branch commit `13aaf09` | On the 58 PRs both completed: known defects Pull Pilot 36/242 (15%), OCR 81/242 (33%); security 2/16 vs 6/16; human-written defects 9/43 vs 18/43; findings 58 vs 132 (74% vs 64% on a known issue); silent reviews 27 vs 10; input tokens 6,558k vs 2,173k. Stopped at the weekly usage boundary. Pull Pilot's own delegation mode was not run. Model-free location proxy; no AI or human judging | Claude Code (`claude-sonnet-5-5`) | [report](../benchmarks/evaluations/ocr-vs-pullpilot-claude-20261114/REPORT.md), [guide](../benchmarks/evaluations/ocr-vs-pullpilot-claude-20261114/README.md) |
 | Security-audit PRs re-reviewed, 2026-11-14 | The 6 AACR PRs holding the 14 newly audited security references; reviewer `7c3300a`, verification on | 6 of 6 completed. Both supported defects reported and confirmed (2/2); 7 of 14 references located; no findings on the 3 PRs with only non-actionable references. Per-PR findings committed. New model, not like-for-like | Claude Code (`claude-sonnet-5-5`) | [re-run](../benchmarks/evaluations/security-rerun-20261114/README.md) |
 | Security-reference source audit, 2026-11-14 | The 14 security references on the 103 completed AACR PRs not covered on 31 Oct | 2 supported, 4 duplicates, 7 non-actionable, 1 unverifiable. With 31 Oct: 4 distinct defects among all 34. Zero model calls | Claude-assisted source assessment | [audit](../benchmarks/evaluations/security-reference-audit-20261114/README.md) |
 | Pull Pilot vs plain Codex, all PRs, 2026-11-05 | All 106 AACR PRs; scored on the 103 the 2/3 Nov re-check completed; plain Codex with a plain prompt, read-only shell, no Pull Pilot code | Known bugs: Pull Pilot 72/441, plain Codex 79/441; security 12/34 vs 4/34; findings 115 vs 138 (64% vs 59% on a known issue); silent reviews 45 vs 28. Plain Codex completed all 106. Pull Pilot side not same-day. Model-free location proxy | Codex (`gpt-6.1-sol`) | [full comparison](../benchmarks/evaluations/plain-codex-full-20261105/README.md) |
@@ -101,6 +110,12 @@ The audit made no new model calls or accuracy-improvement claim.
 
 ## Not measured yet
 
+- **The 17 November recall change.** Reviewer commit `7746cc8` adds recall checks, a verified candidate pass
+  and a per-hunk work record. No live run has been made at that commit; the 16 November numbers above describe
+  the reviewer before it.
+- **Pull Pilot's own Claude Code delegation mode.** A runner exists (`npm run benchmark:aacr:pullpilot-delegate`,
+  commit `fafa3bb`); it has not been run, so there is no like-for-like result against OCR's delegation mode.
+- **The other 48 PRs of the OCR comparison**, and any human or AI judging of either tool's findings.
 - **No comparison with Claude Code on its own.** Plain Codex was compared on
   5 November; Claude Code and a false-warning check on fixed versions are still needed.
 - **No CodeRabbit comparison.** A runner exists, but no account has been used.
