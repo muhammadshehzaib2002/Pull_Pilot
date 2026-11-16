@@ -23,9 +23,9 @@ What the saved results show about Pull Pilot's side:
 ## Not measured: recall change of 2026-11-17
 
 Reviewer commit `7746cc8` changes the first-pass prompt: recall checks before a silent answer, a candidate
-pass sent only when the verifier follows, and a per-hunk work record. Commit `fafa3bb` adds a runner for
-Pull Pilot's delegation mode and a `--cases` option for the fixed-context adapter. **Neither has had a live
-run.** Do not describe the silent-review gap as fixed until one exists. To measure on a sample of the 58 PRs,
+pass sent only when the verifier follows, and a per-hunk work record. Commit `e5ee8a0` replaces the two labels
+on each changed line with one short label. Commit `fafa3bb` adds a runner for Pull Pilot's delegation mode
+and a `--cases` option for the fixed-context adapter. **None of these has had a live run.** Do not describe the silent-review gap as fixed until one exists. To measure on a sample of the 58 PRs,
 with a JSON array of case IDs in `cases.json`:
 
 ```sh
@@ -38,6 +38,22 @@ npm run benchmark:aacr:pullpilot-delegate -- --lock benchmarks/aacr/prepared-loc
 
 Both use the Claude subscription. Compare with the saved 16 November results on the same PRs; because the
 prompt was written after reading those results, the same PRs are not a held-out test.
+
+Prompt size was measured offline on the same 58 PRs (`npm run benchmark:aacr:prompt-size`, bytes, no model calls):
+
+| Reviewer commit | Groups that fit | Prompt | Labelled diff | System prompt | Context |
+| --- | --- | --- | --- | --- | --- |
+| `8dfaaf3` (as compared with OCR) | 102 of 102 | 6,526 KB | 1,610 KB | 1,327 KB | 3,590 KB |
+| `7746cc8` (recall change only) | 100 of 102 | 6,614 KB | 1,443 KB | 1,592 KB | 3,580 KB |
+| `e5ee8a0` (with short labels) | 102 of 102 | 6,405 KB | 1,114 KB | 1,631 KB | 3,660 KB |
+
+Sizes are in units of 1,000 bytes; the saved files are [8dfaaf3](../evaluations/ocr-vs-pullpilot-claude-20261114/prompt-size-8dfaaf3.json),
+[7746cc8](../evaluations/ocr-vs-pullpilot-claude-20261114/prompt-size-7746cc8.json) and [e5ee8a0](../evaluations/ocr-vs-pullpilot-claude-20261114/prompt-size-e5ee8a0.json).
+Do not benchmark `7746cc8` on its own: its longer system prompt pushes the single-file Checkmate and laravel
+groups past the 96 KB prompt limit. With short labels the diff carries 40% label overhead instead of 102%, and
+the whole prompt is 1.9% smaller than at `8dfaaf3`. That does not close the token gap with OCR: supplied
+context is 57% of the prompt and the verifier still re-sends the request. Neither was changed, because
+reducing them trades against detection and cannot be judged without a live run.
 
 ## Latest: all 34 security references audited, six PRs re-reviewed (2026-11-14)
 

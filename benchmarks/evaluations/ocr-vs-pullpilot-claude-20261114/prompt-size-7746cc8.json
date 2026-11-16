@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "method": "Offline request construction with finding verification on; bytes, not tokens. No model calls.",
+  "pullRequests": 58,
+  "groups": 100,
+  "systemBytes": 1592110,
+  "diffBytes": 722998,
+  "labelledDiffBytes": 1442536,
+  "contextBytes": 3579520,
+  "promptBytes": 6614166,
+  "labelOverheadBytes": 719538,
+  "sharePercent": {
+    "system": 24,
+    "labelledDiff": 22,
+    "context": 54
+  },
+  "tooLarge": [
+    {
+      "caseId": "bluewave-labs__Checkmate@32b54ddf11ea27b8ed85d2139fe38e0dcb7f3d43",
+      "diffBytes": 38483,
+      "labelledDiffBytes": 84436
+    },
+    {
+      "caseId": "laravel__framework@180c25ff94ae2dff26d2ca5f8bf779af1e8fc8c2",
+      "diffBytes": 33431,
+      "labelledDiffBytes": 82566
+    }
+  ]
+}
