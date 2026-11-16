@@ -26,10 +26,10 @@ export function reviewAnchors(diff: string) {
   return anchors;
 }
 
-/** Prompt-only labels. No copied source citation is kept in stored findings. */
+/** Prompt-only labels. No copied source citation is kept in stored findings.
+ * One short label per changed line serves as its evidence ID and, on an added line, as its inline anchor:
+ * a second 32-character anchor label on every added line roughly doubled the diff in the prompt. */
 export function labelledReviewDiff(diff: string) {
-  const anchors = reviewAnchors(diff);
-  const byLocation = new Map([...anchors.values()].map(a => [locationKey(a.filePath, a.lineNumber), a]));
   const evidence = new Map([...reviewEvidenceReferences(diff).values()].map(ref => [evidenceLocationKey(ref.path, ref.side, ref.lineNumber), ref.id]));
   return DiffFilterService.splitDiffByFile(diff).map(chunk => {
     const path = chunk.filename.replace(/^\.\//, '');
@@ -40,16 +40,15 @@ export function labelledReviewDiff(diff: string) {
       if (hunk) { oldLine = Number(hunk[1]); newLine = Number(hunk[2]); inHunk = true; return line; }
       if (!inHunk || line.startsWith('\\')) return line;
       if (line.startsWith('+')) {
-        const anchor = byLocation.get(locationKey(path, newLine));
         const ref = evidence.get(evidenceLocationKey(path, 'after', newLine));
-        return `+ [new ${newLine++}${anchor ? ` anchor ${anchor.id}` : ''}${ref ? ` evidence ${ref}` : ''}] ${line.slice(1)}`;
+        return `+ [new ${newLine++}${ref ? ` ${ref}` : ''}] ${line.slice(1)}`;
       }
       if (line.startsWith('-')) {
         const ref = evidence.get(evidenceLocationKey(oldPath, 'before', oldLine));
-        return `- [old ${oldLine++}${ref ? ` evidence ${ref}` : ''}; no inline anchor] ${line.slice(1)}`;
+        return `- [old ${oldLine++}${ref ? ` ${ref}` : ''}] ${line.slice(1)}`;
       }
       oldLine++;
-      return `  [new ${newLine++}; context only] ${line.slice(1)}`;
+      return `  [new ${newLine++}] ${line.slice(1)}`;
     }).join('\n');
   }).join('\n\n');
 }
@@ -59,10 +58,17 @@ export function labelledReviewDiff(diff: string) {
 export function normalizeAnchoredSuggestions(raw: unknown, diff: string): AiSuggestion[] {
   if (!Array.isArray(raw)) return [];
   const anchors = reviewAnchors(diff);
+  const byLocation = new Map([...anchors.values()].map(a => [locationKey(a.filePath, a.lineNumber), a]));
+  const labels = reviewEvidenceReferences(diff);
+  // The prompt shows an added line's evidence label; it names the same line as the stored anchor. Anchor IDs stay accepted.
+  const resolve = (id: string) => {
+    const label = labels.get(id);
+    return anchors.get(id) ?? (label?.side === 'after' ? byLocation.get(locationKey(label.path, label.lineNumber)) : undefined);
+  };
   return raw.flatMap(value => {
     if (!value || typeof value !== 'object') return [];
     const item = value as Record<string, unknown>;
-    const anchor = typeof item.anchorId === 'string' ? anchors.get(item.anchorId) : undefined;
+    const anchor = typeof item.anchorId === 'string' ? resolve(item.anchorId) : undefined;
     const verified = anchor && typeof item.anchorText === 'string' && item.anchorText.length <= 4096 &&
       item.anchorText.trim() === anchor.text.trim();
     const finding = normalizeSuggestions([verified ? { ...item, filePath: anchor.filePath, lineNumber: anchor.lineNumber }

@@ -23,7 +23,7 @@ for (const id of ids) {
     // Validate both before and after changes when present, including removed
     // guards whose unchanged dangerous operations are not legal changed causes.
     for (const ref of refs) {
-      assert.ok(prompt.includes(`evidence ${ref.id}`));
+      assert.ok(prompt.includes(` ${ref.id}] `));
       const finding = { evidence: { trigger: 'Transport fixture only.', before: 'Before state.',
         after: 'After state.', fixPreserves: 'Preserve the supplied contract.', references: [{ id: ref.id }] } };
       const result = validateReviewEvidence({ schemaVersion: 2, findings: [finding] }, [finding], item.diff, undefined, 60000);

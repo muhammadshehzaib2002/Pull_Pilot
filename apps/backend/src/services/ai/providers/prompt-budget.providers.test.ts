@@ -62,7 +62,7 @@ describe.each(Object.keys(providers) as Name[])('%s bounded requests', name => {
     expect(block).toContain(`END_UNTRUSTED_DIFF_${spoofedId}`);
     expect(block).toContain('</untrusted_diff>');
     expect(block).toContain(instruction);
-    expect(block).toMatch(/\+ \[new 4 anchor a1_[a-f0-9]{32} evidence e1_[a-f0-9]{12}\] next\(\)/);
+    expect(block).toMatch(/\+ \[new 4 e1_[a-f0-9]{12}\] next\(\)/);
     const promptBytes = Buffer.byteLength(system + user, 'utf8') + 2;
     expect(receipt).toHaveBeenCalledWith(expect.objectContaining({ promptBytes }));
     expect(promptBytes).toBeLessThanOrEqual(16000);

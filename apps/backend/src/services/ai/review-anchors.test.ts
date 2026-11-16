@@ -20,14 +20,23 @@ describe('server-generated review locations', () => {
     expect(new Set(anchors.map(a => a.id)).size).toBe(4);
     const prompt = labelledReviewDiff(diff);
     const evidence = [...reviewEvidenceReferences(diff).values()];
-    expect(prompt).toContain(`[new 21 anchor ${anchor.id} evidence ${evidence.find(r => r.side === 'after' && r.lineNumber === 21)!.id}] const displayName = user.name;`);
-    expect(prompt).toContain(`[old 11 evidence ${evidence[0].id}; no inline anchor] oldValue()`);
-    expect(prompt).toContain('[new 20; context only] context');
+    expect(prompt).toContain(`[new 21 ${evidence.find(r => r.side === 'after' && r.lineNumber === 21)!.id}] const displayName = user.name;`);
+    expect(prompt).toContain(`[old 11 ${evidence[0].id}] oldValue()`);
+    expect(prompt).toContain('[new 20] context');
+    expect(prompt).not.toContain(anchor.id);
   });
   it('resolves matching evidence to real coordinates instead of trusting a neighbouring line number', () => {
     const findings = normalizeAnchoredSuggestions([{ ...sample, filePath: 'wrong.ts', lineNumber: 22,
       anchorId: anchor.id, anchorText: anchor.text }], diff);
     expect(findings).toEqual([{ ...sample, verifiedAnchor: anchor.id }]);
+  });
+  it('resolves the short label shown on an added line to the same stored anchor, and never a removed line', () => {
+    const evidence = [...reviewEvidenceReferences(diff).values()];
+    const added = evidence.find(r => r.side === 'after' && r.lineNumber === 21)!, removed = evidence.find(r => r.side === 'before')!;
+    expect(normalizeAnchoredSuggestions([{ ...sample, filePath: 'wrong.ts', lineNumber: 22, anchorId: added.id, anchorText: anchor.text }], diff))
+      .toEqual([{ ...sample, verifiedAnchor: anchor.id }]);
+    expect(normalizeAnchoredSuggestions([{ ...sample, anchorId: added.id, anchorText: 'other()' }], diff)[0]).not.toHaveProperty('verifiedAnchor');
+    expect(normalizeAnchoredSuggestions([{ ...sample, anchorId: removed.id, anchorText: removed.text }], diff)[0]).not.toHaveProperty('verifiedAnchor');
   });
   it('rejects the neighbouring label when its copied code does not match', () => {
     const findings = normalizeAnchoredSuggestions([{ ...sample, lineNumber: 22, anchorId: anchors[1]!.id, anchorText: anchor.text }], diff);

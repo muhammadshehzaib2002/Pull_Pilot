@@ -152,7 +152,8 @@ describe.each(Object.keys(providers) as Name[])('%s cost and retry policy', name
     expect(sdk(name)).not.toHaveBeenCalled();
   });
   it('counts server labels in the prompt budget', async () => {
-    const diff = 'diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -0,0 +1,2000 @@\n' + '+x\n'.repeat(2000);
+    // 5,000 two-byte lines: 15 KB of diff, but about 150 KB once each line carries its server label.
+    const diff = 'diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -0,0 +1,5000 @@\n' + '+x\n'.repeat(5000);
     expect(Buffer.byteLength(diff)).toBeLessThan(MAX_REVIEW_DIFF_BYTES);
     await expect(new providers[name]('test-key').analyzeCode(diff)).rejects.toMatchObject({ reason: 'ai-prompt-too-large', retryable: false });
     expect(sdk(name)).not.toHaveBeenCalled();

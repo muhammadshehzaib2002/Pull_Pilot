@@ -22,9 +22,9 @@ describe('server evidence reference IDs', () => {
       { path: 'old.ts', side: 'before', lineNumber: 40, text: 'old();' },
       { path: 'new.ts', side: 'after', lineNumber: 50, text: 'next();' },
     ]);
-    for (const ref of refs) expect(labelledReviewDiff(diff)).toContain(`evidence ${ref.id}`);
-    expect(labelledReviewDiff(diff)).toContain(`[old 11 evidence ${refs[0].id}; no inline anchor] guard();`);
-    expect(labelledReviewDiff(diff)).toContain('[new 21; context only] pay();');
+    for (const ref of refs) expect(labelledReviewDiff(diff)).toContain(` ${ref.id}] `);
+    expect(labelledReviewDiff(diff)).toContain(`[old 11 ${refs[0].id}] guard();`);
+    expect(labelledReviewDiff(diff)).toContain('[new 21] pay();');
     expect(reviewEvidenceReferences(diff)).toEqual(reviewEvidenceReferences(diff));
   });
 

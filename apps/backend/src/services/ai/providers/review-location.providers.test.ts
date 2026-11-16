@@ -35,7 +35,7 @@ describe.each(Object.keys(providers) as ProviderName[])('%s review location cont
       issue: 'Null access', suggestion: 'Guard the user', verifiedAnchor: anchor.id }]);
     const request = name === 'Claude' ? claude.mock.calls[0]![0] : name === 'Gemini' ? gemini.mock.calls[0]![0] : chat.mock.calls[0]![0];
     const evidence = [...reviewEvidenceReferences(diff).values()].find(ref => ref.side === 'after' && ref.lineNumber === 21)!;
-    expect(JSON.stringify(request)).toContain(`[new 21 anchor ${anchor.id} evidence ${evidence.id}]`);
+    expect(JSON.stringify(request)).toContain(`[new 21 ${evidence.id}]`);
     expect(JSON.stringify(output)).not.toContain('anchorText');
   });
   it('does not trust a valid neighbouring label with mismatched source evidence', async () => {
