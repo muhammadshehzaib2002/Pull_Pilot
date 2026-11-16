@@ -55,13 +55,14 @@ function summary(dataset,manifest,run,agent=CODEX){
   apiCostUsd:null,remainingPlanAllowance:run.planLimitSnapshots?.at(-1)??null,precision:null,recall:null,f1:null,coverage,
   note:agent.note+' Fixed-context delegated baseline only; no search/read investigation loop, deterministic scanners or hosted queue/delivery. Findings are unadjudicated. Not pooled with other agent or hosted API results.'};
 }
-async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',binary=process.platform==='win32'?'codex.exe':'codex',backend,agent=CODEX,execute=agent.launch,auth=agent.preflight,temporaryRoot=os.tmpdir(),priorRun,limits=agent.limits,verifyFindings=false,maxUsedPercent=null}){
+async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',binary=process.platform==='win32'?'codex.exe':'codex',backend,agent=CODEX,execute=agent.launch,auth=agent.preflight,temporaryRoot=os.tmpdir(),priorRun,limits=agent.limits,verifyFindings=false,maxUsedPercent=null,caseIds=null}){
  if(!['plan','live'].includes(mode)||![maxCases,maxSessions].every(n=>Number.isSafeInteger(n)&&n>0&&n<=1000))throw Error('Invalid subscription benchmark limits');
  if(maxUsedPercent!==null&&!(Number.isSafeInteger(maxUsedPercent)&&maxUsedPercent>0&&maxUsedPercent<=100))throw Error('Invalid plan usage stop');
  if(verifyFindings&&!['codex','claude'].includes(agent.id))throw Error('Finding verification is supported for the Codex and Claude Code adapters only');
  const lock=validateLock(read(path.join(store,'lock.json'))),dataset=read(path.join(store,'dataset.json')),manifest=read(path.join(store,'preparation.json'));
  if(lock.comparisonRecipe!=='merge-base-v1'||sha(lock.upstream)!==sha(dataset.upstream))throw Error('Invalid AACR source identity');
- const selected=lock.cases.slice(0,maxCases);for(const item of selected){const s=validateSnapshot(getObject(store,item.snapshotSha256));
+ if(caseIds&&(!Array.isArray(caseIds)||!caseIds.length||new Set(caseIds).size!==caseIds.length||!caseIds.every(id=>lock.cases.some(c=>c.id===id))))throw Error('Invalid case selection');
+ const selected=caseIds?lock.cases.filter(c=>caseIds.includes(c.id)):lock.cases.slice(0,maxCases);for(const item of selected){const s=validateSnapshot(getObject(store,item.snapshotSha256));
   if(!dataset.instances.some(i=>i.id===item.id&&i.repository===s.repository&&i.headSha===s.headSha&&i.baseSha===(s.provenance?.sourceCommit??s.baseSha)))throw Error('Source dataset association mismatch');}
  const config={...backend('services/config.service.js').DEFAULT_AIPR_CONFIG,review_rules:{version:1,builtin_packs:true,scoped:[]},guidelines:[]};
  const {implementationHash,fileSha}=require('../run.cjs');
@@ -71,6 +72,7 @@ async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',b
   lockfileSha256:fileSha(path.join(root,'package-lock.json')),maxCases,maxSessions,authentication:agent.authentication,apiKeyFallback:false,
   ...(verifyFindings?{verifyFindings:true,keepPossibleFindings:true,verificationSchemaSha256:fileSha(path.join(__dirname,'finding-verification-output-schema.json'))}:{}),
   ...(maxUsedPercent!==null?{maxUsedPercent}:{}),
+  ...(caseIds?{caseIdsSha256:sha([...caseIds].sort())}:{}),
   ...(priorRun?{continuationOf:{runId:priorRun.id,cohortHash:priorRun.cohortHash,artifactSha256:sha(priorRun)}}:{})};
  if(mode==='live')Object.assign(cohort,await auth(binary));
  const cohortHash=sha(cohort),file=path.join(out,`${agent.id}-run.json`);fs.mkdirSync(out,{recursive:true});

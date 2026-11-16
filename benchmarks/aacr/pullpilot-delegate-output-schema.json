@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["findings", "coverage"],
+  "properties": {
+    "findings": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["filePath", "lineNumber", "severity", "category", "confidence", "issue"],
+        "properties": {
+          "filePath": {"type": "string"}, "lineNumber": {"type": "integer"},
+          "severity": {"type": "string", "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"]},
+          "category": {"type": "string", "enum": ["SECURITY", "BUG", "CORRECTNESS", "PERFORMANCE", "ARCHITECTURE", "MAINTAINABILITY", "STYLE", "TESTING"]},
+          "confidence": {"type": "string", "enum": ["CONFIRMED", "POSSIBLE"]},
+          "issue": {"type": "string"}
+        }
+      }
+    },
+    "coverage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["reviewed", "skipped"],
+      "properties": {"reviewed": {"type": "integer"}, "skipped": {"type": "integer"}}
+    }
+  }
+}

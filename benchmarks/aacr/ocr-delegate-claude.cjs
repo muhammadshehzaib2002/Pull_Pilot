@@ -66,8 +66,10 @@ function launch(binary, args, { env, cwd, input, timeoutMs }) {
 
 const failure = (reason, usage = [], extra = {}) => Object.assign(Error(reason), { reason, usage, ...extra });
 
-/** Stream-json events -> findings, usage and every tool call (kept for the audit). */
-function parseRun(result, model) {
+const ocrFinding = ({ filePath, lineNumber, severity, issue }) => ({ filePath, lineNumber, severity, issue });
+
+/** Stream-json events -> findings, usage and every tool call (kept for the audit). `pick` keeps a runner's own finding fields. */
+function parseRun(result, model, pick = ocrFinding) {
   let final = null, rateLimited = false, invalid = false; const tools = [], denied = [];
   for (const line of result.stdout.split(/\r?\n/).filter(Boolean)) {
     let event; try { event = JSON.parse(line); } catch { invalid = true; continue; }
@@ -94,7 +96,7 @@ function parseRun(result, model) {
   if (!raw || !Array.isArray(raw.findings)) throw failure('CLAUDE_CODE_INVALID_FINAL_JSON', usage, extra);
   if (usage[0] && !usage[0].actualModels.includes(model)) throw failure('CLAUDE_CODE_MODEL_MISMATCH', usage, extra);
   const findings = raw.findings.filter(f => safePath(f.filePath) && Number.isSafeInteger(f.lineNumber) && f.lineNumber > 0)
-    .map(({ filePath, lineNumber, severity, issue }) => ({ filePath, lineNumber, severity, issue }));
+    .map(pick);
   return { findings, dropped: raw.findings.length - findings.length, coverage: raw.coverage ?? null, usage, ...extra };
 }
 
@@ -154,4 +156,4 @@ async function main() {
     schema: path.resolve(__dirname, 'ocr-delegate-output-schema.json') });
 }
 if (require.main === module) main().catch(error => { console.error(error.reason ?? error.message); process.exitCode = 1; });
-module.exports = { AUTO_FIX, REPORT_ONLY, ALLOWED_TOOLS, RETRY_ALWAYS, buildPrompt, claudeArgs, parseRun, outsideRepo };
+module.exports = { AUTO_FIX, REPORT_ONLY, ALLOWED_TOOLS, RETRY_ALWAYS, buildPrompt, claudeArgs, parseRun, outsideRepo, launch, workspaceFor };
