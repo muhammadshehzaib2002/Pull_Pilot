@@ -47,6 +47,56 @@ export interface ReviewContext {
   /** Exact-head source, separately labeled from unchanged related files. */
   changedSource?: ChangedSourceExcerpt[];
   changedSourceIncomplete?: boolean;
+  /** Related files listed by path only, for a reviewer that reads files with tools. Never supplied source. */
+  onRequest?: Array<{ path: string; reasons: string[] }>;
+}
+
+const MAX_ON_REQUEST = 25;
+
+/** For a review with read-only tools: keep the changed files' own source, and list related files by path
+ * instead of sending their contents. Every investigation turn re-sends the first message, so up-front
+ * related files were paid for on each turn whether or not they mattered. */
+export function onRequestContext(context: ReviewContext | undefined, diff = ''): ReviewContext | undefined {
+  if (!context) return context;
+  const { files, ...rest } = context;
+  const changedSource = context.changedSource && nearChanges(context.changedSource, diff);
+  return { ...rest, files: [], onRequest: files.slice(0, MAX_ON_REQUEST).map(file => ({ path: file.path, reasons: file.reasons })),
+    ...(changedSource ? { changedSource, changedSourceIncomplete: context.changedSourceIncomplete || changedSource.trimmed } : {}) };
+}
+
+const NEAR_CHANGE_LINES = 20;
+/** Changed-file source within NEAR_CHANGE_LINES of each hunk's new-side lines; the rest can be read on request.
+ * Whole lines only, with original coordinates. Without hunks for a file, its excerpts are kept as they are. */
+function nearChanges(excerpts: ChangedSourceExcerpt[], diff: string): ChangedSourceExcerpt[] & { trimmed?: boolean } {
+  const ranges = new Map<string, Array<[number, number]>>();
+  let path = '';
+  for (const line of diff.split('\n')) {
+    const file = /^\+\+\+ b\/(.+)$/.exec(line);
+    if (file) { path = file[1]!.replace(/\r$/, ''); continue; }
+    const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/.exec(line);
+    if (hunk && path) {
+      const start = Number(hunk[1]), length = Number(hunk[2] ?? 1);
+      (ranges.get(path) ?? ranges.set(path, []).get(path)!).push([start - NEAR_CHANGE_LINES, start + Math.max(length, 1) - 1 + NEAR_CHANGE_LINES]);
+    }
+  }
+  const result: ChangedSourceExcerpt[] & { trimmed?: boolean } = [];
+  for (const excerpt of excerpts) {
+    const near = ranges.get(excerpt.path);
+    if (!near) { result.push(excerpt); continue; }
+    const lines = excerpt.content.split('\n');
+    let run: string[] = [], first = 0;
+    const flush = () => {
+      if (run.length) result.push({ ...excerpt, startLine: first, endLine: first + run.length - 1, content: run.join('\n') });
+      run = [];
+    };
+    lines.forEach((text, i) => {
+      const number = excerpt.startLine + i;
+      if (near.some(([from, to]) => number >= from && number <= to)) { if (!run.length) first = number; run.push(text); }
+      else { result.trimmed = true; flush(); }
+    });
+    flush();
+  }
+  return result;
 }
 
 /**
@@ -106,9 +156,23 @@ export function contextPromptBundle(context: ReviewContext | undefined, maxChars
   const reservedRelated = buildBody(shown, Math.floor(budget * 2 / 3), focus);
   const changed = buildChangedSource(context, Math.min(20000, budget - reservedRelated.text.length));
   const related = buildBody(shown, budget - changed.text.length, focus);
-  const body = changed.text + related.text;
+  const listed = buildOnRequest(context, budget - changed.text.length - related.text.length);
+  const body = changed.text + related.text + listed;
 
   return { text: `${header}${body}${FOOTER}`, sources: [...changed.sources, ...related.sources] };
+}
+
+/** Paths only: nothing here is supplied source, so nothing here can be cited without being read. */
+function buildOnRequest(context: ReviewContext, budget: number): string {
+  if (!context.onRequest?.length) return '';
+  let out = '\n--- RELATED FILES, NOT SHOWN (read them with read_file or search_code when they matter) ---\n';
+  const footer = '--- END RELATED FILES ---\n';
+  for (const file of context.onRequest) {
+    const line = `${file.path}  (why: ${file.reasons.join('; ')})\n`;
+    if (out.length + line.length + footer.length > budget) break;
+    out += line;
+  }
+  return out.length + footer.length <= budget ? out + footer : '';
 }
 
 /** Documentation and other prose, as opposed to code and configuration. */
@@ -123,7 +187,9 @@ function buildHeader(context: ReviewContext, shownCount = context.files.length, 
   const parts: string[] = [
     '',
     '--- SURROUNDING REPOSITORY CONTEXT ---',
-    `The following ${shownCount} file(s) relate to the changed code and are supplied so you can reason about the diff.`,
+    context.onRequest?.length
+      ? `The changed files' source is supplied below. ${context.onRequest.length} related file(s) are listed by path only; read the ones you need.`
+      : `The following ${shownCount} file(s) relate to the changed code and are supplied so you can reason about the diff.`,
   ];
 
   const caveats: string[] = [];

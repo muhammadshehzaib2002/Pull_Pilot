@@ -66,6 +66,37 @@ describe('hosted Claude investigation loop', () => {
     expect(create.mock.calls.every(call => call[1].signal instanceof AbortSignal)).toBe(true);
     expect(o.onComplete).toHaveBeenLastCalledWith({ version: 1, status: 'COMPLETE', requests: 4, toolCalls: 3, reasons: [] });
   });
+  it('lists related files by path instead of sending them, and accepts a citation only of what was shown or read', async () => {
+    const context = { files: [{ path: 'caller.ts', content: 'RELATED_BODY_MARKER\npay(user.id)', reasons: ['imports changed file'], hops: 1 }],
+      droppedPaths: [], treeTruncated: false, incomplete: false,
+      changedSource: [{ path: 'pay.ts', startLine: 1, endLine: 80, totalLines: 80,
+        content: ['return pay();', ...Array.from({ length: 79 }, (_, i) => `const filler_${i + 2} = ${i + 2};`)].join('\n') }] };
+    const [removed] = [...reviewEvidenceReferences(diff).values()];
+    const finding = (references: unknown[]) => ({ schemaVersion: 2, findings: [{ filePath: 'pay.ts', lineNumber: 1, anchorId: null, anchorText: '',
+      agentType: 'BUG', priority: 'HIGH', issue: 'Payments lose the user.', suggestion: 'Pass user.id again.',
+      evidence: { trigger: 'Any payment.', before: 'Paid for the user.', after: 'Pays without one.', fixPreserves: 'Other calls keep working.', references } }] });
+    const o = options();
+    create.mockResolvedValueOnce(final(finding([{ id: removed!.id }])));
+    const findings = await new ClaudeProvider('fixture').analyzeCode(diff, [], context, { investigation: o.value, verifyFindings: false });
+    expect(findings).toHaveLength(1);
+    const first = JSON.stringify(create.mock.calls[0]![0].messages[0]);
+    expect(first).not.toContain('RELATED_BODY_MARKER');
+    expect(first).toContain('caller.ts  (why: imports changed file)');
+    expect(first).toContain('read them with read_file or search_code');
+    expect(first).toContain('1: return pay();');
+    // Changed-file source is kept near the change only; the rest can be read with the tools.
+    expect(first).toContain('21: const filler_21 = 21;');
+    expect(first).not.toContain('22: const filler_22');
+    expect(first).toContain('Changed-file source is partial');
+    // A related line the model was never shown is not supplied source.
+    create.mockResolvedValueOnce(final(finding([{ id: removed!.id }, { path: 'caller.ts', side: 'context', lineNumber: 1, text: 'RELATED_BODY_MARKER' }])));
+    await expect(new ClaudeProvider('fixture').analyzeCode(diff, [], context, { investigation: options().value, verifyFindings: false }))
+      .rejects.toMatchObject({ validationCode: 'reference-not-supplied' });
+    // Without tools the same file is supplied up front, as before.
+    create.mockResolvedValueOnce(final());
+    await new ClaudeProvider('fixture').analyzeCode(diff, [], context, { verifyFindings: false });
+    expect(JSON.stringify(create.mock.calls.at(-1)![0].messages[0])).toContain('RELATED_BODY_MARKER');
+  });
   it('replays saved turns and tool results after an explicit rate rejection without repeating completed work', async () => {
     const o = options(); create.mockResolvedValueOnce(tool()).mockRejectedValueOnce({ status: 429 });
     const provider = new ClaudeProvider('fixture');

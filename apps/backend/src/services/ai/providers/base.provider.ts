@@ -4,7 +4,7 @@ import {
   FINDING_CATEGORIES,
   FINDING_SEVERITIES,
 } from '../finding-taxonomy';
-import { type ReviewContext, type SuppliedSource, formatContextForPrompt } from '../context-prompt';
+import { type ReviewContext, type SuppliedSource, formatContextForPrompt, onRequestContext } from '../context-prompt';
 import {
   type TestGapInput,
   type TestGapScenario,
@@ -114,8 +114,10 @@ export abstract class BaseAiProvider {
   }
 
   /** Optional missed-defect search, then a separate check of the combined candidates. */
-  protected async verifiedReviewResponse(provider: string, raw: unknown, diff: string, context: ReviewContext | undefined,
+  protected async verifiedReviewResponse(provider: string, raw: unknown, diff: string, suppliedContext: ReviewContext | undefined,
     request: PreparedReviewRequest, options?: AnalyzeOptions, extraSources: SuppliedSource[] = []): Promise<AiSuggestion[]> {
+    // Validate against what the prompt actually showed, so an unread related file is never citable.
+    const context = this.reviewContext(suppliedContext, diff, options);
     request.signal?.throwIfAborted();
     let findings = this.reviewResponse(raw, diff, context, request.maxContextChars);
     if (request.checkAdditionalFindings) {
@@ -267,7 +269,13 @@ export abstract class BaseAiProvider {
 
   /** Keep mandatory rules/diff complete. Fit optional context before dispatch,
    * then validate citations against that exact selection, locally per request. */
-  protected prepareReview(provider: string, diff: string, rules: string[] = [], context?: ReviewContext, options?: AnalyzeOptions, reservedBytes = 0): PreparedReviewRequest {
+  /** With read-only tools the model reads related files on demand; without them they are supplied up front. */
+  protected reviewContext(context: ReviewContext | undefined, diff: string, options?: AnalyzeOptions): ReviewContext | undefined {
+    return options?.investigation ? onRequestContext(context, diff) : context;
+  }
+
+  protected prepareReview(provider: string, diff: string, rules: string[] = [], suppliedContext?: ReviewContext, options?: AnalyzeOptions, reservedBytes = 0): PreparedReviewRequest {
+    const context = this.reviewContext(suppliedContext, diff, options);
     const verifyFindings = options?.verifyFindings ?? findingVerificationEnabled();
     const checkAdditionalFindings = options?.checkAdditionalFindings ?? additionalReviewEnabled();
     const systemPrompt = this.getSystemPrompt(rules, verifyFindings) + (options?.reviewGuidance ? '\nFILE-SPECIFIC INVESTIGATION GUIDANCE:\n' + options.reviewGuidance : '')
