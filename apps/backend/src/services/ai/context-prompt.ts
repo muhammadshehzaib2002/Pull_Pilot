@@ -14,7 +14,7 @@
  */
 
 import type { ContextDiscovery } from '../context-discovery-types';
-import { contextIdentifiers, selectRelatedSections } from './context-sections';
+import { contextIdentifiers, distinctiveIdentifiers, selectRelatedSections, sharesName } from './context-sections';
 
 /** One file selected as context, with the content already decrypted. */
 export interface ContextFile {
@@ -87,35 +87,48 @@ export interface SuppliedSource { path: string; startLine: number; content: stri
 export function contextPromptBundle(context: ReviewContext | undefined, maxChars: number, diff?: string): { text: string; sources: SuppliedSource[] } {
   if (!context) return { text: '', sources: [] };
 
-  const header = buildHeader(context);
+  const changedLines = diff?.split('\n').filter(line => /^[+-]/.test(line) && !/^(---|\+\+\+) /.test(line))
+    .map(line => line.slice(1)).join('\n');
+  // With the changed lines known, show a prose file (README, changelog, guide) only when one of their
+  // code-shaped names appears in it. Unrelated prose was the largest part of the supplied context on the
+  // AACR comparison. Code files always stay: a caller can matter without naming a changed line.
+  const names = changedLines ? distinctiveIdentifiers(changedLines.slice(0, 100_000)) : new Set<string>();
+  const shown = changedLines ? context.files.filter(file => !isProse(file.path) || sharesName(file, names)) : context.files;
+  const unshown = context.files.filter(file => !shown.includes(file)).map(file => file.path);
+
+  const header = buildHeader(context, shown.length, unshown);
   const budget = maxChars - header.length - FOOTER.length;
   if (budget <= 0) return { text: '', sources: [] };
 
-  const changedLines = diff?.split('\n').filter(line => /^[+-]/.test(line) && !/^(---|\+\+\+) /.test(line))
-    .map(line => line.slice(1)).join('\n');
   const focus = contextIdentifiers((changedLines || context.changedSource?.map(file => file.content).join('\n') || '').slice(0, 100_000));
 
   // Reserve nearby callers/contracts, then reuse their unused share for source.
-  const reservedRelated = buildBody(context.files, Math.floor(budget * 2 / 3), focus);
+  const reservedRelated = buildBody(shown, Math.floor(budget * 2 / 3), focus);
   const changed = buildChangedSource(context, Math.min(20000, budget - reservedRelated.text.length));
-  const related = buildBody(context.files, budget - changed.text.length, focus);
+  const related = buildBody(shown, budget - changed.text.length, focus);
   const body = changed.text + related.text;
 
   return { text: `${header}${body}${FOOTER}`, sources: [...changed.sources, ...related.sources] };
 }
 
+/** Documentation and other prose, as opposed to code and configuration. */
+const isProse = (path: string) => /\.(md|mdx|markdown|txt|rst|adoc)$/i.test(path)
+  || /(^|\/)(LICENSE|LICENCE|NOTICE|AUTHORS|CHANGELOG|CHANGES|CONTRIBUTORS)$/i.test(path);
+
 /** Marks the end of context so the diff cannot be mistaken for it. */
 const FOOTER = '\n--- END SURROUNDING REPOSITORY CONTEXT ---\n\n';
 
 /** What is being supplied, and what was left out. */
-function buildHeader(context: ReviewContext): string {
+function buildHeader(context: ReviewContext, shownCount = context.files.length, unshown: string[] = []): string {
   const parts: string[] = [
     '',
     '--- SURROUNDING REPOSITORY CONTEXT ---',
-    `The following ${context.files.length} file(s) relate to the changed code and are supplied so you can reason about the diff.`,
+    `The following ${shownCount} file(s) relate to the changed code and are supplied so you can reason about the diff.`,
   ];
 
   const caveats: string[] = [];
+  if (unshown.length) caveats.push(`${unshown.length} documentation file(s) are not shown because no changed code name appears in them: ` +
+    unshown.slice(0, 6).join(', ') + (unshown.length > 6 ? ', ...' : '') + '.');
   if (context.treeTruncated) {
     caveats.push('The repository file listing was incomplete, so this context may miss relevant files.');
   }

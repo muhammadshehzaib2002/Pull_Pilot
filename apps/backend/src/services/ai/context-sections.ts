@@ -7,6 +7,7 @@ interface Range { start: number; end: number }
 const cache = new WeakMap<SourceFile, Parsed>();
 const OMITTED = '... [truncated to fit context budget; omitted lines are not supplied]\n';
 const MAX_SECTIONS = 4096;
+const UNRELATED_HEAD_CHARS = 2000;
 
 /** Lexical relevance only. Comments/strings cannot nominate symbols, and a
  * matching identifier does not establish a call relationship or correctness. */
@@ -21,6 +22,42 @@ export function contextIdentifiers(source: string): Set<string> {
     }
   }
   return result;
+}
+
+/** Code-shaped names: case humps, an inner underscore, letters with digits, or a very long name.
+ * Plain words such as "status" or "configuration" appear in unrelated prose and code alike. */
+const distinctive = (name: string) => /[a-z][A-Z]/.test(name) || /[A-Za-z0-9]_[A-Za-z0-9]/.test(name)
+  || (name.length >= 7 && /[0-9]/.test(name)) || name.length >= 16;
+
+/** The changed lines' code-shaped identifiers, lowercased. Comments and strings cannot nominate them. */
+export function distinctiveIdentifiers(source: string): Set<string> {
+  const result = new Set<string>();
+  const scanner = ts.createScanner(ts.ScriptTarget.Latest, true, ts.LanguageVariant.Standard, source);
+  for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFileToken; token = scanner.scan()) {
+    if (token !== ts.SyntaxKind.Identifier) continue;
+    const name = scanner.getTokenText();
+    if (name.length <= 100 && distinctive(name)) result.add(name.toLowerCase());
+    if (result.size >= 512) break;
+  }
+  return result;
+}
+
+const fileNames = new WeakMap<SourceFile, { content: string; names: Set<string> }>();
+/** True when one of `names` appears as an identifier in the file. Lexical only: it shows a
+ * possible relationship to the change, not a call, and it never executes repository code. */
+export function sharesName(file: SourceFile, names: ReadonlySet<string>): boolean {
+  let cached = fileNames.get(file);
+  if (cached?.content !== file.content) {
+    const found = new Set<string>();
+    const scanner = ts.createScanner(ts.ScriptTarget.Latest, true, ts.LanguageVariant.Standard, file.content);
+    for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFileToken; token = scanner.scan()) {
+      if (token === ts.SyntaxKind.Identifier) found.add(scanner.getTokenText().toLowerCase());
+    }
+    cached = { content: file.content, names: found };
+    fileNames.set(file, cached);
+  }
+  for (const name of names) if (cached.names.has(name)) return true;
+  return false;
 }
 
 function parse(file: SourceFile): Parsed {
@@ -89,6 +126,8 @@ function merge(ranges: Range[]): Range[] {
  * windows if a declaration is too large. Every emitted line keeps its original
  * coordinate. No parsing, selection or cache operation executes repository code. */
 export function selectRelatedSections(file: SourceFile, focus: ReadonlySet<string>, budget: number) {
+  // A file that uses none of the changed names gets a short head (imports, declarations), not a full share.
+  if (focus.size && !sharesName(file, focus)) budget = Math.min(budget, UNRELATED_HEAD_CHARS);
   const { lines, sections } = parse(file);
   const render = (ranges: Range[]) => {
     let next = 0, text = '';
@@ -130,6 +169,13 @@ export function selectRelatedSections(file: SourceFile, focus: ReadonlySet<strin
         windows++;
       }
     }
+  }
+  // Languages without parsed sections (Python, C#, PHP, Go, ...): complete-line windows around
+  // the lines that use changed names, most matches first, instead of the start of the file.
+  if (!selected.length && !sections.length && focus.size) {
+    const hits = lines.map((line, index) => ({ index, score: overlap(contextIdentifiers(line)) }))
+      .filter(hit => hit.score > 0).sort((a, b) => b.score - a.score || a.index - b.index).slice(0, 16);
+    for (const hit of hits) add({ start: Math.max(0, hit.index - 4), end: Math.min(lines.length - 1, hit.index + 6) });
   }
   // Fall back to source order if no relevant section fits. Whole lines only:
   // partial physical lines must never become apparently valid citations.

@@ -98,6 +98,46 @@ describe('related source section selection', () => {
     }
   });
 
+  it('leaves out documentation that names no changed code, and keeps documentation and code that do', () => {
+    const diff = 'diff --git a/pay.py b/pay.py\n--- a/pay.py\n+++ b/pay.py\n@@ -1 +1 @@\n-total = 0\n+total = compute_refund_total(order)';
+    const context: ReviewContext = { files: [
+      { path: 'README.md', content: 'Configuration and status of the project.', reasons: ['frozen'], hops: 1 },
+      { path: 'docs/refunds.md', content: 'Call compute_refund_total(order) once per order.', reasons: ['frozen'], hops: 1 },
+      { path: 'caller.py', content: 'register(payment_handler)', reasons: ['caller'], hops: 1 },
+    ], droppedPaths: [], treeTruncated: false, incomplete: false };
+    const bundle = contextPromptBundle(context, 20000, diff);
+    expect(bundle.text).not.toContain('FILE: README.md');
+    expect(bundle.text).toContain('1 documentation file(s) are not shown because no changed code name appears in them: README.md.');
+    expect(bundle.text).toContain('FILE: docs/refunds.md');
+    // Code stays even when it names no changed line: a caller can still matter.
+    expect(bundle.text).toContain('FILE: caller.py');
+    expect(bundle.sources.map(source => source.path).sort()).toEqual(['caller.py', 'docs/refunds.md']);
+    // Without a diff nothing is left out, as before.
+    expect(contextPromptBundle(context, 20000).text).toContain('FILE: README.md');
+  });
+
+  it('gives a file that uses no changed name only a short head', () => {
+    const file = { path: 'util.py', content: Array.from({ length: 400 }, (_, i) => `def helper_${i}(): return ${i}`).join('\n') };
+    const unrelated = selectRelatedSections(file, contextIdentifiers('compute_refund_total(order)'), 20000);
+    expect(unrelated.text.length).toBeLessThanOrEqual(2000);
+    expect(unrelated.text).toContain('1: def helper_0(): return 0');
+    expect(unrelated.text).toContain('truncated to fit context budget');
+    expect(selectRelatedSections(file, new Set(), 20000).text.length).toBeGreaterThan(2000);
+  });
+
+  it('selects windows around the changed names in languages without parsed sections', () => {
+    const lines = Array.from({ length: 300 }, (_, i) => `    other_${i} = ${i}`);
+    lines[200] = '    total = compute_refund_total(order)';
+    const file = { path: 'service.py', content: lines.join('\n') };
+    const result = selectRelatedSections(file, contextIdentifiers('compute_refund_total(order)'), 1200);
+    expect(result.text).toContain('201:     total = compute_refund_total(order)');
+    expect(result.text).not.toContain('1:     other_0 = 0');
+    expect(result.text).toContain('lines 1-196 omitted');
+    for (const excerpt of result.excerpts) {
+      expect(excerpt.content.split('\n')).toEqual(file.content.split('\n').slice(excerpt.startLine - 1, excerpt.startLine - 1 + excerpt.content.split('\n').length));
+    }
+  });
+
   it('keeps Git line coordinates when source contains Unicode line separators', () => {
     const file = { path: 'types.ts', content: '// first\u2028// second\n'.repeat(100) +
       '/** Source position. */\nexport type Mapper = (index: number) => void;' };
