@@ -11,6 +11,7 @@ const path = require('node:path');
 const { read, sha, writeJson, cliArgs } = require('../pr-scale/common.cjs');
 
 const SPLIT_SALT = 'security-fixes-split-v1';
+const UPSTREAM = { name: 'security-fixes-v1', source: 'OSV advisory archives (GHSA and CVE records with one GitHub fix commit)', pairs: 'benchmarks/security-fixes/pairs.v1.json' };
 
 function makeSet(manifest) {
   const split = new Map();
@@ -37,8 +38,8 @@ function makeSet(manifest) {
     realBugs.push({ id: `${bug.id}:r0`, caseId: bug.id, members: refs.map((_, i) => `r${i}`) });
     controls.push({ caseId: control.id, language: p.group, split: split.get(p.id) });
   }
-  const dataset = { schemaVersion: 1, name: 'security-fixes-v1', instances };
-  const lockData = { schemaVersion: 1, dataset: 'security-fixes-v1', comparisonRecipe: 'direct-range-security-fix', split: 'public-advisory-reverse-fix-pairs',
+  const dataset = { schemaVersion: 1, name: 'security-fixes-v1', upstream: UPSTREAM, instances };
+  const lockData = { schemaVersion: 1, dataset: 'security-fixes-v1', upstream: UPSTREAM, comparisonRecipe: 'direct-range-security-fix', split: 'public-advisory-reverse-fix-pairs',
     target: cases.length, complete: true, cases, groundTruth: 'ADVISORY_FIX_HUNKS_HELD_SEPARATELY',
     labelPolicy: 'Bug case: the fix reversed (source files only). Control: the fix applied. Answer key held outside model inputs.' };
   const lock = { ...lockData, datasetSha256: sha(lockData) };

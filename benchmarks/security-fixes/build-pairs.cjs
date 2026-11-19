@@ -106,7 +106,8 @@ function sourceOnlyFix(directory, parent, fixSha, sources, allChanges) {
   try {
     run(['read-tree', parent]);
     for (const c of sources) {
-      if (c.status === 'D') run(['update-index', '--force-remove', '--', c.path]);
+      // --force-remove needs a work tree; --index-info with mode 0 removes the entry in a bare repository.
+      if (c.status === 'D') run(['update-index', '--index-info'], `0 ${'0'.repeat(40)}\t${c.path}\n`);
       else run(['update-index', '--add', '--cacheinfo', `${c.newMode},${c.newSha},${c.path}`]);
     }
     const tree = run(['write-tree']);

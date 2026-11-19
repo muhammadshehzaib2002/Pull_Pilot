@@ -1,0 +1,5628 @@
+{
+ "schemaVersion": 1,
+ "builtOn": "2026-11-20",
+ "salt": "security-fixes-v1",
+ "perLanguage": 8,
+ "osvArchivesSha256": {
+  "crates.io.zip": "17841c7c2062765e340bfc568a34ae3b6932f1cb4e1800eb5b2692b266bce72a",
+  "GIT.zip": "0e83d32f776ac41a5f6ef7d634a91edaca468c86d97e5a985ce35453ab4b1ac2",
+  "Go.zip": "b0fb559ee922780f034697ab7726f2fbc6e7d9cefb7163acaf439465594dcec8",
+  "Maven.zip": "7d1de941df54d3240344863f9ef49697c57777ff68a862bb4ef5878e09718a9d",
+  "npm.zip": "01327b3166bdb9ef100365079a000273d6f3d89c1beed7380c223afbcd9941e7",
+  "NuGet.zip": "d2333a5497935f0c1f713d45d911d95a1f10fd95ad7684e946bf8cdaba732b00",
+  "Packagist.zip": "6f478824464148eb2ea94989a6fe0a2af0448c4daf692a2939d7f826a9646c85",
+  "PyPI.zip": "0f7ee40e190e551d9e6cc54a3ae2d10fa8824eeb0c02ccfe4bb794ec20a7902e",
+  "RubyGems.zip": "1e4eff534f5f1eb6371f94a7cdfd4aa296e7cfe8a441d4343126f5e7559daf9e"
+ },
+ "candidatesSha256": "e1ccd43185938ca29b76f0e8db95ee1494586415379483c542b477088762b855",
+ "candidates": 18173,
+ "attempts": [
+  {
+   "id": "GHSA-2qrf-pqgx-qh9v",
+   "repo": "twisted/twisted",
+   "ecosystem": "PyPI",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-r39h-4c2p-3jxp",
+   "repo": "openclaw/openclaw",
+   "ecosystem": "npm",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-29645",
+   "repo": "OpenXiangShan/NEMU",
+   "ecosystem": "GIT",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-47879",
+   "repo": "spring-cloud/spring-cloud-gateway",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-8711",
+   "repo": "nginx/njs",
+   "ecosystem": "GIT",
+   "outcome": "NO_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-11822",
+   "repo": "sqlite/sqlite",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-7vhp-vf5g-r2fw",
+   "repo": "pnpm/pnpm",
+   "ecosystem": "npm",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-g39v-qrj6-jxrh",
+   "repo": "WWBN/AVideo",
+   "ecosystem": "Packagist",
+   "outcome": "GIT_FETCH_TIMEOUT"
+  },
+  {
+   "id": "CVE-2026-130717",
+   "repo": "nocodb/nocodb",
+   "ecosystem": "GIT",
+   "outcome": "NOT_SINGLE_PARENT"
+  },
+  {
+   "id": "CVE-2026-8507",
+   "repo": "dsully/perl-crypt-openssl-pkcs12",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-44900",
+   "repo": "oviva-ag/epa4all-client",
+   "ecosystem": "GIT",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-53964",
+   "repo": "adfinis/document-merge-service",
+   "ecosystem": "GIT",
+   "outcome": "NOT_SINGLE_PARENT"
+  },
+  {
+   "id": "GHSA-4w7w-66w2-5vf9",
+   "repo": "vitejs/vite",
+   "ecosystem": "npm",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-gjv8-xp57-g29c",
+   "repo": "facelessuser/soupsieve",
+   "ecosystem": "PyPI",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-0849",
+   "repo": "zephyrproject-rtos/zephyr",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-98f2-w9h9-7fp9",
+   "repo": "chainguard-dev/melange",
+   "ecosystem": "Go",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-68r5-9hpg-7qw9",
+   "repo": "OpenIdentityPlatform/OpenDJ",
+   "ecosystem": "Maven",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-p3jp-9v83-76w9",
+   "repo": "dotnet/runtime",
+   "ecosystem": "NuGet",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-95wr-3f2v-v2wh",
+   "repo": "craftcms/cms",
+   "ecosystem": "Packagist",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-43mp-35q3-x3fq",
+   "repo": "pypa/virtualenv",
+   "ecosystem": "PyPI",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-59303",
+   "repo": "spring-cloud/spring-cloud-stream",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-rjvx-x5h2-6px5",
+   "repo": "go-gitea/gitea",
+   "ecosystem": "Go",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-34714",
+   "repo": "vim/vim",
+   "ecosystem": "GIT",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-24797",
+   "repo": "neka-nat/cupoch",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-x667-r589-43m7",
+   "repo": "grokability/snipe-it",
+   "ecosystem": "Packagist",
+   "outcome": "LICENSE_UNAVAILABLE"
+  },
+  {
+   "id": "GHSA-9v7f-9g4p-ffgj",
+   "repo": "jpadilla/pyjwt",
+   "ecosystem": "PyPI",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-47174",
+   "repo": "vantern-org/site",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-116132",
+   "repo": "libwww-perl/http-body",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-110841",
+   "repo": "n8n-io/n8n",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-107735",
+   "repo": "sumatrapdfreader/sumatrapdf",
+   "ecosystem": "GIT",
+   "outcome": "SOURCE_LINES_OUT_OF_RANGE"
+  },
+  {
+   "id": "GHSA-6mcf-g667-w3qv",
+   "repo": "siyuan-note/siyuan",
+   "ecosystem": "Go",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-2wvg-62qm-gj33",
+   "repo": "pyload/pyload",
+   "ecosystem": "PyPI",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-qp49-qgx5-5m26",
+   "repo": "bcgit/bc-java",
+   "ecosystem": "Maven",
+   "outcome": "UNEXPECTED"
+  },
+  {
+   "id": "CVE-2026-34216",
+   "repo": "ctrlpanel-gg/panel",
+   "ecosystem": "GIT",
+   "outcome": "NOT_SINGLE_PARENT"
+  },
+  {
+   "id": "CVE-2026-25592",
+   "repo": "microsoft/semantic-kernel",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-0989",
+   "repo": "gnome/libxml2",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-93348",
+   "repo": "unslothai/unsloth",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-85649",
+   "repo": "chewkeanho/software-actualizer",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-49382",
+   "repo": "jetbrains/intellij-community",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-5592-p365-24xh",
+   "repo": "ImageMagick/ImageMagick",
+   "ecosystem": "NuGet",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-120634",
+   "repo": "leejo/cgi.pm",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-gh7p-78x6-jw6m",
+   "repo": "open-webui/open-webui",
+   "ecosystem": "PyPI",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-67334",
+   "repo": "better-auth/better-auth",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-104991",
+   "repo": "alanaktion/phproject",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-2jrp-274c-jhv3",
+   "repo": "pydantic/pydantic-ai",
+   "ecosystem": "PyPI",
+   "outcome": "SOURCE_LINES_OUT_OF_RANGE"
+  },
+  {
+   "id": "GHSA-386j-6m86-78f9",
+   "repo": "OpenIdentityPlatform/OpenAM",
+   "ecosystem": "Maven",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-gvvw-8j96-8g5r",
+   "repo": "microsoft/msquic",
+   "ecosystem": "NuGet",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-78vr-q6cf-c7p6",
+   "repo": "craftcms/commerce",
+   "ecosystem": "Packagist",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-38j7-23hf-9mhc",
+   "repo": "electerm/electerm",
+   "ecosystem": "npm",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-118659",
+   "repo": "capricorn86/happy-dom",
+   "ecosystem": "GIT",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-jxw3-mjmx-3pqm",
+   "repo": "langflow-ai/langflow",
+   "ecosystem": "PyPI",
+   "outcome": "UNEXPECTED"
+  },
+  {
+   "id": "GHSA-36p8-mvp6-cv38",
+   "repo": "cloudflare/workers-sdk",
+   "ecosystem": "npm",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-46419",
+   "repo": "yubico/java-webauthn-server",
+   "ecosystem": "GIT",
+   "outcome": "NOT_SINGLE_PARENT"
+  },
+  {
+   "id": "GHSA-8r35-5x5r-hv74",
+   "repo": "open-webui/open-webui",
+   "ecosystem": "PyPI",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-fhr3-xh3q-69w6",
+   "repo": "uutils/coreutils",
+   "ecosystem": "crates.io",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-v33r-r6h2-8wr7",
+   "repo": "kimai/kimai",
+   "ecosystem": "Packagist",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-g962-2j28-3cg9",
+   "repo": "OliveTin/OliveTin",
+   "ecosystem": "Go",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-54472",
+   "repo": "dell/csm",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-rrxg-g2pf-6hh4",
+   "repo": "esphome/device-builder",
+   "ecosystem": "PyPI",
+   "outcome": "UNSAFE_PATH"
+  },
+  {
+   "id": "GHSA-q5pp-gvjg-h7v4",
+   "repo": "microsoft/apm",
+   "ecosystem": "PyPI",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-8j3x-m868-cpw8",
+   "repo": "openbabel/openbabel",
+   "ecosystem": "PyPI",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-35454",
+   "repo": "coder/code-marketplace",
+   "ecosystem": "GIT",
+   "outcome": "NO_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-39199",
+   "repo": "snes9xgit/snes9x",
+   "ecosystem": "GIT",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-7gmj-h9xc-mcxc",
+   "repo": "nodemailer/mailparser",
+   "ecosystem": "npm",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-125715",
+   "repo": "Samsung/mTower",
+   "ecosystem": "GIT",
+   "outcome": "SOURCE_LINES_OUT_OF_RANGE"
+  },
+  {
+   "id": "CVE-2026-35492",
+   "repo": "kedro-org/kedro-plugins",
+   "ecosystem": "GIT",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2025-60012",
+   "repo": "apache/livy",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-82544",
+   "repo": "wger-project/wger",
+   "ecosystem": "GIT",
+   "outcome": "NOT_SINGLE_PARENT"
+  },
+  {
+   "id": "GHSA-qcr8-x557-7cp3",
+   "repo": "asymmetric-effort/specifyjs",
+   "ecosystem": "npm",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-j9jx-hp4c-ghhh",
+   "repo": "filebrowser/filebrowser",
+   "ecosystem": "Go",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-65007",
+   "repo": "getgrav/grav",
+   "ecosystem": "GIT",
+   "outcome": "NOT_SINGLE_PARENT"
+  },
+  {
+   "id": "CVE-2026-90937",
+   "repo": "froxlor/froxlor",
+   "ecosystem": "GIT",
+   "outcome": "NOT_SINGLE_PARENT"
+  },
+  {
+   "id": "GHSA-ffp7-56pq-64mr",
+   "repo": "SixLabors/ImageSharp",
+   "ecosystem": "NuGet",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-29052",
+   "repo": "humhub/calendar",
+   "ecosystem": "GIT",
+   "outcome": "NO_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-xr49-f4rh-qcjf",
+   "repo": "WWBN/AVideo",
+   "ecosystem": "Packagist",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-112374",
+   "repo": "fossbilling/fossbilling",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-77810",
+   "repo": "awslabs/aws-athena-query-federation",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-49328",
+   "repo": "apache/fesod",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "OSV-2026-653",
+   "repo": "AcademySoftwareFoundation/openexr",
+   "ecosystem": "GIT",
+   "outcome": "NO_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-58176",
+   "repo": "dromara/RuoYi-Vue-Plus",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-48589",
+   "repo": "apache/shiro",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-69f9-5gxw-wvc2",
+   "repo": "aio-libs/aiohttp",
+   "ecosystem": "PyPI",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-qmpg-8xg6-ph5q",
+   "repo": "basecamp/trix",
+   "ecosystem": "RubyGems",
+   "outcome": "NOT_SINGLE_PARENT"
+  },
+  {
+   "id": "GHSA-9m4w-fmjw-fvjq",
+   "repo": "TryGhost/Ghost",
+   "ecosystem": "npm",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2025-59464",
+   "repo": "nodejs/node",
+   "ecosystem": "GIT",
+   "outcome": "LICENSE_UNAVAILABLE"
+  },
+  {
+   "id": "GHSA-m27g-v28p-f9fx",
+   "repo": "omniauth/omniauth",
+   "ecosystem": "RubyGems",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-82037",
+   "repo": "bludit/bludit",
+   "ecosystem": "GIT",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-jm78-9fvv-mhgr",
+   "repo": "gitpython-developers/GitPython",
+   "ecosystem": "PyPI",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-121416",
+   "repo": "surrealdb/surrealdb",
+   "ecosystem": "GIT",
+   "outcome": "TOO_MANY_SOURCE_FILES"
+  },
+  {
+   "id": "CVE-2026-71881",
+   "repo": "gbif/ipt",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2025-61781",
+   "repo": "opencti-platform/opencti",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-wr4h-v87w-p3r7",
+   "repo": "h3js/h3",
+   "ecosystem": "npm",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-35152",
+   "repo": "apache/fineract",
+   "ecosystem": "GIT",
+   "outcome": "NO_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-8hm4-r66f-29wr",
+   "repo": "alextselegidis/easyappointments",
+   "ecosystem": "Packagist",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-59284",
+   "repo": "spring-cloud/spring-cloud-commons",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-35053",
+   "repo": "oneuptime/oneuptime",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-65834",
+   "repo": "projectcapsule/capsule",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-3gmf-p6r4-q8m6",
+   "repo": "apache/wicket",
+   "ecosystem": "Maven",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-6p96-cfg5-4vhp",
+   "repo": "koel/koel",
+   "ecosystem": "Packagist",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-m2cq-xjgm-f668",
+   "repo": "actualbudget/actual",
+   "ecosystem": "npm",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-97635",
+   "repo": "agent0ai/agent-zero",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-133167",
+   "repo": "DCMTK/dcmtk",
+   "ecosystem": "GIT",
+   "outcome": "LICENSE_UNAVAILABLE"
+  },
+  {
+   "id": "GHSA-mh32-jxcr-mh9f",
+   "repo": "withastro/astro",
+   "ecosystem": "npm",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "EEF-CVE-2026-42788",
+   "repo": "mtrudel/bandit",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-2352",
+   "repo": "futtta/autoptimize",
+   "ecosystem": "GIT",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-123837",
+   "repo": "jetbrains/intellij-community",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2025-71379",
+   "repo": "vllm-project/vllm",
+   "ecosystem": "GIT",
+   "outcome": "LANGUAGE_QUOTA_FULL"
+  },
+  {
+   "id": "CVE-2026-96609",
+   "repo": "robur-coop/albatross",
+   "ecosystem": "GIT",
+   "outcome": "NO_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-42047",
+   "repo": "inngest/inngest-js",
+   "ecosystem": "GIT",
+   "outcome": "NO_SOURCE_CHANGE"
+  },
+  {
+   "id": "CVE-2026-48824",
+   "repo": "axllent/mailpit",
+   "ecosystem": "GIT",
+   "outcome": "NOT_SINGLE_PARENT"
+  },
+  {
+   "id": "GHSA-44f4-gvwj-6qg3",
+   "repo": "spring-projects/spring-ai",
+   "ecosystem": "Maven",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-19773",
+   "repo": "warmcat/libwebsockets",
+   "ecosystem": "GIT",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2026-48046",
+   "repo": "truelockmc/streambert",
+   "ecosystem": "GIT",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-464h-4j8h-q5mf",
+   "repo": "mganss/HtmlSanitizer",
+   "ecosystem": "NuGet",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "CVE-2025-60492",
+   "repo": "gpac/gpac",
+   "ecosystem": "GIT",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-5r23-prx4-mqg3",
+   "repo": "cilium/cilium",
+   "ecosystem": "Go",
+   "outcome": "LANGUAGE_QUOTA_FULL"
+  },
+  {
+   "id": "GHSA-f27p-pw2p-9pr4",
+   "repo": "go-vikunja/vikunja",
+   "ecosystem": "Go",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-h5m9-42h9-vcq6",
+   "repo": "doorkeeper-gem/doorkeeper",
+   "ecosystem": "RubyGems",
+   "outcome": "LICENSE_UNAVAILABLE"
+  },
+  {
+   "id": "GHSA-fjf4-6f34-w64q",
+   "repo": "keycloak/keycloak",
+   "ecosystem": "Maven",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-xghw-p77p-3r7x",
+   "repo": "hyperledger/fabric-ca",
+   "ecosystem": "Go",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-mcv8-8m8x-48pg",
+   "repo": "gohugoio/hugo",
+   "ecosystem": "Go",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-48m6-486p-9j8p",
+   "repo": "nimiq/core-rs-albatross",
+   "ecosystem": "crates.io",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-6xvf-9742-48w2",
+   "repo": "kubev2v/migration-planner",
+   "ecosystem": "Go",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-phqm-jgc3-qf8g",
+   "repo": "cloudnativelabs/kube-router",
+   "ecosystem": "Go",
+   "outcome": "TOO_MANY_SOURCE_FILES"
+  },
+  {
+   "id": "GHSA-298f-872v-2rcx",
+   "repo": "oras-project/oras",
+   "ecosystem": "Go",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-rcgg-9c38-7xpx",
+   "repo": "open-telemetry/opentelemetry-java",
+   "ecosystem": "Maven",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-62f5-cp2p-vq95",
+   "repo": "Hmbown/CodeWhale",
+   "ecosystem": "crates.io",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-2jc5-xhx8-qj6h",
+   "repo": "fluent-plugins-nursery/fluent-plugin-opentelemetry",
+   "ecosystem": "RubyGems",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-429q-fhh4-r6hj",
+   "repo": "solana-foundation/anchor",
+   "ecosystem": "crates.io",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-2vh6-hw4j-32ww",
+   "repo": "GitoxideLabs/gitoxide",
+   "ecosystem": "crates.io",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-cjcg-cxmh-9wcr",
+   "repo": "praxis-proxy/praxis",
+   "ecosystem": "crates.io",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-2w2h-gwwj-fh3q",
+   "repo": "jenkinsci/workflow-cps-plugin",
+   "ecosystem": "Maven",
+   "outcome": "LICENSE_UNAVAILABLE"
+  },
+  {
+   "id": "GHSA-9wfm-jcj8-jfv9",
+   "repo": "Eugeny/russh",
+   "ecosystem": "crates.io",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-xv9w-7v6q-hpjh",
+   "repo": "fluent/fluent-plugin-s3",
+   "ecosystem": "RubyGems",
+   "outcome": "LICENSE_UNAVAILABLE"
+  },
+  {
+   "id": "GHSA-9pwq-gcrx-wghh",
+   "repo": "anthropics/buffa",
+   "ecosystem": "crates.io",
+   "outcome": "TOO_MANY_SOURCE_FILES"
+  },
+  {
+   "id": "GHSA-253q-9q78-63x4",
+   "repo": "jmlepisto/clatter",
+   "ecosystem": "crates.io",
+   "outcome": "TOO_MANY_SOURCE_FILES"
+  },
+  {
+   "id": "GHSA-6gw6-rv2g-25mg",
+   "repo": "microsoft/kiota",
+   "ecosystem": "NuGet",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-c3fc-8qff-9hwx",
+   "repo": "bcgit/bc-java",
+   "ecosystem": "Maven",
+   "outcome": "SOURCE_LINES_OUT_OF_RANGE"
+  },
+  {
+   "id": "GHSA-c8jx-96c9-8xrp",
+   "repo": "surrealdb/surrealdb",
+   "ecosystem": "crates.io",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-xq73-fvmr-jvmm",
+   "repo": "OpenIdentityPlatform/OpenAM",
+   "ecosystem": "Maven",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-rgqc-3x5p-6gwg",
+   "repo": "rust-postgres/rust-postgres",
+   "ecosystem": "crates.io",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-qmcv-hh7c-3m56",
+   "repo": "h2oai/h2o-3",
+   "ecosystem": "Maven",
+   "outcome": "UNEXPECTED"
+  },
+  {
+   "id": "GHSA-7683-3w9x-ch42",
+   "repo": "modelcontextprotocol/ruby-sdk",
+   "ecosystem": "RubyGems",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-9284-fjc3-fmmj",
+   "repo": "sakaiproject/sakai",
+   "ecosystem": "Maven",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-26vp-8gxg-v4pg",
+   "repo": "xwiki/xwiki-rendering",
+   "ecosystem": "Maven",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-5458-7hh9-v7p4",
+   "repo": "pf4j/pf4j",
+   "ecosystem": "Maven",
+   "outcome": "UNEXPECTED"
+  },
+  {
+   "id": "GHSA-h6w7-qmcm-q6xr",
+   "repo": "rabbitmq/rabbitmq-java-client",
+   "ecosystem": "Maven",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-27h3-crw2-q36w",
+   "repo": "apache/skywalking",
+   "ecosystem": "Maven",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-762r-27w2-q22j",
+   "repo": "avo-hq/avo",
+   "ecosystem": "RubyGems",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-cpgf-5mjf-73p7",
+   "repo": "rails/rails-html-sanitizer",
+   "ecosystem": "RubyGems",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-4mrv-5p47-p938",
+   "repo": "msgpack/msgpack-ruby",
+   "ecosystem": "RubyGems",
+   "outcome": "LANGUAGE_QUOTA_FULL"
+  },
+  {
+   "id": "GHSA-pv9c-9mfh-hvxq",
+   "repo": "icalendar/icalendar",
+   "ecosystem": "RubyGems",
+   "outcome": "NOT_SINGLE_PARENT"
+  },
+  {
+   "id": "GHSA-hfcp-477w-3wjw",
+   "repo": "logicminds/rubyipmi",
+   "ecosystem": "RubyGems",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-97jw-64cj-jc58",
+   "repo": "ViewComponent/view_component",
+   "ecosystem": "RubyGems",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-8gmh-2hhj-2hv9",
+   "repo": "sporkmonger/addressable",
+   "ecosystem": "RubyGems",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-xhw7-j96h-c3g5",
+   "repo": "YAFNET/YAFNET",
+   "ecosystem": "NuGet",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-jcff-cj73-4w4f",
+   "repo": "flavorjones/loofah",
+   "ecosystem": "RubyGems",
+   "outcome": "LICENSE_UNAVAILABLE"
+  },
+  {
+   "id": "GHSA-fwj4-6wgp-mpxm",
+   "repo": "Katello/katello",
+   "ecosystem": "RubyGems",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-4fqr-96q8-xrfx",
+   "repo": "sparklemotion/sqlite3-ruby",
+   "ecosystem": "RubyGems",
+   "outcome": "LANGUAGE_QUOTA_FULL"
+  },
+  {
+   "id": "GHSA-hr73-3gpv-hh6q",
+   "repo": "SteeltoeOSS/Steeltoe",
+   "ecosystem": "NuGet",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-4625-4j76-fww9",
+   "repo": "open-telemetry/opentelemetry-dotnet",
+   "ecosystem": "NuGet",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-pxcc-8665-phx8",
+   "repo": "lsegal/yard",
+   "ecosystem": "RubyGems",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-pp92-crg2-gfv9",
+   "repo": "ruby-oauth/oauth2",
+   "ecosystem": "RubyGems",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-w5xj-99cg-rccm",
+   "repo": "decidim/decidim",
+   "ecosystem": "RubyGems",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-2xmw-f8j8-wfxc",
+   "repo": "ddnexus/pagy",
+   "ecosystem": "RubyGems",
+   "outcome": "MIXED_LANGUAGES"
+  },
+  {
+   "id": "GHSA-5rpf-x9jg-8j5p",
+   "repo": "scriban/scriban",
+   "ecosystem": "NuGet",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-q939-rpr3-3284",
+   "repo": "sshnet/SSH.NET",
+   "ecosystem": "NuGet",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-6c8g-7p36-r338",
+   "repo": "adamhathcock/sharpcompress",
+   "ecosystem": "NuGet",
+   "outcome": "BUILT"
+  },
+  {
+   "id": "GHSA-jp94-3292-c3xv",
+   "repo": "heartcombo/devise",
+   "ecosystem": "RubyGems",
+   "outcome": "LICENSE_UNAVAILABLE"
+  },
+  {
+   "id": "GHSA-ghhp-3qvg-889p",
+   "repo": "faye/websocket-driver-ruby",
+   "ecosystem": "RubyGems",
+   "outcome": "SOURCE_LINES_OUT_OF_RANGE"
+  },
+  {
+   "id": "GHSA-2w9f-fxwj-w2qf",
+   "repo": "rails/rails",
+   "ecosystem": "RubyGems",
+   "outcome": "LICENSE_UNAVAILABLE"
+  },
+  {
+   "id": "GHSA-7pwq-q9jf-539h",
+   "repo": "elct9620/kobako",
+   "ecosystem": "RubyGems",
+   "outcome": "NON_SOURCE_CHANGE"
+  },
+  {
+   "id": "GHSA-8fq9-273g-6mrg",
+   "repo": "avo-hq/avo",
+   "ecosystem": "RubyGems",
+   "outcome": "BUILT"
+  }
+ ],
+ "pairs": [
+  {
+   "id": "GHSA-r39h-4c2p-3jxp",
+   "repo": "openclaw/openclaw",
+   "ecosystem": "npm",
+   "published": "2026-05-05T18:43:44Z",
+   "cwes": [
+    "CWE-94"
+   ],
+   "severity": "HIGH",
+   "fixSha": "993781e6e6eaf50f033cfc3e3bf4f47059740707",
+   "parent": "15ff8619d128a85ba4fd98a7f6b9c2de47c48da0",
+   "fixed": "8664eda3f3a96f246ba6d82a126c0ae2d0849bc0",
+   "synthetic": true,
+   "group": "JS/TS",
+   "sourceFiles": 1,
+   "sourceLines": 5,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "src/plugins/setup-registry.ts",
+     "start_line": 198,
+     "end_line": 201
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-r39h-4c2p-3jxp@bug",
+     "baseSha": "8664eda3f3a96f246ba6d82a126c0ae2d0849bc0",
+     "headSha": "15ff8619d128a85ba4fd98a7f6b9c2de47c48da0",
+     "snapshotSha256": "2c701ac1b5c4723a336a2ac9dbcb63ef5fbafa707bb0a7eead36f0ad79f6dcd0"
+    },
+    {
+     "id": "GHSA-r39h-4c2p-3jxp@fixed",
+     "baseSha": "15ff8619d128a85ba4fd98a7f6b9c2de47c48da0",
+     "headSha": "8664eda3f3a96f246ba6d82a126c0ae2d0849bc0",
+     "snapshotSha256": "750995dcf1d87b17cac3b65b6ccf0194a7799b4696e431b1b4d127adc0b399ed"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-29645",
+   "repo": "OpenXiangShan/NEMU",
+   "ecosystem": "GIT",
+   "published": "2026-04-20T00:00:00Z",
+   "cwes": [],
+   "severity": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+   "fixSha": "481de637d5fc5838356caee80a79e56a33754039",
+   "parent": "304d1da6a1bae861be9dbf2f6a299cf1c47f383d",
+   "fixed": "481de637d5fc5838356caee80a79e56a33754039",
+   "synthetic": false,
+   "group": "C/C++",
+   "sourceFiles": 1,
+   "sourceLines": 30,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "src/isa/riscv64/instr/rvv/decode.h",
+     "start_line": 207,
+     "end_line": 207
+    },
+    {
+     "path": "src/isa/riscv64/instr/rvv/decode.h",
+     "start_line": 268,
+     "end_line": 268
+    },
+    {
+     "path": "src/isa/riscv64/instr/rvv/decode.h",
+     "start_line": 327,
+     "end_line": 327
+    },
+    {
+     "path": "src/isa/riscv64/instr/rvv/decode.h",
+     "start_line": 346,
+     "end_line": 347
+    },
+    {
+     "path": "src/isa/riscv64/instr/rvv/decode.h",
+     "start_line": 358,
+     "end_line": 359
+    },
+    {
+     "path": "src/isa/riscv64/instr/rvv/decode.h",
+     "start_line": 370,
+     "end_line": 371
+    },
+    {
+     "path": "src/isa/riscv64/instr/rvv/decode.h",
+     "start_line": 384,
+     "end_line": 384
+    },
+    {
+     "path": "src/isa/riscv64/instr/rvv/decode.h",
+     "start_line": 394,
+     "end_line": 401
+    },
+    {
+     "path": "src/isa/riscv64/instr/rvv/decode.h",
+     "start_line": 406,
+     "end_line": 406
+    },
+    {
+     "path": "src/isa/riscv64/instr/rvv/decode.h",
+     "start_line": 411,
+     "end_line": 419
+    },
+    {
+     "path": "src/isa/riscv64/instr/rvv/decode.h",
+     "start_line": 431,
+     "end_line": 432
+    }
+   ],
+   "cases": [
+    {
+     "id": "CVE-2026-29645@bug",
+     "baseSha": "481de637d5fc5838356caee80a79e56a33754039",
+     "headSha": "304d1da6a1bae861be9dbf2f6a299cf1c47f383d",
+     "snapshotSha256": "b7653ded9c6021007259dbc4d0c3af7571e77ec0227c124b5f1fd50e5353f357"
+    },
+    {
+     "id": "CVE-2026-29645@fixed",
+     "baseSha": "304d1da6a1bae861be9dbf2f6a299cf1c47f383d",
+     "headSha": "481de637d5fc5838356caee80a79e56a33754039",
+     "snapshotSha256": "c669c3530aa139fc6f9623d4d82281b6955a6b30098f0cc16f64f2c6e3dca8dd"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-44900",
+   "repo": "oviva-ag/epa4all-client",
+   "ecosystem": "GIT",
+   "published": "2026-05-26T21:04:53.961Z",
+   "cwes": [
+    "CWE-295"
+   ],
+   "severity": "CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+   "fixSha": "e13fa838c7b2c7e66f9abfffbe108a85f2f4d0c6",
+   "parent": "1394e13846e941bf90fbe33c7efa908c980c2955",
+   "fixed": "66e19f9ac254c82b7a2611d71b6d225d4f131cef",
+   "synthetic": true,
+   "group": "Java/Kotlin",
+   "sourceFiles": 2,
+   "sourceLines": 14,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "vau/vau-httpclient/src/main/java/com/oviva/telematik/vau/httpclient/internal/SignedPublicKeysTrustValidatorFactory.java",
+     "start_line": 4,
+     "end_line": 5
+    },
+    {
+     "path": "vau/vau-httpclient/src/main/java/com/oviva/telematik/vau/httpclient/internal/SignedPublicKeysTrustValidatorFactory.java",
+     "start_line": 21,
+     "end_line": 22
+    },
+    {
+     "path": "vau/vau-httpclient/src/main/java/com/oviva/telematik/vau/httpclient/internal/SignedPublicKeysTrustValidatorFactory.java",
+     "start_line": 23,
+     "end_line": 23
+    },
+    {
+     "path": "vau/vau-httpclient/src/main/java/com/oviva/telematik/vau/httpclient/internal/SignedPublicKeysTrustValidatorImpl.java",
+     "start_line": 5,
+     "end_line": 5
+    },
+    {
+     "path": "vau/vau-httpclient/src/main/java/com/oviva/telematik/vau/httpclient/internal/SignedPublicKeysTrustValidatorImpl.java",
+     "start_line": 7,
+     "end_line": 7
+    },
+    {
+     "path": "vau/vau-httpclient/src/main/java/com/oviva/telematik/vau/httpclient/internal/SignedPublicKeysTrustValidatorImpl.java",
+     "start_line": 23,
+     "end_line": 24
+    },
+    {
+     "path": "vau/vau-httpclient/src/main/java/com/oviva/telematik/vau/httpclient/internal/SignedPublicKeysTrustValidatorImpl.java",
+     "start_line": 26,
+     "end_line": 26
+    },
+    {
+     "path": "vau/vau-httpclient/src/main/java/com/oviva/telematik/vau/httpclient/internal/SignedPublicKeysTrustValidatorImpl.java",
+     "start_line": 45,
+     "end_line": 45
+    },
+    {
+     "path": "vau/vau-httpclient/src/main/java/com/oviva/telematik/vau/httpclient/internal/SignedPublicKeysTrustValidatorImpl.java",
+     "start_line": 56,
+     "end_line": 56
+    }
+   ],
+   "cases": [
+    {
+     "id": "CVE-2026-44900@bug",
+     "baseSha": "66e19f9ac254c82b7a2611d71b6d225d4f131cef",
+     "headSha": "1394e13846e941bf90fbe33c7efa908c980c2955",
+     "snapshotSha256": "a78e94040ca2c1f172f6208230d9c1ec525193dd5ffb3a41ac865dcbf521f342"
+    },
+    {
+     "id": "CVE-2026-44900@fixed",
+     "baseSha": "1394e13846e941bf90fbe33c7efa908c980c2955",
+     "headSha": "66e19f9ac254c82b7a2611d71b6d225d4f131cef",
+     "snapshotSha256": "854e225f13f4913bb3b499c3e96025dbeecbe965a7b393535aecbf688b27ed67"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-gjv8-xp57-g29c",
+   "repo": "facelessuser/soupsieve",
+   "ecosystem": "PyPI",
+   "published": "2026-09-17T20:32:58Z",
+   "cwes": [
+    "CWE-1333",
+    "CWE-400"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "ce44e4996e6632871c18cdd7a7fb641be8ef34ef",
+   "parent": "751c57b2c7e978e206b94b7dba17f8e2af392e19",
+   "fixed": "5ac029f2f452526550ac6c7f80ccaff933db61d9",
+   "synthetic": true,
+   "group": "Python",
+   "sourceFiles": 1,
+   "sourceLines": 2,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "soupsieve/css_parser.py",
+     "start_line": 123,
+     "end_line": 123
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-gjv8-xp57-g29c@bug",
+     "baseSha": "5ac029f2f452526550ac6c7f80ccaff933db61d9",
+     "headSha": "751c57b2c7e978e206b94b7dba17f8e2af392e19",
+     "snapshotSha256": "ca3b6ef1c734c615455364e58fdba69b0d122d684feff7d189534d59bf896540"
+    },
+    {
+     "id": "GHSA-gjv8-xp57-g29c@fixed",
+     "baseSha": "751c57b2c7e978e206b94b7dba17f8e2af392e19",
+     "headSha": "5ac029f2f452526550ac6c7f80ccaff933db61d9",
+     "snapshotSha256": "7711d34bfce52ba903faef802c38b3cac8dd810119e306494095c8ca7a6b81f5"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-98f2-w9h9-7fp9",
+   "repo": "chainguard-dev/melange",
+   "ecosystem": "Go",
+   "published": "2026-04-23T21:53:33Z",
+   "cwes": [
+    "CWE-22"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "5829ca45cfe14dfeb73ffb716992db3b1b7892ac",
+   "parent": "9311e39dd860c8e7b37dee4850a1edeed21d13dd",
+   "fixed": "5829ca45cfe14dfeb73ffb716992db3b1b7892ac",
+   "synthetic": false,
+   "group": "Go",
+   "sourceFiles": 1,
+   "sourceLines": 12,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "pkg/build/compile.go",
+     "start_line": 227,
+     "end_line": 228
+    },
+    {
+     "path": "pkg/build/compile.go",
+     "start_line": 235,
+     "end_line": 235
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-98f2-w9h9-7fp9@bug",
+     "baseSha": "5829ca45cfe14dfeb73ffb716992db3b1b7892ac",
+     "headSha": "9311e39dd860c8e7b37dee4850a1edeed21d13dd",
+     "snapshotSha256": "6d45c55469f95a613e3b074b3fb9d91f40abc36584021b0706f6b12e945b1da4"
+    },
+    {
+     "id": "GHSA-98f2-w9h9-7fp9@fixed",
+     "baseSha": "9311e39dd860c8e7b37dee4850a1edeed21d13dd",
+     "headSha": "5829ca45cfe14dfeb73ffb716992db3b1b7892ac",
+     "snapshotSha256": "e73051524131634f8929a88e752e928ea365e5130b11f946985267801c18f145"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-95wr-3f2v-v2wh",
+   "repo": "craftcms/cms",
+   "ecosystem": "Packagist",
+   "published": "2026-04-14T23:36:09Z",
+   "cwes": [
+    "CWE-918"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "ebe7e85f1c89700d64332f72492be2e9a594e783",
+   "parent": "f04db79b311805765d41985f807170a9b40eb54a",
+   "fixed": "19b7e97a7b628df9b9c63dc0ac64f33f6637e446",
+   "synthetic": true,
+   "group": "PHP",
+   "sourceFiles": 3,
+   "sourceLines": 128,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "src/controllers/AppController.php",
+     "start_line": 25,
+     "end_line": 26
+    },
+    {
+     "path": "src/controllers/AppController.php",
+     "start_line": 34,
+     "end_line": 35
+    },
+    {
+     "path": "src/controllers/AppController.php",
+     "start_line": 113,
+     "end_line": 113
+    },
+    {
+     "path": "src/controllers/AppController.php",
+     "start_line": 117,
+     "end_line": 118
+    },
+    {
+     "path": "src/controllers/AppController.php",
+     "start_line": 120,
+     "end_line": 123
+    },
+    {
+     "path": "src/helpers/App.php",
+     "start_line": 17,
+     "end_line": 18
+    },
+    {
+     "path": "src/helpers/App.php",
+     "start_line": 43,
+     "end_line": 44
+    },
+    {
+     "path": "src/helpers/App.php",
+     "start_line": 1485,
+     "end_line": 1486
+    },
+    {
+     "path": "src/web/Application.php",
+     "start_line": 12,
+     "end_line": 12
+    },
+    {
+     "path": "src/web/Application.php",
+     "start_line": 41,
+     "end_line": 41
+    },
+    {
+     "path": "src/web/Application.php",
+     "start_line": 526,
+     "end_line": 528
+    },
+    {
+     "path": "src/web/Application.php",
+     "start_line": 530,
+     "end_line": 544
+    },
+    {
+     "path": "src/web/Application.php",
+     "start_line": 561,
+     "end_line": 574
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-95wr-3f2v-v2wh@bug",
+     "baseSha": "19b7e97a7b628df9b9c63dc0ac64f33f6637e446",
+     "headSha": "f04db79b311805765d41985f807170a9b40eb54a",
+     "snapshotSha256": "6e76b335fdafe6e4cef323974f0ac6bb71acd959e48db6fe9fb8bff7f88378be"
+    },
+    {
+     "id": "GHSA-95wr-3f2v-v2wh@fixed",
+     "baseSha": "f04db79b311805765d41985f807170a9b40eb54a",
+     "headSha": "19b7e97a7b628df9b9c63dc0ac64f33f6637e446",
+     "snapshotSha256": "14a4a5b7a9936b7a1390deb782b61961658cdebdfc50e484384893388236477d"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-43mp-35q3-x3fq",
+   "repo": "pypa/virtualenv",
+   "ecosystem": "PyPI",
+   "published": "2026-10-21T21:31:34Z",
+   "cwes": [
+    "CWE-59"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "2bfdc0230d1b2685fedfcfe66c835b9a2ec7c440",
+   "parent": "6196d35ef6baa0b0b439d7db3733e817d7bc976c",
+   "fixed": "c4acc3b3adc0cec29fad3be85393f2ace5c6a975",
+   "synthetic": true,
+   "group": "Python",
+   "sourceFiles": 2,
+   "sourceLines": 81,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "src/virtualenv/util/path/_sync.py",
+     "start_line": 8,
+     "end_line": 8
+    },
+    {
+     "path": "src/virtualenv/util/path/_sync.py",
+     "start_line": 10,
+     "end_line": 11
+    },
+    {
+     "path": "src/virtualenv/util/path/_sync.py",
+     "start_line": 77,
+     "end_line": 81
+    },
+    {
+     "path": "src/virtualenv/util/path/_win.py",
+     "start_line": 2,
+     "end_line": 3
+    },
+    {
+     "path": "src/virtualenv/util/path/_win.py",
+     "start_line": 6,
+     "end_line": 8
+    },
+    {
+     "path": "src/virtualenv/util/path/_win.py",
+     "start_line": 21,
+     "end_line": 23
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-43mp-35q3-x3fq@bug",
+     "baseSha": "c4acc3b3adc0cec29fad3be85393f2ace5c6a975",
+     "headSha": "6196d35ef6baa0b0b439d7db3733e817d7bc976c",
+     "snapshotSha256": "61cb4e271ab8b209159e497353e1a8f362d28dffc40671e0ca4b7fa3bc8db4ab"
+    },
+    {
+     "id": "GHSA-43mp-35q3-x3fq@fixed",
+     "baseSha": "6196d35ef6baa0b0b439d7db3733e817d7bc976c",
+     "headSha": "c4acc3b3adc0cec29fad3be85393f2ace5c6a975",
+     "snapshotSha256": "e812cbbf234a1432404f465180487990978abd24f3a15cac3cd38679cf352663"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-rjvx-x5h2-6px5",
+   "repo": "go-gitea/gitea",
+   "ecosystem": "Go",
+   "published": "2026-07-21T20:26:37Z",
+   "cwes": [
+    "CWE-863"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "686d10b7f0c26baf91171124b382cbcdfa7bf025",
+   "parent": "2158cf6e125540d972bb78b84901f45905fb82c6",
+   "fixed": "dcc7b56afbb57a9ea93cd13c3212aa579e747085",
+   "synthetic": true,
+   "group": "Go",
+   "sourceFiles": 3,
+   "sourceLines": 106,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "routers/api/v1/repo/fork.go",
+     "start_line": 9,
+     "end_line": 9
+    },
+    {
+     "path": "routers/api/v1/repo/fork.go",
+     "start_line": 16,
+     "end_line": 17
+    },
+    {
+     "path": "routers/api/v1/repo/fork.go",
+     "start_line": 85,
+     "end_line": 86
+    },
+    {
+     "path": "routers/api/v1/repo/fork.go",
+     "start_line": 121,
+     "end_line": 132
+    },
+    {
+     "path": "routers/api/v1/repo/fork.go",
+     "start_line": 135,
+     "end_line": 145
+    },
+    {
+     "path": "routers/api/v1/repo/fork.go",
+     "start_line": 148,
+     "end_line": 155
+    },
+    {
+     "path": "routers/api/v1/repo/repo.go",
+     "start_line": 501,
+     "end_line": 512
+    },
+    {
+     "path": "routers/api/v1/repo/repo.go",
+     "start_line": 515,
+     "end_line": 525
+    },
+    {
+     "path": "services/context/org.go",
+     "start_line": 135,
+     "end_line": 138
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-rjvx-x5h2-6px5@bug",
+     "baseSha": "dcc7b56afbb57a9ea93cd13c3212aa579e747085",
+     "headSha": "2158cf6e125540d972bb78b84901f45905fb82c6",
+     "snapshotSha256": "5a50a9f1d56e5545a15bd53bcac4b73f60cf0e67d4fbc6004b758be013f1862e"
+    },
+    {
+     "id": "GHSA-rjvx-x5h2-6px5@fixed",
+     "baseSha": "2158cf6e125540d972bb78b84901f45905fb82c6",
+     "headSha": "dcc7b56afbb57a9ea93cd13c3212aa579e747085",
+     "snapshotSha256": "3435be9a6ac06895044d2b374d0822384d7b2483e95222e3b18cea97b5b9767c"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-34714",
+   "repo": "vim/vim",
+   "ecosystem": "GIT",
+   "published": "2026-03-30T18:27:55.752Z",
+   "cwes": [
+    "CWE-78"
+   ],
+   "severity": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:L",
+   "fixSha": "664701eb7576edb7c7c7d9f2d600815ec1f43459",
+   "parent": "3c0f8000e152ceb02619249f5ebf06d6ffe9c8d8",
+   "fixed": "b8db2d2d99a5fbd9ed76df5c70d54396d85489e3",
+   "synthetic": true,
+   "group": "C/C++",
+   "sourceFiles": 3,
+   "sourceLines": 7,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "src/autocmd.c",
+     "start_line": 3063,
+     "end_line": 3064
+    },
+    {
+     "path": "src/optiondefs.h",
+     "start_line": 2581,
+     "end_line": 2581
+    },
+    {
+     "path": "src/version.c",
+     "start_line": 736,
+     "end_line": 737
+    }
+   ],
+   "cases": [
+    {
+     "id": "CVE-2026-34714@bug",
+     "baseSha": "b8db2d2d99a5fbd9ed76df5c70d54396d85489e3",
+     "headSha": "3c0f8000e152ceb02619249f5ebf06d6ffe9c8d8",
+     "snapshotSha256": "45ff9e9569b59bd2b7c4d5e1d4dd5400548dae21155a3fc815c12dd6e27378fd"
+    },
+    {
+     "id": "CVE-2026-34714@fixed",
+     "baseSha": "3c0f8000e152ceb02619249f5ebf06d6ffe9c8d8",
+     "headSha": "b8db2d2d99a5fbd9ed76df5c70d54396d85489e3",
+     "snapshotSha256": "e3b28d1de480497cc0a02dee9a3d819d387c0e34aa0880adecab358c087626ae"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-9v7f-9g4p-ffgj",
+   "repo": "jpadilla/pyjwt",
+   "ecosystem": "PyPI",
+   "published": "2026-09-29T23:15:00Z",
+   "cwes": [
+    "CWE-200",
+    "CWE-345",
+    "CWE-918"
+   ],
+   "severity": "HIGH",
+   "fixSha": "0a795b8e1f6ef08f634aa7086fc41cc6d5ce3e56",
+   "parent": "f91ed44dd65baaf457f4b3353ed35e98a753934c",
+   "fixed": "1b2dac8b5fabee247cf9b8faeceacda62307d7d5",
+   "synthetic": true,
+   "group": "Python",
+   "sourceFiles": 1,
+   "sourceLines": 21,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "jwt/jwks_client.py",
+     "start_line": 16,
+     "end_line": 17
+    },
+    {
+     "path": "jwt/jwks_client.py",
+     "start_line": 118,
+     "end_line": 120
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-9v7f-9g4p-ffgj@bug",
+     "baseSha": "1b2dac8b5fabee247cf9b8faeceacda62307d7d5",
+     "headSha": "f91ed44dd65baaf457f4b3353ed35e98a753934c",
+     "snapshotSha256": "956fe8b43330a3bcbbc1cc4002b68d33c8e88ee6d42762f16b9c05500c87f068"
+    },
+    {
+     "id": "GHSA-9v7f-9g4p-ffgj@fixed",
+     "baseSha": "f91ed44dd65baaf457f4b3353ed35e98a753934c",
+     "headSha": "1b2dac8b5fabee247cf9b8faeceacda62307d7d5",
+     "snapshotSha256": "ed13c52b9a39933905f47d5236436505ef6e2ab8c3eb71dca7794c603e49f8cb"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-6mcf-g667-w3qv",
+   "repo": "siyuan-note/siyuan",
+   "ecosystem": "Go",
+   "published": "2026-09-03T22:50:49Z",
+   "cwes": [
+    "CWE-862"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "768427f20f13bbd8dc4effa8aa4e1d09a7741bf4",
+   "parent": "b3d47b908172dc1cd3aeba1b88131c69c0fea5aa",
+   "fixed": "768427f20f13bbd8dc4effa8aa4e1d09a7741bf4",
+   "synthetic": false,
+   "group": "Go",
+   "sourceFiles": 1,
+   "sourceLines": 81,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "kernel/model/publish_access.go",
+     "start_line": 297,
+     "end_line": 297
+    },
+    {
+     "path": "kernel/model/publish_access.go",
+     "start_line": 304,
+     "end_line": 320
+    },
+    {
+     "path": "kernel/model/publish_access.go",
+     "start_line": 334,
+     "end_line": 357
+    },
+    {
+     "path": "kernel/model/publish_access.go",
+     "start_line": 371,
+     "end_line": 394
+    },
+    {
+     "path": "kernel/model/publish_access.go",
+     "start_line": 408,
+     "end_line": 409
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-6mcf-g667-w3qv@bug",
+     "baseSha": "768427f20f13bbd8dc4effa8aa4e1d09a7741bf4",
+     "headSha": "b3d47b908172dc1cd3aeba1b88131c69c0fea5aa",
+     "snapshotSha256": "94f2b1417254477c4094bb0e24fe3eacfd284e1f049a0b46083275ff0a46c866"
+    },
+    {
+     "id": "GHSA-6mcf-g667-w3qv@fixed",
+     "baseSha": "b3d47b908172dc1cd3aeba1b88131c69c0fea5aa",
+     "headSha": "768427f20f13bbd8dc4effa8aa4e1d09a7741bf4",
+     "snapshotSha256": "3581104f1beb1334d305370a9586da1f21b450c87f7ddd9b18886d453c5ff9d6"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-2wvg-62qm-gj33",
+   "repo": "pyload/pyload",
+   "ecosystem": "PyPI",
+   "published": "2026-04-04T04:18:43Z",
+   "cwes": [
+    "CWE-918"
+   ],
+   "severity": "HIGH",
+   "fixSha": "4032e57d61d8f864e39f4dcfdb567527a50a9e1f",
+   "parent": "6925e4254a610ad133c4a87d8cc5a3e359188337",
+   "fixed": "4032e57d61d8f864e39f4dcfdb567527a50a9e1f",
+   "synthetic": false,
+   "group": "Python",
+   "sourceFiles": 2,
+   "sourceLines": 27,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "src/pyload/core/api/__init__.py",
+     "start_line": 15,
+     "end_line": 16
+    },
+    {
+     "path": "src/pyload/core/api/__init__.py",
+     "start_line": 20,
+     "end_line": 21
+    },
+    {
+     "path": "src/pyload/core/api/__init__.py",
+     "start_line": 46,
+     "end_line": 46
+    },
+    {
+     "path": "src/pyload/core/api/__init__.py",
+     "start_line": 588,
+     "end_line": 589
+    },
+    {
+     "path": "src/pyload/core/utils/web/check.py",
+     "start_line": 6,
+     "end_line": 7
+    },
+    {
+     "path": "src/pyload/core/utils/web/check.py",
+     "start_line": 102,
+     "end_line": 103
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-2wvg-62qm-gj33@bug",
+     "baseSha": "4032e57d61d8f864e39f4dcfdb567527a50a9e1f",
+     "headSha": "6925e4254a610ad133c4a87d8cc5a3e359188337",
+     "snapshotSha256": "267eabc91abb00162cfb91239a1f8d67daace804c38b708cc0dfd2907d7fcc1e"
+    },
+    {
+     "id": "GHSA-2wvg-62qm-gj33@fixed",
+     "baseSha": "6925e4254a610ad133c4a87d8cc5a3e359188337",
+     "headSha": "4032e57d61d8f864e39f4dcfdb567527a50a9e1f",
+     "snapshotSha256": "b6f803fb51a06aee8862d5eb6d772c1a57669791d01ab7b63f9173795044dcdc"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-5592-p365-24xh",
+   "repo": "ImageMagick/ImageMagick",
+   "ecosystem": "NuGet",
+   "published": "2026-04-14T18:50:19Z",
+   "cwes": [
+    "CWE-122"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "f86452a8aea37bf2b4bd36127f836dcc5f138b38",
+   "parent": "8cb2a8ebbe3a8cc6dc4e5475ca54fa23e495c091",
+   "fixed": "f86452a8aea37bf2b4bd36127f836dcc5f138b38",
+   "synthetic": false,
+   "group": "C/C++",
+   "sourceFiles": 2,
+   "sourceLines": 22,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "coders/json.c",
+     "start_line": 1544,
+     "end_line": 1545
+    },
+    {
+     "path": "coders/json.c",
+     "start_line": 1548,
+     "end_line": 1548
+    },
+    {
+     "path": "coders/json.c",
+     "start_line": 1551,
+     "end_line": 1552
+    },
+    {
+     "path": "coders/json.c",
+     "start_line": 1562,
+     "end_line": 1562
+    },
+    {
+     "path": "coders/yaml.c",
+     "start_line": 1513,
+     "end_line": 1514
+    },
+    {
+     "path": "coders/yaml.c",
+     "start_line": 1517,
+     "end_line": 1517
+    },
+    {
+     "path": "coders/yaml.c",
+     "start_line": 1520,
+     "end_line": 1520
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-5592-p365-24xh@bug",
+     "baseSha": "f86452a8aea37bf2b4bd36127f836dcc5f138b38",
+     "headSha": "8cb2a8ebbe3a8cc6dc4e5475ca54fa23e495c091",
+     "snapshotSha256": "5dff710da7a14ac54c5a47a52d4eb247e122d39abd1f2e39d8231cf92446f96f"
+    },
+    {
+     "id": "GHSA-5592-p365-24xh@fixed",
+     "baseSha": "8cb2a8ebbe3a8cc6dc4e5475ca54fa23e495c091",
+     "headSha": "f86452a8aea37bf2b4bd36127f836dcc5f138b38",
+     "snapshotSha256": "64d0892992dadca56254bb451f5dbc06def23a262455f86661ffb2e499535e35"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-gvvw-8j96-8g5r",
+   "repo": "microsoft/msquic",
+   "ecosystem": "NuGet",
+   "published": "2026-04-16T01:04:03Z",
+   "cwes": [
+    "CWE-191"
+   ],
+   "severity": "CRITICAL",
+   "fixSha": "1e6e999b199430effeefee3d85baa0c9dd35ad5e",
+   "parent": "5e99ea792878c23d5e43b0f9ad65c87de8e2bd13",
+   "fixed": "1e6e999b199430effeefee3d85baa0c9dd35ad5e",
+   "synthetic": false,
+   "group": "C/C++",
+   "sourceFiles": 1,
+   "sourceLines": 5,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "src/core/frame.c",
+     "start_line": 336,
+     "end_line": 337
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-gvvw-8j96-8g5r@bug",
+     "baseSha": "1e6e999b199430effeefee3d85baa0c9dd35ad5e",
+     "headSha": "5e99ea792878c23d5e43b0f9ad65c87de8e2bd13",
+     "snapshotSha256": "bb062d97c4b0c991571d4767a56fe6ba0cae7dcbccdcd148ca06f4fe1d2e34db"
+    },
+    {
+     "id": "GHSA-gvvw-8j96-8g5r@fixed",
+     "baseSha": "5e99ea792878c23d5e43b0f9ad65c87de8e2bd13",
+     "headSha": "1e6e999b199430effeefee3d85baa0c9dd35ad5e",
+     "snapshotSha256": "560ea2b63fd07f8acef016b96e91bbe30ac2c0cb50edb646d37673285c06a7fd"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-78vr-q6cf-c7p6",
+   "repo": "craftcms/commerce",
+   "ecosystem": "Packagist",
+   "published": "2026-06-19T21:15:23Z",
+   "cwes": [
+    "CWE-1284",
+    "CWE-20"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "9a88392b3074aa132a9455d4f4b582411df52c74",
+   "parent": "a7d365cc33dc4c60c543defb3458bcdb5749bc13",
+   "fixed": "3967475abd2c8663f9ad71ae8db41c9958a0a0cd",
+   "synthetic": true,
+   "group": "PHP",
+   "sourceFiles": 1,
+   "sourceLines": 7,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "src/elements/Order.php",
+     "start_line": 2451,
+     "end_line": 2452
+    },
+    {
+     "path": "src/elements/Order.php",
+     "start_line": 2459,
+     "end_line": 2459
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-78vr-q6cf-c7p6@bug",
+     "baseSha": "3967475abd2c8663f9ad71ae8db41c9958a0a0cd",
+     "headSha": "a7d365cc33dc4c60c543defb3458bcdb5749bc13",
+     "snapshotSha256": "c18305d533089e175e1e39770c63d830ce398948f5508b2a539d0b73a4c4d9d8"
+    },
+    {
+     "id": "GHSA-78vr-q6cf-c7p6@fixed",
+     "baseSha": "a7d365cc33dc4c60c543defb3458bcdb5749bc13",
+     "headSha": "3967475abd2c8663f9ad71ae8db41c9958a0a0cd",
+     "snapshotSha256": "31e8ca0cb7dff460dafd8ecce57b3cb1d067de3d0a878d46a9c80ef0debfbc4e"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-118659",
+   "repo": "capricorn86/happy-dom",
+   "ecosystem": "GIT",
+   "published": "2026-10-28T20:20:29.561Z",
+   "cwes": [
+    "CWE-918"
+   ],
+   "severity": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+   "fixSha": "1f3ffdf634231361de1a2acb629b4fe8ee1bd85d",
+   "parent": "f55c7e0852a3ecf33252d4955f260a5246f3f63e",
+   "fixed": "27bc14c00640a0480a5a71bac3051d30b7bb152c",
+   "synthetic": true,
+   "group": "JS/TS",
+   "sourceFiles": 1,
+   "sourceLines": 44,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "packages/@happy-dom/server-renderer/src/ServerRendererServer.ts",
+     "start_line": 134,
+     "end_line": 134
+    },
+    {
+     "path": "packages/@happy-dom/server-renderer/src/ServerRendererServer.ts",
+     "start_line": 145,
+     "end_line": 145
+    }
+   ],
+   "cases": [
+    {
+     "id": "CVE-2026-118659@bug",
+     "baseSha": "27bc14c00640a0480a5a71bac3051d30b7bb152c",
+     "headSha": "f55c7e0852a3ecf33252d4955f260a5246f3f63e",
+     "snapshotSha256": "771c87ab697a6b50036a7c2cf510e7ca850b81318bf3457d2c94171a9e84f38b"
+    },
+    {
+     "id": "CVE-2026-118659@fixed",
+     "baseSha": "f55c7e0852a3ecf33252d4955f260a5246f3f63e",
+     "headSha": "27bc14c00640a0480a5a71bac3051d30b7bb152c",
+     "snapshotSha256": "c828a502a0bd3cf22c48cdea98b300225f2e4951c07029df114d112fce5476f2"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-36p8-mvp6-cv38",
+   "repo": "cloudflare/workers-sdk",
+   "ecosystem": "npm",
+   "published": "2026-01-21T23:00:35Z",
+   "cwes": [
+    "CWE-78"
+   ],
+   "severity": "HIGH",
+   "fixSha": "99b1f328a9afe181b49f1114ed47f15f6d25f0be",
+   "parent": "e98c95aa22938f5ab6c3c1befe91350b9dc2ba0c",
+   "fixed": "1a9c1c4b70c9745596cf97d8915d72720d53cb93",
+   "synthetic": true,
+   "group": "JS/TS",
+   "sourceFiles": 1,
+   "sourceLines": 9,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "packages/wrangler/src/pages/deploy.ts",
+     "start_line": 1,
+     "end_line": 1
+    },
+    {
+     "path": "packages/wrangler/src/pages/deploy.ts",
+     "start_line": 364,
+     "end_line": 364
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-36p8-mvp6-cv38@bug",
+     "baseSha": "1a9c1c4b70c9745596cf97d8915d72720d53cb93",
+     "headSha": "e98c95aa22938f5ab6c3c1befe91350b9dc2ba0c",
+     "snapshotSha256": "e69a2b696c44b6aeafda75e2587e8657ac2310c3447c842643ceb00885dab184"
+    },
+    {
+     "id": "GHSA-36p8-mvp6-cv38@fixed",
+     "baseSha": "e98c95aa22938f5ab6c3c1befe91350b9dc2ba0c",
+     "headSha": "1a9c1c4b70c9745596cf97d8915d72720d53cb93",
+     "snapshotSha256": "dbc204b6b8453274341cbcd87749869faf4655eb84001f3f7029a740ce4a5a6a"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-8r35-5x5r-hv74",
+   "repo": "open-webui/open-webui",
+   "ecosystem": "PyPI",
+   "published": "2026-09-10T22:42:25Z",
+   "cwes": [
+    "CWE-835"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "23b3a69bc26839bfa74edd1be6bfa2568ae902f4",
+   "parent": "18edfff2d6bec792d6dc87fa694f0503435b2dd5",
+   "fixed": "23b3a69bc26839bfa74edd1be6bfa2568ae902f4",
+   "synthetic": false,
+   "group": "Python",
+   "sourceFiles": 3,
+   "sourceLines": 72,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "backend/open_webui/models/folders.py",
+     "start_line": 204,
+     "end_line": 205
+    },
+    {
+     "path": "backend/open_webui/models/folders.py",
+     "start_line": 208,
+     "end_line": 209
+    },
+    {
+     "path": "backend/open_webui/models/folders.py",
+     "start_line": 270,
+     "end_line": 270
+    },
+    {
+     "path": "backend/open_webui/models/folders.py",
+     "start_line": 275,
+     "end_line": 276
+    },
+    {
+     "path": "backend/open_webui/models/folders.py",
+     "start_line": 278,
+     "end_line": 278
+    },
+    {
+     "path": "backend/open_webui/models/folders.py",
+     "start_line": 387,
+     "end_line": 388
+    },
+    {
+     "path": "backend/open_webui/models/folders.py",
+     "start_line": 392,
+     "end_line": 393
+    },
+    {
+     "path": "backend/open_webui/routers/folders.py",
+     "start_line": 100,
+     "end_line": 100
+    },
+    {
+     "path": "backend/open_webui/routers/folders.py",
+     "start_line": 109,
+     "end_line": 109
+    },
+    {
+     "path": "backend/open_webui/routers/folders.py",
+     "start_line": 399,
+     "end_line": 400
+    },
+    {
+     "path": "backend/open_webui/utils/access_control/folders.py",
+     "start_line": 8,
+     "end_line": 9
+    },
+    {
+     "path": "backend/open_webui/utils/access_control/folders.py",
+     "start_line": 11,
+     "end_line": 23
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-8r35-5x5r-hv74@bug",
+     "baseSha": "23b3a69bc26839bfa74edd1be6bfa2568ae902f4",
+     "headSha": "18edfff2d6bec792d6dc87fa694f0503435b2dd5",
+     "snapshotSha256": "8487f6a52b28f051619a5b9dedb9072e34499c6e786efe1cb748b2e05cd58f05"
+    },
+    {
+     "id": "GHSA-8r35-5x5r-hv74@fixed",
+     "baseSha": "18edfff2d6bec792d6dc87fa694f0503435b2dd5",
+     "headSha": "23b3a69bc26839bfa74edd1be6bfa2568ae902f4",
+     "snapshotSha256": "ceff836bbbc339f574a55c58bb26fd30cbe47259cb7b59ed4931903f8e377bc9"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-fhr3-xh3q-69w6",
+   "repo": "uutils/coreutils",
+   "ecosystem": "crates.io",
+   "published": "2026-04-22T18:31:46Z",
+   "cwes": [
+    "CWE-684"
+   ],
+   "severity": "LOW",
+   "fixSha": "358063f3367cb23a1e5db314cfdbfeb607749b3d",
+   "parent": "230e0cfd65e355579bfa8cbc49fa1d2b50a303ec",
+   "fixed": "41ff5e826b91dd068492d0e203bf5b77d4c5b157",
+   "synthetic": true,
+   "group": "Rust",
+   "sourceFiles": 1,
+   "sourceLines": 6,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "src/uu/tr/src/operation.rs",
+     "start_line": 188,
+     "end_line": 189
+    },
+    {
+     "path": "src/uu/tr/src/operation.rs",
+     "start_line": 199,
+     "end_line": 199
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-fhr3-xh3q-69w6@bug",
+     "baseSha": "41ff5e826b91dd068492d0e203bf5b77d4c5b157",
+     "headSha": "230e0cfd65e355579bfa8cbc49fa1d2b50a303ec",
+     "snapshotSha256": "b230c1d8e224f320691bae341a64dabb0011e9dd0105c309b83167c602991512"
+    },
+    {
+     "id": "GHSA-fhr3-xh3q-69w6@fixed",
+     "baseSha": "230e0cfd65e355579bfa8cbc49fa1d2b50a303ec",
+     "headSha": "41ff5e826b91dd068492d0e203bf5b77d4c5b157",
+     "snapshotSha256": "1d30c1d97578ec19d923d2a3a000677581dbcb3ba7dae7b59eae9080d540857a"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-v33r-r6h2-8wr7",
+   "repo": "kimai/kimai",
+   "ecosystem": "Packagist",
+   "published": "2026-03-04T20:43:17Z",
+   "cwes": [
+    "CWE-285",
+    "CWE-862"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "a0601c8cb28fed1cca19051a8272425069ab758f",
+   "parent": "5b320bf2ead19d62c271dfc789bd628d70b68a86",
+   "fixed": "73f714279a81478ca224313458f055dcf0e85ab9",
+   "synthetic": true,
+   "group": "PHP",
+   "sourceFiles": 1,
+   "sourceLines": 5,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "src/API/InvoiceController.php",
+     "start_line": 20,
+     "end_line": 21
+    },
+    {
+     "path": "src/API/InvoiceController.php",
+     "start_line": 78,
+     "end_line": 79
+    },
+    {
+     "path": "src/API/InvoiceController.php",
+     "start_line": 92,
+     "end_line": 93
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-v33r-r6h2-8wr7@bug",
+     "baseSha": "73f714279a81478ca224313458f055dcf0e85ab9",
+     "headSha": "5b320bf2ead19d62c271dfc789bd628d70b68a86",
+     "snapshotSha256": "f452cd9aa519638f5e9aae69b26ccc3d92b9ca4b24a512740755ce9d189775b6"
+    },
+    {
+     "id": "GHSA-v33r-r6h2-8wr7@fixed",
+     "baseSha": "5b320bf2ead19d62c271dfc789bd628d70b68a86",
+     "headSha": "73f714279a81478ca224313458f055dcf0e85ab9",
+     "snapshotSha256": "9315987fe5005adc67b57af62fdf1be88f32de1301773e050edf7bec2246036a"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-g962-2j28-3cg9",
+   "repo": "OliveTin/OliveTin",
+   "ecosystem": "Go",
+   "published": "2026-03-05T20:52:12Z",
+   "cwes": [
+    "CWE-287",
+    "CWE-345"
+   ],
+   "severity": "HIGH",
+   "fixSha": "e97d8ecbd8d6ba468c418ca496fcd18f78131233",
+   "parent": "92a1346edf0e8c6202b6e575806eaf57b9df4ef5",
+   "fixed": "b4c8d228623b1315526aa1c6e24a3843510ceedc",
+   "synthetic": true,
+   "group": "Go",
+   "sourceFiles": 1,
+   "sourceLines": 24,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "service/internal/auth/otjwt/jwt.go",
+     "start_line": 35,
+     "end_line": 36
+    },
+    {
+     "path": "service/internal/auth/otjwt/jwt.go",
+     "start_line": 59,
+     "end_line": 59
+    },
+    {
+     "path": "service/internal/auth/otjwt/jwt.go",
+     "start_line": 151,
+     "end_line": 151
+    },
+    {
+     "path": "service/internal/auth/otjwt/jwt.go",
+     "start_line": 157,
+     "end_line": 157
+    },
+    {
+     "path": "service/internal/auth/otjwt/jwt.go",
+     "start_line": 162,
+     "end_line": 162
+    },
+    {
+     "path": "service/internal/auth/otjwt/jwt.go",
+     "start_line": 168,
+     "end_line": 168
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-g962-2j28-3cg9@bug",
+     "baseSha": "b4c8d228623b1315526aa1c6e24a3843510ceedc",
+     "headSha": "92a1346edf0e8c6202b6e575806eaf57b9df4ef5",
+     "snapshotSha256": "8094759fb149dc2b1623e1da91f5c9987be597e2e454e65de8f3015941e7e131"
+    },
+    {
+     "id": "GHSA-g962-2j28-3cg9@fixed",
+     "baseSha": "92a1346edf0e8c6202b6e575806eaf57b9df4ef5",
+     "headSha": "b4c8d228623b1315526aa1c6e24a3843510ceedc",
+     "snapshotSha256": "4b72353c37311beb5382d4a8451187b59657382181e11cb23f88965c5570256e"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-q5pp-gvjg-h7v4",
+   "repo": "microsoft/apm",
+   "ecosystem": "PyPI",
+   "published": "2026-05-18T13:26:06Z",
+   "cwes": [
+    "CWE-200",
+    "CWE-59"
+   ],
+   "severity": "HIGH",
+   "fixSha": "f85b9f54ad303159f9c448268eb7005c319fe02a",
+   "parent": "f9b44069df7aafa9a2e14eb2d6d1ac7761bc091b",
+   "fixed": "7df6c9393c8a15a8e6fa4147916ad4a24176f023",
+   "synthetic": true,
+   "group": "Python",
+   "sourceFiles": 2,
+   "sourceLines": 57,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "src/apm_cli/integration/agent_integrator.py",
+     "start_line": 31,
+     "end_line": 31
+    },
+    {
+     "path": "src/apm_cli/integration/agent_integrator.py",
+     "start_line": 40,
+     "end_line": 49
+    },
+    {
+     "path": "src/apm_cli/integration/agent_integrator.py",
+     "start_line": 52,
+     "end_line": 59
+    },
+    {
+     "path": "src/apm_cli/integration/agent_integrator.py",
+     "start_line": 62,
+     "end_line": 64
+    },
+    {
+     "path": "src/apm_cli/integration/agent_integrator.py",
+     "start_line": 229,
+     "end_line": 230
+    },
+    {
+     "path": "src/apm_cli/integration/agent_integrator.py",
+     "start_line": 250,
+     "end_line": 251
+    },
+    {
+     "path": "src/apm_cli/integration/agent_integrator.py",
+     "start_line": 297,
+     "end_line": 298
+    },
+    {
+     "path": "src/apm_cli/integration/prompt_integrator.py",
+     "start_line": 31,
+     "end_line": 42
+    },
+    {
+     "path": "src/apm_cli/integration/prompt_integrator.py",
+     "start_line": 53,
+     "end_line": 54
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-q5pp-gvjg-h7v4@bug",
+     "baseSha": "7df6c9393c8a15a8e6fa4147916ad4a24176f023",
+     "headSha": "f9b44069df7aafa9a2e14eb2d6d1ac7761bc091b",
+     "snapshotSha256": "6ceea58ea2d1fcd97e789dc9c9aafac0e80f0d6310845ab4e77914af5ba6c2a4"
+    },
+    {
+     "id": "GHSA-q5pp-gvjg-h7v4@fixed",
+     "baseSha": "f9b44069df7aafa9a2e14eb2d6d1ac7761bc091b",
+     "headSha": "7df6c9393c8a15a8e6fa4147916ad4a24176f023",
+     "snapshotSha256": "82f8a14efcc0f6f24dad50d8162b598fb5c2078235d2f0c2afeab05273b310d9"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-8j3x-m868-cpw8",
+   "repo": "openbabel/openbabel",
+   "ecosystem": "PyPI",
+   "published": "2026-06-30T21:25:25Z",
+   "cwes": [
+    "CWE-787"
+   ],
+   "severity": "LOW",
+   "fixSha": "d4621d417c167b50cc8ce7aa3a02557e5b2b81c5",
+   "parent": "e7abcd638bb055c3d0fa72eea89fc8962e8c7e66",
+   "fixed": "281ec0e4d462a391e276ca7272841776b26a782c",
+   "synthetic": true,
+   "group": "C/C++",
+   "sourceFiles": 1,
+   "sourceLines": 6,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "src/zipstreamimpl.h",
+     "start_line": 361,
+     "end_line": 363
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-8j3x-m868-cpw8@bug",
+     "baseSha": "281ec0e4d462a391e276ca7272841776b26a782c",
+     "headSha": "e7abcd638bb055c3d0fa72eea89fc8962e8c7e66",
+     "snapshotSha256": "5ca9c1fc954872cdb5bac515bc2483bab0579ab3c8d77fda10353556c83b7cec"
+    },
+    {
+     "id": "GHSA-8j3x-m868-cpw8@fixed",
+     "baseSha": "e7abcd638bb055c3d0fa72eea89fc8962e8c7e66",
+     "headSha": "281ec0e4d462a391e276ca7272841776b26a782c",
+     "snapshotSha256": "dbac3148a805421c4c6ba1909124778b0f8d73442bc754e94812fd568b1fa256"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-39199",
+   "repo": "snes9xgit/snes9x",
+   "ecosystem": "GIT",
+   "published": "2026-06-17T00:00:00Z",
+   "cwes": [
+    "CWE-787"
+   ],
+   "severity": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L",
+   "fixSha": "96b366100172723f6314c40e237b370f4f7b59f4",
+   "parent": "303c3e79560017bef0d9dd87b4d101c13d0e500e",
+   "fixed": "96b366100172723f6314c40e237b370f4f7b59f4",
+   "synthetic": false,
+   "group": "C/C++",
+   "sourceFiles": 1,
+   "sourceLines": 2,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "memmap.cpp",
+     "start_line": 3647,
+     "end_line": 3647
+    }
+   ],
+   "cases": [
+    {
+     "id": "CVE-2026-39199@bug",
+     "baseSha": "96b366100172723f6314c40e237b370f4f7b59f4",
+     "headSha": "303c3e79560017bef0d9dd87b4d101c13d0e500e",
+     "snapshotSha256": "e4829613e3f163a93cb3376efa06f7f9259de2802d9088315f5780ef5ce9a055"
+    },
+    {
+     "id": "CVE-2026-39199@fixed",
+     "baseSha": "303c3e79560017bef0d9dd87b4d101c13d0e500e",
+     "headSha": "96b366100172723f6314c40e237b370f4f7b59f4",
+     "snapshotSha256": "b1c6fb5860ca64d4a231f212d284cfe4652c6d7d817fe8385d95953d2686ff15"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-7gmj-h9xc-mcxc",
+   "repo": "nodemailer/mailparser",
+   "ecosystem": "npm",
+   "published": "2026-03-03T06:31:14Z",
+   "cwes": [
+    "CWE-79"
+   ],
+   "severity": "LOW",
+   "fixSha": "921a67df4cfb38f0b411037d7b26fbd4d5411b08",
+   "parent": "bb325f156d35c28d78a18c7f61c0f2a54a2b7854",
+   "fixed": "12225b2789f19fd82729be37a2f41d3e0e5684bc",
+   "synthetic": true,
+   "group": "JS/TS",
+   "sourceFiles": 1,
+   "sourceLines": 6,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "lib/mail-parser.js",
+     "start_line": 1132,
+     "end_line": 1132
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-7gmj-h9xc-mcxc@bug",
+     "baseSha": "12225b2789f19fd82729be37a2f41d3e0e5684bc",
+     "headSha": "bb325f156d35c28d78a18c7f61c0f2a54a2b7854",
+     "snapshotSha256": "7ab4a66113b27bd2acae3f7ffa70cbc88acd9323decacf39fec0bfb6402fdb23"
+    },
+    {
+     "id": "GHSA-7gmj-h9xc-mcxc@fixed",
+     "baseSha": "bb325f156d35c28d78a18c7f61c0f2a54a2b7854",
+     "headSha": "12225b2789f19fd82729be37a2f41d3e0e5684bc",
+     "snapshotSha256": "61c9bc8086f04981f365fbfe4cec3cb7b818a7a98dd761e52dd0836f405e611f"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-35492",
+   "repo": "kedro-org/kedro-plugins",
+   "ecosystem": "GIT",
+   "published": "2026-04-07T15:03:45.893Z",
+   "cwes": [
+    "CWE-22"
+   ],
+   "severity": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
+   "fixSha": "b211f045df8bd0bda147354b59614ad337a2a741",
+   "parent": "88b5eda6714408038dd290718df9889cba49d7e6",
+   "fixed": "8c5b2255f9088797438e5d15ac6940d6908c12c5",
+   "synthetic": true,
+   "group": "Python",
+   "sourceFiles": 1,
+   "sourceLines": 2,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "kedro-datasets/kedro_datasets/__init__.py",
+     "start_line": 4,
+     "end_line": 4
+    }
+   ],
+   "cases": [
+    {
+     "id": "CVE-2026-35492@bug",
+     "baseSha": "8c5b2255f9088797438e5d15ac6940d6908c12c5",
+     "headSha": "88b5eda6714408038dd290718df9889cba49d7e6",
+     "snapshotSha256": "56e5fbb71f891f897b9a44a3f213aa42a61e5126fccfab7cf0c6171c3f09b470"
+    },
+    {
+     "id": "CVE-2026-35492@fixed",
+     "baseSha": "88b5eda6714408038dd290718df9889cba49d7e6",
+     "headSha": "8c5b2255f9088797438e5d15ac6940d6908c12c5",
+     "snapshotSha256": "122a2526d6e17063f0e727993e72af8ca54b2d0a1c625ab548da0076b46b7eaf"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-j9jx-hp4c-ghhh",
+   "repo": "filebrowser/filebrowser",
+   "ecosystem": "Go",
+   "published": "2026-06-12T21:53:28Z",
+   "cwes": [
+    "CWE-863"
+   ],
+   "severity": "HIGH",
+   "fixSha": "e07c59df0b850f5924d5b1683e8609661ddcf534",
+   "parent": "0d3eb9bea96127e6d7b53a84f4551d709affe865",
+   "fixed": "357ce2dcf883cd069c828e31dfd00b407c8cbacf",
+   "synthetic": true,
+   "group": "Go",
+   "sourceFiles": 2,
+   "sourceLines": 21,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "http/data.go",
+     "start_line": 5,
+     "end_line": 6
+    },
+    {
+     "path": "http/data.go",
+     "start_line": 25,
+     "end_line": 26
+    },
+    {
+     "path": "http/data.go",
+     "start_line": 29,
+     "end_line": 30
+    },
+    {
+     "path": "http/public.go",
+     "start_line": 69,
+     "end_line": 70
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-j9jx-hp4c-ghhh@bug",
+     "baseSha": "357ce2dcf883cd069c828e31dfd00b407c8cbacf",
+     "headSha": "0d3eb9bea96127e6d7b53a84f4551d709affe865",
+     "snapshotSha256": "98ca8ce0b1e558835ef625f54685a0fedf187c0d70251db76c5df5800748cba8"
+    },
+    {
+     "id": "GHSA-j9jx-hp4c-ghhh@fixed",
+     "baseSha": "0d3eb9bea96127e6d7b53a84f4551d709affe865",
+     "headSha": "357ce2dcf883cd069c828e31dfd00b407c8cbacf",
+     "snapshotSha256": "3231b8789e33788f4307df064fc6b662a460b9623edd3421eaf1c583a6962aa7"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-ffp7-56pq-64mr",
+   "repo": "SixLabors/ImageSharp",
+   "ecosystem": "NuGet",
+   "published": "2026-10-07T20:24:37Z",
+   "cwes": [
+    "CWE-787"
+   ],
+   "severity": "HIGH",
+   "fixSha": "b03f0ed7e5be760eecc740fa53dd166b18ae9b23",
+   "parent": "cdc79d0c0363c47ac73a5cabe17c180f429d0e6d",
+   "fixed": "bc5ebac91abb35449eb26410b1c7737994b8f406",
+   "synthetic": true,
+   "group": "C#",
+   "sourceFiles": 3,
+   "sourceLines": 13,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "src/ImageSharp/ColorProfiles/Icc/Calculators/ClutCalculator.cs",
+     "start_line": 44,
+     "end_line": 45
+    },
+    {
+     "path": "src/ImageSharp/ColorProfiles/Icc/Calculators/LutEntryCalculator.cs",
+     "start_line": 61,
+     "end_line": 62
+    },
+    {
+     "path": "src/ImageSharp/ColorProfiles/Icc/Calculators/TrcCalculator.cs",
+     "start_line": 17,
+     "end_line": 18
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-ffp7-56pq-64mr@bug",
+     "baseSha": "bc5ebac91abb35449eb26410b1c7737994b8f406",
+     "headSha": "cdc79d0c0363c47ac73a5cabe17c180f429d0e6d",
+     "snapshotSha256": "cef568abf1905fd34416484d116b90c3825aa5b1636f032c531221d469b82374"
+    },
+    {
+     "id": "GHSA-ffp7-56pq-64mr@fixed",
+     "baseSha": "cdc79d0c0363c47ac73a5cabe17c180f429d0e6d",
+     "headSha": "bc5ebac91abb35449eb26410b1c7737994b8f406",
+     "snapshotSha256": "23ba7a1a544b3a2a791395d1542fb9b24a00c9b87722cc3fe1076fb65f88293a"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-xr49-f4rh-qcjf",
+   "repo": "WWBN/AVideo",
+   "ecosystem": "Packagist",
+   "published": "2026-05-05T22:20:42Z",
+   "cwes": [
+    "CWE-200",
+    "CWE-862"
+   ],
+   "severity": "HIGH",
+   "fixSha": "1c36f229d0a103528fb9f64d0a1cc0e1e8f5999b",
+   "parent": "603e7bf77a835584387327e35560262feb075db3",
+   "fixed": "1c36f229d0a103528fb9f64d0a1cc0e1e8f5999b",
+   "synthetic": false,
+   "group": "PHP",
+   "sourceFiles": 1,
+   "sourceLines": 4,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "objects/plugins.json.php",
+     "start_line": 12,
+     "end_line": 13
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-xr49-f4rh-qcjf@bug",
+     "baseSha": "1c36f229d0a103528fb9f64d0a1cc0e1e8f5999b",
+     "headSha": "603e7bf77a835584387327e35560262feb075db3",
+     "snapshotSha256": "f28e324b3f1c7e60561c08a62620a2457b77b3013f8608f462a0129c1933b97b"
+    },
+    {
+     "id": "GHSA-xr49-f4rh-qcjf@fixed",
+     "baseSha": "603e7bf77a835584387327e35560262feb075db3",
+     "headSha": "1c36f229d0a103528fb9f64d0a1cc0e1e8f5999b",
+     "snapshotSha256": "aca330349dac5c444bcbad91ee80bb4b6d5a06d83ebfb2af700a500ff68ca76b"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-9m4w-fmjw-fvjq",
+   "repo": "TryGhost/Ghost",
+   "ecosystem": "npm",
+   "published": "2026-10-07T20:43:00Z",
+   "cwes": [
+    "CWE-1333"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "88ae6d6d56f8a239cb38a8c89de02f034f50e2ce",
+   "parent": "60bb8dd7ee82c5756e48a19d219c4649b58bf7f9",
+   "fixed": "b462365ae81c04eaaf88c8c7ed29c231ced29fb8",
+   "synthetic": true,
+   "group": "JS/TS",
+   "sourceFiles": 5,
+   "sourceLines": 100,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "ghost/core/core/server/data/importer/handlers/image.js",
+     "start_line": 15,
+     "end_line": 15
+    },
+    {
+     "path": "ghost/core/core/server/data/importer/handlers/image.js",
+     "start_line": 18,
+     "end_line": 18
+    },
+    {
+     "path": "ghost/core/core/server/data/importer/handlers/importer-content-file-handler.js",
+     "start_line": 39,
+     "end_line": 39
+    },
+    {
+     "path": "ghost/core/core/server/data/importer/handlers/importer-content-file-handler.js",
+     "start_line": 44,
+     "end_line": 44
+    },
+    {
+     "path": "ghost/core/core/server/data/importer/handlers/markdown.js",
+     "start_line": 83,
+     "end_line": 83
+    },
+    {
+     "path": "ghost/core/core/server/data/importer/handlers/revue.js",
+     "start_line": 20,
+     "end_line": 20
+    },
+    {
+     "path": "ghost/core/core/server/services/media-inliner/external-media-inliner.js",
+     "start_line": 7,
+     "end_line": 8
+    },
+    {
+     "path": "ghost/core/core/server/services/media-inliner/external-media-inliner.js",
+     "start_line": 270,
+     "end_line": 270
+    },
+    {
+     "path": "ghost/core/core/server/services/media-inliner/external-media-inliner.js",
+     "start_line": 275,
+     "end_line": 275
+    },
+    {
+     "path": "ghost/core/core/server/services/media-inliner/external-media-inliner.js",
+     "start_line": 278,
+     "end_line": 278
+    },
+    {
+     "path": "ghost/core/core/server/services/media-inliner/external-media-inliner.js",
+     "start_line": 293,
+     "end_line": 294
+    },
+    {
+     "path": "ghost/core/core/server/services/media-inliner/external-media-inliner.js",
+     "start_line": 296,
+     "end_line": 296
+    },
+    {
+     "path": "ghost/core/core/server/services/media-inliner/external-media-inliner.js",
+     "start_line": 298,
+     "end_line": 298
+    },
+    {
+     "path": "ghost/core/core/server/services/media-inliner/external-media-inliner.js",
+     "start_line": 389,
+     "end_line": 390
+    },
+    {
+     "path": "ghost/core/core/server/services/media-inliner/external-media-inliner.js",
+     "start_line": 398,
+     "end_line": 398
+    },
+    {
+     "path": "ghost/core/core/server/services/media-inliner/external-media-inliner.js",
+     "start_line": 407,
+     "end_line": 407
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-9m4w-fmjw-fvjq@bug",
+     "baseSha": "b462365ae81c04eaaf88c8c7ed29c231ced29fb8",
+     "headSha": "60bb8dd7ee82c5756e48a19d219c4649b58bf7f9",
+     "snapshotSha256": "c891238337b2493e02c0ae0d75c7cef3101492323e8a601fd060a32f22e30d1a"
+    },
+    {
+     "id": "GHSA-9m4w-fmjw-fvjq@fixed",
+     "baseSha": "60bb8dd7ee82c5756e48a19d219c4649b58bf7f9",
+     "headSha": "b462365ae81c04eaaf88c8c7ed29c231ced29fb8",
+     "snapshotSha256": "8650698c860972e4662a928d19ed85c2711d7eb1e80f9fdb25b056d913e92a1b"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-82037",
+   "repo": "bludit/bludit",
+   "ecosystem": "GIT",
+   "published": "2026-11-17T19:48:04.013Z",
+   "cwes": [
+    "CWE-862"
+   ],
+   "severity": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N",
+   "fixSha": "b4c7226354de8e1ae6a0fbb344ad5772b6446fc6",
+   "parent": "cc5e9d94f3cac822f4966a4e276de1398d4ab904",
+   "fixed": "b4c7226354de8e1ae6a0fbb344ad5772b6446fc6",
+   "synthetic": false,
+   "group": "PHP",
+   "sourceFiles": 2,
+   "sourceLines": 20,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "bl-kernel/ajax/logo-remove.php",
+     "start_line": 10,
+     "end_line": 11
+    },
+    {
+     "path": "bl-kernel/ajax/logo-upload.php",
+     "start_line": 12,
+     "end_line": 13
+    },
+    {
+     "path": "bl-kernel/ajax/logo-upload.php",
+     "start_line": 45,
+     "end_line": 46
+    }
+   ],
+   "cases": [
+    {
+     "id": "CVE-2026-82037@bug",
+     "baseSha": "b4c7226354de8e1ae6a0fbb344ad5772b6446fc6",
+     "headSha": "cc5e9d94f3cac822f4966a4e276de1398d4ab904",
+     "snapshotSha256": "957a4016f0210f9b0e04efb2dbfc148d6cd2584af37f6a940e088ffda1a93424"
+    },
+    {
+     "id": "CVE-2026-82037@fixed",
+     "baseSha": "cc5e9d94f3cac822f4966a4e276de1398d4ab904",
+     "headSha": "b4c7226354de8e1ae6a0fbb344ad5772b6446fc6",
+     "snapshotSha256": "e09b14b782c3878e148dc569234e2669db9406985941bf310b7a5da929dfe6d9"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-jm78-9fvv-mhgr",
+   "repo": "gitpython-developers/GitPython",
+   "ecosystem": "PyPI",
+   "published": "2026-08-07T15:46:35Z",
+   "cwes": [
+    "CWE-74",
+    "CWE-88"
+   ],
+   "severity": "HIGH",
+   "fixSha": "a495ccd3b547ccd60b2187215823b72a9c0188bf",
+   "parent": "f4277fa65158681bd3948d5f47805578db905fab",
+   "fixed": "accbe1b484f275960fce8f1d4612095b5ae6ebb8",
+   "synthetic": true,
+   "group": "Python",
+   "sourceFiles": 1,
+   "sourceLines": 5,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "git/config.py",
+     "start_line": 77,
+     "end_line": 78
+    },
+    {
+     "path": "git/config.py",
+     "start_line": 902,
+     "end_line": 903
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-jm78-9fvv-mhgr@bug",
+     "baseSha": "accbe1b484f275960fce8f1d4612095b5ae6ebb8",
+     "headSha": "f4277fa65158681bd3948d5f47805578db905fab",
+     "snapshotSha256": "e01ee6870dfe0cfd7c051d3dc8a315f8b4f7977c675506c527b640c8c01cdae9"
+    },
+    {
+     "id": "GHSA-jm78-9fvv-mhgr@fixed",
+     "baseSha": "f4277fa65158681bd3948d5f47805578db905fab",
+     "headSha": "accbe1b484f275960fce8f1d4612095b5ae6ebb8",
+     "snapshotSha256": "b1036697014234cad773e39c24945dd45b133a6c6941938814a6010fa5c0c31c"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-wr4h-v87w-p3r7",
+   "repo": "h3js/h3",
+   "ecosystem": "npm",
+   "published": "2026-03-18T16:18:32Z",
+   "cwes": [
+    "CWE-116",
+    "CWE-22"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "0e751b4059060f2ade01a0bdfd96b0f5ffc8a26d",
+   "parent": "7791538e15ca22437307c06b78fa155bb73632a6",
+   "fixed": "4ec164aa78ebb71e1121891a6ce025789f93361c",
+   "synthetic": true,
+   "group": "JS/TS",
+   "sourceFiles": 2,
+   "sourceLines": 29,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "src/utils/internal/path.ts",
+     "start_line": 49,
+     "end_line": 50
+    },
+    {
+     "path": "src/utils/static.ts",
+     "start_line": 3,
+     "end_line": 3
+    },
+    {
+     "path": "src/utils/static.ts",
+     "start_line": 86,
+     "end_line": 86
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-wr4h-v87w-p3r7@bug",
+     "baseSha": "4ec164aa78ebb71e1121891a6ce025789f93361c",
+     "headSha": "7791538e15ca22437307c06b78fa155bb73632a6",
+     "snapshotSha256": "d37709ff3cae2bb16d253e6ac6f7111d52cfeffaf12e22dac37b9d203273bf8d"
+    },
+    {
+     "id": "GHSA-wr4h-v87w-p3r7@fixed",
+     "baseSha": "7791538e15ca22437307c06b78fa155bb73632a6",
+     "headSha": "4ec164aa78ebb71e1121891a6ce025789f93361c",
+     "snapshotSha256": "c8d2b8d455561e528fd9f2323f486f7533d3742ca3b448cd0d323cb984b3b77c"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-8hm4-r66f-29wr",
+   "repo": "alextselegidis/easyappointments",
+   "ecosystem": "Packagist",
+   "published": "2026-07-29T16:29:26Z",
+   "cwes": [
+    "CWE-639"
+   ],
+   "severity": "LOW",
+   "fixSha": "4b2d245d2cd2058dc76e05f6eb65b26699268471",
+   "parent": "6eb9336a91cfb276379506625e81f5bd9ed3a536",
+   "fixed": "0c5fa07b99ffe70443993873d3d8ba80a42e7a00",
+   "synthetic": true,
+   "group": "PHP",
+   "sourceFiles": 1,
+   "sourceLines": 12,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "application/controllers/Google.php",
+     "start_line": 521,
+     "end_line": 521
+    },
+    {
+     "path": "application/controllers/Google.php",
+     "start_line": 523,
+     "end_line": 523
+    },
+    {
+     "path": "application/controllers/Google.php",
+     "start_line": 526,
+     "end_line": 527
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-8hm4-r66f-29wr@bug",
+     "baseSha": "0c5fa07b99ffe70443993873d3d8ba80a42e7a00",
+     "headSha": "6eb9336a91cfb276379506625e81f5bd9ed3a536",
+     "snapshotSha256": "4651057d3d596d2baef92331f0d57adcaccb705708f5e6f4de29e1ab2f6a1491"
+    },
+    {
+     "id": "GHSA-8hm4-r66f-29wr@fixed",
+     "baseSha": "6eb9336a91cfb276379506625e81f5bd9ed3a536",
+     "headSha": "0c5fa07b99ffe70443993873d3d8ba80a42e7a00",
+     "snapshotSha256": "17e04f71138221c73e7fca2bdcd2a12ee94caed7e636e5ff7a445e8b8f0a88f8"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-3gmf-p6r4-q8m6",
+   "repo": "apache/wicket",
+   "ecosystem": "Maven",
+   "published": "2026-05-06T12:30:28Z",
+   "cwes": [
+    "CWE-22"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "72470983f689c61e6a6c0b7388ef955f23bb1e16",
+   "parent": "db0a3dc6e38948f9e87346ddf71f9337fb1b6dbc",
+   "fixed": "360d298d821820d00bb52563c4d18f97c18491c3",
+   "synthetic": true,
+   "group": "Java/Kotlin",
+   "sourceFiles": 1,
+   "sourceLines": 66,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "wicket-core/src/main/java/org/apache/wicket/markup/html/form/upload/resource/FolderUploadsFileManager.java",
+     "start_line": 20,
+     "end_line": 21
+    },
+    {
+     "path": "wicket-core/src/main/java/org/apache/wicket/markup/html/form/upload/resource/FolderUploadsFileManager.java",
+     "start_line": 21,
+     "end_line": 22
+    },
+    {
+     "path": "wicket-core/src/main/java/org/apache/wicket/markup/html/form/upload/resource/FolderUploadsFileManager.java",
+     "start_line": 62,
+     "end_line": 63
+    },
+    {
+     "path": "wicket-core/src/main/java/org/apache/wicket/markup/html/form/upload/resource/FolderUploadsFileManager.java",
+     "start_line": 66,
+     "end_line": 67
+    },
+    {
+     "path": "wicket-core/src/main/java/org/apache/wicket/markup/html/form/upload/resource/FolderUploadsFileManager.java",
+     "start_line": 70,
+     "end_line": 70
+    },
+    {
+     "path": "wicket-core/src/main/java/org/apache/wicket/markup/html/form/upload/resource/FolderUploadsFileManager.java",
+     "start_line": 81,
+     "end_line": 81
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-3gmf-p6r4-q8m6@bug",
+     "baseSha": "360d298d821820d00bb52563c4d18f97c18491c3",
+     "headSha": "db0a3dc6e38948f9e87346ddf71f9337fb1b6dbc",
+     "snapshotSha256": "b0cc182e57dde40c14493cb7c8d09db6cfea593540ac94bada90722682920deb"
+    },
+    {
+     "id": "GHSA-3gmf-p6r4-q8m6@fixed",
+     "baseSha": "db0a3dc6e38948f9e87346ddf71f9337fb1b6dbc",
+     "headSha": "360d298d821820d00bb52563c4d18f97c18491c3",
+     "snapshotSha256": "235148da57236465d3ea6a7091e395d2549812ef27c7822981dfa9245dea3345"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-6p96-cfg5-4vhp",
+   "repo": "koel/koel",
+   "ecosystem": "Packagist",
+   "published": "2026-07-15T17:13:23Z",
+   "cwes": [
+    "CWE-918"
+   ],
+   "severity": "HIGH",
+   "fixSha": "1331f335342b405e60ffabdd60f1f398508f996f",
+   "parent": "cb2e46f5f760494558e6b2b1f0d52f2eabac16fd",
+   "fixed": "1a101000b8b5d4991d8e5a7b3953af9ceae556e6",
+   "synthetic": true,
+   "group": "PHP",
+   "sourceFiles": 6,
+   "sourceLines": 40,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "app/Http/Requests/Subsonic/CreateInternetRadioStationRequest.php",
+     "start_line": 5,
+     "end_line": 6
+    },
+    {
+     "path": "app/Http/Requests/Subsonic/CreateInternetRadioStationRequest.php",
+     "start_line": 18,
+     "end_line": 18
+    },
+    {
+     "path": "app/Http/Requests/Subsonic/CreatePodcastChannelRequest.php",
+     "start_line": 5,
+     "end_line": 6
+    },
+    {
+     "path": "app/Http/Requests/Subsonic/CreatePodcastChannelRequest.php",
+     "start_line": 16,
+     "end_line": 16
+    },
+    {
+     "path": "app/Http/Requests/Subsonic/UpdateInternetRadioStationRequest.php",
+     "start_line": 5,
+     "end_line": 6
+    },
+    {
+     "path": "app/Http/Requests/Subsonic/UpdateInternetRadioStationRequest.php",
+     "start_line": 20,
+     "end_line": 20
+    },
+    {
+     "path": "app/Services/Podcast/PodcastService.php",
+     "start_line": 6,
+     "end_line": 7
+    },
+    {
+     "path": "app/Services/Podcast/PodcastService.php",
+     "start_line": 85,
+     "end_line": 85
+    },
+    {
+     "path": "app/Services/Podcast/PodcastService.php",
+     "start_line": 293,
+     "end_line": 294
+    },
+    {
+     "path": "app/Services/Radio/RadioStreamProxy.php",
+     "start_line": 4,
+     "end_line": 5
+    },
+    {
+     "path": "app/Services/Radio/RadioStreamProxy.php",
+     "start_line": 8,
+     "end_line": 9
+    },
+    {
+     "path": "app/Services/Radio/RadioStreamProxy.php",
+     "start_line": 16,
+     "end_line": 17
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-6p96-cfg5-4vhp@bug",
+     "baseSha": "1a101000b8b5d4991d8e5a7b3953af9ceae556e6",
+     "headSha": "cb2e46f5f760494558e6b2b1f0d52f2eabac16fd",
+     "snapshotSha256": "4d03b4e0f717ebda16653d33f111ea36c474087b5269c454d46f2fa0c4c26003"
+    },
+    {
+     "id": "GHSA-6p96-cfg5-4vhp@fixed",
+     "baseSha": "cb2e46f5f760494558e6b2b1f0d52f2eabac16fd",
+     "headSha": "1a101000b8b5d4991d8e5a7b3953af9ceae556e6",
+     "snapshotSha256": "87c4ffd37b582959eb564748701f70b630208e2506ea7467a78fcae15d7c415e"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-m2cq-xjgm-f668",
+   "repo": "actualbudget/actual",
+   "ecosystem": "npm",
+   "published": "2026-02-24T20:13:30Z",
+   "cwes": [
+    "CWE-306"
+   ],
+   "severity": "CRITICAL",
+   "fixSha": "ea937d100956ca56689ff852d99c28589e2a7d88",
+   "parent": "0d6742664b7a5f111013bc6392bf3fda5e2c8a7c",
+   "fixed": "bee221953d8b008e31912fb5d703c1482b89c726",
+   "synthetic": true,
+   "group": "JS/TS",
+   "sourceFiles": 2,
+   "sourceLines": 16,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "packages/sync-server/src/app-pluggyai/app-pluggyai.js",
+     "start_line": 5,
+     "end_line": 5
+    },
+    {
+     "path": "packages/sync-server/src/app-pluggyai/app-pluggyai.js",
+     "start_line": 10,
+     "end_line": 11
+    },
+    {
+     "path": "packages/sync-server/src/app-pluggyai/app-pluggyai.js",
+     "start_line": 12,
+     "end_line": 12
+    },
+    {
+     "path": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+     "start_line": 7,
+     "end_line": 7
+    },
+    {
+     "path": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+     "start_line": 10,
+     "end_line": 11
+    },
+    {
+     "path": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+     "start_line": 12,
+     "end_line": 12
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-m2cq-xjgm-f668@bug",
+     "baseSha": "bee221953d8b008e31912fb5d703c1482b89c726",
+     "headSha": "0d6742664b7a5f111013bc6392bf3fda5e2c8a7c",
+     "snapshotSha256": "a2f9ea69925cb4cc5242423c5c3ac92090d24a0ffcc8e2c1feb9afe7b9cc405a"
+    },
+    {
+     "id": "GHSA-m2cq-xjgm-f668@fixed",
+     "baseSha": "0d6742664b7a5f111013bc6392bf3fda5e2c8a7c",
+     "headSha": "bee221953d8b008e31912fb5d703c1482b89c726",
+     "snapshotSha256": "cb4e1e10b1f6721825f6a3afcedb00acc904789a6a0e7e5d3c64e73f6cd0a00f"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-mh32-jxcr-mh9f",
+   "repo": "withastro/astro",
+   "ecosystem": "npm",
+   "published": "2026-11-13T18:39:54Z",
+   "cwes": [
+    "CWE-184",
+    "CWE-79"
+   ],
+   "severity": "LOW",
+   "fixSha": "e023abac912d7cb6af2b9fb5107ef5dabc667096",
+   "parent": "e3bec3d2c770cb53771dad723db57a2ebf931b42",
+   "fixed": "cb22c0cc7277f794a9797145e20dc84e4bd56346",
+   "synthetic": true,
+   "group": "JS/TS",
+   "sourceFiles": 4,
+   "sourceLines": 56,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "packages/astro/src/runtime/server/jsx.ts",
+     "start_line": 10,
+     "end_line": 11
+    },
+    {
+     "path": "packages/astro/src/runtime/server/jsx.ts",
+     "start_line": 193,
+     "end_line": 193
+    },
+    {
+     "path": "packages/astro/src/runtime/server/jsx.ts",
+     "start_line": 195,
+     "end_line": 196
+    },
+    {
+     "path": "packages/astro/src/runtime/server/render/component.ts",
+     "start_line": 31,
+     "end_line": 31
+    },
+    {
+     "path": "packages/astro/src/runtime/server/render/component.ts",
+     "start_line": 290,
+     "end_line": 290
+    },
+    {
+     "path": "packages/astro/src/runtime/server/render/component.ts",
+     "start_line": 414,
+     "end_line": 419
+    },
+    {
+     "path": "packages/astro/src/runtime/server/render/streaming.ts",
+     "start_line": 17,
+     "end_line": 18
+    },
+    {
+     "path": "packages/astro/src/runtime/server/render/streaming.ts",
+     "start_line": 173,
+     "end_line": 174
+    },
+    {
+     "path": "packages/astro/src/runtime/server/render/streaming.ts",
+     "start_line": 188,
+     "end_line": 188
+    },
+    {
+     "path": "packages/astro/src/runtime/server/render/streaming.ts",
+     "start_line": 193,
+     "end_line": 193
+    },
+    {
+     "path": "packages/astro/src/runtime/server/render/streaming.ts",
+     "start_line": 196,
+     "end_line": 196
+    },
+    {
+     "path": "packages/astro/src/runtime/server/render/streaming.ts",
+     "start_line": 202,
+     "end_line": 202
+    },
+    {
+     "path": "packages/astro/src/runtime/server/render/streaming.ts",
+     "start_line": 207,
+     "end_line": 207
+    },
+    {
+     "path": "packages/astro/src/runtime/server/render/streaming.ts",
+     "start_line": 210,
+     "end_line": 211
+    },
+    {
+     "path": "packages/astro/src/runtime/server/render/streaming.ts",
+     "start_line": 220,
+     "end_line": 220
+    },
+    {
+     "path": "packages/astro/src/runtime/server/render/util.ts",
+     "start_line": 19,
+     "end_line": 20
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-mh32-jxcr-mh9f@bug",
+     "baseSha": "cb22c0cc7277f794a9797145e20dc84e4bd56346",
+     "headSha": "e3bec3d2c770cb53771dad723db57a2ebf931b42",
+     "snapshotSha256": "2838c9126660e4f321da07403bf5a36d492a74ea75467f6204f78e5c0a0ef924"
+    },
+    {
+     "id": "GHSA-mh32-jxcr-mh9f@fixed",
+     "baseSha": "e3bec3d2c770cb53771dad723db57a2ebf931b42",
+     "headSha": "cb22c0cc7277f794a9797145e20dc84e4bd56346",
+     "snapshotSha256": "fc324f0523798bb7f2bfbe1b5356ef5b2fdd8ce41f4bb58d8789d82bc07f44f3"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-2352",
+   "repo": "futtta/autoptimize",
+   "ecosystem": "GIT",
+   "published": "2026-03-20T23:25:12.386Z",
+   "cwes": [
+    "CWE-79"
+   ],
+   "severity": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:L/I:L/A:N",
+   "fixSha": "60d1e487e536a97ae317784f8aeaf0d2e93cd717",
+   "parent": "4a91b001d48357d2772eb65544873121279c647a",
+   "fixed": "60d1e487e536a97ae317784f8aeaf0d2e93cd717",
+   "synthetic": false,
+   "group": "PHP",
+   "sourceFiles": 2,
+   "sourceLines": 25,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "classes/autoptimizeImages.php",
+     "start_line": 804,
+     "end_line": 804
+    },
+    {
+     "path": "classes/autoptimizeImages.php",
+     "start_line": 938,
+     "end_line": 938
+    },
+    {
+     "path": "classes/autoptimizeImages.php",
+     "start_line": 1059,
+     "end_line": 1059
+    },
+    {
+     "path": "classes/autoptimizeImages.php",
+     "start_line": 1073,
+     "end_line": 1073
+    },
+    {
+     "path": "classes/autoptimizeImages.php",
+     "start_line": 1075,
+     "end_line": 1078
+    },
+    {
+     "path": "classes/autoptimizeMetabox.php",
+     "start_line": 276,
+     "end_line": 276
+    }
+   ],
+   "cases": [
+    {
+     "id": "CVE-2026-2352@bug",
+     "baseSha": "60d1e487e536a97ae317784f8aeaf0d2e93cd717",
+     "headSha": "4a91b001d48357d2772eb65544873121279c647a",
+     "snapshotSha256": "ae2f7a86e273d1f754a7cc2ba885b343e8f7dda1236b863338f3611458ceb1db"
+    },
+    {
+     "id": "CVE-2026-2352@fixed",
+     "baseSha": "4a91b001d48357d2772eb65544873121279c647a",
+     "headSha": "60d1e487e536a97ae317784f8aeaf0d2e93cd717",
+     "snapshotSha256": "aafc41144e5111c9efee8015327bbababe07e189ff95279d66a9fc287b19b40e"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-44f4-gvwj-6qg3",
+   "repo": "spring-projects/spring-ai",
+   "ecosystem": "Maven",
+   "published": "2026-03-27T06:31:43Z",
+   "cwes": [
+    "CWE-74",
+    "CWE-943"
+   ],
+   "severity": "HIGH",
+   "fixSha": "707e990c9152aabb9c9226053725efa2ada72223",
+   "parent": "3a46c7dd00e4adc17a132b9438149bde94da244f",
+   "fixed": "79f780b98335b7619f6301b98856c6970a638b94",
+   "synthetic": true,
+   "group": "Java/Kotlin",
+   "sourceFiles": 1,
+   "sourceLines": 41,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "vector-stores/spring-ai-redis-store/src/main/java/org/springframework/ai/vectorstore/redis/RedisFilterExpressionConverter.java",
+     "start_line": 24,
+     "end_line": 25
+    },
+    {
+     "path": "vector-stores/spring-ai-redis-store/src/main/java/org/springframework/ai/vectorstore/redis/RedisFilterExpressionConverter.java",
+     "start_line": 120,
+     "end_line": 120
+    },
+    {
+     "path": "vector-stores/spring-ai-redis-store/src/main/java/org/springframework/ai/vectorstore/redis/RedisFilterExpressionConverter.java",
+     "start_line": 125,
+     "end_line": 125
+    },
+    {
+     "path": "vector-stores/spring-ai-redis-store/src/main/java/org/springframework/ai/vectorstore/redis/RedisFilterExpressionConverter.java",
+     "start_line": 134,
+     "end_line": 134
+    },
+    {
+     "path": "vector-stores/spring-ai-redis-store/src/main/java/org/springframework/ai/vectorstore/redis/RedisFilterExpressionConverter.java",
+     "start_line": 137,
+     "end_line": 137
+    },
+    {
+     "path": "vector-stores/spring-ai-redis-store/src/main/java/org/springframework/ai/vectorstore/redis/RedisFilterExpressionConverter.java",
+     "start_line": 139,
+     "end_line": 139
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-44f4-gvwj-6qg3@bug",
+     "baseSha": "79f780b98335b7619f6301b98856c6970a638b94",
+     "headSha": "3a46c7dd00e4adc17a132b9438149bde94da244f",
+     "snapshotSha256": "a21c7cc92d9d872aa92127ddd75c2feb46791f9ffd36f9ba4d808f4b626f986a"
+    },
+    {
+     "id": "GHSA-44f4-gvwj-6qg3@fixed",
+     "baseSha": "3a46c7dd00e4adc17a132b9438149bde94da244f",
+     "headSha": "79f780b98335b7619f6301b98856c6970a638b94",
+     "snapshotSha256": "f9ebb68713e07057b64b1fcb1656d6a68b09512551b95ba537f3e0e12a703d0d"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-19773",
+   "repo": "warmcat/libwebsockets",
+   "ecosystem": "GIT",
+   "published": "2026-09-15T18:01:09.199Z",
+   "cwes": [
+    "CWE-787"
+   ],
+   "severity": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "fixSha": "824151862f37bc72f46d9a3e01d5b9408d313a0b",
+   "parent": "8b8aedb66693287bf1ef7b6211213833f89d391f",
+   "fixed": "824151862f37bc72f46d9a3e01d5b9408d313a0b",
+   "synthetic": false,
+   "group": "C/C++",
+   "sourceFiles": 1,
+   "sourceLines": 3,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "lib/roles/h2/hpack.c",
+     "start_line": 276,
+     "end_line": 277
+    }
+   ],
+   "cases": [
+    {
+     "id": "CVE-2026-19773@bug",
+     "baseSha": "824151862f37bc72f46d9a3e01d5b9408d313a0b",
+     "headSha": "8b8aedb66693287bf1ef7b6211213833f89d391f",
+     "snapshotSha256": "93fe142d7411955b65c8b6b574642c52273998c657f95687a238c4eff44b308b"
+    },
+    {
+     "id": "CVE-2026-19773@fixed",
+     "baseSha": "8b8aedb66693287bf1ef7b6211213833f89d391f",
+     "headSha": "824151862f37bc72f46d9a3e01d5b9408d313a0b",
+     "snapshotSha256": "0850f3fc0c5d42922df80b88bd866b5903f267582d78d7fce81892fae01c6960"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-464h-4j8h-q5mf",
+   "repo": "mganss/HtmlSanitizer",
+   "ecosystem": "NuGet",
+   "published": "2026-11-19T20:49:01Z",
+   "cwes": [
+    "CWE-407"
+   ],
+   "severity": "HIGH",
+   "fixSha": "6198e0494f96707171bf606689949d5360f7e4c5",
+   "parent": "8dd0e921c8b5a5159917624254baf8f59be3fb06",
+   "fixed": "6198e0494f96707171bf606689949d5360f7e4c5",
+   "synthetic": false,
+   "group": "C#",
+   "sourceFiles": 1,
+   "sourceLines": 46,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "src/HtmlSanitizer/HtmlSanitizer.cs",
+     "start_line": 820,
+     "end_line": 820
+    },
+    {
+     "path": "src/HtmlSanitizer/HtmlSanitizer.cs",
+     "start_line": 822,
+     "end_line": 822
+    },
+    {
+     "path": "src/HtmlSanitizer/HtmlSanitizer.cs",
+     "start_line": 825,
+     "end_line": 825
+    },
+    {
+     "path": "src/HtmlSanitizer/HtmlSanitizer.cs",
+     "start_line": 827,
+     "end_line": 827
+    },
+    {
+     "path": "src/HtmlSanitizer/HtmlSanitizer.cs",
+     "start_line": 828,
+     "end_line": 829
+    },
+    {
+     "path": "src/HtmlSanitizer/HtmlSanitizer.cs",
+     "start_line": 944,
+     "end_line": 959
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-464h-4j8h-q5mf@bug",
+     "baseSha": "6198e0494f96707171bf606689949d5360f7e4c5",
+     "headSha": "8dd0e921c8b5a5159917624254baf8f59be3fb06",
+     "snapshotSha256": "69e93c044c9f84117ea0bc8edb8947c2f300896633e5bb9a960294429e0c9599"
+    },
+    {
+     "id": "GHSA-464h-4j8h-q5mf@fixed",
+     "baseSha": "8dd0e921c8b5a5159917624254baf8f59be3fb06",
+     "headSha": "6198e0494f96707171bf606689949d5360f7e4c5",
+     "snapshotSha256": "eaad15ad26913504dbb6b812910f3c8bcb6217de788cf53ea057829a087b0afc"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2025-60492",
+   "repo": "gpac/gpac",
+   "ecosystem": "GIT",
+   "published": "2026-10-21T00:00:00Z",
+   "cwes": [],
+   "severity": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+   "fixSha": "8e7b9a3a04331286b89d1803c65a2d6edc11b4c4",
+   "parent": "d0793f92e04fe284a25c2a9335cc5edc68deb6d4",
+   "fixed": "8e7b9a3a04331286b89d1803c65a2d6edc11b4c4",
+   "synthetic": false,
+   "group": "C/C++",
+   "sourceFiles": 2,
+   "sourceLines": 17,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "include/gpac/internal/bifs_dev.h",
+     "start_line": 5,
+     "end_line": 5
+    },
+    {
+     "path": "include/gpac/internal/bifs_dev.h",
+     "start_line": 132,
+     "end_line": 133
+    },
+    {
+     "path": "src/bifs/field_decode.c",
+     "start_line": 5,
+     "end_line": 5
+    },
+    {
+     "path": "src/bifs/field_decode.c",
+     "start_line": 930,
+     "end_line": 930
+    },
+    {
+     "path": "src/bifs/field_decode.c",
+     "start_line": 934,
+     "end_line": 935
+    }
+   ],
+   "cases": [
+    {
+     "id": "CVE-2025-60492@bug",
+     "baseSha": "8e7b9a3a04331286b89d1803c65a2d6edc11b4c4",
+     "headSha": "d0793f92e04fe284a25c2a9335cc5edc68deb6d4",
+     "snapshotSha256": "a3688b75809f45c2b51da0418132b47709eaf347d50fa1c2a19aeb8781ae2273"
+    },
+    {
+     "id": "CVE-2025-60492@fixed",
+     "baseSha": "d0793f92e04fe284a25c2a9335cc5edc68deb6d4",
+     "headSha": "8e7b9a3a04331286b89d1803c65a2d6edc11b4c4",
+     "snapshotSha256": "aade7a4003743780adfd1058240d0219b1401fe9b146e270e1014160ba68d9eb"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-f27p-pw2p-9pr4",
+   "repo": "go-vikunja/vikunja",
+   "ecosystem": "Go",
+   "published": "2026-08-28T16:37:26Z",
+   "cwes": [
+    "CWE-285",
+    "CWE-863"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "d911caaa11c748c3abc6b98b3189afea2677bcb0",
+   "parent": "cfb9c24519ecca5904deff6beef2c6261cac9937",
+   "fixed": "5d8a2b024feda5382aae6c5ec9d228fd527354a7",
+   "synthetic": true,
+   "group": "Go",
+   "sourceFiles": 1,
+   "sourceLines": 5,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "pkg/models/project_duplicate.go",
+     "start_line": 60,
+     "end_line": 60
+    },
+    {
+     "path": "pkg/models/project_duplicate.go",
+     "start_line": 62,
+     "end_line": 62
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-f27p-pw2p-9pr4@bug",
+     "baseSha": "5d8a2b024feda5382aae6c5ec9d228fd527354a7",
+     "headSha": "cfb9c24519ecca5904deff6beef2c6261cac9937",
+     "snapshotSha256": "b15e559b237cdf6562235ccc42cff9a9e5a193fc427a2a5887e7f386f4f3576c"
+    },
+    {
+     "id": "GHSA-f27p-pw2p-9pr4@fixed",
+     "baseSha": "cfb9c24519ecca5904deff6beef2c6261cac9937",
+     "headSha": "5d8a2b024feda5382aae6c5ec9d228fd527354a7",
+     "snapshotSha256": "cc74fdffd6a75b21795138bdf463babfa191774a82ffd59ffa63bcc91899dbaa"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-fjf4-6f34-w64q",
+   "repo": "keycloak/keycloak",
+   "ecosystem": "Maven",
+   "published": "2026-02-19T18:31:51Z",
+   "cwes": [
+    "CWE-285"
+   ],
+   "severity": "LOW",
+   "fixSha": "743ac24081b2c6da36aac3775147ec5b80c2861e",
+   "parent": "bb492174094b8881e63e547211b4c8637a8b69d0",
+   "fixed": "a473f0326108b66259b095e0b3cfe4c37ae14ade",
+   "synthetic": true,
+   "group": "Java/Kotlin",
+   "sourceFiles": 1,
+   "sourceLines": 31,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "services/src/main/java/org/keycloak/protocol/docker/DockerEndpoint.java",
+     "start_line": 7,
+     "end_line": 8
+    },
+    {
+     "path": "services/src/main/java/org/keycloak/protocol/docker/DockerEndpoint.java",
+     "start_line": 42,
+     "end_line": 43
+    },
+    {
+     "path": "services/src/main/java/org/keycloak/protocol/docker/DockerEndpoint.java",
+     "start_line": 57,
+     "end_line": 65
+    },
+    {
+     "path": "services/src/main/java/org/keycloak/protocol/docker/DockerEndpoint.java",
+     "start_line": 69,
+     "end_line": 70
+    },
+    {
+     "path": "services/src/main/java/org/keycloak/protocol/docker/DockerEndpoint.java",
+     "start_line": 96,
+     "end_line": 97
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-fjf4-6f34-w64q@bug",
+     "baseSha": "a473f0326108b66259b095e0b3cfe4c37ae14ade",
+     "headSha": "bb492174094b8881e63e547211b4c8637a8b69d0",
+     "snapshotSha256": "a35b3fb9a929dc014d60a2759f9d010d92888bc0456cd01b0a8752f9e4272c60"
+    },
+    {
+     "id": "GHSA-fjf4-6f34-w64q@fixed",
+     "baseSha": "bb492174094b8881e63e547211b4c8637a8b69d0",
+     "headSha": "a473f0326108b66259b095e0b3cfe4c37ae14ade",
+     "snapshotSha256": "dc7facec2947d3f2826274bb10cce142f5cb4e5daea3e569b3a877006cc6a5e7"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-mcv8-8m8x-48pg",
+   "repo": "gohugoio/hugo",
+   "ecosystem": "Go",
+   "published": "2026-04-03T23:38:19Z",
+   "cwes": [
+    "CWE-79"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "479fe6c654937a850b65e74551dc4e857d52898f",
+   "parent": "81a5cdca0788ca39574a17d444c9db29d0b19e27",
+   "fixed": "542e0519ac0bea91656b101406e243c3ec3049d4",
+   "synthetic": true,
+   "group": "Go",
+   "sourceFiles": 1,
+   "sourceLines": 17,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "markup/goldmark/render_hooks.go",
+     "start_line": 233,
+     "end_line": 234
+    },
+    {
+     "path": "markup/goldmark/render_hooks.go",
+     "start_line": 378,
+     "end_line": 379
+    },
+    {
+     "path": "markup/goldmark/render_hooks.go",
+     "start_line": 448,
+     "end_line": 448
+    },
+    {
+     "path": "markup/goldmark/render_hooks.go",
+     "start_line": 453,
+     "end_line": 453
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-mcv8-8m8x-48pg@bug",
+     "baseSha": "542e0519ac0bea91656b101406e243c3ec3049d4",
+     "headSha": "81a5cdca0788ca39574a17d444c9db29d0b19e27",
+     "snapshotSha256": "5fe0c153b23e9e31586895af7196b2242ac930a24afb9584d8aa2dc5cd26a757"
+    },
+    {
+     "id": "GHSA-mcv8-8m8x-48pg@fixed",
+     "baseSha": "81a5cdca0788ca39574a17d444c9db29d0b19e27",
+     "headSha": "542e0519ac0bea91656b101406e243c3ec3049d4",
+     "snapshotSha256": "8aea9946b409655893dee40a01075e1abeb500d5c9197d11980bc81bb4ffc662"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-48m6-486p-9j8p",
+   "repo": "nimiq/core-rs-albatross",
+   "ecosystem": "crates.io",
+   "published": "2026-04-13T16:36:00Z",
+   "cwes": [
+    "CWE-617"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "ae6c1e92342e72f80fd12accbe66ee80dd6802ac",
+   "parent": "6ff0800e8e031363e787c827d8d033e5694e4e6a",
+   "fixed": "19f99e51e2d70c43727e21866b6e901ed8dd3679",
+   "synthetic": true,
+   "group": "Rust",
+   "sourceFiles": 1,
+   "sourceLines": 15,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "consensus/src/messages/handlers.rs",
+     "start_line": 60,
+     "end_line": 62
+    },
+    {
+     "path": "consensus/src/messages/handlers.rs",
+     "start_line": 78,
+     "end_line": 78
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-48m6-486p-9j8p@bug",
+     "baseSha": "19f99e51e2d70c43727e21866b6e901ed8dd3679",
+     "headSha": "6ff0800e8e031363e787c827d8d033e5694e4e6a",
+     "snapshotSha256": "002b3731eb7d01512af089746a5b86f25d9ff73432bf85ac1a733448b3d0b7f6"
+    },
+    {
+     "id": "GHSA-48m6-486p-9j8p@fixed",
+     "baseSha": "6ff0800e8e031363e787c827d8d033e5694e4e6a",
+     "headSha": "19f99e51e2d70c43727e21866b6e901ed8dd3679",
+     "snapshotSha256": "53d05d945d2f7cf77e9a89bf9495f7b7bca1cacc303cd6c57ffcc416ad849bb6"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-298f-872v-2rcx",
+   "repo": "oras-project/oras",
+   "ecosystem": "Go",
+   "published": "2026-08-28T18:19:15Z",
+   "cwes": [
+    "CWE-400",
+    "CWE-674",
+    "CWE-835"
+   ],
+   "severity": "LOW",
+   "fixSha": "440eb65d07a0631f131944d28e7c29d562ec17f3",
+   "parent": "e61c7843c203ee73765ca2e64bb9c384cae251d1",
+   "fixed": "9fc0fdfebf731e5c93cf32c391ee22b034bae718",
+   "synthetic": true,
+   "group": "Go",
+   "sourceFiles": 2,
+   "sourceLines": 33,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "cmd/oras/root/discover.go",
+     "start_line": 22,
+     "end_line": 23
+    },
+    {
+     "path": "cmd/oras/root/discover.go",
+     "start_line": 156,
+     "end_line": 156
+    },
+    {
+     "path": "cmd/oras/root/discover.go",
+     "start_line": 162,
+     "end_line": 162
+    },
+    {
+     "path": "cmd/oras/root/discover.go",
+     "start_line": 183,
+     "end_line": 183
+    },
+    {
+     "path": "internal/graph/graph.go",
+     "start_line": 22,
+     "end_line": 23
+    },
+    {
+     "path": "internal/graph/graph.go",
+     "start_line": 147,
+     "end_line": 148
+    },
+    {
+     "path": "internal/graph/graph.go",
+     "start_line": 153,
+     "end_line": 154
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-298f-872v-2rcx@bug",
+     "baseSha": "9fc0fdfebf731e5c93cf32c391ee22b034bae718",
+     "headSha": "e61c7843c203ee73765ca2e64bb9c384cae251d1",
+     "snapshotSha256": "388f8230f0d231b97f1d2d3c13d1bb78f25fb621fe4a08e435783d330fac03ee"
+    },
+    {
+     "id": "GHSA-298f-872v-2rcx@fixed",
+     "baseSha": "e61c7843c203ee73765ca2e64bb9c384cae251d1",
+     "headSha": "9fc0fdfebf731e5c93cf32c391ee22b034bae718",
+     "snapshotSha256": "b5b86253d081570390308fd152a663b023ad2c44a49cd808a6c9d3ea0b5f8c9d"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-rcgg-9c38-7xpx",
+   "repo": "open-telemetry/opentelemetry-java",
+   "ecosystem": "Maven",
+   "published": "2026-05-14T16:36:04Z",
+   "cwes": [
+    "CWE-770"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "03837d3c1763bc35464aea1078671e2ef2336a5f",
+   "parent": "cdadad6389720f87ee80a6be1f96d9616ed3ead6",
+   "fixed": "8c26a77d5be4cd3a8c4e36df2375896890b44e50",
+   "synthetic": true,
+   "group": "Java/Kotlin",
+   "sourceFiles": 4,
+   "sourceLines": 174,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/Parser.java",
+     "start_line": 29,
+     "end_line": 30
+    },
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/Parser.java",
+     "start_line": 38,
+     "end_line": 39
+    },
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/Parser.java",
+     "start_line": 40,
+     "end_line": 40
+    },
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/Parser.java",
+     "start_line": 41,
+     "end_line": 42
+    },
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/Parser.java",
+     "start_line": 45,
+     "end_line": 45
+    },
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/Parser.java",
+     "start_line": 46,
+     "end_line": 47
+    },
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/Parser.java",
+     "start_line": 125,
+     "end_line": 126
+    },
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/Parser.java",
+     "start_line": 128,
+     "end_line": 128
+    },
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/Parser.java",
+     "start_line": 132,
+     "end_line": 133
+    },
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/Parser.java",
+     "start_line": 140,
+     "end_line": 141
+    },
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+     "start_line": 21,
+     "end_line": 22
+    },
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+     "start_line": 28,
+     "end_line": 29
+    },
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+     "start_line": 32,
+     "end_line": 33
+    },
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+     "start_line": 63,
+     "end_line": 64
+    },
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+     "start_line": 69,
+     "end_line": 69
+    },
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+     "start_line": 71,
+     "end_line": 72
+    },
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+     "start_line": 74,
+     "end_line": 75
+    },
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+     "start_line": 89,
+     "end_line": 90
+    },
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+     "start_line": 110,
+     "end_line": 111
+    },
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+     "start_line": 117,
+     "end_line": 118
+    },
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+     "start_line": 119,
+     "end_line": 119
+    },
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+     "start_line": 120,
+     "end_line": 121
+    },
+    {
+     "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+     "start_line": 129,
+     "end_line": 130
+    },
+    {
+     "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+     "start_line": 74,
+     "end_line": 75
+    },
+    {
+     "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+     "start_line": 128,
+     "end_line": 129
+    },
+    {
+     "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+     "start_line": 130,
+     "end_line": 130
+    },
+    {
+     "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+     "start_line": 230,
+     "end_line": 231
+    },
+    {
+     "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+     "start_line": 234,
+     "end_line": 235
+    },
+    {
+     "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+     "start_line": 239,
+     "end_line": 243
+    },
+    {
+     "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+     "start_line": 246,
+     "end_line": 246
+    },
+    {
+     "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+     "start_line": 254,
+     "end_line": 254
+    },
+    {
+     "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+     "start_line": 261,
+     "end_line": 261
+    },
+    {
+     "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+     "start_line": 262,
+     "end_line": 263
+    },
+    {
+     "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+     "start_line": 264,
+     "end_line": 265
+    },
+    {
+     "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+     "start_line": 265,
+     "end_line": 266
+    },
+    {
+     "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+     "start_line": 270,
+     "end_line": 270
+    },
+    {
+     "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/OtTracePropagator.java",
+     "start_line": 52,
+     "end_line": 53
+    },
+    {
+     "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/OtTracePropagator.java",
+     "start_line": 87,
+     "end_line": 88
+    },
+    {
+     "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/OtTracePropagator.java",
+     "start_line": 89,
+     "end_line": 90
+    },
+    {
+     "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/OtTracePropagator.java",
+     "start_line": 124,
+     "end_line": 125
+    },
+    {
+     "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/OtTracePropagator.java",
+     "start_line": 125,
+     "end_line": 126
+    },
+    {
+     "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/OtTracePropagator.java",
+     "start_line": 135,
+     "end_line": 136
+    },
+    {
+     "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/OtTracePropagator.java",
+     "start_line": 136,
+     "end_line": 137
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-rcgg-9c38-7xpx@bug",
+     "baseSha": "8c26a77d5be4cd3a8c4e36df2375896890b44e50",
+     "headSha": "cdadad6389720f87ee80a6be1f96d9616ed3ead6",
+     "snapshotSha256": "24cf24894344d101dbdf34cba37eabd76039bdda095c8fc3ae93716ff0ad050c"
+    },
+    {
+     "id": "GHSA-rcgg-9c38-7xpx@fixed",
+     "baseSha": "cdadad6389720f87ee80a6be1f96d9616ed3ead6",
+     "headSha": "8c26a77d5be4cd3a8c4e36df2375896890b44e50",
+     "snapshotSha256": "2b1a491b688c5c207aa5c34d2e8f6fd44e798a714c049c5c5ef10d3077490c05"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-62f5-cp2p-vq95",
+   "repo": "Hmbown/CodeWhale",
+   "ecosystem": "crates.io",
+   "published": "2026-09-04T18:00:37Z",
+   "cwes": [
+    "CWE-200",
+    "CWE-22"
+   ],
+   "severity": "HIGH",
+   "fixSha": "43563356b98c6b993085554da82e77370160a31c",
+   "parent": "2a73f111c9697172f3367277884c903518551d50",
+   "fixed": "43563356b98c6b993085554da82e77370160a31c",
+   "synthetic": false,
+   "group": "Rust",
+   "sourceFiles": 1,
+   "sourceLines": 80,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "crates/tui/src/main.rs",
+     "start_line": 5386,
+     "end_line": 5386
+    },
+    {
+     "path": "crates/tui/src/main.rs",
+     "start_line": 5389,
+     "end_line": 5400
+    },
+    {
+     "path": "crates/tui/src/main.rs",
+     "start_line": 7595,
+     "end_line": 7595
+    },
+    {
+     "path": "crates/tui/src/main.rs",
+     "start_line": 7607,
+     "end_line": 7608
+    },
+    {
+     "path": "crates/tui/src/main.rs",
+     "start_line": 7809,
+     "end_line": 7809
+    },
+    {
+     "path": "crates/tui/src/main.rs",
+     "start_line": 7815,
+     "end_line": 7816
+    },
+    {
+     "path": "crates/tui/src/main.rs",
+     "start_line": 7818,
+     "end_line": 7818
+    },
+    {
+     "path": "crates/tui/src/main.rs",
+     "start_line": 7824,
+     "end_line": 7825
+    },
+    {
+     "path": "crates/tui/src/main.rs",
+     "start_line": 7830,
+     "end_line": 7830
+    },
+    {
+     "path": "crates/tui/src/main.rs",
+     "start_line": 7835,
+     "end_line": 7836
+    },
+    {
+     "path": "crates/tui/src/main.rs",
+     "start_line": 7837,
+     "end_line": 7840
+    },
+    {
+     "path": "crates/tui/src/main.rs",
+     "start_line": 7844,
+     "end_line": 7845
+    },
+    {
+     "path": "crates/tui/src/main.rs",
+     "start_line": 7848,
+     "end_line": 7849
+    },
+    {
+     "path": "crates/tui/src/main.rs",
+     "start_line": 7875,
+     "end_line": 7875
+    },
+    {
+     "path": "crates/tui/src/main.rs",
+     "start_line": 7885,
+     "end_line": 7886
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-62f5-cp2p-vq95@bug",
+     "baseSha": "43563356b98c6b993085554da82e77370160a31c",
+     "headSha": "2a73f111c9697172f3367277884c903518551d50",
+     "snapshotSha256": "78dc49faf321e5d4a038636a5223cb99475bcc0953c54ec731f5da154eab2f18"
+    },
+    {
+     "id": "GHSA-62f5-cp2p-vq95@fixed",
+     "baseSha": "2a73f111c9697172f3367277884c903518551d50",
+     "headSha": "43563356b98c6b993085554da82e77370160a31c",
+     "snapshotSha256": "e469d121b4440c5f6c54fb9769fb88530b05592f3883021d757f810063eab537"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-2jc5-xhx8-qj6h",
+   "repo": "fluent-plugins-nursery/fluent-plugin-opentelemetry",
+   "ecosystem": "RubyGems",
+   "published": "2026-06-26T17:22:37Z",
+   "cwes": [
+    "CWE-770"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "ce6c1f2a7741592c8a79afbe75fded9e8ebfa92d",
+   "parent": "e67eb56e01ca620b3ecd4420984cd69fde7c0c8f",
+   "fixed": "b06c7803c4a74f9d26338a4d5b89c8b7c57a8fa0",
+   "synthetic": true,
+   "group": "Ruby",
+   "sourceFiles": 2,
+   "sourceLines": 73,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "lib/fluent/plugin/in_opentelemetry.rb",
+     "start_line": 29,
+     "end_line": 30
+    },
+    {
+     "path": "lib/fluent/plugin/opentelemetry/http_input_handler.rb",
+     "start_line": 27,
+     "end_line": 28
+    },
+    {
+     "path": "lib/fluent/plugin/opentelemetry/http_input_handler.rb",
+     "start_line": 32,
+     "end_line": 33
+    },
+    {
+     "path": "lib/fluent/plugin/opentelemetry/http_input_handler.rb",
+     "start_line": 57,
+     "end_line": 57
+    },
+    {
+     "path": "lib/fluent/plugin/opentelemetry/http_input_handler.rb",
+     "start_line": 63,
+     "end_line": 63
+    },
+    {
+     "path": "lib/fluent/plugin/opentelemetry/http_input_handler.rb",
+     "start_line": 85,
+     "end_line": 86
+    },
+    {
+     "path": "lib/fluent/plugin/opentelemetry/http_input_handler.rb",
+     "start_line": 108,
+     "end_line": 109
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-2jc5-xhx8-qj6h@bug",
+     "baseSha": "b06c7803c4a74f9d26338a4d5b89c8b7c57a8fa0",
+     "headSha": "e67eb56e01ca620b3ecd4420984cd69fde7c0c8f",
+     "snapshotSha256": "d0e991eed86c8dc25a54ba901383413c69c5e04230d6cff6cc773b1da4f191b9"
+    },
+    {
+     "id": "GHSA-2jc5-xhx8-qj6h@fixed",
+     "baseSha": "e67eb56e01ca620b3ecd4420984cd69fde7c0c8f",
+     "headSha": "b06c7803c4a74f9d26338a4d5b89c8b7c57a8fa0",
+     "snapshotSha256": "512e9b0c02912b1c7a35c368c38e30eadd1509ac98ca2861809341ac6f6ada19"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-429q-fhh4-r6hj",
+   "repo": "solana-foundation/anchor",
+   "ecosystem": "crates.io",
+   "published": "2026-05-13T15:33:46Z",
+   "cwes": [
+    "CWE-20"
+   ],
+   "severity": "HIGH",
+   "fixSha": "26ef36968a62e28a1f028e7adae4806af30c747d",
+   "parent": "6374139ba383d22a75cfacfdabd9506f4d390663",
+   "fixed": "5046c8ad1e663c98cbe60484f29bec8ecf3214fe",
+   "synthetic": true,
+   "group": "Rust",
+   "sourceFiles": 1,
+   "sourceLines": 73,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "lang/src/accounts/interface_account.rs",
+     "start_line": 4,
+     "end_line": 4
+    },
+    {
+     "path": "lang/src/accounts/interface_account.rs",
+     "start_line": 11,
+     "end_line": 11
+    },
+    {
+     "path": "lang/src/accounts/interface_account.rs",
+     "start_line": 185,
+     "end_line": 210
+    },
+    {
+     "path": "lang/src/accounts/interface_account.rs",
+     "start_line": 237,
+     "end_line": 241
+    },
+    {
+     "path": "lang/src/accounts/interface_account.rs",
+     "start_line": 244,
+     "end_line": 251
+    },
+    {
+     "path": "lang/src/accounts/interface_account.rs",
+     "start_line": 254,
+     "end_line": 258
+    },
+    {
+     "path": "lang/src/accounts/interface_account.rs",
+     "start_line": 267,
+     "end_line": 268
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-429q-fhh4-r6hj@bug",
+     "baseSha": "5046c8ad1e663c98cbe60484f29bec8ecf3214fe",
+     "headSha": "6374139ba383d22a75cfacfdabd9506f4d390663",
+     "snapshotSha256": "b5d6fc03d4e84a41c18d1ca22ebea06bcaefa6847b489657ed6e32be2bff4c17"
+    },
+    {
+     "id": "GHSA-429q-fhh4-r6hj@fixed",
+     "baseSha": "6374139ba383d22a75cfacfdabd9506f4d390663",
+     "headSha": "5046c8ad1e663c98cbe60484f29bec8ecf3214fe",
+     "snapshotSha256": "198cfb96198a89ab1fbe4af21caf10ca1a2c2dbc432112f95034e0e5d779c2db"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-2vh6-hw4j-32ww",
+   "repo": "GitoxideLabs/gitoxide",
+   "ecosystem": "crates.io",
+   "published": "2026-08-28T16:09:59Z",
+   "cwes": [
+    "CWE-191"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "4bef04ae8a261634200b3a6faabdd77e25aeb8c1",
+   "parent": "eac50e1207e2549b23302c9faf595a420b9919fc",
+   "fixed": "50c9b7e43635f6804cf0def0058eb1cb6f4ab952",
+   "synthetic": true,
+   "group": "Rust",
+   "sourceFiles": 3,
+   "sourceLines": 25,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "gix-packetline/src/async_io/read.rs",
+     "start_line": 42,
+     "end_line": 42
+    },
+    {
+     "path": "gix-packetline/src/blocking_io/read.rs",
+     "start_line": 37,
+     "end_line": 37
+    },
+    {
+     "path": "gix-packetline/src/lib.rs",
+     "start_line": 167,
+     "end_line": 170
+    },
+    {
+     "path": "gix-packetline/src/lib.rs",
+     "start_line": 199,
+     "end_line": 199
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-2vh6-hw4j-32ww@bug",
+     "baseSha": "50c9b7e43635f6804cf0def0058eb1cb6f4ab952",
+     "headSha": "eac50e1207e2549b23302c9faf595a420b9919fc",
+     "snapshotSha256": "6a48a93964d1e8da5d870dace40d1cc1440c48d667d9d4963c237c9c560eef37"
+    },
+    {
+     "id": "GHSA-2vh6-hw4j-32ww@fixed",
+     "baseSha": "eac50e1207e2549b23302c9faf595a420b9919fc",
+     "headSha": "50c9b7e43635f6804cf0def0058eb1cb6f4ab952",
+     "snapshotSha256": "b881717249a5a1ee943cfe0e7d163069a9472a0677cfbabca013d6ff70814432"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-cjcg-cxmh-9wcr",
+   "repo": "praxis-proxy/praxis",
+   "ecosystem": "crates.io",
+   "published": "2026-10-02T23:09:37Z",
+   "cwes": [
+    "CWE-409"
+   ],
+   "severity": "HIGH",
+   "fixSha": "2bb7b29d6992fc2d8045628475912d734e6bee97",
+   "parent": "9360b4b311610159dc6b11ab620d24c196412399",
+   "fixed": "2bb7b29d6992fc2d8045628475912d734e6bee97",
+   "synthetic": false,
+   "group": "Rust",
+   "sourceFiles": 1,
+   "sourceLines": 21,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "protocol/src/http/pingora/handler/mod.rs",
+     "start_line": 21,
+     "end_line": 21
+    },
+    {
+     "path": "protocol/src/http/pingora/handler/mod.rs",
+     "start_line": 153,
+     "end_line": 154
+    },
+    {
+     "path": "protocol/src/http/pingora/handler/mod.rs",
+     "start_line": 402,
+     "end_line": 403
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-cjcg-cxmh-9wcr@bug",
+     "baseSha": "2bb7b29d6992fc2d8045628475912d734e6bee97",
+     "headSha": "9360b4b311610159dc6b11ab620d24c196412399",
+     "snapshotSha256": "ac5ca7d8199fb6c7ec2ec4761cea93bc96b9500d7f3cc733f32aa6f994c3fc5c"
+    },
+    {
+     "id": "GHSA-cjcg-cxmh-9wcr@fixed",
+     "baseSha": "9360b4b311610159dc6b11ab620d24c196412399",
+     "headSha": "2bb7b29d6992fc2d8045628475912d734e6bee97",
+     "snapshotSha256": "ace17f2926b801aff69ef67006028c73bfd8b6ed7af733f61da3206736d36413"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-9wfm-jcj8-jfv9",
+   "repo": "Eugeny/russh",
+   "ecosystem": "crates.io",
+   "published": "2026-10-30T22:58:47Z",
+   "cwes": [
+    "CWE-770"
+   ],
+   "severity": "LOW",
+   "fixSha": "23aa5d28fe9601c5bdfe9e60b7ec5d4f882c3de6",
+   "parent": "d65823ffc0fb44134e1d77c62ac769d99ac6ce13",
+   "fixed": "23aa5d28fe9601c5bdfe9e60b7ec5d4f882c3de6",
+   "synthetic": false,
+   "group": "Rust",
+   "sourceFiles": 1,
+   "sourceLines": 38,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "russh/src/keys/agent/server.rs",
+     "start_line": 296,
+     "end_line": 296
+    },
+    {
+     "path": "russh/src/keys/agent/server.rs",
+     "start_line": 421,
+     "end_line": 422
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-9wfm-jcj8-jfv9@bug",
+     "baseSha": "23aa5d28fe9601c5bdfe9e60b7ec5d4f882c3de6",
+     "headSha": "d65823ffc0fb44134e1d77c62ac769d99ac6ce13",
+     "snapshotSha256": "f0e238e0f8aae701fe7389a420ec8fb50011e162a4eeac6c7524a2ffce1f3f2b"
+    },
+    {
+     "id": "GHSA-9wfm-jcj8-jfv9@fixed",
+     "baseSha": "d65823ffc0fb44134e1d77c62ac769d99ac6ce13",
+     "headSha": "23aa5d28fe9601c5bdfe9e60b7ec5d4f882c3de6",
+     "snapshotSha256": "8083446769ad1f275aa2af41e29ca54a1a41bcc018bc5cf5798b452a97a20c7d"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-6gw6-rv2g-25mg",
+   "repo": "microsoft/kiota",
+   "ecosystem": "NuGet",
+   "published": "2026-10-06T15:36:13Z",
+   "cwes": [
+    "CWE-22"
+   ],
+   "severity": "LOW",
+   "fixSha": "fc0f219b8a665c4c69be8befcff035ba0eb8e4ce",
+   "parent": "da26dc6e7bbe014ae6a1b0218d2c2407909c748d",
+   "fixed": "ef06389277e08d251be68711a423f53c06acc1c4",
+   "synthetic": true,
+   "group": "C#",
+   "sourceFiles": 1,
+   "sourceLines": 15,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "src/Kiota.Builder/Plugins/PluginsGenerationService.cs",
+     "start_line": 615,
+     "end_line": 616
+    },
+    {
+     "path": "src/Kiota.Builder/Plugins/PluginsGenerationService.cs",
+     "start_line": 1249,
+     "end_line": 1249
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-6gw6-rv2g-25mg@bug",
+     "baseSha": "ef06389277e08d251be68711a423f53c06acc1c4",
+     "headSha": "da26dc6e7bbe014ae6a1b0218d2c2407909c748d",
+     "snapshotSha256": "461cd0de113917a16e4277f9dc5c91034638878c65cd16986434809efae766a1"
+    },
+    {
+     "id": "GHSA-6gw6-rv2g-25mg@fixed",
+     "baseSha": "da26dc6e7bbe014ae6a1b0218d2c2407909c748d",
+     "headSha": "ef06389277e08d251be68711a423f53c06acc1c4",
+     "snapshotSha256": "e1d7a8e2ccdfbf52d4b8835f306ae921022201f44a68482211c8d5c149c2f586"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-rgqc-3x5p-6gwg",
+   "repo": "rust-postgres/rust-postgres",
+   "ecosystem": "crates.io",
+   "published": "2026-08-24T19:47:49Z",
+   "cwes": [
+    "CWE-20",
+    "CWE-248"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "a7cf84b5c46431cbca9d8ff50508c23f446efa7d",
+   "parent": "7cf186f66e16db00b9b239ca35f12cd122b96f4f",
+   "fixed": "a7cf84b5c46431cbca9d8ff50508c23f446efa7d",
+   "synthetic": false,
+   "group": "Rust",
+   "sourceFiles": 2,
+   "sourceLines": 27,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "postgres-protocol/src/types/mod.rs",
+     "start_line": 276,
+     "end_line": 276
+    },
+    {
+     "path": "postgres-protocol/src/types/mod.rs",
+     "start_line": 284,
+     "end_line": 284
+    },
+    {
+     "path": "postgres-protocol/src/types/test.rs",
+     "start_line": 73,
+     "end_line": 74
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-rgqc-3x5p-6gwg@bug",
+     "baseSha": "a7cf84b5c46431cbca9d8ff50508c23f446efa7d",
+     "headSha": "7cf186f66e16db00b9b239ca35f12cd122b96f4f",
+     "snapshotSha256": "f10ae03bacd2f469da3e5c94cc27f9c166ae9153d8d22d61cec21c8f204fe6bd"
+    },
+    {
+     "id": "GHSA-rgqc-3x5p-6gwg@fixed",
+     "baseSha": "7cf186f66e16db00b9b239ca35f12cd122b96f4f",
+     "headSha": "a7cf84b5c46431cbca9d8ff50508c23f446efa7d",
+     "snapshotSha256": "4413e41cad4ed96760c5593fdcca1bccf585641b3118b1124dbee570faed9dd9"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-7683-3w9x-ch42",
+   "repo": "modelcontextprotocol/ruby-sdk",
+   "ecosystem": "RubyGems",
+   "published": "2026-07-30T14:41:58Z",
+   "cwes": [
+    "CWE-400",
+    "CWE-770"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "267b8fa6285453525c81ce43db6b7dcd7a8a8c2f",
+   "parent": "5518e8db032517896e0025119a9073f4aa946ba4",
+   "fixed": "78f587fd10baf972bdde7499b0367ff9c1a8f9ab",
+   "synthetic": true,
+   "group": "Ruby",
+   "sourceFiles": 2,
+   "sourceLines": 89,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "lib/mcp/client/stdio.rb",
+     "start_line": 21,
+     "end_line": 22
+    },
+    {
+     "path": "lib/mcp/client/stdio.rb",
+     "start_line": 24,
+     "end_line": 24
+    },
+    {
+     "path": "lib/mcp/client/stdio.rb",
+     "start_line": 28,
+     "end_line": 29
+    },
+    {
+     "path": "lib/mcp/client/stdio.rb",
+     "start_line": 242,
+     "end_line": 242
+    },
+    {
+     "path": "lib/mcp/client/stdio.rb",
+     "start_line": 280,
+     "end_line": 281
+    },
+    {
+     "path": "lib/mcp/server/transports/stdio_transport.rb",
+     "start_line": 12,
+     "end_line": 12
+    },
+    {
+     "path": "lib/mcp/server/transports/stdio_transport.rb",
+     "start_line": 15,
+     "end_line": 16
+    },
+    {
+     "path": "lib/mcp/server/transports/stdio_transport.rb",
+     "start_line": 23,
+     "end_line": 23
+    },
+    {
+     "path": "lib/mcp/server/transports/stdio_transport.rb",
+     "start_line": 76,
+     "end_line": 76
+    },
+    {
+     "path": "lib/mcp/server/transports/stdio_transport.rb",
+     "start_line": 97,
+     "end_line": 98
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-7683-3w9x-ch42@bug",
+     "baseSha": "78f587fd10baf972bdde7499b0367ff9c1a8f9ab",
+     "headSha": "5518e8db032517896e0025119a9073f4aa946ba4",
+     "snapshotSha256": "5fde082c7450401b5116285727abb65a13b8f51b2f139283335f15c9a90ae998"
+    },
+    {
+     "id": "GHSA-7683-3w9x-ch42@fixed",
+     "baseSha": "5518e8db032517896e0025119a9073f4aa946ba4",
+     "headSha": "78f587fd10baf972bdde7499b0367ff9c1a8f9ab",
+     "snapshotSha256": "405c34e54d3b8c46b14f7bd22e9087498cdd8c4708d4074f22f16468b6962286"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-9284-fjc3-fmmj",
+   "repo": "sakaiproject/sakai",
+   "ecosystem": "Maven",
+   "published": "2026-08-24T19:40:37Z",
+   "cwes": [
+    "CWE-639"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "a092dbf3dc6bf343131f50007c207a9abd95e852",
+   "parent": "2696b4b48cbef2e81512f52f84f7477adff78b27",
+   "fixed": "1d73bfe52e798bab736c1b45264fc32ab077efda",
+   "synthetic": true,
+   "group": "Java/Kotlin",
+   "sourceFiles": 4,
+   "sourceLines": 78,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "profile2/api/src/main/java/org/sakaiproject/profile2/api/ProfileService.java",
+     "start_line": 63,
+     "end_line": 64
+    },
+    {
+     "path": "profile2/impl/src/main/java/org/sakaiproject/profile2/impl/ProfileServiceImpl.java",
+     "start_line": 369,
+     "end_line": 369
+    },
+    {
+     "path": "profile2/impl/src/main/java/org/sakaiproject/profile2/impl/ProfileServiceImpl.java",
+     "start_line": 371,
+     "end_line": 378
+    },
+    {
+     "path": "profile2/impl/src/main/java/org/sakaiproject/profile2/impl/ProfileServiceImpl.java",
+     "start_line": 462,
+     "end_line": 463
+    },
+    {
+     "path": "profile2/impl/src/main/java/org/sakaiproject/profile2/impl/ProfileServiceImpl.java",
+     "start_line": 876,
+     "end_line": 877
+    },
+    {
+     "path": "profile2/impl/src/main/java/org/sakaiproject/profile2/impl/ProfileServiceImpl.java",
+     "start_line": 911,
+     "end_line": 912
+    },
+    {
+     "path": "profile2/impl/src/main/java/org/sakaiproject/profile2/impl/ProfileServiceImpl.java",
+     "start_line": 913,
+     "end_line": 914
+    },
+    {
+     "path": "profile2/impl/src/main/java/org/sakaiproject/profile2/impl/ProfileServiceImpl.java",
+     "start_line": 921,
+     "end_line": 922
+    },
+    {
+     "path": "webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java",
+     "start_line": 52,
+     "end_line": 53
+    },
+    {
+     "path": "webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java",
+     "start_line": 57,
+     "end_line": 58
+    },
+    {
+     "path": "webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java",
+     "start_line": 118,
+     "end_line": 118
+    },
+    {
+     "path": "webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java",
+     "start_line": 120,
+     "end_line": 121
+    },
+    {
+     "path": "webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java",
+     "start_line": 136,
+     "end_line": 136
+    },
+    {
+     "path": "webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java",
+     "start_line": 200,
+     "end_line": 204
+    },
+    {
+     "path": "webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java",
+     "start_line": 227,
+     "end_line": 230
+    },
+    {
+     "path": "webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java",
+     "start_line": 244,
+     "end_line": 248
+    },
+    {
+     "path": "webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java",
+     "start_line": 263,
+     "end_line": 263
+    },
+    {
+     "path": "webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java",
+     "start_line": 268,
+     "end_line": 268
+    },
+    {
+     "path": "webapi/src/main/java/org/sakaiproject/webapi/exception/GlobalExceptionHandler.java",
+     "start_line": 51,
+     "end_line": 52
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-9284-fjc3-fmmj@bug",
+     "baseSha": "1d73bfe52e798bab736c1b45264fc32ab077efda",
+     "headSha": "2696b4b48cbef2e81512f52f84f7477adff78b27",
+     "snapshotSha256": "e4ccc9f40198e35c5e09a0d23f03f3643d0bb85f0f11b5d3763fd7a40fa9b380"
+    },
+    {
+     "id": "GHSA-9284-fjc3-fmmj@fixed",
+     "baseSha": "2696b4b48cbef2e81512f52f84f7477adff78b27",
+     "headSha": "1d73bfe52e798bab736c1b45264fc32ab077efda",
+     "snapshotSha256": "8dad9030a96c29784b41c8f22356ccb0a05c75e997f479bbbe4cb56e0c37249a"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-h6w7-qmcm-q6xr",
+   "repo": "rabbitmq/rabbitmq-java-client",
+   "ecosystem": "Maven",
+   "published": "2026-10-07T16:19:22Z",
+   "cwes": [
+    "CWE-209"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "daca1875cdb8b8c0acce78f71103b21a05478446",
+   "parent": "1198f5c26485aeea15c16056fb56be9a60994254",
+   "fixed": "daca1875cdb8b8c0acce78f71103b21a05478446",
+   "synthetic": false,
+   "group": "Java/Kotlin",
+   "sourceFiles": 1,
+   "sourceLines": 24,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "src/main/java/com/rabbitmq/client/ConnectionFactoryConfigurator.java",
+     "start_line": 31,
+     "end_line": 32
+    },
+    {
+     "path": "src/main/java/com/rabbitmq/client/ConnectionFactoryConfigurator.java",
+     "start_line": 138,
+     "end_line": 139
+    },
+    {
+     "path": "src/main/java/com/rabbitmq/client/ConnectionFactoryConfigurator.java",
+     "start_line": 156,
+     "end_line": 160
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-h6w7-qmcm-q6xr@bug",
+     "baseSha": "daca1875cdb8b8c0acce78f71103b21a05478446",
+     "headSha": "1198f5c26485aeea15c16056fb56be9a60994254",
+     "snapshotSha256": "02ef426327e7b6d25bb3e5dcccb7a7e2ac611de978e9f78290f2a6df4a62bdc0"
+    },
+    {
+     "id": "GHSA-h6w7-qmcm-q6xr@fixed",
+     "baseSha": "1198f5c26485aeea15c16056fb56be9a60994254",
+     "headSha": "daca1875cdb8b8c0acce78f71103b21a05478446",
+     "snapshotSha256": "a391c24f41f0332e4fb4841c9197e2df80b9057d1a9e0a5b35ff518374b27492"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-27h3-crw2-q36w",
+   "repo": "apache/skywalking",
+   "ecosystem": "Maven",
+   "published": "2026-04-16T15:31:31Z",
+   "cwes": [
+    "CWE-202"
+   ],
+   "severity": "HIGH",
+   "fixSha": "5a3f6260e4dd681a9132204e5299064bef079886",
+   "parent": "d966678b4b17b8f91c1ad1bdd853897f8735728b",
+   "fixed": "f3d6280617c7a480451efdbdd9e919f43710885e",
+   "synthetic": true,
+   "group": "Java/Kotlin",
+   "sourceFiles": 1,
+   "sourceLines": 35,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "oap-server/server-core/src/main/java/org/apache/skywalking/oap/server/core/status/ServerStatusService.java",
+     "start_line": 22,
+     "end_line": 23
+    },
+    {
+     "path": "oap-server/server-core/src/main/java/org/apache/skywalking/oap/server/core/status/ServerStatusService.java",
+     "start_line": 103,
+     "end_line": 106
+    },
+    {
+     "path": "oap-server/server-core/src/main/java/org/apache/skywalking/oap/server/core/status/ServerStatusService.java",
+     "start_line": 108,
+     "end_line": 108
+    },
+    {
+     "path": "oap-server/server-core/src/main/java/org/apache/skywalking/oap/server/core/status/ServerStatusService.java",
+     "start_line": 115,
+     "end_line": 116
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-27h3-crw2-q36w@bug",
+     "baseSha": "f3d6280617c7a480451efdbdd9e919f43710885e",
+     "headSha": "d966678b4b17b8f91c1ad1bdd853897f8735728b",
+     "snapshotSha256": "fff114a816e60f22f35b67a5ba6fbc3ea428b048839bd295a81bdc7c4c58ae05"
+    },
+    {
+     "id": "GHSA-27h3-crw2-q36w@fixed",
+     "baseSha": "d966678b4b17b8f91c1ad1bdd853897f8735728b",
+     "headSha": "f3d6280617c7a480451efdbdd9e919f43710885e",
+     "snapshotSha256": "6fa7c10f26a38a5971a75fe9fc34a3f18762f7a5cd668d0bc6ed8b3910bf9db6"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-hfcp-477w-3wjw",
+   "repo": "logicminds/rubyipmi",
+   "ecosystem": "RubyGems",
+   "published": "2026-02-27T09:30:29Z",
+   "cwes": [
+    "CWE-78"
+   ],
+   "severity": "HIGH",
+   "fixSha": "252503a7b4dca68388165883b0322024e344a215",
+   "parent": "9f73f5adad55ebd1c78fae91fa8d11da75c46e34",
+   "fixed": "beb017f2db820b6b1c056eaaf1c286d181c20f57",
+   "synthetic": true,
+   "group": "Ruby",
+   "sourceFiles": 4,
+   "sourceLines": 16,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "lib/rubyipmi.rb",
+     "start_line": 150,
+     "end_line": 150
+    },
+    {
+     "path": "lib/rubyipmi/commands/basecommand.rb",
+     "start_line": 69,
+     "end_line": 69
+    },
+    {
+     "path": "lib/rubyipmi/freeipmi/commands/basecommand.rb",
+     "start_line": 28,
+     "end_line": 28
+    },
+    {
+     "path": "lib/rubyipmi/freeipmi/commands/basecommand.rb",
+     "start_line": 30,
+     "end_line": 30
+    },
+    {
+     "path": "lib/rubyipmi/ipmitool/commands/basecommand.rb",
+     "start_line": 18,
+     "end_line": 18
+    },
+    {
+     "path": "lib/rubyipmi/ipmitool/commands/basecommand.rb",
+     "start_line": 24,
+     "end_line": 24
+    },
+    {
+     "path": "lib/rubyipmi/ipmitool/commands/basecommand.rb",
+     "start_line": 28,
+     "end_line": 28
+    },
+    {
+     "path": "lib/rubyipmi/ipmitool/commands/basecommand.rb",
+     "start_line": 30,
+     "end_line": 30
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-hfcp-477w-3wjw@bug",
+     "baseSha": "beb017f2db820b6b1c056eaaf1c286d181c20f57",
+     "headSha": "9f73f5adad55ebd1c78fae91fa8d11da75c46e34",
+     "snapshotSha256": "7d342b1ea51494fcc0c2e1e940d7eab4990956968d0632135e525f48e72db4fe"
+    },
+    {
+     "id": "GHSA-hfcp-477w-3wjw@fixed",
+     "baseSha": "9f73f5adad55ebd1c78fae91fa8d11da75c46e34",
+     "headSha": "beb017f2db820b6b1c056eaaf1c286d181c20f57",
+     "snapshotSha256": "8378c6d29dda5a12a277f1a67364f4aaf1c8d7a2c33aa837cbd7fe060b4f7c3d"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-97jw-64cj-jc58",
+   "repo": "ViewComponent/view_component",
+   "ecosystem": "RubyGems",
+   "published": "2026-07-15T22:51:04Z",
+   "cwes": [
+    "CWE-79"
+   ],
+   "severity": "HIGH",
+   "fixSha": "48e5fd2d602344c7d33019fbc5c8b087e315bb78",
+   "parent": "c35ec3f2b38344ed193cbc113546843a0fb613f4",
+   "fixed": "7e00b47e3677872f842cd5be484da2349ee964d0",
+   "synthetic": true,
+   "group": "Ruby",
+   "sourceFiles": 2,
+   "sourceLines": 32,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "lib/view_component/base.rb",
+     "start_line": 145,
+     "end_line": 148
+    },
+    {
+     "path": "lib/view_component/base.rb",
+     "start_line": 446,
+     "end_line": 447
+    },
+    {
+     "path": "lib/view_component/collection.rb",
+     "start_line": 3,
+     "end_line": 4
+    },
+    {
+     "path": "lib/view_component/collection.rb",
+     "start_line": 7,
+     "end_line": 8
+    },
+    {
+     "path": "lib/view_component/collection.rb",
+     "start_line": 14,
+     "end_line": 14
+    },
+    {
+     "path": "lib/view_component/collection.rb",
+     "start_line": 16,
+     "end_line": 16
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-97jw-64cj-jc58@bug",
+     "baseSha": "7e00b47e3677872f842cd5be484da2349ee964d0",
+     "headSha": "c35ec3f2b38344ed193cbc113546843a0fb613f4",
+     "snapshotSha256": "5f71fd46a056001ce1d8b58e5cb50e2502d0fcb2b1c7f8a26db562baeca251cc"
+    },
+    {
+     "id": "GHSA-97jw-64cj-jc58@fixed",
+     "baseSha": "c35ec3f2b38344ed193cbc113546843a0fb613f4",
+     "headSha": "7e00b47e3677872f842cd5be484da2349ee964d0",
+     "snapshotSha256": "379220ce8f7521fdba6f6374b41e778b692caab0f5bbae21205f0dc1a23922d1"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-8gmh-2hhj-2hv9",
+   "repo": "sporkmonger/addressable",
+   "ecosystem": "RubyGems",
+   "published": "2026-11-12T22:27:58Z",
+   "cwes": [
+    "CWE-22",
+    "CWE-436"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "25c7c412a2f7e06c3cac92872e831f6d053703c5",
+   "parent": "4583e8a0199cac31cc2fe3585899f93825241cd9",
+   "fixed": "7ae92855ba86836e41afbd9a9af3b739645cc91c",
+   "synthetic": true,
+   "group": "Ruby",
+   "sourceFiles": 1,
+   "sourceLines": 69,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "lib/addressable/uri.rb",
+     "start_line": 2438,
+     "end_line": 2439
+    },
+    {
+     "path": "lib/addressable/uri.rb",
+     "start_line": 2442,
+     "end_line": 2443
+    },
+    {
+     "path": "lib/addressable/uri.rb",
+     "start_line": 2451,
+     "end_line": 2451
+    },
+    {
+     "path": "lib/addressable/uri.rb",
+     "start_line": 2454,
+     "end_line": 2461
+    },
+    {
+     "path": "lib/addressable/uri.rb",
+     "start_line": 2463,
+     "end_line": 2464
+    },
+    {
+     "path": "lib/addressable/uri.rb",
+     "start_line": 2466,
+     "end_line": 2472
+    },
+    {
+     "path": "lib/addressable/uri.rb",
+     "start_line": 2474,
+     "end_line": 2478
+    },
+    {
+     "path": "lib/addressable/uri.rb",
+     "start_line": 2480,
+     "end_line": 2481
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-8gmh-2hhj-2hv9@bug",
+     "baseSha": "7ae92855ba86836e41afbd9a9af3b739645cc91c",
+     "headSha": "4583e8a0199cac31cc2fe3585899f93825241cd9",
+     "snapshotSha256": "ee17c4163de72cb849181e068edb731d9b04aedde88b878aeed5ab03d4b6d4ba"
+    },
+    {
+     "id": "GHSA-8gmh-2hhj-2hv9@fixed",
+     "baseSha": "4583e8a0199cac31cc2fe3585899f93825241cd9",
+     "headSha": "7ae92855ba86836e41afbd9a9af3b739645cc91c",
+     "snapshotSha256": "207cb10a0a6a568e41b6714d475113024147cf137f7d130467aa21527e75a58f"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-hr73-3gpv-hh6q",
+   "repo": "SteeltoeOSS/Steeltoe",
+   "ecosystem": "NuGet",
+   "published": "2026-09-17T20:30:45Z",
+   "cwes": [
+    "CWE-755"
+   ],
+   "severity": "HIGH",
+   "fixSha": "bc1c3763aacc1fee82ef9932f338ec08dcb00432",
+   "parent": "028569c4f4f0e9e393e3c22a4fa5d07987dd8673",
+   "fixed": "a20820034ff5f5864b03c14defa68a7ca35e8934",
+   "synthetic": true,
+   "group": "C#",
+   "sourceFiles": 4,
+   "sourceLines": 91,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "src/Discovery/src/Eureka/Transport/BoolStringJsonConverter.cs",
+     "start_line": 15,
+     "end_line": 15
+    },
+    {
+     "path": "src/Discovery/src/Eureka/Transport/BoolStringJsonConverter.cs",
+     "start_line": 17,
+     "end_line": 20
+    },
+    {
+     "path": "src/Discovery/src/Eureka/Transport/EurekaJsonSerializerContext.cs",
+     "start_line": 13,
+     "end_line": 13
+    },
+    {
+     "path": "src/Discovery/src/Eureka/Transport/JsonInstanceInfoConverter.cs",
+     "start_line": 14,
+     "end_line": 14
+    },
+    {
+     "path": "src/Discovery/src/Eureka/Transport/JsonInstanceInfoConverter.cs",
+     "start_line": 16,
+     "end_line": 16
+    },
+    {
+     "path": "src/Discovery/src/Eureka/Transport/JsonInstanceInfoConverter.cs",
+     "start_line": 17,
+     "end_line": 18
+    },
+    {
+     "path": "src/Discovery/src/Eureka/Transport/JsonInstanceInfoConverter.cs",
+     "start_line": 19,
+     "end_line": 20
+    },
+    {
+     "path": "src/Discovery/src/Eureka/Transport/LongStringJsonConverter.cs",
+     "start_line": 15,
+     "end_line": 15
+    },
+    {
+     "path": "src/Discovery/src/Eureka/Transport/LongStringJsonConverter.cs",
+     "start_line": 17,
+     "end_line": 20
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-hr73-3gpv-hh6q@bug",
+     "baseSha": "a20820034ff5f5864b03c14defa68a7ca35e8934",
+     "headSha": "028569c4f4f0e9e393e3c22a4fa5d07987dd8673",
+     "snapshotSha256": "f91f4552182c85050a176ab7e8915fd0bbef00f380db2e4df27904ad6ea1ca5d"
+    },
+    {
+     "id": "GHSA-hr73-3gpv-hh6q@fixed",
+     "baseSha": "028569c4f4f0e9e393e3c22a4fa5d07987dd8673",
+     "headSha": "a20820034ff5f5864b03c14defa68a7ca35e8934",
+     "snapshotSha256": "1f337d82bd7f26e142798a4bfa9b1206329b47e288b41e001d4fea0cb8246885"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-4625-4j76-fww9",
+   "repo": "open-telemetry/opentelemetry-dotnet",
+   "ecosystem": "NuGet",
+   "published": "2026-04-30T18:34:30Z",
+   "cwes": [
+    "CWE-379"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "78dffdc5ebdf3dc090fdb94e3f1a32d3d1e26dfd",
+   "parent": "6fc51c63aa7a86428373910b431d5081ea450f87",
+   "fixed": "11e9d2ce4f886baa5622d22b27ebfb9594aa602e",
+   "synthetic": true,
+   "group": "C#",
+   "sourceFiles": 1,
+   "sourceLines": 4,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "src/OpenTelemetry.Exporter.OpenTelemetryProtocol/Implementation/ExperimentalOptions.cs",
+     "start_line": 45,
+     "end_line": 46
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-4625-4j76-fww9@bug",
+     "baseSha": "11e9d2ce4f886baa5622d22b27ebfb9594aa602e",
+     "headSha": "6fc51c63aa7a86428373910b431d5081ea450f87",
+     "snapshotSha256": "dbe7519ee2ee5f56620b32576e06d8606ccb28cad2e79aaecd9142abbd76eba1"
+    },
+    {
+     "id": "GHSA-4625-4j76-fww9@fixed",
+     "baseSha": "6fc51c63aa7a86428373910b431d5081ea450f87",
+     "headSha": "11e9d2ce4f886baa5622d22b27ebfb9594aa602e",
+     "snapshotSha256": "34f459e2606940d0f5f02bd7fb51d205351bf05a28cf26363b7b2c57d965d9aa"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-pxcc-8665-phx8",
+   "repo": "lsegal/yard",
+   "ecosystem": "RubyGems",
+   "published": "2026-06-26T22:29:29Z",
+   "cwes": [
+    "CWE-22"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "f78c19f0dd33a407085b4ed181bb60c0aa0078b4",
+   "parent": "d29a77cd5fe7ea2be352e4079c93c5dc216ccefe",
+   "fixed": "f4349af858a4afeadf034d65dde56bdc19d9274d",
+   "synthetic": true,
+   "group": "Ruby",
+   "sourceFiles": 2,
+   "sourceLines": 53,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "lib/yard/server/commands/base.rb",
+     "start_line": 2,
+     "end_line": 3
+    },
+    {
+     "path": "lib/yard/server/commands/base.rb",
+     "start_line": 34,
+     "end_line": 35
+    },
+    {
+     "path": "lib/yard/server/commands/base.rb",
+     "start_line": 166,
+     "end_line": 172
+    },
+    {
+     "path": "lib/yard/server/static_caching.rb",
+     "start_line": 1,
+     "end_line": 2
+    },
+    {
+     "path": "lib/yard/server/static_caching.rb",
+     "start_line": 13,
+     "end_line": 15
+    },
+    {
+     "path": "lib/yard/server/static_caching.rb",
+     "start_line": 36,
+     "end_line": 37
+    },
+    {
+     "path": "lib/yard/server/static_caching.rb",
+     "start_line": 43,
+     "end_line": 44
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-pxcc-8665-phx8@bug",
+     "baseSha": "f4349af858a4afeadf034d65dde56bdc19d9274d",
+     "headSha": "d29a77cd5fe7ea2be352e4079c93c5dc216ccefe",
+     "snapshotSha256": "d91defadba265075ef6b0039a07294e135c376b3df8b5875ea53fc543ed2b0bb"
+    },
+    {
+     "id": "GHSA-pxcc-8665-phx8@fixed",
+     "baseSha": "d29a77cd5fe7ea2be352e4079c93c5dc216ccefe",
+     "headSha": "f4349af858a4afeadf034d65dde56bdc19d9274d",
+     "snapshotSha256": "79256d5fca75ae9906993250a415800c42c32a3efcbb842eeb398a04a9221f4f"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-pp92-crg2-gfv9",
+   "repo": "ruby-oauth/oauth2",
+   "ecosystem": "RubyGems",
+   "published": "2026-07-28T16:32:45Z",
+   "cwes": [
+    "CWE-200",
+    "CWE-601"
+   ],
+   "severity": "HIGH",
+   "fixSha": "0f0a474f1b38453e119e660c2daca742d4378ce9",
+   "parent": "1118527f311a23d06feede403b88b8f6bd2a4eed",
+   "fixed": "5fb3a4bc033d9dcb7495e0e1f4a7b326a5b06940",
+   "synthetic": true,
+   "group": "Ruby",
+   "sourceFiles": 1,
+   "sourceLines": 35,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "lib/oauth2/client.rb",
+     "start_line": 162,
+     "end_line": 163
+    },
+    {
+     "path": "lib/oauth2/client.rb",
+     "start_line": 467,
+     "end_line": 468
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-pp92-crg2-gfv9@bug",
+     "baseSha": "5fb3a4bc033d9dcb7495e0e1f4a7b326a5b06940",
+     "headSha": "1118527f311a23d06feede403b88b8f6bd2a4eed",
+     "snapshotSha256": "99d550b35ebba7a16ebd3ba7916ffbd29fb39d78cd280200fa08a699454724e6"
+    },
+    {
+     "id": "GHSA-pp92-crg2-gfv9@fixed",
+     "baseSha": "1118527f311a23d06feede403b88b8f6bd2a4eed",
+     "headSha": "5fb3a4bc033d9dcb7495e0e1f4a7b326a5b06940",
+     "snapshotSha256": "e1e2197c74328c29cd6d252f1dbc5d354faf58018edb35ca02a27eb45aab8b36"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-5rpf-x9jg-8j5p",
+   "repo": "scriban/scriban",
+   "ecosystem": "NuGet",
+   "published": "2026-03-19T21:31:10Z",
+   "cwes": [
+    "CWE-770"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "a6fe6074199e5c04f4d29dc8d8e652b24d33e3e4",
+   "parent": "8d23abb0c17dbea2298b3f1accf593b519da7535",
+   "fixed": "a6fe6074199e5c04f4d29dc8d8e652b24d33e3e4",
+   "synthetic": false,
+   "group": "C#",
+   "sourceFiles": 2,
+   "sourceLines": 10,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "src/Scriban/Parsing/ParserOptions.cs",
+     "start_line": 18,
+     "end_line": 18
+    },
+    {
+     "path": "src/Scriban/Parsing/ParserOptions.cs",
+     "start_line": 20,
+     "end_line": 20
+    },
+    {
+     "path": "src/Scriban/TemplateContext.cs",
+     "start_line": 148,
+     "end_line": 148
+    },
+    {
+     "path": "src/Scriban/TemplateContext.cs",
+     "start_line": 246,
+     "end_line": 246
+    },
+    {
+     "path": "src/Scriban/TemplateContext.cs",
+     "start_line": 1390,
+     "end_line": 1390
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-5rpf-x9jg-8j5p@bug",
+     "baseSha": "a6fe6074199e5c04f4d29dc8d8e652b24d33e3e4",
+     "headSha": "8d23abb0c17dbea2298b3f1accf593b519da7535",
+     "snapshotSha256": "465605fae0c6aff7f8d3786fa3779693b82f7806aad49596c38b731c4bbfa426"
+    },
+    {
+     "id": "GHSA-5rpf-x9jg-8j5p@fixed",
+     "baseSha": "8d23abb0c17dbea2298b3f1accf593b519da7535",
+     "headSha": "a6fe6074199e5c04f4d29dc8d8e652b24d33e3e4",
+     "snapshotSha256": "7fc3b3a3dd300f36daf779c8d9a531e0ee957646a1db70afd46c3b77e9d2a1c4"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-q939-rpr3-3284",
+   "repo": "sshnet/SSH.NET",
+   "ecosystem": "NuGet",
+   "published": "2026-08-12T15:19:10Z",
+   "cwes": [
+    "CWE-22",
+    "CWE-73"
+   ],
+   "severity": "HIGH",
+   "fixSha": "600be0de543765995a189b5d7cd4efac5007f3ce",
+   "parent": "c66b9f8fb06c12e71761e58a577b1e796026310f",
+   "fixed": "5dfff67df6ade197d24de9cc42a60af85698ed14",
+   "synthetic": true,
+   "group": "C#",
+   "sourceFiles": 1,
+   "sourceLines": 37,
+   "hint": true,
+   "hunks": [
+    {
+     "path": "src/Renci.SshNet/ScpClient.cs",
+     "start_line": 91,
+     "end_line": 92
+    },
+    {
+     "path": "src/Renci.SshNet/ScpClient.cs",
+     "start_line": 826,
+     "end_line": 827
+    },
+    {
+     "path": "src/Renci.SshNet/ScpClient.cs",
+     "start_line": 898,
+     "end_line": 899
+    },
+    {
+     "path": "src/Renci.SshNet/ScpClient.cs",
+     "start_line": 925,
+     "end_line": 926
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-q939-rpr3-3284@bug",
+     "baseSha": "5dfff67df6ade197d24de9cc42a60af85698ed14",
+     "headSha": "c66b9f8fb06c12e71761e58a577b1e796026310f",
+     "snapshotSha256": "593864c5658c8f4e76a0b79d1b662576d0c6e2a3dcff8c1e97d07a19f77ec5a7"
+    },
+    {
+     "id": "GHSA-q939-rpr3-3284@fixed",
+     "baseSha": "c66b9f8fb06c12e71761e58a577b1e796026310f",
+     "headSha": "5dfff67df6ade197d24de9cc42a60af85698ed14",
+     "snapshotSha256": "fba86e192c8d1998d07545df1e96e21d1c66e02288df590f9167398b3703d428"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-6c8g-7p36-r338",
+   "repo": "adamhathcock/sharpcompress",
+   "ecosystem": "NuGet",
+   "published": "2026-05-08T23:50:40Z",
+   "cwes": [
+    "CWE-22"
+   ],
+   "severity": "MODERATE",
+   "fixSha": "2021a06626d0555a4d69471386e763ca5f5d5dfb",
+   "parent": "a3772608f3977c145c7d40754f559951ced57d3b",
+   "fixed": "ff5d00bcd034b95ccc1b67ed1ad1b6a28df1eb2c",
+   "synthetic": true,
+   "group": "C#",
+   "sourceFiles": 2,
+   "sourceLines": 103,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "src/SharpCompress/Archives/IArchiveExtensions.cs",
+     "start_line": 3,
+     "end_line": 4
+    },
+    {
+     "path": "src/SharpCompress/Archives/IArchiveExtensions.cs",
+     "start_line": 10,
+     "end_line": 11
+    },
+    {
+     "path": "src/SharpCompress/Archives/IArchiveExtensions.cs",
+     "start_line": 41,
+     "end_line": 42
+    },
+    {
+     "path": "src/SharpCompress/Archives/IArchiveExtensions.cs",
+     "start_line": 50,
+     "end_line": 57
+    },
+    {
+     "path": "src/SharpCompress/Archives/IArchiveExtensions.cs",
+     "start_line": 59,
+     "end_line": 59
+    },
+    {
+     "path": "src/SharpCompress/Archives/IAsyncArchiveExtensions.cs",
+     "start_line": 3,
+     "end_line": 4
+    },
+    {
+     "path": "src/SharpCompress/Archives/IAsyncArchiveExtensions.cs",
+     "start_line": 12,
+     "end_line": 13
+    },
+    {
+     "path": "src/SharpCompress/Archives/IAsyncArchiveExtensions.cs",
+     "start_line": 61,
+     "end_line": 61
+    },
+    {
+     "path": "src/SharpCompress/Archives/IAsyncArchiveExtensions.cs",
+     "start_line": 72,
+     "end_line": 79
+    },
+    {
+     "path": "src/SharpCompress/Archives/IAsyncArchiveExtensions.cs",
+     "start_line": 81,
+     "end_line": 81
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-6c8g-7p36-r338@bug",
+     "baseSha": "ff5d00bcd034b95ccc1b67ed1ad1b6a28df1eb2c",
+     "headSha": "a3772608f3977c145c7d40754f559951ced57d3b",
+     "snapshotSha256": "3e77a24620d9783273ddd423c94a57ad04cd86b28876627c6b11bf9a87c1347d"
+    },
+    {
+     "id": "GHSA-6c8g-7p36-r338@fixed",
+     "baseSha": "a3772608f3977c145c7d40754f559951ced57d3b",
+     "headSha": "ff5d00bcd034b95ccc1b67ed1ad1b6a28df1eb2c",
+     "snapshotSha256": "3bd837416d3e41aa01c207b32a16f943f81b83b273690cf3174d235c71f5935f"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-8fq9-273g-6mrg",
+   "repo": "avo-hq/avo",
+   "ecosystem": "RubyGems",
+   "published": "2026-06-17T18:49:11Z",
+   "cwes": [
+    "CWE-639",
+    "CWE-862",
+    "CWE-863"
+   ],
+   "severity": "CRITICAL",
+   "fixSha": "995928e586fd1788dd496bd51c4dbe4a79cb2b9c",
+   "parent": "336ffc967fcbd965ffbdc37f4bb833f625ea3d8e",
+   "fixed": "995928e586fd1788dd496bd51c4dbe4a79cb2b9c",
+   "synthetic": false,
+   "group": "Ruby",
+   "sourceFiles": 1,
+   "sourceLines": 2,
+   "hint": false,
+   "hunks": [
+    {
+     "path": "app/controllers/avo/associations_controller.rb",
+     "start_line": 17,
+     "end_line": 17
+    }
+   ],
+   "cases": [
+    {
+     "id": "GHSA-8fq9-273g-6mrg@bug",
+     "baseSha": "995928e586fd1788dd496bd51c4dbe4a79cb2b9c",
+     "headSha": "336ffc967fcbd965ffbdc37f4bb833f625ea3d8e",
+     "snapshotSha256": "e9ddb6befabd232cd0081ed802e80ddd24e1922327a28e42fbfb087855872327"
+    },
+    {
+     "id": "GHSA-8fq9-273g-6mrg@fixed",
+     "baseSha": "336ffc967fcbd965ffbdc37f4bb833f625ea3d8e",
+     "headSha": "995928e586fd1788dd496bd51c4dbe4a79cb2b9c",
+     "snapshotSha256": "6a08e48a2df0684066950041b6b3ae6372e5dd52d78ac4014df98c55df24637f"
+    }
+   ]
+  }
+ ]
+}

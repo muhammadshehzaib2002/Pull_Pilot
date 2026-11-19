@@ -60,7 +60,8 @@ async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',b
  if(maxUsedPercent!==null&&!(Number.isSafeInteger(maxUsedPercent)&&maxUsedPercent>0&&maxUsedPercent<=100))throw Error('Invalid plan usage stop');
  if(verifyFindings&&!['codex','claude'].includes(agent.id))throw Error('Finding verification is supported for the Codex and Claude Code adapters only');
  const lock=validateLock(read(path.join(store,'lock.json'))),dataset=read(path.join(store,'dataset.json')),manifest=read(path.join(store,'preparation.json'));
- if(lock.comparisonRecipe!=='merge-base-v1'||sha(lock.upstream)!==sha(dataset.upstream))throw Error('Invalid AACR source identity');
+ // AACR locks compare merge-base..head; the security-fix set (benchmarks/security-fixes) compares the pinned commits directly.
+ if(!['merge-base-v1','direct-range-security-fix'].includes(lock.comparisonRecipe)||sha(lock.upstream)!==sha(dataset.upstream))throw Error('Invalid AACR source identity');
  if(caseIds&&(!Array.isArray(caseIds)||!caseIds.length||new Set(caseIds).size!==caseIds.length||!caseIds.every(id=>lock.cases.some(c=>c.id===id))))throw Error('Invalid case selection');
  const selected=caseIds?lock.cases.filter(c=>caseIds.includes(c.id)):lock.cases.slice(0,maxCases);for(const item of selected){const s=validateSnapshot(getObject(store,item.snapshotSha256));
   if(!dataset.instances.some(i=>i.id===item.id&&i.repository===s.repository&&i.headSha===s.headSha&&i.baseSha===(s.provenance?.sourceCommit??s.baseSha)))throw Error('Source dataset association mismatch');}

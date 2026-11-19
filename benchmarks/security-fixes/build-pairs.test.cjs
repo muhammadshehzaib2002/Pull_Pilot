@@ -59,5 +59,7 @@ test('the fixed commit keeps only source changes, so tests cannot reveal the bug
     assert.equal(g(bare, 'show', `${fixed}:a_test.go`), 't1');
     assert.equal(sourceOnlyFix(bare, parent, fix, sources, all), fixed, 'deterministic');
     assert.equal(sourceOnlyFix(bare, parent, fix, all, all), fix, 'no withheld files: the real fix commit');
+    const removed = sourceOnlyFix(bare, parent, fix, [{ path: 'a.go', status: 'D' }], all);
+    assert.equal(g(bare, 'ls-tree', '--name-only', removed), 'a_test.go', 'a source file the fix deleted is removed in a bare repository');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

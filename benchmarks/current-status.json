@@ -311,6 +311,35 @@
     "joinMethod": "Two runs with identical reviewer, runner, model and settings, joined by adding totals; not a --continue-from continuation",
     "completionNote": "Finished 2026-11-03 (see completionReport); the earlier remainingMeasurement entry about 31 unattempted PRs is resolved."
   },
+  "securityFixSet20261120": {
+    "status": "BUILT",
+    "builtOn": "2026-11-20",
+    "modelCalls": 0,
+    "report": "benchmarks/evaluations/security-fixes-set-20261120/README.md",
+    "set": "benchmarks/security-fixes/security-fix-set.v1.json",
+    "lock": "benchmarks/security-fixes/prepared-lock.v1.json",
+    "pairs": "benchmarks/security-fixes/pairs.v1.json",
+    "source": "OSV archives, advisories published in 2026 with exactly one GitHub fix commit",
+    "realBugs": 72,
+    "controls": 72,
+    "perLanguage": 8,
+    "languages": [
+      "C/C++",
+      "C#",
+      "Go",
+      "Java/Kotlin",
+      "JS/TS",
+      "PHP",
+      "Python",
+      "Ruby",
+      "Rust"
+    ],
+    "tuningBugs": 54,
+    "holdoutBugs": 18,
+    "easyCases": 23,
+    "attempts": 173,
+    "note": "Reversed fixes are easier than real vulnerability-introducing changes; scores are an upper bound. No review run yet."
+  },
   "securitySetAudit20261120": {
     "status": "COMPLETE",
     "ranOn": "2026-11-20",

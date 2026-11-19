@@ -3,6 +3,16 @@
 Read this before continuing the benchmark. No model calls are needed to inspect
 the saved state or regenerate its report.
 
+## Larger security-fix set built (2026-11-20, no model calls)
+
+72 real security bugs from 2026 public advisories, 8 per language, each a reversed fix with a fixed control:
+see the [report](../evaluations/security-fixes-set-20261120/README.md). Run the fixed-context Claude runner with
+`--store .benchmark-datasets/security-fixes`, or Claude Code mode with `--lock benchmarks/security-fixes/prepared-lock.v1.json
+--prepared-store .benchmark-datasets/security-fixes`; score with `security-score.cjs --set benchmarks/security-fixes/security-fix-set.v1.json
+--dataset .benchmark-datasets/security-fixes/dataset.json`. The local store (1.8 GB) holds the Git cache, snapshots and
+answer key; `pairs.v1.json` records how to rebuild it. Tune on the 54 tuning bugs only; report "easy" cases (hint)
+separately. No review has run on it.
+
 ## Security test set built (2026-11-20, no model calls)
 
 All 53 AACR security references are audited ([audit](../evaluations/security-reference-audit-20261120/README.md)):
