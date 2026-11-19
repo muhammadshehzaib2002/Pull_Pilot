@@ -1,7 +1,18 @@
-# AACR benchmark handoff — updated 2026-11-17
+# AACR benchmark handoff — updated 2026-11-20
 
 Read this before continuing the benchmark. No model calls are needed to inspect
 the saved state or regenerate its report.
+
+## Security test set built (2026-11-20, no model calls)
+
+All 53 AACR security references are audited ([audit](../evaluations/security-reference-audit-20261120/README.md)):
+6 real bugs, 7 duplicates, 6 unverifiable, 34 non-actionable. The 11 PRs that failed preparation on 25 Oct
+were prepared on 20 Nov, so all 31 security PRs are runnable. The [security set](../evaluations/security-set-20261120/README.md)
+fixes a tuning/holdout split (22/9 PRs) and 15 control PRs. Use `prepared-lock.security-v1.json` as the
+runners' `--lock` and score with `security-score.cjs`. Tune fixes on the tuning split only. The holdout holds a
+single real bug, so a larger security set is needed before claiming a lead. The 20 Nov preparation rewrote
+`.benchmark-datasets/aacr/preparation.json` and `lock.json`; the previous copies are in
+`.benchmark-datasets/aacr/backup-before-security-prep-20261120/`.
 
 ## Partial: Pull Pilot vs Alibaba OCR on Claude (58 of 106 PRs, 2026-11-16)
 

@@ -51,7 +51,41 @@ function run({ store, lockFile, nov2File, nov3File, priorAuditFile, annotationsF
   return report;
 }
 
-if (require.main === module) try {
+/** Every security reference in the dataset that no earlier audit decided, checked against the current preparation
+ * snapshots. Used once the remaining PRs were prepared; no historical review coverage applies to them. */
+function runRemaining({ store, priorAuditFiles, annotationsFile, datasetFile, out }) {
+  const dataset = read(datasetFile), annotations = read(annotationsFile), priors = priorAuditFiles.map(read);
+  const preparation = read(path.join(store, 'preparation.json'));
+  const selected = selectUnaudited(dataset, new Set(dataset.instances.map(i => i.id)), priors.flatMap(p => p.decisions));
+  const report = buildAudit({ dataset, coverage: [], findings: [], selected, annotations,
+    loadSnapshot: caseId => {
+      const entry = preparation.cases.find(c => c.id === caseId);
+      if (!entry?.snapshotSha256) throw Error(`Audit source must be a prepared snapshot: ${caseId}`);
+      return validateSnapshot(getObject(store, entry.snapshotSha256));
+    },
+    provenance: { preparationSha256: sha(preparation), priorAuditSha256: priors.map(p => sha(p)), annotationsSha256: sha(annotations),
+      datasetSha256: sha(dataset), runnerSha256: runnerHash(fs.readFileSync(__filename)) } });
+  report.workflow = 'OFFLINE_SECURITY_REFERENCE_AUDIT';
+  report.selection = `All ${selected.length} AACR security references that the 2026-10-31 and 2026-11-14 audits did not decide, across ${report.reviewedPRs} PRs prepared on 2026-11-20.`;
+  report.limitations.push('These PRs had no saved review runs, so historical file coverage is UNKNOWN.');
+  const destination = path.resolve(out);
+  if (fs.existsSync(destination)) throw Error('Use a fresh audit output directory; previous evidence is never overwritten');
+  fs.mkdirSync(destination, { recursive: true });
+  fs.writeFileSync(path.join(destination, 'audit.json'), JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
+  fs.writeFileSync(path.join(destination, 'README.md'), markdown(report).replace('# Missed-reference audit', '# Security-reference audit')
+    .replace(' suspected misses across ', ' security references across '), { flag: 'wx' });
+  return report;
+}
+
+if (require.main === module && process.argv[2] === 'remaining') try {
+  const o = cliArgs(process.argv.slice(3), ['store', 'dataset', 'annotations', 'priors', 'out']);
+  if (!o.annotations || !o.out) throw Error('Require --annotations --out');
+  const r = runRemaining({ store: o.store ?? '.benchmark-datasets/aacr', datasetFile: o.dataset ?? '.benchmark-datasets/aacr/dataset.json',
+    priorAuditFiles: (o.priors ?? 'benchmarks/aacr/missed-defect-audit-20261031.json,benchmarks/aacr/security-reference-audit-20261114.json').split(','),
+    annotationsFile: o.annotations, out: o.out });
+  console.log(JSON.stringify({ modelCalls: 0, references: r.selectedReferences, prs: r.reviewedPRs, counts: r.counts }));
+} catch (error) { console.error(error.message); process.exitCode = 1; }
+else if (require.main === module) try {
   const o = cliArgs(process.argv.slice(2), ['store', 'dataset', 'annotations', 'out']);
   if (!o.annotations || !o.out) throw Error('Require --annotations --out');
   const r = run({ store: o.store ?? '.benchmark-datasets/aacr', datasetFile: o.dataset ?? '.benchmark-datasets/aacr/dataset.json',
@@ -60,4 +94,4 @@ if (require.main === module) try {
     annotationsFile: o.annotations, out: o.out });
   console.log(JSON.stringify({ modelCalls: 0, references: r.selectedReferences, prs: r.reviewedPRs, counts: r.counts }));
 } catch (error) { console.error(error.message); process.exitCode = 1; }
-module.exports = { selectUnaudited, run };
+module.exports = { selectUnaudited, run, runRemaining };

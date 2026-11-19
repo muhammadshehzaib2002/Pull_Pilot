@@ -1,0 +1,956 @@
+{
+  "schemaVersion": 1,
+  "method": "AACR security references with source-audit verdicts. A real bug is a SUPPORTED reference and its DUPLICATEs, counted once. Split: PRs stratified by whether they hold a real bug, ordered by sha256([\"aacr-security-split-v1\", id]); every 3rd is held back. Fixes are tuned on tuning PRs only. Controls are prepared PRs with no security reference, so any security finding there is a candidate false warning to judge, not proven wrong. Model-free; the audits are agent-assisted source inspection without independent human validation.",
+  "datasetSha256": "77d5bd334dfb69bfb5b532da9fd54a9feba97b351daf4e9340996b27d2e7b71f",
+  "auditSha256": [
+    "e3c0e1cd05ea771d4c918ff8cedc96b66b95ff354c81e59b7e0441203f888c67",
+    "4d93dbb473af6856069a7d89240f3f1a8882bfc6f51e204fbd3af5e090b206cc",
+    "faa479f420d900b425896ed6668936004e7e02bf507bc1bb2132332f050a53bb"
+  ],
+  "counts": {
+    "references": 53,
+    "prs": 31,
+    "runnablePRs": 31,
+    "realBugs": 6,
+    "SUPPORTED": 6,
+    "DUPLICATE": 7,
+    "NON_ACTIONABLE": 34,
+    "UNVERIFIABLE": 6,
+    "UNDECIDED": 0,
+    "tuningPRs": 22,
+    "holdoutPRs": 9,
+    "controls": 15
+  },
+  "prs": [
+    {
+      "caseId": "FreeCAD__FreeCAD@e59692501d1a08e7306189fed5c31b02553f7746",
+      "language": "C++",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "microsoft__typescript-go@892b4a3f6b701352047ceb019fc0683ab1146bb3",
+      "language": "Go",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "PowerShell__PowerShell@ea07b93a40f64274505e3a070c1fd91684ff2959",
+      "language": "C#",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "libsdl-org__SDL@15267271865f73c996719238425f1604fc2fa205",
+      "language": "C",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "opencv__opencv@e3e45c86baa3c51def49961f5d77201ee97e4385",
+      "language": "C++",
+      "split": "holdout",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "opencv__opencv@79afad939ecfaa332af0541db473fa94f8f425b6",
+      "language": "C++",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "lvgl__lvgl@9cce37c219f95701fecc44f74595aa9c6effbdba",
+      "language": "C",
+      "split": "holdout",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "lvgl__lvgl@e526b2a1faa4672eeb3610b466ecc25b1abb220b",
+      "language": "C",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 2
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "language": "TypeScript",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1
+    },
+    {
+      "caseId": "electron__electron@6084595c5608226e961d251bfb5ec138de8022ca",
+      "language": "C++",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+      "language": "Java",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@0fa1bd7ac417366f321ed2554caeaef550321959",
+      "language": "TypeScript",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+      "language": "Python",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "appwrite__appwrite@710b8bda565c411ecb23e8b670d0ba7f45d2b3f3",
+      "language": "PHP",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1
+    },
+    {
+      "caseId": "valkey-io__valkey@866fa4a4c9635bae6f0a6b59a78954083ff5ff1a",
+      "language": "C",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "valkey-io__valkey@36f37c0bafa72c091a9a3725b9a026a056130892",
+      "language": "C",
+      "split": "holdout",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "valkey-io__valkey@8b2137d6cd7c8b898352b8bcb035402958d92707",
+      "language": "C",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "mudler__LocalAI@e466450c007539a2b1e4d2951c6756ff004a2b52",
+      "language": "Go",
+      "split": "holdout",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+      "language": "Go",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "language": "Go",
+      "split": "holdout",
+      "runnable": true,
+      "realBugs": 1
+    },
+    {
+      "caseId": "wavetermdev__waveterm@4b7637fb17fb0f937d67f12a63f3f370a3343117",
+      "language": "Go",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "n8n-io__n8n@61fc500fee842539e2a5011303147fdf5df0cd96",
+      "language": "TypeScript",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "n8n-io__n8n@f523897785e1a45484b31c9bb16e66e060553601",
+      "language": "TypeScript",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "astral-sh__uv@61b521f4e9a1e8bdba760394740814f25cc108c2",
+      "language": "Rust",
+      "split": "holdout",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "filamentphp__filament@d47632c0583bac481d4ce7cc9b6b1711d0f8e0fc",
+      "language": "PHP",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "dotnet__aspnetcore@742f022e92563bd6fb87d1c752f25fd14e1b2a43",
+      "language": "C#",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "language": "C#",
+      "split": "holdout",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "kestra-io__kestra@0ec45f028467c99d8d1efeee6c201210d9433e6d",
+      "language": "Java",
+      "split": "holdout",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@314352043db0170026d11475bcaf67c7bb4fc311",
+      "language": "C++",
+      "split": "holdout",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "language": "Go",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 0
+    },
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "language": "C",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 0
+    }
+  ],
+  "references": [
+    {
+      "caseId": "FreeCAD__FreeCAD@e59692501d1a08e7306189fed5c31b02553f7746",
+      "referenceId": "r4",
+      "path": "src/Mod/Fem/App/FemVTKTools.cpp",
+      "side": "right",
+      "start_line": 1091,
+      "end_line": 1096,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@e59692501d1a08e7306189fed5c31b02553f7746",
+      "referenceId": "r6",
+      "path": "src/Mod/Fem/App/FemVTKTools.cpp",
+      "side": "right",
+      "start_line": 1091,
+      "end_line": 1102,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "microsoft__typescript-go@892b4a3f6b701352047ceb019fc0683ab1146bb3",
+      "referenceId": "r8",
+      "path": "internal/fourslash/_scripts/makeManual.mts",
+      "side": "right",
+      "start_line": 16,
+      "end_line": 18,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "PowerShell__PowerShell@ea07b93a40f64274505e3a070c1fd91684ff2959",
+      "referenceId": "r3",
+      "path": "src/System.Management.Automation/engine/remoting/common/RunspaceConnectionInfo.cs",
+      "side": "right",
+      "start_line": 2238,
+      "end_line": 2242,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "libsdl-org__SDL@15267271865f73c996719238425f1604fc2fa205",
+      "referenceId": "r1",
+      "path": "src/joystick/hidapi/SDL_hidapi_8bitdo.c",
+      "side": "right",
+      "start_line": 115,
+      "end_line": 120,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "opencv__opencv@e3e45c86baa3c51def49961f5d77201ee97e4385",
+      "referenceId": "r1",
+      "path": "samples/cpp/tutorial_code/ImgTrans/HoughLines_Demo.cpp",
+      "side": "right",
+      "start_line": 75,
+      "end_line": 75,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "opencv__opencv@79afad939ecfaa332af0541db473fa94f8f425b6",
+      "referenceId": "r10",
+      "path": "modules/videoio/misc/java/src/cpp/videoio_converters.cpp",
+      "side": "right",
+      "start_line": 20,
+      "end_line": 20,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "lvgl__lvgl@9cce37c219f95701fecc44f74595aa9c6effbdba",
+      "referenceId": "r2",
+      "path": "src/widgets/animimage/lv_animimage.c",
+      "side": "right",
+      "start_line": 110,
+      "end_line": 117,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "lvgl__lvgl@e526b2a1faa4672eeb3610b466ecc25b1abb220b",
+      "referenceId": "r9",
+      "path": "src/others/xml/lv_xml_style.c",
+      "side": "right",
+      "start_line": 293,
+      "end_line": 293,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "lvgl__lvgl@e526b2a1faa4672eeb3610b466ecc25b1abb220b",
+      "referenceId": "r12",
+      "path": "src/others/xml/parsers/lv_xml_obj_parser.c",
+      "side": "right",
+      "start_line": 903,
+      "end_line": 903,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r9"
+    },
+    {
+      "caseId": "lvgl__lvgl@e526b2a1faa4672eeb3610b466ecc25b1abb220b",
+      "referenceId": "r13",
+      "path": "src/others/xml/parsers/lv_xml_obj_parser.c",
+      "side": "right",
+      "start_line": 908,
+      "end_line": 914,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "lvgl__lvgl@e526b2a1faa4672eeb3610b466ecc25b1abb220b",
+      "referenceId": "r16",
+      "path": "src/others/xml/parsers/lv_xml_spangroup_parser.c",
+      "side": "right",
+      "start_line": 101,
+      "end_line": 101,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "referenceId": "r1",
+      "path": "src/core/controller/index.ts",
+      "side": "right",
+      "start_line": 461,
+      "end_line": 461,
+      "humanWritten": false,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "referenceId": "r2",
+      "path": "src/core/controller/index.ts",
+      "side": "right",
+      "start_line": 461,
+      "end_line": 461,
+      "humanWritten": false,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r1"
+    },
+    {
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "referenceId": "r4",
+      "path": "src/services/auth/AuthService.ts",
+      "side": "right",
+      "start_line": 33,
+      "end_line": 33,
+      "humanWritten": false,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r1"
+    },
+    {
+      "caseId": "electron__electron@6084595c5608226e961d251bfb5ec138de8022ca",
+      "referenceId": "r3",
+      "path": "shell/browser/api/electron_api_session.cc",
+      "side": "right",
+      "start_line": 321,
+      "end_line": 321,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@3555a95e7b888335d9f72e432eb4f9fb9640e8cd",
+      "referenceId": "r1",
+      "path": "community/tool-calls/spring-ai-alibaba-starter-tool-calling-alitranslate/src/main/java/com/alibaba/cloud/ai/toolcalling/alitranslate/AliTranslateProperties.java",
+      "side": "right",
+      "start_line": 34,
+      "end_line": 34,
+      "humanWritten": true,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@0fa1bd7ac417366f321ed2554caeaef550321959",
+      "referenceId": "r2",
+      "path": "packages/cli/src/config/settings.ts",
+      "side": "right",
+      "start_line": 715,
+      "end_line": 715,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@0fa1bd7ac417366f321ed2554caeaef550321959",
+      "referenceId": "r9",
+      "path": "packages/cli/src/utils/commentJson.ts",
+      "side": "right",
+      "start_line": 59,
+      "end_line": 59,
+      "humanWritten": true,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+      "referenceId": "r4",
+      "path": "rag/utils/infinity_conn.py",
+      "side": "right",
+      "start_line": 83,
+      "end_line": 84,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+      "referenceId": "r9",
+      "path": "rag/utils/infinity_conn.py",
+      "side": "right",
+      "start_line": 607,
+      "end_line": 607,
+      "humanWritten": false,
+      "verdict": "UNVERIFIABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "appwrite__appwrite@710b8bda565c411ecb23e8b670d0ba7f45d2b3f3",
+      "referenceId": "r12",
+      "path": "src/Appwrite/Platform/Modules/Proxy/Http/Rules/Redirect/Create.php",
+      "side": "right",
+      "start_line": 87,
+      "end_line": 88,
+      "humanWritten": false,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "valkey-io__valkey@866fa4a4c9635bae6f0a6b59a78954083ff5ff1a",
+      "referenceId": "r0",
+      "path": "src/valkey-benchmark.c",
+      "side": "right",
+      "start_line": 1998,
+      "end_line": 1998,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "valkey-io__valkey@36f37c0bafa72c091a9a3725b9a026a056130892",
+      "referenceId": "r0",
+      "path": "src/networking.c",
+      "side": "right",
+      "start_line": 2773,
+      "end_line": 2773,
+      "humanWritten": true,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "valkey-io__valkey@8b2137d6cd7c8b898352b8bcb035402958d92707",
+      "referenceId": "r4",
+      "path": "src/networking.c",
+      "side": "right",
+      "start_line": 2062,
+      "end_line": 2064,
+      "humanWritten": false,
+      "verdict": "UNVERIFIABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "valkey-io__valkey@8b2137d6cd7c8b898352b8bcb035402958d92707",
+      "referenceId": "r6",
+      "path": "src/networking.c",
+      "side": "right",
+      "start_line": 2879,
+      "end_line": 2880,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "mudler__LocalAI@e466450c007539a2b1e4d2951c6756ff004a2b52",
+      "referenceId": "r16",
+      "path": "core/http/endpoints/openai/files.go",
+      "side": "right",
+      "start_line": 125,
+      "end_line": 125,
+      "humanWritten": true,
+      "verdict": "UNVERIFIABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+      "referenceId": "r1",
+      "path": "pkg/blockcontroller/blockcontroller.go",
+      "side": "right",
+      "start_line": 285,
+      "end_line": 310,
+      "humanWritten": true,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+      "referenceId": "r2",
+      "path": "pkg/shellexec/shellexec.go",
+      "side": "right",
+      "start_line": 258,
+      "end_line": 263,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "referenceId": "r0",
+      "path": "cmd/wsh/cmd/wshcmd-connserver.go",
+      "side": "right",
+      "start_line": 232,
+      "end_line": 250,
+      "humanWritten": true,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "referenceId": "r2",
+      "path": "cmd/wsh/cmd/wshcmd-root.go",
+      "side": "right",
+      "start_line": 156,
+      "end_line": 156,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "referenceId": "r4",
+      "path": "pkg/blockcontroller/blockcontroller.go",
+      "side": "right",
+      "start_line": 365,
+      "end_line": 365,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r2"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "referenceId": "r7",
+      "path": "pkg/shellexec/shellexec.go",
+      "side": "right",
+      "start_line": 323,
+      "end_line": 324,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r2"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "referenceId": "r9",
+      "path": "pkg/shellexec/shellexec.go",
+      "side": "right",
+      "start_line": 483,
+      "end_line": 489,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r2"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "referenceId": "r10",
+      "path": "pkg/util/shellutil/shellutil.go",
+      "side": "right",
+      "start_line": 57,
+      "end_line": 72,
+      "humanWritten": true,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "referenceId": "r17",
+      "path": "pkg/wshutil/wshproxy.go",
+      "side": "right",
+      "start_line": 144,
+      "end_line": 145,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r2"
+    },
+    {
+      "caseId": "wavetermdev__waveterm@4b7637fb17fb0f937d67f12a63f3f370a3343117",
+      "referenceId": "r7",
+      "path": "pkg/remote/fileshare/pathtree/pathtree.go",
+      "side": "right",
+      "start_line": 79,
+      "end_line": 84,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "n8n-io__n8n@61fc500fee842539e2a5011303147fdf5df0cd96",
+      "referenceId": "r3",
+      "path": "packages/cli/src/databases/repositories/workflow.repository.ts",
+      "side": "right",
+      "start_line": 300,
+      "end_line": 314,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "n8n-io__n8n@f523897785e1a45484b31c9bb16e66e060553601",
+      "referenceId": "r3",
+      "path": "packages/cli/src/controllers/users.controller.ts",
+      "side": "right",
+      "start_line": 99,
+      "end_line": 99,
+      "humanWritten": true,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "astral-sh__uv@61b521f4e9a1e8bdba760394740814f25cc108c2",
+      "referenceId": "r0",
+      "path": "Cargo.lock",
+      "side": "right",
+      "start_line": 4664,
+      "end_line": 4664,
+      "humanWritten": false,
+      "verdict": "UNVERIFIABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "filamentphp__filament@d47632c0583bac481d4ce7cc9b6b1711d0f8e0fc",
+      "referenceId": "r1",
+      "path": "packages/support/src/helpers.php",
+      "side": "right",
+      "start_line": 184,
+      "end_line": 188,
+      "humanWritten": false,
+      "verdict": "UNVERIFIABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "dotnet__aspnetcore@742f022e92563bd6fb87d1c752f25fd14e1b2a43",
+      "referenceId": "r0",
+      "path": "src/Identity/Extensions.Core/src/PasswordHasher.cs",
+      "side": "right",
+      "start_line": 252,
+      "end_line": 255,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "dotnet__aspnetcore@742f022e92563bd6fb87d1c752f25fd14e1b2a43",
+      "referenceId": "r2",
+      "path": "src/Identity/Extensions.Core/src/PasswordHasher.cs",
+      "side": "right",
+      "start_line": 264,
+      "end_line": 270,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+      "referenceId": "r2",
+      "path": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+      "side": "right",
+      "start_line": 363,
+      "end_line": 365,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "kestra-io__kestra@0ec45f028467c99d8d1efeee6c201210d9433e6d",
+      "referenceId": "r3",
+      "path": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileEmptyFunction.java",
+      "side": "right",
+      "start_line": 71,
+      "end_line": 74,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "kestra-io__kestra@0ec45f028467c99d8d1efeee6c201210d9433e6d",
+      "referenceId": "r7",
+      "path": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileExistsFunction.java",
+      "side": "right",
+      "start_line": 96,
+      "end_line": 97,
+      "humanWritten": false,
+      "verdict": "UNVERIFIABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@314352043db0170026d11475bcaf67c7bb4fc311",
+      "referenceId": "r6",
+      "path": "src/Common/JemallocNodumpSTLAllocator.h",
+      "side": "right",
+      "start_line": 93,
+      "end_line": 99,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@314352043db0170026d11475bcaf67c7bb4fc311",
+      "referenceId": "r7",
+      "path": "src/Common/NamedCollections/NamedCollectionsMetadataStorage.cpp",
+      "side": "right",
+      "start_line": 374,
+      "end_line": 374,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@314352043db0170026d11475bcaf67c7bb4fc311",
+      "referenceId": "r9",
+      "path": "src/Disks/DiskEncryptedTransaction.h",
+      "side": "right",
+      "start_line": 22,
+      "end_line": 25,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@314352043db0170026d11475bcaf67c7bb4fc311",
+      "referenceId": "r10",
+      "path": "src/Disks/DiskEncryptedTransaction.h",
+      "side": "right",
+      "start_line": 22,
+      "end_line": 28,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "ollama__ollama@af112d6365207a5a3f65136c7057d6bb98203c35",
+      "referenceId": "r2",
+      "path": "server/create.go",
+      "side": "right",
+      "start_line": 161,
+      "end_line": 188,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "referenceId": "r0",
+      "path": "common/playlist.c",
+      "side": "right",
+      "start_line": 175,
+      "end_line": 176,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "mpv-player__mpv@dbd327d36fd0dc80ebd6e5517c102a92e31a0836",
+      "referenceId": "r1",
+      "path": "misc/io_utils.c",
+      "side": "right",
+      "start_line": 43,
+      "end_line": 47,
+      "humanWritten": false,
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null
+    }
+  ],
+  "realBugs": [
+    {
+      "id": "lvgl__lvgl@e526b2a1faa4672eeb3610b466ecc25b1abb220b:r9",
+      "caseId": "lvgl__lvgl@e526b2a1faa4672eeb3610b466ecc25b1abb220b",
+      "members": [
+        "r9",
+        "r12"
+      ]
+    },
+    {
+      "id": "lvgl__lvgl@e526b2a1faa4672eeb3610b466ecc25b1abb220b:r16",
+      "caseId": "lvgl__lvgl@e526b2a1faa4672eeb3610b466ecc25b1abb220b",
+      "members": [
+        "r16"
+      ]
+    },
+    {
+      "id": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692:r1",
+      "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+      "members": [
+        "r1",
+        "r2",
+        "r4"
+      ]
+    },
+    {
+      "id": "appwrite__appwrite@710b8bda565c411ecb23e8b670d0ba7f45d2b3f3:r12",
+      "caseId": "appwrite__appwrite@710b8bda565c411ecb23e8b670d0ba7f45d2b3f3",
+      "members": [
+        "r12"
+      ]
+    },
+    {
+      "id": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b:r2",
+      "caseId": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+      "members": [
+        "r2"
+      ]
+    },
+    {
+      "id": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61:r2",
+      "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+      "members": [
+        "r2",
+        "r4",
+        "r7",
+        "r9",
+        "r17"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "caseId": "libsdl-org__SDL@96dfef35c4b0b89f2f8d9c2ecc4f5e3a25d3e7a0",
+      "language": "C",
+      "split": "tuning"
+    },
+    {
+      "caseId": "microsoft__semantic-kernel@a712b62f7804121730a95d34195cad365eb350b7",
+      "language": "C#",
+      "split": "tuning"
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@39c5968bdc6c0b20d94d4a629cd43eafee1e56d0",
+      "language": "C++",
+      "split": "tuning"
+    },
+    {
+      "caseId": "ollama__ollama@c2d08dd67a9bcf15e52a2f15b1fad888afffcd32",
+      "language": "Go",
+      "split": "tuning"
+    },
+    {
+      "caseId": "keycloak__keycloak@805c204a9dbfb5b8128de8f70c9f3fbd6d6583f9",
+      "language": "Java",
+      "split": "tuning"
+    },
+    {
+      "caseId": "mrdoob__three.js@96ab0720fc65368e32ee3f2389cb192f96d8adff",
+      "language": "JavaScript",
+      "split": "tuning"
+    },
+    {
+      "caseId": "filamentphp__filament@871ec75815e1f92da141e9aef80f287f7779dfe7",
+      "language": "PHP",
+      "split": "tuning"
+    },
+    {
+      "caseId": "langflow-ai__langflow@623929065f9ae45792afce2eb3185dad353df78e",
+      "language": "Python",
+      "split": "holdout"
+    },
+    {
+      "caseId": "linera-io__linera-protocol@024925dfbeff5daaecdd2cd733cda2825eff1bb7",
+      "language": "Rust",
+      "split": "tuning"
+    },
+    {
+      "caseId": "immich-app__immich@d38f1f55f42d600d05058e70d6ccee9679623591",
+      "language": "TypeScript",
+      "split": "holdout"
+    },
+    {
+      "caseId": "valkey-io__valkey@ecb3abd53e891861ce996506689336b6442ec8fb",
+      "language": "C",
+      "split": "holdout"
+    },
+    {
+      "caseId": "dotnet__aspnetcore@0ce67cdee87e9fee014ba95c11e8e36b8913041c",
+      "language": "C#",
+      "split": "holdout"
+    },
+    {
+      "caseId": "electron__electron@100ad244b742d221ad129e96bef934e8128403a9",
+      "language": "C++",
+      "split": "tuning"
+    },
+    {
+      "caseId": "gofr-dev__gofr@49ab39432cf4892ee84569099b8065dfe45fae92",
+      "language": "Go",
+      "split": "holdout"
+    },
+    {
+      "caseId": "alibaba__spring-ai-alibaba@4bc73055c7b33f53433d9725eab5010b85a59632",
+      "language": "Java",
+      "split": "tuning"
+    }
+  ]
+}

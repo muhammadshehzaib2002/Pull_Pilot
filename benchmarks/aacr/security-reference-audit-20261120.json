@@ -1,0 +1,689 @@
+{
+  "schemaVersion": 1,
+  "method": "Agent-assisted (Claude) source inspection of frozen before/after diff and head bodies, with callers read from the pinned Git objects; no model requests and no independent human validation.",
+  "selected": [
+    {
+      "caseId": "FreeCAD__FreeCAD@e59692501d1a08e7306189fed5c31b02553f7746",
+      "referenceId": "r4",
+      "referenceSha256": "ae7ed955fbf45248e2dcdb5119f47f4be0f4dae6d064dbd60eb30d107a0fb728"
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@e59692501d1a08e7306189fed5c31b02553f7746",
+      "referenceId": "r6",
+      "referenceSha256": "0f4d5f9bd55d8f9f045ee7bb3c459022e0141a1a7f675942a3148fd4c3568408"
+    },
+    {
+      "caseId": "microsoft__typescript-go@892b4a3f6b701352047ceb019fc0683ab1146bb3",
+      "referenceId": "r8",
+      "referenceSha256": "8036174344b9ae23bcac4097f6519daf73d6c6685b1857cb04422e55e7dd8371"
+    },
+    {
+      "caseId": "opencv__opencv@e3e45c86baa3c51def49961f5d77201ee97e4385",
+      "referenceId": "r1",
+      "referenceSha256": "cd88f8d790d2b935de8977dccd3b8e038aeb3b4d6c0056f1884de194d24b3838"
+    },
+    {
+      "caseId": "opencv__opencv@79afad939ecfaa332af0541db473fa94f8f425b6",
+      "referenceId": "r10",
+      "referenceSha256": "2196c656f4bf26ce94ae98180cda507119fba055490f5372cb895591453489e1"
+    },
+    {
+      "caseId": "lvgl__lvgl@9cce37c219f95701fecc44f74595aa9c6effbdba",
+      "referenceId": "r2",
+      "referenceSha256": "ca30d79b0ad42cee53fffbc65af7a9678660688283d496084ae732c2b9446795"
+    },
+    {
+      "caseId": "lvgl__lvgl@e526b2a1faa4672eeb3610b466ecc25b1abb220b",
+      "referenceId": "r9",
+      "referenceSha256": "68762e7ccf2d02af9b43a5489e7daa019de13357d6f08d8ca382baeabccaed3a"
+    },
+    {
+      "caseId": "lvgl__lvgl@e526b2a1faa4672eeb3610b466ecc25b1abb220b",
+      "referenceId": "r12",
+      "referenceSha256": "64173b5d4cf2d82e55cd4735253ee8bc5f2ee5de5e2aabf8899802d690d8f938"
+    },
+    {
+      "caseId": "lvgl__lvgl@e526b2a1faa4672eeb3610b466ecc25b1abb220b",
+      "referenceId": "r13",
+      "referenceSha256": "ba88668238c26af9932926332dc084b52f905fc8d032fb3cf8971ebcd77a2bdb"
+    },
+    {
+      "caseId": "lvgl__lvgl@e526b2a1faa4672eeb3610b466ecc25b1abb220b",
+      "referenceId": "r16",
+      "referenceSha256": "690b14c8da569b07262cfcd2b50429f2cee9ef57dd6982dcce21ef85d893397b"
+    },
+    {
+      "caseId": "electron__electron@6084595c5608226e961d251bfb5ec138de8022ca",
+      "referenceId": "r3",
+      "referenceSha256": "df2a1716f19569b8900047eb319cc897ad63fb80023a7847760c7bbe699178bb"
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@0fa1bd7ac417366f321ed2554caeaef550321959",
+      "referenceId": "r2",
+      "referenceSha256": "79b0a47da6242c46d215892680acec9db82ae5da7d94cf7626290fa0812d255b"
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@0fa1bd7ac417366f321ed2554caeaef550321959",
+      "referenceId": "r9",
+      "referenceSha256": "c7a4915528ad2698c833bab5904fd4fcd1eded41d5f77525320b0cb52a7fd5c3"
+    },
+    {
+      "caseId": "n8n-io__n8n@61fc500fee842539e2a5011303147fdf5df0cd96",
+      "referenceId": "r3",
+      "referenceSha256": "fa8f19cdeab56865bb5e99a104afa01fb62fe0cae290144e58d2a72906724261"
+    },
+    {
+      "caseId": "n8n-io__n8n@f523897785e1a45484b31c9bb16e66e060553601",
+      "referenceId": "r3",
+      "referenceSha256": "e9e1b6bcdf9e8ffc53b2fd0eae0a86e4ac50d5c7ef75d4fb91c018ca02f03602"
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@314352043db0170026d11475bcaf67c7bb4fc311",
+      "referenceId": "r6",
+      "referenceSha256": "c7a64ade4e7f16d531237dbaec550de2f0f16f18a9fb996f5a90cc9ac6640c72"
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@314352043db0170026d11475bcaf67c7bb4fc311",
+      "referenceId": "r7",
+      "referenceSha256": "eb1e8eee815a2adec51382b16bbba50d9c7192e8a5c31964cb023f660acdb457"
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@314352043db0170026d11475bcaf67c7bb4fc311",
+      "referenceId": "r9",
+      "referenceSha256": "e435575c0c9b067b84115ea76f4a53f8b9c7d039c97200b25b9ea324ecccd15f"
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@314352043db0170026d11475bcaf67c7bb4fc311",
+      "referenceId": "r10",
+      "referenceSha256": "2e611088ad4437d57c8a828d9f5058e9dc50aa149c65a3801032e0e82317e797"
+    }
+  ],
+  "decisions": [
+    {
+      "caseId": "FreeCAD__FreeCAD@e59692501d1a08e7306189fed5c31b02553f7746",
+      "referenceId": "r4",
+      "referenceSha256": "ae7ed955fbf45248e2dcdb5119f47f4be0f4dae6d064dbd60eb30d107a0fb728",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "valueFromLine builds a fixed-width view but parses with strtol/strtof from the view's data pointer, which reads the caller's NUL-terminated std::string line and never uses the view length, so a short line cannot read invalid memory. The real truncated-input hazard in this change is the separate it += field-width loops ending at end(), not the cited lines.",
+      "evidence": [
+        {
+          "path": "src/Mod/Fem/App/FemVTKTools.cpp",
+          "side": "after",
+          "lineNumber": 1094,
+          "sourceLineSha256": "1e937e8795a1b8feacf107ab29f4099b971d09b34d27646ca6526f5ba3f5584c"
+        },
+        {
+          "path": "src/Mod/Fem/App/FemVTKTools.cpp",
+          "side": "after",
+          "lineNumber": 1095,
+          "sourceLineSha256": "bac4e8369b33142c0d6b5b6992fadc4c46583402c6803dfe75e4e57e4214b17d"
+        },
+        {
+          "path": "src/Mod/Fem/App/FemVTKTools.cpp",
+          "side": "after",
+          "lineNumber": 1240,
+          "sourceLineSha256": "bac5ea7ca38fd4316afc4b0c737281dd3b7ecfffd2ac9a4dd398a0355016d08e"
+        },
+        {
+          "path": "src/Mod/Fem/App/FemVTKTools.cpp",
+          "side": "after",
+          "lineNumber": 1244,
+          "sourceLineSha256": "4690c3757f5cb1819ebc8d968893c565b4d724545a063e9e6e39382771ad5f71"
+        }
+      ]
+    },
+    {
+      "caseId": "FreeCAD__FreeCAD@e59692501d1a08e7306189fed5c31b02553f7746",
+      "referenceId": "r6",
+      "referenceSha256": "0f4d5f9bd55d8f9f045ee7bb3c459022e0141a1a7f675942a3148fd4c3568408",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "Same premise as r4: the parse reads a NUL-terminated std::string through strtol/strtof, so fewer than digits remaining characters cannot read past the buffer. The iterator-type and from_chars suggestions are API style, not a security defect.",
+      "evidence": [
+        {
+          "path": "src/Mod/Fem/App/FemVTKTools.cpp",
+          "side": "after",
+          "lineNumber": 1100,
+          "sourceLineSha256": "1e937e8795a1b8feacf107ab29f4099b971d09b34d27646ca6526f5ba3f5584c"
+        },
+        {
+          "path": "src/Mod/Fem/App/FemVTKTools.cpp",
+          "side": "after",
+          "lineNumber": 1101,
+          "sourceLineSha256": "b4ec9edb57ec93c07bbebd383fb421bf9786508dc1694e68799506588daed59e"
+        },
+        {
+          "path": "src/Mod/Fem/App/FemVTKTools.cpp",
+          "side": "after",
+          "lineNumber": 1240,
+          "sourceLineSha256": "bac5ea7ca38fd4316afc4b0c737281dd3b7ecfffd2ac9a4dd398a0355016d08e"
+        }
+      ]
+    },
+    {
+      "caseId": "microsoft__typescript-go@892b4a3f6b701352047ceb019fc0683ab1146bb3",
+      "referenceId": "r8",
+      "referenceSha256": "8036174344b9ae23bcac4097f6519daf73d6c6685b1857cb04422e55e7dd8371",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "makeManual.mts is a developer script that moves a generated test the person running it names on their own command line. The argument comes from the same user who could move the file directly, so a ../ path crosses no trust boundary; validating it is input hygiene, not a security defect.",
+      "evidence": [
+        {
+          "path": "internal/fourslash/_scripts/makeManual.mts",
+          "side": "after",
+          "lineNumber": 10,
+          "sourceLineSha256": "45b87879bb23e2850178c2de0f313f44bb1b7d58713b6553c66626ff44d8e741"
+        },
+        {
+          "path": "internal/fourslash/_scripts/makeManual.mts",
+          "side": "after",
+          "lineNumber": 16,
+          "sourceLineSha256": "d94322a093c4316504254414d26d9e58b04453c0b21fcdec10f091b7e5361c2e"
+        },
+        {
+          "path": "internal/fourslash/_scripts/makeManual.mts",
+          "side": "after",
+          "lineNumber": 18,
+          "sourceLineSha256": "253ebe018e1f6a85a1a64dc87bcdb14f15a6ac4e65437fd482bfb8648c8df39f"
+        },
+        {
+          "path": "internal/fourslash/_scripts/makeManual.mts",
+          "side": "after",
+          "lineNumber": 30,
+          "sourceLineSha256": "2f0567af5794f75b69e6e9478c3ac51c2a221095685560612dc26b6d750903c8"
+        }
+      ]
+    },
+    {
+      "caseId": "opencv__opencv@e3e45c86baa3c51def49961f5d77201ee97e4385",
+      "referenceId": "r1",
+      "referenceSha256": "cd88f8d790d2b935de8977dccd3b8e038aeb3b4d6c0056f1884de194d24b3838",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "The comment praises replacing sprintf with a bounded snprintf of a constant label into a 50-byte buffer and adds portability and style suggestions. The change removes risk; no defect is claimed or present.",
+      "evidence": [
+        {
+          "path": "samples/cpp/tutorial_code/ImgTrans/HoughLines_Demo.cpp",
+          "side": "after",
+          "lineNumber": 74,
+          "sourceLineSha256": "e89913bc2fd2c158ca2b40e1a80363bb8120184bff12fc562e067f3d5c8a538b"
+        },
+        {
+          "path": "samples/cpp/tutorial_code/ImgTrans/HoughLines_Demo.cpp",
+          "side": "after",
+          "lineNumber": 75,
+          "sourceLineSha256": "7aac5fa6d35e8c6c32ddf8f037553b2d24a9a2375bff0e52aad29ef79d577b7e"
+        }
+      ]
+    },
+    {
+      "caseId": "opencv__opencv@79afad939ecfaa332af0541db473fa94f8f425b6",
+      "referenceId": "r10",
+      "referenceSha256": "2196c656f4bf26ce94ae98180cda507119fba055490f5372cb895591453489e1",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "The same truncated jsize is used to create the Java array and to copy from it, so truncation can only copy fewer bytes than the caller buffer of size bytes holds, never more; a negative value makes NewByteArray fail and read returns 0. Callers pass FFmpeg int buffer sizes or container chunk sizes, so no memory corruption follows.",
+      "evidence": [
+        {
+          "path": "modules/videoio/misc/java/src/cpp/videoio_converters.cpp",
+          "side": "after",
+          "lineNumber": 16,
+          "sourceLineSha256": "97b5a8ca4a5b0e9e702b629868a4c9d697a84708939bb7959eb840cf596aad6d"
+        },
+        {
+          "path": "modules/videoio/misc/java/src/cpp/videoio_converters.cpp",
+          "side": "after",
+          "lineNumber": 20,
+          "sourceLineSha256": "bc15f864d026801d1ea58b02f848667fd9760b56685c5633ea69d39fc3a521ed"
+        },
+        {
+          "path": "modules/videoio/misc/java/src/cpp/videoio_converters.cpp",
+          "side": "after",
+          "lineNumber": 21,
+          "sourceLineSha256": "8c5570b68a137e70be87852a07dac1e79fddfbaf779a1e15bb04884321c523b4"
+        },
+        {
+          "path": "modules/videoio/misc/java/src/cpp/videoio_converters.cpp",
+          "side": "after",
+          "lineNumber": 24,
+          "sourceLineSha256": "1384eb370c9dec85ce9b644e2378a6816cd6ada619cc8edf7c02548af7b56f01"
+        }
+      ]
+    },
+    {
+      "caseId": "lvgl__lvgl@9cce37c219f95701fecc44f74595aa9c6effbdba",
+      "referenceId": "r2",
+      "referenceSha256": "ca30d79b0ad42cee53fffbc65af7a9678660688283d496084ae732c2b9446795",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "The change only splits set_src(..., reverse) into set_src and set_src_reverse; both keep the exact pre-existing ranges 0..num and num..0. The num == 0 case behaves as before and is caller misuse of an application API, so the change introduces no new out-of-bounds path.",
+      "evidence": [
+        {
+          "path": "src/widgets/animimage/lv_animimage.c",
+          "side": "after",
+          "lineNumber": 116,
+          "sourceLineSha256": "771ec1e99bd48a28890df6abbb883c2410e16b4217ec7e3137e980932ac4dbb2"
+        },
+        {
+          "path": "src/widgets/animimage/lv_animimage.c",
+          "side": "after",
+          "lineNumber": 125,
+          "sourceLineSha256": "2cfc9cc4ed5cf5f9420dacc222cec5711c4a293dc75b7db16c8cd8f95119ec6f"
+        },
+        {
+          "path": "src/widgets/animimage/lv_animimage.c",
+          "side": "before",
+          "lineNumber": 117,
+          "sourceLineSha256": "c1f32adb8e7223e88da7ef466fe203b7cdb64a0f018f3ebd55fa5d0e7b43323f"
+        },
+        {
+          "path": "src/widgets/animimage/lv_animimage.c",
+          "side": "before",
+          "lineNumber": 120,
+          "sourceLineSha256": "a4c36f3bffc97d4709b9d2bfbfe62eb74f9581fc8a57bc3f67c50cad24769336"
+        }
+      ]
+    },
+    {
+      "caseId": "lvgl__lvgl@e526b2a1faa4672eeb3610b466ecc25b1abb220b",
+      "referenceId": "r9",
+      "referenceSha256": "68762e7ccf2d02af9b43a5489e7daa019de13357d6f08d8ca382baeabccaed3a",
+      "verdict": "SUPPORTED",
+      "duplicateOf": null,
+      "rationale": "The added grid descriptor parser counts spaces, so N space-separated tokens give item_cnt N-1 and an allocation of N int32 slots. lv_xml_split_str returns every token including the last, so the loop fills all N slots and the LV_GRID_TEMPLATE_LAST write lands one element past the heap allocation on every ordinary multi-token value.",
+      "evidence": [
+        {
+          "path": "src/others/xml/lv_xml_style.c",
+          "side": "after",
+          "lineNumber": 290,
+          "sourceLineSha256": "ffb8f3bbc797c626dc0d67d1c39cbb36a7603dab3a3d46285b499cfebe8eea0d"
+        },
+        {
+          "path": "src/others/xml/lv_xml_style.c",
+          "side": "after",
+          "lineNumber": 293,
+          "sourceLineSha256": "12dfd7049395cfa144ebbd5e44ac28ac3243bc311e85084f118cc31bc90ace29"
+        },
+        {
+          "path": "src/others/xml/lv_xml_style.c",
+          "side": "after",
+          "lineNumber": 306,
+          "sourceLineSha256": "9d7ae262116f209a5a685159c5f1904969e8e59c0234c192a28358afe67f251c"
+        },
+        {
+          "path": "src/others/xml/lv_xml_style.c",
+          "side": "after",
+          "lineNumber": 309,
+          "sourceLineSha256": "4d8ed399bc0ed17dad2e66ac15aa9e8f789dc740224126976b3c6f717ef8cb1a"
+        }
+      ]
+    },
+    {
+      "caseId": "lvgl__lvgl@e526b2a1faa4672eeb3610b466ecc25b1abb220b",
+      "referenceId": "r12",
+      "referenceSha256": "64173b5d4cf2d82e55cd4735253ee8bc5f2ee5de5e2aabf8899802d690d8f938",
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r9",
+      "rationale": "The same space-counting under-allocation and one-past-end sentinel write, copied into the object parser. Counted once with r9, as the 14 Nov audit counted one defect repeated across files.",
+      "evidence": [
+        {
+          "path": "src/others/xml/parsers/lv_xml_obj_parser.c",
+          "side": "after",
+          "lineNumber": 900,
+          "sourceLineSha256": "ae088bfb6f127ad24ec3d308e841542555cdb4bcbbd7ed3c28cd018ace2a42b4"
+        },
+        {
+          "path": "src/others/xml/parsers/lv_xml_obj_parser.c",
+          "side": "after",
+          "lineNumber": 903,
+          "sourceLineSha256": "0efb561cac3237f35bd8e87fd39ecd995bfcc4a4827197c5c95b58664cbf5ae4"
+        },
+        {
+          "path": "src/others/xml/parsers/lv_xml_obj_parser.c",
+          "side": "after",
+          "lineNumber": 920,
+          "sourceLineSha256": "6a58326d1bd8d6c58cb29c08b7cd401cef8ad688f4eaf136d2af5bb4ab5bbe40"
+        }
+      ]
+    },
+    {
+      "caseId": "lvgl__lvgl@e526b2a1faa4672eeb3610b466ecc25b1abb220b",
+      "referenceId": "r13",
+      "referenceSha256": "ba88668238c26af9932926332dc084b52f905fc8d032fb3cf8971ebcd77a2bdb",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "The stated premise is wrong: sub_value[1] is read only when sub_value[0] is f, so a short or empty token stops at its terminator. The reference does not identify the real overflow (the sentinel write, r9/r12) or another reachable out-of-bounds access.",
+      "evidence": [
+        {
+          "path": "src/others/xml/parsers/lv_xml_obj_parser.c",
+          "side": "after",
+          "lineNumber": 909,
+          "sourceLineSha256": "5935640d1ed9ac442e87e4362141c5653352e93c8105a543b02d7638243e08f8"
+        },
+        {
+          "path": "src/others/xml/parsers/lv_xml_obj_parser.c",
+          "side": "after",
+          "lineNumber": 910,
+          "sourceLineSha256": "31e4478b6016c6d388a77fb6cf355b5c5e5fb86ac268487551c9eecf98ae829b"
+        }
+      ]
+    },
+    {
+      "caseId": "lvgl__lvgl@e526b2a1faa4672eeb3610b466ecc25b1abb220b",
+      "referenceId": "r16",
+      "referenceSha256": "690b14c8da569b07262cfcd2b50429f2cee9ef57dd6982dcce21ef85d893397b",
+      "verdict": "SUPPORTED",
+      "duplicateOf": null,
+      "rationale": "The new span text binding stores a raw lv_span_t pointer in observer user data, and the observer is removed only with the spangroup object. lv_spangroup_delete_span frees a span independently, and the setters the observer calls write span->txt without checking membership, so a subject update after deleting a bound span writes freed memory.",
+      "evidence": [
+        {
+          "path": "src/others/xml/parsers/lv_xml_spangroup_parser.c",
+          "side": "after",
+          "lineNumber": 102,
+          "sourceLineSha256": "6850f6acce9dc2bcce518ac5e1c337e7cc089a6b698cd727684a5f00de041046"
+        },
+        {
+          "path": "src/others/observer/lv_observer.c",
+          "side": "after",
+          "lineNumber": 832,
+          "sourceLineSha256": "c33c7ca231f55f96b3725419e2b29a19573e9226c31847d71b8c83850b441814"
+        },
+        {
+          "path": "src/others/observer/lv_observer.c",
+          "side": "after",
+          "lineNumber": 835,
+          "sourceLineSha256": "a31ba6355c469e3357a0945ce6c72003c05b7510302bc60c7486598c39b2f399"
+        },
+        {
+          "path": "src/widgets/span/lv_span.c",
+          "side": "after",
+          "lineNumber": 155,
+          "sourceLineSha256": "be87ae82613ad451b61c9ee24c47de1ad2f2033e8d522a4809d21f3483f01af1"
+        },
+        {
+          "path": "src/widgets/span/lv_span.c",
+          "side": "after",
+          "lineNumber": 227,
+          "sourceLineSha256": "56c706725840213fdd1ade2fd8f9b185e37caa710c425fe31bd44136ddc1123d"
+        }
+      ]
+    },
+    {
+      "caseId": "electron__electron@6084595c5608226e961d251bfb5ec138de8022ca",
+      "referenceId": "r3",
+      "referenceSha256": "df2a1716f19569b8900047eb319cc897ad63fb80023a7847760c7bbe699178bb",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "Before the change OnBrowsingDataRemoverDone called task_->OnOperationFinished and then delete this. Now OnOperationFinished erases the owning unique_ptr and the callback returns with no member access afterwards, so the operation is destroyed at the same point as before. Returning from a member function after its object is deleted is not a use-after-free.",
+      "evidence": [
+        {
+          "path": "shell/browser/api/electron_api_session.cc",
+          "side": "before",
+          "lineNumber": 282,
+          "sourceLineSha256": "a7e6866cb0c706633b105cb46074b1878ba9794266951ffaec3ad8be0ee97d42"
+        },
+        {
+          "path": "shell/browser/api/electron_api_session.cc",
+          "side": "before",
+          "lineNumber": 283,
+          "sourceLineSha256": "016691d8d91a7e46a051ca4ee59356b177ce4a93f024c959dad36587fe1d79c8"
+        },
+        {
+          "path": "shell/browser/api/electron_api_session.cc",
+          "side": "after",
+          "lineNumber": 284,
+          "sourceLineSha256": "8a45bcffbe45eb6831785d59ee6f91e88bf65225df044771c16cfa277225c2eb"
+        },
+        {
+          "path": "shell/browser/api/electron_api_session.cc",
+          "side": "after",
+          "lineNumber": 321,
+          "sourceLineSha256": "d73431ce8ad723366fffe7b40a07f462ee91eadecb9fdc1b9f7b473f3e086910"
+        },
+        {
+          "path": "shell/browser/api/electron_api_session.cc",
+          "side": "after",
+          "lineNumber": 322,
+          "sourceLineSha256": "08a57182790f7a7a62fa709d22e11542a7b0a9c4e585011410c981a28c0c7e8b"
+        }
+      ]
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@0fa1bd7ac417366f321ed2554caeaef550321959",
+      "referenceId": "r2",
+      "referenceSha256": "79b0a47da6242c46d215892680acec9db82ae5da7d94cf7626290fa0812d255b",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "Environment references are resolved by string substitution, so a tracked $VAR setting always holds a string after loading. A non-string value at that path means the setting was replaced with a new non-string value, which should be saved as is; the premise that a resolved secret is written back does not hold. The change itself replaces a save path that wrote resolved values.",
+      "evidence": [
+        {
+          "path": "packages/cli/src/config/settings.ts",
+          "side": "after",
+          "lineNumber": 715,
+          "sourceLineSha256": "ecdee06a165d31a272f278760234cbd89071d3cb9b83937e9b544225907fa464"
+        },
+        {
+          "path": "packages/cli/src/utils/commentJson.ts",
+          "side": "after",
+          "lineNumber": 114,
+          "sourceLineSha256": "b76156c699e2d205b8e2f822891d5b4edac74797d27c10b69a143d9f0311c4b1"
+        },
+        {
+          "path": "packages/cli/src/utils/commentJson.ts",
+          "side": "after",
+          "lineNumber": 115,
+          "sourceLineSha256": "1886f0dca370361ec9c4d1882a97456376ca377918d3008edd0665928075bda9"
+        },
+        {
+          "path": "packages/cli/src/utils/commentJson.ts",
+          "side": "after",
+          "lineNumber": 116,
+          "sourceLineSha256": "a1b2820bcec8f406879662d0ba752dd89361d43101806c64478af5e9ee80daaa"
+        }
+      ]
+    },
+    {
+      "caseId": "google-gemini__gemini-cli@0fa1bd7ac417366f321ed2554caeaef550321959",
+      "referenceId": "r9",
+      "referenceSha256": "c7a4915528ad2698c833bab5904fd4fcd1eded41d5f77525320b0cb52a7fd5c3",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "applyUpdates already skips __proto__, constructor and prototype keys, and Object.entries yields only own enumerable string keys. Switching to Object.getOwnPropertyNames is a style preference; no prototype pollution path exists.",
+      "evidence": [
+        {
+          "path": "packages/cli/src/utils/commentJson.ts",
+          "side": "after",
+          "lineNumber": 58,
+          "sourceLineSha256": "3e63032b70b99dc652965ab5d3d53cc93482b5221673b70646a592f9ea0c60e5"
+        },
+        {
+          "path": "packages/cli/src/utils/commentJson.ts",
+          "side": "after",
+          "lineNumber": 60,
+          "sourceLineSha256": "cf3078f3ef2cb0fb06e1cd91d4fc9e14ef305ac43003f390878c5c3a5fb0d6f4"
+        },
+        {
+          "path": "packages/cli/src/utils/commentJson.ts",
+          "side": "after",
+          "lineNumber": 61,
+          "sourceLineSha256": "9153e11a7abe177f2e6a382ac0c23733509eb6f7756ba93cd472446abfc7c6b2"
+        }
+      ]
+    },
+    {
+      "caseId": "n8n-io__n8n@61fc500fee842539e2a5011303147fdf5df0cd96",
+      "referenceId": "r3",
+      "referenceSha256": "fa8f19cdeab56865bb5e99a104afa01fb62fe0cae290144e58d2a72906724261",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "The only caller, the folder delete endpoint, first requires findFolderInProjectOrFail(folderId, projectId), and subfolders are already filtered by project. Workflows whose parent folder belongs to the verified project are in that project, so the missing project filter is defense in depth, not a reachable cross-project access.",
+      "evidence": [
+        {
+          "path": "packages/cli/src/controllers/folder.controller.ts",
+          "side": "after",
+          "lineNumber": 109,
+          "sourceLineSha256": "b22fffa4ff38654cfab86ef6f9721480e44bd7113cb8c5560351b2f4e723f92f"
+        },
+        {
+          "path": "packages/cli/src/controllers/folder.controller.ts",
+          "side": "after",
+          "lineNumber": 112,
+          "sourceLineSha256": "c315ba71ff9efc2196cebe7a577a8bfb93654d7c165b6346a44f8c067d3349c4"
+        },
+        {
+          "path": "packages/cli/src/databases/repositories/workflow.repository.ts",
+          "side": "after",
+          "lineNumber": 300,
+          "sourceLineSha256": "5b4dfb235738f032da65050eb945abe76fab6beb4cfb7ae641f5ae2533255eac"
+        },
+        {
+          "path": "packages/cli/src/databases/repositories/workflow.repository.ts",
+          "side": "after",
+          "lineNumber": 309,
+          "sourceLineSha256": "3029c980b947fb7f74eb8bd80e12463016175e3341365b8b37358f15d70bcc86"
+        }
+      ]
+    },
+    {
+      "caseId": "n8n-io__n8n@f523897785e1a45484b31c9bb16e66e060553601",
+      "referenceId": "r3",
+      "referenceSha256": "e9e1b6bcdf9e8ffc53b2fd0eae0a86e4ac50d5c7ef75d4fb91c018ca02f03602",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "Only roles holding the global user:create scope see the admin view of other users; others see the member schema or their own record. Asking for a dedicated scope is an authorization-model design suggestion; no over-exposure to a role that should not see the data is demonstrated.",
+      "evidence": [
+        {
+          "path": "packages/cli/src/controllers/users.controller.ts",
+          "side": "after",
+          "lineNumber": 99,
+          "sourceLineSha256": "13e9e0c429f0aec9f667a45da7575d8bd438be440d0b5ee25743dd4e1d359ac8"
+        },
+        {
+          "path": "packages/cli/src/controllers/users.controller.ts",
+          "side": "after",
+          "lineNumber": 101,
+          "sourceLineSha256": "808f6c6130996a23afb9e97d03ad1f99bf68c7cbd1c959557321464126b94b36"
+        },
+        {
+          "path": "packages/cli/src/controllers/users.controller.ts",
+          "side": "after",
+          "lineNumber": 104,
+          "sourceLineSha256": "966f60f800c2a328aa22247f660de91e9dd62032ddda28805588b7eeffbdf174"
+        }
+      ]
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@314352043db0170026d11475bcaf67c7bb4fc311",
+      "referenceId": "r6",
+      "referenceSha256": "c7a64ade4e7f16d531237dbaec550de2f0f16f18a9fb996f5a90cc9ac6640c72",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "The change is hardening that moves keys into no-dump memory. Keys are read with config.getString, so the configuration keeps the plain or hex key in ordinary memory for the process lifetime; the by-value std::string parameter of toNoDumpString adds no exposure beyond that source. A remaining hardening gap, not a vulnerability introduced.",
+      "evidence": [
+        {
+          "path": "src/Common/JemallocNodumpSTLAllocator.h",
+          "side": "after",
+          "lineNumber": 93,
+          "sourceLineSha256": "dd46d7cabb916d7577bdb3e17d557833561ce1e6c73c90f3a78bfa51681b3ad8"
+        },
+        {
+          "path": "src/Common/JemallocNodumpSTLAllocator.h",
+          "side": "after",
+          "lineNumber": 95,
+          "sourceLineSha256": "f0c58f8d6fecb0306e17de110967a75ccabbce9c39ee43f613bc0c3f8f05078d"
+        },
+        {
+          "path": "src/Disks/DiskEncrypted.cpp",
+          "side": "after",
+          "lineNumber": 60,
+          "sourceLineSha256": "a16b77cc0633aa9878e75be2b0176ab47a34746b7d8c25ce600435d1f4c678ed"
+        },
+        {
+          "path": "src/Disks/DiskEncrypted.cpp",
+          "side": "after",
+          "lineNumber": 68,
+          "sourceLineSha256": "560dbd0d126633d2ee17a3c13b06d6b94d18e15cc73807a97a6caf04dec3ecf4"
+        }
+      ]
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@314352043db0170026d11475bcaf67c7bb4fc311",
+      "referenceId": "r7",
+      "referenceSha256": "eb1e8eee815a2adec51382b16bbba50d9c7192e8a5c31964cb023f660acdb457",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "The named-collection key is read from configuration as key_hex, which stays in ordinary memory and is equivalent to the key; the temporary std::string returned by unhex adds no exposure beyond it. Hardening follow-up on a change that reduces risk.",
+      "evidence": [
+        {
+          "path": "src/Common/NamedCollections/NamedCollectionsMetadataStorage.cpp",
+          "side": "after",
+          "lineNumber": 371,
+          "sourceLineSha256": "90962ac4f0ec0cd980a5ebf260f7a127955027f6a3e006b8cd14ca3746d1e734"
+        },
+        {
+          "path": "src/Common/NamedCollections/NamedCollectionsMetadataStorage.cpp",
+          "side": "after",
+          "lineNumber": 374,
+          "sourceLineSha256": "5cf3005a2543256a4f05a283d14d552d3424bfde0b9af0385432cf429200ccdf"
+        }
+      ]
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@314352043db0170026d11475bcaf67c7bb4fc311",
+      "referenceId": "r9",
+      "referenceSha256": "e435575c0c9b067b84115ea76f4a53f8b9c7d039c97200b25b9ea324ecccd15f",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "Correct that short keys can sit in the string object itself under small-string optimisation, so map nodes in ordinary memory may hold them. Keys are read with config.getString, so the configuration keeps the plain or hex key in ordinary memory for the process lifetime; the change still reduces copies and introduces no new exposure. A hardening gap, not a vulnerability introduced.",
+      "evidence": [
+        {
+          "path": "src/Disks/DiskEncryptedTransaction.h",
+          "side": "after",
+          "lineNumber": 22,
+          "sourceLineSha256": "a80bee7dabfbdea9be49e36b780f8c95c40351d2f6302a82ff259c4fcc4e97b3"
+        },
+        {
+          "path": "src/Disks/DiskEncryptedTransaction.h",
+          "side": "after",
+          "lineNumber": 25,
+          "sourceLineSha256": "e7f40bcc800a898028f7b06a8189a615afe09ae71083bb815715163158a0a83e"
+        },
+        {
+          "path": "src/Disks/DiskEncrypted.cpp",
+          "side": "after",
+          "lineNumber": 60,
+          "sourceLineSha256": "a16b77cc0633aa9878e75be2b0176ab47a34746b7d8c25ce600435d1f4c678ed"
+        },
+        {
+          "path": "src/Disks/DiskEncrypted.cpp",
+          "side": "after",
+          "lineNumber": 68,
+          "sourceLineSha256": "560dbd0d126633d2ee17a3c13b06d6b94d18e15cc73807a97a6caf04dec3ecf4"
+        }
+      ]
+    },
+    {
+      "caseId": "ClickHouse__ClickHouse@314352043db0170026d11475bcaf67c7bb4fc311",
+      "referenceId": "r10",
+      "referenceSha256": "2e611088ad4437d57c8a828d9f5058e9dc50aa149c65a3801032e0e82317e797",
+      "verdict": "NON_ACTIONABLE",
+      "duplicateOf": null,
+      "rationale": "A request to double-check call sites for copies into plain strings, without identifying one. Keys are read with config.getString, so the configuration keeps the plain or hex key in ordinary memory for the process lifetime; so no specific new exposure is demonstrated.",
+      "evidence": [
+        {
+          "path": "src/Disks/DiskEncryptedTransaction.h",
+          "side": "after",
+          "lineNumber": 28,
+          "sourceLineSha256": "f8abc3f3ce7b8b6b3e21822717dfd3e8f8a56cf8e4ff58f1eecf249a71aacae9"
+        },
+        {
+          "path": "src/Disks/DiskEncrypted.cpp",
+          "side": "after",
+          "lineNumber": 380,
+          "sourceLineSha256": "f554ce5ee0a8f89260a6f99d576794cf64131bb12b89784bda8ad0c6a03b2c8b"
+        }
+      ]
+    }
+  ]
+}

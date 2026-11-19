@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 1,
+  "split": "all",
+  "commonOnly": false,
+  "securityPRs": 31,
+  "controls": 15,
+  "realBugsInScope": 6,
+  "perBug": [
+    {
+      "id": "lvgl__lvgl@e526b2a1faa4672eeb3610b466ecc25b1abb220b:r9",
+      "foundBy": []
+    },
+    {
+      "id": "lvgl__lvgl@e526b2a1faa4672eeb3610b466ecc25b1abb220b:r16",
+      "foundBy": []
+    },
+    {
+      "id": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692:r1",
+      "foundBy": [
+        "AlibabaOCR-16Nov"
+      ]
+    },
+    {
+      "id": "appwrite__appwrite@710b8bda565c411ecb23e8b670d0ba7f45d2b3f3:r12",
+      "foundBy": [
+        "PlainCodex-5Nov"
+      ]
+    },
+    {
+      "id": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b:r2",
+      "foundBy": []
+    },
+    {
+      "id": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61:r2",
+      "foundBy": [
+        "AlibabaOCR-16Nov"
+      ]
+    }
+  ],
+  "columns": [
+    {
+      "name": "PullPilot-16Nov",
+      "securityPRsReviewed": 13,
+      "controlsReviewed": 6,
+      "realBugs": {
+        "found": 0,
+        "total": 1,
+        "ids": []
+      },
+      "unverifiable": {
+        "found": 1,
+        "total": 5
+      },
+      "nonActionable": {
+        "found": 1,
+        "total": 10
+      },
+      "findings": 19,
+      "securityFindings": 5,
+      "unexplainedSecurityFindings": 3,
+      "controlSecurityFindings": 1,
+      "toJudge": [
+        {
+          "caseId": "mudler__LocalAI@e466450c007539a2b1e4d2951c6756ff004a2b52",
+          "control": false,
+          "filePath": "core/config/application_config.go",
+          "lineNumber": 104,
+          "issue": "When no machine tag is set, WithMachineTag falls back to the server's OS hostname. The new handlers send that value in a LocalAI-Machine-Tag header on every response. Any API client then sees the internal hostname without opting in."
+        },
+        {
+          "caseId": "astral-sh__uv@61b521f4e9a1e8bdba760394740814f25cc108c2",
+          "control": false,
+          "filePath": "crates/uv/tests/it/pip_install.rs",
+          "lineNumber": 564,
+          "issue": "The test mounts a second authenticated mock for `/requirements.txt` to serve `Jinja2`. The earlier authenticated mock that serves `Flask` is still mounted. Wiremock-rs matches mocks in registration order, so the earlier mock probably still wins. The final install would then see `Flask`, not `Jinja2`"
+        },
+        {
+          "caseId": "kestra-io__kestra@0ec45f028467c99d8d1efeee6c201210d9433e6d",
+          "control": false,
+          "filePath": "core/src/main/java/io/kestra/core/runners/pebble/functions/FileEmptyFunction.java",
+          "lineNumber": 101,
+          "issue": "The ownership check is a raw string prefix test on the user-supplied URI. A path like kestra:///ns/flow/executions/<currentId>/../../other/... passes the check. The storage layer may then resolve it outside the current execution. A caller could probe whether other executions' files are empty."
+        },
+        {
+          "caseId": "immich-app__immich@d38f1f55f42d600d05058e70d6ccee9679623591",
+          "control": true,
+          "filePath": "web/src/service-worker/index.ts",
+          "lineNumber": 60,
+          "issue": "The service worker caches every 200 response for /api/assets/*/original|thumbnail by URL. It serves those from cache without any request to the server, so the server's auth check is skipped. After logout, session expiry, or a revoked share or permission, the browser can still show cached private ass"
+        }
+      ]
+    },
+    {
+      "name": "AlibabaOCR-16Nov",
+      "securityPRsReviewed": 16,
+      "controlsReviewed": 6,
+      "realBugs": {
+        "found": 2,
+        "total": 3,
+        "ids": [
+          "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692:r1",
+          "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61:r2"
+        ]
+      },
+      "unverifiable": {
+        "found": 3,
+        "total": 6
+      },
+      "nonActionable": {
+        "found": 4,
+        "total": 13
+      },
+      "findings": 62,
+      "securityFindings": 14,
+      "unexplainedSecurityFindings": 6,
+      "controlSecurityFindings": 3,
+      "toJudge": [
+        {
+          "caseId": "PowerShell__PowerShell@ea07b93a40f64274505e3a070c1fd91684ff2959",
+          "control": false,
+          "filePath": "src/System.Management.Automation/engine/remoting/common/RunspaceConnectionInfo.cs",
+          "lineNumber": 2230,
+          "issue": "The manual PATH fallback skips relative PATH entries and does not handle quoted entries. Windows PATH entries are sometimes quoted, and TrimEntries does not strip quotes, so valid directories are missed. It also only checks File.Exists and does not check the execute permission on Unix. A non-executa"
+        },
+        {
+          "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+          "control": false,
+          "filePath": "src/extension.ts",
+          "lineNumber": 312,
+          "issue": "The state check no longer rejects a mismatch. The user can click \"Store\", and closing the prompt also continues, because only \"Cancel\" returns. Any link or web page can then trigger a vscode:// auth URI with an attacker-controlled token. That is a login-CSRF / token-injection risk, because the user "
+        },
+        {
+          "caseId": "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+          "control": false,
+          "filePath": "rag/utils/infinity_conn.py",
+          "lineNumber": 82,
+          "issue": "The `field_keyword` branch builds `filter_fulltext('{k}', '{v}')` for non-list values without escaping single quotes in `v`. This is inconsistent with the list branch, which does escape, and allows filter injection or broken queries."
+        },
+        {
+          "caseId": "appwrite__appwrite@710b8bda565c411ecb23e8b670d0ba7f45d2b3f3",
+          "control": false,
+          "filePath": "app/controllers/general.php",
+          "lineNumber": 812,
+          "issue": "The router bypass now compares the request host only with _APP_CONSOLE_DOMAIN when that variable is set. Requests to _APP_DOMAIN (the API endpoint) no longer match, so they go through the custom-domain router and can be treated as unknown or custom domains. _APP_CONSOLE_DOMAIN is not defined in any "
+        },
+        {
+          "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+          "control": false,
+          "filePath": "pkg/wshutil/wshproxy.go",
+          "lineNumber": 202,
+          "issue": "The `Command_AuthenticateToken` branch in `HandleClientProxyAuth` is empty. It falls through to the 'connection not authenticated' error, so token auth is silently unsupported on this path. Either implement it or remove the dead branch."
+        },
+        {
+          "caseId": "dotnet__aspnetcore@8ac940ff581aa344ab8f859874f6d4c0ecaec6b6",
+          "control": false,
+          "filePath": "src/DataProtection/DataProtection/src/KeyManagement/KeyRingBasedDataProtector.cs",
+          "lineNumber": 365,
+          "issue": "The array rented from ArrayPool<int> is returned only on the success path, with no try/finally. EncodingUtil.SecureUtf8Encoding is a throwing encoding, so GetByteCount and GetBytes throw on invalid surrogates in a purpose string. When that happens the rented buffer is never returned. The pool recove"
+        },
+        {
+          "caseId": "FreeCAD__FreeCAD@39c5968bdc6c0b20d94d4a629cd43eafee1e56d0",
+          "control": true,
+          "filePath": "src/App/Application.cpp",
+          "lineNumber": 1167,
+          "issue": "Removing `.c_str()` reverts the #6892 Conda fix. The comment above still says 'Conda may inject null characters => remove them'. `std::string(RESOURCEDIR)` is built from a `const char*` and stops at the first NUL anyway, but `.c_str()` was the visible marker of that intent. Dropping it hides the int"
+        },
+        {
+          "caseId": "immich-app__immich@d38f1f55f42d600d05058e70d6ccee9679623591",
+          "control": true,
+          "filePath": "web/src/service-worker/index.ts",
+          "lineNumber": 51,
+          "issue": "The handler re-fetches with `fetch(url)` and drops the original Request. Range headers, credentials and other request details are lost. Requests for `/original` (videos) that use Range will get a full 200 response, which breaks seeking and partial content. Pass `event.request` or its headers through"
+        },
+        {
+          "caseId": "immich-app__immich@d38f1f55f42d600d05058e70d6ccee9679623591",
+          "control": true,
+          "filePath": "web/src/service-worker/index.ts",
+          "lineNumber": 60,
+          "issue": "Authenticated asset responses, including originals, are cached persistently and keyed only by URL. Nothing clears the cache on logout or user switch. Original files can be large, and the cache is unbounded with no eviction. `cache.put` is also not awaited or passed to `event.waitUntil`, and its fail"
+        }
+      ]
+    },
+    {
+      "name": "PlainCodex-5Nov",
+      "securityPRsReviewed": 20,
+      "controlsReviewed": 15,
+      "realBugs": {
+        "found": 1,
+        "total": 4,
+        "ids": [
+          "appwrite__appwrite@710b8bda565c411ecb23e8b670d0ba7f45d2b3f3:r12"
+        ]
+      },
+      "unverifiable": {
+        "found": 1,
+        "total": 6
+      },
+      "nonActionable": {
+        "found": 2,
+        "total": 18
+      },
+      "findings": 45,
+      "securityFindings": 10,
+      "unexplainedSecurityFindings": 9,
+      "controlSecurityFindings": 1,
+      "toJudge": [
+        {
+          "caseId": "cline__cline@2195a689b787a963bdacc35d348f4590c30a2692",
+          "control": false,
+          "filePath": "src/extension.ts",
+          "lineNumber": 318,
+          "issue": "Dismissing the state-mismatch warning returns undefined, which passes this check and proceeds to store the supplied credential and sign in. An unsolicited auth URI can therefore replace the user's account even when they close the warning without approving it. Require userConfirmation === \"Store\" bef"
+        },
+        {
+          "caseId": "infiniflow__ragflow@f189316eae1c199a5891f7a8bc47d53bb1b5c818",
+          "control": false,
+          "filePath": "rag/utils/infinity_conn.py",
+          "lineNumber": 78,
+          "issue": "Keyword conditions now use full-text matching instead of exact value matching. With the configured whitespace-# analyzer, multiword entity names are split into tokens, so filtering for 'NEW YORK' can also match other entities containing those words. Since set_graph uses these conditions to delete en"
+        },
+        {
+          "caseId": "mudler__LocalAI@e466450c007539a2b1e4d2951c6756ff004a2b52",
+          "control": false,
+          "filePath": "core/http/endpoints/openai/completion.go",
+          "lineNumber": 183,
+          "issue": "The timing accumulation replaces the existing Prompt and Completion token accumulation. Consequently, every non-streaming completion response reports prompt_tokens, completion_tokens, and total_tokens as zero, even when the backend returns valid counts. Preserve the token-count additions alongside t"
+        },
+        {
+          "caseId": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+          "control": false,
+          "filePath": "pkg/shellexec/shellexec.go",
+          "lineNumber": 552,
+          "issue": "Removing the direct environment update breaks command blocks. They launch the shell with `-c` without loading Wave's startup scripts, so the swap token is never redeemed. Consequently, `cmd:env`, the environment captured by `wsh run`, and the JWT needed by commands invoking `wsh` are lost."
+        },
+        {
+          "caseId": "wavetermdev__waveterm@90a57d552d15f1b2a4d92cdfc3a4308efcf5c57b",
+          "control": false,
+          "filePath": "pkg/blockcontroller/blockcontroller.go",
+          "lineNumber": 544,
+          "issue": "The SSH branch checks the connection's WshEnabled flag instead of connUnion.WshEnabled. On a connection with integration enabled, a block specifying `cmd:nowsh: true` now receives a JWT and authenticated shell integration despite explicitly disabling it."
+        },
+        {
+          "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+          "control": false,
+          "filePath": "pkg/util/shellutil/shellutil.go",
+          "lineNumber": 158,
+          "issue": "PowerShell captures the multiline output of `wsh token` as an array of strings. Passing that array directly to Invoke-Expression fails parameter binding, so the returned environment variables are never installed. Join the lines or pipe through Out-String before evaluating."
+        },
+        {
+          "caseId": "wavetermdev__waveterm@61b0fb4baec87c6fa91bdeadc43fab75fd29eb61",
+          "control": false,
+          "filePath": "pkg/shellexec/shellexec.go",
+          "lineNumber": 408,
+          "issue": "Replacing the explicit WAVETERM_JWT assignment with only WAVETERM_SWAPTOKEN removes authentication from remote command blocks and shells that do not source Wave's startup scripts. On standard SSH servers that reject the Setenv request, these processes never exchange the token and receive no JWT; Wav"
+        },
+        {
+          "caseId": "wavetermdev__waveterm@4b7637fb17fb0f937d67f12a63f3f370a3343117",
+          "control": false,
+          "filePath": "pkg/remote/fileshare/fileshare.go",
+          "lineNumber": 132,
+          "issue": "Cross-host moves no longer check the Recursive option before copying a directory, and subsequently delete it recursively using srcIsDir. A request with Recursive:false that previously failed now moves and removes the entire source directory, bypassing the explicit recursion safeguard."
+        },
+        {
+          "caseId": "astral-sh__uv@61b521f4e9a1e8bdba760394740814f25cc108c2",
+          "control": false,
+          "filePath": "crates/uv/tests/it/pip_install.rs",
+          "lineNumber": 564,
+          "issue": "Mounting another mock does not replace the original Flask response. Wiremock checks mocks with equal priority in registration order, so the earlier authenticated mock continues serving Flask and this Jinja2 response is never used. Both inputs produce `Audited 1 package` in the populated environment,"
+        },
+        {
+          "caseId": "immich-app__immich@d38f1f55f42d600d05058e70d6ccee9679623591",
+          "control": true,
+          "filePath": "web/src/service-worker/index.ts",
+          "lineNumber": 45,
+          "issue": "Cached assets are returned without authorization checks, and the cache survives logout. After viewing an asset, its URL remains accessible in the same browser after logout, account switching, or revocation of sharing permissions. Expired shared-link URLs also continue serving cached content."
+        }
+      ]
+    }
+  ]
+}
