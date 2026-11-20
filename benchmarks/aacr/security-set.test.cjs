@@ -49,6 +49,9 @@ test('scoring credits a real bug found at a duplicate and lists security finding
   const [one, two] = v.columns;
   assert.deepEqual([one.realBugs.found, two.realBugs.found, one.realBugs.total], [1, 0, 1]);
   assert.deepEqual(v.perBug, [{ id: 'a:r0', foundBy: ['one'] }]);
+  assert.equal(one.realBugsAsSecurity.found, 1, '"token logged" at the bug reads as a security finding');
+  const plain = scoreRuns({ set, dataset, runs: [{ name: 'p', run: run([['a', [{ filePath: 'x.go', lineNumber: 42, issue: 'wrong count' }]]]) }], common: false });
+  assert.deepEqual([plain.columns[0].realBugs.found, plain.columns[0].realBugsAsSecurity.found], [1, 0], 'located but not called a security issue');
   assert.deepEqual(two.nonActionable, { found: 1, total: 1 });
   assert.deepEqual([one.unexplainedSecurityFindings, one.controlSecurityFindings], [0, 1]);
   assert.deepEqual([two.unexplainedSecurityFindings, two.controlSecurityFindings], [1, 0]);

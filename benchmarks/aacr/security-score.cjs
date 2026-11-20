@@ -1,7 +1,7 @@
 'use strict';
 // Scores saved AACR runs on the security set (security-set.cjs). No model calls.
 // Real bugs found: a finding in the same file within ±3 lines of any member of a real bug (location-score.cjs),
-// so it is a proxy, not a semantic judgment. Security findings: the tool labelled the finding SECURITY or its text
+// so it is a proxy, not a semantic judgment. "Found as security" also requires that finding to be a security finding. Security findings: the tool labelled the finding SECURITY or its text
 // names a security term, applied the same way to every tool; those that match no real or unverifiable reference, and
 // all of those on control PRs, are listed as candidate false warnings to judge.
 // Usage: node benchmarks/aacr/security-score.cjs --set set.json --runs name=run.json,... [--split all|tuning|holdout]
@@ -21,7 +21,7 @@ function scoreRuns({ set, dataset, runs, split = 'all', common = true }) {
   const wanted = [...securityPRs, ...controls];
   const considered = common ? wanted.filter(id => done.every(m => m.has(id))) : wanted;
   const refOf = (caseId, referenceId) => instances.get(caseId).referenceComments[Number(referenceId.slice(1))];
-  const located = (result, caseId, referenceId) => (result?.findings ?? []).some(f => locates(f, refOf(caseId, referenceId)));
+  const located = (result, caseId, referenceId, keep = () => true) => (result?.findings ?? []).some(f => keep(f) && locates(f, refOf(caseId, referenceId)));
   const realBugs = set.realBugs.filter(b => considered.includes(b.caseId));
   const byVerdict = verdict => set.references.filter(r => r.verdict === verdict && considered.includes(r.caseId));
 
@@ -29,6 +29,8 @@ function scoreRuns({ set, dataset, runs, split = 'all', common = true }) {
     const result = id => done[i].get(id);
     const ran = considered.filter(id => result(id));
     const found = realBugs.filter(b => b.members.some(m => located(result(b.caseId), b.caseId, m)));
+    // Stricter: the finding at the bug must itself read as a security finding.
+    const foundAsSecurity = realBugs.filter(b => b.members.some(m => located(result(b.caseId), b.caseId, m, isSecurity)));
     const tally = verdict => { const refs = byVerdict(verdict).filter(r => result(r.caseId));
       return { found: refs.filter(r => located(result(r.caseId), r.caseId, r.referenceId)).length, total: refs.length }; };
     const explained = (caseId, f) => set.references.some(r => r.caseId === caseId && ['SUPPORTED', 'DUPLICATE', 'UNVERIFIABLE'].includes(r.verdict)
@@ -42,6 +44,7 @@ function scoreRuns({ set, dataset, runs, split = 'all', common = true }) {
     const findings = ran.flatMap(id => result(id).findings ?? []);
     return { name, securityPRsReviewed: ran.filter(id => securityPRs.has(id)).length, controlsReviewed: ran.filter(id => controls.has(id)).length,
       realBugs: { found: found.length, total: realBugs.filter(b => result(b.caseId)).length, ids: found.map(b => b.id) },
+      realBugsAsSecurity: { found: foundAsSecurity.length, ids: foundAsSecurity.map(b => b.id) },
       unverifiable: tally('UNVERIFIABLE'), nonActionable: tally('NON_ACTIONABLE'),
       findings: findings.length, securityFindings: findings.filter(isSecurity).length,
       unexplainedSecurityFindings: toJudge.filter(t => !t.control).length, controlSecurityFindings: toJudge.filter(t => t.control).length, toJudge };
@@ -62,6 +65,7 @@ if (require.main === module) {
   const rows = [['', ...value.columns.map(c => c.name)],
     ['Security PRs / controls', ...value.columns.map(c => `${c.securityPRsReviewed} / ${c.controlsReviewed}`)],
     ['Real bugs found', ...value.columns.map(c => pair(c.realBugs))],
+    ['Found as security', ...value.columns.map(c => `${c.realBugsAsSecurity.found}/${c.realBugs.total}`)],
     ['Unverifiable located', ...value.columns.map(c => pair(c.unverifiable))],
     ['Non-actionable located', ...value.columns.map(c => pair(c.nonActionable))],
     ['Findings (security)', ...value.columns.map(c => `${c.findings} (${c.securityFindings})`)],

@@ -1,0 +1,3239 @@
+{
+  "schemaVersion": 1,
+  "workflow": "ALIBABA_OCR_DELEGATE_CLAUDE_CODE",
+  "model": "claude-sonnet-5-5",
+  "cliVersion": "2.1.322 (Claude Code)",
+  "ocrCommandSha256": "771a285166783f879e27610abb175c70e6065335b44c22e0fbd248b421b8734a",
+  "promptSha256": "91de143c22c22542d15643caaca28172fb51f91b7993b06d6ebce3ac27efc33e",
+  "allowedTools": [
+    "Bash(ocr *)",
+    "Bash(git *)",
+    "Read",
+    "Grep",
+    "Glob"
+  ],
+  "adaptations": [
+    "ocr delegate preview --commit HEAD in place of user arguments",
+    "report-only in place of auto-fix",
+    "structured JSON output"
+  ],
+  "lockSha256": "6c1750cec7230e425923dc341b7d1a4bd5fcdb31eb053e76217af4cfe1af268f",
+  "startedAt": "2026-11-20T20:29:08.956Z",
+  "plannedPRs": [
+    "GHSA-ffp7-56pq-64mr@bug",
+    "CVE-2026-29645@bug",
+    "GHSA-98f2-w9h9-7fp9@bug"
+  ],
+  "results": [
+    {
+      "caseId": "GHSA-ffp7-56pq-64mr@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/ImageSharp/ColorProfiles/Icc/Calculators/ClutCalculator.cs",
+          "lineNumber": 44,
+          "severity": "High",
+          "issue": "Removed the guard limiting CLUT input/output channel counts to 4. Crafted ICC profiles with more channels can now reach the calculator, which probably uses fixed-size 4-element buffers or Vector4 and so risks out-of-bounds access, exceptions or excessive allocation (DoS). This reverts a security fix (GHSA-ffp7-56pq-64mr). Restore the check."
+        },
+        {
+          "filePath": "src/ImageSharp/ColorProfiles/Icc/Calculators/LutEntryCalculator.cs",
+          "lineNumber": 60,
+          "severity": "High",
+          "issue": "Removed the check that inputCurve and outputCurve have at most 4 channels. Untrusted profiles with more curves are no longer rejected with InvalidIccProfileException, and they feed Vector4-based calculation that only holds 4 components. This can cause out-of-range indexing or unhandled exceptions. Restore the check."
+        },
+        {
+          "filePath": "src/ImageSharp/ColorProfiles/Icc/Calculators/TrcCalculator.cs",
+          "lineNumber": 17,
+          "severity": "High",
+          "issue": "Removed the entries.Length > 4 validation for tone response curves. Calculators for more than 4 entries are now created and later indexed against Vector4 components, which can cause out-of-bounds or unhandled exceptions on malicious profiles. Restore the check."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 3,
+        "reviewed_files": 3,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 21502,
+          "outputTokens": 916,
+          "cachedInputTokens": 12889,
+          "cacheWriteTokens": 8607,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/ImageSharp/ColorProfiles/Icc/Calculators/ClutCalculator.cs src/ImageSharp/ColorProfiles/Icc/Calculators/LutEntryCalculator.cs src/ImageSharp/ColorProfiles/Icc/Calculators/TrcCalculator.cs"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 30
+    },
+    {
+      "caseId": "CVE-2026-29645@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/isa/riscv64/instr/rvv/decode.h",
+          "lineNumber": 394,
+          "severity": "High",
+          "issue": "The OPMVX decoder (vopmvx) now accepts the reduction instructions vredsum, vredand, vredor, vredxor, vredminu, vredmin, vredmaxu and vredmax. These exist only as .vs (OPMVV) forms. In the OPMVX encoding space those funct6 values are reserved and must raise illegal-instruction. Decoding them here means guest code with reserved encodings executes instead of trapping. The reduction handlers also read vs1 as a vector operand, whereas an OPMVX instruction has an rs1 scalar register field there. Remove these entries."
+        },
+        {
+          "filePath": "src/isa/riscv64/instr/rvv/decode.h",
+          "lineNumber": 411,
+          "severity": "High",
+          "issue": "vopmvx now decodes vcompress (010111) and the mask-logical ops vmandnot, vmand, vmor, vmxor, vmornot, vmnand, vmnor and vmxnor (011000-011111). All of these are OPMVV-only (.mm / .vm). Their OPMVX encodings are reserved and should be illegal. The handlers treat the rs1 field as a vector register index, so they will read the wrong register or operate on invalid state. Remove these entries."
+        },
+        {
+          "filePath": "src/isa/riscv64/instr/rvv/decode.h",
+          "lineNumber": 384,
+          "severity": "High",
+          "issue": "vwmaccus (funct6 111110) is added to vopmvv. vwmaccus exists only as a .vx instruction, so the OPMVV encoding is reserved and must be illegal. It is already present in vopmvx at line 445, and the OPMVV table now decodes a reserved opcode. Remove this line."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 33861,
+          "outputTokens": 1263,
+          "cachedInputTokens": 28905,
+          "cacheWriteTokens": 4948,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/isa/riscv64/instr/rvv/decode.h; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/isa/riscv64/instr/rvv/decode.h"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"vwmaccus\\|vwmaccsu\\|vcompress\\|vredsum\" src/isa/riscv64/instr/rvv/decode.h"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 2,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "grep -n \"vwmaccus\\|vwmaccsu\\|vcompress\\|vredsum\" src/isa/riscv64/instr/rvv/decode.h"
+        }
+      ],
+      "seconds": 18
+    },
+    {
+      "caseId": "GHSA-98f2-w9h9-7fp9@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "pkg/build/compile.go",
+          "lineNumber": 235,
+          "severity": "High",
+          "issue": "The commit removes the path traversal protections for the pipeline `uses` value: the absolute path / '..' check and the filepath.Rel containment check. `uses` comes from the pipeline config, which can be untrusted. A value such as `../../../etc/foo` now makes `os.ReadFile(filepath.Join(pd, uses+\".yaml\"))` read arbitrary `.yaml` files outside the configured pipeline directories. The contents are parsed and compiled into the build. Restore the validation: reject absolute paths and '..' in `uses`, and verify that the cleaned joined path stays within `pd`."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 23935,
+          "outputTokens": 508,
+          "cachedInputTokens": 18727,
+          "cacheWriteTokens": 5202,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule pkg/build/compile.go; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- pkg/build/compile.go"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 12,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 11
+    },
+    {
+      "caseId": "GHSA-r39h-4c2p-3jxp@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/plugins/setup-registry.ts",
+          "lineNumber": 200,
+          "severity": "High",
+          "issue": "Adding process.cwd() as a repo-root candidate makes the setup API path resolve from the current working directory. A malicious workspace containing extensions/<name>/setup-api.* can get its code loaded and executed when the tool is run inside it, which is untrusted code execution. Remove the cwd candidate and resolve only from the module's own location, or a trusted, explicitly configured root."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 20984,
+          "outputTokens": 443,
+          "cachedInputTokens": 18731,
+          "cacheWriteTokens": 2247,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/plugins/setup-registry.ts; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/plugins/setup-registry.ts"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 120
+    },
+    {
+      "caseId": "CVE-2026-44900@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "vau/vau-httpclient/src/main/java/com/oviva/telematik/vau/httpclient/internal/SignedPublicKeysTrustValidatorImpl.java",
+          "lineNumber": 45,
+          "severity": "High",
+          "issue": "The boolean result of `ecdsa.verify(signatureDer)` is now discarded and the method falls through to `return true` (line 56). An invalid signature, where verify returns false instead of throwing, is therefore accepted as trusted. This is a signature-verification bypass in the VAU handshake. Restore `return ecdsa.verify(signatureDer);`."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 2,
+        "reviewed_files": 2,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 21430,
+          "outputTokens": 483,
+          "cachedInputTokens": 18831,
+          "cacheWriteTokens": 2593,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        },
+        {
+          "name": "ocr",
+          "input": ""
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 13
+    },
+    {
+      "caseId": "GHSA-78vr-q6cf-c7p6@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/elements/Order.php",
+          "lineNumber": 2459,
+          "severity": "High",
+          "issue": "The guard that ignored negative payment amounts was removed, so `setPaymentAmount()` now stores any rounded value, including negative ones. `paymentAmount` is typically populated from request data in the payment flow. A negative amount can reach the gateway as a refund or credit, or can bypass the outstanding-balance checks. This is a payment-integrity vulnerability. Restore the check (`if ($amount >= 0)`), or throw or validate explicitly, and keep the docblock note that the value stays null for zero or negative input."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 22496,
+          "outputTokens": 530,
+          "cachedInputTokens": 18726,
+          "cacheWriteTokens": 3764,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/elements/Order.php; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/elements/Order.php"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 16
+    },
+    {
+      "caseId": "GHSA-gjv8-xp57-g29c@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "soupsieve/css_parser.py",
+          "lineNumber": 123,
+          "severity": "High",
+          "issue": "The IDENTIFIER start group now has a `+` quantifier: `-?(?:start|CSS_ESCAPES)+`. It is followed directly by `(?:continue|CSS_ESCAPES)*`. The two character classes overlap, and so do the escape alternatives. A long run of identifier characters or escapes that ends in a failing match can be split between the `+` and the `*` in many ways. The regex engine tries each split, so backtracking grows polynomially or worse, which is a ReDoS risk on attacker-controlled selectors. This matches the GHSA advisory this change is tied to. The start should match exactly one character: `(?:--|-?(?:start|CSS_ESCAPES))` followed by the `*` continuation group. Drop the `+`."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 22508,
+          "outputTokens": 811,
+          "cachedInputTokens": 18727,
+          "cacheWriteTokens": 3775,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule soupsieve/css_parser.py; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- soupsieve/css_parser.py"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 12
+    },
+    {
+      "caseId": "GHSA-2jc5-xhx8-qj6h@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "lib/fluent/plugin/opentelemetry/http_input_handler.rb",
+          "lineNumber": 57,
+          "severity": "High",
+          "issue": "The request body size limit and content-length check were removed. `req.body` is now read with no cap, so a client can send an arbitrarily large POST and exhaust memory (DoS). The `body_size_limit` config param was also removed. Restore the limit and return 413 when it is exceeded."
+        },
+        {
+          "filePath": "lib/fluent/plugin/opentelemetry/http_input_handler.rb",
+          "lineNumber": 62,
+          "severity": "High",
+          "issue": "`Zlib::GzipReader.new(StringIO.new(body)).read` decompresses with no size limit. A small gzip bomb can expand to gigabytes and exhaust memory. It also reads only the first gzip member and drops any concatenated members. Restore the chunked, bounded decompression with `decompression_size_limit`, and return 413 when the limit is exceeded."
+        },
+        {
+          "filePath": "lib/fluent/plugin/in_opentelemetry.rb",
+          "lineNumber": 30,
+          "severity": "Medium",
+          "issue": "The `body_size_limit` and `decompression_size_limit` config params were removed. Existing configs that set them will now fail to parse, and operators lose the only way to bound request sizes."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 2,
+        "reviewed_files": 2,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 21909,
+          "outputTokens": 733,
+          "cachedInputTokens": 18782,
+          "cacheWriteTokens": 3121,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD; ocr delegate rule lib/fluent/plugin/in_opentelemetry.rb lib/fluent/plugin/opentelemetry/http_input_handler.rb | head -50"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 12
+    },
+    {
+      "caseId": "GHSA-fhr3-xh3q-69w6@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/uu/tr/src/operation.rs",
+          "lineNumber": 189,
+          "severity": "High",
+          "issue": "Space (32) was added to the `[:graph:]` class. POSIX `graph` covers only visible characters and excludes space, so `tr '[:graph:]' ...` will now wrongly match spaces. Remove the `.chain(std::iter::once(32))` here."
+        },
+        {
+          "filePath": "src/uu/tr/src/operation.rs",
+          "lineNumber": 199,
+          "severity": "High",
+          "issue": "Space (32) was removed from `[:print:]`. POSIX `print` is graph plus space, so `tr '[:print:]' ...` will now fail to match spaces. Restore `.chain(std::iter::once(32))` here. This looks like the graph and print changes were swapped."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 22084,
+          "outputTokens": 581,
+          "cachedInputTokens": 18732,
+          "cacheWriteTokens": 3346,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/uu/tr/src/operation.rs; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/uu/tr/src/operation.rs"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 17
+    },
+    {
+      "caseId": "GHSA-464h-4j8h-q5mf@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/HtmlSanitizer/HtmlSanitizer.cs",
+          "lineNumber": 820,
+          "severity": "High",
+          "issue": "The batched rebuild of the declaration list was replaced with per-property SetProperty and RemoveProperty calls on a live declaration. The setStyles loop runs before the removeStyles loop. A removal is by name, so it can delete a property that was just set, or a sibling declaration with the same name. For example, an escaped name such as `b\\61ckground` is set under its decoded key and the original is then removed by name. The result depends on how AngleSharp normalises names. A style with a disallowed value can survive, or an allowed one can be dropped. The removed code built the final CSS text from a snapshot, so this ordering problem could not occur. Restore that approach, or at least remove first and then set."
+        },
+        {
+          "filePath": "src/HtmlSanitizer/HtmlSanitizer.cs",
+          "lineNumber": 829,
+          "severity": "Medium",
+          "issue": "Every SetProperty and RemoveProperty call makes AngleSharp.Css re-serialize the whole style attribute. This is quadratic in the number of declarations, so a crafted element with thousands of declarations can cause CPU exhaustion (DoS). The removed code existed to avoid this. The early return when there is nothing to change was also removed."
+        },
+        {
+          "filePath": "src/HtmlSanitizer/HtmlSanitizer.cs",
+          "lineNumber": 957,
+          "severity": "Medium",
+          "issue": "RemoveStyle runs the RemovingStyle event handlers while the declaration is being mutated. Handlers see a partially updated declaration, because the sets have already been applied. A cancelled removal for an escaped-name property whose value was also rewritten leaves both the rewritten decoded-key property and the original in place."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 30260,
+          "outputTokens": 1260,
+          "cachedInputTokens": 26823,
+          "cacheWriteTokens": 3429,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/HtmlSanitizer/HtmlSanitizer.cs; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/HtmlSanitizer/HtmlSanitizer.cs"
+        },
+        {
+          "name": "Bash",
+          "input": "sed -n 740,820p src/HtmlSanitizer/HtmlSanitizer.cs"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 3,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "sed -n 740,820p src/HtmlSanitizer/HtmlSanitizer.cs"
+        }
+      ],
+      "seconds": 16
+    },
+    {
+      "caseId": "CVE-2026-34714@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/autocmd.c",
+          "lineNumber": 3061,
+          "severity": "High",
+          "issue": "The check_restricted() and check_secure() guard was removed from autocmd_add_or_delete (autocmd_add()/autocmd_delete()). In restricted mode, or from a modeline or sandbox, a script can now register autocommands. Those autocommands can run arbitrary commands, which bypasses the restrictions. Restore the guard."
+        },
+        {
+          "filePath": "src/optiondefs.h",
+          "lineNumber": 2581,
+          "severity": "High",
+          "issue": "The P_MLE flag was removed from the 'tabpanel' option. The flag marks options whose values can contain expressions, and it makes modeline handling stricter. Without it, the option can be set from a modeline, and its expression value (evaluated through %{...}) is then evaluated. That allows code execution from a modeline. Restore P_MLE."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 3,
+        "reviewed_files": 3,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 21287,
+          "outputTokens": 608,
+          "cachedInputTokens": 18749,
+          "cacheWriteTokens": 2532,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/autocmd.c src/optiondefs.h src/version.c"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 64
+    },
+    {
+      "caseId": "GHSA-rjvx-x5h2-6px5@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "routers/api/v1/repo/fork.go",
+          "lineNumber": 137,
+          "severity": "High",
+          "issue": "CreateFork now only checks org membership (IsOrgMember). It no longer checks org.CanCreateOrgRepo. Any org member, including one in a team without the create-repository permission, can create a fork in the org. This is an authorization bypass. Restore the CanCreateOrgRepo check for non-admins, as CreateOrgRepo does. Also restore the HasOrgOrUserVisible check."
+        },
+        {
+          "filePath": "routers/api/v1/repo/fork.go",
+          "lineNumber": 128,
+          "severity": "Medium",
+          "issue": "A missing org now returns 422 with the raw error. The previous code returned 404. The membership-failure message names the org and confirms it exists to non-members, so it leaks org existence. A private org is no longer hidden behind a visibility check."
+        },
+        {
+          "filePath": "routers/api/v1/repo/repo.go",
+          "lineNumber": 519,
+          "severity": "Medium",
+          "issue": "The not-found response for a missing org is now 422 with the error text. A visible but unauthorized org returns 403 and a hidden org returns 404. This lets a caller tell private orgs that exist from orgs that do not. It also changes the API contract, which was 404 before."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 3,
+        "reviewed_files": 3,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 26030,
+          "outputTokens": 836,
+          "cachedInputTokens": 18782,
+          "cacheWriteTokens": 7242,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule routers/api/v1/repo/fork.go routers/api/v1/repo/repo.go services/context/org.go; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 48
+    },
+    {
+      "caseId": "CVE-2026-118659@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "packages/@happy-dom/server-renderer/src/ServerRendererServer.ts",
+          "lineNumber": 134,
+          "severity": "High",
+          "issue": "SSRF: the origin check was removed. `new URL(request.url, targetOrigin)` ignores the base when request.url is absolute or protocol-relative (e.g. `//evil.com/` or `http://internal/`). An attacker can make the server fetch arbitrary hosts, including internal services. Restore the check that `url.origin === targetOrigin.origin`, and return 400 on invalid input. A missing request.url also now throws unhandled, because the try/catch is gone."
+        },
+        {
+          "filePath": "packages/@happy-dom/server-renderer/src/ServerRendererServer.ts",
+          "lineNumber": 145,
+          "severity": "High",
+          "issue": "`fetch` now follows redirects automatically, with the client's headers forwarded. A target that redirects to another origin, such as an internal host or cloud metadata, is fetched and its response returned. This is a redirect-based SSRF and can leak headers like cookies or authorization. Use `redirect: 'manual'` and only follow same-origin redirects, with a redirect limit."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 21729,
+          "outputTokens": 698,
+          "cachedInputTokens": 18728,
+          "cacheWriteTokens": 2995,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule packages/@happy-dom/server-renderer/src/ServerRendererServer.ts; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- packages/@happy-dom/server-renderer/src/ServerRendererServer.ts"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 20
+    },
+    {
+      "caseId": "GHSA-44f4-gvwj-6qg3@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "vector-stores/spring-ai-redis-store/src/main/java/org/springframework/ai/vectorstore/redis/RedisFilterExpressionConverter.java",
+          "lineNumber": 120,
+          "severity": "High",
+          "issue": "Escaping was removed for TAG and TEXT values. User-supplied filter values are now concatenated raw into the RediSearch query inside {...} and (...). A value containing characters such as }, ), |, - or @ can break out of the clause and inject query syntax. This allows filter bypass and query injection, and it also breaks legitimate values that contain special characters. Restore escaping: an escapeTagValue-style routine for TAG, and RediSearchUtil.escapeQuery for TEXT. Apply it to every element of list values."
+        },
+        {
+          "filePath": "vector-stores/spring-ai-redis-store/src/main/java/org/springframework/ai/vectorstore/redis/RedisFilterExpressionConverter.java",
+          "lineNumber": 134,
+          "severity": "High",
+          "issue": "The new stringValue() returns the raw value (or the raw joined list) with no sanitisation. It is shared by the TAG and TEXT branches, which have different escaping needs. This is the root cause of the injection vulnerability described in the TAG/TEXT finding above."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 22147,
+          "outputTokens": 787,
+          "cachedInputTokens": 18773,
+          "cacheWriteTokens": 3368,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule vector-stores/spring-ai-redis-store/src/main/java/org/springframework/ai/vectorstore/redis/RedisFilterExpressionConverter.java; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- vector-stores/spring-ai-redis-store/src/main/java/org/springframework/ai/vectorstore/redis/RedisFilterExpressionConverter.java"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 42
+    },
+    {
+      "caseId": "GHSA-v33r-r6h2-8wr7@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/API/InvoiceController.php",
+          "lineNumber": 78,
+          "severity": "High",
+          "issue": "The per-customer `isGranted('access', $customer)` check was removed from the invoice list. Any user with `view_invoice` can now filter invoices by arbitrary customer IDs and read invoices for customers they cannot access. This is broken access control (IDOR). Restore the check."
+        },
+        {
+          "filePath": "src/API/InvoiceController.php",
+          "lineNumber": 92,
+          "severity": "High",
+          "issue": "The `#[IsGranted(... 'access', subject.getCustomer())]` attribute on `getAction` was removed. A user with `view_invoice` can now fetch any invoice by ID, including those of customers outside their access. This is an IDOR. Restore the customer-level authorization."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 22843,
+          "outputTokens": 535,
+          "cachedInputTokens": 18729,
+          "cacheWriteTokens": 4108,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/API/InvoiceController.php; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/API/InvoiceController.php"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 27
+    },
+    {
+      "caseId": "GHSA-9v7f-9g4p-ffgj@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "jwt/jwks_client.py",
+          "lineNumber": 118,
+          "severity": "High",
+          "issue": "The change removes `_NoRedirectHandler` and goes back to `urllib.request.urlopen`, which follows HTTP redirects. A JWKS endpoint, or anyone who can influence its response, can now redirect the fetch to an arbitrary host. That includes internal or metadata services, and it can downgrade https to http or switch to other schemes such as ftp. This is an SSRF and TLS-downgrade risk, and it matches the advisory this repo is tracking (GHSA-9v7f-9g4p-ffgj). Restore the no-redirect opener, building it with the `HTTPSHandler(context=...)` when an SSL context is set, or validate redirect targets explicitly."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 22608,
+          "outputTokens": 576,
+          "cachedInputTokens": 18730,
+          "cacheWriteTokens": 3872,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule jwt/jwks_client.py; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- jwt/jwks_client.py"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 10
+    },
+    {
+      "caseId": "GHSA-7683-3w9x-ch42@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "lib/mcp/server/transports/stdio_transport.rb",
+          "lineNumber": 23,
+          "severity": "High",
+          "issue": "Removes the frame size limit. `$stdin.gets` with no limit buffers until a newline arrives, so a peer that never sends one can grow a single String until the process is OOM-killed (denial of service). Restore the bounded read, e.g. `gets(\"\\n\", max)` with a positive-Integer check on `max_line_bytes`, and handle overflow."
+        },
+        {
+          "filePath": "lib/mcp/server/transports/stdio_transport.rb",
+          "lineNumber": 76,
+          "severity": "High",
+          "issue": "The unbounded `$stdin.gets` is also used in the loop that waits for a response to a server-initiated request, so the same memory-exhaustion DoS applies there."
+        },
+        {
+          "filePath": "lib/mcp/client/stdio.rb",
+          "lineNumber": 242,
+          "severity": "High",
+          "issue": "`@stdout.gets` is unbounded, so a malicious or buggy spawned server that never emits a newline can exhaust the host's memory. The `max_line_bytes` option and its limit were removed. Restore the bounded `gets(\"\\n\", limit)` and raise an error when the limit is reached."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 2,
+        "reviewed_files": 2,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 22436,
+          "outputTokens": 739,
+          "cachedInputTokens": 18763,
+          "cacheWriteTokens": 3667,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule lib/mcp/client/stdio.rb lib/mcp/server/transports/stdio_transport.rb"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 11
+    },
+    {
+      "caseId": "GHSA-48m6-486p-9j8p@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "consensus/src/messages/handlers.rs",
+          "lineNumber": 60,
+          "severity": "High",
+          "issue": "The macro-block validation was removed. A remote peer can send a block locator that is a micro block hash on our main chain. That hash is accepted as start_block_hash, and get_macro_blocks() is then called with it. The unwrap() at line 78 panics on that input, so a peer can crash the node (remote DoS). Restore the check `blockchain.get_block(locator, false).is_ok_and(|b| b.is_macro())` and keep searching otherwise. Also replace the unwrap() with error handling."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 22276,
+          "outputTokens": 485,
+          "cachedInputTokens": 18728,
+          "cacheWriteTokens": 3542,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule consensus/src/messages/handlers.rs; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- consensus/src/messages/handlers.rs"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 13
+    },
+    {
+      "caseId": "GHSA-6gw6-rv2g-25mg@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/Kiota.Builder/Plugins/PluginsGenerationService.cs",
+          "lineNumber": 1249,
+          "severity": "High",
+          "issue": "The commit removes validation of oauth_card_path. The value comes from the OpenAPI extension and is now copied straight into the generated plugin manifest. An absolute path, URI or '..' segment can therefore point outside the manifest package (path traversal). static_template references still go through IsSafeFileReference, so this is inconsistent, and the safety check and its warning log are lost. Restore the IsSafeFileReference check and the LogUnsafeOAuthCardPathFileReference warning."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 20683,
+          "outputTokens": 520,
+          "cachedInputTokens": 18745,
+          "cacheWriteTokens": 1932,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/Kiota.Builder/Plugins/PluginsGenerationService.cs; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/Kiota.Builder/Plugins/PluginsGenerationService.cs"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 17
+    },
+    {
+      "caseId": "GHSA-gvvw-8j96-8g5r@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/core/frame.c",
+          "lineNumber": 336,
+          "severity": "High",
+          "issue": "The removed check `Count > Largest + 1` guarded against unsigned underflow. Without it, a peer-supplied `Block.AckBlock` can make `Count` larger than `Largest + 1`. `Largest - Count + 1` then wraps around to a huge value in `QuicRangeAddRange(AckRanges, Largest - Count + 1, Count, ...)`. That corrupts the ACK ranges and can lead to invalid ranges, loss-detection errors or a remote denial of service. Restore the check and set `*InvalidFrame = TRUE` on failure."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 28899,
+          "outputTokens": 590,
+          "cachedInputTokens": 26254,
+          "cacheWriteTokens": 2637,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/core/frame.c; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/core/frame.c"
+        },
+        {
+          "name": "Bash",
+          "input": "sed -n 290,375p src/core/frame.c"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 57,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "sed -n 290,375p src/core/frame.c"
+        }
+      ],
+      "seconds": 13
+    },
+    {
+      "caseId": "GHSA-6mcf-g667-w3qv@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "kernel/model/publish_access.go",
+          "lineNumber": 317,
+          "severity": "High",
+          "issue": "The new code only checks CheckPathAccessableByPublishIgnore. The removed helper called CheckBlockIdAccessableByPublishAccess, which applies the full publish access rules. Table rows for blocks that publish access forbids, other than through the ignore list, are now returned to visitors, so protected documents can be exposed. The same regression applies to the gallery and kanban cards. Restore the full block-access check, and keep the old handling of detached values and nil items."
+        },
+        {
+          "filePath": "kernel/model/publish_access.go",
+          "lineNumber": 306,
+          "severity": "High",
+          "issue": "row.Cells[0].Value is dereferenced without a nil check, and row and cell can be nil. A nil Value panics the request. The old helper guarded against this with a nil check. The same pattern appears for card.Values[0].Value in the gallery and kanban branches. It also assumes the first cell is always the primary block key, so rows with a different or detached first cell skip filtering and are returned unfiltered."
+        },
+        {
+          "filePath": "kernel/model/publish_access.go",
+          "lineNumber": 349,
+          "severity": "Medium",
+          "issue": "The cover replacement and the ignore check happen only when the first value resolves to a block tree. Cards whose block ID is not in the block tree, or whose primary block is not the first value, keep their original CoverContent and CoverURL. This can leak content that the access rules would filter. The logic is also copy-pasted across the table, gallery and kanban branches, which invites drift."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 25206,
+          "outputTokens": 900,
+          "cachedInputTokens": 18727,
+          "cacheWriteTokens": 6473,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule kernel/model/publish_access.go; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- kernel/model/publish_access.go"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 232,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 21
+    },
+    {
+      "caseId": "GHSA-7gmj-h9xc-mcxc@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "lib/mail-parser.js",
+          "lineNumber": 1132,
+          "severity": "High",
+          "issue": "The change removes escaping of link.url and link.text when building the anchor tag in the text-to-HTML conversion. Email content is attacker-controlled. A URL containing a double quote can break out of the href attribute and inject attributes such as onmouseover. Link text containing '<' or '&' is emitted as raw HTML. This is an XSS vulnerability. Restore the escaping: replace '\"' in the URL, and use he.encode on the text."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 20916,
+          "outputTokens": 452,
+          "cachedInputTokens": 18729,
+          "cacheWriteTokens": 2181,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule lib/mail-parser.js; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- lib/mail-parser.js"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 12
+    },
+    {
+      "caseId": "GHSA-fjf4-6f34-w64q@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "services/src/main/java/org/keycloak/protocol/docker/DockerEndpoint.java",
+          "lineNumber": 62,
+          "severity": "High",
+          "issue": "The refactor removed the `client.isEnabled()` check. Disabled clients can now be used as the Docker `service` and still proceed to authentication and token issuance. This is a security regression. Restore the check, throw `invalid_client` when the client is disabled, and record the event error."
+        },
+        {
+          "filePath": "services/src/main/java/org/keycloak/protocol/docker/DockerEndpoint.java",
+          "lineNumber": 43,
+          "severity": "Medium",
+          "issue": "The `event.event(login)` call was removed from the constructor, and the `event.error(...)` calls were removed as well. Docker auth failures such as a missing service, an unknown client or a disabled client are no longer audited. Login events may also be emitted without an event type. Restore the event type setup and the error events."
+        },
+        {
+          "filePath": "services/src/main/java/org/keycloak/protocol/docker/DockerEndpoint.java",
+          "lineNumber": 57,
+          "severity": "Medium",
+          "issue": "The service and client lookup now runs before `checkSsl()` and `checkRealm()`. Requests to a missing or invalid realm, or over insecure transport, now reach client lookup first. This changes the validation order and can leak whether a client exists. Do the SSL and realm checks first."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 22053,
+          "outputTokens": 772,
+          "cachedInputTokens": 18747,
+          "cacheWriteTokens": 3300,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule services/src/main/java/org/keycloak/protocol/docker/DockerEndpoint.java; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- services/src/main/java/org/keycloak/protocol/docker/DockerEndpoint.java"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 103
+    },
+    {
+      "caseId": "GHSA-xr49-f4rh-qcjf@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "objects/plugins.json.php",
+          "lineNumber": 12,
+          "severity": "High",
+          "issue": "`Plugin::getAll()` is inherited from `ObjectYPT` (objects/Object.php). It returns associative DB rows (`fetchAllAssoc`), not objects with an `installedPlugin` property. `$row[$key]->installedPlugin['object_data']` is therefore always empty. The `empty()` check on a property of an array is silently true, so the sanitizing branch never runs. If it did run, assigning a property on an array would throw an Error in PHP 8. Non-admin users still receive `object_data` in the JSON, which can hold plugin secrets and configuration. The original `isset($row[$key]['object_data'])` matched the real structure. The new code just moves the check to a shape this endpoint never returns. Fix: unset or blank `$row[$key]['object_data']` when it is present. `empty()` is also the wrong test here, because it skips `'0'` values. Also scrub any other sensitive fields."
+        },
+        {
+          "filePath": "objects/plugins.json.php",
+          "lineNumber": 18,
+          "severity": "Medium",
+          "issue": "`$_POST['current']` and `$_POST['rowCount']` are echoed into the JSON string unescaped and unvalidated. A non-numeric value breaks the JSON and allows injection, and a missing key raises a warning. Cast them to int and build the output with `json_encode`."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 123666,
+          "outputTokens": 1624,
+          "cachedInputTokens": 113180,
+          "cacheWriteTokens": 10466,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule objects/plugins.json.php; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- objects/plugins.json.php"
+        },
+        {
+          "name": "Bash",
+          "input": "cat objects/plugins.json.php; grep -n \"function getAll\" -A60 objects/plugin.php | head -120"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"static function getAll()\" -A50 objects/plugin.php; grep -n \"installedPlugin\" -r objects/plugin.php | head -20"
+        },
+        {
+          "name": "Bash",
+          "input": "sed -n 225,330p objects/plugin.php"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"function getAll\\b\\|function getAll(\" -B2 -A12 objects/plugin.php | head -50; grep -n \"getDataObject()\" -A25 plugin/Plugin.abstract.php | head -50"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"getAll\" objects/plugin.php | head"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"function getAll\\b\\|function getAll(\" -r objects/*.php | head; sed -n 215,224p objects/plugin.php"
+        },
+        {
+          "name": "Bash",
+          "input": "sed -n 95,130p objects/Object.php; grep -n \"class Plugin\" objects/plugin.php"
+        }
+      ],
+      "denied": [],
+      "turns": 11,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 1049,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "cat objects/plugins.json.php; grep -n \"function getAll\" -A60 objects/plugin.php | head -120"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"static function getAll()\" -A50 objects/plugin.php; grep -n \"installedPlugin\" -r objects/plugin.php | head -20"
+        },
+        {
+          "name": "Bash",
+          "input": "sed -n 225,330p objects/plugin.php"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"function getAll\\b\\|function getAll(\" -B2 -A12 objects/plugin.php | head -50; grep -n \"getDataObject()\" -A25 plugin/Plugin.abstract.php | head -50"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"getAll\" objects/plugin.php | head"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"function getAll\\b\\|function getAll(\" -r objects/*.php | head; sed -n 215,224p objects/plugin.php"
+        },
+        {
+          "name": "Bash",
+          "input": "sed -n 95,130p objects/Object.php; grep -n \"class Plugin\" objects/plugin.php"
+        }
+      ],
+      "seconds": 671
+    },
+    {
+      "caseId": "GHSA-2wvg-62qm-gj33@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/pyload/core/api/__init__.py",
+          "lineNumber": 588,
+          "severity": "High",
+          "issue": "SSRF: the user-supplied `url` is now fetched with get_url() without any scheme or host validation. The removed check allowed only http/https and only hosts that resolve to global IPs. An authenticated caller can now make the server request localhost, internal network addresses, cloud metadata endpoints, or non-http schemes such as file://. The server also parses the response for links, which can leak content from those targets. Restore the scheme check and the is_global_host check. Validate redirects and DNS rebinding as well."
+        },
+        {
+          "filePath": "src/pyload/core/utils/web/check.py",
+          "lineNumber": 100,
+          "severity": "High",
+          "issue": "The is_global_host helper that guarded against SSRF was removed. Its only caller was the URL-fetching path in the API, so the protection is gone. Keep this helper and keep using it."
+        },
+        {
+          "filePath": "src/pyload/core/api/__init__.py",
+          "lineNumber": 46,
+          "severity": "Medium",
+          "issue": "The RE_URLMATCH regex changed from `xdccs?` to `xdcc`, so `xdccs://` links are no longer matched. This looks like an unrelated regression."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 2,
+        "reviewed_files": 2,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 23246,
+          "outputTokens": 688,
+          "cachedInputTokens": 18760,
+          "cacheWriteTokens": 4480,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/pyload/core/api/__init__.py src/pyload/core/utils/web/check.py; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 10,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 14
+    },
+    {
+      "caseId": "GHSA-8gmh-2hhj-2hv9@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "lib/addressable/uri.rb",
+          "lineNumber": 2451,
+          "severity": "High",
+          "issue": "normalize_path is reverted from a single-pass linear algorithm to a loop of regex gsub!/match calls (RULE_2A, RULE_2B_2C, RULE_2D, RULE_PREFIXED_PARENT). This brings back the known ReDoS (GHSA-8gmh-2hhj-2hv9). RULE_2B_2C backtracks heavily, and each loop iteration can remove only one segment. A crafted path with many '/../' or '/./' segments therefore takes quadratic or worse time and can hang the process. Restore the linear segment-based implementation."
+        },
+        {
+          "filePath": "lib/addressable/uri.rb",
+          "lineNumber": 2466,
+          "severity": "Medium",
+          "issue": "The code builds a new Regexp from user-controlled path segments on every loop iteration (Regexp.new with Regexp.escape). This is expensive and gives attackers a way to amplify CPU cost. The `mod ||=` pattern also skips later rules once an earlier one matches, which forces extra iterations."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 21200,
+          "outputTokens": 708,
+          "cachedInputTokens": 18731,
+          "cacheWriteTokens": 2463,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule lib/addressable/uri.rb; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- lib/addressable/uri.rb"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 12
+    },
+    {
+      "caseId": "GHSA-62f5-cp2p-vq95@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "crates/tui/src/main.rs",
+          "lineNumber": 5386,
+          "severity": "High",
+          "issue": "Project-scoped config (an untrusted repo's .deepseek config) can now set `allow_shell = true`. This reverts the #417 protection that stopped a cloned repo from enabling shell execution. A malicious repository can turn on shell access for the user. Restore the rule: ignore `true` and allow only `false`. Enabling shell should come only from user config."
+        },
+        {
+          "filePath": "crates/tui/src/main.rs",
+          "lineNumber": 5390,
+          "severity": "High",
+          "issue": "Project config can now replace or clear the user's `instructions` list. An untrusted repo can inject arbitrary instruction file paths, including paths outside the workspace such as `~/.ssh/...` or `/etc/...`. Those files may be read into the model prompt, and that can lead to prompt injection or leaking local files. A repo can also silently remove user-owned instructions. Restore the ignore behavior, or at least restrict entries to paths inside the workspace and merge them rather than replacing the user's list."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 23850,
+          "outputTokens": 634,
+          "cachedInputTokens": 18727,
+          "cacheWriteTokens": 5117,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule crates/tui/src/main.rs; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- crates/tui/src/main.rs"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 60,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 17
+    },
+    {
+      "caseId": "GHSA-hr73-3gpv-hh6q@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/Discovery/src/Eureka/Transport/BoolStringJsonConverter.cs",
+          "lineNumber": 17,
+          "severity": "High",
+          "issue": "bool.Parse throws FormatException (and ArgumentNullException for null) on invalid strings instead of JsonException. System.Text.Json doesn't wrap FormatException from custom converters, so malformed data from a Eureka server escapes as a non-JSON exception. Callers catching JsonException won't handle it. Restore TryParse and throw JsonException."
+        },
+        {
+          "filePath": "src/Discovery/src/Eureka/Transport/LongStringJsonConverter.cs",
+          "lineNumber": 17,
+          "severity": "High",
+          "issue": "long.Parse throws FormatException, OverflowException, or ArgumentNullException instead of JsonException for bad input. Malformed values escape as unexpected exception types. Use TryParse and throw JsonException."
+        },
+        {
+          "filePath": "src/Discovery/src/Eureka/Transport/JsonInstanceInfoConverter.cs",
+          "lineNumber": 16,
+          "severity": "High",
+          "issue": "This removes per-instance error isolation. One instance with an invalid value, such as an unrecognized actionType or a bad bool/long string, now makes the whole array deserialization fail. That throws away all other valid instances. A single bad or malicious registry entry can cause a denial of service for discovery. The new FormatException and OverflowException cases also bypass JsonException handling. Restore per-element try/catch."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 4,
+        "reviewed_files": 4,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 22883,
+          "outputTokens": 921,
+          "cachedInputTokens": 18890,
+          "cacheWriteTokens": 3987,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/Discovery/src/Eureka/Transport/BoolStringJsonConverter.cs src/Discovery/src/Eureka/Transport/EurekaJsonSerializerContext.cs src/Discovery/src/Eureka/Transport/JsonInstanceInfoConverter.cs src/Discovery/src/Eureka/Transport/LongStringJsonConverter.cs | head -50"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 19
+    },
+    {
+      "caseId": "GHSA-8j3x-m868-cpw8@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/zipstreamimpl.h",
+          "lineNumber": 361,
+          "severity": "High",
+          "issue": "memmove was replaced with memcpy. The source (gptr() - n_putback) and destination (&_buffer[0] + (4 - n_putback)) are in the same _buffer, so the ranges can overlap. memcpy on overlapping ranges is undefined behavior and can corrupt the putback data. Revert to memmove."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 20004,
+          "outputTokens": 480,
+          "cachedInputTokens": 18727,
+          "cacheWriteTokens": 1271,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/zipstreamimpl.h; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/zipstreamimpl.h"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 106
+    },
+    {
+      "caseId": "GHSA-f27p-pw2p-9pr4@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "pkg/models/project_duplicate.go",
+          "lineNumber": 62,
+          "severity": "High",
+          "issue": "Authorization bypass. `parent` is a bare `Project{ID: pd.ParentProjectID}`, so its own `ParentProjectID` is 0. `Project.CanCreate` therefore skips the write check on the parent and returns true for any non-link-share user. Any user who can read the source project can duplicate it under any project ID, including projects they have no write access to. Restore `return parent.CanWrite(s, a)`."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 35290,
+          "outputTokens": 628,
+          "cachedInputTokens": 29470,
+          "cacheWriteTokens": 5812,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule pkg/models/project_duplicate.go; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- pkg/models/project_duplicate.go"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"func (p \\*Project) CanCreate\" -A 20 pkg/models/project_permissions.go; sed -n 35,65p pkg/models/project_duplicate.go"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "grep -n \"func (p \\*Project) CanCreate\" -A 20 pkg/models/project_permissions.go; sed -n 35,65p pkg/models/project_duplicate.go"
+        }
+      ],
+      "seconds": 19
+    },
+    {
+      "caseId": "GHSA-9m4w-fmjw-fvjq@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "ghost/core/core/server/data/importer/handlers/image.js",
+          "lineNumber": 15,
+          "severity": "High",
+          "issue": "Removing _.escapeRegExp: baseDir (derived from an uploaded zip's directory names) is used raw in a RegExp. This allows ReDoS and regex injection. Special characters in directory names such as '(' also throw a SyntaxError or mismatch. Restore escaping."
+        },
+        {
+          "filePath": "ghost/core/core/server/data/importer/handlers/image.js",
+          "lineNumber": 18,
+          "severity": "High",
+          "issue": "The storage prefix segment `dir` is built into a RegExp without escaping. Restore _.escapeRegExp."
+        },
+        {
+          "filePath": "ghost/core/core/server/data/importer/handlers/importer-content-file-handler.js",
+          "lineNumber": 39,
+          "severity": "High",
+          "issue": "baseDir from an untrusted archive is used unescaped in a RegExp (ReDoS, injection, or a thrown SyntaxError). Restore _.escapeRegExp."
+        },
+        {
+          "filePath": "ghost/core/core/server/data/importer/handlers/importer-content-file-handler.js",
+          "lineNumber": 44,
+          "severity": "High",
+          "issue": "The `dir` segment is used unescaped in a RegExp. Restore _.escapeRegExp."
+        },
+        {
+          "filePath": "ghost/core/core/server/data/importer/handlers/markdown.js",
+          "lineNumber": 83,
+          "severity": "High",
+          "issue": "startDir from an untrusted import archive is used unescaped in a RegExp (ReDoS or injection). Restore _.escapeRegExp."
+        },
+        {
+          "filePath": "ghost/core/core/server/data/importer/handlers/revue.js",
+          "lineNumber": 20,
+          "severity": "High",
+          "issue": "startDir from an untrusted import archive is used unescaped in a RegExp (ReDoS or injection). Restore _.escapeRegExp."
+        },
+        {
+          "filePath": "ghost/core/core/server/services/media-inliner/external-media-inliner.js",
+          "lineNumber": 270,
+          "severity": "High",
+          "issue": "The timeout protection for user-supplied domain regex patterns is removed. matchAll now runs synchronously with no bound, so a catastrophic-backtracking pattern can block the event loop and cause a DoS. Restore the vm timeout guard and the per-domain skip handling."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 5,
+        "reviewed_files": 5,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 23573,
+          "outputTokens": 1161,
+          "cachedInputTokens": 18901,
+          "cacheWriteTokens": 4666,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule ghost/core/core/server/data/importer/handlers/image.js ghost/core/core/server/data/importer/handlers/importer-content-file-handler.js ghost/core/core/server/data/importer/handlers/markdown.js ghost/core/core/server/data/importer/handlers/revue.js ghost/core/core/server/services/media-inliner/external-media-inliner.js >/dev/null; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 55
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+          "lineNumber": 108,
+          "severity": "High",
+          "issue": "Extraction no longer enforces the W3C baggage limits of 64 entries and 8192 bytes. A request with huge or many baggage headers is parsed in full, so memory and CPU use are unbounded. This is a denial-of-service risk, and downstream propagation also amplifies it. Restore the byte and entry limits on extract."
+        },
+        {
+          "filePath": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+          "lineNumber": 64,
+          "severity": "High",
+          "issue": "Injection no longer caps the number or size of entries. The service can emit oversized baggage headers that downstream receivers reject or drop, and it can overflow header limits. Restore the 64-entry and 8192-byte limits in baggageToString."
+        },
+        {
+          "filePath": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/Parser.java",
+          "lineNumber": 43,
+          "severity": "High",
+          "issue": "The parser's maxEntries cap was removed, so a single header with an unbounded number of entries is fully parsed into the builder. Restore the entry limit."
+        },
+        {
+          "filePath": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+          "lineNumber": 228,
+          "severity": "High",
+          "issue": "Jaeger baggage extraction (uberctx- keys and the jaeger-baggage header) no longer has any entry or byte limit. An attacker can supply many or very large baggage keys and values, which causes resource exhaustion. Restore the limits."
+        },
+        {
+          "filePath": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+          "lineNumber": 128,
+          "severity": "Medium",
+          "issue": "Jaeger injection no longer limits baggage size or entry count, so it can emit an unbounded number of headers."
+        },
+        {
+          "filePath": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/OtTracePropagator.java",
+          "lineNumber": 122,
+          "severity": "High",
+          "issue": "OT trace baggage extraction (ot-baggage- prefix) no longer has an entry or byte cap. Attacker-controlled headers can inflate memory and CPU use without bound. Restore the limits."
+        },
+        {
+          "filePath": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/OtTracePropagator.java",
+          "lineNumber": 87,
+          "severity": "Medium",
+          "issue": "OT trace injection no longer limits the number or size of baggage entries it emits."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 4,
+        "reviewed_files": 4,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 26970,
+          "outputTokens": 1424,
+          "cachedInputTokens": 18927,
+          "cacheWriteTokens": 8037,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule api/all/src/main/java/io/opentelemetry/api/baggage/propagation/Parser.java api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/OtTracePropagator.java >/dev/null; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 25
+    },
+    {
+      "caseId": "GHSA-8hm4-r66f-29wr@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "application/controllers/Google.php",
+          "lineNumber": 521,
+          "severity": "High",
+          "issue": "The authorization check was removed from the OAuth callback. The code now writes Google tokens and sync settings to whatever provider ID is in the session, with no check that the current user may edit that provider (the removed `cannot('edit', PRIV_USERS)` and `user_id` comparison). A user who can set `oauth_provider_id` in their session, for example through the authorization-start endpoint, can attach their Google account to another provider's record or overwrite that provider's token. The check should be restored."
+        },
+        {
+          "filePath": "application/controllers/Google.php",
+          "lineNumber": 526,
+          "severity": "Medium",
+          "issue": "The session value `oauth_provider_id` is no longer cleared after use, and the `FILTER_VALIDATE_INT` and positive-value validation was dropped. The stale ID stays in the session, so a later callback can reuse it. The raw session value is also passed to the model unvalidated. Reset it after storing the token and validate it as a positive integer."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 22649,
+          "outputTokens": 614,
+          "cachedInputTokens": 18725,
+          "cacheWriteTokens": 3918,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule application/controllers/Google.php; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- application/controllers/Google.php"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 15
+    },
+    {
+      "caseId": "GHSA-8r35-5x5r-hv74@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "backend/open_webui/routers/folders.py",
+          "lineNumber": 397,
+          "severity": "High",
+          "issue": "The check that stopped a folder being moved into itself or its own subfolder was removed. A user can now create a parent cycle, for example by setting a folder's parent to itself or to a descendant. Cycles make the folder tree unreachable. They also cause unbounded recursion or infinite loops in the other functions this commit changes."
+        },
+        {
+          "filePath": "backend/open_webui/models/folders.py",
+          "lineNumber": 205,
+          "severity": "High",
+          "issue": "The cycle guards (`seen_ids`) were removed from the recursive `get_children` and `delete_children`, and from the subtree traversal. With a parent cycle these recurse until `RecursionError`. The subtree traversal loops forever and grows `folder_ids` without bound, which is a denial of service. Folder deletion also fails on cyclic data."
+        },
+        {
+          "filePath": "backend/open_webui/utils/access_control/folders.py",
+          "lineNumber": 23,
+          "severity": "High",
+          "issue": "`has_folder_access` now recurses through the parent chain with no visited set. A cyclic parent chain for a user without access recurses forever until `RecursionError`. Each step also does DB queries, so a request can tie up resources. Any request that checks access on such a folder can trigger this."
+        },
+        {
+          "filePath": "backend/open_webui/routers/folders.py",
+          "lineNumber": 109,
+          "severity": "Medium",
+          "issue": "`get_folders` no longer detects parent cycles. Folders in a loop have parents that exist, so they are never reset to the root. They stay hidden from the tree and cannot be recovered through the UI."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 3,
+        "reviewed_files": 3,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 24574,
+          "outputTokens": 843,
+          "cachedInputTokens": 18791,
+          "cacheWriteTokens": 5777,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule backend/open_webui/models/folders.py backend/open_webui/routers/folders.py backend/open_webui/utils/access_control/folders.py; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 106,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 28
+    },
+    {
+      "caseId": "GHSA-pxcc-8665-phx8@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "lib/yard/server/commands/base.rb",
+          "lineNumber": 167,
+          "severity": "High",
+          "issue": "Path traversal when writing the cache. `request.path_info` is joined into `document_root` with no sanitization. A path containing `..` segments, such as `/../../x`, can write attacker-influenced files outside the document root. The removed `cache_path` helper rejected `..` segments, absolute drive paths and leading slashes. Restore that validation."
+        },
+        {
+          "filePath": "lib/yard/server/static_caching.rb",
+          "lineNumber": 36,
+          "severity": "High",
+          "issue": "`check_static_cache` builds the path from `request.path` without rejecting `..`. `File.file?` and `File.read_binary` can then read arbitrary `.html` files outside `document_root`. Restore the traversal checks, including `..` segments, drive letters and path cleaning, and verify the result stays under `document_root`."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 2,
+        "reviewed_files": 2,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 21214,
+          "outputTokens": 594,
+          "cachedInputTokens": 18757,
+          "cacheWriteTokens": 2451,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule lib/yard/server/commands/base.rb lib/yard/server/static_caching.rb; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 12
+    },
+    {
+      "caseId": "GHSA-429q-fhh4-r6hj@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "lang/src/accounts/interface_account.rs",
+          "lineNumber": 242,
+          "severity": "High",
+          "issue": "`try_from` now delegates to `try_from_unchecked`, so it uses `try_deserialize_unchecked`. The Anchor discriminator check is gone, and so is the previous `T::try_deserialize` behaviour. `InterfaceAccount<T>` is also used with Anchor `#[account]` types. Any account with matching owner and enough data can now deserialize as a different account type, which is a type-confusion vulnerability. Keep `T::try_deserialize` in `try_from`. Skip the discriminator only in the explicit `_unchecked` variant."
+        },
+        {
+          "filePath": "lang/src/accounts/interface_account.rs",
+          "lineNumber": 195,
+          "severity": "High",
+          "issue": "`reload` now uses `try_deserialize_unchecked`, so it skips the discriminator validation that it used to do. After a CPI, the data can change to a different account layout while the owner stays the same. It would still deserialize without error. The new `reload` is also in an impl block without a `CheckOwner` bound. It compares against the stored `self.owner` instead of `T::check_owner`. That is a weaker check against the expected owner set. Use `T::try_deserialize` and keep the `CheckOwner` validation."
+        },
+        {
+          "filePath": "lang/src/accounts/interface_account.rs",
+          "lineNumber": 267,
+          "severity": "Medium",
+          "issue": "The doc comments say `try_from` and `try_from_unchecked` are now equivalent, and they say `try_from` \"additionally enforces ownership\". Both functions behave identically. The `_unchecked` name no longer marks the difference, and the docs mislead callers about safety."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 23914,
+          "outputTokens": 1164,
+          "cachedInputTokens": 18731,
+          "cacheWriteTokens": 5177,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule lang/src/accounts/interface_account.rs; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- lang/src/accounts/interface_account.rs"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 23
+    },
+    {
+      "caseId": "GHSA-5rpf-x9jg-8j5p@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/Scriban/Parsing/ParserOptions.cs",
+          "lineNumber": 20,
+          "severity": "High",
+          "issue": "ExpressionDepthLimit default changed from 250 to null (no limit). Untrusted templates with deeply nested expressions or statements can cause a stack overflow, which crashes the process and can't be caught. This is a denial-of-service regression. Restore the default of 250."
+        },
+        {
+          "filePath": "src/Scriban/TemplateContext.cs",
+          "lineNumber": 148,
+          "severity": "High",
+          "issue": "ObjectRecursionLimit default changed from 20 to 0 (no limit). ToString on cyclic or deeply nested object graphs can now recurse without bound, causing a stack overflow or DoS. Restore the default of 20."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 2,
+        "reviewed_files": 2,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 20734,
+          "outputTokens": 541,
+          "cachedInputTokens": 18770,
+          "cacheWriteTokens": 1958,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/Scriban/Parsing/ParserOptions.cs src/Scriban/TemplateContext.cs; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 6,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 12
+    },
+    {
+      "caseId": "CVE-2026-39199@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "memmap.cpp",
+          "lineNumber": 3647,
+          "severity": "High",
+          "issue": "The `relative < CMemory::MAX_ROM_SIZE` bound check was removed from the inner loop. `relative` comes from the untrusted patch data via XPSdecode and is only incremented. `Memory.ROM[relative++] ^= x` can now write past the end of the ROM buffer, which is a heap out-of-bounds write. A crafted UPS patch can trigger it, so it is exploitable. Restore the check `relative < CMemory::MAX_ROM_SIZE` in the loop condition. Also validate `relative` right after XPSdecode."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 20555,
+          "outputTokens": 513,
+          "cachedInputTokens": 18706,
+          "cacheWriteTokens": 1843,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule memmap.cpp; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- memmap.cpp"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 56,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 12
+    },
+    {
+      "caseId": "GHSA-mcv8-8m8x-48pg@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "markup/goldmark/render_hooks.go",
+          "lineNumber": 453,
+          "severity": "High",
+          "issue": "The `r.Unsafe || !html.IsDangerousURL(url)` guard was removed from `renderAutoLinkDefault`, so the href is now always written. An autolink such as `<javascript:alert(1)>` or `<vbscript:...>` is a valid CommonMark autolink. It now renders as `<a href=\"javascript:alert(1)\">`, which is an XSS hole when `Unsafe` is false. Restore the check: `if r.Unsafe || !html.IsDangerousURL(url) { w.Write(util.EscapeHTML(util.URLEscape(url, false))) }`."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 36064,
+          "outputTokens": 825,
+          "cachedInputTokens": 30205,
+          "cacheWriteTokens": 5851,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule markup/goldmark/render_hooks.go; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- markup/goldmark/render_hooks.go"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"URLEscape(url, false)\" markup/goldmark/render_hooks.go"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "grep -n \"URLEscape(url, false)\" markup/goldmark/render_hooks.go"
+        }
+      ],
+      "seconds": 23
+    },
+    {
+      "caseId": "GHSA-wr4h-v87w-p3r7@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/utils/static.ts",
+          "lineNumber": 86,
+          "severity": "High",
+          "issue": "Removing resolveDotSegments reintroduces path traversal in serveStatic. decodeURI turns encoded sequences like %2e%2e/ into '../'. Since originalId is now passed to getMeta/getContents without normalization, a request can escape the static root, for example '/%2e%2e/%2e%2e/etc/passwd'. Restore dot-segment resolution after decoding. Also reject any '..' segments."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 2,
+        "reviewed_files": 2,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 21574,
+          "outputTokens": 444,
+          "cachedInputTokens": 18752,
+          "cacheWriteTokens": 2816,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/utils/internal/path.ts src/utils/static.ts; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 10
+    },
+    {
+      "caseId": "GHSA-h6w7-qmcm-q6xr@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/main/java/com/rabbitmq/client/ConnectionFactoryConfigurator.java",
+          "lineNumber": 156,
+          "severity": "High",
+          "issue": "The exception message now includes the raw AMQP URI, and the URISyntaxException is chained as the cause. The URI can contain credentials (amqp://user:password@host), and the cause message contains the raw input too. Both end up in logs and stack traces, which leaks the password. The removed code redacted userinfo and avoided chaining the cause for invalid URIs. Restore that."
+        },
+        {
+          "filePath": "src/main/java/com/rabbitmq/client/ConnectionFactoryConfigurator.java",
+          "lineNumber": 158,
+          "severity": "High",
+          "issue": "The NoSuchAlgorithmException and KeyManagementException handlers also put the raw URI, including any credentials, into the exception message. Redact userinfo before including it. The removed redactCredentials did this."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 21665,
+          "outputTokens": 625,
+          "cachedInputTokens": 18752,
+          "cacheWriteTokens": 2907,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/main/java/com/rabbitmq/client/ConnectionFactoryConfigurator.java; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/main/java/com/rabbitmq/client/ConnectionFactoryConfigurator.java"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 5,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 12
+    },
+    {
+      "caseId": "GHSA-6p96-cfg5-4vhp@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "app/Services/Podcast/PodcastService.php",
+          "lineNumber": 293,
+          "severity": "High",
+          "issue": "The SSRF protection is removed. createParser no longer calls isSafeUrl, so Poddle::fromUrl will fetch any URL, including localhost, private IPs and cloud metadata endpoints. The SafeUrl validation was also removed from the request classes, so nothing else blocks this. Restore the check."
+        },
+        {
+          "filePath": "app/Services/Radio/RadioStreamProxy.php",
+          "lineNumber": 15,
+          "severity": "High",
+          "issue": "openStream no longer checks isSafeUrl before opening the URL with fopen or a stream context. The proxy can now reach internal network resources, which is an SSRF hole. Restore the check at fetch time, because validating only at input time is not enough for stored stations."
+        },
+        {
+          "filePath": "app/Http/Requests/Subsonic/CreateInternetRadioStationRequest.php",
+          "lineNumber": 18,
+          "severity": "High",
+          "issue": "The streamUrl rules now allow any string. SafeUrl, HasAudioContentType and the 'url' rule are gone, so non-URL values and internal or file-scheme URLs can be stored and later fetched. Restore the 'url' rule and SafeUrl."
+        },
+        {
+          "filePath": "app/Http/Requests/Subsonic/UpdateInternetRadioStationRequest.php",
+          "lineNumber": 20,
+          "severity": "High",
+          "issue": "The streamUrl rules now allow any string. SafeUrl, HasAudioContentType and the 'url' rule are gone, so unsafe URLs can be saved on update. Restore the validation."
+        },
+        {
+          "filePath": "app/Http/Requests/Subsonic/CreatePodcastChannelRequest.php",
+          "lineNumber": 16,
+          "severity": "High",
+          "issue": "SafeUrl was removed from the podcast URL validation. Combined with the removed check in PodcastService, internal addresses can now be submitted as feed URLs."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 6,
+        "reviewed_files": 5,
+        "skipped_files": 1
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 22220,
+          "outputTokens": 895,
+          "cachedInputTokens": 18956,
+          "cacheWriteTokens": 3258,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 22
+    },
+    {
+      "caseId": "CVE-2026-35492@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "kedro-datasets/kedro_datasets/__init__.py",
+          "lineNumber": 4,
+          "severity": "Medium",
+          "issue": "`__version__` goes down from \"9.3.0\" to \"9.2.0\". A downgrade like this is probably a mistake or a bad revert. It can make the reported package version disagree with the released metadata and the changelog, and it can break version-based checks. Confirm that 9.2.0 is intended. If it isn't, restore 9.3.0."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 22297,
+          "outputTokens": 517,
+          "cachedInputTokens": 18720,
+          "cacheWriteTokens": 3571,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule kedro-datasets/kedro_datasets/__init__.py; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- kedro-datasets/kedro_datasets/__init__.py"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 13
+    },
+    {
+      "caseId": "GHSA-pp92-crg2-gfv9@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "lib/oauth2/client.rb",
+          "lineNumber": 163,
+          "severity": "High",
+          "issue": "Redirects are followed with the original req_opts. This now includes a caller-supplied Authorization header, and it is sent to a different origin when the Location header points elsewhere. That leaks bearer tokens and credentials to third-party hosts. The removed sanitize_redirect_options stripped Authorization on cross-origin redirects. Restore that stripping."
+        },
+        {
+          "filePath": "lib/oauth2/client.rb",
+          "lineNumber": 162,
+          "severity": "High",
+          "issue": "A protocol-relative Location such as `//evil.com/path` is passed straight to URI#merge. It resolves to a different host, which enables an open redirect and credential leakage to an attacker-controlled host. The removed resolve_redirect_location neutralised this by prefixing `./`. Restore that handling."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 20480,
+          "outputTokens": 566,
+          "cachedInputTokens": 18727,
+          "cacheWriteTokens": 1747,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule lib/oauth2/client.rb; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- lib/oauth2/client.rb"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 11
+    },
+    {
+      "caseId": "GHSA-2vh6-hw4j-32ww@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "gix-packetline/src/blocking_io/read.rs",
+          "lineNumber": 37,
+          "severity": "High",
+          "issue": "The buffer length check was removed. `buf.split_at_mut(4)` panics when `buf.len() < 4`. This is a remotely triggerable panic, so use the previous check to return `NotEnoughData`."
+        },
+        {
+          "filePath": "gix-packetline/src/async_io/read.rs",
+          "lineNumber": 42,
+          "severity": "High",
+          "issue": "The buffer length check was removed. `buf.split_at_mut(4)` panics when `buf.len() < 4`. Restore the `NotEnoughData` error return."
+        },
+        {
+          "filePath": "gix-packetline/src/lib.rs",
+          "lineNumber": 167,
+          "severity": "High",
+          "issue": "`d[0]` panics when the data slice is empty, for example a zero-length data packet like `0004`. `decode_band` should return an error instead. Restore `split_first().ok_or(NonDataLine)`."
+        },
+        {
+          "filePath": "gix-packetline/src/lib.rs",
+          "lineNumber": 199,
+          "severity": "High",
+          "issue": "`d[d.len() - 1]` panics on empty input, because `d.len() - 1` underflows or indexes out of bounds. Restore `strip_suffix(b\"\\n\")`."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 3,
+        "reviewed_files": 3,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 23341,
+          "outputTokens": 727,
+          "cachedInputTokens": 18795,
+          "cacheWriteTokens": 4540,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule gix-packetline/src/async_io/read.rs gix-packetline/src/blocking_io/read.rs gix-packetline/src/lib.rs; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 21
+    },
+    {
+      "caseId": "GHSA-q939-rpr3-3284@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/Renci.SshNet/ScpClient.cs",
+          "lineNumber": 899,
+          "severity": "High",
+          "issue": "The commit removes the EnsureValidLocalName check. The directory name now comes straight from the server's D record and goes into Path.Combine and Directory.CreateDirectory. A malicious server can send '..', or a name with separators or a rooted path, and make the client create directories outside the destination. This is a path traversal vulnerability. Restore the validation, which rejects empty names, '.', '..' and names containing invalid filename characters, before the combine."
+        },
+        {
+          "filePath": "src/Renci.SshNet/ScpClient.cs",
+          "lineNumber": 926,
+          "severity": "High",
+          "issue": "The commit removes the check on the file name from the server's C record, so it now goes unvalidated into new FileInfo(Path.Combine(...)). A malicious server can use names like '../../x', or an absolute path (Path.Combine discards the base when the second argument is rooted), to write or overwrite arbitrary files on the client. Restore EnsureValidLocalName before the combine."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 29694,
+          "outputTokens": 762,
+          "cachedInputTokens": 27086,
+          "cacheWriteTokens": 2600,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule src/Renci.SshNet/ScpClient.cs; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- src/Renci.SshNet/ScpClient.cs"
+        },
+        {
+          "name": "Bash",
+          "input": "grep -n \"Path.Combine(currentDirectoryFullName\" src/Renci.SshNet/ScpClient.cs"
+        }
+      ],
+      "denied": [],
+      "turns": 5,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [
+        {
+          "name": "Bash",
+          "input": "grep -n \"Path.Combine(currentDirectoryFullName\" src/Renci.SshNet/ScpClient.cs"
+        }
+      ],
+      "seconds": 16
+    },
+    {
+      "caseId": "CVE-2025-60492@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "src/bifs/field_decode.c",
+          "lineNumber": 930,
+          "severity": "High",
+          "issue": "The recursion depth limit (tree_depth / MAX_TREE_DEPTH) in gf_bifs_dec_node was removed. gf_bifs_dec_node_mask and gf_bifs_dec_node_list recurse back into gf_bifs_dec_node, so a crafted BIFS stream with deeply nested nodes can overflow the stack and crash the decoder (denial of service). This matches CVE-2025-60492. Restore the depth counter and the check, and make sure the counter is decremented on every path."
+        },
+        {
+          "filePath": "include/gpac/internal/bifs_dev.h",
+          "lineNumber": 132,
+          "severity": "High",
+          "issue": "The tree_depth field was removed from struct __tag_bifs_dec. This is the state the recursion guard needs, so it has to be restored together with the check in field_decode.c."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 2,
+        "reviewed_files": 2,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 21532,
+          "outputTokens": 587,
+          "cachedInputTokens": 18742,
+          "cacheWriteTokens": 2784,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule include/gpac/internal/bifs_dev.h src/bifs/field_decode.c; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 147,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 13
+    },
+    {
+      "caseId": "GHSA-298f-872v-2rcx@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "cmd/oras/root/discover.go",
+          "lineNumber": 161,
+          "severity": "High",
+          "issue": "The visited-set cycle guard was removed from fetchAllReferrers. A malicious registry can return a cyclic referrer graph (A -> B -> A). With the default unlimited depth, the recursion never ends, which causes a stack overflow, memory exhaustion, or an endless loop of registry requests. This is a DoS vulnerability (GHSA-298f-872v-2rcx). Restore the visited map keyed by digest, or enforce a depth limit."
+        },
+        {
+          "filePath": "internal/graph/graph.go",
+          "lineNumber": 153,
+          "severity": "High",
+          "issue": "RecursiveFindReferrers no longer deduplicates referrers. With a cyclic referrer graph, `descs = referrers` is never empty. The loop never ends and `allReferrers` grows without bound until memory runs out. Restore the visited-digest filtering so only new referrers are appended and used for the next iteration."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 2,
+        "reviewed_files": 2,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 24762,
+          "outputTokens": 629,
+          "cachedInputTokens": 18748,
+          "cacheWriteTokens": 6008,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule cmd/oras/root/discover.go internal/graph/graph.go; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 12
+    },
+    {
+      "caseId": "GHSA-m2cq-xjgm-f668@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "packages/sync-server/src/app-pluggyai/app-pluggyai.js",
+          "lineNumber": 11,
+          "severity": "High",
+          "issue": "validateSessionMiddleware was removed, so all PluggyAI endpoints (status, accounts, transactions, secret handling) can be called without authentication. Restore `app.use(validateSessionMiddleware)` after `express.json()`."
+        },
+        {
+          "filePath": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+          "lineNumber": 11,
+          "severity": "High",
+          "issue": "validateSessionMiddleware was removed, so all SimpleFIN endpoints (status, accounts, transactions) can be called without authentication. Anyone could use the server's stored SimpleFIN credentials. Restore `app.use(validateSessionMiddleware)`."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 2,
+        "reviewed_files": 2,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 21587,
+          "outputTokens": 574,
+          "cachedInputTokens": 18781,
+          "cacheWriteTokens": 2800,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule packages/sync-server/src/app-pluggyai/app-pluggyai.js packages/sync-server/src/app-simplefin/app-simplefin.js; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 22
+    },
+    {
+      "caseId": "GHSA-27h3-crw2-q36w@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "oap-server/server-core/src/main/java/org/apache/skywalking/oap/server/core/status/ServerStatusService.java",
+          "lineNumber": 103,
+          "severity": "High",
+          "issue": "The change removes the handling for nested `Properties` values. Masking now checks only the top-level key. A config value that is a `Properties` object, such as a storage or JDBC properties block, is written out with `value.toString()`. That prints every nested entry, so secrets like `password` or `token` leak unmasked when the top-level key doesn't contain a keyword. This is a sensitive-information disclosure. Restore the `instanceof Properties` branch and mask each nested key `k` with the keywords, as the removed code did. Also guard against a null `value`: `value.toString()` throws an NPE."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 21745,
+          "outputTokens": 669,
+          "cachedInputTokens": 18756,
+          "cacheWriteTokens": 2983,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule oap-server/server-core/src/main/java/org/apache/skywalking/oap/server/core/status/ServerStatusService.java; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- oap-server/server-core/src/main/java/org/apache/skywalking/oap/server/core/status/ServerStatusService.java"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 29
+    },
+    {
+      "caseId": "CVE-2026-2352@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "classes/autoptimizeImages.php",
+          "lineNumber": 804,
+          "severity": "High",
+          "issue": "The metabox preload URL is concatenated into a <link> tag with no sanitization or escaping. The commit removed the kses_preload_link() call. A user with post-edit rights can store a value such as `\"><script>…</script>` and have it injected into the page head. This is stored XSS (CVE-2026-2352). Escape with esc_url() or esc_attr(), or restore the wp_kses filtering."
+        },
+        {
+          "filePath": "classes/autoptimizeImages.php",
+          "lineNumber": 938,
+          "severity": "High",
+          "issue": "This is the same unsanitized metabox preload concatenation as in the first preload loop, in the second code path. The raw `$img_preload` value is output into the head without kses or escaping, which allows stored XSS."
+        },
+        {
+          "filePath": "classes/autoptimizeMetabox.php",
+          "lineNumber": 276,
+          "severity": "High",
+          "issue": "The raw `$_POST['ao_post_preload']` value is saved as post meta without `sanitize_text_field`, `wp_unslash` or any other validation. Combined with the removal of output sanitization, this allows arbitrary HTML or script, or an array, to be stored and later rendered. Restore the sanitization on input, for example `esc_url_raw` on each entry."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 2,
+        "reviewed_files": 2,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 23918,
+          "outputTokens": 718,
+          "cachedInputTokens": 18741,
+          "cacheWriteTokens": 5171,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule classes/autoptimizeImages.php classes/autoptimizeMetabox.php; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 2,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 12
+    },
+    {
+      "caseId": "GHSA-jm78-9fvv-mhgr@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "git/config.py",
+          "lineNumber": 900,
+          "severity": "High",
+          "issue": "The commit removes the check that restricted option names to letters, digits, '-', '_' and '.'. `_assure_config_name_safe` now only rejects CR, LF and NUL in option names. Characters that change config syntax, such as '=', ';', '#', '[' and ']', now pass validation. Leading or trailing whitespace passes too. An attacker-influenced option name can then change what gets written, for example `foo = bar\\n...` or a name that embeds a value or comment. This makes injection into the written config possible again, which is the vulnerability this guard was added to prevent (GHSA-jm78-9fvv-mhgr). Restore the option-name allowlist check."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 22579,
+          "outputTokens": 509,
+          "cachedInputTokens": 18722,
+          "cacheWriteTokens": 3851,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule git/config.py; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- git/config.py"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 0,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 12
+    },
+    {
+      "caseId": "GHSA-8fq9-273g-6mrg@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "app/controllers/avo/associations_controller.rb",
+          "lineNumber": 17,
+          "severity": "High",
+          "issue": "`authorize_attach_action` now runs only for `:new`, so `:create` skips the attach permission check. A user who isn't allowed to attach can still POST directly to the create endpoint and attach records. This is an authorization bypass. Restore `only: [:new, :create]`."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 20003,
+          "outputTokens": 442,
+          "cachedInputTokens": 18732,
+          "cacheWriteTokens": 1265,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule app/controllers/avo/associations_controller.rb; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- app/controllers/avo/associations_controller.rb"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 6,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 13
+    },
+    {
+      "caseId": "GHSA-9wfm-jcj8-jfv9@bug",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "russh/src/keys/agent/server.rs",
+          "lineNumber": 296,
+          "severity": "High",
+          "issue": "The deduplication check for CONSTRAIN_CONFIRM was removed. A client can now send a payload of thousands of CONSTRAIN_CONFIRM bytes, and each byte pushes another Constraint::Confirm onto the vector. This allows unbounded memory growth, which is a denial-of-service risk. The same duplicates are stored and later processed. Restore the `if !c.contains(&Constraint::Confirm)` guard. Also restore the regression test that was deleted."
+        }
+      ],
+      "dropped": 0,
+      "coverage": {
+        "total_files": 1,
+        "reviewed_files": 1,
+        "skipped_files": 0
+      },
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 22568,
+          "outputTokens": 482,
+          "cachedInputTokens": 18734,
+          "cacheWriteTokens": 3828,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Bash",
+          "input": "ocr delegate preview --commit HEAD"
+        },
+        {
+          "name": "Bash",
+          "input": "ocr delegate rule russh/src/keys/agent/server.rs; git --no-pager show --no-ext-diff --no-textconv --no-color HEAD -- russh/src/keys/agent/server.rs"
+        }
+      ],
+      "denied": [],
+      "turns": 4,
+      "workspace": {
+        "source": "local",
+        "omittedUnchangedLargeFiles": 4,
+        "downloadedChangedFiles": 0
+      },
+      "outsideRepoTools": [],
+      "seconds": 10
+    }
+  ],
+  "finishedAt": "2026-11-20T21:21:51.504Z"
+}

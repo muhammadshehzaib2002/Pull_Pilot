@@ -1,7 +1,17 @@
-# AACR benchmark handoff — updated 2026-11-20
+# AACR benchmark handoff — updated 2026-11-21
 
 Read this before continuing the benchmark. No model calls are needed to inspect
 the saved state or regenerate its report.
+
+## Security-fix set Phase 1: tuning bugs run (2026-11-21)
+
+Pull Pilot (fixed context, verifier on) and OCR v1.13.3 (Claude Code delegation) reviewed the 54 tuning bug cases with
+`claude-sonnet-5-5` at commit `4c39427`: security finding at the bug 45 vs 46, located 51 vs 54, input tokens 2.2M vs 1.4M.
+See the [report](../evaluations/security-fixes-phase1-20261121/README.md). Continue or rescore with
+`node benchmarks/security-fixes/compare.cjs run|score` (state in the report folder). First fixes to try, on tuning bugs
+only: keep unrefuted security candidates as possible instead of letting the verifier drop them (2 of 3 misses), and a
+security pass for small guard-removing diffs. Holdout and fixed controls are unrun. Drop or rebuild CVE-2026-35492 (Kedro),
+whose source change is only a version line.
 
 ## Larger security-fix set built (2026-11-20, no model calls)
 
@@ -11,7 +21,7 @@ see the [report](../evaluations/security-fixes-set-20261120/README.md). Run the 
 --prepared-store .benchmark-datasets/security-fixes`; score with `security-score.cjs --set benchmarks/security-fixes/security-fix-set.v1.json
 --dataset .benchmark-datasets/security-fixes/dataset.json`. The local store (1.8 GB) holds the Git cache, snapshots and
 answer key; `pairs.v1.json` records how to rebuild it. Tune on the 54 tuning bugs only; report "easy" cases (hint)
-separately. No review has run on it.
+separately. Its tuning bugs were run on 21 Nov (section above).
 
 ## Security test set built (2026-11-20, no model calls)
 

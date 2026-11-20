@@ -1,0 +1,6220 @@
+{
+  "schemaVersion": 1,
+  "method": "Public security advisories (OSV/GHSA, published 2026) with exactly one GitHub fix commit. Each yields a bug case (the fix reversed, source files only, so tests and docs cannot reveal it) and a fixed control (the fix applied). Each bug case holds one real bug located at the reversed fix's hunks. Split within each language by sha256([\"security-fixes-split-v1\", id]); every 3rd is held back with its control. Reversed fixes are easier than real vulnerability-introducing changes: the removed check is visible. hint marks removed code naming a security term.",
+  "datasetSha256": "937428d207cce8f94aeaf3a8c29da69e490b5dfa9e1bc84aac0a28a56b52f024",
+  "counts": {
+    "realBugs": 72,
+    "prs": 72,
+    "controls": 72,
+    "tuningPRs": 54,
+    "holdoutPRs": 18,
+    "withHint": 23,
+    "byLanguage": {
+      "JS/TS": 8,
+      "C/C++": 8,
+      "Java/Kotlin": 8,
+      "Python": 8,
+      "Go": 8,
+      "PHP": 8,
+      "Rust": 8,
+      "C#": 8,
+      "Ruby": 8
+    }
+  },
+  "prs": [
+    {
+      "caseId": "GHSA-r39h-4c2p-3jxp@bug",
+      "language": "JS/TS",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-05-05T18:43:44Z",
+      "cwes": [
+        "CWE-94"
+      ]
+    },
+    {
+      "caseId": "CVE-2026-29645@bug",
+      "language": "C/C++",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": false,
+      "published": "2026-04-20T00:00:00Z",
+      "cwes": []
+    },
+    {
+      "caseId": "CVE-2026-44900@bug",
+      "language": "Java/Kotlin",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-05-26T21:04:53.961Z",
+      "cwes": [
+        "CWE-295"
+      ]
+    },
+    {
+      "caseId": "GHSA-gjv8-xp57-g29c@bug",
+      "language": "Python",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": true,
+      "synthetic": true,
+      "published": "2026-09-17T20:32:58Z",
+      "cwes": [
+        "CWE-1333",
+        "CWE-400"
+      ]
+    },
+    {
+      "caseId": "GHSA-98f2-w9h9-7fp9@bug",
+      "language": "Go",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": true,
+      "synthetic": false,
+      "published": "2026-04-23T21:53:33Z",
+      "cwes": [
+        "CWE-22"
+      ]
+    },
+    {
+      "caseId": "GHSA-rjvx-x5h2-6px5@bug",
+      "language": "Go",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-07-21T20:26:37Z",
+      "cwes": [
+        "CWE-863"
+      ]
+    },
+    {
+      "caseId": "CVE-2026-34714@bug",
+      "language": "C/C++",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": true,
+      "synthetic": true,
+      "published": "2026-03-30T18:27:55.752Z",
+      "cwes": [
+        "CWE-78"
+      ]
+    },
+    {
+      "caseId": "GHSA-9v7f-9g4p-ffgj@bug",
+      "language": "Python",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-09-29T23:15:00Z",
+      "cwes": [
+        "CWE-200",
+        "CWE-345",
+        "CWE-918"
+      ]
+    },
+    {
+      "caseId": "GHSA-6mcf-g667-w3qv@bug",
+      "language": "Go",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": false,
+      "published": "2026-09-03T22:50:49Z",
+      "cwes": [
+        "CWE-862"
+      ]
+    },
+    {
+      "caseId": "GHSA-2wvg-62qm-gj33@bug",
+      "language": "Python",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": false,
+      "published": "2026-04-04T04:18:43Z",
+      "cwes": [
+        "CWE-918"
+      ]
+    },
+    {
+      "caseId": "GHSA-gvvw-8j96-8g5r@bug",
+      "language": "C/C++",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": false,
+      "published": "2026-04-16T01:04:03Z",
+      "cwes": [
+        "CWE-191"
+      ]
+    },
+    {
+      "caseId": "GHSA-78vr-q6cf-c7p6@bug",
+      "language": "PHP",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-06-19T21:15:23Z",
+      "cwes": [
+        "CWE-1284",
+        "CWE-20"
+      ]
+    },
+    {
+      "caseId": "CVE-2026-118659@bug",
+      "language": "JS/TS",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-10-28T20:20:29.561Z",
+      "cwes": [
+        "CWE-918"
+      ]
+    },
+    {
+      "caseId": "GHSA-8r35-5x5r-hv74@bug",
+      "language": "Python",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": false,
+      "published": "2026-09-10T22:42:25Z",
+      "cwes": [
+        "CWE-835"
+      ]
+    },
+    {
+      "caseId": "GHSA-fhr3-xh3q-69w6@bug",
+      "language": "Rust",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-04-22T18:31:46Z",
+      "cwes": [
+        "CWE-684"
+      ]
+    },
+    {
+      "caseId": "GHSA-v33r-r6h2-8wr7@bug",
+      "language": "PHP",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-03-04T20:43:17Z",
+      "cwes": [
+        "CWE-285",
+        "CWE-862"
+      ]
+    },
+    {
+      "caseId": "GHSA-8j3x-m868-cpw8@bug",
+      "language": "C/C++",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-06-30T21:25:25Z",
+      "cwes": [
+        "CWE-787"
+      ]
+    },
+    {
+      "caseId": "CVE-2026-39199@bug",
+      "language": "C/C++",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": false,
+      "published": "2026-06-17T00:00:00Z",
+      "cwes": [
+        "CWE-787"
+      ]
+    },
+    {
+      "caseId": "GHSA-7gmj-h9xc-mcxc@bug",
+      "language": "JS/TS",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": true,
+      "synthetic": true,
+      "published": "2026-03-03T06:31:14Z",
+      "cwes": [
+        "CWE-79"
+      ]
+    },
+    {
+      "caseId": "CVE-2026-35492@bug",
+      "language": "Python",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-04-07T15:03:45.893Z",
+      "cwes": [
+        "CWE-22"
+      ]
+    },
+    {
+      "caseId": "GHSA-ffp7-56pq-64mr@bug",
+      "language": "C#",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-10-07T20:24:37Z",
+      "cwes": [
+        "CWE-787"
+      ]
+    },
+    {
+      "caseId": "GHSA-xr49-f4rh-qcjf@bug",
+      "language": "PHP",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": false,
+      "published": "2026-05-05T22:20:42Z",
+      "cwes": [
+        "CWE-200",
+        "CWE-862"
+      ]
+    },
+    {
+      "caseId": "GHSA-9m4w-fmjw-fvjq@bug",
+      "language": "JS/TS",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": true,
+      "synthetic": true,
+      "published": "2026-10-07T20:43:00Z",
+      "cwes": [
+        "CWE-1333"
+      ]
+    },
+    {
+      "caseId": "GHSA-jm78-9fvv-mhgr@bug",
+      "language": "Python",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-08-07T15:46:35Z",
+      "cwes": [
+        "CWE-74",
+        "CWE-88"
+      ]
+    },
+    {
+      "caseId": "GHSA-wr4h-v87w-p3r7@bug",
+      "language": "JS/TS",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": true,
+      "synthetic": true,
+      "published": "2026-03-18T16:18:32Z",
+      "cwes": [
+        "CWE-116",
+        "CWE-22"
+      ]
+    },
+    {
+      "caseId": "GHSA-8hm4-r66f-29wr@bug",
+      "language": "PHP",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-07-29T16:29:26Z",
+      "cwes": [
+        "CWE-639"
+      ]
+    },
+    {
+      "caseId": "GHSA-6p96-cfg5-4vhp@bug",
+      "language": "PHP",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-07-15T17:13:23Z",
+      "cwes": [
+        "CWE-918"
+      ]
+    },
+    {
+      "caseId": "GHSA-m2cq-xjgm-f668@bug",
+      "language": "JS/TS",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-02-24T20:13:30Z",
+      "cwes": [
+        "CWE-306"
+      ]
+    },
+    {
+      "caseId": "CVE-2026-2352@bug",
+      "language": "PHP",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": true,
+      "synthetic": false,
+      "published": "2026-03-20T23:25:12.386Z",
+      "cwes": [
+        "CWE-79"
+      ]
+    },
+    {
+      "caseId": "GHSA-44f4-gvwj-6qg3@bug",
+      "language": "Java/Kotlin",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": true,
+      "synthetic": true,
+      "published": "2026-03-27T06:31:43Z",
+      "cwes": [
+        "CWE-74",
+        "CWE-943"
+      ]
+    },
+    {
+      "caseId": "GHSA-464h-4j8h-q5mf@bug",
+      "language": "C#",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": false,
+      "published": "2026-11-19T20:49:01Z",
+      "cwes": [
+        "CWE-407"
+      ]
+    },
+    {
+      "caseId": "CVE-2025-60492@bug",
+      "language": "C/C++",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": true,
+      "synthetic": false,
+      "published": "2026-10-21T00:00:00Z",
+      "cwes": []
+    },
+    {
+      "caseId": "GHSA-f27p-pw2p-9pr4@bug",
+      "language": "Go",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-08-28T16:37:26Z",
+      "cwes": [
+        "CWE-285",
+        "CWE-863"
+      ]
+    },
+    {
+      "caseId": "GHSA-fjf4-6f34-w64q@bug",
+      "language": "Java/Kotlin",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-02-19T18:31:51Z",
+      "cwes": [
+        "CWE-285"
+      ]
+    },
+    {
+      "caseId": "GHSA-mcv8-8m8x-48pg@bug",
+      "language": "Go",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": true,
+      "synthetic": true,
+      "published": "2026-04-03T23:38:19Z",
+      "cwes": [
+        "CWE-79"
+      ]
+    },
+    {
+      "caseId": "GHSA-48m6-486p-9j8p@bug",
+      "language": "Rust",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-04-13T16:36:00Z",
+      "cwes": [
+        "CWE-617"
+      ]
+    },
+    {
+      "caseId": "GHSA-298f-872v-2rcx@bug",
+      "language": "Go",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": true,
+      "synthetic": true,
+      "published": "2026-08-28T18:19:15Z",
+      "cwes": [
+        "CWE-400",
+        "CWE-674",
+        "CWE-835"
+      ]
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "language": "Java/Kotlin",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-05-14T16:36:04Z",
+      "cwes": [
+        "CWE-770"
+      ]
+    },
+    {
+      "caseId": "GHSA-62f5-cp2p-vq95@bug",
+      "language": "Rust",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": false,
+      "published": "2026-09-04T18:00:37Z",
+      "cwes": [
+        "CWE-200",
+        "CWE-22"
+      ]
+    },
+    {
+      "caseId": "GHSA-2jc5-xhx8-qj6h@bug",
+      "language": "Ruby",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-06-26T17:22:37Z",
+      "cwes": [
+        "CWE-770"
+      ]
+    },
+    {
+      "caseId": "GHSA-429q-fhh4-r6hj@bug",
+      "language": "Rust",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-05-13T15:33:46Z",
+      "cwes": [
+        "CWE-20"
+      ]
+    },
+    {
+      "caseId": "GHSA-2vh6-hw4j-32ww@bug",
+      "language": "Rust",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-08-28T16:09:59Z",
+      "cwes": [
+        "CWE-191"
+      ]
+    },
+    {
+      "caseId": "GHSA-9wfm-jcj8-jfv9@bug",
+      "language": "Rust",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": false,
+      "published": "2026-10-30T22:58:47Z",
+      "cwes": [
+        "CWE-770"
+      ]
+    },
+    {
+      "caseId": "GHSA-6gw6-rv2g-25mg@bug",
+      "language": "C#",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": true,
+      "synthetic": true,
+      "published": "2026-10-06T15:36:13Z",
+      "cwes": [
+        "CWE-22"
+      ]
+    },
+    {
+      "caseId": "GHSA-7683-3w9x-ch42@bug",
+      "language": "Ruby",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": true,
+      "synthetic": true,
+      "published": "2026-07-30T14:41:58Z",
+      "cwes": [
+        "CWE-400",
+        "CWE-770"
+      ]
+    },
+    {
+      "caseId": "GHSA-h6w7-qmcm-q6xr@bug",
+      "language": "Java/Kotlin",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": false,
+      "published": "2026-10-07T16:19:22Z",
+      "cwes": [
+        "CWE-209"
+      ]
+    },
+    {
+      "caseId": "GHSA-27h3-crw2-q36w@bug",
+      "language": "Java/Kotlin",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-04-16T15:31:31Z",
+      "cwes": [
+        "CWE-202"
+      ]
+    },
+    {
+      "caseId": "GHSA-8gmh-2hhj-2hv9@bug",
+      "language": "Ruby",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-11-12T22:27:58Z",
+      "cwes": [
+        "CWE-22",
+        "CWE-436"
+      ]
+    },
+    {
+      "caseId": "GHSA-hr73-3gpv-hh6q@bug",
+      "language": "C#",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-09-17T20:30:45Z",
+      "cwes": [
+        "CWE-755"
+      ]
+    },
+    {
+      "caseId": "GHSA-pxcc-8665-phx8@bug",
+      "language": "Ruby",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": true,
+      "published": "2026-06-26T22:29:29Z",
+      "cwes": [
+        "CWE-22"
+      ]
+    },
+    {
+      "caseId": "GHSA-pp92-crg2-gfv9@bug",
+      "language": "Ruby",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": true,
+      "synthetic": true,
+      "published": "2026-07-28T16:32:45Z",
+      "cwes": [
+        "CWE-200",
+        "CWE-601"
+      ]
+    },
+    {
+      "caseId": "GHSA-5rpf-x9jg-8j5p@bug",
+      "language": "C#",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": true,
+      "synthetic": false,
+      "published": "2026-03-19T21:31:10Z",
+      "cwes": [
+        "CWE-770"
+      ]
+    },
+    {
+      "caseId": "GHSA-q939-rpr3-3284@bug",
+      "language": "C#",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": true,
+      "synthetic": true,
+      "published": "2026-08-12T15:19:10Z",
+      "cwes": [
+        "CWE-22",
+        "CWE-73"
+      ]
+    },
+    {
+      "caseId": "GHSA-8fq9-273g-6mrg@bug",
+      "language": "Ruby",
+      "split": "tuning",
+      "runnable": true,
+      "realBugs": 1,
+      "hint": false,
+      "synthetic": false,
+      "published": "2026-06-17T18:49:11Z",
+      "cwes": [
+        "CWE-639",
+        "CWE-862",
+        "CWE-863"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "caseId": "GHSA-r39h-4c2p-3jxp@bug",
+      "referenceId": "r0",
+      "path": "src/plugins/setup-registry.ts",
+      "side": "right",
+      "start_line": 198,
+      "end_line": 201,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "CVE-2026-29645@bug",
+      "referenceId": "r0",
+      "path": "src/isa/riscv64/instr/rvv/decode.h",
+      "side": "right",
+      "start_line": 207,
+      "end_line": 207,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "CVE-2026-29645@bug",
+      "referenceId": "r1",
+      "path": "src/isa/riscv64/instr/rvv/decode.h",
+      "side": "right",
+      "start_line": 268,
+      "end_line": 268,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-29645@bug",
+      "referenceId": "r2",
+      "path": "src/isa/riscv64/instr/rvv/decode.h",
+      "side": "right",
+      "start_line": 327,
+      "end_line": 327,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-29645@bug",
+      "referenceId": "r3",
+      "path": "src/isa/riscv64/instr/rvv/decode.h",
+      "side": "right",
+      "start_line": 346,
+      "end_line": 347,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-29645@bug",
+      "referenceId": "r4",
+      "path": "src/isa/riscv64/instr/rvv/decode.h",
+      "side": "right",
+      "start_line": 358,
+      "end_line": 359,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-29645@bug",
+      "referenceId": "r5",
+      "path": "src/isa/riscv64/instr/rvv/decode.h",
+      "side": "right",
+      "start_line": 370,
+      "end_line": 371,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-29645@bug",
+      "referenceId": "r6",
+      "path": "src/isa/riscv64/instr/rvv/decode.h",
+      "side": "right",
+      "start_line": 384,
+      "end_line": 384,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-29645@bug",
+      "referenceId": "r7",
+      "path": "src/isa/riscv64/instr/rvv/decode.h",
+      "side": "right",
+      "start_line": 394,
+      "end_line": 401,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-29645@bug",
+      "referenceId": "r8",
+      "path": "src/isa/riscv64/instr/rvv/decode.h",
+      "side": "right",
+      "start_line": 406,
+      "end_line": 406,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-29645@bug",
+      "referenceId": "r9",
+      "path": "src/isa/riscv64/instr/rvv/decode.h",
+      "side": "right",
+      "start_line": 411,
+      "end_line": 419,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-29645@bug",
+      "referenceId": "r10",
+      "path": "src/isa/riscv64/instr/rvv/decode.h",
+      "side": "right",
+      "start_line": 431,
+      "end_line": 432,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-44900@bug",
+      "referenceId": "r0",
+      "path": "vau/vau-httpclient/src/main/java/com/oviva/telematik/vau/httpclient/internal/SignedPublicKeysTrustValidatorFactory.java",
+      "side": "right",
+      "start_line": 4,
+      "end_line": 5,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "CVE-2026-44900@bug",
+      "referenceId": "r1",
+      "path": "vau/vau-httpclient/src/main/java/com/oviva/telematik/vau/httpclient/internal/SignedPublicKeysTrustValidatorFactory.java",
+      "side": "right",
+      "start_line": 21,
+      "end_line": 22,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-44900@bug",
+      "referenceId": "r2",
+      "path": "vau/vau-httpclient/src/main/java/com/oviva/telematik/vau/httpclient/internal/SignedPublicKeysTrustValidatorFactory.java",
+      "side": "right",
+      "start_line": 23,
+      "end_line": 23,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-44900@bug",
+      "referenceId": "r3",
+      "path": "vau/vau-httpclient/src/main/java/com/oviva/telematik/vau/httpclient/internal/SignedPublicKeysTrustValidatorImpl.java",
+      "side": "right",
+      "start_line": 5,
+      "end_line": 5,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-44900@bug",
+      "referenceId": "r4",
+      "path": "vau/vau-httpclient/src/main/java/com/oviva/telematik/vau/httpclient/internal/SignedPublicKeysTrustValidatorImpl.java",
+      "side": "right",
+      "start_line": 7,
+      "end_line": 7,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-44900@bug",
+      "referenceId": "r5",
+      "path": "vau/vau-httpclient/src/main/java/com/oviva/telematik/vau/httpclient/internal/SignedPublicKeysTrustValidatorImpl.java",
+      "side": "right",
+      "start_line": 23,
+      "end_line": 24,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-44900@bug",
+      "referenceId": "r6",
+      "path": "vau/vau-httpclient/src/main/java/com/oviva/telematik/vau/httpclient/internal/SignedPublicKeysTrustValidatorImpl.java",
+      "side": "right",
+      "start_line": 26,
+      "end_line": 26,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-44900@bug",
+      "referenceId": "r7",
+      "path": "vau/vau-httpclient/src/main/java/com/oviva/telematik/vau/httpclient/internal/SignedPublicKeysTrustValidatorImpl.java",
+      "side": "right",
+      "start_line": 45,
+      "end_line": 45,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-44900@bug",
+      "referenceId": "r8",
+      "path": "vau/vau-httpclient/src/main/java/com/oviva/telematik/vau/httpclient/internal/SignedPublicKeysTrustValidatorImpl.java",
+      "side": "right",
+      "start_line": 56,
+      "end_line": 56,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-gjv8-xp57-g29c@bug",
+      "referenceId": "r0",
+      "path": "soupsieve/css_parser.py",
+      "side": "right",
+      "start_line": 123,
+      "end_line": 123,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-98f2-w9h9-7fp9@bug",
+      "referenceId": "r0",
+      "path": "pkg/build/compile.go",
+      "side": "right",
+      "start_line": 227,
+      "end_line": 228,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-98f2-w9h9-7fp9@bug",
+      "referenceId": "r1",
+      "path": "pkg/build/compile.go",
+      "side": "right",
+      "start_line": 235,
+      "end_line": 235,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-95wr-3f2v-v2wh@bug",
+      "referenceId": "r0",
+      "path": "src/controllers/AppController.php",
+      "side": "right",
+      "start_line": 25,
+      "end_line": 26,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-95wr-3f2v-v2wh@bug",
+      "referenceId": "r1",
+      "path": "src/controllers/AppController.php",
+      "side": "right",
+      "start_line": 34,
+      "end_line": 35,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-95wr-3f2v-v2wh@bug",
+      "referenceId": "r2",
+      "path": "src/controllers/AppController.php",
+      "side": "right",
+      "start_line": 113,
+      "end_line": 113,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-95wr-3f2v-v2wh@bug",
+      "referenceId": "r3",
+      "path": "src/controllers/AppController.php",
+      "side": "right",
+      "start_line": 117,
+      "end_line": 118,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-95wr-3f2v-v2wh@bug",
+      "referenceId": "r4",
+      "path": "src/controllers/AppController.php",
+      "side": "right",
+      "start_line": 120,
+      "end_line": 123,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-95wr-3f2v-v2wh@bug",
+      "referenceId": "r5",
+      "path": "src/helpers/App.php",
+      "side": "right",
+      "start_line": 17,
+      "end_line": 18,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-95wr-3f2v-v2wh@bug",
+      "referenceId": "r6",
+      "path": "src/helpers/App.php",
+      "side": "right",
+      "start_line": 43,
+      "end_line": 44,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-95wr-3f2v-v2wh@bug",
+      "referenceId": "r7",
+      "path": "src/helpers/App.php",
+      "side": "right",
+      "start_line": 1485,
+      "end_line": 1486,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-95wr-3f2v-v2wh@bug",
+      "referenceId": "r8",
+      "path": "src/web/Application.php",
+      "side": "right",
+      "start_line": 12,
+      "end_line": 12,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-95wr-3f2v-v2wh@bug",
+      "referenceId": "r9",
+      "path": "src/web/Application.php",
+      "side": "right",
+      "start_line": 41,
+      "end_line": 41,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-95wr-3f2v-v2wh@bug",
+      "referenceId": "r10",
+      "path": "src/web/Application.php",
+      "side": "right",
+      "start_line": 526,
+      "end_line": 528,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-95wr-3f2v-v2wh@bug",
+      "referenceId": "r11",
+      "path": "src/web/Application.php",
+      "side": "right",
+      "start_line": 530,
+      "end_line": 544,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-95wr-3f2v-v2wh@bug",
+      "referenceId": "r12",
+      "path": "src/web/Application.php",
+      "side": "right",
+      "start_line": 561,
+      "end_line": 574,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-43mp-35q3-x3fq@bug",
+      "referenceId": "r0",
+      "path": "src/virtualenv/util/path/_sync.py",
+      "side": "right",
+      "start_line": 8,
+      "end_line": 8,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-43mp-35q3-x3fq@bug",
+      "referenceId": "r1",
+      "path": "src/virtualenv/util/path/_sync.py",
+      "side": "right",
+      "start_line": 10,
+      "end_line": 11,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-43mp-35q3-x3fq@bug",
+      "referenceId": "r2",
+      "path": "src/virtualenv/util/path/_sync.py",
+      "side": "right",
+      "start_line": 77,
+      "end_line": 81,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-43mp-35q3-x3fq@bug",
+      "referenceId": "r3",
+      "path": "src/virtualenv/util/path/_win.py",
+      "side": "right",
+      "start_line": 2,
+      "end_line": 3,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-43mp-35q3-x3fq@bug",
+      "referenceId": "r4",
+      "path": "src/virtualenv/util/path/_win.py",
+      "side": "right",
+      "start_line": 6,
+      "end_line": 8,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-43mp-35q3-x3fq@bug",
+      "referenceId": "r5",
+      "path": "src/virtualenv/util/path/_win.py",
+      "side": "right",
+      "start_line": 21,
+      "end_line": 23,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rjvx-x5h2-6px5@bug",
+      "referenceId": "r0",
+      "path": "routers/api/v1/repo/fork.go",
+      "side": "right",
+      "start_line": 9,
+      "end_line": 9,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-rjvx-x5h2-6px5@bug",
+      "referenceId": "r1",
+      "path": "routers/api/v1/repo/fork.go",
+      "side": "right",
+      "start_line": 16,
+      "end_line": 17,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rjvx-x5h2-6px5@bug",
+      "referenceId": "r2",
+      "path": "routers/api/v1/repo/fork.go",
+      "side": "right",
+      "start_line": 85,
+      "end_line": 86,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rjvx-x5h2-6px5@bug",
+      "referenceId": "r3",
+      "path": "routers/api/v1/repo/fork.go",
+      "side": "right",
+      "start_line": 121,
+      "end_line": 132,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rjvx-x5h2-6px5@bug",
+      "referenceId": "r4",
+      "path": "routers/api/v1/repo/fork.go",
+      "side": "right",
+      "start_line": 135,
+      "end_line": 145,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rjvx-x5h2-6px5@bug",
+      "referenceId": "r5",
+      "path": "routers/api/v1/repo/fork.go",
+      "side": "right",
+      "start_line": 148,
+      "end_line": 155,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rjvx-x5h2-6px5@bug",
+      "referenceId": "r6",
+      "path": "routers/api/v1/repo/repo.go",
+      "side": "right",
+      "start_line": 501,
+      "end_line": 512,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rjvx-x5h2-6px5@bug",
+      "referenceId": "r7",
+      "path": "routers/api/v1/repo/repo.go",
+      "side": "right",
+      "start_line": 515,
+      "end_line": 525,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rjvx-x5h2-6px5@bug",
+      "referenceId": "r8",
+      "path": "services/context/org.go",
+      "side": "right",
+      "start_line": 135,
+      "end_line": 138,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-34714@bug",
+      "referenceId": "r0",
+      "path": "src/autocmd.c",
+      "side": "right",
+      "start_line": 3063,
+      "end_line": 3064,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "CVE-2026-34714@bug",
+      "referenceId": "r1",
+      "path": "src/optiondefs.h",
+      "side": "right",
+      "start_line": 2581,
+      "end_line": 2581,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-34714@bug",
+      "referenceId": "r2",
+      "path": "src/version.c",
+      "side": "right",
+      "start_line": 736,
+      "end_line": 737,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9v7f-9g4p-ffgj@bug",
+      "referenceId": "r0",
+      "path": "jwt/jwks_client.py",
+      "side": "right",
+      "start_line": 16,
+      "end_line": 17,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-9v7f-9g4p-ffgj@bug",
+      "referenceId": "r1",
+      "path": "jwt/jwks_client.py",
+      "side": "right",
+      "start_line": 118,
+      "end_line": 120,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6mcf-g667-w3qv@bug",
+      "referenceId": "r0",
+      "path": "kernel/model/publish_access.go",
+      "side": "right",
+      "start_line": 297,
+      "end_line": 297,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-6mcf-g667-w3qv@bug",
+      "referenceId": "r1",
+      "path": "kernel/model/publish_access.go",
+      "side": "right",
+      "start_line": 304,
+      "end_line": 320,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6mcf-g667-w3qv@bug",
+      "referenceId": "r2",
+      "path": "kernel/model/publish_access.go",
+      "side": "right",
+      "start_line": 334,
+      "end_line": 357,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6mcf-g667-w3qv@bug",
+      "referenceId": "r3",
+      "path": "kernel/model/publish_access.go",
+      "side": "right",
+      "start_line": 371,
+      "end_line": 394,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6mcf-g667-w3qv@bug",
+      "referenceId": "r4",
+      "path": "kernel/model/publish_access.go",
+      "side": "right",
+      "start_line": 408,
+      "end_line": 409,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-2wvg-62qm-gj33@bug",
+      "referenceId": "r0",
+      "path": "src/pyload/core/api/__init__.py",
+      "side": "right",
+      "start_line": 15,
+      "end_line": 16,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-2wvg-62qm-gj33@bug",
+      "referenceId": "r1",
+      "path": "src/pyload/core/api/__init__.py",
+      "side": "right",
+      "start_line": 20,
+      "end_line": 21,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-2wvg-62qm-gj33@bug",
+      "referenceId": "r2",
+      "path": "src/pyload/core/api/__init__.py",
+      "side": "right",
+      "start_line": 46,
+      "end_line": 46,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-2wvg-62qm-gj33@bug",
+      "referenceId": "r3",
+      "path": "src/pyload/core/api/__init__.py",
+      "side": "right",
+      "start_line": 588,
+      "end_line": 589,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-2wvg-62qm-gj33@bug",
+      "referenceId": "r4",
+      "path": "src/pyload/core/utils/web/check.py",
+      "side": "right",
+      "start_line": 6,
+      "end_line": 7,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-2wvg-62qm-gj33@bug",
+      "referenceId": "r5",
+      "path": "src/pyload/core/utils/web/check.py",
+      "side": "right",
+      "start_line": 102,
+      "end_line": 103,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-5592-p365-24xh@bug",
+      "referenceId": "r0",
+      "path": "coders/json.c",
+      "side": "right",
+      "start_line": 1544,
+      "end_line": 1545,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-5592-p365-24xh@bug",
+      "referenceId": "r1",
+      "path": "coders/json.c",
+      "side": "right",
+      "start_line": 1548,
+      "end_line": 1548,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-5592-p365-24xh@bug",
+      "referenceId": "r2",
+      "path": "coders/json.c",
+      "side": "right",
+      "start_line": 1551,
+      "end_line": 1552,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-5592-p365-24xh@bug",
+      "referenceId": "r3",
+      "path": "coders/json.c",
+      "side": "right",
+      "start_line": 1562,
+      "end_line": 1562,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-5592-p365-24xh@bug",
+      "referenceId": "r4",
+      "path": "coders/yaml.c",
+      "side": "right",
+      "start_line": 1513,
+      "end_line": 1514,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-5592-p365-24xh@bug",
+      "referenceId": "r5",
+      "path": "coders/yaml.c",
+      "side": "right",
+      "start_line": 1517,
+      "end_line": 1517,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-5592-p365-24xh@bug",
+      "referenceId": "r6",
+      "path": "coders/yaml.c",
+      "side": "right",
+      "start_line": 1520,
+      "end_line": 1520,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-gvvw-8j96-8g5r@bug",
+      "referenceId": "r0",
+      "path": "src/core/frame.c",
+      "side": "right",
+      "start_line": 336,
+      "end_line": 337,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-78vr-q6cf-c7p6@bug",
+      "referenceId": "r0",
+      "path": "src/elements/Order.php",
+      "side": "right",
+      "start_line": 2451,
+      "end_line": 2452,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-78vr-q6cf-c7p6@bug",
+      "referenceId": "r1",
+      "path": "src/elements/Order.php",
+      "side": "right",
+      "start_line": 2459,
+      "end_line": 2459,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-118659@bug",
+      "referenceId": "r0",
+      "path": "packages/@happy-dom/server-renderer/src/ServerRendererServer.ts",
+      "side": "right",
+      "start_line": 134,
+      "end_line": 134,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "CVE-2026-118659@bug",
+      "referenceId": "r1",
+      "path": "packages/@happy-dom/server-renderer/src/ServerRendererServer.ts",
+      "side": "right",
+      "start_line": 145,
+      "end_line": 145,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-36p8-mvp6-cv38@bug",
+      "referenceId": "r0",
+      "path": "packages/wrangler/src/pages/deploy.ts",
+      "side": "right",
+      "start_line": 1,
+      "end_line": 1,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-36p8-mvp6-cv38@bug",
+      "referenceId": "r1",
+      "path": "packages/wrangler/src/pages/deploy.ts",
+      "side": "right",
+      "start_line": 364,
+      "end_line": 364,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-8r35-5x5r-hv74@bug",
+      "referenceId": "r0",
+      "path": "backend/open_webui/models/folders.py",
+      "side": "right",
+      "start_line": 204,
+      "end_line": 205,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-8r35-5x5r-hv74@bug",
+      "referenceId": "r1",
+      "path": "backend/open_webui/models/folders.py",
+      "side": "right",
+      "start_line": 208,
+      "end_line": 209,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-8r35-5x5r-hv74@bug",
+      "referenceId": "r2",
+      "path": "backend/open_webui/models/folders.py",
+      "side": "right",
+      "start_line": 270,
+      "end_line": 270,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-8r35-5x5r-hv74@bug",
+      "referenceId": "r3",
+      "path": "backend/open_webui/models/folders.py",
+      "side": "right",
+      "start_line": 275,
+      "end_line": 276,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-8r35-5x5r-hv74@bug",
+      "referenceId": "r4",
+      "path": "backend/open_webui/models/folders.py",
+      "side": "right",
+      "start_line": 278,
+      "end_line": 278,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-8r35-5x5r-hv74@bug",
+      "referenceId": "r5",
+      "path": "backend/open_webui/models/folders.py",
+      "side": "right",
+      "start_line": 387,
+      "end_line": 388,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-8r35-5x5r-hv74@bug",
+      "referenceId": "r6",
+      "path": "backend/open_webui/models/folders.py",
+      "side": "right",
+      "start_line": 392,
+      "end_line": 393,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-8r35-5x5r-hv74@bug",
+      "referenceId": "r7",
+      "path": "backend/open_webui/routers/folders.py",
+      "side": "right",
+      "start_line": 100,
+      "end_line": 100,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-8r35-5x5r-hv74@bug",
+      "referenceId": "r8",
+      "path": "backend/open_webui/routers/folders.py",
+      "side": "right",
+      "start_line": 109,
+      "end_line": 109,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-8r35-5x5r-hv74@bug",
+      "referenceId": "r9",
+      "path": "backend/open_webui/routers/folders.py",
+      "side": "right",
+      "start_line": 399,
+      "end_line": 400,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-8r35-5x5r-hv74@bug",
+      "referenceId": "r10",
+      "path": "backend/open_webui/utils/access_control/folders.py",
+      "side": "right",
+      "start_line": 8,
+      "end_line": 9,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-8r35-5x5r-hv74@bug",
+      "referenceId": "r11",
+      "path": "backend/open_webui/utils/access_control/folders.py",
+      "side": "right",
+      "start_line": 11,
+      "end_line": 23,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-fhr3-xh3q-69w6@bug",
+      "referenceId": "r0",
+      "path": "src/uu/tr/src/operation.rs",
+      "side": "right",
+      "start_line": 188,
+      "end_line": 189,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-fhr3-xh3q-69w6@bug",
+      "referenceId": "r1",
+      "path": "src/uu/tr/src/operation.rs",
+      "side": "right",
+      "start_line": 199,
+      "end_line": 199,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-v33r-r6h2-8wr7@bug",
+      "referenceId": "r0",
+      "path": "src/API/InvoiceController.php",
+      "side": "right",
+      "start_line": 20,
+      "end_line": 21,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-v33r-r6h2-8wr7@bug",
+      "referenceId": "r1",
+      "path": "src/API/InvoiceController.php",
+      "side": "right",
+      "start_line": 78,
+      "end_line": 79,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-v33r-r6h2-8wr7@bug",
+      "referenceId": "r2",
+      "path": "src/API/InvoiceController.php",
+      "side": "right",
+      "start_line": 92,
+      "end_line": 93,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-g962-2j28-3cg9@bug",
+      "referenceId": "r0",
+      "path": "service/internal/auth/otjwt/jwt.go",
+      "side": "right",
+      "start_line": 35,
+      "end_line": 36,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-g962-2j28-3cg9@bug",
+      "referenceId": "r1",
+      "path": "service/internal/auth/otjwt/jwt.go",
+      "side": "right",
+      "start_line": 59,
+      "end_line": 59,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-g962-2j28-3cg9@bug",
+      "referenceId": "r2",
+      "path": "service/internal/auth/otjwt/jwt.go",
+      "side": "right",
+      "start_line": 151,
+      "end_line": 151,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-g962-2j28-3cg9@bug",
+      "referenceId": "r3",
+      "path": "service/internal/auth/otjwt/jwt.go",
+      "side": "right",
+      "start_line": 157,
+      "end_line": 157,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-g962-2j28-3cg9@bug",
+      "referenceId": "r4",
+      "path": "service/internal/auth/otjwt/jwt.go",
+      "side": "right",
+      "start_line": 162,
+      "end_line": 162,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-g962-2j28-3cg9@bug",
+      "referenceId": "r5",
+      "path": "service/internal/auth/otjwt/jwt.go",
+      "side": "right",
+      "start_line": 168,
+      "end_line": 168,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-q5pp-gvjg-h7v4@bug",
+      "referenceId": "r0",
+      "path": "src/apm_cli/integration/agent_integrator.py",
+      "side": "right",
+      "start_line": 31,
+      "end_line": 31,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-q5pp-gvjg-h7v4@bug",
+      "referenceId": "r1",
+      "path": "src/apm_cli/integration/agent_integrator.py",
+      "side": "right",
+      "start_line": 40,
+      "end_line": 49,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-q5pp-gvjg-h7v4@bug",
+      "referenceId": "r2",
+      "path": "src/apm_cli/integration/agent_integrator.py",
+      "side": "right",
+      "start_line": 52,
+      "end_line": 59,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-q5pp-gvjg-h7v4@bug",
+      "referenceId": "r3",
+      "path": "src/apm_cli/integration/agent_integrator.py",
+      "side": "right",
+      "start_line": 62,
+      "end_line": 64,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-q5pp-gvjg-h7v4@bug",
+      "referenceId": "r4",
+      "path": "src/apm_cli/integration/agent_integrator.py",
+      "side": "right",
+      "start_line": 229,
+      "end_line": 230,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-q5pp-gvjg-h7v4@bug",
+      "referenceId": "r5",
+      "path": "src/apm_cli/integration/agent_integrator.py",
+      "side": "right",
+      "start_line": 250,
+      "end_line": 251,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-q5pp-gvjg-h7v4@bug",
+      "referenceId": "r6",
+      "path": "src/apm_cli/integration/agent_integrator.py",
+      "side": "right",
+      "start_line": 297,
+      "end_line": 298,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-q5pp-gvjg-h7v4@bug",
+      "referenceId": "r7",
+      "path": "src/apm_cli/integration/prompt_integrator.py",
+      "side": "right",
+      "start_line": 31,
+      "end_line": 42,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-q5pp-gvjg-h7v4@bug",
+      "referenceId": "r8",
+      "path": "src/apm_cli/integration/prompt_integrator.py",
+      "side": "right",
+      "start_line": 53,
+      "end_line": 54,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-8j3x-m868-cpw8@bug",
+      "referenceId": "r0",
+      "path": "src/zipstreamimpl.h",
+      "side": "right",
+      "start_line": 361,
+      "end_line": 363,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "CVE-2026-39199@bug",
+      "referenceId": "r0",
+      "path": "memmap.cpp",
+      "side": "right",
+      "start_line": 3647,
+      "end_line": 3647,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-7gmj-h9xc-mcxc@bug",
+      "referenceId": "r0",
+      "path": "lib/mail-parser.js",
+      "side": "right",
+      "start_line": 1132,
+      "end_line": 1132,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "CVE-2026-35492@bug",
+      "referenceId": "r0",
+      "path": "kedro-datasets/kedro_datasets/__init__.py",
+      "side": "right",
+      "start_line": 4,
+      "end_line": 4,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-j9jx-hp4c-ghhh@bug",
+      "referenceId": "r0",
+      "path": "http/data.go",
+      "side": "right",
+      "start_line": 5,
+      "end_line": 6,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-j9jx-hp4c-ghhh@bug",
+      "referenceId": "r1",
+      "path": "http/data.go",
+      "side": "right",
+      "start_line": 25,
+      "end_line": 26,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-j9jx-hp4c-ghhh@bug",
+      "referenceId": "r2",
+      "path": "http/data.go",
+      "side": "right",
+      "start_line": 29,
+      "end_line": 30,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-j9jx-hp4c-ghhh@bug",
+      "referenceId": "r3",
+      "path": "http/public.go",
+      "side": "right",
+      "start_line": 69,
+      "end_line": 70,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-ffp7-56pq-64mr@bug",
+      "referenceId": "r0",
+      "path": "src/ImageSharp/ColorProfiles/Icc/Calculators/ClutCalculator.cs",
+      "side": "right",
+      "start_line": 44,
+      "end_line": 45,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-ffp7-56pq-64mr@bug",
+      "referenceId": "r1",
+      "path": "src/ImageSharp/ColorProfiles/Icc/Calculators/LutEntryCalculator.cs",
+      "side": "right",
+      "start_line": 61,
+      "end_line": 62,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-ffp7-56pq-64mr@bug",
+      "referenceId": "r2",
+      "path": "src/ImageSharp/ColorProfiles/Icc/Calculators/TrcCalculator.cs",
+      "side": "right",
+      "start_line": 17,
+      "end_line": 18,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-xr49-f4rh-qcjf@bug",
+      "referenceId": "r0",
+      "path": "objects/plugins.json.php",
+      "side": "right",
+      "start_line": 12,
+      "end_line": 13,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-9m4w-fmjw-fvjq@bug",
+      "referenceId": "r0",
+      "path": "ghost/core/core/server/data/importer/handlers/image.js",
+      "side": "right",
+      "start_line": 15,
+      "end_line": 15,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-9m4w-fmjw-fvjq@bug",
+      "referenceId": "r1",
+      "path": "ghost/core/core/server/data/importer/handlers/image.js",
+      "side": "right",
+      "start_line": 18,
+      "end_line": 18,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9m4w-fmjw-fvjq@bug",
+      "referenceId": "r2",
+      "path": "ghost/core/core/server/data/importer/handlers/importer-content-file-handler.js",
+      "side": "right",
+      "start_line": 39,
+      "end_line": 39,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9m4w-fmjw-fvjq@bug",
+      "referenceId": "r3",
+      "path": "ghost/core/core/server/data/importer/handlers/importer-content-file-handler.js",
+      "side": "right",
+      "start_line": 44,
+      "end_line": 44,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9m4w-fmjw-fvjq@bug",
+      "referenceId": "r4",
+      "path": "ghost/core/core/server/data/importer/handlers/markdown.js",
+      "side": "right",
+      "start_line": 83,
+      "end_line": 83,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9m4w-fmjw-fvjq@bug",
+      "referenceId": "r5",
+      "path": "ghost/core/core/server/data/importer/handlers/revue.js",
+      "side": "right",
+      "start_line": 20,
+      "end_line": 20,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9m4w-fmjw-fvjq@bug",
+      "referenceId": "r6",
+      "path": "ghost/core/core/server/services/media-inliner/external-media-inliner.js",
+      "side": "right",
+      "start_line": 7,
+      "end_line": 8,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9m4w-fmjw-fvjq@bug",
+      "referenceId": "r7",
+      "path": "ghost/core/core/server/services/media-inliner/external-media-inliner.js",
+      "side": "right",
+      "start_line": 270,
+      "end_line": 270,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9m4w-fmjw-fvjq@bug",
+      "referenceId": "r8",
+      "path": "ghost/core/core/server/services/media-inliner/external-media-inliner.js",
+      "side": "right",
+      "start_line": 275,
+      "end_line": 275,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9m4w-fmjw-fvjq@bug",
+      "referenceId": "r9",
+      "path": "ghost/core/core/server/services/media-inliner/external-media-inliner.js",
+      "side": "right",
+      "start_line": 278,
+      "end_line": 278,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9m4w-fmjw-fvjq@bug",
+      "referenceId": "r10",
+      "path": "ghost/core/core/server/services/media-inliner/external-media-inliner.js",
+      "side": "right",
+      "start_line": 293,
+      "end_line": 294,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9m4w-fmjw-fvjq@bug",
+      "referenceId": "r11",
+      "path": "ghost/core/core/server/services/media-inliner/external-media-inliner.js",
+      "side": "right",
+      "start_line": 296,
+      "end_line": 296,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9m4w-fmjw-fvjq@bug",
+      "referenceId": "r12",
+      "path": "ghost/core/core/server/services/media-inliner/external-media-inliner.js",
+      "side": "right",
+      "start_line": 298,
+      "end_line": 298,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9m4w-fmjw-fvjq@bug",
+      "referenceId": "r13",
+      "path": "ghost/core/core/server/services/media-inliner/external-media-inliner.js",
+      "side": "right",
+      "start_line": 389,
+      "end_line": 390,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9m4w-fmjw-fvjq@bug",
+      "referenceId": "r14",
+      "path": "ghost/core/core/server/services/media-inliner/external-media-inliner.js",
+      "side": "right",
+      "start_line": 398,
+      "end_line": 398,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9m4w-fmjw-fvjq@bug",
+      "referenceId": "r15",
+      "path": "ghost/core/core/server/services/media-inliner/external-media-inliner.js",
+      "side": "right",
+      "start_line": 407,
+      "end_line": 407,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-82037@bug",
+      "referenceId": "r0",
+      "path": "bl-kernel/ajax/logo-remove.php",
+      "side": "right",
+      "start_line": 10,
+      "end_line": 11,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "CVE-2026-82037@bug",
+      "referenceId": "r1",
+      "path": "bl-kernel/ajax/logo-upload.php",
+      "side": "right",
+      "start_line": 12,
+      "end_line": 13,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-82037@bug",
+      "referenceId": "r2",
+      "path": "bl-kernel/ajax/logo-upload.php",
+      "side": "right",
+      "start_line": 45,
+      "end_line": 46,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-jm78-9fvv-mhgr@bug",
+      "referenceId": "r0",
+      "path": "git/config.py",
+      "side": "right",
+      "start_line": 77,
+      "end_line": 78,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-jm78-9fvv-mhgr@bug",
+      "referenceId": "r1",
+      "path": "git/config.py",
+      "side": "right",
+      "start_line": 902,
+      "end_line": 903,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-wr4h-v87w-p3r7@bug",
+      "referenceId": "r0",
+      "path": "src/utils/internal/path.ts",
+      "side": "right",
+      "start_line": 49,
+      "end_line": 50,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-wr4h-v87w-p3r7@bug",
+      "referenceId": "r1",
+      "path": "src/utils/static.ts",
+      "side": "right",
+      "start_line": 3,
+      "end_line": 3,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-wr4h-v87w-p3r7@bug",
+      "referenceId": "r2",
+      "path": "src/utils/static.ts",
+      "side": "right",
+      "start_line": 86,
+      "end_line": 86,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-8hm4-r66f-29wr@bug",
+      "referenceId": "r0",
+      "path": "application/controllers/Google.php",
+      "side": "right",
+      "start_line": 521,
+      "end_line": 521,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-8hm4-r66f-29wr@bug",
+      "referenceId": "r1",
+      "path": "application/controllers/Google.php",
+      "side": "right",
+      "start_line": 523,
+      "end_line": 523,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-8hm4-r66f-29wr@bug",
+      "referenceId": "r2",
+      "path": "application/controllers/Google.php",
+      "side": "right",
+      "start_line": 526,
+      "end_line": 527,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-3gmf-p6r4-q8m6@bug",
+      "referenceId": "r0",
+      "path": "wicket-core/src/main/java/org/apache/wicket/markup/html/form/upload/resource/FolderUploadsFileManager.java",
+      "side": "right",
+      "start_line": 20,
+      "end_line": 21,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-3gmf-p6r4-q8m6@bug",
+      "referenceId": "r1",
+      "path": "wicket-core/src/main/java/org/apache/wicket/markup/html/form/upload/resource/FolderUploadsFileManager.java",
+      "side": "right",
+      "start_line": 21,
+      "end_line": 22,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-3gmf-p6r4-q8m6@bug",
+      "referenceId": "r2",
+      "path": "wicket-core/src/main/java/org/apache/wicket/markup/html/form/upload/resource/FolderUploadsFileManager.java",
+      "side": "right",
+      "start_line": 62,
+      "end_line": 63,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-3gmf-p6r4-q8m6@bug",
+      "referenceId": "r3",
+      "path": "wicket-core/src/main/java/org/apache/wicket/markup/html/form/upload/resource/FolderUploadsFileManager.java",
+      "side": "right",
+      "start_line": 66,
+      "end_line": 67,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-3gmf-p6r4-q8m6@bug",
+      "referenceId": "r4",
+      "path": "wicket-core/src/main/java/org/apache/wicket/markup/html/form/upload/resource/FolderUploadsFileManager.java",
+      "side": "right",
+      "start_line": 70,
+      "end_line": 70,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-3gmf-p6r4-q8m6@bug",
+      "referenceId": "r5",
+      "path": "wicket-core/src/main/java/org/apache/wicket/markup/html/form/upload/resource/FolderUploadsFileManager.java",
+      "side": "right",
+      "start_line": 81,
+      "end_line": 81,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6p96-cfg5-4vhp@bug",
+      "referenceId": "r0",
+      "path": "app/Http/Requests/Subsonic/CreateInternetRadioStationRequest.php",
+      "side": "right",
+      "start_line": 5,
+      "end_line": 6,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-6p96-cfg5-4vhp@bug",
+      "referenceId": "r1",
+      "path": "app/Http/Requests/Subsonic/CreateInternetRadioStationRequest.php",
+      "side": "right",
+      "start_line": 18,
+      "end_line": 18,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6p96-cfg5-4vhp@bug",
+      "referenceId": "r2",
+      "path": "app/Http/Requests/Subsonic/CreatePodcastChannelRequest.php",
+      "side": "right",
+      "start_line": 5,
+      "end_line": 6,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6p96-cfg5-4vhp@bug",
+      "referenceId": "r3",
+      "path": "app/Http/Requests/Subsonic/CreatePodcastChannelRequest.php",
+      "side": "right",
+      "start_line": 16,
+      "end_line": 16,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6p96-cfg5-4vhp@bug",
+      "referenceId": "r4",
+      "path": "app/Http/Requests/Subsonic/UpdateInternetRadioStationRequest.php",
+      "side": "right",
+      "start_line": 5,
+      "end_line": 6,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6p96-cfg5-4vhp@bug",
+      "referenceId": "r5",
+      "path": "app/Http/Requests/Subsonic/UpdateInternetRadioStationRequest.php",
+      "side": "right",
+      "start_line": 20,
+      "end_line": 20,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6p96-cfg5-4vhp@bug",
+      "referenceId": "r6",
+      "path": "app/Services/Podcast/PodcastService.php",
+      "side": "right",
+      "start_line": 6,
+      "end_line": 7,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6p96-cfg5-4vhp@bug",
+      "referenceId": "r7",
+      "path": "app/Services/Podcast/PodcastService.php",
+      "side": "right",
+      "start_line": 85,
+      "end_line": 85,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6p96-cfg5-4vhp@bug",
+      "referenceId": "r8",
+      "path": "app/Services/Podcast/PodcastService.php",
+      "side": "right",
+      "start_line": 293,
+      "end_line": 294,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6p96-cfg5-4vhp@bug",
+      "referenceId": "r9",
+      "path": "app/Services/Radio/RadioStreamProxy.php",
+      "side": "right",
+      "start_line": 4,
+      "end_line": 5,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6p96-cfg5-4vhp@bug",
+      "referenceId": "r10",
+      "path": "app/Services/Radio/RadioStreamProxy.php",
+      "side": "right",
+      "start_line": 8,
+      "end_line": 9,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6p96-cfg5-4vhp@bug",
+      "referenceId": "r11",
+      "path": "app/Services/Radio/RadioStreamProxy.php",
+      "side": "right",
+      "start_line": 16,
+      "end_line": 17,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-m2cq-xjgm-f668@bug",
+      "referenceId": "r0",
+      "path": "packages/sync-server/src/app-pluggyai/app-pluggyai.js",
+      "side": "right",
+      "start_line": 5,
+      "end_line": 5,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-m2cq-xjgm-f668@bug",
+      "referenceId": "r1",
+      "path": "packages/sync-server/src/app-pluggyai/app-pluggyai.js",
+      "side": "right",
+      "start_line": 10,
+      "end_line": 11,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-m2cq-xjgm-f668@bug",
+      "referenceId": "r2",
+      "path": "packages/sync-server/src/app-pluggyai/app-pluggyai.js",
+      "side": "right",
+      "start_line": 12,
+      "end_line": 12,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-m2cq-xjgm-f668@bug",
+      "referenceId": "r3",
+      "path": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+      "side": "right",
+      "start_line": 7,
+      "end_line": 7,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-m2cq-xjgm-f668@bug",
+      "referenceId": "r4",
+      "path": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+      "side": "right",
+      "start_line": 10,
+      "end_line": 11,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-m2cq-xjgm-f668@bug",
+      "referenceId": "r5",
+      "path": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+      "side": "right",
+      "start_line": 12,
+      "end_line": 12,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-mh32-jxcr-mh9f@bug",
+      "referenceId": "r0",
+      "path": "packages/astro/src/runtime/server/jsx.ts",
+      "side": "right",
+      "start_line": 10,
+      "end_line": 11,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-mh32-jxcr-mh9f@bug",
+      "referenceId": "r1",
+      "path": "packages/astro/src/runtime/server/jsx.ts",
+      "side": "right",
+      "start_line": 193,
+      "end_line": 193,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-mh32-jxcr-mh9f@bug",
+      "referenceId": "r2",
+      "path": "packages/astro/src/runtime/server/jsx.ts",
+      "side": "right",
+      "start_line": 195,
+      "end_line": 196,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-mh32-jxcr-mh9f@bug",
+      "referenceId": "r3",
+      "path": "packages/astro/src/runtime/server/render/component.ts",
+      "side": "right",
+      "start_line": 31,
+      "end_line": 31,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-mh32-jxcr-mh9f@bug",
+      "referenceId": "r4",
+      "path": "packages/astro/src/runtime/server/render/component.ts",
+      "side": "right",
+      "start_line": 290,
+      "end_line": 290,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-mh32-jxcr-mh9f@bug",
+      "referenceId": "r5",
+      "path": "packages/astro/src/runtime/server/render/component.ts",
+      "side": "right",
+      "start_line": 414,
+      "end_line": 419,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-mh32-jxcr-mh9f@bug",
+      "referenceId": "r6",
+      "path": "packages/astro/src/runtime/server/render/streaming.ts",
+      "side": "right",
+      "start_line": 17,
+      "end_line": 18,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-mh32-jxcr-mh9f@bug",
+      "referenceId": "r7",
+      "path": "packages/astro/src/runtime/server/render/streaming.ts",
+      "side": "right",
+      "start_line": 173,
+      "end_line": 174,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-mh32-jxcr-mh9f@bug",
+      "referenceId": "r8",
+      "path": "packages/astro/src/runtime/server/render/streaming.ts",
+      "side": "right",
+      "start_line": 188,
+      "end_line": 188,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-mh32-jxcr-mh9f@bug",
+      "referenceId": "r9",
+      "path": "packages/astro/src/runtime/server/render/streaming.ts",
+      "side": "right",
+      "start_line": 193,
+      "end_line": 193,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-mh32-jxcr-mh9f@bug",
+      "referenceId": "r10",
+      "path": "packages/astro/src/runtime/server/render/streaming.ts",
+      "side": "right",
+      "start_line": 196,
+      "end_line": 196,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-mh32-jxcr-mh9f@bug",
+      "referenceId": "r11",
+      "path": "packages/astro/src/runtime/server/render/streaming.ts",
+      "side": "right",
+      "start_line": 202,
+      "end_line": 202,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-mh32-jxcr-mh9f@bug",
+      "referenceId": "r12",
+      "path": "packages/astro/src/runtime/server/render/streaming.ts",
+      "side": "right",
+      "start_line": 207,
+      "end_line": 207,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-mh32-jxcr-mh9f@bug",
+      "referenceId": "r13",
+      "path": "packages/astro/src/runtime/server/render/streaming.ts",
+      "side": "right",
+      "start_line": 210,
+      "end_line": 211,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-mh32-jxcr-mh9f@bug",
+      "referenceId": "r14",
+      "path": "packages/astro/src/runtime/server/render/streaming.ts",
+      "side": "right",
+      "start_line": 220,
+      "end_line": 220,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-mh32-jxcr-mh9f@bug",
+      "referenceId": "r15",
+      "path": "packages/astro/src/runtime/server/render/util.ts",
+      "side": "right",
+      "start_line": 19,
+      "end_line": 20,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-2352@bug",
+      "referenceId": "r0",
+      "path": "classes/autoptimizeImages.php",
+      "side": "right",
+      "start_line": 804,
+      "end_line": 804,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "CVE-2026-2352@bug",
+      "referenceId": "r1",
+      "path": "classes/autoptimizeImages.php",
+      "side": "right",
+      "start_line": 938,
+      "end_line": 938,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-2352@bug",
+      "referenceId": "r2",
+      "path": "classes/autoptimizeImages.php",
+      "side": "right",
+      "start_line": 1059,
+      "end_line": 1059,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-2352@bug",
+      "referenceId": "r3",
+      "path": "classes/autoptimizeImages.php",
+      "side": "right",
+      "start_line": 1073,
+      "end_line": 1073,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-2352@bug",
+      "referenceId": "r4",
+      "path": "classes/autoptimizeImages.php",
+      "side": "right",
+      "start_line": 1075,
+      "end_line": 1078,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-2352@bug",
+      "referenceId": "r5",
+      "path": "classes/autoptimizeMetabox.php",
+      "side": "right",
+      "start_line": 276,
+      "end_line": 276,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-44f4-gvwj-6qg3@bug",
+      "referenceId": "r0",
+      "path": "vector-stores/spring-ai-redis-store/src/main/java/org/springframework/ai/vectorstore/redis/RedisFilterExpressionConverter.java",
+      "side": "right",
+      "start_line": 24,
+      "end_line": 25,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-44f4-gvwj-6qg3@bug",
+      "referenceId": "r1",
+      "path": "vector-stores/spring-ai-redis-store/src/main/java/org/springframework/ai/vectorstore/redis/RedisFilterExpressionConverter.java",
+      "side": "right",
+      "start_line": 120,
+      "end_line": 120,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-44f4-gvwj-6qg3@bug",
+      "referenceId": "r2",
+      "path": "vector-stores/spring-ai-redis-store/src/main/java/org/springframework/ai/vectorstore/redis/RedisFilterExpressionConverter.java",
+      "side": "right",
+      "start_line": 125,
+      "end_line": 125,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-44f4-gvwj-6qg3@bug",
+      "referenceId": "r3",
+      "path": "vector-stores/spring-ai-redis-store/src/main/java/org/springframework/ai/vectorstore/redis/RedisFilterExpressionConverter.java",
+      "side": "right",
+      "start_line": 134,
+      "end_line": 134,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-44f4-gvwj-6qg3@bug",
+      "referenceId": "r4",
+      "path": "vector-stores/spring-ai-redis-store/src/main/java/org/springframework/ai/vectorstore/redis/RedisFilterExpressionConverter.java",
+      "side": "right",
+      "start_line": 137,
+      "end_line": 137,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-44f4-gvwj-6qg3@bug",
+      "referenceId": "r5",
+      "path": "vector-stores/spring-ai-redis-store/src/main/java/org/springframework/ai/vectorstore/redis/RedisFilterExpressionConverter.java",
+      "side": "right",
+      "start_line": 139,
+      "end_line": 139,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2026-19773@bug",
+      "referenceId": "r0",
+      "path": "lib/roles/h2/hpack.c",
+      "side": "right",
+      "start_line": 276,
+      "end_line": 277,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-464h-4j8h-q5mf@bug",
+      "referenceId": "r0",
+      "path": "src/HtmlSanitizer/HtmlSanitizer.cs",
+      "side": "right",
+      "start_line": 820,
+      "end_line": 820,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-464h-4j8h-q5mf@bug",
+      "referenceId": "r1",
+      "path": "src/HtmlSanitizer/HtmlSanitizer.cs",
+      "side": "right",
+      "start_line": 822,
+      "end_line": 822,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-464h-4j8h-q5mf@bug",
+      "referenceId": "r2",
+      "path": "src/HtmlSanitizer/HtmlSanitizer.cs",
+      "side": "right",
+      "start_line": 825,
+      "end_line": 825,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-464h-4j8h-q5mf@bug",
+      "referenceId": "r3",
+      "path": "src/HtmlSanitizer/HtmlSanitizer.cs",
+      "side": "right",
+      "start_line": 827,
+      "end_line": 827,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-464h-4j8h-q5mf@bug",
+      "referenceId": "r4",
+      "path": "src/HtmlSanitizer/HtmlSanitizer.cs",
+      "side": "right",
+      "start_line": 828,
+      "end_line": 829,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-464h-4j8h-q5mf@bug",
+      "referenceId": "r5",
+      "path": "src/HtmlSanitizer/HtmlSanitizer.cs",
+      "side": "right",
+      "start_line": 944,
+      "end_line": 959,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2025-60492@bug",
+      "referenceId": "r0",
+      "path": "include/gpac/internal/bifs_dev.h",
+      "side": "right",
+      "start_line": 5,
+      "end_line": 5,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "CVE-2025-60492@bug",
+      "referenceId": "r1",
+      "path": "include/gpac/internal/bifs_dev.h",
+      "side": "right",
+      "start_line": 132,
+      "end_line": 133,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2025-60492@bug",
+      "referenceId": "r2",
+      "path": "src/bifs/field_decode.c",
+      "side": "right",
+      "start_line": 5,
+      "end_line": 5,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2025-60492@bug",
+      "referenceId": "r3",
+      "path": "src/bifs/field_decode.c",
+      "side": "right",
+      "start_line": 930,
+      "end_line": 930,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "CVE-2025-60492@bug",
+      "referenceId": "r4",
+      "path": "src/bifs/field_decode.c",
+      "side": "right",
+      "start_line": 934,
+      "end_line": 935,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-f27p-pw2p-9pr4@bug",
+      "referenceId": "r0",
+      "path": "pkg/models/project_duplicate.go",
+      "side": "right",
+      "start_line": 60,
+      "end_line": 60,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-f27p-pw2p-9pr4@bug",
+      "referenceId": "r1",
+      "path": "pkg/models/project_duplicate.go",
+      "side": "right",
+      "start_line": 62,
+      "end_line": 62,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-fjf4-6f34-w64q@bug",
+      "referenceId": "r0",
+      "path": "services/src/main/java/org/keycloak/protocol/docker/DockerEndpoint.java",
+      "side": "right",
+      "start_line": 7,
+      "end_line": 8,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-fjf4-6f34-w64q@bug",
+      "referenceId": "r1",
+      "path": "services/src/main/java/org/keycloak/protocol/docker/DockerEndpoint.java",
+      "side": "right",
+      "start_line": 42,
+      "end_line": 43,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-fjf4-6f34-w64q@bug",
+      "referenceId": "r2",
+      "path": "services/src/main/java/org/keycloak/protocol/docker/DockerEndpoint.java",
+      "side": "right",
+      "start_line": 57,
+      "end_line": 65,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-fjf4-6f34-w64q@bug",
+      "referenceId": "r3",
+      "path": "services/src/main/java/org/keycloak/protocol/docker/DockerEndpoint.java",
+      "side": "right",
+      "start_line": 69,
+      "end_line": 70,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-fjf4-6f34-w64q@bug",
+      "referenceId": "r4",
+      "path": "services/src/main/java/org/keycloak/protocol/docker/DockerEndpoint.java",
+      "side": "right",
+      "start_line": 96,
+      "end_line": 97,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-mcv8-8m8x-48pg@bug",
+      "referenceId": "r0",
+      "path": "markup/goldmark/render_hooks.go",
+      "side": "right",
+      "start_line": 233,
+      "end_line": 234,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-mcv8-8m8x-48pg@bug",
+      "referenceId": "r1",
+      "path": "markup/goldmark/render_hooks.go",
+      "side": "right",
+      "start_line": 378,
+      "end_line": 379,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-mcv8-8m8x-48pg@bug",
+      "referenceId": "r2",
+      "path": "markup/goldmark/render_hooks.go",
+      "side": "right",
+      "start_line": 448,
+      "end_line": 448,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-mcv8-8m8x-48pg@bug",
+      "referenceId": "r3",
+      "path": "markup/goldmark/render_hooks.go",
+      "side": "right",
+      "start_line": 453,
+      "end_line": 453,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-48m6-486p-9j8p@bug",
+      "referenceId": "r0",
+      "path": "consensus/src/messages/handlers.rs",
+      "side": "right",
+      "start_line": 60,
+      "end_line": 62,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-48m6-486p-9j8p@bug",
+      "referenceId": "r1",
+      "path": "consensus/src/messages/handlers.rs",
+      "side": "right",
+      "start_line": 78,
+      "end_line": 78,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-298f-872v-2rcx@bug",
+      "referenceId": "r0",
+      "path": "cmd/oras/root/discover.go",
+      "side": "right",
+      "start_line": 22,
+      "end_line": 23,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-298f-872v-2rcx@bug",
+      "referenceId": "r1",
+      "path": "cmd/oras/root/discover.go",
+      "side": "right",
+      "start_line": 156,
+      "end_line": 156,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-298f-872v-2rcx@bug",
+      "referenceId": "r2",
+      "path": "cmd/oras/root/discover.go",
+      "side": "right",
+      "start_line": 162,
+      "end_line": 162,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-298f-872v-2rcx@bug",
+      "referenceId": "r3",
+      "path": "cmd/oras/root/discover.go",
+      "side": "right",
+      "start_line": 183,
+      "end_line": 183,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-298f-872v-2rcx@bug",
+      "referenceId": "r4",
+      "path": "internal/graph/graph.go",
+      "side": "right",
+      "start_line": 22,
+      "end_line": 23,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-298f-872v-2rcx@bug",
+      "referenceId": "r5",
+      "path": "internal/graph/graph.go",
+      "side": "right",
+      "start_line": 147,
+      "end_line": 148,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-298f-872v-2rcx@bug",
+      "referenceId": "r6",
+      "path": "internal/graph/graph.go",
+      "side": "right",
+      "start_line": 153,
+      "end_line": 154,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r0",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/Parser.java",
+      "side": "right",
+      "start_line": 29,
+      "end_line": 30,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r1",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/Parser.java",
+      "side": "right",
+      "start_line": 38,
+      "end_line": 39,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r2",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/Parser.java",
+      "side": "right",
+      "start_line": 40,
+      "end_line": 40,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r3",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/Parser.java",
+      "side": "right",
+      "start_line": 41,
+      "end_line": 42,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r4",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/Parser.java",
+      "side": "right",
+      "start_line": 45,
+      "end_line": 45,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r5",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/Parser.java",
+      "side": "right",
+      "start_line": 46,
+      "end_line": 47,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r6",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/Parser.java",
+      "side": "right",
+      "start_line": 125,
+      "end_line": 126,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r7",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/Parser.java",
+      "side": "right",
+      "start_line": 128,
+      "end_line": 128,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r8",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/Parser.java",
+      "side": "right",
+      "start_line": 132,
+      "end_line": 133,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r9",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/Parser.java",
+      "side": "right",
+      "start_line": 140,
+      "end_line": 141,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r10",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+      "side": "right",
+      "start_line": 21,
+      "end_line": 22,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r11",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+      "side": "right",
+      "start_line": 28,
+      "end_line": 29,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r12",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+      "side": "right",
+      "start_line": 32,
+      "end_line": 33,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r13",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+      "side": "right",
+      "start_line": 63,
+      "end_line": 64,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r14",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+      "side": "right",
+      "start_line": 69,
+      "end_line": 69,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r15",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+      "side": "right",
+      "start_line": 71,
+      "end_line": 72,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r16",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+      "side": "right",
+      "start_line": 74,
+      "end_line": 75,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r17",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+      "side": "right",
+      "start_line": 89,
+      "end_line": 90,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r18",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+      "side": "right",
+      "start_line": 110,
+      "end_line": 111,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r19",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+      "side": "right",
+      "start_line": 117,
+      "end_line": 118,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r20",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+      "side": "right",
+      "start_line": 119,
+      "end_line": 119,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r21",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+      "side": "right",
+      "start_line": 120,
+      "end_line": 121,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r22",
+      "path": "api/all/src/main/java/io/opentelemetry/api/baggage/propagation/W3CBaggagePropagator.java",
+      "side": "right",
+      "start_line": 129,
+      "end_line": 130,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r23",
+      "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+      "side": "right",
+      "start_line": 74,
+      "end_line": 75,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r24",
+      "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+      "side": "right",
+      "start_line": 128,
+      "end_line": 129,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r25",
+      "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+      "side": "right",
+      "start_line": 130,
+      "end_line": 130,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r26",
+      "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+      "side": "right",
+      "start_line": 230,
+      "end_line": 231,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r27",
+      "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+      "side": "right",
+      "start_line": 234,
+      "end_line": 235,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r28",
+      "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+      "side": "right",
+      "start_line": 239,
+      "end_line": 243,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r29",
+      "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+      "side": "right",
+      "start_line": 246,
+      "end_line": 246,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r30",
+      "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+      "side": "right",
+      "start_line": 254,
+      "end_line": 254,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r31",
+      "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+      "side": "right",
+      "start_line": 261,
+      "end_line": 261,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r32",
+      "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+      "side": "right",
+      "start_line": 262,
+      "end_line": 263,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r33",
+      "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+      "side": "right",
+      "start_line": 264,
+      "end_line": 265,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r34",
+      "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+      "side": "right",
+      "start_line": 265,
+      "end_line": 266,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r35",
+      "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/JaegerPropagator.java",
+      "side": "right",
+      "start_line": 270,
+      "end_line": 270,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r36",
+      "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/OtTracePropagator.java",
+      "side": "right",
+      "start_line": 52,
+      "end_line": 53,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r37",
+      "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/OtTracePropagator.java",
+      "side": "right",
+      "start_line": 87,
+      "end_line": 88,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r38",
+      "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/OtTracePropagator.java",
+      "side": "right",
+      "start_line": 89,
+      "end_line": 90,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r39",
+      "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/OtTracePropagator.java",
+      "side": "right",
+      "start_line": 124,
+      "end_line": 125,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r40",
+      "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/OtTracePropagator.java",
+      "side": "right",
+      "start_line": 125,
+      "end_line": 126,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r41",
+      "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/OtTracePropagator.java",
+      "side": "right",
+      "start_line": 135,
+      "end_line": 136,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "referenceId": "r42",
+      "path": "extensions/trace-propagators/src/main/java/io/opentelemetry/extension/trace/propagation/OtTracePropagator.java",
+      "side": "right",
+      "start_line": 136,
+      "end_line": 137,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-62f5-cp2p-vq95@bug",
+      "referenceId": "r0",
+      "path": "crates/tui/src/main.rs",
+      "side": "right",
+      "start_line": 5386,
+      "end_line": 5386,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-62f5-cp2p-vq95@bug",
+      "referenceId": "r1",
+      "path": "crates/tui/src/main.rs",
+      "side": "right",
+      "start_line": 5389,
+      "end_line": 5400,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-62f5-cp2p-vq95@bug",
+      "referenceId": "r2",
+      "path": "crates/tui/src/main.rs",
+      "side": "right",
+      "start_line": 7595,
+      "end_line": 7595,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-62f5-cp2p-vq95@bug",
+      "referenceId": "r3",
+      "path": "crates/tui/src/main.rs",
+      "side": "right",
+      "start_line": 7607,
+      "end_line": 7608,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-62f5-cp2p-vq95@bug",
+      "referenceId": "r4",
+      "path": "crates/tui/src/main.rs",
+      "side": "right",
+      "start_line": 7809,
+      "end_line": 7809,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-62f5-cp2p-vq95@bug",
+      "referenceId": "r5",
+      "path": "crates/tui/src/main.rs",
+      "side": "right",
+      "start_line": 7815,
+      "end_line": 7816,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-62f5-cp2p-vq95@bug",
+      "referenceId": "r6",
+      "path": "crates/tui/src/main.rs",
+      "side": "right",
+      "start_line": 7818,
+      "end_line": 7818,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-62f5-cp2p-vq95@bug",
+      "referenceId": "r7",
+      "path": "crates/tui/src/main.rs",
+      "side": "right",
+      "start_line": 7824,
+      "end_line": 7825,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-62f5-cp2p-vq95@bug",
+      "referenceId": "r8",
+      "path": "crates/tui/src/main.rs",
+      "side": "right",
+      "start_line": 7830,
+      "end_line": 7830,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-62f5-cp2p-vq95@bug",
+      "referenceId": "r9",
+      "path": "crates/tui/src/main.rs",
+      "side": "right",
+      "start_line": 7835,
+      "end_line": 7836,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-62f5-cp2p-vq95@bug",
+      "referenceId": "r10",
+      "path": "crates/tui/src/main.rs",
+      "side": "right",
+      "start_line": 7837,
+      "end_line": 7840,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-62f5-cp2p-vq95@bug",
+      "referenceId": "r11",
+      "path": "crates/tui/src/main.rs",
+      "side": "right",
+      "start_line": 7844,
+      "end_line": 7845,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-62f5-cp2p-vq95@bug",
+      "referenceId": "r12",
+      "path": "crates/tui/src/main.rs",
+      "side": "right",
+      "start_line": 7848,
+      "end_line": 7849,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-62f5-cp2p-vq95@bug",
+      "referenceId": "r13",
+      "path": "crates/tui/src/main.rs",
+      "side": "right",
+      "start_line": 7875,
+      "end_line": 7875,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-62f5-cp2p-vq95@bug",
+      "referenceId": "r14",
+      "path": "crates/tui/src/main.rs",
+      "side": "right",
+      "start_line": 7885,
+      "end_line": 7886,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-2jc5-xhx8-qj6h@bug",
+      "referenceId": "r0",
+      "path": "lib/fluent/plugin/in_opentelemetry.rb",
+      "side": "right",
+      "start_line": 29,
+      "end_line": 30,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-2jc5-xhx8-qj6h@bug",
+      "referenceId": "r1",
+      "path": "lib/fluent/plugin/opentelemetry/http_input_handler.rb",
+      "side": "right",
+      "start_line": 27,
+      "end_line": 28,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-2jc5-xhx8-qj6h@bug",
+      "referenceId": "r2",
+      "path": "lib/fluent/plugin/opentelemetry/http_input_handler.rb",
+      "side": "right",
+      "start_line": 32,
+      "end_line": 33,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-2jc5-xhx8-qj6h@bug",
+      "referenceId": "r3",
+      "path": "lib/fluent/plugin/opentelemetry/http_input_handler.rb",
+      "side": "right",
+      "start_line": 57,
+      "end_line": 57,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-2jc5-xhx8-qj6h@bug",
+      "referenceId": "r4",
+      "path": "lib/fluent/plugin/opentelemetry/http_input_handler.rb",
+      "side": "right",
+      "start_line": 63,
+      "end_line": 63,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-2jc5-xhx8-qj6h@bug",
+      "referenceId": "r5",
+      "path": "lib/fluent/plugin/opentelemetry/http_input_handler.rb",
+      "side": "right",
+      "start_line": 85,
+      "end_line": 86,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-2jc5-xhx8-qj6h@bug",
+      "referenceId": "r6",
+      "path": "lib/fluent/plugin/opentelemetry/http_input_handler.rb",
+      "side": "right",
+      "start_line": 108,
+      "end_line": 109,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-429q-fhh4-r6hj@bug",
+      "referenceId": "r0",
+      "path": "lang/src/accounts/interface_account.rs",
+      "side": "right",
+      "start_line": 4,
+      "end_line": 4,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-429q-fhh4-r6hj@bug",
+      "referenceId": "r1",
+      "path": "lang/src/accounts/interface_account.rs",
+      "side": "right",
+      "start_line": 11,
+      "end_line": 11,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-429q-fhh4-r6hj@bug",
+      "referenceId": "r2",
+      "path": "lang/src/accounts/interface_account.rs",
+      "side": "right",
+      "start_line": 185,
+      "end_line": 210,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-429q-fhh4-r6hj@bug",
+      "referenceId": "r3",
+      "path": "lang/src/accounts/interface_account.rs",
+      "side": "right",
+      "start_line": 237,
+      "end_line": 241,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-429q-fhh4-r6hj@bug",
+      "referenceId": "r4",
+      "path": "lang/src/accounts/interface_account.rs",
+      "side": "right",
+      "start_line": 244,
+      "end_line": 251,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-429q-fhh4-r6hj@bug",
+      "referenceId": "r5",
+      "path": "lang/src/accounts/interface_account.rs",
+      "side": "right",
+      "start_line": 254,
+      "end_line": 258,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-429q-fhh4-r6hj@bug",
+      "referenceId": "r6",
+      "path": "lang/src/accounts/interface_account.rs",
+      "side": "right",
+      "start_line": 267,
+      "end_line": 268,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-2vh6-hw4j-32ww@bug",
+      "referenceId": "r0",
+      "path": "gix-packetline/src/async_io/read.rs",
+      "side": "right",
+      "start_line": 42,
+      "end_line": 42,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-2vh6-hw4j-32ww@bug",
+      "referenceId": "r1",
+      "path": "gix-packetline/src/blocking_io/read.rs",
+      "side": "right",
+      "start_line": 37,
+      "end_line": 37,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-2vh6-hw4j-32ww@bug",
+      "referenceId": "r2",
+      "path": "gix-packetline/src/lib.rs",
+      "side": "right",
+      "start_line": 167,
+      "end_line": 170,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-2vh6-hw4j-32ww@bug",
+      "referenceId": "r3",
+      "path": "gix-packetline/src/lib.rs",
+      "side": "right",
+      "start_line": 199,
+      "end_line": 199,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-cjcg-cxmh-9wcr@bug",
+      "referenceId": "r0",
+      "path": "protocol/src/http/pingora/handler/mod.rs",
+      "side": "right",
+      "start_line": 21,
+      "end_line": 21,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-cjcg-cxmh-9wcr@bug",
+      "referenceId": "r1",
+      "path": "protocol/src/http/pingora/handler/mod.rs",
+      "side": "right",
+      "start_line": 153,
+      "end_line": 154,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-cjcg-cxmh-9wcr@bug",
+      "referenceId": "r2",
+      "path": "protocol/src/http/pingora/handler/mod.rs",
+      "side": "right",
+      "start_line": 402,
+      "end_line": 403,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9wfm-jcj8-jfv9@bug",
+      "referenceId": "r0",
+      "path": "russh/src/keys/agent/server.rs",
+      "side": "right",
+      "start_line": 296,
+      "end_line": 296,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-9wfm-jcj8-jfv9@bug",
+      "referenceId": "r1",
+      "path": "russh/src/keys/agent/server.rs",
+      "side": "right",
+      "start_line": 421,
+      "end_line": 422,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6gw6-rv2g-25mg@bug",
+      "referenceId": "r0",
+      "path": "src/Kiota.Builder/Plugins/PluginsGenerationService.cs",
+      "side": "right",
+      "start_line": 615,
+      "end_line": 616,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-6gw6-rv2g-25mg@bug",
+      "referenceId": "r1",
+      "path": "src/Kiota.Builder/Plugins/PluginsGenerationService.cs",
+      "side": "right",
+      "start_line": 1249,
+      "end_line": 1249,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rgqc-3x5p-6gwg@bug",
+      "referenceId": "r0",
+      "path": "postgres-protocol/src/types/mod.rs",
+      "side": "right",
+      "start_line": 276,
+      "end_line": 276,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-rgqc-3x5p-6gwg@bug",
+      "referenceId": "r1",
+      "path": "postgres-protocol/src/types/mod.rs",
+      "side": "right",
+      "start_line": 284,
+      "end_line": 284,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-rgqc-3x5p-6gwg@bug",
+      "referenceId": "r2",
+      "path": "postgres-protocol/src/types/test.rs",
+      "side": "right",
+      "start_line": 73,
+      "end_line": 74,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-7683-3w9x-ch42@bug",
+      "referenceId": "r0",
+      "path": "lib/mcp/client/stdio.rb",
+      "side": "right",
+      "start_line": 21,
+      "end_line": 22,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-7683-3w9x-ch42@bug",
+      "referenceId": "r1",
+      "path": "lib/mcp/client/stdio.rb",
+      "side": "right",
+      "start_line": 24,
+      "end_line": 24,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-7683-3w9x-ch42@bug",
+      "referenceId": "r2",
+      "path": "lib/mcp/client/stdio.rb",
+      "side": "right",
+      "start_line": 28,
+      "end_line": 29,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-7683-3w9x-ch42@bug",
+      "referenceId": "r3",
+      "path": "lib/mcp/client/stdio.rb",
+      "side": "right",
+      "start_line": 242,
+      "end_line": 242,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-7683-3w9x-ch42@bug",
+      "referenceId": "r4",
+      "path": "lib/mcp/client/stdio.rb",
+      "side": "right",
+      "start_line": 280,
+      "end_line": 281,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-7683-3w9x-ch42@bug",
+      "referenceId": "r5",
+      "path": "lib/mcp/server/transports/stdio_transport.rb",
+      "side": "right",
+      "start_line": 12,
+      "end_line": 12,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-7683-3w9x-ch42@bug",
+      "referenceId": "r6",
+      "path": "lib/mcp/server/transports/stdio_transport.rb",
+      "side": "right",
+      "start_line": 15,
+      "end_line": 16,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-7683-3w9x-ch42@bug",
+      "referenceId": "r7",
+      "path": "lib/mcp/server/transports/stdio_transport.rb",
+      "side": "right",
+      "start_line": 23,
+      "end_line": 23,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-7683-3w9x-ch42@bug",
+      "referenceId": "r8",
+      "path": "lib/mcp/server/transports/stdio_transport.rb",
+      "side": "right",
+      "start_line": 76,
+      "end_line": 76,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-7683-3w9x-ch42@bug",
+      "referenceId": "r9",
+      "path": "lib/mcp/server/transports/stdio_transport.rb",
+      "side": "right",
+      "start_line": 97,
+      "end_line": 98,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9284-fjc3-fmmj@bug",
+      "referenceId": "r0",
+      "path": "profile2/api/src/main/java/org/sakaiproject/profile2/api/ProfileService.java",
+      "side": "right",
+      "start_line": 63,
+      "end_line": 64,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-9284-fjc3-fmmj@bug",
+      "referenceId": "r1",
+      "path": "profile2/impl/src/main/java/org/sakaiproject/profile2/impl/ProfileServiceImpl.java",
+      "side": "right",
+      "start_line": 369,
+      "end_line": 369,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9284-fjc3-fmmj@bug",
+      "referenceId": "r2",
+      "path": "profile2/impl/src/main/java/org/sakaiproject/profile2/impl/ProfileServiceImpl.java",
+      "side": "right",
+      "start_line": 371,
+      "end_line": 378,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9284-fjc3-fmmj@bug",
+      "referenceId": "r3",
+      "path": "profile2/impl/src/main/java/org/sakaiproject/profile2/impl/ProfileServiceImpl.java",
+      "side": "right",
+      "start_line": 462,
+      "end_line": 463,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9284-fjc3-fmmj@bug",
+      "referenceId": "r4",
+      "path": "profile2/impl/src/main/java/org/sakaiproject/profile2/impl/ProfileServiceImpl.java",
+      "side": "right",
+      "start_line": 876,
+      "end_line": 877,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9284-fjc3-fmmj@bug",
+      "referenceId": "r5",
+      "path": "profile2/impl/src/main/java/org/sakaiproject/profile2/impl/ProfileServiceImpl.java",
+      "side": "right",
+      "start_line": 911,
+      "end_line": 912,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9284-fjc3-fmmj@bug",
+      "referenceId": "r6",
+      "path": "profile2/impl/src/main/java/org/sakaiproject/profile2/impl/ProfileServiceImpl.java",
+      "side": "right",
+      "start_line": 913,
+      "end_line": 914,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9284-fjc3-fmmj@bug",
+      "referenceId": "r7",
+      "path": "profile2/impl/src/main/java/org/sakaiproject/profile2/impl/ProfileServiceImpl.java",
+      "side": "right",
+      "start_line": 921,
+      "end_line": 922,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9284-fjc3-fmmj@bug",
+      "referenceId": "r8",
+      "path": "webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java",
+      "side": "right",
+      "start_line": 52,
+      "end_line": 53,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9284-fjc3-fmmj@bug",
+      "referenceId": "r9",
+      "path": "webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java",
+      "side": "right",
+      "start_line": 57,
+      "end_line": 58,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9284-fjc3-fmmj@bug",
+      "referenceId": "r10",
+      "path": "webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java",
+      "side": "right",
+      "start_line": 118,
+      "end_line": 118,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9284-fjc3-fmmj@bug",
+      "referenceId": "r11",
+      "path": "webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java",
+      "side": "right",
+      "start_line": 120,
+      "end_line": 121,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9284-fjc3-fmmj@bug",
+      "referenceId": "r12",
+      "path": "webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java",
+      "side": "right",
+      "start_line": 136,
+      "end_line": 136,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9284-fjc3-fmmj@bug",
+      "referenceId": "r13",
+      "path": "webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java",
+      "side": "right",
+      "start_line": 200,
+      "end_line": 204,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9284-fjc3-fmmj@bug",
+      "referenceId": "r14",
+      "path": "webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java",
+      "side": "right",
+      "start_line": 227,
+      "end_line": 230,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9284-fjc3-fmmj@bug",
+      "referenceId": "r15",
+      "path": "webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java",
+      "side": "right",
+      "start_line": 244,
+      "end_line": 248,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9284-fjc3-fmmj@bug",
+      "referenceId": "r16",
+      "path": "webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java",
+      "side": "right",
+      "start_line": 263,
+      "end_line": 263,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9284-fjc3-fmmj@bug",
+      "referenceId": "r17",
+      "path": "webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java",
+      "side": "right",
+      "start_line": 268,
+      "end_line": 268,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-9284-fjc3-fmmj@bug",
+      "referenceId": "r18",
+      "path": "webapi/src/main/java/org/sakaiproject/webapi/exception/GlobalExceptionHandler.java",
+      "side": "right",
+      "start_line": 51,
+      "end_line": 52,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-h6w7-qmcm-q6xr@bug",
+      "referenceId": "r0",
+      "path": "src/main/java/com/rabbitmq/client/ConnectionFactoryConfigurator.java",
+      "side": "right",
+      "start_line": 31,
+      "end_line": 32,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-h6w7-qmcm-q6xr@bug",
+      "referenceId": "r1",
+      "path": "src/main/java/com/rabbitmq/client/ConnectionFactoryConfigurator.java",
+      "side": "right",
+      "start_line": 138,
+      "end_line": 139,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-h6w7-qmcm-q6xr@bug",
+      "referenceId": "r2",
+      "path": "src/main/java/com/rabbitmq/client/ConnectionFactoryConfigurator.java",
+      "side": "right",
+      "start_line": 156,
+      "end_line": 160,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-27h3-crw2-q36w@bug",
+      "referenceId": "r0",
+      "path": "oap-server/server-core/src/main/java/org/apache/skywalking/oap/server/core/status/ServerStatusService.java",
+      "side": "right",
+      "start_line": 22,
+      "end_line": 23,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-27h3-crw2-q36w@bug",
+      "referenceId": "r1",
+      "path": "oap-server/server-core/src/main/java/org/apache/skywalking/oap/server/core/status/ServerStatusService.java",
+      "side": "right",
+      "start_line": 103,
+      "end_line": 106,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-27h3-crw2-q36w@bug",
+      "referenceId": "r2",
+      "path": "oap-server/server-core/src/main/java/org/apache/skywalking/oap/server/core/status/ServerStatusService.java",
+      "side": "right",
+      "start_line": 108,
+      "end_line": 108,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-27h3-crw2-q36w@bug",
+      "referenceId": "r3",
+      "path": "oap-server/server-core/src/main/java/org/apache/skywalking/oap/server/core/status/ServerStatusService.java",
+      "side": "right",
+      "start_line": 115,
+      "end_line": 116,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-hfcp-477w-3wjw@bug",
+      "referenceId": "r0",
+      "path": "lib/rubyipmi.rb",
+      "side": "right",
+      "start_line": 150,
+      "end_line": 150,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-hfcp-477w-3wjw@bug",
+      "referenceId": "r1",
+      "path": "lib/rubyipmi/commands/basecommand.rb",
+      "side": "right",
+      "start_line": 69,
+      "end_line": 69,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-hfcp-477w-3wjw@bug",
+      "referenceId": "r2",
+      "path": "lib/rubyipmi/freeipmi/commands/basecommand.rb",
+      "side": "right",
+      "start_line": 28,
+      "end_line": 28,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-hfcp-477w-3wjw@bug",
+      "referenceId": "r3",
+      "path": "lib/rubyipmi/freeipmi/commands/basecommand.rb",
+      "side": "right",
+      "start_line": 30,
+      "end_line": 30,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-hfcp-477w-3wjw@bug",
+      "referenceId": "r4",
+      "path": "lib/rubyipmi/ipmitool/commands/basecommand.rb",
+      "side": "right",
+      "start_line": 18,
+      "end_line": 18,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-hfcp-477w-3wjw@bug",
+      "referenceId": "r5",
+      "path": "lib/rubyipmi/ipmitool/commands/basecommand.rb",
+      "side": "right",
+      "start_line": 24,
+      "end_line": 24,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-hfcp-477w-3wjw@bug",
+      "referenceId": "r6",
+      "path": "lib/rubyipmi/ipmitool/commands/basecommand.rb",
+      "side": "right",
+      "start_line": 28,
+      "end_line": 28,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-hfcp-477w-3wjw@bug",
+      "referenceId": "r7",
+      "path": "lib/rubyipmi/ipmitool/commands/basecommand.rb",
+      "side": "right",
+      "start_line": 30,
+      "end_line": 30,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-97jw-64cj-jc58@bug",
+      "referenceId": "r0",
+      "path": "lib/view_component/base.rb",
+      "side": "right",
+      "start_line": 145,
+      "end_line": 148,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-97jw-64cj-jc58@bug",
+      "referenceId": "r1",
+      "path": "lib/view_component/base.rb",
+      "side": "right",
+      "start_line": 446,
+      "end_line": 447,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-97jw-64cj-jc58@bug",
+      "referenceId": "r2",
+      "path": "lib/view_component/collection.rb",
+      "side": "right",
+      "start_line": 3,
+      "end_line": 4,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-97jw-64cj-jc58@bug",
+      "referenceId": "r3",
+      "path": "lib/view_component/collection.rb",
+      "side": "right",
+      "start_line": 7,
+      "end_line": 8,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-97jw-64cj-jc58@bug",
+      "referenceId": "r4",
+      "path": "lib/view_component/collection.rb",
+      "side": "right",
+      "start_line": 14,
+      "end_line": 14,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-97jw-64cj-jc58@bug",
+      "referenceId": "r5",
+      "path": "lib/view_component/collection.rb",
+      "side": "right",
+      "start_line": 16,
+      "end_line": 16,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-8gmh-2hhj-2hv9@bug",
+      "referenceId": "r0",
+      "path": "lib/addressable/uri.rb",
+      "side": "right",
+      "start_line": 2438,
+      "end_line": 2439,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-8gmh-2hhj-2hv9@bug",
+      "referenceId": "r1",
+      "path": "lib/addressable/uri.rb",
+      "side": "right",
+      "start_line": 2442,
+      "end_line": 2443,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-8gmh-2hhj-2hv9@bug",
+      "referenceId": "r2",
+      "path": "lib/addressable/uri.rb",
+      "side": "right",
+      "start_line": 2451,
+      "end_line": 2451,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-8gmh-2hhj-2hv9@bug",
+      "referenceId": "r3",
+      "path": "lib/addressable/uri.rb",
+      "side": "right",
+      "start_line": 2454,
+      "end_line": 2461,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-8gmh-2hhj-2hv9@bug",
+      "referenceId": "r4",
+      "path": "lib/addressable/uri.rb",
+      "side": "right",
+      "start_line": 2463,
+      "end_line": 2464,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-8gmh-2hhj-2hv9@bug",
+      "referenceId": "r5",
+      "path": "lib/addressable/uri.rb",
+      "side": "right",
+      "start_line": 2466,
+      "end_line": 2472,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-8gmh-2hhj-2hv9@bug",
+      "referenceId": "r6",
+      "path": "lib/addressable/uri.rb",
+      "side": "right",
+      "start_line": 2474,
+      "end_line": 2478,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-8gmh-2hhj-2hv9@bug",
+      "referenceId": "r7",
+      "path": "lib/addressable/uri.rb",
+      "side": "right",
+      "start_line": 2480,
+      "end_line": 2481,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-hr73-3gpv-hh6q@bug",
+      "referenceId": "r0",
+      "path": "src/Discovery/src/Eureka/Transport/BoolStringJsonConverter.cs",
+      "side": "right",
+      "start_line": 15,
+      "end_line": 15,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-hr73-3gpv-hh6q@bug",
+      "referenceId": "r1",
+      "path": "src/Discovery/src/Eureka/Transport/BoolStringJsonConverter.cs",
+      "side": "right",
+      "start_line": 17,
+      "end_line": 20,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-hr73-3gpv-hh6q@bug",
+      "referenceId": "r2",
+      "path": "src/Discovery/src/Eureka/Transport/EurekaJsonSerializerContext.cs",
+      "side": "right",
+      "start_line": 13,
+      "end_line": 13,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-hr73-3gpv-hh6q@bug",
+      "referenceId": "r3",
+      "path": "src/Discovery/src/Eureka/Transport/JsonInstanceInfoConverter.cs",
+      "side": "right",
+      "start_line": 14,
+      "end_line": 14,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-hr73-3gpv-hh6q@bug",
+      "referenceId": "r4",
+      "path": "src/Discovery/src/Eureka/Transport/JsonInstanceInfoConverter.cs",
+      "side": "right",
+      "start_line": 16,
+      "end_line": 16,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-hr73-3gpv-hh6q@bug",
+      "referenceId": "r5",
+      "path": "src/Discovery/src/Eureka/Transport/JsonInstanceInfoConverter.cs",
+      "side": "right",
+      "start_line": 17,
+      "end_line": 18,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-hr73-3gpv-hh6q@bug",
+      "referenceId": "r6",
+      "path": "src/Discovery/src/Eureka/Transport/JsonInstanceInfoConverter.cs",
+      "side": "right",
+      "start_line": 19,
+      "end_line": 20,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-hr73-3gpv-hh6q@bug",
+      "referenceId": "r7",
+      "path": "src/Discovery/src/Eureka/Transport/LongStringJsonConverter.cs",
+      "side": "right",
+      "start_line": 15,
+      "end_line": 15,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-hr73-3gpv-hh6q@bug",
+      "referenceId": "r8",
+      "path": "src/Discovery/src/Eureka/Transport/LongStringJsonConverter.cs",
+      "side": "right",
+      "start_line": 17,
+      "end_line": 20,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-4625-4j76-fww9@bug",
+      "referenceId": "r0",
+      "path": "src/OpenTelemetry.Exporter.OpenTelemetryProtocol/Implementation/ExperimentalOptions.cs",
+      "side": "right",
+      "start_line": 45,
+      "end_line": 46,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-pxcc-8665-phx8@bug",
+      "referenceId": "r0",
+      "path": "lib/yard/server/commands/base.rb",
+      "side": "right",
+      "start_line": 2,
+      "end_line": 3,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-pxcc-8665-phx8@bug",
+      "referenceId": "r1",
+      "path": "lib/yard/server/commands/base.rb",
+      "side": "right",
+      "start_line": 34,
+      "end_line": 35,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-pxcc-8665-phx8@bug",
+      "referenceId": "r2",
+      "path": "lib/yard/server/commands/base.rb",
+      "side": "right",
+      "start_line": 166,
+      "end_line": 172,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-pxcc-8665-phx8@bug",
+      "referenceId": "r3",
+      "path": "lib/yard/server/static_caching.rb",
+      "side": "right",
+      "start_line": 1,
+      "end_line": 2,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-pxcc-8665-phx8@bug",
+      "referenceId": "r4",
+      "path": "lib/yard/server/static_caching.rb",
+      "side": "right",
+      "start_line": 13,
+      "end_line": 15,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-pxcc-8665-phx8@bug",
+      "referenceId": "r5",
+      "path": "lib/yard/server/static_caching.rb",
+      "side": "right",
+      "start_line": 36,
+      "end_line": 37,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-pxcc-8665-phx8@bug",
+      "referenceId": "r6",
+      "path": "lib/yard/server/static_caching.rb",
+      "side": "right",
+      "start_line": 43,
+      "end_line": 44,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-pp92-crg2-gfv9@bug",
+      "referenceId": "r0",
+      "path": "lib/oauth2/client.rb",
+      "side": "right",
+      "start_line": 162,
+      "end_line": 163,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-pp92-crg2-gfv9@bug",
+      "referenceId": "r1",
+      "path": "lib/oauth2/client.rb",
+      "side": "right",
+      "start_line": 467,
+      "end_line": 468,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-5rpf-x9jg-8j5p@bug",
+      "referenceId": "r0",
+      "path": "src/Scriban/Parsing/ParserOptions.cs",
+      "side": "right",
+      "start_line": 18,
+      "end_line": 18,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-5rpf-x9jg-8j5p@bug",
+      "referenceId": "r1",
+      "path": "src/Scriban/Parsing/ParserOptions.cs",
+      "side": "right",
+      "start_line": 20,
+      "end_line": 20,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-5rpf-x9jg-8j5p@bug",
+      "referenceId": "r2",
+      "path": "src/Scriban/TemplateContext.cs",
+      "side": "right",
+      "start_line": 148,
+      "end_line": 148,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-5rpf-x9jg-8j5p@bug",
+      "referenceId": "r3",
+      "path": "src/Scriban/TemplateContext.cs",
+      "side": "right",
+      "start_line": 246,
+      "end_line": 246,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-5rpf-x9jg-8j5p@bug",
+      "referenceId": "r4",
+      "path": "src/Scriban/TemplateContext.cs",
+      "side": "right",
+      "start_line": 1390,
+      "end_line": 1390,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-q939-rpr3-3284@bug",
+      "referenceId": "r0",
+      "path": "src/Renci.SshNet/ScpClient.cs",
+      "side": "right",
+      "start_line": 91,
+      "end_line": 92,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-q939-rpr3-3284@bug",
+      "referenceId": "r1",
+      "path": "src/Renci.SshNet/ScpClient.cs",
+      "side": "right",
+      "start_line": 826,
+      "end_line": 827,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-q939-rpr3-3284@bug",
+      "referenceId": "r2",
+      "path": "src/Renci.SshNet/ScpClient.cs",
+      "side": "right",
+      "start_line": 898,
+      "end_line": 899,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-q939-rpr3-3284@bug",
+      "referenceId": "r3",
+      "path": "src/Renci.SshNet/ScpClient.cs",
+      "side": "right",
+      "start_line": 925,
+      "end_line": 926,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6c8g-7p36-r338@bug",
+      "referenceId": "r0",
+      "path": "src/SharpCompress/Archives/IArchiveExtensions.cs",
+      "side": "right",
+      "start_line": 3,
+      "end_line": 4,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    },
+    {
+      "caseId": "GHSA-6c8g-7p36-r338@bug",
+      "referenceId": "r1",
+      "path": "src/SharpCompress/Archives/IArchiveExtensions.cs",
+      "side": "right",
+      "start_line": 10,
+      "end_line": 11,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6c8g-7p36-r338@bug",
+      "referenceId": "r2",
+      "path": "src/SharpCompress/Archives/IArchiveExtensions.cs",
+      "side": "right",
+      "start_line": 41,
+      "end_line": 42,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6c8g-7p36-r338@bug",
+      "referenceId": "r3",
+      "path": "src/SharpCompress/Archives/IArchiveExtensions.cs",
+      "side": "right",
+      "start_line": 50,
+      "end_line": 57,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6c8g-7p36-r338@bug",
+      "referenceId": "r4",
+      "path": "src/SharpCompress/Archives/IArchiveExtensions.cs",
+      "side": "right",
+      "start_line": 59,
+      "end_line": 59,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6c8g-7p36-r338@bug",
+      "referenceId": "r5",
+      "path": "src/SharpCompress/Archives/IAsyncArchiveExtensions.cs",
+      "side": "right",
+      "start_line": 3,
+      "end_line": 4,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6c8g-7p36-r338@bug",
+      "referenceId": "r6",
+      "path": "src/SharpCompress/Archives/IAsyncArchiveExtensions.cs",
+      "side": "right",
+      "start_line": 12,
+      "end_line": 13,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6c8g-7p36-r338@bug",
+      "referenceId": "r7",
+      "path": "src/SharpCompress/Archives/IAsyncArchiveExtensions.cs",
+      "side": "right",
+      "start_line": 61,
+      "end_line": 61,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6c8g-7p36-r338@bug",
+      "referenceId": "r8",
+      "path": "src/SharpCompress/Archives/IAsyncArchiveExtensions.cs",
+      "side": "right",
+      "start_line": 72,
+      "end_line": 79,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-6c8g-7p36-r338@bug",
+      "referenceId": "r9",
+      "path": "src/SharpCompress/Archives/IAsyncArchiveExtensions.cs",
+      "side": "right",
+      "start_line": 81,
+      "end_line": 81,
+      "humanWritten": true,
+      "verdict": "DUPLICATE",
+      "duplicateOf": "r0"
+    },
+    {
+      "caseId": "GHSA-8fq9-273g-6mrg@bug",
+      "referenceId": "r0",
+      "path": "app/controllers/avo/associations_controller.rb",
+      "side": "right",
+      "start_line": 17,
+      "end_line": 17,
+      "humanWritten": true,
+      "verdict": "SUPPORTED",
+      "duplicateOf": null
+    }
+  ],
+  "realBugs": [
+    {
+      "id": "GHSA-r39h-4c2p-3jxp@bug:r0",
+      "caseId": "GHSA-r39h-4c2p-3jxp@bug",
+      "members": [
+        "r0"
+      ]
+    },
+    {
+      "id": "CVE-2026-29645@bug:r0",
+      "caseId": "CVE-2026-29645@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6",
+        "r7",
+        "r8",
+        "r9",
+        "r10"
+      ]
+    },
+    {
+      "id": "CVE-2026-44900@bug:r0",
+      "caseId": "CVE-2026-44900@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6",
+        "r7",
+        "r8"
+      ]
+    },
+    {
+      "id": "GHSA-gjv8-xp57-g29c@bug:r0",
+      "caseId": "GHSA-gjv8-xp57-g29c@bug",
+      "members": [
+        "r0"
+      ]
+    },
+    {
+      "id": "GHSA-98f2-w9h9-7fp9@bug:r0",
+      "caseId": "GHSA-98f2-w9h9-7fp9@bug",
+      "members": [
+        "r0",
+        "r1"
+      ]
+    },
+    {
+      "id": "GHSA-95wr-3f2v-v2wh@bug:r0",
+      "caseId": "GHSA-95wr-3f2v-v2wh@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6",
+        "r7",
+        "r8",
+        "r9",
+        "r10",
+        "r11",
+        "r12"
+      ]
+    },
+    {
+      "id": "GHSA-43mp-35q3-x3fq@bug:r0",
+      "caseId": "GHSA-43mp-35q3-x3fq@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ]
+    },
+    {
+      "id": "GHSA-rjvx-x5h2-6px5@bug:r0",
+      "caseId": "GHSA-rjvx-x5h2-6px5@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6",
+        "r7",
+        "r8"
+      ]
+    },
+    {
+      "id": "CVE-2026-34714@bug:r0",
+      "caseId": "CVE-2026-34714@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2"
+      ]
+    },
+    {
+      "id": "GHSA-9v7f-9g4p-ffgj@bug:r0",
+      "caseId": "GHSA-9v7f-9g4p-ffgj@bug",
+      "members": [
+        "r0",
+        "r1"
+      ]
+    },
+    {
+      "id": "GHSA-6mcf-g667-w3qv@bug:r0",
+      "caseId": "GHSA-6mcf-g667-w3qv@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ]
+    },
+    {
+      "id": "GHSA-2wvg-62qm-gj33@bug:r0",
+      "caseId": "GHSA-2wvg-62qm-gj33@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ]
+    },
+    {
+      "id": "GHSA-5592-p365-24xh@bug:r0",
+      "caseId": "GHSA-5592-p365-24xh@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6"
+      ]
+    },
+    {
+      "id": "GHSA-gvvw-8j96-8g5r@bug:r0",
+      "caseId": "GHSA-gvvw-8j96-8g5r@bug",
+      "members": [
+        "r0"
+      ]
+    },
+    {
+      "id": "GHSA-78vr-q6cf-c7p6@bug:r0",
+      "caseId": "GHSA-78vr-q6cf-c7p6@bug",
+      "members": [
+        "r0",
+        "r1"
+      ]
+    },
+    {
+      "id": "CVE-2026-118659@bug:r0",
+      "caseId": "CVE-2026-118659@bug",
+      "members": [
+        "r0",
+        "r1"
+      ]
+    },
+    {
+      "id": "GHSA-36p8-mvp6-cv38@bug:r0",
+      "caseId": "GHSA-36p8-mvp6-cv38@bug",
+      "members": [
+        "r0",
+        "r1"
+      ]
+    },
+    {
+      "id": "GHSA-8r35-5x5r-hv74@bug:r0",
+      "caseId": "GHSA-8r35-5x5r-hv74@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6",
+        "r7",
+        "r8",
+        "r9",
+        "r10",
+        "r11"
+      ]
+    },
+    {
+      "id": "GHSA-fhr3-xh3q-69w6@bug:r0",
+      "caseId": "GHSA-fhr3-xh3q-69w6@bug",
+      "members": [
+        "r0",
+        "r1"
+      ]
+    },
+    {
+      "id": "GHSA-v33r-r6h2-8wr7@bug:r0",
+      "caseId": "GHSA-v33r-r6h2-8wr7@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2"
+      ]
+    },
+    {
+      "id": "GHSA-g962-2j28-3cg9@bug:r0",
+      "caseId": "GHSA-g962-2j28-3cg9@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ]
+    },
+    {
+      "id": "GHSA-q5pp-gvjg-h7v4@bug:r0",
+      "caseId": "GHSA-q5pp-gvjg-h7v4@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6",
+        "r7",
+        "r8"
+      ]
+    },
+    {
+      "id": "GHSA-8j3x-m868-cpw8@bug:r0",
+      "caseId": "GHSA-8j3x-m868-cpw8@bug",
+      "members": [
+        "r0"
+      ]
+    },
+    {
+      "id": "CVE-2026-39199@bug:r0",
+      "caseId": "CVE-2026-39199@bug",
+      "members": [
+        "r0"
+      ]
+    },
+    {
+      "id": "GHSA-7gmj-h9xc-mcxc@bug:r0",
+      "caseId": "GHSA-7gmj-h9xc-mcxc@bug",
+      "members": [
+        "r0"
+      ]
+    },
+    {
+      "id": "CVE-2026-35492@bug:r0",
+      "caseId": "CVE-2026-35492@bug",
+      "members": [
+        "r0"
+      ]
+    },
+    {
+      "id": "GHSA-j9jx-hp4c-ghhh@bug:r0",
+      "caseId": "GHSA-j9jx-hp4c-ghhh@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3"
+      ]
+    },
+    {
+      "id": "GHSA-ffp7-56pq-64mr@bug:r0",
+      "caseId": "GHSA-ffp7-56pq-64mr@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2"
+      ]
+    },
+    {
+      "id": "GHSA-xr49-f4rh-qcjf@bug:r0",
+      "caseId": "GHSA-xr49-f4rh-qcjf@bug",
+      "members": [
+        "r0"
+      ]
+    },
+    {
+      "id": "GHSA-9m4w-fmjw-fvjq@bug:r0",
+      "caseId": "GHSA-9m4w-fmjw-fvjq@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6",
+        "r7",
+        "r8",
+        "r9",
+        "r10",
+        "r11",
+        "r12",
+        "r13",
+        "r14",
+        "r15"
+      ]
+    },
+    {
+      "id": "CVE-2026-82037@bug:r0",
+      "caseId": "CVE-2026-82037@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2"
+      ]
+    },
+    {
+      "id": "GHSA-jm78-9fvv-mhgr@bug:r0",
+      "caseId": "GHSA-jm78-9fvv-mhgr@bug",
+      "members": [
+        "r0",
+        "r1"
+      ]
+    },
+    {
+      "id": "GHSA-wr4h-v87w-p3r7@bug:r0",
+      "caseId": "GHSA-wr4h-v87w-p3r7@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2"
+      ]
+    },
+    {
+      "id": "GHSA-8hm4-r66f-29wr@bug:r0",
+      "caseId": "GHSA-8hm4-r66f-29wr@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2"
+      ]
+    },
+    {
+      "id": "GHSA-3gmf-p6r4-q8m6@bug:r0",
+      "caseId": "GHSA-3gmf-p6r4-q8m6@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ]
+    },
+    {
+      "id": "GHSA-6p96-cfg5-4vhp@bug:r0",
+      "caseId": "GHSA-6p96-cfg5-4vhp@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6",
+        "r7",
+        "r8",
+        "r9",
+        "r10",
+        "r11"
+      ]
+    },
+    {
+      "id": "GHSA-m2cq-xjgm-f668@bug:r0",
+      "caseId": "GHSA-m2cq-xjgm-f668@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ]
+    },
+    {
+      "id": "GHSA-mh32-jxcr-mh9f@bug:r0",
+      "caseId": "GHSA-mh32-jxcr-mh9f@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6",
+        "r7",
+        "r8",
+        "r9",
+        "r10",
+        "r11",
+        "r12",
+        "r13",
+        "r14",
+        "r15"
+      ]
+    },
+    {
+      "id": "CVE-2026-2352@bug:r0",
+      "caseId": "CVE-2026-2352@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ]
+    },
+    {
+      "id": "GHSA-44f4-gvwj-6qg3@bug:r0",
+      "caseId": "GHSA-44f4-gvwj-6qg3@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ]
+    },
+    {
+      "id": "CVE-2026-19773@bug:r0",
+      "caseId": "CVE-2026-19773@bug",
+      "members": [
+        "r0"
+      ]
+    },
+    {
+      "id": "GHSA-464h-4j8h-q5mf@bug:r0",
+      "caseId": "GHSA-464h-4j8h-q5mf@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ]
+    },
+    {
+      "id": "CVE-2025-60492@bug:r0",
+      "caseId": "CVE-2025-60492@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ]
+    },
+    {
+      "id": "GHSA-f27p-pw2p-9pr4@bug:r0",
+      "caseId": "GHSA-f27p-pw2p-9pr4@bug",
+      "members": [
+        "r0",
+        "r1"
+      ]
+    },
+    {
+      "id": "GHSA-fjf4-6f34-w64q@bug:r0",
+      "caseId": "GHSA-fjf4-6f34-w64q@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ]
+    },
+    {
+      "id": "GHSA-mcv8-8m8x-48pg@bug:r0",
+      "caseId": "GHSA-mcv8-8m8x-48pg@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3"
+      ]
+    },
+    {
+      "id": "GHSA-48m6-486p-9j8p@bug:r0",
+      "caseId": "GHSA-48m6-486p-9j8p@bug",
+      "members": [
+        "r0",
+        "r1"
+      ]
+    },
+    {
+      "id": "GHSA-298f-872v-2rcx@bug:r0",
+      "caseId": "GHSA-298f-872v-2rcx@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6"
+      ]
+    },
+    {
+      "id": "GHSA-rcgg-9c38-7xpx@bug:r0",
+      "caseId": "GHSA-rcgg-9c38-7xpx@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6",
+        "r7",
+        "r8",
+        "r9",
+        "r10",
+        "r11",
+        "r12",
+        "r13",
+        "r14",
+        "r15",
+        "r16",
+        "r17",
+        "r18",
+        "r19",
+        "r20",
+        "r21",
+        "r22",
+        "r23",
+        "r24",
+        "r25",
+        "r26",
+        "r27",
+        "r28",
+        "r29",
+        "r30",
+        "r31",
+        "r32",
+        "r33",
+        "r34",
+        "r35",
+        "r36",
+        "r37",
+        "r38",
+        "r39",
+        "r40",
+        "r41",
+        "r42"
+      ]
+    },
+    {
+      "id": "GHSA-62f5-cp2p-vq95@bug:r0",
+      "caseId": "GHSA-62f5-cp2p-vq95@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6",
+        "r7",
+        "r8",
+        "r9",
+        "r10",
+        "r11",
+        "r12",
+        "r13",
+        "r14"
+      ]
+    },
+    {
+      "id": "GHSA-2jc5-xhx8-qj6h@bug:r0",
+      "caseId": "GHSA-2jc5-xhx8-qj6h@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6"
+      ]
+    },
+    {
+      "id": "GHSA-429q-fhh4-r6hj@bug:r0",
+      "caseId": "GHSA-429q-fhh4-r6hj@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6"
+      ]
+    },
+    {
+      "id": "GHSA-2vh6-hw4j-32ww@bug:r0",
+      "caseId": "GHSA-2vh6-hw4j-32ww@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3"
+      ]
+    },
+    {
+      "id": "GHSA-cjcg-cxmh-9wcr@bug:r0",
+      "caseId": "GHSA-cjcg-cxmh-9wcr@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2"
+      ]
+    },
+    {
+      "id": "GHSA-9wfm-jcj8-jfv9@bug:r0",
+      "caseId": "GHSA-9wfm-jcj8-jfv9@bug",
+      "members": [
+        "r0",
+        "r1"
+      ]
+    },
+    {
+      "id": "GHSA-6gw6-rv2g-25mg@bug:r0",
+      "caseId": "GHSA-6gw6-rv2g-25mg@bug",
+      "members": [
+        "r0",
+        "r1"
+      ]
+    },
+    {
+      "id": "GHSA-rgqc-3x5p-6gwg@bug:r0",
+      "caseId": "GHSA-rgqc-3x5p-6gwg@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2"
+      ]
+    },
+    {
+      "id": "GHSA-7683-3w9x-ch42@bug:r0",
+      "caseId": "GHSA-7683-3w9x-ch42@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6",
+        "r7",
+        "r8",
+        "r9"
+      ]
+    },
+    {
+      "id": "GHSA-9284-fjc3-fmmj@bug:r0",
+      "caseId": "GHSA-9284-fjc3-fmmj@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6",
+        "r7",
+        "r8",
+        "r9",
+        "r10",
+        "r11",
+        "r12",
+        "r13",
+        "r14",
+        "r15",
+        "r16",
+        "r17",
+        "r18"
+      ]
+    },
+    {
+      "id": "GHSA-h6w7-qmcm-q6xr@bug:r0",
+      "caseId": "GHSA-h6w7-qmcm-q6xr@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2"
+      ]
+    },
+    {
+      "id": "GHSA-27h3-crw2-q36w@bug:r0",
+      "caseId": "GHSA-27h3-crw2-q36w@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3"
+      ]
+    },
+    {
+      "id": "GHSA-hfcp-477w-3wjw@bug:r0",
+      "caseId": "GHSA-hfcp-477w-3wjw@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6",
+        "r7"
+      ]
+    },
+    {
+      "id": "GHSA-97jw-64cj-jc58@bug:r0",
+      "caseId": "GHSA-97jw-64cj-jc58@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ]
+    },
+    {
+      "id": "GHSA-8gmh-2hhj-2hv9@bug:r0",
+      "caseId": "GHSA-8gmh-2hhj-2hv9@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6",
+        "r7"
+      ]
+    },
+    {
+      "id": "GHSA-hr73-3gpv-hh6q@bug:r0",
+      "caseId": "GHSA-hr73-3gpv-hh6q@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6",
+        "r7",
+        "r8"
+      ]
+    },
+    {
+      "id": "GHSA-4625-4j76-fww9@bug:r0",
+      "caseId": "GHSA-4625-4j76-fww9@bug",
+      "members": [
+        "r0"
+      ]
+    },
+    {
+      "id": "GHSA-pxcc-8665-phx8@bug:r0",
+      "caseId": "GHSA-pxcc-8665-phx8@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6"
+      ]
+    },
+    {
+      "id": "GHSA-pp92-crg2-gfv9@bug:r0",
+      "caseId": "GHSA-pp92-crg2-gfv9@bug",
+      "members": [
+        "r0",
+        "r1"
+      ]
+    },
+    {
+      "id": "GHSA-5rpf-x9jg-8j5p@bug:r0",
+      "caseId": "GHSA-5rpf-x9jg-8j5p@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ]
+    },
+    {
+      "id": "GHSA-q939-rpr3-3284@bug:r0",
+      "caseId": "GHSA-q939-rpr3-3284@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3"
+      ]
+    },
+    {
+      "id": "GHSA-6c8g-7p36-r338@bug:r0",
+      "caseId": "GHSA-6c8g-7p36-r338@bug",
+      "members": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6",
+        "r7",
+        "r8",
+        "r9"
+      ]
+    },
+    {
+      "id": "GHSA-8fq9-273g-6mrg@bug:r0",
+      "caseId": "GHSA-8fq9-273g-6mrg@bug",
+      "members": [
+        "r0"
+      ]
+    }
+  ],
+  "controls": []
+}
