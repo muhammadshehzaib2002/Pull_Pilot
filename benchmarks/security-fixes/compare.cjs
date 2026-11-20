@@ -5,7 +5,8 @@
 // before each batch, so a stop leaves both tools with about the same cases done. Progress is kept in the committed
 // state folder; run again to continue. Needs `npm run benchmark:ocr-compare -- setup` once (OCR and Claude Code).
 //   node benchmarks/security-fixes/compare.cjs run   [--split tuning] [--batch 3] [--stop-at 0.90] [--tools pullpilot,ocr]
-//   node benchmarks/security-fixes/compare.cjs score [--split tuning]
+//   node benchmarks/security-fixes/compare.cjs score [--split tuning] [--against earlier-run.json]
+//   --eval <folder> (both commands): state folder, default the Phase 1 folder
 const fs = require('node:fs'), path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { read, writeJson, cliArgs } = require('../pr-scale/common.cjs');
@@ -15,10 +16,12 @@ const { findClaude, MODEL, CLAUDE_VERSION } = require('../aacr/ocr-compare.cjs')
 const root = path.resolve(__dirname, '../..');
 const STORE = path.join(root, '.benchmark-datasets/security-fixes');
 const SET = path.join(__dirname, 'security-fix-set.v1.json');
-const EVAL = path.join(root, 'benchmarks/evaluations/security-fixes-phase1-20261121');
-const STATE = path.join(EVAL, 'state');
-const PP_STATE = path.join(STATE, 'pullpilot-claude-run.json');
-const OCR_STATE = path.join(STATE, 'ocr-claude-run.json');
+// --eval <folder> keeps a later run (for example after a reviewer change) apart from the Phase 1 results.
+let EVAL, STATE, PP_STATE, OCR_STATE;
+function useEval(dir) {
+  EVAL = path.resolve(root, dir ?? 'benchmarks/evaluations/security-fixes-phase1-20261121'); STATE = path.join(EVAL, 'state');
+  PP_STATE = path.join(STATE, 'pullpilot-claude-run.json'); OCR_STATE = path.join(STATE, 'ocr-claude-run.json');
+}
 const OCR_BIN = path.join(root, '.benchmark-runs/alibaba-tools/bin');
 const log = m => console.log(`[${new Date().toLocaleTimeString()}] ${m}`);
 const node = (args, opts = {}) => spawnSync(process.execPath, args, { cwd: root, stdio: 'inherit', ...opts });
@@ -95,11 +98,13 @@ function score(o) {
   const file = path.join(EVAL, 'score.json');
   writeJson(path.join(STATE, 'scored-set.json'), sub);
   node(['benchmarks/aacr/security-score.cjs', '--set', path.join(STATE, 'scored-set.json'), '--dataset', path.join(STORE, 'dataset.json'),
-    '--runs', `pullpilot=${PP_STATE},ocr=${OCR_STATE}`, '--common', 'true', '--out', file, ...(o.split ? ['--split', o.split] : [])]);
+    '--runs', [['pullpilot', PP_STATE], ['ocr', OCR_STATE], ...(o.against ? [['before', path.resolve(root, o.against)]] : [])]
+      .filter(([, file]) => fs.existsSync(file)).map(([n, file]) => `${n}=${file}`).join(','), '--common', 'true', '--out', file, ...(o.split ? ['--split', o.split] : [])]);
 }
 
 async function main() {
-  const [command, ...rest] = process.argv.slice(2), o = cliArgs(rest, ['split', 'batch', 'stop-at', 'tools', 'claude']);
+  const [command, ...rest] = process.argv.slice(2), o = cliArgs(rest, ['split', 'batch', 'stop-at', 'tools', 'claude', 'eval', 'against']);
+  useEval(o.eval);
   if (command === 'run') return runAll(o);
   if (command === 'score') return score(o);
   throw Error('Use: compare.cjs run | score');
