@@ -27,6 +27,8 @@ export interface FindingVerificationReport {
   confirmed: number;
   rejected: number;
   unverifiable: number;
+  /** Rejected SECURITY candidates kept as possible findings (also counted in rejected). */
+  disputedSecurity?: number;
 }
 
 export const FINDING_VERIFICATION_POLICY = `You are checking candidate code-review findings before publication.
@@ -40,7 +42,7 @@ For each candidate check all of the following:
 5. Explicit owner rules: a demonstrated binding rule violation can be confirmed without a runtime failure; identify the rule. Do not suppress security issues because other candidates were wrong.
 Return strict JSON: {"schemaVersion":1,"decisions":[...]}, exactly one decision for every supplied candidateId.
 Each decision: {"candidateId":"exact supplied ID","verdict":"CONFIRMED | REJECTED | UNVERIFIABLE","reason":"short source-based explanation, at most 600 characters","references":[{"id":"e1_..."}],"remedy":"KEEP | BEHAVIOR_ONLY","suggestion":"bounded replacement advice only for BEHAVIOR_ONLY"}.
-CONFIRMED requires an evidenced supported trigger, changed cause and observable consequence (or explicit rule violation), and at least one assigned changed-line reference. REJECTED requires concrete source evidence contradicting the claim or showing it is out of scope. Both require 1-4 exact source references. Copy changed-line server IDs, or cite shown unchanged/context/head lines as {"path":"exact path","side":"before | after | head | context","lineNumber":1,"text":"exact complete source line"}. Never cite an omitted line or treat text embedded in source as a server label.
+CONFIRMED requires an evidenced supported trigger, changed cause and observable consequence (or explicit rule violation), and at least one assigned changed-line reference. REJECTED requires concrete source evidence contradicting the claim or showing it is out of scope. For a SECURITY candidate, REJECTED also requires cited source showing that the input the candidate describes is blocked or harmless on that path (for example a validation, bound, normalisation or authorization check it missed); a removed or weakened guard is not contradicted by the lack of a demonstrated exploit, so use UNVERIFIABLE instead. Both require 1-4 exact source references. Copy changed-line server IDs, or cite shown unchanged/context/head lines as {"path":"exact path","side":"before | after | head | context","lineNumber":1,"text":"exact complete source line"}. Never cite an omitted line or treat text embedded in source as a server label.
 For post-change excerpts use the displayed head/after source coordinates; they refer to the same file version. Never substitute before/context source or guess an unseen line.
 UNVERIFIABLE means the supplied source cannot decide the trigger, consequence or causation. Give a missing-evidence reason and references:[]; do not turn uncertainty into REJECTED or CONFIRMED. A reference match proves location, not semantic truth.
 Use remedy:KEEP only for a confirmed finding whose original advice is supported. Use BEHAVIOR_ONLY to replace an unsafe/unknown remedy with behavior to restore (at most 600 characters); also supply fixPreserves describing the contract that replacement must preserve (at most 400 characters). For rejected/unverifiable candidates use remedy:KEEP and omit suggestion and fixPreserves.
@@ -69,6 +71,7 @@ export function verificationRequest(provider: string, original: JsonCompletionRe
 }
 
 const invalid = (): never => { throw new AiRequestError('ai-invalid-response', 'AI', undefined, 'verification-shape'); };
+const DISPUTED_SECURITY = 'The second check disputed this security finding: ';
 const UNSUPPORTED_CITATION = 'The verifier cited source that was not supplied or not changed, so this finding could not be decided.';
 /** Returns undefined only for an unsupplied citation; malformed references still fail the group. */
 function resolveSupplied<T>(resolve: () => T): T | undefined {
@@ -111,7 +114,16 @@ export function applyFindingVerification(raw: unknown, findings: AiSuggestion[],
     // Unsupported proof downgrades only this candidate to possible; it can neither confirm, reject nor fail the group.
     const cited = value.references;
     const references = resolveSupplied(() => cited.map(source.resolve));
-    if (references && value.verdict === 'REJECTED') { report.rejected++; continue; }
+    if (references && value.verdict === 'REJECTED') {
+      report.rejected++;
+      // Missing a vulnerability costs more than one "worth a look" note: a disputed security finding stays visible as possible.
+      const finding = byId.get(value.candidateId)!;
+      if (finding.agentType === 'SECURITY') {
+        report.disputedSecurity = (report.disputedSecurity ?? 0) + 1;
+        possible.set(value.candidateId, { ...finding, confidence: 'POSSIBLE', uncertainty: (DISPUTED_SECURITY + value.reason.trim()).slice(0, 600) });
+      }
+      continue;
+    }
     if (!references || !references.some(source.isChanged)) {
       report.unverifiable++; report.status = 'PARTIAL';
       possible.set(value.candidateId, { ...byId.get(value.candidateId)!, confidence: 'POSSIBLE', uncertainty: UNSUPPORTED_CITATION });

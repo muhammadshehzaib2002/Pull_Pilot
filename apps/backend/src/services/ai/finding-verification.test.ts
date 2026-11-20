@@ -49,6 +49,21 @@ describe('source-backed finding verification', () => {
     expect(apply(envelope(rejected))).toMatchObject({ findings: [], possible: [{ issue: finding.issue, confidence: 'POSSIBLE' }],
       report: { status: 'PARTIAL', rejected: 0, unverifiable: 1 } });
   });
+  it('keeps a rejected security finding as possible with the dispute, but drops other rejected findings', () => {
+    const why = 'The shown caller discards the cleanup error.';
+    const cite = [{ path: 'caller.ts', side: 'context', lineNumber: 1, text: 'deferCleanupIgnoringError();' }];
+    expect(apply(envelope(decision(finding, { verdict: 'REJECTED', reason: why, references: cite })))).toMatchObject({ findings: [],
+      possible: [{ issue: finding.issue, confidence: 'POSSIBLE', uncertainty: 'The second check disputed this security finding: ' + why }],
+      report: { status: 'COMPLETE', rejected: 1, disputedSecurity: 1, unverifiable: 0 } });
+    const bug = { ...finding, agentType: 'BUG' as const };
+    const dropped = apply(envelope(decision(bug, { verdict: 'REJECTED', reason: why, references: cite })), [bug]);
+    expect(dropped).toMatchObject({ findings: [], possible: [], report: { rejected: 1 } });
+    expect(dropped.report).not.toHaveProperty('disputedSecurity');
+  });
+  it('asks for source showing the attack is blocked before a security finding is rejected', () => {
+    const request = verificationRequest('OPENAI', { systemPrompt: '', userPrompt: 'diff' }, [finding], []);
+    expect(request.systemPrompt).toContain('a removed or weakened guard is not contradicted by the lack of a demonstrated exploit');
+  });
   it('does not silently turn missing evidence into a clean review', () => {
     const result = apply(envelope(decision(finding, { verdict: 'UNVERIFIABLE', reason: 'The registration/caller is not supplied.', references: [] })));
     expect(result.report).toMatchObject({ status: 'PARTIAL', unverifiable: 1, rejected: 0 });
@@ -163,6 +178,17 @@ describe('separate verification request', () => {
     expect(result.map(item => item.issue)).toEqual([finding.issue]);
     expect(onPossibleFindings).toHaveBeenCalledWith([{ ...other, confidence: 'POSSIBLE', uncertainty: 'Missing required caller.' }]);
     expect(onFindingVerification).toHaveBeenCalledWith(expect.objectContaining({ confirmed: 1, unverifiable: 1, status: 'PARTIAL' }));
+  });
+  it('passes a disputed security finding on as possible, and drops it without failing when worth-a-look is off', async () => {
+    const rejected = () => [[finding], envelope(decision(finding, { verdict: 'REJECTED', reason: 'Blocked by the caller.',
+      references: [{ path: 'caller.ts', side: 'context', lineNumber: 2, text: 'register(paymentHandler);' }] }))];
+    const provider = new ScriptedProvider('unused'), onPossibleFindings = vi.fn();
+    provider.responses = rejected();
+    await expect(provider.analyzeCode(diff, [], context, { onPossibleFindings })).resolves.toEqual([]);
+    expect(onPossibleFindings).toHaveBeenCalledWith([expect.objectContaining({ issue: finding.issue, confidence: 'POSSIBLE' })]);
+    provider.responses = rejected(); onPossibleFindings.mockClear();
+    await expect(provider.analyzeCode(diff, [], context, { keepPossibleFindings: false, onPossibleFindings })).resolves.toEqual([]);
+    expect(onPossibleFindings).not.toHaveBeenCalled();
   });
   it('fails the group when the operator switches worth-a-look off, and on an incomplete response', async () => {
     const provider = new ScriptedProvider('unused');

@@ -3,6 +3,18 @@
 Read this before continuing the benchmark. No model calls are needed to inspect
 the saved state or regenerate its report.
 
+## Not measured: Phase 2 security changes (2026-11-21)
+
+Three reviewer changes follow the Phase 1 misses. **None has had a live run; do not describe the misses as fixed.**
+- The verifier no longer drops a rejected SECURITY finding: it is kept as possible ("worth a look") with the
+  dispute as its uncertainty, and counted as `disputedSecurity`. With possible findings switched off it is
+  dropped as before.
+- The verifier may reject a SECURITY finding only with source showing the described input is blocked on that path.
+- The first pass checks deleted or loosened guards, labels them SECURITY and names the weakness class.
+
+Measure with `node benchmarks/security-fixes/compare.cjs run --tools pullpilot` into a new state folder, then
+on the fixed controls for false warnings, and only then on the holdout.
+
 ## Security-fix set Phase 1: tuning bugs run (2026-11-21)
 
 Pull Pilot (fixed context, verifier on) and OCR v1.13.3 (Claude Code delegation) reviewed the 54 tuning bug cases with

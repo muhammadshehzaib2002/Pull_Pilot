@@ -739,7 +739,7 @@ export const analysisWorker = new Worker(
               `- **Additional Search**: ${reviewCoverage.additionalReviews.reduce((n, item) => n + item.addedCandidates, 0)} extra candidates found before verification. Finding limits are disclosed; this is not proof that every bug was found.`,
             ] : []),
             ...(reviewCoverage?.findingVerifications?.length ? [
-              `- **Finding Check**: ${reviewCoverage.findingVerifications.reduce((n, item) => n + item.confirmed, 0)} confirmed, ${reviewCoverage.findingVerifications.reduce((n, item) => n + item.rejected, 0)} rejected, ${reviewCoverage.findingVerifications.reduce((n, item) => n + item.unverifiable, 0)} unverifiable by a second model pass. This is not independent verification.`,
+              `- **Finding Check**: ${reviewCoverage.findingVerifications.reduce((n, item) => n + item.confirmed, 0)} confirmed, ${reviewCoverage.findingVerifications.reduce((n, item) => n + item.rejected, 0)} rejected${(n => n ? ` (${n} security, kept as worth a look)` : '')(reviewCoverage.findingVerifications.reduce((n, item) => n + (item.disputedSecurity ?? 0), 0))}, ${reviewCoverage.findingVerifications.reduce((n, item) => n + item.unverifiable, 0)} unverifiable by a second model pass. This is not independent verification.`,
             ] : []),
             suggestions.length > 0
               ? `- **Breakdown**: ${severityTally(suggestions)}`

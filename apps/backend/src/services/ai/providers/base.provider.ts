@@ -161,10 +161,10 @@ export abstract class BaseAiProvider {
     request.signal?.throwIfAborted();
     const result = applyFindingVerification(verdicts, findings, diff, context, request.maxContextChars, extraSources);
     options?.onFindingVerification?.(result.report);
-    if (result.report.unverifiable) {
-      if (!(options?.keepPossibleFindings ?? possibleFindingsEnabled())) throw new AiRequestError('ai-finding-verification-incomplete');
-      options?.onPossibleFindings?.(result.possible);
-    }
+    const keepPossible = options?.keepPossibleFindings ?? possibleFindingsEnabled();
+    if (result.report.unverifiable && !keepPossible) throw new AiRequestError('ai-finding-verification-incomplete');
+    // Without possible findings, a disputed security finding is dropped like any rejected one.
+    if (keepPossible && result.possible.length) options?.onPossibleFindings?.(result.possible);
     return result.findings;
   }
   protected renderReviewDiff(diff: string) { assertReviewSize(diff); return labelledReviewDiff(diff); }
