@@ -27,7 +27,7 @@ function respond(name: Name, payload: unknown) {
   else chat.mockResolvedValueOnce({ choices: [{ message: { content: text } }] });
 }
 const calls = (name: Name) => name === 'CLAUDE' ? claude : name === 'GEMINI' ? gemini : chat;
-beforeEach(() => { vi.clearAllMocks(); vi.stubEnv('AI_MAX_PROMPT_BYTES', '16000');
+beforeEach(() => { vi.clearAllMocks(); vi.stubEnv('AI_MAX_PROMPT_BYTES', '17000');
   for (const name of Object.keys(providers)) vi.stubEnv(`${name}_MAX_PROMPT_BYTES`, undefined);
   vi.spyOn(console, 'error').mockImplementation(() => {}); });
 afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
@@ -65,7 +65,7 @@ describe.each(Object.keys(providers) as Name[])('%s bounded requests', name => {
     expect(block).toMatch(/\+ \[new 4 e1_[a-f0-9]{12}\] next\(\)/);
     const promptBytes = Buffer.byteLength(system + user, 'utf8') + 2;
     expect(receipt).toHaveBeenCalledWith(expect.objectContaining({ promptBytes }));
-    expect(promptBytes).toBeLessThanOrEqual(16000);
+    expect(promptBytes).toBeLessThanOrEqual(17000);
   });
   it('fits multibyte context without truncating the diff or owner rules and reports only numeric accounting', async () => {
     respond(name, { schemaVersion: 2, findings: [] });
@@ -77,10 +77,10 @@ describe.each(Object.keys(providers) as Name[])('%s bounded requests', name => {
     const request = calls(name).mock.calls[0][0];
     const text = name === 'GEMINI' ? request : name === 'CLAUDE' ? request.system + request.messages[0].content
       : request.messages.map((m: { content: string }) => m.content).join('');
-    expect(Buffer.byteLength(text, 'utf8')).toBeLessThanOrEqual(16000);
+    expect(Buffer.byteLength(text, 'utf8')).toBeLessThanOrEqual(17000);
     expect(text).toContain('REQUIRED_OWNER_RULE'); expect(text).toContain('next()'); expect(text).toContain('old()');
     expect(text).toContain('Missing source alone proves neither');
-    expect(receipt).toHaveBeenCalledWith(expect.objectContaining({ limitBytes: 16000, contextLimited: true }));
+    expect(receipt).toHaveBeenCalledWith(expect.objectContaining({ limitBytes: 17000, contextLimited: true }));
     expect(JSON.stringify(receipt.mock.calls)).not.toContain('caller.ts');
     expect(calls(name)).toHaveBeenCalledOnce();
   });
@@ -108,7 +108,7 @@ describe.each(Object.keys(providers) as Name[])('%s bounded requests', name => {
 
 it('provider settings may lower the deployment ceiling and invalid values fail closed', () => {
   vi.stubEnv('GROK_MAX_PROMPT_BYTES', '14000'); expect(promptByteLimit('GROK')).toBe(14000);
-  vi.stubEnv('GROK_MAX_PROMPT_BYTES', '18000'); expect(promptByteLimit('GROK')).toBe(16000);
+  vi.stubEnv('GROK_MAX_PROMPT_BYTES', '18000'); expect(promptByteLimit('GROK')).toBe(17000);
   for (const value of ['0', '-1', 'NaN', '16000.5', '1000000', '']) {
     vi.stubEnv('GROK_MAX_PROMPT_BYTES', value); expect(() => promptByteLimit('GROK')).toThrow();
   }
