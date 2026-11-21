@@ -311,6 +311,29 @@
     "joinMethod": "Two runs with identical reviewer, runner, model and settings, joined by adding totals; not a --continue-from continuation",
     "completionNote": "Finished 2026-11-03 (see completionReport); the earlier remainingMeasurement entry about 31 unattempted PRs is resolved."
   },
+  "securityFixPhase2Retest_20261121": {
+    "status": "TUNING_BUGS_COMPLETE",
+    "runOn": "2026-11-21",
+    "report": "benchmarks/evaluations/security-fixes-phase2-retest-20261121/README.md",
+    "score": "benchmarks/evaluations/security-fixes-phase2-retest-20261121/score.json",
+    "reviewerChange": "3c5882b",
+    "testedCommit": "a434054",
+    "model": "claude-sonnet-5-5",
+    "claudeCode": "2.1.322",
+    "configuration": "fixed-context Claude Code adapter, finding verification on; Pull Pilot only",
+    "cases": "same 54 tuning bug cases; holdout and fixed controls not run",
+    "results": {
+      "asSecurity": 48,
+      "asSecurityBefore": 45,
+      "ocrPhase1": 46,
+      "confirmedOnlyAsSecurity": 38,
+      "confirmedOnlyBefore": 42,
+      "possibleFindings": 19,
+      "possibleBefore": 9,
+      "inputTokens": 2247107
+    },
+    "note": "Not held out: the changes were written from these bugs. Gain includes possible findings; confirmed-only fell. Do not describe the Phase 1 misses as fixed. AVideo (GHSA-xr49) still missed."
+  },
   "securityFixPhase1_20261121": {
     "status": "TUNING_BUGS_COMPLETE",
     "runOn": "2026-11-21",

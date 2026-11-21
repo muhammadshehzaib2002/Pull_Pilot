@@ -3,17 +3,20 @@
 Read this before continuing the benchmark. No model calls are needed to inspect
 the saved state or regenerate its report.
 
-## Not measured: Phase 2 security changes (2026-11-21)
+## Phase 2 security changes: re-tested on tuning bugs (2026-11-21)
 
-Three reviewer changes follow the Phase 1 misses. **None has had a live run; do not describe the misses as fixed.**
+[Re-test](../evaluations/security-fixes-phase2-retest-20261121/README.md): security finding at the bug 48/54 (was 45;
+OCR 46), but confirmed findings only 38/54 (was 42), and undecided findings 19 (was 9). The stricter rejection
+wording made the verifier more cautious overall. Tuning bugs only, not held out, controls unrun; do not describe
+the misses as fixed. The changes:
 - The verifier no longer drops a rejected SECURITY finding: it is kept as possible ("worth a look") with the
   dispute as its uncertainty, and counted as `disputedSecurity`. With possible findings switched off it is
   dropped as before.
 - The verifier may reject a SECURITY finding only with source showing the described input is blocked on that path.
 - The first pass checks deleted or loosened guards, labels them SECURITY and names the weakness class.
 
-Measure with `node benchmarks/security-fixes/compare.cjs run --tools pullpilot` into a new state folder, then
-on the fixed controls for false warnings, and only then on the holdout.
+Next: decide whether to narrow change 2 (it lowered confirmations), then run the fixed controls for false
+warnings, and only then the holdout.
 
 ## Security-fix set Phase 1: tuning bugs run (2026-11-21)
 
