@@ -164,6 +164,28 @@ Import syntax references: [Python](https://docs.python.org/3/reference/import.ht
 [Java](https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html),
 [Kotlin](https://kotlinlang.org/docs/packages.html).
 
+## Related files by called name (PHP, Ruby, Rust, C/C++, C#)
+
+These languages have no import adapter. For a changed file in one of them, the
+builder takes up to 12 called names from the diff hunks (`Plugin::getAll()`,
+`$obj->method()`, `Role.find_by`, `Session::new`, `checked_read()`): added and
+removed lines first, then the hunk's unchanged lines, qualified names before
+bare ones. Keywords, control flow and common builtins or standard types (`isset`,
+`count`, `memcpy`, `unwrap`, `Console`, `std::`) are skipped. The shared
+definition lookup (`services/ai/definition-lookup.ts`) then searches the head tree
+in the changed files' languages, owner-named files first, then the changed files'
+directories, with at most 40 file reads under a 10-second deadline.
+
+Each defining file is added whole, with the reason "defines `Plugin::getAll`,
+called in the change (matched by name, not by import)". These files rank after
+import-based files and use only the file slots those and changed-source excerpts
+leave in `context.max_files`; files that do not fit (or exceed 400 KB together)
+are listed as dropped. Changed files themselves, ignored paths and paths
+`isContextCandidate` would exclude (size, `vendor/`, hidden directories) are
+never read or added. A name match can pick a same-named definition, so discovery
+for these changes always reports `UNSUPPORTED_RESOLUTION`; failed or timed-out
+reads add `CONTENT_UNAVAILABLE` (or `DEADLINE`) and only reduce the file count.
+
 ## Deploy and validate
 
 Apply migration `20261020000000_context_import_index` and regenerate Prisma before
@@ -213,4 +235,6 @@ at most one third of the remaining shared prompt budget. Omitted or unavailable
 source is disclosed. Whole lines are retained rather than fabricating truncated
 source citations. This is bounded surrounding source, not a guarantee that the
 entire enclosing function or all validation paths are present. No extra source
-downloads are made for these excerpts, and ignored paths remain excluded.
+downloads are made for these excerpts, and ignored paths remain excluded. The
+exception is changed files in the called-name languages above, which import
+discovery does not read: up to the same four are read for their excerpts.

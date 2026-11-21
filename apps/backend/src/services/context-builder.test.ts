@@ -419,3 +419,118 @@ describe('buildReviewContext', () => {
     expect(context?.discovery?.status).toBe('COMPLETE');
   });
 });
+
+/** A one-hunk diff of `path` whose lines carry their own +, - or space prefix. */
+const hunk = (path: string, lines: string[]) =>
+  `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -1,${lines.length} +1,${lines.length} @@\n${lines.join('\n')}\n`;
+
+describe('buildReviewContext for languages without import resolution', () => {
+  const php: Record<string, string> = {
+    'objects/plugins.json.php': "<?php\n$row = Plugin::getAll();\nif (!User::isAdmin()) {\n  $row[0]->installedPlugin['object_data'] = '';\n}\n",
+    'objects/plugin.php': '<?php\nclass Plugin extends ObjectYPT {\n    public static function getAll() {\n        return [];\n    }\n}\n',
+    'objects/user.php': '<?php\nclass User {\n    public static function isAdmin() {\n        return false;\n    }\n}\n',
+    'objects/unrelated.php': '<?php\nfunction unrelated() {}\n',
+  };
+  const phpDiff = hunk('objects/plugins.json.php', [
+    ' $row = Plugin::getAll();', ' if (!User::isAdmin()) {',
+    "-  if (isset($row[0]['object_data'])) {", "+  $row[0]->installedPlugin['object_data'] = '';", ' }',
+  ]);
+  const reads = (gh: { getBlob: { mock: { calls: unknown[][] } } }) => gh.getBlob.mock.calls.map(call => call[2]);
+
+  it('adds the PHP file defining a called static method, with the reason, and the changed source', async () => {
+    const f = sourceFixture(php, ['objects/plugins.json.php']);
+    const result = await buildReviewContext({ ...f.input, diff: phpDiff });
+    const plugin = result?.files.find(file => file.path === 'objects/plugin.php');
+    expect(plugin?.content).toBe(php['objects/plugin.php']);
+    expect(plugin?.reasons[0]).toMatch(/^defines `Plugin::getAll`, called in the change/);
+    expect(result?.files.map(file => file.path)).toEqual(['objects/plugin.php', 'objects/user.php']);
+    expect(result?.changedSource?.map(excerpt => excerpt.path)).toEqual(['objects/plugins.json.php']);
+    expect(result?.discovery).toMatchObject({ status: 'PARTIAL', downloads: 3 });
+    expect(result?.discovery?.reasons).toContain('UNSUPPORTED_RESOLUTION');
+    // No TypeScript configuration is read for a change the import graph does not parse.
+    expect(f.gh.getFileContent).not.toHaveBeenCalled();
+    expect(reads(f.gh)).not.toContain('objects/unrelated.php');
+  });
+
+  it('finds Ruby, Rust, C and C# definitions', async () => {
+    const cases: Array<{ sources: Record<string, string>; changed: string; lines: string[]; expected: string[] }> = [
+      { sources: { 'app/controllers/users_controller.rb': 'class UsersController\nend\n',
+        'app/models/role.rb': 'class Role\n  def self.find_by_name(name)\n    nil\n  end\nend\n' },
+      changed: 'app/controllers/users_controller.rb', lines: ['+    Role.find_by_name params[:role]'], expected: ['app/models/role.rb'] },
+      { sources: { 'src/auth.rs': 'fn check() {}\n', 'src/session.rs': 'pub struct Session {\n    sub: String,\n}\n',
+        'src/claims.rs': 'pub fn validate_claims(c: &Claims) -> bool {\n    true\n}\n' },
+      changed: 'src/auth.rs', lines: ['+    let s = Session::new(sub);', '+    validate_claims(&claims);'], expected: ['src/session.rs', 'src/claims.rs'] },
+      { sources: { 'src/parse.c': 'int parse(void) { return 0; }\n', 'src/io.h': 'int checked_read(struct stream *s, size_t n);\n',
+        'src/io.c': 'int checked_read(struct stream *s, size_t n) {\n    return 0;\n}\n' },
+      changed: 'src/parse.c', lines: ['+    return checked_read(ctx->stream, len);'], expected: ['src/io.c'] },
+      { sources: { 'Controllers/UserController.cs': 'class UserController {}\n',
+        'Services/UserService.cs': 'public static class UserService {\n    public static T FindById<T>(int id) {\n        return default;\n    }\n}\n' },
+      changed: 'Controllers/UserController.cs', lines: ['+        var user = UserService.FindById<User>(id);'], expected: ['Services/UserService.cs'] },
+    ];
+    for (const item of cases) {
+      const f = sourceFixture(item.sources, [item.changed]);
+      const result = await buildReviewContext({ ...f.input, diff: hunk(item.changed, item.lines) });
+      expect(result?.files.map(file => file.path), item.changed).toEqual(item.expected);
+      expect(result?.files.every(file => /called in the change/.test(file.reasons[0]))).toBe(true);
+    }
+  });
+
+  it('does not look up keywords or builtins', async () => {
+    const f = sourceFixture({ 'src/a.php': '<?php\n', 'src/count.php': '<?php\nfunction count($x) {}\n',
+      'src/isset.php': '<?php\nfunction isset_value() {}\n' }, ['src/a.php']);
+    const result = await buildReviewContext({ ...f.input,
+      diff: hunk('src/a.php', ['+if (isset($x) && count($x) > strlen($y)) {', '+    return empty($x);', '+}']) });
+    expect(result?.files).toEqual([]);
+    expect(reads(f.gh)).toEqual(['src/a.php']);
+  });
+
+  it('never adds or reads ignored, oversized or excluded-directory files', async () => {
+    const f = sourceFixture({ ...php, 'vendor/plugin.php': php['objects/plugin.php'] }, ['objects/plugins.json.php']);
+    const tree = await f.gh.getTree();
+    f.gh.getTree.mockResolvedValue({ ...tree, files: tree.files.map(file => file.path === 'objects/user.php'
+      ? { ...file, size: 10_000_000 } : file) });
+    const result = await buildReviewContext({ ...f.input, diff: phpDiff, ignore: ['objects/plugin.php'] });
+    expect(result?.files).toEqual([]);
+    for (const path of ['objects/plugin.php', 'vendor/plugin.php', 'objects/user.php']) expect(reads(f.gh)).not.toContain(path);
+  });
+
+  it('degrades to fewer files when a definition read fails', async () => {
+    const f = sourceFixture(php, ['objects/plugins.json.php']);
+    f.gh.getBlob.mockImplementation(async (_o: string, _r: string, sha: string) => {
+      if (sha === 'objects/plugin.php') throw new Error('rate limited');
+      return php[sha] ?? null;
+    });
+    const result = await buildReviewContext({ ...f.input, diff: phpDiff });
+    expect(result?.files.map(file => file.path)).toEqual(['objects/user.php']);
+    expect(result?.incomplete).toBe(true);
+    expect(result?.discovery?.reasons).toContain('CONTENT_UNAVAILABLE');
+  });
+
+  it('fills only the file slots import context and changed source leave, disclosing the rest', async () => {
+    const f = sourceFixture(php, ['objects/plugins.json.php']);
+    const result = await buildReviewContext({ ...f.input, diff: phpDiff, config: config({ max_files: 2 }) });
+    expect(result?.files.map(file => file.path)).toEqual(['objects/plugin.php']);
+    expect(result?.droppedPaths).toEqual(['objects/user.php']);
+    const none = await buildReviewContext({ ...f.input, diff: phpDiff, config: config({ max_files: 1 }) });
+    expect(none?.files).toEqual([]);
+  });
+
+  it('ranks definitions after import-based files in a mixed change', async () => {
+    const f = sourceFixture({ ...php, 'src/payment.ts': 'export const pay = 1;', 'src/webhook.ts': "import './payment';" },
+      ['src/payment.ts', 'objects/plugins.json.php']);
+    const result = await buildReviewContext({ ...f.input, diff: hunk('src/payment.ts', ['+export const pay = 1;']) + phpDiff });
+    expect(result?.files.map(file => file.path)).toEqual(['src/webhook.ts', 'objects/plugin.php', 'objects/user.php']);
+  });
+
+  it('leaves supported-language changes unchanged when the repository also holds PHP', async () => {
+    const sources = { 'src/payment.ts': 'export const pay = 1;', 'src/webhook.ts': "import './payment';" };
+    const diff = hunk('src/payment.ts', ['+export const pay = 1;']);
+    const plain = sourceFixture(sources, ['src/payment.ts']);
+    const mixed = sourceFixture({ ...sources, ...php }, ['src/payment.ts']);
+    const before = await buildReviewContext({ ...plain.input, diff });
+    const after = await buildReviewContext({ ...mixed.input, diff });
+    const stable = (context: typeof before) => ({ ...context, discovery: { ...context?.discovery, elapsedMs: 0 } });
+    expect(stable(after)).toEqual(stable(before));
+    expect(reads(mixed.gh)).toEqual(reads(plain.gh));
+  });
+});
