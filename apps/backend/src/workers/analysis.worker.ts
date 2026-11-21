@@ -690,7 +690,8 @@ export const analysisWorker = new Worker(
           : context ? context.incomplete || context.treeTruncated || context.droppedPaths.length > 0 ? 'PARTIAL' : 'AVAILABLE' : 'NOT_RUN',
       });
 
-      // Undecided findings stay out of inline comments, risk and analytics; one already confirmed at the same place is dropped.
+      // Undecided findings stay out of risk and analytics; one already confirmed at the same place is dropped.
+      // Undecided SECURITY findings are also posted inline as "Please check" (comment-delivery.service).
       const confirmedPlaces = new Set(suggestions.map(f => `${f.filePath}:${f.lineNumber}`));
       const possible = possibleSuggestions.filter(f => DiffFilterService.isSeverityMet(f.priority, repoConfig.min_severity)
         && !confirmedPlaces.has(`${f.filePath}:${f.lineNumber}`)).slice(0, MAX_POSSIBLE_FINDINGS);
@@ -773,7 +774,7 @@ export const analysisWorker = new Worker(
             ...(testGaps && testGaps.scenarios.length > 0
               ? [`- **Test Gaps**: ${testGaps.scenarios.length} missing test scenario(s) suggested (see dashboard)`]
               : []),
-            ...(possible.length ? [`- **Worth a look**: ${possible.length} possible issue(s) the second check could not confirm; listed below, not posted inline`] : []),
+            ...(possible.length ? [`- **Worth a look**: ${possible.length} possible issue(s) the second check could not confirm; listed below${(n => n ? `. ${n} security issue(s) among them are also posted inline with a "Please check" label` : ', not posted inline')(possible.filter(f => f.agentType === 'SECURITY').length)}`] : []),
             ...(riskV2.verdict === 'BLOCK'
               ? [`> **Advisory BLOCK verdict**: ${riskV2.reasons.join(' ')} GitHub merge protection is not enforced by this report.`]
               : []),

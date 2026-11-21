@@ -43,10 +43,22 @@ This is a model cross-check, not independent adjudication or executable proof.
 - An unverifiable candidate no longer fails its group. Confirmed candidates from
   the group are published, and each unverifiable one is kept as a **worth a look**
   finding with the verifier's missing-evidence reason. Worth-a-look findings are
-  listed in the summary comment, the dashboard and CLI output only: never posted
-  inline, never counted in findings, risk scores, analytics or history. Coverage
+  listed in the summary comment, the dashboard and CLI output, and never counted in
+  findings, risk scores, analytics or history. Worth-a-look **security** findings
+  are also posted inline, headed "⚠️ Please check" with the reason they are not
+  confirmed, because missing a vulnerability costs more than an extra comment.
+  Other worth-a-look findings are not posted inline. Coverage
   still records the unverifiable count and PARTIAL status. The setting is frozen
   with each review plan; plans saved before it existed keep the old behaviour.
+- A `SECURITY` candidate the verifier rejects is not dropped: it is kept as worth
+  a look, its uncertainty starting "The second check disputed this security
+  finding:", and counted as `disputedSecurity` (also in `rejected`). Other rejected
+  candidates are dropped. With worth-a-look findings switched off, a disputed
+  security finding is dropped like any rejected one.
+- Each verdict, its reason and its outcome (confirmed, worth a look or dropped) is
+  reported to the `onVerificationDecisions` observer. The benchmark runners save
+  these as `verificationDecisions`, so keep/drop policies can be rescored offline
+  (`security-score.cjs --with-dropped true`).
 - `REVIEW_POSSIBLE_FINDINGS_ENABLED=false` restores the previous fail-closed
   policy: an unverifiable candidate fails its group with
   `ai-finding-verification-incomplete` and no candidates from that group are posted.

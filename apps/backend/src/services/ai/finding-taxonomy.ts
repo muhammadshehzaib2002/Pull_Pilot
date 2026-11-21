@@ -60,7 +60,7 @@ export interface AiSuggestion {
   ruleKeys?: string[];
   /** Filled in by the risk engine after a deterministic finding lines up with a model finding. */
   corroborated?: boolean;
-  /** POSSIBLE: the second check could not decide it; shown as "worth a look", never posted inline or scored. */
+  /** POSSIBLE: the second check could not decide it; shown as "worth a look" and never scored. Only SECURITY ones are posted inline, labelled "Please check". */
   confidence?: 'POSSIBLE';
   /** Why the second check could not decide a POSSIBLE finding. */
   uncertainty?: string;

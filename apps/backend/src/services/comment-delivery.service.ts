@@ -42,11 +42,14 @@ async function payload(id: string, body: string) {
   return { ...await EncryptionService.encrypt(text), payloadHash: digest(text) };
 }
 
+/** Everything that can have an inline row: confirmed findings, then undecided security findings posted as "Please check". */
+const inlineFindings = (artifact: FrozenReview): AiSuggestion[] => [...artifact.suggestions, ...(artifact.pleaseCheckSuggestions ?? [])];
+
 function summaryBody(artifact: FrozenReview, rows: CommentDelivery[]): string {
   const rejected = new Set(rows.filter(r => r.kind === 'INLINE' && r.state === 'REJECTED').map(r => r.findingKey));
-  const fallback = artifact.suggestions.filter(f => rejected.has(findingIdentity(f)));
+  const fallback = inlineFindings(artifact).filter(f => rejected.has(findingIdentity(f)));
   const unverified = new Set(rows.filter(r => r.kind === 'INLINE' && r.reason === 'location-unverified').map(r => r.findingKey));
-  const uncertain = artifact.suggestions.filter(f => unverified.has(findingIdentity(f)));
+  const uncertain = inlineFindings(artifact).filter(f => unverified.has(findingIdentity(f)));
   const report = commentDeliveryReport(rows);
   return [artifact.summaryBase, `- **Comments Posted Inline**: ${report.delivered}/${report.expected}`,
     report.omitted ? `- **Comments omitted inline**: ${report.omitted}` : '',
@@ -79,11 +82,17 @@ export async function prepareReviewDelivery(input: {
   // ruleKey aliases and other cleanup must happen before any identity is saved.
   const bound = bindFindingAnchors(normalizeStoredSuggestions(input.artifact.suggestions), input.reviewedDiff ?? '');
   const suggestions = [...new Map(bound.map(f => [findingIdentity(f), f])).values()];
-  const artifact: FrozenReview = { ...input.artifact, suggestions, summaryBase: input.summaryBase,
+  // Missing a vulnerability costs more than an extra comment, so undecided SECURITY findings are posted inline
+  // with a "Please check" label. They stay out of suggestions, so risk, analytics and the plan hash are unchanged.
+  const confirmedKeys = new Set(suggestions.map(findingIdentity));
+  const pleaseCheck = [...new Map(bindFindingAnchors(normalizeStoredSuggestions(input.artifact.possibleSuggestions ?? []), input.reviewedDiff ?? '')
+    .filter(f => f.confidence === 'POSSIBLE' && f.agentType === 'SECURITY' && !confirmedKeys.has(findingIdentity(f)))
+    .map(f => [findingIdentity(f), f])).values()];
+  const artifact: FrozenReview = { ...input.artifact, suggestions, ...(pleaseCheck.length ? { pleaseCheckSuggestions: pleaseCheck } : {}), summaryBase: input.summaryBase,
     commentLocationVersion: 1, commentRenderingVersion: COMMENT_RENDERING_VERSION };
   const sealed = await EncryptionService.encrypt(JSON.stringify(artifact));
   const rows: Prisma.CommentDeliveryUncheckedCreateWithoutPlanInput[] = [];
-  for (const f of suggestions) {
+  for (const f of [...suggestions, ...pleaseCheck]) {
     const id = randomUUID(), findingKey = findingIdentity(f);
     rows.push({ id, repositoryId: input.repositoryId, deliveryKey: `inline:v1:${findingKey}`, findingKey,
       kind: 'INLINE' as const, state: f.verifiedAnchor ? 'READY' as const : 'OMITTED' as const,
@@ -173,7 +182,7 @@ export async function deliverReviewPlan(plan: Plan, gh?: GitHubService, signal?:
       return;
     }
     if (row.kind === 'INLINE') {
-      const finding = artifact.suggestions.find(f => findingIdentity(f) === row.findingKey);
+      const finding = inlineFindings(artifact).find(f => findingIdentity(f) === row.findingKey);
       if (artifact.commentLocationVersion !== 1 || !finding?.verifiedAnchor ||
           finding.filePath !== row.path || finding.lineNumber !== row.line) {
         await prisma.$transaction(async tx => {
@@ -191,7 +200,7 @@ export async function deliverReviewPlan(plan: Plan, gh?: GitHubService, signal?:
       // worker claimed/changed the row; it must never authorize a new POST.
       const previous = await open(row);
       if (digest(previous) !== row.payloadHash) throw new Error('Review delivery payload changed');
-      const finding = artifact.suggestions.find(f => findingIdentity(f) === row.findingKey);
+      const finding = inlineFindings(artifact).find(f => findingIdentity(f) === row.findingKey);
       const body = row.kind === 'INLINE' ? renderInlineComment(finding!)
         : summaryBody(artifact, await prisma.commentDelivery.findMany({ where: { planId: plan.id } }));
       const text = `${body}\n\n${deliveryMarker(row.id)}`;
@@ -246,7 +255,7 @@ export async function deliverReviewPlan(plan: Plan, gh?: GitHubService, signal?:
   };
 
   let rows = await prisma.commentDelivery.findMany({ where: { planId: plan.id }, orderBy: { deliveryKey: 'asc' } });
-  const order = new Map(artifact.suggestions.map((f, i) => [findingIdentity(f), i]));
+  const order = new Map(inlineFindings(artifact).map((f, i) => [findingIdentity(f), i]));
   for (const row of rows.filter(r => r.kind === 'INLINE').sort((a, b) => (order.get(a.findingKey!) ?? 0) - (order.get(b.findingKey!) ?? 0))) await send(row);
   rows = await prisma.commentDelivery.findMany({ where: { planId: plan.id } });
   if (rows.some(r => r.kind === 'INLINE' && !settled(r.state))) {
