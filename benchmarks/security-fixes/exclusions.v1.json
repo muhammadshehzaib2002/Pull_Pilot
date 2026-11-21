@@ -1,0 +1,4 @@
+[
+  { "caseId": "CVE-2026-35492@bug", "reason": "Set defect: the Kedro-Datasets fix's source change is only a package version line, so the case does not contain the path-traversal fix (Phase 1 README, 21 November 2026)." },
+  { "caseId": "CVE-2026-35492@fixed", "reason": "Fixed control of the excluded Kedro-Datasets bug case CVE-2026-35492@bug." }
+]

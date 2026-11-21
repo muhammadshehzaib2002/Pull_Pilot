@@ -65,6 +65,11 @@ Most common weaknesses: path traversal (CWE-22, 10), server-side request forgery
   separately; a score here is an upper bound on what a reviewer would catch in a real pull request.
 - The answer key locates the bug by the reversed hunks (±3 lines). That is a location proxy: a finding there may
   describe something else, and judging findings against the advisory is still needed.
+- **One case is excluded from scoring.** Kedro-Datasets CVE-2026-35492 is a set defect: its source change is only a
+  package version line, so it does not contain the path-traversal fix. It and its fixed control stay in the set files
+  and are left out of every count by [`exclusions.v1.json`](../../security-fixes/exclusions.v1.json) (applied by
+  `compare.cjs score` by default, `--exclude` for `security-score.cjs`); the score lists them under `excluded`.
+  Tuning scores from 22 November 2026 on are out of 53 bugs, earlier ones out of 54.
 - A fixed control is the fix applied to the selected code only. Other real defects there are possible; security
   findings on controls are candidates to judge, not proven false.
 - Advisories were not checked by a person. A few may describe hardening rather than an exploitable defect.

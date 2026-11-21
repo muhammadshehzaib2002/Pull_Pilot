@@ -5,7 +5,7 @@
 // before each batch, so a stop leaves both tools with about the same cases done. Progress is kept in the committed
 // state folder; run again to continue. Needs `npm run benchmark:ocr-compare -- setup` once (OCR and Claude Code).
 //   node benchmarks/security-fixes/compare.cjs run   [--split tuning] [--batch 3] [--stop-at 0.90] [--tools pullpilot,ocr] [--controls true]
-//   node benchmarks/security-fixes/compare.cjs score [--split tuning] [--against earlier-run.json]
+//   node benchmarks/security-fixes/compare.cjs score [--split tuning] [--against earlier-run.json] [--exclude file|none] [--label-mode category|text]
 //   --eval <folder> (both commands): state folder, default the Phase 1 folder
 //   --controls true: each bug is followed by its fixed version, to count false warnings on fixed code
 // A Pull Pilot case cut off by the Claude usage limit is not replayed by the continuation (an unconfirmed session is
@@ -133,18 +133,21 @@ async function runAll(o) {
   log('Both tools finished every case.');
 }
 
+/** --exclude file|none: cases left out of scoring, by default the set defects in exclusions.v1.json.
+ *  --label-mode category|text: how a finding counts as security ('text' reproduces scores before 22 November 2026). */
 function score(o) {
   const order = new Set(read(path.join(STATE, 'cases.json')));
   const set = read(SET), sub = { ...set, prs: set.prs.filter(p => order.has(p.caseId)), controls: set.controls.filter(c => order.has(c.caseId)) };
-  const file = path.join(EVAL, 'score.json');
+  const file = path.join(EVAL, 'score.json'), exclude = o.exclude === 'none' ? null : path.resolve(root, o.exclude ?? path.join(__dirname, 'exclusions.v1.json'));
   writeJson(path.join(STATE, 'scored-set.json'), sub);
   node(['benchmarks/aacr/security-score.cjs', '--set', path.join(STATE, 'scored-set.json'), '--dataset', path.join(STORE, 'dataset.json'),
     '--runs', [['pullpilot', fs.existsSync(PP_STATE) ? scoringView() : PP_STATE], ['ocr', OCR_STATE], ...(o.against ? [['before', path.resolve(root, o.against)]] : [])]
-      .filter(([, file]) => fs.existsSync(file)).map(([n, file]) => `${n}=${file}`).join(','), '--common', 'true', '--out', file, ...(o.split ? ['--split', o.split] : []), ...(o['with-dropped'] ? ['--with-dropped', o['with-dropped']] : [])]);
+      .filter(([, file]) => fs.existsSync(file)).map(([n, file]) => `${n}=${file}`).join(','), '--common', 'true', '--out', file, ...(o.split ? ['--split', o.split] : []), ...(o['with-dropped'] ? ['--with-dropped', o['with-dropped']] : []),
+    ...(exclude ? ['--exclude', exclude] : []), ...(o['label-mode'] ? ['--label-mode', o['label-mode']] : [])]);
 }
 
 async function main() {
-  const [command, ...rest] = process.argv.slice(2), o = cliArgs(rest, ['split', 'batch', 'stop-at', 'tools', 'claude', 'eval', 'against', 'controls', 'with-dropped']);
+  const [command, ...rest] = process.argv.slice(2), o = cliArgs(rest, ['split', 'batch', 'stop-at', 'tools', 'claude', 'eval', 'against', 'controls', 'with-dropped', 'exclude', 'label-mode']);
   useEval(o.eval);
   if (command === 'run') return runAll(o);
   if (command === 'score') return score(o);
