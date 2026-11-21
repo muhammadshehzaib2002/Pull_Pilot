@@ -3,6 +3,19 @@
 Read this before continuing the benchmark. No model calls are needed to inspect
 the saved state or regenerate its report.
 
+## Bundled run: tuning bugs and their fixed versions (2026-11-21)
+
+[Bundled run](../evaluations/security-fixes-bundled-20261121/README.md) at `948dd75`: a security comment posted inline at
+the bug 43/54 (re-test 47, Phase 1 45), confirmed only 34. All four losses are labelling: the bug was found, explained
+and confirmed but filed as BUG, CORRECTNESS or PERFORMANCE. 7 of 54 fixed versions got a security warning (3 firm);
+[judged against source](../evaluations/security-fixes-bundled-20261121/control-judgments.json), 2 are false alarms, both
+"Please check". Cut-off cases are now retried automatically (`state/retries`), and `--controls true` pairs each bug with
+its fixed version.
+
+Next: the holdout (18 bugs with their fixed versions) once, untuned. Before it, consider making the SECURITY label
+less variable (the main source of run-to-run difference), but only from tuning cases. Delegation mode (reads
+files on demand) is still untested; the AVideo miss needs a file fixed context does not supply.
+
 ## Phase 2 security changes: re-tested on tuning bugs (2026-11-21)
 
 [Re-test](../evaluations/security-fixes-phase2-retest-20261121/README.md): security finding at the bug 48/54 (was 45;
@@ -16,16 +29,12 @@ the misses as fixed. The changes:
   **Reverted in `a1147d9`** because it lowered confirmations.
 - The first pass checks deleted or loosened guards, labels them SECURITY and names the weakness class.
 
-Since then, untested by a live run:
+Since then (both tested in the bundled run above):
 - `13ec693`: undecided SECURITY findings are also posted inline, headed "Please check". They stay out of risk,
   analytics and the plan hash. So the measure that matches what authors see is now confirmed plus possible
   security findings, not confirmed only.
 - `2179c1f`: the fixed-context runner saves every verifier decision as `verificationDecisions`;
   `security-score.cjs --with-dropped true` rescores as if nothing were dropped, without model calls.
-
-Next: one bundled run on the 54 tuning bugs and their 54 fixed controls (false warnings), then the holdout once.
-Pull Pilot's Claude Code delegation mode (reads files on demand) is the other untested configuration: the AVideo
-miss needs a file that fixed context does not supply.
 
 Delivery database tests: start a disposable PostgreSQL on 127.0.0.1:55432 (database `pullpilot_test`), apply
 migrations, set `DATABASE_URL` and `DELIVERY_TEST_DATABASE_URL` to it, and run vitest from a `D:` path. A
