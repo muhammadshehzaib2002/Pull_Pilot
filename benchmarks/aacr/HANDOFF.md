@@ -12,9 +12,9 @@ and confirmed but filed as BUG, CORRECTNESS or PERFORMANCE. 7 of 54 fixed versio
 "Please check". Cut-off cases are now retried automatically (`state/retries`), and `--controls true` pairs each bug with
 its fixed version.
 
-Next: the holdout (18 bugs with their fixed versions) once, untuned. Before it, consider making the SECURITY label
-less variable (the main source of run-to-run difference), but only from tuning cases. Delegation mode (reads
-files on demand) is still untested; the AVideo miss needs a file fixed context does not supply.
+Next: follow the [security improvement plan](../../docs/security-improvement-plan.md). Make all five changes,
+checking each with unit tests and saved runs only, then one final run: tuning with fixed versions, then the
+holdout once. Do not run the reviewer after each change. Delegation mode (reads files on demand) is still untested.
 
 ## Phase 2 security changes: re-tested on tuning bugs (2026-11-21)
 
