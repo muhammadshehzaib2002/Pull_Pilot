@@ -46,12 +46,15 @@ function scoreRuns({ set, dataset, runs, split = 'all', common = true }) {
       else if (!explained(id, f)) toJudge.push({ caseId: id, control: false, filePath: f.filePath, lineNumber: f.lineNumber, issue: `${f.issue ?? ''}`.slice(0, 300) });
     }
     const findings = ran.flatMap(id => result(id).findings ?? []);
+    // A fixed version with a security warning: any warning, and one that was not an undecided "Please check".
+    const warned = keep => ran.filter(id => controls.has(id) && (result(id).findings ?? []).some(f => isSecurity(f) && keep(f))).length;
     return { name, securityPRsReviewed: ran.filter(id => securityPRs.has(id)).length, controlsReviewed: ran.filter(id => controls.has(id)).length,
       realBugs: { found: found.length, total: realBugs.filter(b => result(b.caseId)).length, ids: found.map(b => b.id) },
       realBugsAsSecurity: { found: foundAsSecurity.length, ids: foundAsSecurity.map(b => b.id) },
       unverifiable: tally('UNVERIFIABLE'), nonActionable: tally('NON_ACTIONABLE'),
       findings: findings.length, securityFindings: findings.filter(isSecurity).length,
-      unexplainedSecurityFindings: toJudge.filter(t => !t.control).length, controlSecurityFindings: toJudge.filter(t => t.control).length, toJudge };
+      unexplainedSecurityFindings: toJudge.filter(t => !t.control).length, controlSecurityFindings: toJudge.filter(t => t.control).length,
+      controlsWarned: { any: warned(() => true), confirmed: warned(f => f.confidence !== 'POSSIBLE') }, toJudge };
   });
   return { schemaVersion: 1, split, commonOnly: common, securityPRs: considered.filter(id => securityPRs.has(id)).length,
     controls: considered.filter(id => controls.has(id)).length, realBugsInScope: realBugs.length,
@@ -74,7 +77,8 @@ if (require.main === module) {
     ['Non-actionable located', ...value.columns.map(c => pair(c.nonActionable))],
     ['Findings (security)', ...value.columns.map(c => `${c.findings} (${c.securityFindings})`)],
     ['Unexplained security', ...value.columns.map(c => c.unexplainedSecurityFindings)],
-    ['Security on controls', ...value.columns.map(c => c.controlSecurityFindings)]];
+    ['Security on controls', ...value.columns.map(c => c.controlSecurityFindings)],
+    ['Controls warned (sure)', ...value.columns.map(c => `${c.controlsWarned.any} (${c.controlsWarned.confirmed})`)]];
   console.log(`Split ${value.split}: ${value.securityPRs} security PRs, ${value.controls} controls, ${value.realBugsInScope} real bugs`
     + (value.commonOnly ? ' (PRs every run completed)' : '') + '\n' + rows.map(r => r.map((c, i) => String(c).padEnd(i ? 16 : 26)).join('')).join('\n')
     + '\n' + value.perBug.map(b => `  ${b.id.slice(0, 40).padEnd(41)} ${b.foundBy.join(', ') || 'missed by all'}`).join('\n'));

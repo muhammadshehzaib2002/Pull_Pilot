@@ -55,6 +55,19 @@ test('scoring credits a real bug found at a duplicate and lists security finding
   assert.deepEqual(two.nonActionable, { found: 1, total: 1 });
   assert.deepEqual([one.unexplainedSecurityFindings, one.controlSecurityFindings], [0, 1]);
   assert.deepEqual([two.unexplainedSecurityFindings, two.controlSecurityFindings], [1, 0]);
+  assert.deepEqual([one.controlsWarned, two.controlsWarned], [{ any: 1, confirmed: 1 }, { any: 0, confirmed: 0 }]);
+  const unsure = scoreRuns({ set, dataset, runs: [{ name: 'u', run: run([['c', [{ filePath: 'q.go', lineNumber: 1, issue: 'SQL injection', confidence: 'POSSIBLE' }]]]) }], common: false });
+  assert.deepEqual(unsure.columns[0].controlsWarned, { any: 1, confirmed: 0 }, 'a "Please check" on a fixed version is counted apart');
+});
+
+test('the comparison runner pairs each bug with its fixed version and spots cases cut off by the usage limit', () => {
+  const { caseOrder, cutOff } = require('../security-fixes/compare.cjs');
+  const set = { prs: [{ caseId: 'a@bug', language: 'Go', split: 'tuning' }, { caseId: 'b@bug', language: 'C', split: 'tuning' }],
+    controls: [{ caseId: 'a@fixed', split: 'tuning' }, { caseId: 'b@fixed', split: 'holdout' }] };
+  assert.deepEqual(caseOrder(set, 'tuning'), ['b@bug', 'a@bug']);
+  assert.deepEqual(caseOrder(set, 'tuning', true), ['b@bug', 'a@bug', 'a@fixed']);
+  assert.deepEqual(cutOff({ results: [{ caseId: 'x', status: 'ERROR', coverage: { files: [{ reason: 'CLAUDE_CODE_PLAN_LIMIT' }] } },
+    { caseId: 'y', status: 'ERROR', coverage: { files: [{ reason: 'OTHER' }] } }, { caseId: 'z', status: 'COMPLETE' }] }), ['x']);
 });
 
 test('candidates the verifier dropped can be added back offline', () => {

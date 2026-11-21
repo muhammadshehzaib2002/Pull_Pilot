@@ -4,9 +4,12 @@
 // security-fix cases with the same Claude model. Batches alternate between the tools, and Claude usage is checked
 // before each batch, so a stop leaves both tools with about the same cases done. Progress is kept in the committed
 // state folder; run again to continue. Needs `npm run benchmark:ocr-compare -- setup` once (OCR and Claude Code).
-//   node benchmarks/security-fixes/compare.cjs run   [--split tuning] [--batch 3] [--stop-at 0.90] [--tools pullpilot,ocr]
+//   node benchmarks/security-fixes/compare.cjs run   [--split tuning] [--batch 3] [--stop-at 0.90] [--tools pullpilot,ocr] [--controls true]
 //   node benchmarks/security-fixes/compare.cjs score [--split tuning] [--against earlier-run.json]
 //   --eval <folder> (both commands): state folder, default the Phase 1 folder
+//   --controls true: each bug is followed by its fixed version, to count false warnings on fixed code
+// A Pull Pilot case cut off by the Claude usage limit is not replayed by the continuation (an unconfirmed session is
+// never replayed); it is retried on its own into state/retries and the scorer uses the retry. Both attempts are kept.
 const fs = require('node:fs'), path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { read, writeJson, cliArgs } = require('../pr-scale/common.cjs');
@@ -26,13 +29,49 @@ const OCR_BIN = path.join(root, '.benchmark-runs/alibaba-tools/bin');
 const log = m => console.log(`[${new Date().toLocaleTimeString()}] ${m}`);
 const node = (args, opts = {}) => spawnSync(process.execPath, args, { cwd: root, stdio: 'inherit', ...opts });
 
-/** Bug cases of one split, languages taken in turn (set order within a language), so a partial run stays balanced. */
-function caseOrder(set, split) {
+/** Bug cases of one split, languages taken in turn (set order within a language), so a partial run stays balanced.
+ *  With controls, each bug is followed by its fixed version. */
+function caseOrder(set, split, controls = false) {
   const byLang = new Map();
   for (const p of set.prs.filter(p => p.split === split)) byLang.set(p.language, [...(byLang.get(p.language) ?? []), p.caseId]);
   const langs = [...byLang.keys()].sort(), out = [];
   for (let i = 0; out.length < [...byLang.values()].flat().length; i++) for (const l of langs) if (byLang.get(l)[i]) out.push(byLang.get(l)[i]);
-  return out;
+  if (!controls) return out;
+  const fixed = new Set(set.controls.filter(c => c.split === split).map(c => c.caseId));
+  return out.flatMap(id => { const f = id.replace(/@bug$/, '@fixed'); return fixed.has(f) ? [id, f] : [id]; });
+}
+
+const cutOff = run => run.results.filter(r => r.status === 'ERROR' && (r.coverage?.files ?? []).some(f => f.reason === 'CLAUDE_CODE_PLAN_LIMIT')).map(r => r.caseId);
+const retryDir = () => path.join(STATE, 'retries');
+const retries = () => fs.existsSync(retryDir()) ? fs.readdirSync(retryDir()).filter(n => n.endsWith('.json')).sort().map(n => read(path.join(retryDir(), n))) : [];
+// A retry counts unless it was itself cut off; one that failed for another reason is scored as that failure.
+const retried = id => retries().some(run => run.results.some(r => r.caseId === id && r.status !== 'STARTED') && !cutOff(run).includes(id));
+
+/** Reviews each cut-off case again in a run of its own. */
+function retryCutOff(claude) {
+  for (const id of fs.existsSync(PP_STATE) ? cutOff(read(PP_STATE)).filter(id => !retried(id)) : []) {
+    const out = path.join(root, '.benchmark-runs/secfix', `pp-retry-${Date.now()}`);
+    fs.mkdirSync(out, { recursive: true }); writeJson(path.join(out, 'cases.json'), [id]);
+    log(`Pull Pilot: retrying ${id}, cut off by the usage limit`);
+    node(['benchmarks/aacr/claude.cjs', '--store', STORE, '--mode', 'live', '--model', MODEL, '--cases', path.join(out, 'cases.json'),
+      '--max-cases', '1', '--max-sessions', '1000', '--claude', claude, '--verify-findings', 'true', '--out', out], { stdio: ['ignore', 'ignore', 'inherit'] });
+    const file = path.join(out, 'claude-run.json');
+    if (!fs.existsSync(file)) throw Error('Retry produced no run file; see the error above');
+    fs.mkdirSync(retryDir(), { recursive: true }); fs.copyFileSync(file, path.join(retryDir(), `${id.replace(/[^w.-]/g, '_')}-${Date.now()}.json`));
+    if (!retried(id)) return { limit: true };
+  }
+  return { limit: false };
+}
+
+/** The Pull Pilot run as scored: a completed retry replaces the cut-off attempt. */
+function scoringView() {
+  const run = read(PP_STATE), done = new Map();
+  for (const x of retries()) for (const r of x.results) if (r.status !== 'STARTED' && !cutOff(x).includes(r.caseId)) done.set(r.caseId, r);
+  if (!done.size) return PP_STATE;
+  const file = path.join(STATE, 'pullpilot-scoring-view.json');
+  writeJson(file, { ...run, scoringView: 'cut-off cases replaced by their completed retries in state/retries; receipts unchanged',
+    results: run.results.map(r => done.get(r.caseId) && r.status !== 'COMPLETE' ? { ...done.get(r.caseId), retryOf: r.status } : r) });
+  return file;
 }
 
 const results = file => fs.existsSync(file) ? read(file).results : [];
@@ -68,7 +107,7 @@ function ocrBatch(claude, order, size) {
 async function runAll(o) {
   const claude = findClaude(o.claude);
   if (!claude) throw Error(`Claude Code ${CLAUDE_VERSION} not found; run npm run benchmark:ocr-compare -- setup`);
-  const order = caseOrder(read(SET), o.split ?? 'tuning'), size = Number(o.batch ?? 3), stopAt = Number(o['stop-at'] ?? 0.9);
+  const order = caseOrder(read(SET), o.split ?? 'tuning', o.controls === 'true'), size = Number(o.batch ?? 3), stopAt = Number(o['stop-at'] ?? 0.9);
   const tools = (o.tools ?? 'pullpilot,ocr').split(',');
   fs.mkdirSync(STATE, { recursive: true }); writeJson(path.join(STATE, 'cases.json'), order);
   const done = { pullpilot: !tools.includes('pullpilot'), ocr: !tools.includes('ocr') };
@@ -83,31 +122,33 @@ async function runAll(o) {
       await new Promise(r => setTimeout(r, wait)); continue;
     }
     for (const [tool, batch] of [['pullpilot', pullPilotBatch], ['ocr', ocrBatch]]) {
+      if (tool === 'pullpilot' && tools.includes(tool) && retryCutOff(claude).limit) { log('Retry hit the Claude usage limit; run again later'); return; }
       if (done[tool]) continue;
       const r = batch(claude, order, size);
       done[tool] = r.done;
       if (r.limit) { log(`${tool} hit the Claude usage limit; run again later`); return; }
     }
   }
+  if (tools.includes('pullpilot') && retryCutOff(claude).limit) { log('Retry hit the Claude usage limit; run again later'); return; }
   log('Both tools finished every case.');
 }
 
 function score(o) {
   const order = new Set(read(path.join(STATE, 'cases.json')));
-  const set = read(SET), sub = { ...set, prs: set.prs.filter(p => order.has(p.caseId)), controls: [] };
+  const set = read(SET), sub = { ...set, prs: set.prs.filter(p => order.has(p.caseId)), controls: set.controls.filter(c => order.has(c.caseId)) };
   const file = path.join(EVAL, 'score.json');
   writeJson(path.join(STATE, 'scored-set.json'), sub);
   node(['benchmarks/aacr/security-score.cjs', '--set', path.join(STATE, 'scored-set.json'), '--dataset', path.join(STORE, 'dataset.json'),
-    '--runs', [['pullpilot', PP_STATE], ['ocr', OCR_STATE], ...(o.against ? [['before', path.resolve(root, o.against)]] : [])]
-      .filter(([, file]) => fs.existsSync(file)).map(([n, file]) => `${n}=${file}`).join(','), '--common', 'true', '--out', file, ...(o.split ? ['--split', o.split] : [])]);
+    '--runs', [['pullpilot', fs.existsSync(PP_STATE) ? scoringView() : PP_STATE], ['ocr', OCR_STATE], ...(o.against ? [['before', path.resolve(root, o.against)]] : [])]
+      .filter(([, file]) => fs.existsSync(file)).map(([n, file]) => `${n}=${file}`).join(','), '--common', 'true', '--out', file, ...(o.split ? ['--split', o.split] : []), ...(o['with-dropped'] ? ['--with-dropped', o['with-dropped']] : [])]);
 }
 
 async function main() {
-  const [command, ...rest] = process.argv.slice(2), o = cliArgs(rest, ['split', 'batch', 'stop-at', 'tools', 'claude', 'eval', 'against']);
+  const [command, ...rest] = process.argv.slice(2), o = cliArgs(rest, ['split', 'batch', 'stop-at', 'tools', 'claude', 'eval', 'against', 'controls', 'with-dropped']);
   useEval(o.eval);
   if (command === 'run') return runAll(o);
   if (command === 'score') return score(o);
   throw Error('Use: compare.cjs run | score');
 }
 if (require.main === module) main().catch(e => { console.error(`Stopped: ${e.message}`); process.exitCode = 1; });
-module.exports = { caseOrder };
+module.exports = { caseOrder, cutOff };
