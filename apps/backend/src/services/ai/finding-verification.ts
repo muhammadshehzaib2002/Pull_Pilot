@@ -100,7 +100,7 @@ export function verificationRequest(provider: string, original: JsonCompletionRe
     // Learned conventions explain why a candidate matters here; a finding citing one still needs a demonstrated consequence.
     + (conventions ? '\nNOT BINDING (learned, not owner rules). ' + conventions : ''),
     userPrompt: original.userPrompt + `\nBEGIN_${boundary}\n${payload}\nEND_${boundary}`,
-    signal: original.signal, onUsage: original.onUsage };
+    signal: original.signal, onUsage: original.onUsage, cacheableSystemChars: FINDING_VERIFICATION_POLICY.length };
   // Do not truncate the diff, candidates or source to squeeze in a second call.
   assertProviderPromptBudget(provider, request.systemPrompt, request.userPrompt);
   return request;

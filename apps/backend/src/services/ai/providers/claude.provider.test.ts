@@ -12,6 +12,10 @@ vi.mock('@anthropic-ai/sdk', () => ({ default: AnthropicCtor }));
 
 import { ClaudeProvider } from './claude.provider';
 
+/** Claude system instructions as text, whether sent as one string or as cache blocks. */
+const systemText = (system: unknown): string => typeof system === 'string' ? system : (system as Array<{ text: string }>).map(block => block.text).join('');
+
+
 const sampleSuggestion = {
   filePath: 'src/foo.ts',
   lineNumber: 10,
@@ -38,8 +42,8 @@ describe('ClaudeProvider', () => {
       mockCreate.mockResolvedValueOnce(makeResponse('[]'));
       await provider.analyzeCode('CURRENT_DIFF', [], undefined, { historicalContext: 'UNTRUSTED_HISTORY_PAYLOAD', feedbackContext: 'UNTRUSTED_FEEDBACK_STATS' });
       const request = mockCreate.mock.calls[0][0];
-      expect(request.system).not.toContain('UNTRUSTED_HISTORY_PAYLOAD');
-      expect(request.system).not.toContain('UNTRUSTED_FEEDBACK_STATS');
+      expect(systemText(request.system)).not.toContain('UNTRUSTED_HISTORY_PAYLOAD');
+      expect(systemText(request.system)).not.toContain('UNTRUSTED_FEEDBACK_STATS');
       expect(request.messages[0].content).toContain('UNTRUSTED_FEEDBACK_STATS');
       expect(request.messages[0].content).toContain('UNTRUSTED_HISTORY_PAYLOAD');
     });
@@ -68,9 +72,22 @@ describe('ClaudeProvider', () => {
       await provider.analyzeCode('THE_DIFF_GOES_HERE');
 
       const call = mockCreate.mock.calls[0][0];
-      expect(call.system).toContain('software security and correctness reviewer');
+      expect(systemText(call.system)).toContain('software security and correctness reviewer');
       expect(call.messages[0].content).toContain('THE_DIFF_GOES_HERE');
       expect(call.max_tokens).toBeGreaterThan(0);
+    });
+
+    it('marks only the instructions shared by every review for prompt caching, with owner rules after them', async () => {
+      mockCreate.mockResolvedValueOnce(makeResponse('[]'));
+      await provider.analyzeCode('THE_DIFF_GOES_HERE', ['REPO_OWNER_RULE']);
+      const [shared, rest] = mockCreate.mock.calls[0][0].system;
+      expect(shared).toMatchObject({ type: 'text', cache_control: { type: 'ephemeral' } });
+      expect(shared.text).toContain('software security and correctness reviewer');
+      expect(shared.text).not.toContain('REPO_OWNER_RULE');
+      expect(rest).toEqual({ type: 'text', text: expect.stringContaining('REPO_OWNER_RULE') });
+      mockCreate.mockResolvedValueOnce(makeResponse('[]'));
+      await provider.analyzeCode('THE_DIFF_GOES_HERE', ['OTHER_RULE']);
+      expect(mockCreate.mock.calls[1][0].system[0].text).toBe(shared.text);
     });
 
     it('injects custom rules into the system prompt', async () => {
@@ -78,8 +95,8 @@ describe('ClaudeProvider', () => {
       await provider.analyzeCode('diff', ['No console.log allowed', 'Prefer async/await']);
 
       const call = mockCreate.mock.calls[0][0];
-      expect(call.system).toContain('No console.log allowed');
-      expect(call.system).toContain('Prefer async/await');
+      expect(systemText(call.system)).toContain('No console.log allowed');
+      expect(systemText(call.system)).toContain('Prefer async/await');
     });
   });
 
@@ -172,7 +189,7 @@ describe('ClaudeProvider', () => {
       mockCreate.mockResolvedValueOnce(makeResponse('[]'));
       await provider.analyzeCode('diff', []);
       const call = mockCreate.mock.calls[0][0];
-      expect(call.system).not.toContain('ADDITIONAL USER RULES TO ENFORCE');
+      expect(systemText(call.system)).not.toContain('ADDITIONAL USER RULES TO ENFORCE');
     });
 
     it('extracts the named suggestions array alongside unrelated metadata', async () => {

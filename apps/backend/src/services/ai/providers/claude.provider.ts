@@ -43,7 +43,7 @@ export class ClaudeProvider extends BaseAiProvider {
       const response = await this.aiClient.messages.create({
         model: CLAUDE_MODEL,
         max_tokens: MAX_AI_OUTPUT_TOKENS,
-        system: request.systemPrompt,
+        system: claudeSystem(request),
         messages: [{ role: 'user', content: request.userPrompt }],
       }, { signal: request.signal });
       this.recordUsage(response, request);
@@ -67,4 +67,18 @@ export class ClaudeProvider extends BaseAiProvider {
       inputTokens: input === null ? null : input + (cached ?? 0) + (written ?? 0),
       outputTokens: tokenCount(response.usage?.output_tokens), cachedInputTokens: cached, cacheWriteTokens: written });
   }
+}
+
+/**
+ * The instructions shared by every review are marked for Anthropic prompt caching; owner rules, guidance and
+ * repository conventions follow in an uncached block. Prompt text is unchanged. Below the model's minimum
+ * cacheable length the marker is ignored by the API.
+ */
+export function claudeSystem(request: JsonCompletionRequest): string | Anthropic.TextBlockParam[] {
+  const shared = request.cacheableSystemChars ?? 0;
+  if (!Number.isSafeInteger(shared) || shared <= 0 || shared > request.systemPrompt.length) return request.systemPrompt;
+  const tail = request.systemPrompt.slice(shared);
+  // The installed SDK predates cache_control in its message types; the API accepts it.
+  const cached = { type: 'text', text: request.systemPrompt.slice(0, shared), cache_control: { type: 'ephemeral' } } as Anthropic.TextBlockParam;
+  return tail ? [cached, { type: 'text', text: tail }] : [cached];
 }

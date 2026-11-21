@@ -79,6 +79,8 @@ export interface AnalyzeOptions {
 export interface JsonCompletionRequest {
   /** Structured-output adapters choose a schema without guessing from prompt text. */
   completionKind?: 'review' | 'finding-verification';
+  /** Leading characters of systemPrompt that are the same for every review (no owner rules, guidance or repository text), so a provider may cache them. */
+  cacheableSystemChars?: number;
   onUsage?: UsageObserver;
   systemPrompt: string;
   userPrompt: string;
@@ -322,6 +324,7 @@ export abstract class BaseAiProvider {
     const context = this.reviewContext(suppliedContext, diff, options);
     const verifyFindings = options?.verifyFindings ?? findingVerificationEnabled();
     const checkAdditionalFindings = options?.checkAdditionalFindings ?? additionalReviewEnabled();
+    const shared = this.getSystemPrompt([], verifyFindings);
     const systemPrompt = this.getSystemPrompt(rules, verifyFindings) + (options?.reviewGuidance ? '\nFILE-SPECIFIC INVESTIGATION GUIDANCE:\n' + options.reviewGuidance : '')
       + (options?.projectConventions ? '\n' + options.projectConventions : '');
     const renderedDiff = this.renderReviewDiff(diff);
@@ -352,7 +355,8 @@ export abstract class BaseAiProvider {
     const userPrompt = note + others + selected + diffPrompt;
     try { options?.onPromptBudget?.({ limitBytes: limit, promptBytes: Buffer.byteLength(systemPrompt + userPrompt, 'utf8') + 2,
       contextBytes: Buffer.byteLength(selected, 'utf8'), contextLimited: maxContextChars < MAX_CONTEXT_CHARS }); } catch { /* Accounting never changes review delivery. */ }
-    return { systemPrompt, userPrompt, signal: options?.signal, onUsage: options?.onUsage, maxContextChars, verificationRules: [...rules],
+    return { systemPrompt, userPrompt, signal: options?.signal, onUsage: options?.onUsage, maxContextChars,
+      ...(systemPrompt.startsWith(shared) ? { cacheableSystemChars: shared.length } : {}), verificationRules: [...rules],
       ...(options?.projectConventions ? { verificationConventions: options.projectConventions } : {}), verifyFindings, checkAdditionalFindings };
   }
 
