@@ -13,10 +13,23 @@ the misses as fixed. The changes:
   dispute as its uncertainty, and counted as `disputedSecurity`. With possible findings switched off it is
   dropped as before.
 - The verifier may reject a SECURITY finding only with source showing the described input is blocked on that path.
+  **Reverted in `a1147d9`** because it lowered confirmations.
 - The first pass checks deleted or loosened guards, labels them SECURITY and names the weakness class.
 
-Next: decide whether to narrow change 2 (it lowered confirmations), then run the fixed controls for false
-warnings, and only then the holdout.
+Since then, untested by a live run:
+- `13ec693`: undecided SECURITY findings are also posted inline, headed "Please check". They stay out of risk,
+  analytics and the plan hash. So the measure that matches what authors see is now confirmed plus possible
+  security findings, not confirmed only.
+- `2179c1f`: the fixed-context runner saves every verifier decision as `verificationDecisions`;
+  `security-score.cjs --with-dropped true` rescores as if nothing were dropped, without model calls.
+
+Next: one bundled run on the 54 tuning bugs and their 54 fixed controls (false warnings), then the holdout once.
+Pull Pilot's Claude Code delegation mode (reads files on demand) is the other untested configuration: the AVideo
+miss needs a file that fixed context does not supply.
+
+Delivery database tests: start a disposable PostgreSQL on 127.0.0.1:55432 (database `pullpilot_test`), apply
+migrations, set `DATABASE_URL` and `DELIVERY_TEST_DATABASE_URL` to it, and run vitest from a `D:` path. A
+lowercase `d:` working directory loads vitest twice on Windows, and every file fails with "reading 'config'".
 
 ## Security-fix set Phase 1: tuning bugs run (2026-11-21)
 
