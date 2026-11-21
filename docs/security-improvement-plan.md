@@ -125,9 +125,13 @@ Ask before starting it, because it uses the Claude Pro allowance.
 
 1. Commit and push all changes, and run the backend and benchmark tests.
 2. In one session, run Pull Pilot on the 54 tuning bugs with their fixed versions, then on the 18 **holdout**
-   bugs with their fixed versions (144 cases, about 11-12% of the week, about 45 minutes):
-   `node benchmarks/security-fixes/compare.cjs run --eval <new folder> --tools pullpilot --split tuning --controls true`,
-   then the same with `--split holdout`.
+   bugs with their fixed versions (144 cases, about 12-15% of the week, about an hour). Use product context and
+   the missing-code check, so the run measures changes 2 and 3 as a hosted review would. Use two state folders,
+   because a folder holds one split:
+   `node benchmarks/security-fixes/compare.cjs run --eval benchmarks/evaluations/security-fixes-final-tuning-<date> --tools pullpilot --split tuning --controls true --context product --missing-code true --stop-at 1.0`,
+   then the same with `--split holdout` and a `...-final-holdout-<date>` folder. Score with
+   `compare.cjs score --eval <folder> --split <split>` (Kedro excluded and label mode `category` by default;
+   `--label-mode text` reproduces older scores).
 3. Optionally, run OCR on the 18 holdout bugs too, for the final comparison (about 3-4% more).
 4. Judge every security warning on fixed code against the source, as in the bundled run.
 5. Record the results in the run folder, `docs/benchmark-results.md`, `benchmarks/current-status.json` and the
@@ -135,9 +139,12 @@ Ask before starting it, because it uses the Claude Pro allowance.
 
 ## Checklist
 
-- [ ] 1. SECURITY label rule and verifier upgrade
-- [ ] 2. Fetch missing code and verify again
-- [ ] 3. Definition-based context for PHP, Ruby, Rust, C/C++ and C#
-- [ ] 4. Shared prompt prefix for the cache
-- [ ] 5. Benchmark scorer fixes
+- [x] 1. SECURITY label rule and verifier upgrade (`3a88124`, `ddc49ec`)
+- [x] 2. Fetch missing code and verify again (`4f03a23`, `ddc49ec`, `41a337a`)
+- [x] 3. Definition-based context for PHP, Ruby, Rust, C/C++ and C# (`ef5c3e7`, merged in `a739876`)
+- [x] 4. Prompt caching, the safe version (`2764177`): only the shared instructions are cache-marked for Claude.
+  Sharing the diff between draft and verifier was not done: it would change what the reviewer reads, and the
+  benchmark sends each prompt to Claude Code as one block, so the saving cannot be measured there.
+- [x] 5. Benchmark scorer fixes (`7fbb020`)
+- [x] Benchmark adapter: `--context product`, `--missing-code true` (`c1ede03`)
 - [ ] Final run: tuning with fixed versions, then holdout once

@@ -12,9 +12,21 @@ and confirmed but filed as BUG, CORRECTNESS or PERFORMANCE. 7 of 54 fixed versio
 "Please check". Cut-off cases are now retried automatically (`state/retries`), and `--controls true` pairs each bug with
 its fixed version.
 
-Next: follow the [security improvement plan](../../docs/security-improvement-plan.md). Make all five changes,
-checking each with unit tests and saved runs only, then one final run: tuning with fixed versions, then the
-holdout once. Do not run the reviewer after each change. Delegation mode (reads files on demand) is still untested.
+The five changes of the [security improvement plan](../../docs/security-improvement-plan.md) are built (22 Nov,
+`3a88124` to `c1ede03`), checked only offline, **untested by a live run**:
+1. First pass: denial of service from outside input is SECURITY. Verifier: may add the SECURITY label (never
+   remove it) and name the weakness.
+2. Undecided verdicts may name missing definitions; they are looked up at the reviewed commit (base types
+   followed) and checked once more (`REVIEW_MISSING_CODE_CHECK_ENABLED`, frozen per plan). Offline, AVideo's
+   `Plugin::getAll` resolves to `objects/Object.php:99`.
+3. Context for PHP, Ruby, Rust, C/C++ and C# by called name, and changed-source excerpts for them. Offline over
+   the 54 tuning snapshots: 10 of 30 such cases gained related files, 25 gained changed source; other languages
+   unchanged.
+4. Claude prompt caching of the shared instructions only (no prompt text change).
+5. Scorer: Kedro excluded, label mode `category` by default (stricter for Pull Pilot; OCR has no labels, so it
+   stays on the text test), "Security comment on the code" first.
+The benchmark adapter now has `--context product` and `--missing-code true`. Next: the one final run in the plan
+(ask first). Do not run the reviewer after each change. Delegation mode is still untested.
 
 ## Phase 2 security changes: re-tested on tuning bugs (2026-11-21)
 

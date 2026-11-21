@@ -59,6 +59,24 @@ This is a model cross-check, not independent adjudication or executable proof.
   reported to the `onVerificationDecisions` observer. The benchmark runners save
   these as `verificationDecisions`, so keep/drop policies can be rescored offline
   (`security-score.cjs --with-dropped true`).
+- **Security label.** Each verdict may say the defect has security impact (input from outside the program's
+  control can trigger a bypass, a data leak, a crash, unbounded memory or CPU, or an endless loop) and name the
+  weakness. A confirmed or undecided candidate is then labelled `SECURITY`, with the weakness appended to its
+  issue. The verifier can only add the label: a `SECURITY` finding is never relabelled, and a rejected candidate
+  is never labelled. Counted as `securityLabelled`. The first pass is also told that denial of service from
+  outside input is a security defect.
+- **Missing-code check.** An undecided verdict may name up to 3 functions, methods or types whose definitions
+  would decide it. With `REVIEW_MISSING_CODE_CHECK_ENABLED` (default `true`, frozen in each review plan; plans
+  saved before it existed never use it), the worker looks them up at the reviewed commit
+  (`definition-lookup.ts`: per-language patterns, the owner's file first, base types followed up to two levels,
+  at most 40 reads and 24 KB of excerpts). It uses the same path rules as investigation reads: no secret-looking,
+  ignored, hidden or oversized files. The verifier then checks only those candidates once more, with the
+  excerpts, which it may cite. There is at most one extra request per group. The lookup result and the answer are
+  saved together as the `VERIFY_MISSING_CODE` paid step, so a replay neither looks up nor dispatches again. An
+  empty or failed lookup, or a second request that would exceed the prompt budget, leaves the first verdicts.
+  Reported as `missingCode: { candidates, excerpts, decided }`.
+- **Prompt caching (Claude).** The instructions shared by every review are sent as a cache-marked block, with
+  owner rules, guidance and conventions in a separate uncached block. The prompt text does not change.
 - `REVIEW_POSSIBLE_FINDINGS_ENABLED=false` restores the previous fail-closed
   policy: an unverifiable candidate fails its group with
   `ai-finding-verification-incomplete` and no candidates from that group are posted.
