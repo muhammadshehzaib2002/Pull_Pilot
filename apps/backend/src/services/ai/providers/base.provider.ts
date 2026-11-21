@@ -27,7 +27,9 @@ import { validateReviewEvidence } from '../review-evidence-validation';
 import { REVIEW_REASONING_CHECKS, REVIEW_SECURITY_CHECKS } from '../review-reasoning';
 import { promptByteLimit } from '../prompt-budget';
 import type { InvestigationOptions } from '../investigation-types';
-import { applyFindingVerification, findingVerificationEnabled, possibleFindingsEnabled, verificationRequest, type FindingVerificationReport } from '../finding-verification';
+import { applyFindingVerification, findingVerificationEnabled, mergeVerificationRounds, missingCodeCandidates, missingCodeRetry, possibleFindingsEnabled,
+  verificationRequest, type FindingVerificationReport, type VerificationDecision, type VerificationResult } from '../finding-verification';
+import type { DefinitionExcerpt, SymbolRequest } from '../definition-lookup';
 import { additionalReviewEnabled, additionalReviewRequest, combineAdditionalFindings, type AdditionalReviewReport } from '../additional-review';
 
 export type { AiSuggestion };
@@ -44,9 +46,13 @@ export interface AnalyzeOptions {
   /** Freeze the operator setting for durable jobs; omitted uses the deployment default. */
   verifyFindings?: boolean;
   checkAdditionalFindings?: boolean;
-  checkpoint?<T>(step: 'DRAFT' | 'ADDITIONAL' | 'VERIFY', run: () => Promise<T>): Promise<T>;
+  checkpoint?<T>(step: 'DRAFT' | 'ADDITIONAL' | 'VERIFY' | 'VERIFY_MISSING_CODE', run: () => Promise<T>): Promise<T>;
+  /** Frozen per job: finds definitions the verifier said would decide a candidate. Absent means no second check. */
+  definitionLookup?(symbols: SymbolRequest[], signal?: AbortSignal): Promise<DefinitionExcerpt[]>;
   beforeRequest?(): Promise<void>;
   onFindingVerification?(report: FindingVerificationReport): void;
+  /** Every verifier verdict with its reason and outcome, including dropped candidates (evaluation receipts). */
+  onVerificationDecisions?(decisions: VerificationDecision[]): void;
   onAdditionalReview?(report: AdditionalReviewReport): void;
   /** Explicitly enabled read-only investigation; credentials remain provider-specific. */
   investigation?: InvestigationOptions;
@@ -73,6 +79,8 @@ export interface AnalyzeOptions {
 export interface JsonCompletionRequest {
   /** Structured-output adapters choose a schema without guessing from prompt text. */
   completionKind?: 'review' | 'finding-verification';
+  /** Leading characters of systemPrompt that are the same for every review (no owner rules, guidance or repository text), so a provider may cache them. */
+  cacheableSystemChars?: number;
   onUsage?: UsageObserver;
   systemPrompt: string;
   userPrompt: string;
@@ -159,13 +167,51 @@ export abstract class BaseAiProvider {
     const checkpoint = options?.checkpoint ?? options?.investigation?.checkpoint;
     const verdicts = checkpoint ? await checkpoint('VERIFY', run) : await run();
     request.signal?.throwIfAborted();
-    const result = applyFindingVerification(verdicts, findings, diff, context, request.maxContextChars, extraSources);
+    const first = applyFindingVerification(verdicts, findings, diff, context, request.maxContextChars, extraSources);
+    const result = await this.verifyMissingCode(provider, first, diff, context, request, options, extraSources);
     options?.onFindingVerification?.(result.report);
+    options?.onVerificationDecisions?.(result.decisions);
     const keepPossible = options?.keepPossibleFindings ?? possibleFindingsEnabled();
     if (result.report.unverifiable && !keepPossible) throw new AiRequestError('ai-finding-verification-incomplete');
     // Without possible findings, a disputed security finding is dropped like any rejected one.
     if (keepPossible && result.possible.length) options?.onPossibleFindings?.(result.possible);
     return result.findings;
+  }
+  /**
+   * At most one more verifier request, for undecided candidates whose missing definitions could be found.
+   * The lookup and its excerpts are saved with the request's answer, so a replay checks the same source.
+   */
+  private async verifyMissingCode(provider: string, first: VerificationResult, diff: string, context: ReviewContext | undefined,
+    request: PreparedReviewRequest, options?: AnalyzeOptions, extraSources: SuppliedSource[] = []): Promise<VerificationResult> {
+    const lookup = options?.definitionLookup;
+    const retry = missingCodeCandidates(first);
+    if (!lookup || !retry.length) return first;
+    const candidates = missingCodeRetry(first);
+    const step = async (): Promise<{ sources: SuppliedSource[]; verdicts: unknown }> => {
+      request.signal?.throwIfAborted();
+      const symbols = [...new Map(retry.flatMap(decision => decision.missing ?? []).map(symbol => [symbol.name + '|' + (symbol.file ?? ''), symbol])).values()].slice(0, 6);
+      let sources: SuppliedSource[] = [];
+      // A failed lookup only means no second check; the first verdicts stand.
+      try { sources = (await lookup(symbols, request.signal)).map(({ path, startLine, content, side }) => ({ path, startLine, content, side })); }
+      catch { request.signal?.throwIfAborted(); }
+      if (!sources.length) return { sources, verdicts: null };
+      let followup: JsonCompletionRequest;
+      try { followup = verificationRequest(provider, request, candidates, request.verificationRules, [...extraSources, ...sources], request.verificationConventions); }
+      catch (error) {
+        if (error instanceof AiRequestError && error.reason === 'ai-prompt-too-large') return { sources: [], verdicts: null };
+        throw error;
+      }
+      await options?.beforeRequest?.();
+      await options?.investigation?.beforeTurn();
+      request.signal?.throwIfAborted();
+      return { sources, verdicts: await this.completeJson(followup) };
+    };
+    const checkpoint = options?.checkpoint ?? options?.investigation?.checkpoint;
+    const saved = checkpoint ? await checkpoint('VERIFY_MISSING_CODE', step) : await step();
+    request.signal?.throwIfAborted();
+    if (saved.verdicts === null || !saved.sources.length) return first;
+    const second = applyFindingVerification(saved.verdicts, candidates, diff, context, request.maxContextChars, [...extraSources, ...saved.sources]);
+    return mergeVerificationRounds(first, second, saved.sources.length);
   }
   protected renderReviewDiff(diff: string) { assertReviewSize(diff); return labelledReviewDiff(diff); }
   protected normalizeReviewFindings(raw: unknown, diff: string) { return normalizeAnchoredSuggestions(raw, diff); }
@@ -278,6 +324,7 @@ export abstract class BaseAiProvider {
     const context = this.reviewContext(suppliedContext, diff, options);
     const verifyFindings = options?.verifyFindings ?? findingVerificationEnabled();
     const checkAdditionalFindings = options?.checkAdditionalFindings ?? additionalReviewEnabled();
+    const shared = this.getSystemPrompt([], verifyFindings);
     const systemPrompt = this.getSystemPrompt(rules, verifyFindings) + (options?.reviewGuidance ? '\nFILE-SPECIFIC INVESTIGATION GUIDANCE:\n' + options.reviewGuidance : '')
       + (options?.projectConventions ? '\n' + options.projectConventions : '');
     const renderedDiff = this.renderReviewDiff(diff);
@@ -308,7 +355,8 @@ export abstract class BaseAiProvider {
     const userPrompt = note + others + selected + diffPrompt;
     try { options?.onPromptBudget?.({ limitBytes: limit, promptBytes: Buffer.byteLength(systemPrompt + userPrompt, 'utf8') + 2,
       contextBytes: Buffer.byteLength(selected, 'utf8'), contextLimited: maxContextChars < MAX_CONTEXT_CHARS }); } catch { /* Accounting never changes review delivery. */ }
-    return { systemPrompt, userPrompt, signal: options?.signal, onUsage: options?.onUsage, maxContextChars, verificationRules: [...rules],
+    return { systemPrompt, userPrompt, signal: options?.signal, onUsage: options?.onUsage, maxContextChars,
+      ...(systemPrompt.startsWith(shared) ? { cacheableSystemChars: shared.length } : {}), verificationRules: [...rules],
       ...(options?.projectConventions ? { verificationConventions: options.projectConventions } : {}), verifyFindings, checkAdditionalFindings };
   }
 

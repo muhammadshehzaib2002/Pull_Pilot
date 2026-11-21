@@ -61,6 +61,9 @@ test('continuation retains paid group receipts and rejects changed models, input
  const next=inheritRun(previous,{...cohort,maxSessions:3},[...planned,{caseId:'second',snapshotSha256:'other'}]);
  assert.equal(next.sessionsStarted,1);assert.equal(next.results[0].resumePending,true);assert.equal(next.results[0].groups[0].status,'COMPLETE');assert.equal(previous.results[0].status,'ERROR');
  assert.throws(()=>inheritRun(previous,{...cohort,model:'different'},planned),/review inputs/);
+ // Product context and the missing-code check change what the model sees, so a continuation cannot switch them.
+ assert.throws(()=>inheritRun(previous,{...cohort,contextMode:'product'},planned),/review inputs/);
+ assert.throws(()=>inheritRun(previous,{...cohort,missingCodeCheck:true},planned),/review inputs/);
  assert.throws(()=>inheritRun(previous,cohort,[]),/preserve prior/);
  const bad=structuredClone(previous);bad.results[0].groups[0].status='STARTED';assert.throws(()=>inheritRun(bad,cohort,planned),/unconfirmed groups/);
  const preflightStop=structuredClone(previous);preflightStop.results[0].reason='CODEX_PLAN_LIMIT_UNCONFIRMED';preflightStop.results[0].groups=[];preflightStop.results[0].usage=[];preflightStop.sessionsStarted=0;
@@ -151,4 +154,10 @@ test('Codex answer schemas accept the evidence IDs the reviewer issues', () => {
  for(const file of ['codex-output-schema.json','finding-verification-output-schema.json'])walk(read(path.join(__dirname,file)));
  assert.ok(patterns.length>=5);
  for(const p of patterns)assert.equal(p,EVIDENCE_ID.source);
+});
+
+test('rejects an unknown context mode and a missing-code check without verification, before any session', async()=>{
+ const {runCodex}=require('./codex.cjs');
+ await assert.rejects(runCodex({store:'.',out:'.',model:'m',contextMode:'everything'}),/context or missing-code/);
+ await assert.rejects(runCodex({store:'.',out:'.',model:'m',missingCode:true}),/context or missing-code/);
 });

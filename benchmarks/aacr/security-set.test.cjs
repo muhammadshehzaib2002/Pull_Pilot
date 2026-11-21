@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { sha } = require('../pr-scale/common.cjs');
 const { buildSet, setLock } = require('./security-set.cjs');
-const { scoreRuns, isSecurity } = require('./security-score.cjs');
+const { scoreRuns, isSecurity, withDropped } = require('./security-score.cjs');
 
 const ref = (path, line, category = 'Security Vulnerability', ai = true) =>
   ({ path, text: `${path}:${line}`, side: 'right', start_line: line, end_line: line, category, is_ai_comment: ai });
@@ -55,6 +55,25 @@ test('scoring credits a real bug found at a duplicate and lists security finding
   assert.deepEqual(two.nonActionable, { found: 1, total: 1 });
   assert.deepEqual([one.unexplainedSecurityFindings, one.controlSecurityFindings], [0, 1]);
   assert.deepEqual([two.unexplainedSecurityFindings, two.controlSecurityFindings], [1, 0]);
+  assert.deepEqual([one.controlsWarned, two.controlsWarned], [{ any: 1, confirmed: 1 }, { any: 0, confirmed: 0 }]);
+  const unsure = scoreRuns({ set, dataset, runs: [{ name: 'u', run: run([['c', [{ filePath: 'q.go', lineNumber: 1, issue: 'SQL injection', confidence: 'POSSIBLE' }]]]) }], common: false });
+  assert.deepEqual(unsure.columns[0].controlsWarned, { any: 1, confirmed: 0 }, 'a "Please check" on a fixed version is counted apart');
+});
+
+test('the comparison runner pairs each bug with its fixed version and spots cases cut off by the usage limit', () => {
+  const { caseOrder, cutOff } = require('../security-fixes/compare.cjs');
+  const set = { prs: [{ caseId: 'a@bug', language: 'Go', split: 'tuning' }, { caseId: 'b@bug', language: 'C', split: 'tuning' }],
+    controls: [{ caseId: 'a@fixed', split: 'tuning' }, { caseId: 'b@fixed', split: 'holdout' }] };
+  assert.deepEqual(caseOrder(set, 'tuning'), ['b@bug', 'a@bug']);
+  assert.deepEqual(caseOrder(set, 'tuning', true), ['b@bug', 'a@bug', 'a@fixed']);
+  assert.deepEqual(cutOff({ results: [{ caseId: 'x', status: 'ERROR', coverage: { files: [{ reason: 'CLAUDE_CODE_PLAN_LIMIT' }] } },
+    { caseId: 'y', status: 'ERROR', coverage: { files: [{ reason: 'OTHER' }] } }, { caseId: 'z', status: 'COMPLETE' }] }), ['x']);
+});
+
+test('candidates the verifier dropped can be added back offline', () => {
+  const run = { results: [{ caseId: 'a', status: 'COMPLETE', findings: [], verificationDecisions: [
+    { outcome: 'DROPPED', filePath: 'x.go', lineNumber: 10, issue: 'token logged' }, { outcome: 'CONFIRMED', filePath: 'x.go', lineNumber: 90, issue: 'kept' }] }] };
+  assert.deepEqual(withDropped(run).results[0].findings.map(f => f.lineNumber), [10]);
 });
 
 test('only PRs every run completed are compared, unless asked otherwise', () => {
@@ -65,10 +84,52 @@ test('only PRs every run completed are compared, unless asked otherwise', () => 
   assert.equal(scoreRuns({ set, dataset, runs, common: false }).columns[0].securityPRsReviewed, 2);
 });
 
-test('security findings are recognised by label or by security terms, the same way for every tool', () => {
+test('security findings are recognised by their own label, and by security terms only when unlabelled', () => {
   assert.equal(isSecurity({ agentType: 'SECURITY', issue: 'x' }), true);
-  assert.equal(isSecurity({ category: 'BUG', issue: 'Path traversal through ..' }), true);
+  assert.equal(isSecurity({ category: 'Security Vulnerability', issue: 'x' }), true);
+  assert.equal(isSecurity({ category: 'BUG', issue: 'Path traversal through ..' }), false, 'the label decides');
+  assert.equal(isSecurity({ category: 'BUG', issue: 'Path traversal through ..' }, 'text'), true, 'the old rule, kept for earlier scores');
+  assert.equal(isSecurity({ issue: 'Path traversal through ..' }), true);
   assert.equal(isSecurity({ issue: 'Off-by-one in the loop bound' }), false);
+  assert.throws(() => isSecurity({ issue: 'x' }, 'other'), /Unknown label mode/);
+});
+
+const scoreOne = (findingsByCase, options = {}) => {
+  const set = buildSet({ dataset, decisionFiles: [decisions], lock, controls: 5 });
+  const run = { results: Object.entries(findingsByCase).map(([caseId, findings]) => ({ caseId, status: 'COMPLETE', findings })) };
+  return scoreRuns({ set, dataset, runs: [{ name: 'x', run }], common: false, ...options });
+};
+
+test('excluded cases are left out of every count and listed in the score', () => {
+  const findings = { a: [{ filePath: 'x.go', lineNumber: 42, issue: 'token logged' }], b: [], c: [{ filePath: 'q.go', lineNumber: 1, issue: 'SQL injection' }], d: [] };
+  const all = scoreOne(findings), exclude = [{ caseId: 'a', reason: 'set defect' }, { caseId: 'c', reason: 'its control' }];
+  const cut = scoreOne(findings, { exclude });
+  assert.deepEqual([all.securityPRs, all.controls, all.realBugsInScope, all.columns[0].controlsWarned.any], [2, 2, 1, 1]);
+  assert.deepEqual([cut.securityPRs, cut.controls, cut.realBugsInScope, cut.columns[0].controlsWarned.any], [1, 1, 0, 0]);
+  assert.deepEqual([cut.columns[0].realBugs.total, cut.columns[0].findings, cut.columns[0].toJudge.length], [0, 0, 0]);
+  assert.deepEqual([all.excluded, cut.excluded], [[], exclude]);
+  assert.deepEqual(scoreOne(findings, { exclude: [{ caseId: 'not-in-set', reason: 'x' }] }).excluded, [], 'only cases in scope are listed');
+});
+
+test('label modes: a BUG finding with a security word counts only by text; an unlabelled one counts in both', () => {
+  const bug = { a: [{ filePath: 'x.go', lineNumber: 42, agentType: 'BUG', issue: 'Input is no longer sanitized' }] };
+  const plain = { a: [{ filePath: 'x.go', lineNumber: 42, issue: 'SQL injection through the id' }] };
+  assert.equal(scoreOne(bug).labelMode, 'category');
+  assert.deepEqual([scoreOne(bug).columns[0].realBugsAsSecurity.found, scoreOne(bug, { labelMode: 'text' }).columns[0].realBugsAsSecurity.found], [0, 1]);
+  assert.deepEqual([scoreOne(plain).columns[0].realBugsAsSecurity.found, scoreOne(plain, { labelMode: 'text' }).columns[0].realBugsAsSecurity.found], [1, 1]);
+  assert.equal(scoreOne(bug).columns[0].realBugs.found, 1, 'still located');
+});
+
+test('inline counts only what is posted on the code: confirmed findings and undecided SECURITY ones', () => {
+  const at = f => ({ a: [{ filePath: 'x.go', lineNumber: 42, ...f }] });
+  const inline = (f, labelMode) => { const c = scoreOne(at(f), { labelMode }).columns[0]; return [c.realBugsAsSecurity.found, c.realBugsInline.found]; };
+  assert.deepEqual(inline({ agentType: 'BUG', confidence: 'POSSIBLE', issue: 'token logged' }, 'text'), [1, 0], 'an undecided BUG is only in the summary');
+  assert.deepEqual(inline({ agentType: 'SECURITY', confidence: 'POSSIBLE', issue: 'token logged' }), [1, 1], 'a "Please check" is posted');
+  assert.deepEqual(inline({ agentType: 'SECURITY', issue: 'token logged' }), [1, 1]);
+  assert.deepEqual(inline({ severity: 'High', issue: 'token logged' }), [1, 1], 'a tool without confidence posts every finding');
+  const control = f => scoreOne({ c: [{ filePath: 'q.go', lineNumber: 1, issue: 'SQL injection', ...f }] }, { labelMode: 'text' }).columns[0];
+  assert.deepEqual([control({ agentType: 'BUG', confidence: 'POSSIBLE' }).controlsWarned.any, control({ agentType: 'BUG', confidence: 'POSSIBLE' }).controlsWarnedInline], [1, 0]);
+  assert.deepEqual([control({ agentType: 'SECURITY', confidence: 'POSSIBLE' }).controlsWarned.confirmed, control({ agentType: 'SECURITY', confidence: 'POSSIBLE' }).controlsWarnedInline], [0, 1]);
 });
 
 test('the audit reading aid marks only the lines a PR added, per file', () => {

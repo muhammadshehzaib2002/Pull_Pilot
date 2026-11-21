@@ -48,9 +48,10 @@ import type { FrozenReview } from '../services/comment-delivery.service';
 import { loadReviewCheckpoint, saveReviewCheckpoint, runPaidReviewStep } from '../services/review-checkpoint.service';
 import { planReviewGroups, type ReviewGroupPlan, type ReviewCoverage } from '../services/review-groups';
 import { runGroupedReview } from '../services/grouped-review.service';
-import { createReviewInvestigationTools } from '../services/review-investigation-tools';
+import { createReviewInvestigationTools, repositorySourceReader } from '../services/review-investigation-tools';
+import { lookupDefinitions } from '../services/ai/definition-lookup';
 import { investigationEnabled } from '../services/ai/investigation-types';
-import { findingVerificationEnabled, possibleFindingsEnabled } from '../services/ai/finding-verification';
+import { findingVerificationEnabled, missingCodeCheckEnabled, possibleFindingsEnabled } from '../services/ai/finding-verification';
 import { additionalReviewEnabled } from '../services/ai/additional-review';
 import { resolveGroupRules } from '../services/review-rules/planner';
 import { applyClassification, classifyConventions, ruleDiscoveryEnabled, type DiscoveredRule, type DiscoveryReceipt } from '../services/rule-discovery';
@@ -82,6 +83,7 @@ type GroupedReviewPlan = Omit<AnalysisSnapshot, 'rawSuggestions' | 'reviewCovera
   findingVerificationEnabled?: boolean;
   possibleFindingsEnabled?: boolean;
   additionalReviewEnabled?: boolean;
+  missingCodeCheckEnabled?: boolean;
   groupPlan: ReviewGroupPlan;
   reviewContext?: ReviewContext;
   promptGuidelines: string[];
@@ -529,6 +531,7 @@ export const analysisWorker = new Worker(
             findingVerificationEnabled: findingVerificationEnabled(),
             possibleFindingsEnabled: possibleFindingsEnabled(),
             additionalReviewEnabled: additionalReviewEnabled(),
+            missingCodeCheckEnabled: missingCodeCheckEnabled(),
             models: reviewModels(),
             dbRules: dbRules.map(r => ({ id: r.id, updatedAt: r.updatedAt })),
           })));
@@ -537,6 +540,21 @@ export const analysisWorker = new Worker(
           }
           aiDriver = AiProviderFactory.getProvider(vault.provider, rawApiKey);
         }
+        // Definitions for the verifier's missing-code check, read at the reviewed commit with the investigation path rules.
+        const lookupForPlan = (plan: GroupedReviewPlan) => {
+          const reader = repositorySourceReader({ ignore: plan.repoConfig.ignore, preferredPaths: plan.includedFiles, signal: abort.signal,
+            beforeRead: async () => {
+              await assertNotSuperseded();
+              const current = await guard(prisma.repository.findUnique({ where: { id: repositoryId }, select: { userId: true, isActive: true } }));
+              if (!current?.isActive || current.userId !== userId) throw new PermanentJobError('repository-access-revoked', 'Repository access changed during review. Start a new review after reconnecting.');
+            },
+            getTree: signal => ghService.getTree(owner, repo, headSha, signal),
+            getFileContent: (path, signal) => ghService.getFileContent(owner, repo, path, headSha, signal) });
+          return async (symbols: Parameters<typeof lookupDefinitions>[0]) => {
+            const source = await reader();
+            return source ? lookupDefinitions(symbols, source) : [];
+          };
+        };
         const grouped = await guard(runGroupedReview({
           jobId, plan: frozenPlan.groupPlan, rules: frozenPlan.promptGuidelines, resolvedRules: frozenPlan.resolvedRules,
           discoveredRules: frozenPlan.discoveredRules,
@@ -576,6 +594,8 @@ export const analysisWorker = new Worker(
             },
           } : {}),
           options: { signal: abort.signal, verifyFindings: frozenPlan.findingVerificationEnabled ?? false,
+            // Plans saved before this setting existed never make the extra verifier request.
+            ...(frozenPlan.missingCodeCheckEnabled ? { definitionLookup: lookupForPlan(frozenPlan) } : {}),
             // Plans saved before this setting existed keep their original fail-closed behaviour.
             keepPossibleFindings: frozenPlan.possibleFindingsEnabled ?? false,
             checkAdditionalFindings: frozenPlan.additionalReviewEnabled ?? false,
@@ -592,7 +612,7 @@ export const analysisWorker = new Worker(
               `AI review: ${coverage.completedGroups}/${coverage.totalGroups} groups completed`, 'ANALYZING');
           },
         }));
-        const { groupPlan: _groupPlan, reviewContext: _reviewContext, promptGuidelines: _guidelines, resolvedRules: _resolvedRules, discoveredRules: _discoveredRules, investigationEnabled: _investigationEnabled, findingVerificationEnabled: _findingVerificationEnabled, possibleFindingsEnabled: _possibleFindingsEnabled, additionalReviewEnabled: _additionalReviewEnabled, ...snapshot } = frozenPlan;
+        const { groupPlan: _groupPlan, reviewContext: _reviewContext, promptGuidelines: _guidelines, resolvedRules: _resolvedRules, discoveredRules: _discoveredRules, investigationEnabled: _investigationEnabled, findingVerificationEnabled: _findingVerificationEnabled, possibleFindingsEnabled: _possibleFindingsEnabled, additionalReviewEnabled: _additionalReviewEnabled, missingCodeCheckEnabled: _missingCodeCheckEnabled, ...snapshot } = frozenPlan;
         analysis = { ...snapshot, rawSuggestions: grouped.findings, possibleSuggestions: grouped.possible, reviewCoverage: grouped.coverage };
         await guard(saveReviewCheckpoint(jobId, 'REVIEW', analysis));
       }
@@ -690,7 +710,8 @@ export const analysisWorker = new Worker(
           : context ? context.incomplete || context.treeTruncated || context.droppedPaths.length > 0 ? 'PARTIAL' : 'AVAILABLE' : 'NOT_RUN',
       });
 
-      // Undecided findings stay out of inline comments, risk and analytics; one already confirmed at the same place is dropped.
+      // Undecided findings stay out of risk and analytics; one already confirmed at the same place is dropped.
+      // Undecided SECURITY findings are also posted inline as "Please check" (comment-delivery.service).
       const confirmedPlaces = new Set(suggestions.map(f => `${f.filePath}:${f.lineNumber}`));
       const possible = possibleSuggestions.filter(f => DiffFilterService.isSeverityMet(f.priority, repoConfig.min_severity)
         && !confirmedPlaces.has(`${f.filePath}:${f.lineNumber}`)).slice(0, MAX_POSSIBLE_FINDINGS);
@@ -773,7 +794,7 @@ export const analysisWorker = new Worker(
             ...(testGaps && testGaps.scenarios.length > 0
               ? [`- **Test Gaps**: ${testGaps.scenarios.length} missing test scenario(s) suggested (see dashboard)`]
               : []),
-            ...(possible.length ? [`- **Worth a look**: ${possible.length} possible issue(s) the second check could not confirm; listed below, not posted inline`] : []),
+            ...(possible.length ? [`- **Worth a look**: ${possible.length} possible issue(s) the second check could not confirm; listed below${(n => n ? `. ${n} security issue(s) among them are also posted inline with a "Please check" label` : ', not posted inline')(possible.filter(f => f.agentType === 'SECURITY').length)}`] : []),
             ...(riskV2.verdict === 'BLOCK'
               ? [`> **Advisory BLOCK verdict**: ${riskV2.reasons.join(' ')} GitHub merge protection is not enforced by this report.`]
               : []),

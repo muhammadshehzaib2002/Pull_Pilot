@@ -19,6 +19,10 @@ import { verificationCandidates } from '../finding-verification';
 import { normalizeSuggestions } from '../finding-taxonomy';
 import { validateReviewEvidence } from '../review-evidence-validation';
 
+/** Claude system instructions as text, whether sent as one string or as cache blocks. */
+const systemText = (system: unknown): string => typeof system === 'string' ? system : (system as Array<{ text: string }>).map(block => block.text).join('');
+
+
 const providers = { OpenAI: OpenAiProvider, Claude: ClaudeProvider, Grok: GrokProvider, Groq: GroqProvider, DeepSeek: DeepSeekProvider, Ollama: OllamaProvider, Gemini: GeminiProvider };
 type ProviderName = keyof typeof providers;
 const diff = 'diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -1 +1 @@\n-old()\n+next()';
@@ -33,7 +37,7 @@ function respond(name: ProviderName, findings: unknown) {
 function prompts(name: ProviderName): { system: string; user: string } {
   if (name === 'Claude') {
     const request = claude.mock.calls[0]![0];
-    return { system: request.system, user: request.messages[0].content };
+    return { system: systemText(request.system), user: request.messages[0].content };
   }
   if (name === 'Gemini') {
     // This adapter sends one combined prompt; the policy must precede data.

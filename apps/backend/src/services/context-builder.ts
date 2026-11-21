@@ -1,5 +1,5 @@
 import picomatch from 'picomatch';
-import type { GitHubService } from './github.service';
+import type { GitHubService, RepoTreeEntry } from './github.service';
 import { RepositoryContextCache } from './repository-context-cache.service';
 import { selectContextFiles } from './context-retrieval.service';
 import { buildFileIndex, parsePathAliases, type PathAliases } from './import-graph.service';
@@ -10,6 +10,7 @@ import type { ContextConfig } from './config.service';
 import type { ReviewContext } from './ai/context-prompt';
 import { CONTEXT_MAX_FILE_BYTES, CONTEXT_SOURCE_EXTENSIONS } from '../utils/constants';
 import { changedSourceContext } from './changed-source-context';
+import { definitionContextFiles, isDefinitionCandidate } from './definition-context';
 
 const TSCONFIG_PATHS = ['tsconfig.json', 'packages/tsconfig.json'];
 
@@ -68,32 +69,61 @@ export async function buildReviewContext(input: BuildReviewContextInput): Promis
     const changed = input.changedPaths.filter(path => byPath.has(path));
     const supportedChange = (path: string) => CONTEXT_SOURCE_EXTENSIONS.has(path.slice(path.lastIndexOf('.')).toLowerCase());
     if (input.changedPaths.some(path => supportedChange(path) && !ignored(path) && !byPath.has(path))) reasons.add('MISSING_CHANGED_FILE');
-    if (!changed.length) { discovery.eligibleFiles = files.length; discovery.missingFiles = files.length; return finish([]); }
+    // Languages the import graph cannot resolve get related files by called name instead.
+    const lookupByPath = new Map(tree.files.filter(file => !ignored(file.path) && file.mode !== '120000' && file.mode !== '160000'
+      && isDefinitionCandidate(file.path, file.size)).map(file => [file.path, file]));
+    const lookupChanged = input.changedPaths.filter(path => lookupByPath.has(path));
+    if (!changed.length && !lookupChanged.length) { discovery.eligibleFiles = files.length; discovery.missingFiles = files.length; return finish([]); }
+    // Name matches are weaker than resolved imports, so coverage for these files is never COMPLETE.
+    if (lookupChanged.length) reasons.add('UNSUPPORTED_RESOLUTION');
 
     let aliases: PathAliases | null = null;
-    const aliasSignal = ioSignal();
-    for (const path of TSCONFIG_PATHS.filter(path => !ignored(path))) {
-      input.signal?.throwIfAborted();
-      try {
-        const raw = await withContextSignal(ghService.getFileContent(owner, repo, path, headSha, aliasSignal), aliasSignal);
-        if (raw === null) continue;
-        const parsed = JSON.parse(raw);
-        if (parsed.extends || parsed.references || parsed.compilerOptions?.baseUrl && !parsed.compilerOptions?.paths) reasons.add('UNSUPPORTED_RESOLUTION');
-        if (parsed.compilerOptions?.paths && Object.keys(parsed.compilerOptions.paths).some(key => key.includes('*') && !key.endsWith('/*'))) reasons.add('UNSUPPORTED_RESOLUTION');
-        aliases = parsePathAliases(parsed, path);
-        if (aliases) break;
-      } catch { reasons.add('UNSUPPORTED_RESOLUTION'); }
+    let index: Pick<Awaited<ReturnType<typeof buildImportIndex>>, 'imports' | 'contents'> = { imports: new Map(), contents: new Map() };
+    if (changed.length) {
+      aliases = await readPathAliases(input, tree.files, ignored, reasons, ioSignal);
+      const built = await buildImportIndex({ ghService, owner, repo, repositoryId, headSha,
+        files, changedPaths: changed, sourceCache: store, importCache: input.importCache ?? new RepositoryImportCache(),
+        signal: input.signal, limits: input.indexLimits });
+      index = built;
+      discovery = built.coverage;
+    } else {
+      // No changed file the import graph parses: nothing was indexed, which the counters must say.
+      discovery = { ...discovery, status: 'PARTIAL', eligibleFiles: files.length, missingFiles: files.length };
     }
-    if (tree.files.some(file => /(^|\/)tsconfig[^/]*\.json$/.test(file.path)
-      && !TSCONFIG_PATHS.includes(file.path) && !ignored(file.path)
-      && !file.path.split('/').some(part => ['node_modules', 'dist', 'vendor'].includes(part)))) reasons.add('UNSUPPORTED_RESOLUTION');
 
-    const index = await buildImportIndex({ ghService, owner, repo, repositoryId, headSha,
-      files, changedPaths: changed, sourceCache: store, importCache: input.importCache ?? new RepositoryImportCache(),
-      signal: input.signal, limits: input.indexLimits });
-    discovery = index.coverage;
+    /** Indexed source, then the encrypted cache, then a bounded download that refills the cache. */
+    const readSource = async (file: RepoTreeEntry, signal: AbortSignal, counted = false): Promise<string | null> => {
+      let content = index.contents.get(file.path) ?? null;
+      try {
+        if (content === null) {
+          content = await withContextSignal(store.get(repositoryId, file.blobSha), signal);
+          if (counted && content !== null) discovery.sourceCacheHits++;
+        }
+        if (content === null && !signal.aborted) {
+          if (counted) discovery.downloads++;
+          content = await withContextSignal(ghService.getBlob(owner, repo, file.blobSha, signal, CONTEXT_MAX_FILE_BYTES), signal);
+          if (counted && content !== null) discovery.downloadedBytes += Buffer.byteLength(content, 'utf8');
+          if (content !== null && !signal.aborted) await withContextSignal(store.put(repositoryId, file.blobSha, file.path, content), signal).catch(() => {});
+        }
+      } catch { reasons.add('CONTENT_UNAVAILABLE'); }
+      if (content === null || Buffer.byteLength(content, 'utf8') > CONTEXT_MAX_FILE_BYTES) {
+        reasons.add('CONTENT_UNAVAILABLE'); return null;
+      }
+      return content;
+    };
+
     const changedBudget = input.diff ? Math.min(4, Math.max(1, Math.floor(config.max_files / 3))) : 0;
-    const sourceContext = input.diff ? changedSourceContext(input.diff, index.contents, changed, changedBudget) : undefined;
+    // The import index holds only the languages it parses; changed files in other languages are read here.
+    const lookupContents = new Map<string, string>();
+    const changedSignal = ioSignal();
+    for (const path of input.diff ? lookupChanged.slice(0, changedBudget) : []) {
+      input.signal?.throwIfAborted();
+      const content = await readSource(lookupByPath.get(path)!, changedSignal, true);
+      if (content !== null) lookupContents.set(path, content);
+    }
+    const sourceContext = input.diff ? changedSourceContext(input.diff,
+      lookupContents.size ? new Map([...index.contents, ...lookupContents]) : index.contents,
+      lookupChanged.length ? [...changed, ...lookupChanged] : changed, changedBudget) : undefined;
     changedSource = sourceContext?.excerpts;
     changedSourceIncomplete = sourceContext?.incomplete ?? false;
     // Ignored targets do not contribute edges, but are not resolution failures.
@@ -102,37 +132,60 @@ export async function buildReviewContext(input: BuildReviewContextInput): Promis
       if (resolveContextImport(specifier, path, resolutionPaths, aliases, index.imports).unsupported) reasons.add('UNRESOLVED_IMPORT');
     }
     if (changed.some(path => path.endsWith('.go')) && tree.files.some(file => file.path.endsWith('go.work'))) reasons.add('UNSUPPORTED_RESOLUTION');
-    const walk = selectContextFiles({ changedPaths: changed, contents: index.contents,
+    const relatedBudget = Math.max(0, config.max_files - (sourceContext?.fileCount ?? 0));
+    const walk = !changed.length ? { candidates: [], dropped: [] } : selectContextFiles({ changedPaths: changed, contents: index.contents,
       indexedImports: index.imports, allPaths: files.map(file => file.path), aliases,
       resolutionPaths: [...resolutionPaths.keys()],
-      maxHops: config.max_hops, maxFiles: Math.max(0, config.max_files - (sourceContext?.fileCount ?? 0)) });
+      maxHops: config.max_hops, maxFiles: relatedBudget });
     const selected: ReviewContext['files'] = [];
     const contentSignal = ioSignal();
     for (let i = 0; i < walk.candidates.length; i += 4) {
       input.signal?.throwIfAborted();
       if (contentSignal.aborted) { reasons.add('CONTENT_UNAVAILABLE'); break; }
       const batch = await Promise.all(walk.candidates.slice(i, i + 4).map(async candidate => {
-        const file = byPath.get(candidate.path)!;
-        let content = index.contents.get(file.path) ?? null;
-        try {
-          if (content === null) content = await withContextSignal(store.get(repositoryId, file.blobSha), contentSignal);
-          if (content === null && !contentSignal.aborted) {
-            content = await withContextSignal(ghService.getBlob(owner, repo, file.blobSha, contentSignal, CONTEXT_MAX_FILE_BYTES), contentSignal);
-            if (content !== null && !contentSignal.aborted) await withContextSignal(store.put(repositoryId, file.blobSha, file.path, content), contentSignal).catch(() => {});
-          }
-        } catch { reasons.add('CONTENT_UNAVAILABLE'); }
-        if (content === null || Buffer.byteLength(content, 'utf8') > CONTEXT_MAX_FILE_BYTES) {
-          reasons.add('CONTENT_UNAVAILABLE'); return null;
-        }
-        return { path: file.path, content, reasons: candidate.reasons, hops: candidate.hops };
+        const content = await readSource(byPath.get(candidate.path)!, contentSignal);
+        return content === null ? null : { path: candidate.path, content, reasons: candidate.reasons, hops: candidate.hops };
       }));
       selected.push(...batch.filter((file): file is NonNullable<typeof file> => file !== null));
     }
     input.signal?.throwIfAborted();
-    return finish(selected, walk.dropped.map(file => file.path));
+    // Called-name matches rank after import relationships and only fill the slots those left.
+    const lookupSignal = ioSignal();
+    const definitions = input.diff && lookupChanged.length ? await definitionContextFiles({
+      diff: input.diff, changedPaths: lookupChanged, paths: [...lookupByPath.keys()],
+      read: path => lookupContents.has(path) ? Promise.resolve(lookupContents.get(path)!)
+        : readSource(lookupByPath.get(path)!, lookupSignal, true),
+      maxFiles: relatedBudget - walk.candidates.length }) : { files: [], dropped: [] };
+    input.signal?.throwIfAborted();
+    if (lookupSignal.aborted) reasons.add('DEADLINE');
+    return finish([...selected, ...definitions.files], [...walk.dropped.map(file => file.path), ...definitions.dropped]);
   } catch {
     input.signal?.throwIfAborted();
     reasons.add('TREE_UNAVAILABLE');
     return finish([]);
   }
+}
+
+/** Root tsconfig path aliases, disclosing configurations the resolver does not follow. */
+async function readPathAliases(input: BuildReviewContextInput, tree: RepoTreeEntry[], ignored: (path: string) => boolean,
+  reasons: Set<DiscoveryReason>, ioSignal: () => AbortSignal): Promise<PathAliases | null> {
+  const { ghService, owner, repo, headSha } = input;
+  let aliases: PathAliases | null = null;
+  const aliasSignal = ioSignal();
+  for (const path of TSCONFIG_PATHS.filter(path => !ignored(path))) {
+    input.signal?.throwIfAborted();
+    try {
+      const raw = await withContextSignal(ghService.getFileContent(owner, repo, path, headSha, aliasSignal), aliasSignal);
+      if (raw === null) continue;
+      const parsed = JSON.parse(raw);
+      if (parsed.extends || parsed.references || parsed.compilerOptions?.baseUrl && !parsed.compilerOptions?.paths) reasons.add('UNSUPPORTED_RESOLUTION');
+      if (parsed.compilerOptions?.paths && Object.keys(parsed.compilerOptions.paths).some(key => key.includes('*') && !key.endsWith('/*'))) reasons.add('UNSUPPORTED_RESOLUTION');
+      aliases = parsePathAliases(parsed, path);
+      if (aliases) break;
+    } catch { reasons.add('UNSUPPORTED_RESOLUTION'); }
+  }
+  if (tree.some(file => /(^|\/)tsconfig[^/]*\.json$/.test(file.path)
+    && !TSCONFIG_PATHS.includes(file.path) && !ignored(file.path)
+    && !file.path.split('/').some(part => ['node_modules', 'dist', 'vendor'].includes(part)))) reasons.add('UNSUPPORTED_RESOLUTION');
+  return aliases;
 }

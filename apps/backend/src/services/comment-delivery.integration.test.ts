@@ -116,6 +116,24 @@ describe.skipIf(!url)('durable comment delivery on PostgreSQL', () => {
     expect(again.artifact.contextDiscovery).toEqual({ status: 'PARTIAL' });
     expect(again.artifact.commentDelivery.delivered).toBe(2);
   });
+  it('posts an undecided security finding inline as "Please check", but not an undecided bug, and keeps both out of suggestions', async () => {
+    const job = await db.analysisJob.create({ data: { repositoryId, eventType: 'PULL_REQUEST', referenceId: '42' } });
+    const { suggestions, reviewedDiff } = verifiedLocationFixture([3, 4, 5].map(lineNumber => ({ ...finding, lineNumber })));
+    const [confirmed, security, bug] = suggestions;
+    const possibleSuggestions = [{ ...security!, agentType: 'SECURITY' as const, issue: 'Authorization check removed', confidence: 'POSSIBLE' as const, uncertainty: 'Caller not supplied.' },
+      { ...bug!, confidence: 'POSSIBLE' as const, uncertainty: 'Caller not supplied.' }];
+    const data = { jobId: job.id, repositoryId, userId, headSha: 'head', baseSha: 'base', fullName: 'delivery/test', prNumber: 42,
+      expectedAuthorId: '7', summaryBase: '## Saved review summary', reviewedDiff, artifact: { suggestions: [confirmed!], possibleSuggestions, config: { summarize: false } } };
+    const plan = await service.prepareReviewDelivery(data), fake = github();
+    expect(plan.deliveries.filter(d => d.kind === 'INLINE').map(d => d.line).sort()).toEqual([3, 4]);
+    const done = await service.deliverReviewPlan(plan, fake.api);
+    const please = fake.comments.find(c => c.body.includes('Please check'))!;
+    expect(please.body).toContain('Authorization check removed');
+    expect(please.body).toContain('Not confirmed:'); expect(please.body).toContain('Caller not supplied');
+    expect(fake.comments.filter(c => c.kind === 'INLINE')).toHaveLength(2);
+    expect(done.artifact.suggestions).toHaveLength(1);
+    expect(done.artifact.pleaseCheckSuggestions).toHaveLength(1);
+  });
   it('keeps an unverified location in one durable summary even when routine summaries are disabled', async () => {
     const data = await input(false); delete data.artifact.suggestions[0]!.verifiedAnchor;
     const plan = await service.prepareReviewDelivery(data), fake = github();

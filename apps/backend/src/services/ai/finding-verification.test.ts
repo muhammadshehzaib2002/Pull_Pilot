@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BaseAiProvider, type AnalyzeOptions, type JsonCompletionRequest } from './providers/base.provider';
 import type { ReviewContext } from './context-prompt';
 import type { AiSuggestion } from './finding-taxonomy';
-import { applyFindingVerification, findingVerificationEnabled, possibleFindingsEnabled, verificationCandidates, verificationRequest } from './finding-verification';
+import { applyFindingVerification, findingVerificationEnabled, missingCodeCheckEnabled, possibleFindingsEnabled, verificationCandidates, verificationRequest } from './finding-verification';
 import { reviewEvidenceReferences } from './review-evidence-references';
 
 const diff = 'diff --git a/pay.ts b/pay.ts\n--- a/pay.ts\n+++ b/pay.ts\n@@ -1,2 +1 @@\n-verifySignature();\n pay();';
@@ -59,6 +59,16 @@ describe('source-backed finding verification', () => {
     const dropped = apply(envelope(decision(bug, { verdict: 'REJECTED', reason: why, references: cite })), [bug]);
     expect(dropped).toMatchObject({ findings: [], possible: [], report: { rejected: 1 } });
     expect(dropped.report).not.toHaveProperty('disputedSecurity');
+  });
+  it('reports every verdict with its reason and outcome, including dropped candidates', () => {
+    const bug = { ...finding, agentType: 'BUG' as const, issue: 'Cleanup error lost.' };
+    const ids = verificationCandidates([finding, bug]).map(c => c.candidateId);
+    const cite = [{ path: 'caller.ts', side: 'context', lineNumber: 1, text: 'deferCleanupIgnoringError();' }];
+    const result = apply(envelope({ ...decision(), candidateId: ids[0] },
+      { ...decision(bug, { verdict: 'REJECTED', reason: 'Discarded by design.', references: cite }), candidateId: ids[1] }), [finding, bug]);
+    expect(result.decisions.map(d => [d.finding.issue, d.verdict, d.outcome, d.reason])).toEqual([
+      [finding.issue, 'CONFIRMED', 'CONFIRMED', 'The removed signature check previously rejected forged requests.'],
+      [bug.issue, 'REJECTED', 'DROPPED', 'Discarded by design.']]);
   });
   it('does not silently turn missing evidence into a clean review', () => {
     const result = apply(envelope(decision(finding, { verdict: 'UNVERIFIABLE', reason: 'The registration/caller is not supplied.', references: [] })));
@@ -233,5 +243,107 @@ describe('separate verification request', () => {
     provider.responses = [[finding], new Error('provider unavailable')];
     await expect(provider.analyzeCode(diff)).rejects.toThrow('provider unavailable');
     expect(provider.requests).toHaveLength(2);
+  });
+});
+
+describe('security label from the verifier', () => {
+  const bug: AiSuggestion = { ...finding, agentType: 'BUG', issue: 'An empty packet from a peer panics the reader.' };
+  const dos = { impact: true, weakness: 'CWE-400 resource exhaustion' };
+  it('labels a kept finding SECURITY and names the weakness when outside input can trigger it', () => {
+    const result = apply(envelope(decision(bug, { security: dos })), [bug]);
+    expect(result.findings).toEqual([{ ...bug, agentType: 'SECURITY', issue: bug.issue + ' (CWE-400 resource exhaustion)' }]);
+    expect(result.report.securityLabelled).toBe(1);
+    expect(result.decisions[0]).toMatchObject({ finding: bug, securityLabelled: true, outcome: 'CONFIRMED' });
+    const undecided = apply(envelope(decision(bug, { verdict: 'UNVERIFIABLE', references: [], reason: 'Caller not supplied.', security: dos })), [bug]);
+    expect(undecided.possible).toEqual([expect.objectContaining({ agentType: 'SECURITY', confidence: 'POSSIBLE' })]);
+  });
+  it('never removes a SECURITY label, never labels a rejected finding, and does not repeat a named weakness', () => {
+    expect(apply(envelope(decision(finding, { security: { impact: false, weakness: '' } }))).findings).toEqual([finding]);
+    const rejected = decision(bug, { verdict: 'REJECTED', reason: 'The shown caller discards the cleanup error.', security: dos,
+      references: [{ path: 'caller.ts', side: 'context', lineNumber: 1, text: 'deferCleanupIgnoringError();' }] });
+    expect(apply(envelope(rejected), [bug])).toMatchObject({ findings: [], possible: [], report: { rejected: 1 } });
+    const named = { ...bug, issue: 'Unbounded allocation (CWE-400 resource exhaustion) from repeated messages.' };
+    expect(apply(envelope(decision(named, { security: dos })), [named]).findings[0]!.issue).toBe(named.issue);
+  });
+  it('fails the group on a malformed security or missing field, but accepts answers without them', () => {
+    for (const overrides of [{ security: 'yes' }, { security: { impact: 'true' } }, { missing: [{ symbol: 'x' }] },
+      { verdict: 'UNVERIFIABLE', references: [], missing: [{ symbol: 'a' }, { symbol: 'b' }, { symbol: 'c' }, { symbol: 'd' }] },
+      { verdict: 'UNVERIFIABLE', references: [], missing: [{ file: 'a.php' }] }]) {
+      expect(() => apply(envelope(decision(finding, overrides)))).toThrowError(expect.objectContaining({ validationCode: 'verification-shape' }));
+    }
+    expect(apply(envelope(decision(finding, { security: null, missing: [] }))).findings).toEqual([finding]);
+  });
+});
+
+describe('second check with missing definitions', () => {
+  const missing = [{ symbol: 'Plugin::getAll', file: 'objects/plugin.php' }];
+  const undecided = () => envelope(decision(finding, { verdict: 'UNVERIFIABLE', references: [], reason: 'Plugin::getAll is not supplied.', missing }));
+  const excerpt = { symbol: 'Plugin::getAll', path: 'objects/plugin.php', startLine: 3, content: '  public static function getAll() {\n    return $rows;\n  }', side: 'head' as const };
+  const confirmed = () => envelope(decision(finding, { references: [ref, { path: 'objects/plugin.php', side: 'head', lineNumber: 4, text: '    return $rows;' }] }));
+  it('looks up the named definitions, checks the undecided finding once more, and can cite the excerpt', async () => {
+    const provider = new ScriptedProvider('unused');
+    provider.responses = [[finding], undecided(), (request: JsonCompletionRequest) => {
+      expect(request.userPrompt).toContain('public static function getAll()');
+      return confirmed();
+    }];
+    const definitionLookup = vi.fn().mockResolvedValue([excerpt]);
+    const onFindingVerification = vi.fn(), onVerificationDecisions = vi.fn(), onPossibleFindings = vi.fn();
+    await expect(provider.analyzeCode(diff, [], context, { definitionLookup, onFindingVerification, onVerificationDecisions, onPossibleFindings }))
+      .resolves.toEqual([finding]);
+    expect(definitionLookup).toHaveBeenCalledWith([{ name: 'Plugin::getAll', file: 'objects/plugin.php' }], undefined);
+    expect(provider.requests).toHaveLength(3);
+    expect(onFindingVerification).toHaveBeenCalledWith(expect.objectContaining({ status: 'COMPLETE', confirmed: 1, unverifiable: 0,
+      missingCode: { candidates: 1, excerpts: 1, decided: 1 } }));
+    expect(onVerificationDecisions).toHaveBeenCalledWith([expect.objectContaining({ verdict: 'CONFIRMED', outcome: 'CONFIRMED', round: 2 })]);
+    expect(onPossibleFindings).not.toHaveBeenCalled();
+  });
+  it('keeps the finding as possible when the second check is still undecided', async () => {
+    const provider = new ScriptedProvider('unused');
+    provider.responses = [[finding], undecided(), envelope(decision(finding, { verdict: 'UNVERIFIABLE', references: [], reason: 'Still unclear.' }))];
+    const onPossibleFindings = vi.fn(), onFindingVerification = vi.fn();
+    await provider.analyzeCode(diff, [], context, { definitionLookup: async () => [excerpt], onPossibleFindings, onFindingVerification });
+    expect(onPossibleFindings).toHaveBeenCalledWith([expect.objectContaining({ uncertainty: 'Still unclear.' })]);
+    expect(onFindingVerification).toHaveBeenCalledWith(expect.objectContaining({ status: 'PARTIAL', unverifiable: 1, missingCode: { candidates: 1, excerpts: 1, decided: 0 } }));
+  });
+  it('makes no extra request when nothing is found, the lookup fails, nothing was named, or no lookup is configured', async () => {
+    for (const [responses, options] of [
+      [[[finding], undecided()], { definitionLookup: async () => [] }],
+      [[[finding], undecided()], { definitionLookup: async () => { throw new Error('tree unavailable'); } }],
+      [[[finding], envelope(decision(finding, { verdict: 'UNVERIFIABLE', references: [], reason: 'Unclear.' }))], { definitionLookup: vi.fn() }],
+      [[[finding], undecided()], {}],
+    ] as Array<[unknown[], AnalyzeOptions]>) {
+      const provider = new ScriptedProvider('unused'), onPossibleFindings = vi.fn();
+      provider.responses = responses;
+      await expect(provider.analyzeCode(diff, [], context, { ...options, onPossibleFindings })).resolves.toEqual([]);
+      expect(provider.requests).toHaveLength(2);
+      expect(onPossibleFindings).toHaveBeenCalledWith([expect.objectContaining({ confidence: 'POSSIBLE' })]);
+    }
+  });
+  it('saves the excerpts with the paid step, so a replay neither looks up nor dispatches again', async () => {
+    const saved = new Map<string, unknown>();
+    const checkpoint: NonNullable<AnalyzeOptions['checkpoint']> = async (step, run) => {
+      if (!saved.has(step)) saved.set(step, JSON.parse(JSON.stringify(await run())));
+      return saved.get(step) as Awaited<ReturnType<typeof run>>;
+    };
+    const provider = new ScriptedProvider('unused'), definitionLookup = vi.fn().mockResolvedValue([excerpt]);
+    provider.responses = [[finding], undecided(), confirmed()];
+    await expect(provider.analyzeCode(diff, [], context, { checkpoint, definitionLookup })).resolves.toEqual([finding]);
+    await expect(provider.analyzeCode(diff, [], context, { checkpoint, definitionLookup })).resolves.toEqual([finding]);
+    expect([...saved.keys()]).toEqual(['DRAFT', 'VERIFY', 'VERIFY_MISSING_CODE']);
+    expect(definitionLookup).toHaveBeenCalledTimes(1);
+    expect(provider.requests).toHaveLength(3);
+  });
+  it('keeps a SECURITY label the first round added when the second round decides', async () => {
+    const bug: AiSuggestion = { ...finding, agentType: 'BUG', issue: 'A peer can exhaust memory.' };
+    const labelledBug = { ...bug, agentType: 'SECURITY' as const, issue: bug.issue + ' (CWE-400)' };
+    const provider = new ScriptedProvider('unused');
+    provider.responses = [[bug], envelope(decision(bug, { verdict: 'UNVERIFIABLE', references: [], reason: 'Unclear.', missing, security: { impact: true, weakness: 'CWE-400' } })),
+      envelope(decision(labelledBug, { references: [ref] }))];
+    await expect(provider.analyzeCode(diff, [], context, { definitionLookup: async () => [excerpt] })).resolves.toEqual([labelledBug]);
+  });
+  it('accepts only true or false for the operator switch', () => {
+    expect(missingCodeCheckEnabled({})).toBe(true);
+    expect(missingCodeCheckEnabled({ REVIEW_MISSING_CODE_CHECK_ENABLED: 'false' })).toBe(false);
+    expect(() => missingCodeCheckEnabled({ REVIEW_MISSING_CODE_CHECK_ENABLED: 'no' })).toThrowError(expect.objectContaining({ reason: 'ai-invalid-configuration' }));
   });
 });

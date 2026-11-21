@@ -3,6 +3,31 @@
 Read this before continuing the benchmark. No model calls are needed to inspect
 the saved state or regenerate its report.
 
+## Bundled run: tuning bugs and their fixed versions (2026-11-21)
+
+[Bundled run](../evaluations/security-fixes-bundled-20261121/README.md) at `948dd75`: a security comment posted inline at
+the bug 43/54 (re-test 47, Phase 1 45), confirmed only 34. All four losses are labelling: the bug was found, explained
+and confirmed but filed as BUG, CORRECTNESS or PERFORMANCE. 7 of 54 fixed versions got a security warning (3 firm);
+[judged against source](../evaluations/security-fixes-bundled-20261121/control-judgments.json), 2 are false alarms, both
+"Please check". Cut-off cases are now retried automatically (`state/retries`), and `--controls true` pairs each bug with
+its fixed version.
+
+The five changes of the [security improvement plan](../../docs/security-improvement-plan.md) are built (22 Nov,
+`3a88124` to `c1ede03`), checked only offline, **untested by a live run**:
+1. First pass: denial of service from outside input is SECURITY. Verifier: may add the SECURITY label (never
+   remove it) and name the weakness.
+2. Undecided verdicts may name missing definitions; they are looked up at the reviewed commit (base types
+   followed) and checked once more (`REVIEW_MISSING_CODE_CHECK_ENABLED`, frozen per plan). Offline, AVideo's
+   `Plugin::getAll` resolves to `objects/Object.php:99`.
+3. Context for PHP, Ruby, Rust, C/C++ and C# by called name, and changed-source excerpts for them. Offline over
+   the 54 tuning snapshots: 10 of 30 such cases gained related files, 25 gained changed source; other languages
+   unchanged.
+4. Claude prompt caching of the shared instructions only (no prompt text change).
+5. Scorer: Kedro excluded, label mode `category` by default (stricter for Pull Pilot; OCR has no labels, so it
+   stays on the text test), "Security comment on the code" first.
+The benchmark adapter now has `--context product` and `--missing-code true`. Next: the one final run in the plan
+(ask first). Do not run the reviewer after each change. Delegation mode is still untested.
+
 ## Phase 2 security changes: re-tested on tuning bugs (2026-11-21)
 
 [Re-test](../evaluations/security-fixes-phase2-retest-20261121/README.md): security finding at the bug 48/54 (was 45;
@@ -13,10 +38,19 @@ the misses as fixed. The changes:
   dispute as its uncertainty, and counted as `disputedSecurity`. With possible findings switched off it is
   dropped as before.
 - The verifier may reject a SECURITY finding only with source showing the described input is blocked on that path.
+  **Reverted in `a1147d9`** because it lowered confirmations.
 - The first pass checks deleted or loosened guards, labels them SECURITY and names the weakness class.
 
-Next: decide whether to narrow change 2 (it lowered confirmations), then run the fixed controls for false
-warnings, and only then the holdout.
+Since then (both tested in the bundled run above):
+- `13ec693`: undecided SECURITY findings are also posted inline, headed "Please check". They stay out of risk,
+  analytics and the plan hash. So the measure that matches what authors see is now confirmed plus possible
+  security findings, not confirmed only.
+- `2179c1f`: the fixed-context runner saves every verifier decision as `verificationDecisions`;
+  `security-score.cjs --with-dropped true` rescores as if nothing were dropped, without model calls.
+
+Delivery database tests: start a disposable PostgreSQL on 127.0.0.1:55432 (database `pullpilot_test`), apply
+migrations, set `DATABASE_URL` and `DELIVERY_TEST_DATABASE_URL` to it, and run vitest from a `D:` path. A
+lowercase `d:` working directory loads vitest twice on Windows, and every file fails with "reading 'config'".
 
 ## Security-fix set Phase 1: tuning bugs run (2026-11-21)
 

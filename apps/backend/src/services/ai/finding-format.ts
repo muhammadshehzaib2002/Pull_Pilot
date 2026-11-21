@@ -67,6 +67,19 @@ export function renderInlineComment(finding: AiSuggestion): string {
   const badge = severityBadge(finding.priority);
   const category = String(finding.agentType).replace(/_/g, ' ').toLowerCase();
 
+  // An undecided finding says so up front: a second check could neither confirm nor rule it out.
+  if (finding.confidence === 'POSSIBLE') return [
+    `### ⚠️ Please check: ${escapeText(finding.agentType)} ${badge}`,
+    '',
+    `**${escapeText(capitalize(category))}:** ${escapeText(finding.issue)}`,
+    '',
+    `**Not confirmed:** ${escapeText(finding.uncertainty ?? 'The second check could not confirm or rule this out.')}`,
+    '',
+    '**Suggested approach (manual review):**',
+    '',
+    readOnlyBlock(finding.suggestion),
+  ].join('\n');
+
   return [
     `### ${badge} ${escapeText(finding.agentType)}`,
     '',

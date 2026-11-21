@@ -2,7 +2,8 @@
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto');
 const {read,sha,writeJson,getObject,cliArgs}=require('../pr-scale/common.cjs');
 const {validateLock}=require('../pr-scale/freeze.cjs');
-const {validateSnapshot,preparedContext}=require('../pr-scale/snapshot-adapter.cjs');
+const {validateSnapshot,preparedContext,trialContext,snapshotSource}=require('../pr-scale/snapshot-adapter.cjs');
+const {gitSource}=require('./git-source.cjs');
 const {launch,execArgs,parseEvents,preflight}=require('./codex-client.cjs');
 const {readPlanLimitsWithRetry}=require('./codex-limits.cjs');
 const root=path.resolve(__dirname,'../..');
@@ -22,6 +23,7 @@ function inheritRun(previous,cohort,planned){
   if(sha(previous.cohort[key])!==sha(cohort[key]))throw Error('Continuation changes agent review inputs or authentication');
  }
  if(Boolean(previous.cohort.verifyFindings)!==Boolean(cohort.verifyFindings))throw Error('Continuation changes the agent review inputs or authentication');
+ if((previous.cohort.contextMode??'prepared')!==(cohort.contextMode??'prepared')||Boolean(previous.cohort.missingCodeCheck)!==Boolean(cohort.missingCodeCheck))throw Error('Continuation changes the agent review inputs or authentication');
  if(previous.cohort.reviewInputsSha256!==cohort.reviewInputsSha256&&!(prefix==='CODEX'&&previous.cohort.recipe===LEGACY_RECIPE))throw Error('Continuation changes the agent client or prompt contract');
  if(cohort.maxSessions<previous.sessionsStarted||!previous.planned.every(old=>planned.some(p=>p.caseId===old.caseId&&p.snapshotSha256===old.snapshotSha256)))throw Error('Continuation must preserve prior frozen inputs and session usage');
  const seen=new Set();let sessions=0;
@@ -55,7 +57,11 @@ function summary(dataset,manifest,run,agent=CODEX){
   apiCostUsd:null,remainingPlanAllowance:run.planLimitSnapshots?.at(-1)??null,precision:null,recall:null,f1:null,coverage,
   note:agent.note+' Fixed-context delegated baseline only; no search/read investigation loop, deterministic scanners or hosted queue/delivery. Findings are unadjudicated. Not pooled with other agent or hosted API results.'};
 }
-async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',binary=process.platform==='win32'?'codex.exe':'codex',backend,agent=CODEX,execute=agent.launch,auth=agent.preflight,temporaryRoot=os.tmpdir(),priorRun,limits=agent.limits,verifyFindings=false,maxUsedPercent=null,caseIds=null}){
+async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',binary=process.platform==='win32'?'codex.exe':'codex',backend,agent=CODEX,execute=agent.launch,auth=agent.preflight,temporaryRoot=os.tmpdir(),priorRun,limits=agent.limits,verifyFindings=false,maxUsedPercent=null,caseIds=null,contextMode='prepared',missingCode=false}){
+ // contextMode 'product': the reviewed commit's context comes from the product context builder (as a hosted review),
+ // not the frozen first-four-files selection. missingCode: the verifier's missing definitions are looked up in the
+ // pinned tree and undecided candidates are checked once more (product REVIEW_MISSING_CODE_CHECK_ENABLED).
+ if(!['prepared','product'].includes(contextMode)||(missingCode&&!verifyFindings))throw Error('Invalid context or missing-code setting');
  if(!['plan','live'].includes(mode)||![maxCases,maxSessions].every(n=>Number.isSafeInteger(n)&&n>0&&n<=1000))throw Error('Invalid subscription benchmark limits');
  if(maxUsedPercent!==null&&!(Number.isSafeInteger(maxUsedPercent)&&maxUsedPercent>0&&maxUsedPercent<=100))throw Error('Invalid plan usage stop');
  if(verifyFindings&&!['codex','claude'].includes(agent.id))throw Error('Finding verification is supported for the Codex and Claude Code adapters only');
@@ -73,6 +79,7 @@ async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',b
   lockfileSha256:fileSha(path.join(root,'package-lock.json')),maxCases,maxSessions,authentication:agent.authentication,apiKeyFallback:false,
   ...(verifyFindings?{verifyFindings:true,keepPossibleFindings:true,verificationSchemaSha256:fileSha(path.join(__dirname,'finding-verification-output-schema.json'))}:{}),
   ...(maxUsedPercent!==null?{maxUsedPercent}:{}),
+  ...(contextMode!=='prepared'?{contextMode}:{}),...(missingCode?{missingCodeCheck:true}:{}),
   ...(caseIds?{caseIdsSha256:sha([...caseIds].sort())}:{}),
   ...(priorRun?{continuationOf:{runId:priorRun.id,cohortHash:priorRun.cohortHash,artifactSha256:sha(priorRun)}}:{})};
  if(mode==='live')Object.assign(cohort,await auth(binary));
@@ -90,7 +97,14 @@ async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',b
  const {deduplicate}=backend('services/ai/finding-dedup.service.js');
  for(const item of selected){
   if(run.stopReason)break;let result=run.results.find(r=>r.caseId===item.id);if(result&&!result.resumePending)continue;
-  const snapshot=getObject(store,item.snapshotSha256),filtered=DiffFilterService.filterDiff(snapshot.diff,config),context=preparedContext(snapshot,backend,config);
+  const snapshot=getObject(store,item.snapshotSha256),filtered=DiffFilterService.filterDiff(snapshot.diff,config);
+  // Git-backed snapshots read any pinned head blob lazily; older snapshots only their frozen contents.
+  const source=contextMode==='product'||missingCode?(snapshot.sourceKind==='git-object-v1'?gitSource(store,snapshot):snapshotSource(snapshot)):undefined;
+  const context=contextMode==='product'?(await trialContext({snapshot,backend,variant:'investigation',config,signal:AbortSignal.timeout(120000),source})).context:preparedContext(snapshot,backend,config);
+  const lookupReader=missingCode?backend('services/review-investigation-tools.js').repositorySourceReader({ignore:config.ignore,preferredPaths:snapshot.changedPaths,
+   beforeRead:async()=>{},getTree:signal=>source.github.getTree(source.owner,source.repo,snapshot.headSha,signal),
+   getFileContent:(name,signal)=>source.github.getFileContent(source.owner,source.repo,name,snapshot.headSha,signal)}):null;
+  const {lookupDefinitions}=backend('services/ai/definition-lookup.js');
   const plan=grouping.planReviewGroups(filtered.filteredDiff,filtered.ignoredFiles,context),resolved=resolveGroupRules(plan,config,[],undefined,{REVIEW_RULE_PACKS_MODE:'on'});
   const receipts=Object.values(resolved).map(ruleReceipt);
   if(result){
@@ -98,7 +112,8 @@ async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',b
    result.coverage=grouping.coverageForPlan(plan);for(const f of result.coverage.files)if(result.groups.some(g=>g.id===f.groupId))f.status='REVIEWED';
    delete result.resumePending;result.status='STARTED';
   }else{
-   result={caseId:item.id,snapshotSha256:item.snapshotSha256,status:'STARTED',findings:[],usage:[],groups:[],coverage:grouping.coverageForPlan(plan),ruleReceipts:receipts};run.results.push(result);
+   result={caseId:item.id,snapshotSha256:item.snapshotSha256,status:'STARTED',findings:[],usage:[],groups:[],coverage:grouping.coverageForPlan(plan),ruleReceipts:receipts,
+    ...(contextMode==='product'?{contextFiles:(context?.files??[]).map(f=>({path:f.path,reasons:f.reasons}))}:{})};run.results.push(result);
   }
   if(plan.files.some(f=>f.reason==='GROUP_LIMIT'))throw Error('Group limit exceeded');
   save();
@@ -138,7 +153,12 @@ async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',b
      const possible=[];
      const findings=await provider.analyzeCode(group.diff,resolved[group.id].ownerRules,grouping.contextForReviewGroup(context,group),{reviewGuidance:resolved[group.id].guidance,otherChanges:grouping.otherChangesForGroup?.(plan,group)||undefined,
       ...(verifyFindings?{verifyFindings:true,checkAdditionalFindings:false,keepPossibleFindings:true,onPossibleFindings:value=>possible.push(...value),
-       onFindingVerification:report=>{(result.verification??=[]).push({groupId:group.id,...report});}}:{})});
+       ...(missingCode?{definitionLookup:async symbols=>{const reader=await lookupReader();return reader?lookupDefinitions(symbols,reader):[];}}:{}),
+       onFindingVerification:report=>{(result.verification??=[]).push({groupId:group.id,...report});},
+       // Every verdict, including dropped candidates, so keep/drop policies can be rescored without new model calls.
+       onVerificationDecisions:decisions=>{(result.verificationDecisions??=[]).push(...decisions.map(d=>({groupId:group.id,verdict:d.verdict,outcome:d.outcome,reason:d.reason,
+        filePath:d.finding.filePath,lineNumber:d.finding.lineNumber,agentType:d.finding.agentType,priority:d.finding.priority,issue:d.finding.issue,
+        ...(d.securityLabelled?{securityLabelled:true,resultAgentType:d.result?.agentType}:{}),...(d.missing?{missing:d.missing}:{}),...(d.round?{round:d.round}:{})})));}}:{})});
      result.findings=deduplicate([...result.findings,...findings,...possible]);result.groups.at(-1).status='COMPLETE';
      for(const f of result.coverage.files)if(f.groupId===group.id)f.status='REVIEWED';save();
     }finally{

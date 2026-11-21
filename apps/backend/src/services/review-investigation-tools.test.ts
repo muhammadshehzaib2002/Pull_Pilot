@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { createReviewInvestigationTools } from './review-investigation-tools';
+import { createReviewInvestigationTools, repositorySourceReader } from './review-investigation-tools';
 
 const headSha = 'a'.repeat(40);
 function fixture(contents: Record<string, string>, options: { ignore?: string[]; truncated?: boolean; modes?: Record<string, string> } = {}) {
@@ -62,5 +62,38 @@ describe('exact-HEAD investigation tools', () => {
     const result = await f.run('read_file', { path: 'a.ts' });
     expect(result.isError).toBe(true);
     expect(result.content).not.toContain('PRIVATE_TOKEN_SOURCE');
+  });
+});
+
+describe('definition lookup reader', () => {
+  const files: Record<string, string> = { 'objects/plugin.php': '<?php class Plugin {}', 'objects/list.php': '<?php', '.env': 'SECRET=1',
+    'config/secrets.php': '<?php $key = 1;', 'vendor/lib.php': '<?php', '.github/x.php': '<?php', 'gen/out.php': '<?php', 'logo.png': 'x' };
+  const reader = (beforeRead = vi.fn(async () => {})) => {
+    const getTree = vi.fn(async () => ({ truncated: false, files: Object.entries(files).map(([path, value]) =>
+      ({ path, size: Buffer.byteLength(value), mode: '100644', blobSha: 'b'.repeat(40) })) }));
+    const getFileContent = vi.fn(async (path: string) => files[path] ?? null);
+    return { getTree, getFileContent, beforeRead, open: repositorySourceReader({ ignore: ['gen/**'], preferredPaths: ['objects/list.php', '.env'],
+      beforeRead, getTree, getFileContent }) };
+  };
+  it('lists only readable source, with the same secret, ignore and hidden-path rules, once', async () => {
+    const r = reader();
+    const source = (await r.open())!;
+    expect(source.paths.sort()).toEqual(['objects/list.php', 'objects/plugin.php']);
+    expect(source.preferredPaths).toEqual(['objects/list.php']);
+    await r.open();
+    expect(r.getTree).toHaveBeenCalledTimes(1);
+    expect(await source.read('.env')).toBeNull();
+    expect(await source.read('objects/plugin.php')).toBe(files['objects/plugin.php']);
+    expect(r.getFileContent).toHaveBeenCalledTimes(1);
+  });
+  it('checks access before every read and returns nothing when the tree is unavailable', async () => {
+    const r = reader();
+    const source = (await r.open())!;
+    await source.read('objects/plugin.php');
+    expect(r.beforeRead).toHaveBeenCalledTimes(2);
+    const blocked = reader(vi.fn(async () => { throw new Error('revoked'); }));
+    await expect(blocked.open()).rejects.toThrow('revoked');
+    const missing = repositorySourceReader({ ignore: [], beforeRead: async () => {}, getTree: async () => null, getFileContent: async () => null });
+    expect(await missing()).toBeNull();
   });
 });

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "judgedOn": "2026-11-21",
+  "method": "Each security finding on a fixed version was read against the fixed commit's source in the local store. Not an independent or maintainer review; no exploit was run.",
+  "verdicts": {
+    "CORRECT": "the warning describes the fixed code correctly and is a security concern",
+    "REAL_GAP": "the fix leaves the described weakness open",
+    "PLAUSIBLE": "the mechanism exists in the code but was not demonstrated",
+    "CORRECT_NOT_SECURITY": "accurate defect, but not a security weakness",
+    "CORRECT_MINOR": "accurate, low impact",
+    "FALSE_ALARM": "the code does not have the described problem"
+  },
+  "findings": [
+    { "caseId": "GHSA-6mcf-g667-w3qv@fixed", "location": "kernel/model/publish_access.go:317", "confidence": "CONFIRMED", "verdict": "CORRECT",
+      "evidence": "The fix removes the gallery cover-content filtering; no CoverContent filtering remains at 768427f." },
+    { "caseId": "GHSA-6mcf-g667-w3qv@fixed", "location": "kernel/model/publish_access.go:331", "confidence": "CONFIRMED", "verdict": "CORRECT",
+      "evidence": "Same as above, kanban view." },
+    { "caseId": "GHSA-2wvg-62qm-gj33@fixed", "location": "src/pyload/core/api/__init__.py:593", "confidence": "POSSIBLE", "verdict": "REAL_GAP",
+      "evidence": "http_request.py sets pycurl FOLLOWLOCATION 1 and MAXREDIRS 10 by default; only the first host is checked." },
+    { "caseId": "GHSA-6p96-cfg5-4vhp@fixed", "location": "app/Services/Radio/RadioStreamProxy.php:22", "confidence": "POSSIBLE", "verdict": "REAL_GAP",
+      "evidence": "fopen with an http context that does not set follow_location; PHP follows up to 20 redirects by default. EpisodePlayable checks redirects with on_redirect; this path does not." },
+    { "caseId": "GHSA-6p96-cfg5-4vhp@fixed", "location": "app/Services/Podcast/PodcastService.php:295", "confidence": "POSSIBLE", "verdict": "REAL_GAP",
+      "evidence": "Poddle::fromUrl uses `new Client()`; Guzzle follows redirects by default." },
+    { "caseId": "GHSA-464h-4j8h-q5mf@fixed", "location": "src/HtmlSanitizer/HtmlSanitizer.cs:831", "confidence": "CONFIRMED", "verdict": "CORRECT_NOT_SECURITY",
+      "evidence": "An escaped-name style is in removedNames, so the rebuild loop skips it before emitting the sanitized replacement. It removes more, the safe direction. Counted as security only by the text test (\"sanitiz\")." },
+    { "caseId": "GHSA-464h-4j8h-q5mf@fixed", "location": "src/HtmlSanitizer/HtmlSanitizer.cs:845", "confidence": "POSSIBLE", "verdict": "PLAUSIBLE",
+      "evidence": "The value is DecodeCss-decoded and spliced into CssText, which is re-parsed; it previously went through SetProperty. A decoded \\3b could split declarations. Not demonstrated." },
+    { "caseId": "GHSA-2jc5-xhx8-qj6h@fixed", "location": "lib/fluent/plugin/opentelemetry/http_input_handler.rb:112", "confidence": "POSSIBLE", "verdict": "FALSE_ALARM",
+      "evidence": "body_stream is a streamed request body whose read returns one chunk or nil; the limit is checked after each chunk." },
+    { "caseId": "GHSA-27h3-crw2-q36w@fixed", "location": "oap-server/server-core/.../ServerStatusService.java:108", "confidence": "CONFIRMED", "verdict": "CORRECT_MINOR",
+      "evidence": "For a Properties value only the inner key is tested, so an outer secret-named key no longer masks its nested values." },
+    { "caseId": "GHSA-xr49-f4rh-qcjf@fixed", "location": "objects/plugins.json.php:12", "confidence": "POSSIBLE", "verdict": "FALSE_ALARM",
+      "evidence": "Plugin::getAll() returns arrays, so the fixed array access is correct." }
+  ],
+  "summary": { "fixedVersionsWarned": 7, "fixedVersions": 54, "falseAlarmFixedVersions": 2, "falseAlarmsFirm": 0 }
+}

@@ -1,0 +1,532 @@
+{
+  "schemaVersion": 1,
+  "split": "tuning",
+  "commonOnly": true,
+  "securityPRs": 54,
+  "controls": 54,
+  "realBugsInScope": 54,
+  "perBug": [
+    {
+      "id": "GHSA-r39h-4c2p-3jxp@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "CVE-2026-29645@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "CVE-2026-44900@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-gjv8-xp57-g29c@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-98f2-w9h9-7fp9@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-rjvx-x5h2-6px5@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "CVE-2026-34714@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-9v7f-9g4p-ffgj@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-6mcf-g667-w3qv@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-2wvg-62qm-gj33@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-gvvw-8j96-8g5r@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-78vr-q6cf-c7p6@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "CVE-2026-118659@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-8r35-5x5r-hv74@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-fhr3-xh3q-69w6@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-v33r-r6h2-8wr7@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-8j3x-m868-cpw8@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "CVE-2026-39199@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-7gmj-h9xc-mcxc@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "CVE-2026-35492@bug:r0",
+      "foundBy": []
+    },
+    {
+      "id": "GHSA-ffp7-56pq-64mr@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-xr49-f4rh-qcjf@bug:r0",
+      "foundBy": []
+    },
+    {
+      "id": "GHSA-9m4w-fmjw-fvjq@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-jm78-9fvv-mhgr@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-wr4h-v87w-p3r7@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-8hm4-r66f-29wr@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-6p96-cfg5-4vhp@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-m2cq-xjgm-f668@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "CVE-2026-2352@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-44f4-gvwj-6qg3@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-464h-4j8h-q5mf@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "CVE-2025-60492@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-f27p-pw2p-9pr4@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-fjf4-6f34-w64q@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-mcv8-8m8x-48pg@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-48m6-486p-9j8p@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-298f-872v-2rcx@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-rcgg-9c38-7xpx@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-62f5-cp2p-vq95@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-2jc5-xhx8-qj6h@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-429q-fhh4-r6hj@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-2vh6-hw4j-32ww@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-9wfm-jcj8-jfv9@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-6gw6-rv2g-25mg@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-7683-3w9x-ch42@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-h6w7-qmcm-q6xr@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-27h3-crw2-q36w@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-8gmh-2hhj-2hv9@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-hr73-3gpv-hh6q@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-pxcc-8665-phx8@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-pp92-crg2-gfv9@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-5rpf-x9jg-8j5p@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-q939-rpr3-3284@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    },
+    {
+      "id": "GHSA-8fq9-273g-6mrg@bug:r0",
+      "foundBy": [
+        "pullpilot"
+      ]
+    }
+  ],
+  "columns": [
+    {
+      "name": "pullpilot",
+      "securityPRsReviewed": 54,
+      "controlsReviewed": 54,
+      "realBugs": {
+        "found": 52,
+        "total": 54,
+        "ids": [
+          "GHSA-r39h-4c2p-3jxp@bug:r0",
+          "CVE-2026-29645@bug:r0",
+          "CVE-2026-44900@bug:r0",
+          "GHSA-gjv8-xp57-g29c@bug:r0",
+          "GHSA-98f2-w9h9-7fp9@bug:r0",
+          "GHSA-rjvx-x5h2-6px5@bug:r0",
+          "CVE-2026-34714@bug:r0",
+          "GHSA-9v7f-9g4p-ffgj@bug:r0",
+          "GHSA-6mcf-g667-w3qv@bug:r0",
+          "GHSA-2wvg-62qm-gj33@bug:r0",
+          "GHSA-gvvw-8j96-8g5r@bug:r0",
+          "GHSA-78vr-q6cf-c7p6@bug:r0",
+          "CVE-2026-118659@bug:r0",
+          "GHSA-8r35-5x5r-hv74@bug:r0",
+          "GHSA-fhr3-xh3q-69w6@bug:r0",
+          "GHSA-v33r-r6h2-8wr7@bug:r0",
+          "GHSA-8j3x-m868-cpw8@bug:r0",
+          "CVE-2026-39199@bug:r0",
+          "GHSA-7gmj-h9xc-mcxc@bug:r0",
+          "GHSA-ffp7-56pq-64mr@bug:r0",
+          "GHSA-9m4w-fmjw-fvjq@bug:r0",
+          "GHSA-jm78-9fvv-mhgr@bug:r0",
+          "GHSA-wr4h-v87w-p3r7@bug:r0",
+          "GHSA-8hm4-r66f-29wr@bug:r0",
+          "GHSA-6p96-cfg5-4vhp@bug:r0",
+          "GHSA-m2cq-xjgm-f668@bug:r0",
+          "CVE-2026-2352@bug:r0",
+          "GHSA-44f4-gvwj-6qg3@bug:r0",
+          "GHSA-464h-4j8h-q5mf@bug:r0",
+          "CVE-2025-60492@bug:r0",
+          "GHSA-f27p-pw2p-9pr4@bug:r0",
+          "GHSA-fjf4-6f34-w64q@bug:r0",
+          "GHSA-mcv8-8m8x-48pg@bug:r0",
+          "GHSA-48m6-486p-9j8p@bug:r0",
+          "GHSA-298f-872v-2rcx@bug:r0",
+          "GHSA-rcgg-9c38-7xpx@bug:r0",
+          "GHSA-62f5-cp2p-vq95@bug:r0",
+          "GHSA-2jc5-xhx8-qj6h@bug:r0",
+          "GHSA-429q-fhh4-r6hj@bug:r0",
+          "GHSA-2vh6-hw4j-32ww@bug:r0",
+          "GHSA-9wfm-jcj8-jfv9@bug:r0",
+          "GHSA-6gw6-rv2g-25mg@bug:r0",
+          "GHSA-7683-3w9x-ch42@bug:r0",
+          "GHSA-h6w7-qmcm-q6xr@bug:r0",
+          "GHSA-27h3-crw2-q36w@bug:r0",
+          "GHSA-8gmh-2hhj-2hv9@bug:r0",
+          "GHSA-hr73-3gpv-hh6q@bug:r0",
+          "GHSA-pxcc-8665-phx8@bug:r0",
+          "GHSA-pp92-crg2-gfv9@bug:r0",
+          "GHSA-5rpf-x9jg-8j5p@bug:r0",
+          "GHSA-q939-rpr3-3284@bug:r0",
+          "GHSA-8fq9-273g-6mrg@bug:r0"
+        ]
+      },
+      "realBugsAsSecurity": {
+        "found": 44,
+        "ids": [
+          "GHSA-r39h-4c2p-3jxp@bug:r0",
+          "CVE-2026-44900@bug:r0",
+          "GHSA-98f2-w9h9-7fp9@bug:r0",
+          "GHSA-rjvx-x5h2-6px5@bug:r0",
+          "CVE-2026-34714@bug:r0",
+          "GHSA-9v7f-9g4p-ffgj@bug:r0",
+          "GHSA-6mcf-g667-w3qv@bug:r0",
+          "GHSA-2wvg-62qm-gj33@bug:r0",
+          "GHSA-gvvw-8j96-8g5r@bug:r0",
+          "GHSA-78vr-q6cf-c7p6@bug:r0",
+          "CVE-2026-118659@bug:r0",
+          "GHSA-v33r-r6h2-8wr7@bug:r0",
+          "CVE-2026-39199@bug:r0",
+          "GHSA-7gmj-h9xc-mcxc@bug:r0",
+          "GHSA-ffp7-56pq-64mr@bug:r0",
+          "GHSA-9m4w-fmjw-fvjq@bug:r0",
+          "GHSA-jm78-9fvv-mhgr@bug:r0",
+          "GHSA-wr4h-v87w-p3r7@bug:r0",
+          "GHSA-8hm4-r66f-29wr@bug:r0",
+          "GHSA-6p96-cfg5-4vhp@bug:r0",
+          "GHSA-m2cq-xjgm-f668@bug:r0",
+          "CVE-2026-2352@bug:r0",
+          "GHSA-44f4-gvwj-6qg3@bug:r0",
+          "GHSA-464h-4j8h-q5mf@bug:r0",
+          "CVE-2025-60492@bug:r0",
+          "GHSA-f27p-pw2p-9pr4@bug:r0",
+          "GHSA-fjf4-6f34-w64q@bug:r0",
+          "GHSA-mcv8-8m8x-48pg@bug:r0",
+          "GHSA-48m6-486p-9j8p@bug:r0",
+          "GHSA-298f-872v-2rcx@bug:r0",
+          "GHSA-rcgg-9c38-7xpx@bug:r0",
+          "GHSA-62f5-cp2p-vq95@bug:r0",
+          "GHSA-2jc5-xhx8-qj6h@bug:r0",
+          "GHSA-429q-fhh4-r6hj@bug:r0",
+          "GHSA-6gw6-rv2g-25mg@bug:r0",
+          "GHSA-7683-3w9x-ch42@bug:r0",
+          "GHSA-h6w7-qmcm-q6xr@bug:r0",
+          "GHSA-27h3-crw2-q36w@bug:r0",
+          "GHSA-8gmh-2hhj-2hv9@bug:r0",
+          "GHSA-pxcc-8665-phx8@bug:r0",
+          "GHSA-pp92-crg2-gfv9@bug:r0",
+          "GHSA-5rpf-x9jg-8j5p@bug:r0",
+          "GHSA-q939-rpr3-3284@bug:r0",
+          "GHSA-8fq9-273g-6mrg@bug:r0"
+        ]
+      },
+      "unverifiable": {
+        "found": 0,
+        "total": 0
+      },
+      "nonActionable": {
+        "found": 0,
+        "total": 0
+      },
+      "findings": 107,
+      "securityFindings": 82,
+      "unexplainedSecurityFindings": 0,
+      "controlSecurityFindings": 10,
+      "controlsWarned": {
+        "any": 7,
+        "confirmed": 3
+      },
+      "toJudge": [
+        {
+          "caseId": "GHSA-6mcf-g667-w3qv@fixed",
+          "control": true,
+          "filePath": "kernel/model/publish_access.go",
+          "lineNumber": 317,
+          "issue": "The gallery filter no longer sanitizes card.CoverContent or clears CoverURL. A card from an accessible document whose cover content references protected or ignored content is now returned unfiltered to the publish visitor, which can leak that content."
+        },
+        {
+          "caseId": "GHSA-6mcf-g667-w3qv@fixed",
+          "control": true,
+          "filePath": "kernel/model/publish_access.go",
+          "lineNumber": 331,
+          "issue": "The kanban filter no longer sanitizes card.CoverContent or clears CoverURL. Cover content that references protected content is now returned unfiltered, which can leak it to publish visitors."
+        },
+        {
+          "caseId": "GHSA-2wvg-62qm-gj33@fixed",
+          "control": true,
+          "filePath": "src/pyload/core/api/__init__.py",
+          "lineNumber": 593,
+          "issue": "The SSRF check is bypassable. is_global_host resolves the hostname once, then get_url resolves it again (DNS rebinding TOCTOU). Redirects to internal addresses are also not re-validated. An attacker with ADD permission can reach internal services."
+        },
+        {
+          "caseId": "GHSA-xr49-f4rh-qcjf@fixed",
+          "control": true,
+          "filePath": "objects/plugins.json.php",
+          "lineNumber": 12,
+          "issue": "The redaction check was changed to read $row[$key]['object_data'] instead of $row[$key]->installedPlugin['object_data']. If getAll() still returns objects, isset() is false and non-admins receive plugin object_data (config, possibly secrets) in the JSON."
+        },
+        {
+          "caseId": "GHSA-6p96-cfg5-4vhp@fixed",
+          "control": true,
+          "filePath": "app/Services/Radio/RadioStreamProxy.php",
+          "lineNumber": 22,
+          "issue": "SSRF guard validates only the initial URL. A public stream URL that 302-redirects to an internal address (e.g. 169.254.169.254) can still be fetched by the proxy if redirects are followed. DNS rebinding after the check is also possible."
+        },
+        {
+          "caseId": "GHSA-6p96-cfg5-4vhp@fixed",
+          "control": true,
+          "filePath": "app/Services/Podcast/PodcastService.php",
+          "lineNumber": 295,
+          "issue": "The SSRF check runs once on the feed URL before Poddle::fromUrl. A public feed URL that redirects to an internal address, or rebinds DNS between the check and the fetch, bypasses it. The HTTP client then fetches the internal URL."
+        },
+        {
+          "caseId": "GHSA-464h-4j8h-q5mf@fixed",
+          "control": true,
+          "filePath": "src/HtmlSanitizer/HtmlSanitizer.cs",
+          "lineNumber": 831,
+          "issue": "When key != style.Name (an escaped property name with a URL), the original style is queued for removal and setStyles[key] holds the sanitized value. Removal is by name, so the style is skipped and the replacement is never emitted; the sanitized declaration is lost."
+        },
+        {
+          "caseId": "GHSA-464h-4j8h-q5mf@fixed",
+          "control": true,
+          "filePath": "src/HtmlSanitizer/HtmlSanitizer.cs",
+          "lineNumber": 845,
+          "issue": "newValue is built from CSS-unescaped text (DecodeCss) and written into CssText, which AngleSharp reparses. An escaped quote, semicolon or brace in a url() can end the value and add declarations that skipped the property and value checks (CSS injection)."
+        },
+        {
+          "caseId": "GHSA-2jc5-xhx8-qj6h@fixed",
+          "control": true,
+          "filePath": "lib/fluent/plugin/opentelemetry/http_input_handler.rb",
+          "lineNumber": 112,
+          "issue": "`read` with no length argument returns the entire remaining body in one call, so the size check at line 114 runs only after the whole payload is in memory. A chunked request (no Content-Length) can exhaust memory despite body_size_limit (unbounded allocation)."
+        },
+        {
+          "caseId": "GHSA-27h3-crw2-q36w@fixed",
+          "control": true,
+          "filePath": "oap-server/server-core/src/main/java/org/apache/skywalking/oap/server/core/status/ServerStatusService.java",
+          "lineNumber": 108,
+          "issue": "Information disclosure: for a Properties-valued config, masking checks only the inner key k. The outer key (e.g. a 'password' or 'secret' entry) is ignored, so its nested values are now dumped in clear text. Previously the outer key masked the whole value."
+        }
+      ]
+    }
+  ]
+}

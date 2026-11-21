@@ -73,6 +73,13 @@ describe('severityTally', () => {
 });
 
 describe('renderInlineComment', () => {
+  it('labels an undecided finding "Please check" and says why it is not confirmed', () => {
+    const body = renderInlineComment(finding({ confidence: 'POSSIBLE', uncertainty: 'The caller was not supplied.' }));
+    expect(body.split('\n')[0]).toBe('### ⚠️ Please check: SECURITY 🟠 High');
+    expect(body).toContain('Not confirmed:'); expect(body).toContain('The caller was not supplied');
+    expect(body).toContain('**Security:** User input reaches a shell exec');
+  });
+
   it('leads with severity and category so a reviewer can triage while scanning', () => {
     const body = renderInlineComment(finding());
     expect(body.split('\n')[0]).toBe('### 🟠 High SECURITY');
