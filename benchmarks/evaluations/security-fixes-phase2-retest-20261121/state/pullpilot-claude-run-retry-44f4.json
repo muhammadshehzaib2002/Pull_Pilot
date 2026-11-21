@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "id": "c7129e21-6f26-4546-9b4d-f5439d6782c8",
+  "cohort": {
+    "workflow": "CLAUDE_CODE_PLAN_DELEGATED_FIXED_CONTEXT",
+    "mode": "live",
+    "model": "claude-sonnet-5-5",
+    "datasetSha256": "6c1750cec7230e425923dc341b7d1a4bd5fcdb31eb053e76217af4cfe1af268f",
+    "implementationSha256": "417e316e5fff121d704f63152c9bba778178fac7eab0c19735ae08539c5a55db",
+    "recipe": "74978af981880675bea132c2008a5e7aa40ad576a45a33bfbd533e08f5047fd9",
+    "config": {
+      "version": 1,
+      "ignore": [
+        "dist/**",
+        "build/**",
+        "node_modules/**",
+        "**/*.min.js",
+        "**/*.min.css",
+        "**/*.map",
+        "**/*.lock",
+        "package-lock.json",
+        "yarn.lock",
+        "pnpm-lock.yaml",
+        "**/*.svg",
+        "**/*.png",
+        "**/*.jpg",
+        "**/*.jpeg"
+      ],
+      "min_severity": "low",
+      "guidelines": [],
+      "language": "en",
+      "summarize": true,
+      "context": {
+        "enabled": true,
+        "max_files": 25,
+        "max_hops": 2,
+        "max_tokens": 30000
+      },
+      "security": {
+        "enabled": true,
+        "sast": true,
+        "secrets": true,
+        "dependencies": true,
+        "osv": true,
+        "semgrep": false,
+        "block_on_critical_secret": true
+      },
+      "review_rules": {
+        "version": 1,
+        "builtin_packs": true,
+        "scoped": []
+      }
+    },
+    "reviewInputsSha256": "6974a1d27f26cb695369cc02dd23d7aae856c688f5d449b7268ddea439086099",
+    "lockfileSha256": "c48330a4dce95403d9702478cb8f2cf4bfb6734fbce8579897396f0aa7abde49",
+    "maxCases": 1,
+    "maxSessions": 10,
+    "authentication": "claude.ai",
+    "apiKeyFallback": false,
+    "verifyFindings": true,
+    "keepPossibleFindings": true,
+    "verificationSchemaSha256": "ea021cc6d109dda43b38d8c7c90b4925c205c27ed777610d2815b8986253d043",
+    "caseIdsSha256": "5f27c6757c440297e52c9d776e7fdd09248b20d9245cbf2d4d3ecec42abba755",
+    "cliVersion": "2.1.322 (Claude Code)"
+  },
+  "cohortHash": "54d957561913e0d7a856f0220e5fa14a614cefe7c57510382314a1efcd676b85",
+  "startedAt": "2026-11-21T03:17:19.607Z",
+  "planned": [
+    {
+      "caseId": "GHSA-44f4-gvwj-6qg3@bug",
+      "snapshotSha256": "a21c7cc92d9d872aa92127ddd75c2feb46791f9ffd36f9ba4d808f4b626f986a"
+    }
+  ],
+  "sessionsStarted": 2,
+  "results": [
+    {
+      "caseId": "GHSA-44f4-gvwj-6qg3@bug",
+      "snapshotSha256": "a21c7cc92d9d872aa92127ddd75c2feb46791f9ffd36f9ba4d808f4b626f986a",
+      "status": "COMPLETE",
+      "findings": [
+        {
+          "filePath": "vector-stores/spring-ai-redis-store/src/main/java/org/springframework/ai/vectorstore/redis/RedisFilterExpressionConverter.java",
+          "lineNumber": 120,
+          "issue": "Escaping of TAG filter values was removed. A value like \"x} | @secret:{y\" or containing | ( ) - $ breaks out of the tag clause: RediSearch query injection that can alter filter semantics and bypass metadata filters (e.g. conversationId isolation).",
+          "suggestion": "Restore escaping of RediSearch special characters for tag values (per element for lists) before joining with the delimiter. Also escape for TEXT values. Keep the delimiter unescaped.",
+          "agentType": "SECURITY",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_f388b0c80a483332a4a81bd2ae8a9538",
+          "evidence": {
+            "version": 2,
+            "trigger": "Filter value from user input, e.g. conversationId=='a} | @conversationId:{b', converted for a TAG field.",
+            "before": "Each value passed through escapeTagValue, so special characters were backslash-escaped.",
+            "after": "Raw value is appended inside {...}, so the query structure can be altered and other tenants' data matched.",
+            "fixPreserves": "Filter values are treated as literals; IN lists still joined with ' | ' and EQ with ' '.",
+            "references": [
+              {
+                "path": "vector-stores/spring-ai-redis-store/src/main/java/org/springframework/ai/vectorstore/redis/RedisFilterExpressionConverter.java",
+                "side": "before",
+                "lineNumber": 122,
+                "sourceLineHash": "36a6163a6a06da9886606e0bea8010a1a02cb312b146ebba8fb553706e652fdc"
+              }
+            ]
+          }
+        },
+        {
+          "filePath": "vector-stores/spring-ai-redis-store/src/main/java/org/springframework/ai/vectorstore/redis/RedisFilterExpressionConverter.java",
+          "lineNumber": 125,
+          "issue": "TEXT field values are no longer escaped with RediSearchUtil.escapeQuery. User-supplied text with ) | @ - etc. can close the parenthesis and inject extra query clauses.",
+          "suggestion": "Reinstate per-value RediSearchUtil.escapeQuery for TEXT values (and list elements) before joining with the delimiter.",
+          "agentType": "SECURITY",
+          "priority": "HIGH",
+          "verifiedAnchor": "a1_c44ed28cf058761a931567a9142476cf",
+          "evidence": {
+            "version": 2,
+            "trigger": "Text-typed field filter value like \"a) | (b\" supplied by a user.",
+            "before": "Value was escaped via RediSearchUtil.escapeQuery before being embedded.",
+            "after": "Raw value is embedded in (...), allowing query injection or syntax errors.",
+            "fixPreserves": "Values are matched literally while delimiters between list items remain operators.",
+            "references": [
+              {
+                "path": "vector-stores/spring-ai-redis-store/src/main/java/org/springframework/ai/vectorstore/redis/RedisFilterExpressionConverter.java",
+                "side": "before",
+                "lineNumber": 127,
+                "sourceLineHash": "633418f0cec976fa5bf0fa1f674aa317124658fb04484db7ef1a101b6f5e9615"
+              }
+            ]
+          }
+        }
+      ],
+      "usage": [
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 31059,
+          "outputTokens": 1167,
+          "cachedInputTokens": 1165,
+          "cacheWriteTokens": 29892,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        },
+        {
+          "provider": "CLAUDE_CODE_PLAN",
+          "model": "claude-sonnet-5-5",
+          "inputTokens": 29380,
+          "outputTokens": 431,
+          "cachedInputTokens": 2106,
+          "cacheWriteTokens": 27272,
+          "actualModels": [
+            "claude-sonnet-5-5"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "c0e0306a0afa07e83885469cf7d57c75a9c59c9dc54597040ae522c660f62a78",
+          "status": "COMPLETE",
+          "promptSha256": "7eb37d1235410d44ac12dee0639169c972f7f2d26acb16536ea7ddde691ee628",
+          "promptBytes": 69769,
+          "sessions": 2
+        }
+      ],
+      "coverage": {
+        "version": 1,
+        "status": "COMPLETE",
+        "totalGroups": 1,
+        "completedGroups": 1,
+        "files": [
+          {
+            "path": "vector-stores/spring-ai-redis-store/src/main/java/org/springframework/ai/vectorstore/redis/RedisFilterExpressionConverter.java",
+            "groupId": "c0e0306a0afa07e83885469cf7d57c75a9c59c9dc54597040ae522c660f62a78",
+            "status": "REVIEWED"
+          }
+        ]
+      },
+      "ruleReceipts": [
+        {
+          "version": 1,
+          "mode": "on",
+          "files": [
+            {
+              "path": "vector-stores/spring-ai-redis-store/src/main/java/org/springframework/ai/vectorstore/redis/RedisFilterExpressionConverter.java",
+              "packIds": [
+                "java"
+              ],
+              "packVersions": [
+                "1.0.0"
+              ],
+              "ownerRuleIds": [],
+              "excludedRuleIds": [],
+              "excludedRuleCount": 0
+            }
+          ],
+          "hash": "832dce98e5725e6e6fa12657df465554b0c46106b90983775898db1ac74ea7c8",
+          "promptBytes": 774,
+          "candidatePromptBytes": 774
+        }
+      ],
+      "verification": [
+        {
+          "groupId": "c0e0306a0afa07e83885469cf7d57c75a9c59c9dc54597040ae522c660f62a78",
+          "version": 1,
+          "status": "COMPLETE",
+          "candidates": 2,
+          "confirmed": 2,
+          "rejected": 0,
+          "unverifiable": 0
+        }
+      ]
+    }
+  ],
+  "qualityEligible": false,
+  "status": "FINISHED",
+  "planLimitSnapshots": [
+    {
+      "observedAt": "2026-11-21T03:17:20.298Z",
+      "monitoring": "CLI_REPORTED_LIMITS",
+      "remainingAllowance": null,
+      "exhausted": false
+    }
+  ],
+  "finishedAt": "2026-11-21T03:17:46.656Z"
+}
