@@ -43,6 +43,16 @@ export class RepositoryContextCache {
 
   /** True when this file is worth fetching and parsing for context. */
   static isContextCandidate(path: string, sizeBytes: number): boolean {
+    if (!RepositoryContextCache.isContextPath(path, sizeBytes)) return false;
+    // Pinned module identity is parsed under the same cache/download budget.
+    if (path.split('/').at(-1) === 'go.mod') return true;
+    const dot = path.lastIndexOf('.');
+    if (dot === -1) return false;
+    return CONTEXT_SOURCE_EXTENSIONS.has(path.slice(dot).toLowerCase());
+  }
+
+  /** The size, excluded-folder and hidden-folder rules alone, for callers that choose file types themselves. */
+  static isContextPath(path: string, sizeBytes: number): boolean {
     if (sizeBytes > CONTEXT_MAX_FILE_BYTES) return false;
 
     const segments = path.split('/');
@@ -52,14 +62,7 @@ export class RepositoryContextCache {
     // Hidden directories are skipped, but a dot-prefixed *file* is fine:
     // `src/.eslintrc.js` is real source context, `.github/scripts/run.ts` is not.
     const dirs = segments.slice(0, -1);
-    if (dirs.some((s) => s.startsWith('.') && s !== '.' && s !== '..')) return false;
-
-    // Pinned module identity is parsed under the same cache/download budget.
-    if (segments.at(-1) === 'go.mod') return true;
-
-    const dot = path.lastIndexOf('.');
-    if (dot === -1) return false;
-    return CONTEXT_SOURCE_EXTENSIONS.has(path.slice(dot).toLowerCase());
+    return !dirs.some((s) => s.startsWith('.') && s !== '.' && s !== '..');
   }
 
   /**

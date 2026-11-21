@@ -19,9 +19,7 @@ export const DEFINITION_MAX_BYTES = 2 * CONTEXT_MAX_FILE_BYTES;
 
 /** Same directory and size policy as import-graph candidates; only the accepted languages differ. */
 export function isDefinitionCandidate(path: string, size: number): boolean {
-  // isContextCandidate also checks the extension against the import-graph set, so it is asked about the
-  // same path with a supported extension to apply its directory and size rules unchanged.
-  return Boolean(nameLookupLanguage(path)) && RepositoryContextCache.isContextCandidate(path.replace(/\.[^./]+$/, '.ts'), size);
+  return Boolean(nameLookupLanguage(path)) && RepositoryContextCache.isContextPath(path, size);
 }
 
 export interface DefinitionContextInput {

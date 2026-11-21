@@ -55,6 +55,17 @@ describe('lookupDefinitions', () => {
     expect(hit).toMatchObject({ path: 'x/Plugin.php', startLine: 2 });
   });
 
+  it.each([
+    ['objects/plugin.php', '<?php\nclass Plugin extends ObjectYPT {\n  public $name;\n}\n', 'objects/Object.php',
+      '<?php\nabstract class ObjectYPT {\n  public static function getAll() {\n    return [];\n  }\n}\n', 'Plugin::getAll', 3],
+    ['app/models/user.rb', 'class User < Record\nend\n', 'app/models/record.rb', 'class Record\n  def self.find_all\n    []\n  end\nend\n', 'User.find_all', 2],
+    ['src/Child.cs', 'public class Child : BaseNode\n{\n}\n', 'src/BaseNode.cs', 'public class BaseNode\n{\n    public static int Count()\n    {\n        return 1;\n    }\n}\n', 'Child.Count', 3],
+    ['pkg/child.py', 'class Child(Base):\n    pass\n', 'pkg/base.py', 'class Base:\n    def load(self):\n        return 1\n', 'Child.load', 2],
+  ])('finds an inherited member through the base type of %s', async (owner, ownerText, basePath, baseText, name, line) => {
+    const [hit] = await lookupDefinitions([{ name }], repo({ [owner]: ownerText, [basePath]: baseText, 'other/x.php': '<?php' }));
+    expect(hit).toMatchObject({ path: basePath, startLine: line });
+  });
+
   it('stays within the read, excerpt and byte limits', async () => {
     const files: Record<string, string> = {};
     for (let i = 0; i < 20; i++) files[`f${i}.py`] = 'x = 1\n';

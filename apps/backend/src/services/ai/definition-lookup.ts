@@ -106,6 +106,17 @@ function extent(lines: string[], start: number, language: Language, maxLines: nu
   return last;
 }
 
+const BASE_TYPE = [/\bextends\s+\\?([A-Za-z_][\w\\.]*)/, /^\s*class\s+[\w:]+\s*<\s*([A-Z][\w:]*)/,
+  /^\s*class\s+\w+\s*\(\s*([A-Za-z_][\w.]*)/, /\b(?:class|struct|record)\s+\w+(?:<[^>]*>)?\s*:\s*(?:public\s+|private\s+|protected\s+)?([A-Za-z_][\w.:]*)/];
+/** The first base type named on a type definition's opening lines, without namespace. */
+function baseType(lines: string[], index: number): string | undefined {
+  for (const line of lines.slice(index, index + 3)) for (const pattern of BASE_TYPE) {
+    const match = pattern.exec(line);
+    if (match) return match[1].split(/\\|::|\./).filter(Boolean).at(-1);
+  }
+  return undefined;
+}
+
 const stem = (path: string) => path.slice(path.lastIndexOf('/') + 1).replace(/\..*$/, '').replace(/[_-]/g, '').toLowerCase();
 
 /** Bounded definition search; returns excerpts in request order, at most one per symbol. */
@@ -134,6 +145,29 @@ export async function lookupDefinitions(symbols: SymbolRequest[], reader: Source
     const index = lines.findIndex(line => line.length < 400 && tests.some(test => test.test(line)));
     return index < 0 ? undefined : { index, language };
   };
+  type Hit = { path: string; lines: string[]; index: number; language: Language };
+  /** Follows `extends`/`<`/`:` up to two base types; bases are searched by file name, then in the subclass's folder. */
+  const inherited = async (from: Hit, member: string): Promise<Hit | undefined> => {
+    let current = from;
+    for (let depth = 0; depth < 2; depth++) {
+      const base = baseType(current.lines, current.index);
+      if (!base) return undefined;
+      const folder = current.path.slice(0, current.path.lastIndexOf('/') + 1);
+      const near = supported.filter(path => path.startsWith(folder) && !path.slice(folder.length).includes('/'));
+      const similar = near.filter(path => stem(path).length >= 3 && base.toLowerCase().startsWith(stem(path)));
+      let next: Hit | undefined;
+      for (const path of new Set([...byStem(base), ...similar, ...near])) {
+        const lines = await load(path);
+        const type = lines ? find(lines, path, p => p.type, base) : undefined;
+        if (lines && type) { next = { path, lines, ...type }; break; }
+      }
+      if (!next) return undefined;
+      const found = find(next.lines, next.path, p => p.member, member);
+      if (found) return { path: next.path, lines: next.lines, ...found };
+      current = next;
+    }
+    return undefined;
+  };
   const out: DefinitionExcerpt[] = [];
   const seen = new Set<string>();
   for (const request of symbols) {
@@ -149,9 +183,9 @@ export async function lookupDefinitions(symbols: SymbolRequest[], reader: Source
       if (!lines) continue;
       const member = find(lines, path, p => p.member, symbol.member) ?? find(lines, path, p => p.type, symbol.member);
       if (member) { hit = { path, lines, ...member }; break; }
-      // A known owner with no matching member (inherited, generated): its type definition still shows the shape.
+      // A known owner with no matching member: look in its base types, else show the owner's own definition.
       const owner = symbol.owner && byStem(symbol.owner).includes(path) ? find(lines, path, p => p.type, symbol.owner) : undefined;
-      if (owner) { hit = { path, lines, ...owner }; break; }
+      if (owner) { hit = await inherited({ path, lines, ...owner }, symbol.member) ?? { path, lines, ...owner }; break; }
     }
     if (!hit) continue;
     const end = extent(hit.lines, hit.index, hit.language, limit.maxLinesPerExcerpt);
