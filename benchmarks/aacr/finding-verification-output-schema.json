@@ -25,7 +25,9 @@
               "verdict",
               "reason",
               "references",
-              "remedy"
+              "remedy",
+              "security",
+              "missing"
             ],
             "properties": {
               "candidateId": {
@@ -98,6 +100,42 @@
                 "enum": [
                   "KEEP"
                 ]
+              },
+              "security": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "impact",
+                  "weakness"
+                ],
+                "properties": {
+                  "impact": {
+                    "type": "boolean"
+                  },
+                  "weakness": {
+                    "type": "string"
+                  }
+                }
+              },
+              "missing": {
+                "type": "array",
+                "maxItems": 0,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "symbol",
+                    "file"
+                  ],
+                  "properties": {
+                    "symbol": {
+                      "type": "string"
+                    },
+                    "file": {
+                      "type": "string"
+                    }
+                  }
+                }
               }
             }
           },
@@ -111,7 +149,9 @@
               "references",
               "remedy",
               "suggestion",
-              "fixPreserves"
+              "fixPreserves",
+              "security",
+              "missing"
             ],
             "properties": {
               "candidateId": {
@@ -190,6 +230,42 @@
               },
               "fixPreserves": {
                 "type": "string"
+              },
+              "security": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "impact",
+                  "weakness"
+                ],
+                "properties": {
+                  "impact": {
+                    "type": "boolean"
+                  },
+                  "weakness": {
+                    "type": "string"
+                  }
+                }
+              },
+              "missing": {
+                "type": "array",
+                "maxItems": 0,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "symbol",
+                    "file"
+                  ],
+                  "properties": {
+                    "symbol": {
+                      "type": "string"
+                    },
+                    "file": {
+                      "type": "string"
+                    }
+                  }
+                }
               }
             }
           },
@@ -201,7 +277,9 @@
               "verdict",
               "reason",
               "references",
-              "remedy"
+              "remedy",
+              "security",
+              "missing"
             ],
             "properties": {
               "candidateId": {
@@ -274,6 +352,42 @@
                 "enum": [
                   "KEEP"
                 ]
+              },
+              "security": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "impact",
+                  "weakness"
+                ],
+                "properties": {
+                  "impact": {
+                    "type": "boolean"
+                  },
+                  "weakness": {
+                    "type": "string"
+                  }
+                }
+              },
+              "missing": {
+                "type": "array",
+                "maxItems": 0,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "symbol",
+                    "file"
+                  ],
+                  "properties": {
+                    "symbol": {
+                      "type": "string"
+                    },
+                    "file": {
+                      "type": "string"
+                    }
+                  }
+                }
               }
             }
           },
@@ -285,7 +399,9 @@
               "verdict",
               "reason",
               "references",
-              "remedy"
+              "remedy",
+              "security",
+              "missing"
             ],
             "properties": {
               "candidateId": {
@@ -358,6 +474,42 @@
                 "enum": [
                   "KEEP"
                 ]
+              },
+              "security": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "impact",
+                  "weakness"
+                ],
+                "properties": {
+                  "impact": {
+                    "type": "boolean"
+                  },
+                  "weakness": {
+                    "type": "string"
+                  }
+                }
+              },
+              "missing": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "symbol",
+                    "file"
+                  ],
+                  "properties": {
+                    "symbol": {
+                      "type": "string"
+                    },
+                    "file": {
+                      "type": "string"
+                    }
+                  }
+                }
               }
             }
           }
