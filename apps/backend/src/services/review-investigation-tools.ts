@@ -5,6 +5,7 @@ import type { GitHubService, RepoTreeEntry, RepoTreeResult } from './github.serv
 import { SCANNER_SOURCE_EXTENSIONS, CONTEXT_EXCLUDED_SEGMENTS } from '../utils/constants';
 import { withContextSignal } from './context-discovery-types';
 import type { InvestigationReason, InvestigationToolBudget, InvestigationToolResult } from './ai/investigation-types';
+import type { SourceReader } from './ai/definition-lookup';
 
 const MAX_FILE_BYTES = 64 * 1024, MAX_SOURCE_BYTES = 256 * 1024, MAX_DOWNLOADS = 32;
 const SEARCH_DOWNLOADS = MAX_DOWNLOADS - 8, SEARCH_BYTES = MAX_SOURCE_BYTES - 64 * 1024;
@@ -178,4 +179,46 @@ export function createRepositoryInvestigationTools(input: RetrievalHints & {
       return { content: 'Tool unavailable: invalid arguments, excluded/missing file, or retrieval failed. Absence is not proof that code does not exist.', isError: true, partial: true, reason: 'TOOL_UNAVAILABLE' };
     }
   };
+}
+
+/**
+ * Read-only source for definition lookup, with the same path filters and download limits as investigation
+ * reads: no secret-looking, ignored, hidden or oversized files. The tree is listed once, on first use.
+ */
+export function repositorySourceReader(input: RetrievalHints & {
+  ignore: string[]; beforeRead(): Promise<void>; signal?: AbortSignal;
+  getTree(signal: AbortSignal): Promise<RepoTreeResult | null>;
+  getFileContent(path: string, signal: AbortSignal): Promise<string | null>;
+}): () => Promise<SourceReader | null> {
+  const ignored = picomatch(input.ignore, { dot: true });
+  const unavailable = new Set(input.knownUnavailablePaths ?? []);
+  let reader: Promise<SourceReader | null> | undefined;
+  const io = () => input.signal ? AbortSignal.any([input.signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000);
+  return () => reader ??= (async () => {
+    await input.beforeRead();
+    const signal = io();
+    const tree = await withContextSignal(input.getTree(signal), signal).catch(() => null);
+    if (!tree) return null;
+    const allowed = new Map(tree.files.slice(0, 10000).filter(file => safePath(file.path)
+      && ['100644', '100755'].includes(file.mode) && Number.isSafeInteger(file.size) && file.size >= 0 && file.size <= MAX_FILE_BYTES
+      && !ignored(file.path) && !unavailable.has(file.path) && !file.path.split('/').some(segment => sensitive(segment)
+        || CONTEXT_EXCLUDED_SEGMENTS.has(segment) || segment.startsWith('.'))
+      && extensions.has(file.path.slice(file.path.lastIndexOf('.')).toLowerCase())).map(file => [file.path, file]));
+    let downloads = 0, sourceBytes = 0;
+    return {
+      paths: [...allowed.keys()],
+      preferredPaths: (input.preferredPaths ?? []).filter(path => allowed.has(path)),
+      read: async (path: string) => {
+        const file = allowed.get(path);
+        if (!file || downloads >= MAX_DOWNLOADS || sourceBytes + file.size > MAX_SOURCE_BYTES) return null;
+        await input.beforeRead();
+        downloads++;
+        const readSignal = io();
+        const content = await withContextSignal(input.getFileContent(path, readSignal), readSignal);
+        if (content === null || content.includes('\0') || Buffer.byteLength(content, 'utf8') > MAX_FILE_BYTES) return null;
+        sourceBytes += Buffer.byteLength(content, 'utf8');
+        return content;
+      },
+    };
+  })();
 }

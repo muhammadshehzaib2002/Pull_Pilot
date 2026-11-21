@@ -87,7 +87,7 @@ export async function runGroupedReview(input: GroupedReviewInput): Promise<{ fin
         const projectConventions = input.discoveredRules?.length ? formatConventions(input.discoveredRules, group.paths) : '';
         const options = { ...input.options, signal, ...(otherChanges ? { otherChanges } : {}), ...(resolved ? { reviewGuidance: resolved.guidance } : {}),
           ...(projectConventions ? { projectConventions } : {}),
-          checkpoint: <T>(step: 'DRAFT' | 'ADDITIONAL' | 'VERIFY', run: () => Promise<T>) =>
+          checkpoint: <T>(step: 'DRAFT' | 'ADDITIONAL' | 'VERIFY' | 'VERIFY_MISSING_CODE', run: () => Promise<T>) =>
             runPaidReviewStep(input.jobId, `REVIEW_GROUP:${group.id}:${step}`, run),
           beforeRequest: async () => { await input.beforeGroup(); await input.options?.beforeRequest?.(); },
           onFindingVerification: (value: FindingVerificationReport) => {
