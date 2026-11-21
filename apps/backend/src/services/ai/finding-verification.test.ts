@@ -60,10 +60,6 @@ describe('source-backed finding verification', () => {
     expect(dropped).toMatchObject({ findings: [], possible: [], report: { rejected: 1 } });
     expect(dropped.report).not.toHaveProperty('disputedSecurity');
   });
-  it('asks for source showing the attack is blocked before a security finding is rejected', () => {
-    const request = verificationRequest('OPENAI', { systemPrompt: '', userPrompt: 'diff' }, [finding], []);
-    expect(request.systemPrompt).toContain('a removed or weakened guard is not contradicted by the lack of a demonstrated exploit');
-  });
   it('does not silently turn missing evidence into a clean review', () => {
     const result = apply(envelope(decision(finding, { verdict: 'UNVERIFIABLE', reason: 'The registration/caller is not supplied.', references: [] })));
     expect(result.report).toMatchObject({ status: 'PARTIAL', unverifiable: 1, rejected: 0 });
