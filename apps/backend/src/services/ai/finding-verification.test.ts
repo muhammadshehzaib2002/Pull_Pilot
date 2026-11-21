@@ -60,6 +60,16 @@ describe('source-backed finding verification', () => {
     expect(dropped).toMatchObject({ findings: [], possible: [], report: { rejected: 1 } });
     expect(dropped.report).not.toHaveProperty('disputedSecurity');
   });
+  it('reports every verdict with its reason and outcome, including dropped candidates', () => {
+    const bug = { ...finding, agentType: 'BUG' as const, issue: 'Cleanup error lost.' };
+    const ids = verificationCandidates([finding, bug]).map(c => c.candidateId);
+    const cite = [{ path: 'caller.ts', side: 'context', lineNumber: 1, text: 'deferCleanupIgnoringError();' }];
+    const result = apply(envelope({ ...decision(), candidateId: ids[0] },
+      { ...decision(bug, { verdict: 'REJECTED', reason: 'Discarded by design.', references: cite }), candidateId: ids[1] }), [finding, bug]);
+    expect(result.decisions.map(d => [d.finding.issue, d.verdict, d.outcome, d.reason])).toEqual([
+      [finding.issue, 'CONFIRMED', 'CONFIRMED', 'The removed signature check previously rejected forged requests.'],
+      [bug.issue, 'REJECTED', 'DROPPED', 'Discarded by design.']]);
+  });
   it('does not silently turn missing evidence into a clean review', () => {
     const result = apply(envelope(decision(finding, { verdict: 'UNVERIFIABLE', reason: 'The registration/caller is not supplied.', references: [] })));
     expect(result.report).toMatchObject({ status: 'PARTIAL', unverifiable: 1, rejected: 0 });

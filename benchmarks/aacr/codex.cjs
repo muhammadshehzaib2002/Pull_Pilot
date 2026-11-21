@@ -138,7 +138,10 @@ async function runCodex({store,out,model,maxCases=5,maxSessions=10,mode='plan',b
      const possible=[];
      const findings=await provider.analyzeCode(group.diff,resolved[group.id].ownerRules,grouping.contextForReviewGroup(context,group),{reviewGuidance:resolved[group.id].guidance,otherChanges:grouping.otherChangesForGroup?.(plan,group)||undefined,
       ...(verifyFindings?{verifyFindings:true,checkAdditionalFindings:false,keepPossibleFindings:true,onPossibleFindings:value=>possible.push(...value),
-       onFindingVerification:report=>{(result.verification??=[]).push({groupId:group.id,...report});}}:{})});
+       onFindingVerification:report=>{(result.verification??=[]).push({groupId:group.id,...report});},
+       // Every verdict, including dropped candidates, so keep/drop policies can be rescored without new model calls.
+       onVerificationDecisions:decisions=>{(result.verificationDecisions??=[]).push(...decisions.map(d=>({groupId:group.id,verdict:d.verdict,outcome:d.outcome,reason:d.reason,
+        filePath:d.finding.filePath,lineNumber:d.finding.lineNumber,agentType:d.finding.agentType,priority:d.finding.priority,issue:d.finding.issue})));}}:{})});
      result.findings=deduplicate([...result.findings,...findings,...possible]);result.groups.at(-1).status='COMPLETE';
      for(const f of result.coverage.files)if(f.groupId===group.id)f.status='REVIEWED';save();
     }finally{

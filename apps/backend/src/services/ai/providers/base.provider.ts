@@ -27,7 +27,7 @@ import { validateReviewEvidence } from '../review-evidence-validation';
 import { REVIEW_REASONING_CHECKS, REVIEW_SECURITY_CHECKS } from '../review-reasoning';
 import { promptByteLimit } from '../prompt-budget';
 import type { InvestigationOptions } from '../investigation-types';
-import { applyFindingVerification, findingVerificationEnabled, possibleFindingsEnabled, verificationRequest, type FindingVerificationReport } from '../finding-verification';
+import { applyFindingVerification, findingVerificationEnabled, possibleFindingsEnabled, verificationRequest, type FindingVerificationReport, type VerificationDecision } from '../finding-verification';
 import { additionalReviewEnabled, additionalReviewRequest, combineAdditionalFindings, type AdditionalReviewReport } from '../additional-review';
 
 export type { AiSuggestion };
@@ -47,6 +47,8 @@ export interface AnalyzeOptions {
   checkpoint?<T>(step: 'DRAFT' | 'ADDITIONAL' | 'VERIFY', run: () => Promise<T>): Promise<T>;
   beforeRequest?(): Promise<void>;
   onFindingVerification?(report: FindingVerificationReport): void;
+  /** Every verifier verdict with its reason and outcome, including dropped candidates (evaluation receipts). */
+  onVerificationDecisions?(decisions: VerificationDecision[]): void;
   onAdditionalReview?(report: AdditionalReviewReport): void;
   /** Explicitly enabled read-only investigation; credentials remain provider-specific. */
   investigation?: InvestigationOptions;
@@ -161,6 +163,7 @@ export abstract class BaseAiProvider {
     request.signal?.throwIfAborted();
     const result = applyFindingVerification(verdicts, findings, diff, context, request.maxContextChars, extraSources);
     options?.onFindingVerification?.(result.report);
+    options?.onVerificationDecisions?.(result.decisions);
     const keepPossible = options?.keepPossibleFindings ?? possibleFindingsEnabled();
     if (result.report.unverifiable && !keepPossible) throw new AiRequestError('ai-finding-verification-incomplete');
     // Without possible findings, a disputed security finding is dropped like any rejected one.

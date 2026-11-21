@@ -5,12 +5,16 @@
 // names a security term, applied the same way to every tool; those that match no real or unverifiable reference, and
 // all of those on control PRs, are listed as candidate false warnings to judge.
 // Usage: node benchmarks/aacr/security-score.cjs --set set.json --runs name=run.json,... [--split all|tuning|holdout]
-//        [--common true|false] [--dataset file] [--out file]
+//        [--common true|false] [--dataset file] [--out file] [--with-dropped true]
 const { read, writeJson, cliArgs } = require('../pr-scale/common.cjs');
 const { locates } = require('./location-score.cjs');
 
 const SECURITY_TEXT = /secur|vulnerab|inject|\bxss\b|csrf|ssrf|travers|overflow|underflow|use[- ]after[- ]free|out[- ]of[- ]bounds|\boob\b|authenticat|authori[sz]|credential|secret|password|\btokens?\b|nonce|replay|prototype pollution|sanitiz|privilege|exploit|attacker|untrusted|denial[- ]of[- ]service|\btenant|permission|bypass|unsafe deserializ|tamper/i;
 const isSecurity = f => f.category === 'SECURITY' || f.agentType === 'SECURITY' || SECURITY_TEXT.test(`${f.issue ?? ''}`);
+
+/** Adds the candidates the verifier dropped (saved since the Phase 2 runner) back as findings: "what if nothing was dropped". */
+const withDropped = run => ({ ...run, results: run.results.map(r => ({ ...r, findings: [...(r.findings ?? []),
+  ...(r.verificationDecisions ?? []).filter(d => d.outcome === 'DROPPED')] })) });
 
 function scoreRuns({ set, dataset, runs, split = 'all', common = true }) {
   const instances = new Map(dataset.instances.map(i => [i.id, i]));
@@ -55,9 +59,9 @@ function scoreRuns({ set, dataset, runs, split = 'all', common = true }) {
 }
 
 if (require.main === module) {
-  const o = cliArgs(process.argv.slice(2), ['set', 'runs', 'split', 'common', 'dataset', 'out']);
+  const o = cliArgs(process.argv.slice(2), ['set', 'runs', 'split', 'common', 'dataset', 'out', 'with-dropped']);
   if (!o.set || !o.runs) throw Error('Require --set --runs');
-  const runs = o.runs.split(',').map(pair => { const [name, file] = pair.split('='); return { name, run: read(file) }; });
+  const runs = o.runs.split(',').map(pair => { const [name, file] = pair.split('='); const run = read(file); return { name, run: o['with-dropped'] === 'true' ? withDropped(run) : run }; });
   const value = scoreRuns({ set: read(o.set), dataset: read(o.dataset ?? '.benchmark-datasets/aacr/dataset.json'), runs,
     split: o.split ?? 'all', common: o.common !== 'false' });
   if (o.out) writeJson(o.out, value);
@@ -75,4 +79,4 @@ if (require.main === module) {
     + (value.commonOnly ? ' (PRs every run completed)' : '') + '\n' + rows.map(r => r.map((c, i) => String(c).padEnd(i ? 16 : 26)).join('')).join('\n')
     + '\n' + value.perBug.map(b => `  ${b.id.slice(0, 40).padEnd(41)} ${b.foundBy.join(', ') || 'missed by all'}`).join('\n'));
 }
-module.exports = { scoreRuns, isSecurity, SECURITY_TEXT };
+module.exports = { scoreRuns, isSecurity, SECURITY_TEXT, withDropped };

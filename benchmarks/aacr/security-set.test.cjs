@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { sha } = require('../pr-scale/common.cjs');
 const { buildSet, setLock } = require('./security-set.cjs');
-const { scoreRuns, isSecurity } = require('./security-score.cjs');
+const { scoreRuns, isSecurity, withDropped } = require('./security-score.cjs');
 
 const ref = (path, line, category = 'Security Vulnerability', ai = true) =>
   ({ path, text: `${path}:${line}`, side: 'right', start_line: line, end_line: line, category, is_ai_comment: ai });
@@ -55,6 +55,12 @@ test('scoring credits a real bug found at a duplicate and lists security finding
   assert.deepEqual(two.nonActionable, { found: 1, total: 1 });
   assert.deepEqual([one.unexplainedSecurityFindings, one.controlSecurityFindings], [0, 1]);
   assert.deepEqual([two.unexplainedSecurityFindings, two.controlSecurityFindings], [1, 0]);
+});
+
+test('candidates the verifier dropped can be added back offline', () => {
+  const run = { results: [{ caseId: 'a', status: 'COMPLETE', findings: [], verificationDecisions: [
+    { outcome: 'DROPPED', filePath: 'x.go', lineNumber: 10, issue: 'token logged' }, { outcome: 'CONFIRMED', filePath: 'x.go', lineNumber: 90, issue: 'kept' }] }] };
+  assert.deepEqual(withDropped(run).results[0].findings.map(f => f.lineNumber), [10]);
 });
 
 test('only PRs every run completed are compared, unless asked otherwise', () => {
