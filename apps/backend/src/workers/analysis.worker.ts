@@ -527,7 +527,8 @@ export const analysisWorker = new Worker(
             context: context ? { discovery: context.discovery, incomplete: context.incomplete,
               treeTruncated: context.treeTruncated, droppedPaths: context.droppedPaths } : undefined,
             filteredDiff, ignoredFiles, includedFiles, provider: vault.provider,
-            investigationEnabled: investigationEnabled(vault.provider) && repoConfig.context.enabled,
+            // On by default; tools read only at an exact commit, so any other ref keeps the single-pass review.
+            investigationEnabled: investigationEnabled(vault.provider) && repoConfig.context.enabled && /^[a-f0-9]{40}$/i.test(headSha),
             findingVerificationEnabled: findingVerificationEnabled(),
             possibleFindingsEnabled: possibleFindingsEnabled(),
             additionalReviewEnabled: additionalReviewEnabled(),

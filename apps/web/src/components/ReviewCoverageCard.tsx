@@ -16,6 +16,7 @@ const INVESTIGATION_REASONS: Record<string, string> = {
   SOURCE_LIMIT: 'Source download limit reached', OUTPUT_LIMIT: 'Results truncated to fit the budget',
   TREE_PARTIAL: 'Repository inventory incomplete', TOOL_UNAVAILABLE: 'A file or tool was unavailable',
   SEARCH_PARTIAL: 'Some source could not be searched', INTERRUPTED: 'Investigation interrupted',
+  TIME_LIMIT: 'Time limit reached; answered from what was read',
 };
 type Investigation = { groupId: string; version: 1; status: 'COMPLETE' | 'PARTIAL'; requests: number; toolCalls: number; reasons: string[] };
 type FindingVerification = { groupId: string; version: 1; status: 'COMPLETE' | 'PARTIAL'; candidates: number; confirmed: number; rejected: number; unverifiable: number };

@@ -37,8 +37,13 @@ export async function runInvestigation(input: {
   complete(messages: InvestigationMessage[], system: string, tools: boolean, signal: AbortSignal): Promise<InvestigationTurn>;
 }): Promise<{ raw: unknown; maxContextChars: number; verificationSources: SuppliedSource[] }> {
   const { options } = input;
+  const deadlineMs = options.deadlineMs ?? 120000;
+  if (!Number.isSafeInteger(deadlineMs) || deadlineMs < 10000 || deadlineMs > 1800000) throw new AiRequestError('ai-invalid-configuration');
+  // Time kept back for the final answer: when less remains, the next turn must answer from what was read.
+  const finalReserveMs = Math.min(Math.max(deadlineMs * 0.3, 30000), 200000);
+  const startedAt = Date.now();
   const signal = input.request.signal
-    ? AbortSignal.any([input.request.signal, AbortSignal.timeout(120000)]) : AbortSignal.timeout(120000);
+    ? AbortSignal.any([input.request.signal, AbortSignal.timeout(deadlineMs)]) : AbortSignal.timeout(deadlineMs);
   const report: InvestigationReport = { version: 1, status: 'PARTIAL', requests: 0, toolCalls: 0, reasons: [] };
   const note = (reason: InvestigationReport['reasons'][number]) => { if (!report.reasons.includes(reason)) report.reasons.push(reason); };
   let resultBytes = 0, completed = false;
@@ -52,8 +57,10 @@ export async function runInvestigation(input: {
     for (let turn = 0; turn < 5; turn++) {
       signal.throwIfAborted();
       await withContextSignal(options.beforeTurn(), signal);
-      const final = turn === 4 || report.toolCalls >= 12 || resultBytes >= 24000;
+      const late = turn > 0 && deadlineMs - (Date.now() - startedAt) < finalReserveMs;
+      const final = turn === 4 || report.toolCalls >= 12 || resultBytes >= 24000 || late;
       if (turn === 4) note('TURN_LIMIT');
+      if (late) note('TIME_LIMIT');
       if (report.toolCalls >= 12) note('TOOL_LIMIT');
       if (resultBytes >= 24000) note('OUTPUT_LIMIT');
       if (final) messages.push({ role: 'user', content: 'Investigation budget reached. Return final schemaVersion 2 findings JSON now, using only shown evidence. Discard unsupported suspicions. Do not request more tools.' });

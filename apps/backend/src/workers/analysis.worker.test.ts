@@ -1034,6 +1034,25 @@ describe('analysis worker — grouped review coverage', () => {
     expect(coverages().at(-1).investigations).toHaveLength(3);
   });
 
+  it.each([
+    ['by default at an exact head', undefined, true, true],
+    ['not when REVIEW_INVESTIGATION_ENABLED=false', 'false', true, false],
+    ['not when the head is not an exact commit SHA', undefined, false, false],
+  ])('investigates %s', async (_name, setting, exactHead, expected) => {
+    if (setting !== undefined) vi.stubEnv('REVIEW_INVESTIGATION_ENABLED', setting);
+    prepare('CLAUDE');
+    const seen: boolean[] = [];
+    mockAnalyzeCode.mockImplementation(async (_diff, _rules, _context, options) => {
+      seen.push(Boolean(options.investigation));
+      options.investigation?.onComplete({ version: 1, status: 'COMPLETE', requests: 1, toolCalls: 0, reasons: [] });
+      return [];
+    });
+    const job = retryJob();
+    if (exactHead) job.data.payloadSnapshot = { headSha: 'a'.repeat(40), baseSha: 'b'.repeat(40) };
+    expect(await capturedHandler.fn!(job)).toMatchObject({ status: 'success' });
+    expect(seen).toHaveLength(3); expect(seen.every(value => value === expected)).toBe(true);
+  });
+
   it('wires opt-in Claude investigation through encrypted checkpoints and into final coverage', async () => {
     vi.stubEnv('REVIEW_INVESTIGATION_ENABLED', 'true');
     prepare('CLAUDE');

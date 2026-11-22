@@ -20,11 +20,13 @@ validation remain in force. Tests use mocked SDK responses only.
 
 ## Enable
 
-Set `REVIEW_INVESTIGATION_ENABLED=true` in the worker deployment environment.
-The production Compose file passes it to both API and worker containers. It is
-false by default. The saved review plan freezes this choice for that job; old
-plans retain their saved single-pass choice. The repository
-must also have `context.enabled: true` in its effective `.aipr.yml` configuration.
+Investigation is **on by default** (since 22 November 2026; before that it was off unless set to
+`true`). Set `REVIEW_INVESTIGATION_ENABLED=false` in the worker deployment environment to turn it off;
+any value other than `true` or `false` fails the review before dispatch. The production Compose file
+passes it to both API and worker containers. The saved review plan freezes this choice for that job;
+jobs planned before the change keep their saved single-pass choice. The repository
+must also have `context.enabled: true` in its effective `.aipr.yml` configuration (the default), so
+`context.enabled: false` is a per-repository opt-out.
 Use the user's existing provider vault settings. Ollama uses its configured
 server/model without a cloud API key. Set `OPENAI_MODEL` to an available
 Responses-compatible model ID to select a Codex API model; blank retains gpt-4o.
@@ -62,7 +64,11 @@ the JS/TS import graph (including Python, Java, Go, Prisma and schema files).
 
 - At most four investigation model requests and one final request per group.
 - At most 12 tool calls; oversized tool batches fail without execution.
-- A 120-second per-group investigation deadline, bounded by the job deadline.
+- A 120-second per-group investigation deadline, bounded by the job deadline. When less than 30% of it
+  (at least 30 seconds) is left, the next turn must give the final answer from what was read, recorded as
+  `TIME_LIMIT` (partial), so a slow conversation still produces a review instead of failing the group.
+  Benchmark adapters with slower transports may set a longer deadline (at most 30 minutes); the hosted
+  worker never does.
 - A 10-second timeout for each tool's GitHub work.
 - 10,000 inventory entries, 32 new file downloads and 256 KiB source per attempt;
   individual files must be at most 64 KiB. Repeated reads use an in-memory cache.
@@ -127,13 +133,15 @@ instructing users to run them. The published release has not been overwritten.
 For a configured provider (including tool-capable local Ollama models):
 
 ```sh
-pullpilot review --investigate --format json
-pullpilot review --from main --to HEAD --investigate
+pullpilot review --format json
+pullpilot review --from main --to HEAD
+pullpilot review --no-investigate
 ```
 
-The flag is explicit to avoid adding requests/cost to ordinary local reviews.
-The repository's `context.enabled: false` opt-out also blocks local investigation
-and keyless context reads until the owner enables it.
+Local reviews investigate by default, like hosted ones; `--no-investigate` gives the single-pass review
+(fewer requests, and needed for models without tool support). The repository's `context.enabled: false`
+opt-out also turns local investigation off and blocks keyless context reads until the owner enables
+it; an explicit `--investigate` with context disabled fails rather than being ignored.
 Commit and range context reads use the resolved target's Git blobs, never newer
 workspace contents. Workspace context uses bounded regular-file reads, respects
 Git ignores and repository policy, checks for symlinks/escape paths, and stops
@@ -162,10 +170,14 @@ additional background, not proof that files were reviewed.
 Mocked tests cover the provider-to-tool-to-final-review path, exact SHA reads,
 non-JS contracts, exclusions, cancellation/access revocation, partial searches,
 limits, evidence rejection, checkpoint replay, worker wiring and History metadata.
-Tests make no paid model calls. Before broad enablement, compare a small set of
-known buggy/fixed PR pairs with the flag off/on, adjudicate findings and record
+Tests make no paid model calls. It is on by default because the reviewer's misses on the security-fix
+set came from code outside the diff (for example AVideo, which needs a second file), and other
+reviewers moved to the same design ([comparison](competitor-gap-review.md)). That is a reason, not a
+measurement: the security-fix benchmark can now run this mode
+(`benchmarks/aacr/claude.cjs --investigate true`), and until a run records it, no accuracy change is
+claimed. Compare buggy/fixed pairs with the flag off/on, adjudicate findings and record
 API usage, false positives and latency. No accuracy improvement is claimed from
-the mocked tests alone. Enable on a small worker deployment first and monitor
+the mocked tests alone. Monitor
 partial reasons, GitHub API pressure and model usage.
 
 Provider contracts: [OpenAI function calling](https://developers.openai.com/api/docs/guides/function-calling),

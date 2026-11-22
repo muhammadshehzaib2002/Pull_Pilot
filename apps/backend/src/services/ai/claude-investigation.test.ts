@@ -115,6 +115,25 @@ describe('hosted Claude investigation loop', () => {
     expect(create.mock.calls[4][0].tool_choice).toEqual({ type: 'none' });
     expect(o.onComplete).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'PARTIAL', reasons: ['TURN_LIMIT'] }));
   });
+  it('asks for the final answer when little time is left instead of failing the group', async () => {
+    const o = options(); let now = 1_000_000;
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => now);
+    try {
+      create.mockImplementationOnce(async () => { now += 100_000; return tool(); }).mockResolvedValueOnce(final());
+      await expect(new ClaudeProvider('fixture').analyzeCode(diff, [], undefined, { investigation: o.value })).resolves.toEqual([]);
+      expect(create).toHaveBeenCalledTimes(2);
+      expect(create.mock.calls[1][0].tool_choice).toEqual({ type: 'none' });
+      expect(JSON.stringify(create.mock.calls[1][0].messages)).toContain('Investigation budget reached');
+      expect(o.onComplete).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'PARTIAL', reasons: ['TIME_LIMIT'] }));
+      // A longer deadline (benchmark transports) keeps the same elapsed time an ordinary turn.
+      const longer = options(); longer.value.deadlineMs = 600_000;
+      create.mockImplementationOnce(async () => { now += 100_000; return tool(); }).mockResolvedValueOnce(final());
+      await new ClaudeProvider('fixture').analyzeCode(diff, [], undefined, { investigation: longer.value });
+      expect(create.mock.calls[3][0].tool_choice).toEqual({ type: 'auto' });
+      const invalid = options(); invalid.value.deadlineMs = 5;
+      await expect(new ClaudeProvider('fixture').analyzeCode(diff, [], undefined, { investigation: invalid.value })).rejects.toMatchObject({ reason: 'ai-invalid-configuration' });
+    } finally { clock.mockRestore(); }
+  });
   it('passes remaining output space to later tools so useful smaller results survive', async () => {
     const o = options(); let count = 0;
     o.value.execute = vi.fn(async (_name, _args, _signal, budget) => {
@@ -149,10 +168,13 @@ describe('hosted Claude investigation loop', () => {
     create.mockResolvedValueOnce(final([]));
     await expect(new ClaudeProvider('fixture').analyzeCode(diff, [], undefined, { investigation: options().value })).rejects.toMatchObject({ reason: 'ai-invalid-response' });
   });
-  it('does not dispatch after cancellation, does not weaken prompt limits, and defaults off', async () => {
-    expect(investigationEnabled('CLAUDE', {})).toBe(false);
+  it('does not dispatch after cancellation, does not weaken prompt limits, and defaults on', async () => {
+    expect(investigationEnabled('CLAUDE', {})).toBe(true);
+    expect(investigationEnabled('CLAUDE', { REVIEW_INVESTIGATION_ENABLED: 'false' })).toBe(false);
     expect(investigationEnabled('CLAUDE', { REVIEW_INVESTIGATION_ENABLED: 'true' })).toBe(true);
-    expect(investigationEnabled('OPENAI', { REVIEW_INVESTIGATION_ENABLED: 'true' })).toBe(true);
+    expect(investigationEnabled('OPENAI', {})).toBe(true);
+    expect(investigationEnabled('UNKNOWN', {})).toBe(false);
+    expect(() => investigationEnabled('CLAUDE', { REVIEW_INVESTIGATION_ENABLED: 'yes' })).toThrowError(expect.objectContaining({ reason: 'ai-invalid-configuration' }));
     const abort = new AbortController(); abort.abort();
     await expect(new ClaudeProvider('fixture').analyzeCode(diff, [], undefined, { investigation: options().value, signal: abort.signal })).rejects.toThrow();
     expect(create).not.toHaveBeenCalled();

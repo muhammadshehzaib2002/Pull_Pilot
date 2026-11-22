@@ -1,9 +1,19 @@
-/** Deployment opt-in only. Repository prompts cannot enable this capability. */
-export const investigationEnabled = (provider: string, env = process.env) =>
-  ['OPENAI', 'GEMINI', 'CLAUDE', 'GROK', 'GROQ', 'DEEPSEEK', 'OLLAMA'].includes(provider) && env.REVIEW_INVESTIGATION_ENABLED === 'true';
+import { AiRequestError } from './ai-request-policy';
+
+export const INVESTIGATION_PROVIDERS = ['OPENAI', 'GEMINI', 'CLAUDE', 'GROK', 'GROQ', 'DEEPSEEK', 'OLLAMA'];
+
+/**
+ * Operator-controlled: the reviewer may find, search and read files at the reviewed commit. On by default;
+ * `REVIEW_INVESTIGATION_ENABLED=false` turns it off. Repository prompts cannot change it.
+ */
+export const investigationEnabled = (provider: string, env = process.env) => {
+  const value = env.REVIEW_INVESTIGATION_ENABLED;
+  if (value !== undefined && value !== 'true' && value !== 'false') throw new AiRequestError('ai-invalid-configuration');
+  return INVESTIGATION_PROVIDERS.includes(provider) && value !== 'false';
+};
 
 export type InvestigationReason = 'TURN_LIMIT' | 'TOOL_LIMIT' | 'SOURCE_LIMIT' | 'OUTPUT_LIMIT' |
-  'TREE_PARTIAL' | 'TOOL_UNAVAILABLE' | 'SEARCH_PARTIAL' | 'INTERRUPTED';
+  'TREE_PARTIAL' | 'TOOL_UNAVAILABLE' | 'SEARCH_PARTIAL' | 'INTERRUPTED' | 'TIME_LIMIT';
 export interface InvestigationReport {
   version: 1;
   status: 'COMPLETE' | 'PARTIAL';
@@ -25,4 +35,6 @@ export interface InvestigationOptions {
   checkpoint<T>(step: string, run: () => Promise<T>): Promise<T>;
   beforeTurn(): Promise<void>;
   onComplete?(report: InvestigationReport): void;
+  /** Wall-clock limit for the whole conversation (default 120 s). Only benchmark adapters with slower transports set it. */
+  deadlineMs?: number;
 }

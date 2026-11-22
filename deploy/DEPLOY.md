@@ -140,14 +140,15 @@ certbot --nginx -d reviewer.shehzaib.com -d reviewerapi.shehzaib.com
 
 ## Update to a new version
 
-Hosted investigation for all configured providers is optional and defaults off. After deploying the
-updated backend, worker and web, set `REVIEW_INVESTIGATION_ENABLED=true` in
-`.env.prod` and recreate the API/worker containers to enable it for new review
-plans. The repository must also allow context. This can make multiple paid model
-requests per group (Ollama uses its configured server). Select a tool-capable model;
-for OpenAI Responses/Codex API models set `OPENAI_MODEL` to an available model ID.
-See [investigation rollout and limits](../docs/hosted-investigation.md)
-before enabling broadly. No database migration is needed for this feature.
+Hosted investigation (the reviewer finds, searches and reads files itself) is on by default for all
+configured providers. It applies to review plans made after the updated backend, worker and web are
+deployed; jobs already planned keep their saved choice. To turn it off, set
+`REVIEW_INVESTIGATION_ENABLED=false` in `.env.prod` and recreate the API/worker containers. Any value
+other than `true` or `false` fails reviews before any model request. The repository must also allow
+context. This can make up to five paid model requests per group (Ollama uses its configured server).
+Select a tool-capable model; for OpenAI Responses/Codex API models set `OPENAI_MODEL` to an available
+model ID. See [investigation rollout and limits](../docs/hosted-investigation.md). No database
+migration is needed for this feature.
 
 The provider split adds `20261027000000_groq_provider`. Stop all old API and worker instances and
 apply migrations before starting the new backend/worker/frontend together.
