@@ -4,7 +4,10 @@ const fs = require('node:fs'), path = require('node:path');
 const { main } = require('./main.cjs');
 const { makeRepo, write, sink, tempConfigDir, commitAll } = require('./fixtures.cjs');
 
+// Fake providers here do not run the tool protocol; review investigation is covered in investigation.test.cjs.
+const singlePass = argv => argv[0] === 'review' && !argv.some(a => /^--(no-)?investigate$/.test(a)) ? [...argv, '--no-investigate'] : argv;
 async function cli(t, cwd, args, { provider, tty = false } = {}) {
+  args = singlePass(args);
   const stdout = sink(), stderr = sink(); stderr.isTTY = tty;
   let constructed = 0;
   const code = await main(args, { cwd, env: { PULLPILOT_CONFIG_DIR: tempConfigDir(t), PULLPILOT_RULE_DISCOVERY: 'off' }, stdout, stderr,

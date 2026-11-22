@@ -69,6 +69,23 @@ test('review --investigate supplies local tools without needing a hosted backend
   assert.equal(result.coverage.investigations[0].toolCalls, 1);
   assert.equal(fs.existsSync(path.join(f.root, '.pullpilot')), false);
 });
+test('review investigates by default; --no-investigate and a context opt-out give the single-pass review', async t => {
+  const f = prepare(t); write(f.root, { 'app.ts': 'export const value = 3;\n' });
+  const run = async (args, files = {}) => {
+    write(f.root, files); const seen = [];
+    const provider = { analyzeCode: async (_diff, _rules, _context, options) => { seen.push(Boolean(options?.investigation)); return []; } };
+    const stdout = sink(), stderr = sink();
+    const code = await main(['review', ...args, '--format', 'json'], { cwd: f.root, stdout, stderr,
+      env: { PULLPILOT_PROVIDER: 'OLLAMA', PULLPILOT_CONFIG_DIR: tempConfigDir(t) }, createProvider: () => provider });
+    return { code, seen, stderr: stderr.text() };
+  };
+  assert.deepEqual((await run([])).seen, [true]);
+  assert.deepEqual((await run(['--no-investigate'])).seen, [false]);
+  const optedOut = await run([], { '.aipr.yml': 'context:\n  enabled: false\n' });
+  assert.equal(optedOut.code, 0, optedOut.stderr); assert.ok(optedOut.seen.length && optedOut.seen.every(v => v === false));
+  const explicit = await run(['--investigate']);
+  assert.notEqual(explicit.code, 0); assert.match(explicit.stderr, /Repository context is disabled/);
+});
 test('Codex/Claude agents can investigate through keyless context commands', async t => {
   const f = prepare(t);
   for (const [args, pattern] of [

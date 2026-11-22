@@ -11,7 +11,10 @@ const { makeRepo, write, commitAll, sink, tempConfigDir } = require('./fixtures.
 const DOCS = '# Data rules\n\n- Every read must always filter `deletedAt` so deleted users stay hidden.\n- Always answer the user in plain words.\n';
 const SOURCE = 'export async function list() { return prisma.user.findMany({ where: { deletedAt: null } }); }\n';
 
+// Fake providers here do not run the tool protocol; review investigation is covered in investigation.test.cjs.
+const singlePass = argv => argv[0] === 'review' && !argv.some(a => /^--(no-)?investigate$/.test(a)) ? [...argv, '--no-investigate'] : argv;
 async function cli(t, dir, argv, env = {}, provider) {
+  argv = singlePass(argv);
   const stdout = sink(), stderr = sink();
   const code = await main(argv, { env: { PULLPILOT_CONFIG_DIR: tempConfigDir(t), PULLPILOT_PROVIDER: 'CLAUDE', PULLPILOT_API_KEY: 'test-key-not-real', ...env },
     cwd: dir, stdout, stderr, ...(provider ? { createProvider: () => provider } : {}) });

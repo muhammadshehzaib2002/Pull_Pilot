@@ -16,7 +16,10 @@ function fakeProvider(answer = () => [finding()]) {
   return { calls, analyzeCode: async (diff, rules, context, options) => { calls.push({ diff, rules, options }); return answer(diff); } };
 }
 
+// Fake providers here do not run the tool protocol; review investigation is covered in investigation.test.cjs.
+const singlePass = argv => argv[0] === 'review' && !argv.some(a => /^--(no-)?investigate$/.test(a)) ? [...argv, '--no-investigate'] : argv;
 async function cli(t, dir, argv, provider = fakeProvider(), env = {}) {
+  argv = singlePass(argv);
   const stdout = sink();
   const stderr = sink();
   const code = await main(argv, {

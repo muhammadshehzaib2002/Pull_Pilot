@@ -18,7 +18,7 @@ Usage:
   pullpilot delegate review [target] [--group <id>] [--json|--markdown]  review with your agent, no provider key
   pullpilot scan [path] [--group <id>] [--format text|json]  full-project audit with your coding agent
                                           (reads the checked-out branch; ask the user which branch first)
-  pullpilot review [target] [--investigate] [--format text|json] [--audience human|agent] [--timeout <minutes>]
+  pullpilot review [target] [--no-investigate] [--format text|json] [--audience human|agent] [--timeout <minutes>]
   pullpilot llm test
   pullpilot rules check <path> [--json]   inspect selection without calling a model
   pullpilot rules discover [--check] [--json]  conventions learned from docs, code and history
@@ -64,7 +64,7 @@ function parseArgs(argv) {
     if (arg === '--') { paths.push(...argv.slice(i + 1)); break; }
     if (arg === '--help' || arg === '-h') { options.help = true; continue; }
     if (arg === '--version' || arg === '-v') { options.version = true; continue; }
-    if (arg === '--investigate') { options.investigate = true; continue; }
+    if (arg === '--investigate' || arg === '--no-investigate') { options.investigate = arg === '--investigate'; continue; }
     if (arg === '--check') { options.check = true; continue; }
     if (['--json', '--markdown', '--dry-run', '--force'].includes(arg)) { options[{ '--json': 'json', '--markdown': 'markdown', '--dry-run': 'dryRun', '--force': 'force' }[arg]] = true; continue; }
     if (arg === '--progress' || arg === '--no-progress') { options.progress = arg === '--progress'; continue; }
@@ -171,7 +171,10 @@ async function runReview(options, io) {
   const progress = audience === 'human' && options.progress !== false && (format === 'text' || options.progress === true)
     ? message => io.stderr.write(`• ${message}\n`) : () => {};
   const signal = AbortSignal.timeout(minutes * 60_000);
-  const investigation = options.investigate ? require('./investigation.cjs').createLocalInvestigation({ backend, root, collected, aiprConfig, signal }) : undefined;
+  // On by default; --no-investigate or a repository context opt-out gives the single-pass review. An explicit
+  // --investigate with context disabled still fails, so the request is never silently dropped.
+  const investigate = options.investigate ?? aiprConfig.context?.enabled !== false;
+  const investigation = investigate ? require('./investigation.cjs').createLocalInvestigation({ backend, root, collected, aiprConfig, signal }) : undefined;
   progress('Learning project conventions');
   const learned = await discovery.classify({ backend, provider, signal, discovery: discovery.discover({ backend, root, aiprConfig, env: io.env }) });
   const result = await engine.reviewDiff({ backend, provider, diff: collected.diff, aiprConfig, discovery: learned,
@@ -214,7 +217,7 @@ function runDelegate(positional, options, paths, io) {
   if (action === 'scan') return runScan(positional.slice(1), options, paths, io);
   const { backend, root, aiprConfig, rulesFile } = prepare(io);
   if (action === 'review' || (action === 'preview' && (options.format === 'text' || options.format === 'markdown' || options.markdown || options.output))) {
-    if (positional.length !== 1 || paths.length || options.investigate || options.timeout) throw new UsageError('Usage: pullpilot delegate review [target] [--group <id>] [--json|--markdown]');
+    if (positional.length !== 1 || paths.length || options.investigate !== undefined || options.timeout) throw new UsageError('Usage: pullpilot delegate review [target] [--group <id>] [--json|--markdown]');
     const { format, output } = reportSetup(options, io);
     const progress = progressFor(options, format, io);
     progress('Preparing Git changes (not reviewing)');
@@ -304,7 +307,7 @@ async function main(argv, io) {
       io.stdout.write(format === 'json' ? JSON.stringify(result, null, 2) + '\n' : format === 'markdown' ? '# Pull Pilot integrations\n\n' + reports.fence(agents.formatText(result)) + '\n' : agents.formatText(result));
       return result.status === 'CONFLICT' ? 1 : 0;
     }
-    if (options.investigate && command !== 'review') throw new UsageError('--investigate applies only to review.');
+    if (options.investigate !== undefined && command !== 'review') throw new UsageError('--investigate and --no-investigate apply only to review.');
     if (options.check && !(command === 'rules' && rest[0] === 'discover')) throw new UsageError('--check applies only to rules discover.');
     if ((options.startLine !== undefined || options.endLine !== undefined) && !(command === 'context' && rest[0] === 'read')) throw new UsageError('Line ranges apply only to context read.');
     if (command === 'scan') return runScan(rest, options, paths, io);

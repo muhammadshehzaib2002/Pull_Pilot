@@ -74,7 +74,7 @@ pullpilot config set provider CLAUDE
 pullpilot config set api_key -
 pullpilot review
 pullpilot review --from main --to HEAD --format json
-pullpilot review --investigate --format json
+pullpilot review --no-investigate --format json
 ```
 
 Paste the provider key at the prompt. Other providers are OPENAI, GEMINI,
@@ -89,11 +89,14 @@ versions have no provider binding and must be re-saved before use. A
 `PULLPILOT_API_KEY` remains an explicit credential for the selected cloud provider;
 provider-native variables such as `OPENAI_API_KEY` are scoped to that provider.
 
-`--investigate` lets the selected model find files, search literal source and
-read numbered lines while reviewing. Every provider supports the protocol;
-the chosen model/server must support tools. Unsupported tools fail clearly,
-without silently retrying as an ordinary review. Additional requests can add
-cost and latency. Source/exclusion limits and incomplete investigation appear
+`pullpilot review` lets the selected model find files, search literal source and
+read numbered lines while reviewing; this is on by default. `--no-investigate`
+gives the single-pass review, as does `context.enabled: false` in `.aipr.yml`
+(an explicit `--investigate` with context disabled fails instead). Every provider
+supports the protocol; the chosen model/server must support tools. Unsupported
+tools fail clearly, without silently retrying as an ordinary review; use
+`--no-investigate` with a model that has no tool support. Additional requests can
+add cost and latency. Source/exclusion limits and incomplete investigation appear
 in text output and JSON coverage.
 
 For a tool-capable model already available on your Ollama server:
@@ -102,7 +105,7 @@ For a tool-capable model already available on your Ollama server:
 pullpilot config set provider OLLAMA
 pullpilot config set model qwen3
 pullpilot config set ollama_url http://localhost:11434/v1
-pullpilot review --investigate
+pullpilot review
 ```
 
 No cloud API key is needed for local Ollama, and `PULLPILOT_API_KEY` is not forwarded
