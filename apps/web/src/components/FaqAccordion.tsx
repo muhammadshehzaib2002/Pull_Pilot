@@ -21,6 +21,14 @@ const FAQS: Faq[] = [
     a: `When you open or update a PR, GitHub sends a secure webhook to ${BRAND_NAME}. Our backend fetches the diff, builds a dependency graph of your repository to pull in related files (callers, imports, tests), evaluates your .aipr.yml rules, and posts review comments where line locations can be verified, with a summary fallback. Suggested fixes need manual verification.`,
   },
   {
+    q: `Can I ask ${BRAND_NAME} about a finding?`,
+    a: `Yes. Mention @pullpilot in a pull request comment, or reply with a question under one of its findings. It can explain the finding, re-check it against more of your code, answer a question about the change, or record that the finding was wrong, which shows up in your review history. It answers the PR author and people with write access to the repository, within daily limits, using the repository owner’s AI provider.`,
+  },
+  {
+    q: 'Can I switch off file reading, chat, feedback learning or the linters?',
+    a: 'Yes, per repository in .aipr.yml:\n\n```yaml\ncontext:\n  enabled: false      # no file reading beyond the diff\nchat: false           # no answers to @pullpilot\npr_feedback: false    # no learning from reactions and replies\nlinters:\n  disabled: ["pylint", "typos"]   # or linters: false\n```\n\nFor pull request reviews the file is read from the base branch, so a pull request cannot change its own review settings.',
+  },
+  {
     q: 'Is my proprietary code stored or used to train AI models?',
     a: codeRetentionFaq(),
   },

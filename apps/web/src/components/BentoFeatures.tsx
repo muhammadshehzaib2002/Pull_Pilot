@@ -11,7 +11,7 @@ export function BentoFeatures() {
     { title: 'Encrypted credentials', text: 'Provider credentials are encrypted at rest with AES-256-GCM and bound to their owner and provider.' },
     { title: 'Repository rules', text: 'Use .aipr.yml to set guidelines, ignored files and a severity threshold.' },
     { title: 'Review history', text: 'Follow queued reviews, inspect findings and record feedback in the dashboard.' },
-    { title: 'Repository context', text: 'The reviewer can read related JS/TS imports, callers and tests within configured limits. Coverage can be partial.' },
+    { title: 'Repository context', text: 'The reviewer starts with related imports, callers and tests, then finds, searches and reads further files it needs at the reviewed commit, within fixed limits. Coverage can be partial and is shown on each review.' },
     { title: 'Code handling', text: codeHandlingSummary() },
   ];
   return (
