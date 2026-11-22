@@ -29,6 +29,7 @@ describe('PR chat triggers', () => {
   it('extracts the question without the mention or quoted text and bounds its length', () => {
     expect(questionText('@pullpilot why is this unsafe?', handles)).toBe('why is this unsafe?');
     expect(questionText('> old\n@pullpilot   now?', handles)).toBe('now?');
+    expect(questionText('@pullpilot why is `eval(input)` unsafe here?', handles)).toBe('why is `eval(input)` unsafe here?');
     expect(questionText('@pullpilot ' + 'x'.repeat(5000), handles).length).toBe(2000);
   });
 

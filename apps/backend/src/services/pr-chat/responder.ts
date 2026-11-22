@@ -10,7 +10,7 @@ import { promptByteLimit } from '../ai/prompt-budget';
 import { investigationEnabled, type InvestigationOptions } from '../ai/investigation-types';
 import { createReviewInvestigationTools, repositorySourceReader } from '../review-investigation-tools';
 import { chatEnabled, chatHandles, CHAT_ANSWER_TIMEOUT_MS, CHAT_IDEMPOTENCY_SECONDS } from './settings';
-import { chatTrigger, hasFeedbackCommand, isAutomatedComment, questionText, CHAT_REPLY_MARKER } from './trigger';
+import { chatTrigger, hasFeedbackCommand, isAutomatedComment, questionText, stripQuotedAndCode, CHAT_REPLY_MARKER } from './trigger';
 import { chatKeys, type ChatStore } from './store';
 import { buildChatPrompt, chatErrorCode, parseChatAnswer, renderChatNotice, renderChatReply, CHAT_LOOP_PROFILE,
   type ChatAnswer, type ChatErrorCode, type ChatThreadEntry } from './prompt';
@@ -168,7 +168,8 @@ export async function processPrChatJob(data: PrChatJobData, deps: ResponderDeps)
   if (trigger === 'THREAD_QUESTION' && !finding && !findingUnavailable) return skip('not-a-pullpilot-thread');
 
   const question = questionText(comment.body, handles);
-  const feedbackAllowed = Boolean(finding) && canWrite && trigger === 'MENTION' && hasFeedbackCommand(question);
+  // The command must be in the requester's own prose, not in code or quotes they pasted.
+  const feedbackAllowed = Boolean(finding) && canWrite && trigger === 'MENTION' && hasFeedbackCommand(stripQuotedAndCode(comment.body));
 
   let thread: ChatThreadEntry[] = [];
   if (rootId) {

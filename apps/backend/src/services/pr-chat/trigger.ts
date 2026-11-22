@@ -26,9 +26,9 @@ export function mentionsBot(body: string, handles: string[]): boolean {
   return handles.length > 0 && mentionPattern(handles, 'i').test(stripQuotedAndCode(body));
 }
 
-/** The request without quotes, code or bot mentions, bounded for the prompt. */
+/** The request without quoted lines or bot mentions, bounded for the prompt. Code the requester wrote is kept. */
 export function questionText(body: string, handles: string[]): string {
-  const stripped = stripQuotedAndCode(body);
+  const stripped = body.replace(/\r\n?/g, '\n').split('\n').filter(line => !/^\s*>/.test(line)).join('\n');
   const text = (handles.length ? stripped.replace(mentionPattern(handles, 'gi'), '$1') : stripped).replace(/[ \t]+/g, ' ').trim();
   return text.length > MAX_QUESTION_CHARS ? text.slice(0, MAX_QUESTION_CHARS) : text;
 }

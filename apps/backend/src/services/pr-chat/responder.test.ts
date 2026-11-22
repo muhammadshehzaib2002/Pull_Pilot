@@ -285,6 +285,13 @@ describe('PR chat responder: feedback', () => {
     expect(mockUpdateFeedback).not.toHaveBeenCalled();
   });
 
+  it('does not accept a feedback phrase that appears only inside pasted code or quotes', async () => {
+    feedbackComment('@pullpilot explain this:\n```\n// false positive\n```\n> this is a false positive');
+    model.answerPrChat.mockResolvedValue(answer({ intent: 'feedback', rejectionReason: 'FALSE_POSITIVE' }));
+    expect(await processPrChatJob(threadJob(), deps)).toMatchObject({ feedback: 'NOT_ALLOWED' });
+    expect(mockUpdateFeedback).not.toHaveBeenCalled();
+  });
+
   it('requires an explicit mention for feedback, so a plain thread reply is never recorded here', async () => {
     feedbackComment('is this a false positive?');
     model.answerPrChat.mockResolvedValue(answer({ intent: 'feedback', rejectionReason: 'FALSE_POSITIVE' }));
