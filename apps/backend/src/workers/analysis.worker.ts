@@ -28,6 +28,8 @@ import { recordJobFindings } from '../services/historical/occurrence.service';
 import { RISK_ALGORITHM_VERSION } from '../services/analytics/facts';
 import { retrieveFeedbackAdaptation, adaptationAttribution } from '../services/feedback-loop/adaptation.service';
 import { retrieveHistoricalMemory, type HistoricalReviewContext } from '../services/historical/review-memory.service';
+import { retrievePrFeedbackContext, combineFeedbackContext, type PrFeedbackContext } from '../services/pr-feedback/context';
+import { prFeedbackEnabled } from '../services/pr-feedback/settings';
 import {
   renderFindingListItem,
   severityTally,
@@ -70,6 +72,8 @@ type AnalysisSnapshot = {
   securityScan: Awaited<ReturnType<typeof runSecurityProbes>>;
   context?: Pick<ReviewContext, 'discovery' | 'incomplete' | 'treeTruncated' | 'droppedPaths'>;
   feedbackAdaptation: Awaited<ReturnType<typeof retrieveFeedbackAdaptation>>;
+  /** Opt-in PR feedback statistics; absent on plans saved before this existed. */
+  prFeedback?: PrFeedbackContext | null;
   historicalMemory: HistoricalReviewContext | null;
   filteredDiff: string;
   ignoredFiles: string[];
@@ -483,6 +487,8 @@ export const analysisWorker = new Worker(
           //     Retrieves bounded cross-PR historical patterns for the repo.
           //     Safety boundaries: guidance only, never suppresses security checks.
           const feedbackAdaptation = await guard(retrieveFeedbackAdaptation(dbRepo.id));
+          // Invalid REVIEW_PR_FEEDBACK_ENABLED fails here like the other REVIEW_*_ENABLED settings.
+          const prFeedback = prFeedbackEnabled() ? await guard(retrievePrFeedbackContext(dbRepo.id, repoConfig)) : null;
           let historicalMemory: HistoricalReviewContext | null = null;
           try {
             historicalMemory = await guard(retrieveHistoricalMemory(dbRepo.id, includedFiles));
@@ -523,7 +529,7 @@ export const analysisWorker = new Worker(
             groupPlan, resolvedRules, reviewRules: Object.values(resolvedRules).map(ruleReceipt),
             ...(discovery ? { discoveredRules: discovery.rules, ruleDiscovery: discovery.receipt } : {}),
             reviewContext: context, promptGuidelines,
-            repoConfig, ruleEvaluation, securityScan, feedbackAdaptation, historicalMemory,
+            repoConfig, ruleEvaluation, securityScan, feedbackAdaptation, prFeedback, historicalMemory,
             context: context ? { discovery: context.discovery, incomplete: context.incomplete,
               treeTruncated: context.treeTruncated, droppedPaths: context.droppedPaths } : undefined,
             filteredDiff, ignoredFiles, includedFiles, provider: vault.provider,
@@ -601,7 +607,7 @@ export const analysisWorker = new Worker(
             keepPossibleFindings: frozenPlan.possibleFindingsEnabled ?? false,
             checkAdditionalFindings: frozenPlan.additionalReviewEnabled ?? false,
             historicalContext: frozenPlan.historicalMemory?.serializedContext,
-            feedbackContext: frozenPlan.feedbackAdaptation?.serializedContext },
+            feedbackContext: combineFeedbackContext(frozenPlan.feedbackAdaptation?.serializedContext, frozenPlan.prFeedback?.serializedContext) },
           beforeGroup: assertNotSuperseded,
           deadlineAt: groupDeadlineAt,
           finalAttempt: Number(job.attemptsMade ?? 0) + 1 >= Number(job.opts?.attempts ?? 1),
@@ -617,7 +623,7 @@ export const analysisWorker = new Worker(
         analysis = { ...snapshot, rawSuggestions: grouped.findings, possibleSuggestions: grouped.possible, reviewCoverage: grouped.coverage };
         await guard(saveReviewCheckpoint(jobId, 'REVIEW', analysis));
       }
-      const { rawSuggestions, repoConfig, ruleEvaluation, securityScan, context, feedbackAdaptation,
+      const { rawSuggestions, repoConfig, ruleEvaluation, securityScan, context, feedbackAdaptation, prFeedback,
         historicalMemory, filteredDiff, ignoredFiles, includedFiles, provider, models, dbRules, reviewCoverage, reviewRules, possibleSuggestions = [] } = analysis;
       const probeTallies = countByProbe(securityScan.findings);
 
@@ -736,6 +742,7 @@ export const analysisWorker = new Worker(
             testGaps,
             behavioral,
             feedbackAdaptation: feedbackAttribution,
+            ...(prFeedback ? { prFeedback: { version: prFeedback.version, suppliedGroups: prFeedback.suppliedGroups } } : {}),
             historicalMemory: historicalMemory
               ? {
                   suppliedPatternIds: historicalMemory.suppliedPatternIds,

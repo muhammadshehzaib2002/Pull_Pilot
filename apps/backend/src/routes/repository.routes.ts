@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { RepositoryController } from '../controllers/repository.controller';
 import { requireAuth } from '../middlewares/auth.middleware';
 import { FeedbackLoopController } from '../controllers/feedback-loop.controller';
+import { PrFeedbackController } from '../controllers/pr-feedback.controller';
 import { feedbackRateLimit } from '../middlewares/feedback-rate-limit';
 import { requireRepositoryAccess } from '../middlewares/repository-access.middleware';
 
@@ -21,5 +22,6 @@ router.patch('/:id/historical-intelligence/settings', access, RepositoryControll
 router.get('/:id/historical-insights', access, RepositoryController.getHistoricalInsights);
 router.get('/:id/feedback-insights', feedbackRateLimit, access, FeedbackLoopController.insights);
 router.put('/:id/feedback-adaptation', feedbackRateLimit, access, FeedbackLoopController.settings);
+router.get('/:id/pr-feedback', feedbackRateLimit, access, PrFeedbackController.stats);
 
 export default router;

@@ -46,6 +46,9 @@ vi.mock('../services/rule-discovery/github-source', () => ({ discoverRepositoryR
 vi.mock('../services/feedback-loop/adaptation.service', async importOriginal => ({
   ...await importOriginal<typeof import('../services/feedback-loop/adaptation.service')>(), retrieveFeedbackAdaptation: vi.fn(),
 }));
+vi.mock('../services/pr-feedback/context', async importOriginal => ({
+  ...await importOriginal<typeof import('../services/pr-feedback/context')>(), retrievePrFeedbackContext: vi.fn(async () => null),
+}));
 
 /**
  * The worker module does `new Worker(QUEUE_NAME, handler, opts)` at import time.
@@ -482,6 +485,36 @@ describe('analysis worker — happy path', () => {
     expect(result.risk).toEqual(assessRisk([advisory]).report);
     expect(result.feedbackAdaptation.entries).toHaveLength(1);
     expect(result.feedbackAdaptation.suppliedFingerprints).toEqual([fingerprint]);
+  });
+  it('adds PR feedback statistics to the feedback context without dropping or downgrading a security finding', async () => {
+    const { retrieveFeedbackAdaptation } = await import('../services/feedback-loop/adaptation.service');
+    const { retrievePrFeedbackContext } = await import('../services/pr-feedback/context');
+    const { assessRisk } = await import('../services/security/risk-engine');
+    vi.mocked(retrieveFeedbackAdaptation).mockResolvedValueOnce({ enabled: true, partial: false, revision: 1, scannedJobs: 5,
+      policy: { version: 'feedback_v1' } as any, suppliedFingerprints: [], serializedContext: 'UNTRUSTED_FEEDBACK_STATS', recommendations: [] });
+    vi.mocked(retrievePrFeedbackContext).mockResolvedValueOnce({ version: 'pr_feedback_context_v1', suppliedGroups: ['category:LLM:STYLE'],
+      serializedContext: 'UNTRUSTED PR FEEDBACK STATISTICS' });
+    const vuln: any = { filePath: 'src/a.ts', lineNumber: 1, agentType: 'SECURITY', priority: 'HIGH', issue: 'SQL injection', suggestion: 'Bind parameters' };
+    mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
+    mockFetchDiff.mockResolvedValueOnce('diff --git a/foo b/foo\n@@ -0,0 +1 @@\n+ x'); mockAnalyzeCode.mockResolvedValueOnce([vuln]);
+    await capturedHandler.fn!(makeJobPayload());
+    expect(mockAnalyzeCode.mock.calls[0][3].feedbackContext).toBe('UNTRUSTED_FEEDBACK_STATS\nUNTRUSTED PR FEEDBACK STATISTICS');
+    expect(mockAnalyzeCode.mock.calls[0][1]).not.toContain('UNTRUSTED PR FEEDBACK STATISTICS');
+    const result = mockJobUpdate.mock.calls.at(-1)![0].data.results;
+    expect(result.suggestions).toEqual(assessRisk([vuln]).findings);
+    expect(result.suggestions[0]).toMatchObject({ agentType: 'SECURITY', priority: 'HIGH' });
+    expect(result.prFeedback).toEqual({ version: 'pr_feedback_context_v1', suppliedGroups: ['category:LLM:STYLE'] });
+  });
+  it('fails an invalid REVIEW_PR_FEEDBACK_ENABLED like the other review settings', async () => {
+    const { retrievePrFeedbackContext } = await import('../services/pr-feedback/context');
+    vi.stubEnv('REVIEW_PR_FEEDBACK_ENABLED', 'sometimes');
+    try {
+      mockRepoFindUnique.mockResolvedValueOnce(fullRepoWithVault);
+      mockFetchDiff.mockResolvedValueOnce('diff --git a/foo b/foo\n@@ -0,0 +1 @@\n+ x'); mockAnalyzeCode.mockResolvedValueOnce([]);
+      await capturedHandler.fn!(makeJobPayload()).catch(() => undefined);
+      expect(mockAnalyzeCode).not.toHaveBeenCalled();
+      expect(retrievePrFeedbackContext).not.toHaveBeenCalled();
+    } finally { vi.unstubAllEnvs(); }
   });
   it('keeps historical context out of binding rules and persists accurate attribution', async () => {
     const { retrieveHistoricalMemory } = await import('../services/historical/review-memory.service');
