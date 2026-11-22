@@ -119,6 +119,13 @@ services:
       REVIEW_CHAT_MAX_REPLIES_PER_PR: ${REVIEW_CHAT_MAX_REPLIES_PER_PR:-20}
       REVIEW_CHAT_MAX_REPLIES_PER_REPO: ${REVIEW_CHAT_MAX_REPLIES_PER_REPO:-100}
       REVIEW_PR_FEEDBACK_ENABLED: ${REVIEW_PR_FEEDBACK_ENABLED:-true}
+      # --- Linters and SAST tools (docs/linters.md) ---
+      # The worker sends tool runs to the isolated linter-runner service below.
+      # REVIEW_LINTERS_ENABLED=false skips the pass; invalid values fail reviews.
+      REVIEW_LINTERS_ENABLED: ${REVIEW_LINTERS_ENABLED:-true}
+      LINTER_RUNNER_URL: ${LINTER_RUNNER_URL:-http://linter-runner:8080}
+      LINTER_RUNNER_TOKEN: ${LINTER_RUNNER_TOKEN:-}
+      LINTERS_TOTAL_TIMEOUT_MS: ${LINTERS_TOTAL_TIMEOUT_MS:-240000}
       OPENAI_MODEL: ${OPENAI_MODEL:-}
       REVIEW_RULE_PACKS_REPOSITORIES: ${REVIEW_RULE_PACKS_REPOSITORIES:-}
     ports:
@@ -151,7 +158,42 @@ services:
     mem_limit: 2g
     volumes:
       - ./secrets/github-app.pem:/run/secrets/github-app.pem:ro
+    # `linters` is how the worker reaches the linter runner; `default` keeps
+    # its existing routes to Postgres, Redis, GitHub and the model providers.
+    networks: [default, linters]
     restart: unless-stopped
+
+  # Runs the linters / SAST tools (docs/linters.md). Its only network is the
+  # internal `linters` network: no route to the internet, Postgres, Redis or
+  # the API. It gets no secrets, a read-only root filesystem, a size-capped
+  # /tmp for scan directories, no capabilities, and process/CPU/memory caps.
+  linter-runner:
+    image: aipr-linter-runner:local
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+      target: linter-runner
+    container_name: aipr-linter-runner
+    user: '1000:1000'
+    read_only: true
+    tmpfs:
+      - /tmp:size=1g,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: '2.0'
+    mem_limit: 3g
+    pids_limit: 512
+    environment:
+      LINTER_RUNNER_TOKEN: ${LINTER_RUNNER_TOKEN:-}
+      LINTER_RUNNER_CONCURRENCY: ${LINTER_RUNNER_CONCURRENCY:-2}
+      LINTER_TMP_DIR: /tmp
+    networks: [linters]
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
 
   web:
     build:
@@ -180,3 +222,8 @@ volumes:
   # creates it on first `up`, so there is no manual step to miss.
   aipr_redisdata:
     name: aipr_redisdata
+
+networks:
+  # internal: containers on it cannot reach anything outside it.
+  linters:
+    internal: true

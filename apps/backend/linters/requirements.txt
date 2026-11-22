@@ -1,0 +1,14 @@
+# Python linters for the linter-runner image (main virtualenv). Exact top-level
+# versions; see docs/linters.md. Checkov and njsscan get their own virtualenvs
+# (requirements-checkov.txt, requirements-njsscan.txt) because their pinned
+# dependency trees conflict with each other.
+bandit==1.8.3
+cfn-lint==1.30.0
+detect-secrets==1.5.0
+flawfinder==2.0.19
+mypy==1.15.0
+pylint==3.3.6
+ruff==0.11.0
+sqlfluff==3.3.1
+yamllint==1.36.0
+zizmor==1.5.1

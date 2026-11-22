@@ -1,0 +1,21 @@
+{
+  "name": "pullpilot-linter-tools",
+  "private": true,
+  "description": "Node-based linters installed in the linter-runner image (apps/backend/Dockerfile, target linter-runner). Exact versions; see docs/linters.md.",
+  "license": "AGPL-3.0-only",
+  "dependencies": {
+    "@biomejs/biome": "1.9.4",
+    "@eslint/js": "9.22.0",
+    "eslint": "9.22.0",
+    "eslint-plugin-security": "3.0.1",
+    "globals": "16.0.0",
+    "htmlhint": "1.1.4",
+    "markdownlint-cli": "0.44.0",
+    "oxlint": "0.16.0",
+    "prisma": "6.19.3",
+    "stylelint": "16.16.0",
+    "stylelint-config-standard": "37.0.0",
+    "typescript": "5.8.2",
+    "typescript-eslint": "8.26.1"
+  }
+}
