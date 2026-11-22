@@ -18,7 +18,7 @@ interface Faq {
 const FAQS: Faq[] = [
   {
     q: `How does ${BRAND_NAME} review pull requests?`,
-    a: `When you open or update a PR, GitHub sends a secure webhook to ${BRAND_NAME}. Our backend fetches the diff, builds a dependency graph of your repository to pull in related files (callers, imports, tests), evaluates your .aipr.yml rules, and posts review comments where line locations can be verified, with a summary fallback. Suggested fixes need manual verification.`,
+    a: `When you open or update a PR, GitHub sends a secure webhook to ${BRAND_NAME}. Our backend fetches the diff, builds a dependency graph of your repository to pull in related files (callers, imports, tests), lets the reviewer search and read any further files it needs, runs the matching linters and security scanners, evaluates your .aipr.yml rules, and posts review comments where line locations can be verified, with a summary fallback. Suggested fixes need manual verification.`,
   },
   {
     q: `Can I ask ${BRAND_NAME} about a finding?`,
@@ -68,7 +68,7 @@ export function FaqAccordion() {
         {FAQS.map((faq, idx) => {
           const isOpen = openIdx === idx;
           return (
-            <div key={idx} className={styles.faqItem}>
+            <div key={idx} className={`${styles.faqItem} ${isOpen ? styles.faqItemOpen : ''}`}>
               <button
                 onClick={() => toggle(idx)}
                 className={styles.faqQuestion}
@@ -76,22 +76,15 @@ export function FaqAccordion() {
                 aria-controls={`faq-answer-${idx}`}
               >
                 <span>{faq.q}</span>
-                <ChevronDown
-                  size={18}
-                  aria-hidden="true"
-                  style={{
-                    color: 'var(--text-muted)',
-                    transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                    transition: 'transform 0.2s ease',
-                    flexShrink: 0,
-                    marginLeft: '1rem',
-                  }}
-                />
+                <ChevronDown size={18} aria-hidden="true" className={styles.faqChevron} />
               </button>
 
-              <div id={`faq-answer-${idx}`} hidden={!isOpen}>
-                <div className={styles.faqAnswer}>{faq.a}</div>
-                {faq.href && <Link href={faq.href} className={styles.inlineLink}>Open the local review guide</Link>}
+              {/* Kept in the page so it can animate; inert and aria-hidden while closed. */}
+              <div id={`faq-answer-${idx}`} className={styles.faqPanel} inert={!isOpen} aria-hidden={!isOpen}>
+                <div className={styles.faqPanelInner}>
+                  <div className={styles.faqAnswer}>{faq.a}</div>
+                  {faq.href && <Link href={faq.href} className={styles.inlineLink}>Open the local review guide</Link>}
+                </div>
               </div>
             </div>
           );

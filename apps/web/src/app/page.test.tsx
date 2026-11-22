@@ -83,6 +83,15 @@ describe('public product claims', () => {
     expect(screen.getAllByRole('link', { name: 'What it does' })[0]).toHaveAttribute('href', '/#review-tools');
     expect(screen.getByRole('region', { name: 'Highlights' }).textContent).toContain('42Linters & scanners');
   });
+  it('keeps closed FAQ answers out of keyboard and screen-reader reach while they animate', async () => {
+    const user = userEvent.setup(); const { container } = render(<HomePage />);
+    const question = screen.getByRole('button', { name: /Can I ask Pull Pilot about a finding/ });
+    const panel = container.querySelector<HTMLElement>(`#${question.getAttribute('aria-controls')}`)!;
+    expect(panel).toHaveAttribute('aria-hidden', 'true'); expect(panel.inert).toBe(true);
+    await user.click(question);
+    expect(question).toHaveAttribute('aria-expanded', 'true');
+    expect(panel).toHaveAttribute('aria-hidden', 'false'); expect(panel.inert).toBe(false);
+  });
   it('explains the cloud-key versus local-server requirement in the FAQ', async () => {
     const user = userEvent.setup(); render(<HomePage />);
     await user.click(screen.getByRole('button', { name: /Do I need my own AI API key/ }));
