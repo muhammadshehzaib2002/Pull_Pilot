@@ -59,7 +59,19 @@ security:
   block_on_critical_secret: true
 
 summarize: true
+
+# PR chat: answer "@pullpilot ..." comments. Set false to opt this repository out.
+chat:
+  enabled: true
 ```
+
+## `chat`
+
+Controls [PR chat](pr-chat.md) for the repository. `chat: false` or
+`chat: { enabled: false }` turns it off; any other value leaves it on. Like the
+other settings, it is read from the pull request's base commit, so a pull request
+cannot turn chat on for itself. The deployment setting `REVIEW_CHAT_ENABLED=false`
+turns chat off everywhere regardless of this file.
 
 ## `min_severity`
 

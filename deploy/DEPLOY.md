@@ -22,7 +22,10 @@ Topology (same pattern as the other apps on this VPS): Docker containers bound t
    `GITHUB_WEBHOOK_SECRET`. Leave **Request user authorization (OAuth) during
    installation** disabled because this application uses a separate OAuth App
    for login. Configure Contents read, Pull requests read/write, Metadata read,
-   and subscribe to Pull request and Push events. See the
+   and subscribe to Pull request and Push events. For PR chat, also subscribe to
+   **Issue comment** and **Pull request review comment** events (if GitHub does
+   not offer Issue comment, also grant **Issues: Read-only**); see
+   [PR chat](../docs/pr-chat.md). See the
    [root setup guide](../README.md#4-configure-github-login-and-the-github-app)
    and step 1b.
 4. If ports 8090/8091 are taken on the VPS (`ss -tlnp | grep -E '8090|8091'`),
@@ -205,6 +208,20 @@ for recovery, retention, and test-PR verification.
   `JOB_RETENTION_DAYS` keeps failure diagnostics for longer at the cost of disk.
 - `secrets/github-app.pem` lives only on the VPS. Back it up separately — if it is
   lost, generate a new key in the App settings and repeat step 1b.
+
+### PR chat update
+PR chat answers `@pullpilot` comments on pull requests. It needs no database
+migration; idempotency keys and daily counters live in the existing Redis
+volume. Deploy the backend and worker together (the worker runs the new
+`pr-chat-queue`). In the GitHub App settings, subscribe to the **Issue comment**
+and **Pull request review comment** events; installations must accept the
+changed event list (and any added permission) before chat works for them.
+`REVIEW_CHAT_ENABLED` defaults to `true`; set it to `false` in `.env.prod` and
+recreate the API and worker containers to turn chat off. `true`/`false` are the
+only accepted values. Daily caps are `REVIEW_CHAT_MAX_REPLIES_PER_PR` (20) and
+`REVIEW_CHAT_MAX_REPLIES_PER_REPO` (100). Each answer uses the repository
+owner's saved AI key: one model request, or at most three when
+`REVIEW_INVESTIGATION_ENABLED=true`. See [PR chat](../docs/pr-chat.md).
 
 ### DeepSeek / Ollama provider update
 Apply migration 20261028000000_deepseek_ollama and deploy the backend, worker and web together. See [configuration and rollout](../docs/provider-expansion-and-landing-plan.md) for DEEPSEEK_* and OLLAMA_* settings, keyless local setup and host/container reachability. The update does not install Ollama or download any model.
