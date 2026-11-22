@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { ReviewCoverageCard } from './ReviewCoverageCard';
 const report = { version: 1, status: 'PARTIAL', totalGroups: 3, completedGroups: 1, files: [
   { path: 'payment.ts', status: 'REVIEWED', groupId: 'a' },
@@ -63,6 +63,32 @@ describe('AI review file coverage', () => {
   it.each(['CANCELLED', 'TIMEOUT', 'FAILED'])('does not show a stopped %s job as still in progress', jobStatus => {
     render(<ReviewCoverageCard report={{ ...report, status: 'IN_PROGRESS' }} jobStatus={jobStatus} />);
     expect(screen.getByText('AI review coverage: Incomplete')).toBeTruthy();
+  });
+  it('lists which linters ran, were skipped or failed, without treating a skipped tool as clean', () => {
+    render(<ReviewCoverageCard report={undefined} linters={{ version: 1, status: 'PARTIAL', skippedFiles: 0, tools: [
+      { id: 'ruff', name: 'Ruff', kind: 'QUALITY', status: 'RAN', files: 2, findings: 3, truncated: 1 },
+      { id: 'bandit', name: 'Bandit', kind: 'SECURITY', status: 'SKIPPED', reason: 'NOT_INSTALLED', files: 2, findings: 0 },
+      { id: 'pylint', name: 'Pylint', kind: 'QUALITY', status: 'FAILED', reason: 'TIMEOUT', files: 2, findings: 0 },
+    ] }} />);
+    expect(screen.getByText('Linters and SAST tools: Incomplete')).toBeTruthy();
+    expect(screen.getByText(/1 ran, 1 skipped, 1 failed/)).toBeTruthy();
+    expect(screen.getByText(/A skipped or failed tool is not a clean result/)).toBeTruthy();
+    expect(screen.getByText(/3 findings on changed lines in 2 files, 1 more over the result cap/)).toBeTruthy();
+    expect(screen.getByText(/Not installed on the review runner/)).toBeTruthy();
+    expect(screen.getByText(/Timed out/)).toBeTruthy();
+  });
+  it('shows linters switched off and all-ran states next to the AI coverage', () => {
+    render(<ReviewCoverageCard report={{ ...report, status: 'COMPLETE', totalGroups: 1, files: [report.files[0]] }}
+      linters={{ version: 1, status: 'COMPLETE', skippedFiles: 0, tools: [{ id: 'ruff', name: 'Ruff', kind: 'QUALITY', status: 'RAN', files: 1, findings: 0 }] }} />);
+    expect(screen.getByText('AI review coverage: Complete within eligible text changes')).toBeTruthy();
+    expect(screen.getByText('Linters and SAST tools: All applicable tools ran')).toBeTruthy();
+    cleanup();
+    render(<ReviewCoverageCard report={undefined} linters={{ version: 1, status: 'DISABLED', disabledBy: 'REPOSITORY', skippedFiles: 0, tools: [] }} />);
+    expect(screen.getByText('Linters and SAST tools: Off (disabled in .aipr.yml)')).toBeTruthy();
+  });
+  it.each([{ version: 2, status: 'COMPLETE', tools: [] }, { version: 1, status: 'COMPLETE', tools: [{ id: 'x', name: 'X', kind: 'QUALITY', status: 'CLEAN', files: 1, findings: 0 }] },
+    { version: 1, status: 'COMPLETE', tools: null }])('ignores invalid linter metadata', value => {
+    expect(render(<ReviewCoverageCard report={undefined} linters={value} />).container.textContent).toBe('');
   });
   it.each([undefined, {}, { ...report, version: 2 }, { ...report, files: null },
     { ...report, totalGroups: -1 }, { ...report, completedGroups: 4 },

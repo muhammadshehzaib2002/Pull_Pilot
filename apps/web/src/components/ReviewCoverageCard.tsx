@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 const REASONS: Record<string, string> = {
   IGNORE_RULE: 'Matches repository ignore rules',
   BINARY_DIFF: 'Binary change; no text diff to review',
@@ -23,8 +25,54 @@ type Investigation = { groupId: string; version: 1; status: 'COMPLETE' | 'PARTIA
 type FindingVerification = { groupId: string; version: 1; status: 'COMPLETE' | 'PARTIAL'; candidates: number; confirmed: number; rejected: number; unverifiable: number };
 type AdditionalReview = { groupId: string; version: 1; status: 'COMPLETE' | 'LIMITED'; requests: number; initialCandidates: number; addedCandidates: number; duplicateCandidates: number };
 
+const LINTER_REASONS: Record<string, string> = {
+  DISABLED_BY_CONFIG: 'Turned off in .aipr.yml', NOT_INSTALLED: 'Not installed on the review runner', HOSTED_ONLY: 'Runs in hosted reviews only',
+  TIME_BUDGET: 'Not run: the linter time budget was used up', NO_SCANNABLE_FILES: 'No scannable files', TIMEOUT: 'Timed out',
+  OUTPUT_LIMIT: 'Output exceeded the size limit', EXIT_CODE: 'The tool crashed', UNPARSABLE_OUTPUT: 'The tool printed unusable output',
+  SPAWN_ERROR: 'The tool could not start', RUNNER_UNAVAILABLE: 'The linter runner was unavailable', ABORTED: 'Stopped with the review',
+};
+type LinterTool = { id: string; name: string; kind: 'SECURITY' | 'QUALITY'; status: 'RAN' | 'SKIPPED' | 'FAILED'; reason?: string; files: number; findings: number; unchangedLine?: number; truncated?: number };
+const LINTER_LABELS = { RAN: 'Ran', SKIPPED: 'Skipped', FAILED: 'Failed' };
+
+/** Which linters / SAST tools ran, were skipped or failed. A tool that did not run is never shown as clean. */
+export function LinterCoverage({ report }: { report: unknown }) {
+  if (!report || typeof report !== 'object') return null;
+  const data = report as Record<string, unknown>;
+  if (data.version !== 1 || !['COMPLETE', 'PARTIAL', 'DISABLED', 'NOT_APPLICABLE'].includes(String(data.status))
+    || !Array.isArray(data.tools) || data.tools.length > 100
+    || !data.tools.every(tool => tool && typeof tool === 'object' && typeof tool.id === 'string' && typeof tool.name === 'string'
+      && Object.hasOwn(LINTER_LABELS, String(tool.status)) && ['SECURITY', 'QUALITY'].includes(tool.kind)
+      && Number.isSafeInteger(tool.files) && Number.isSafeInteger(tool.findings) && tool.findings >= 0
+      && (tool.reason === undefined || typeof tool.reason === 'string'))) return null;
+  const tools = data.tools as LinterTool[];
+  const section = (body: ReactNode) => <section aria-label="Linter coverage" style={{ border: '1px solid var(--border-color)', borderRadius: 12, padding: '1rem', marginBottom: '1rem' }}>{body}</section>;
+  if (data.status === 'DISABLED') return section(<strong>Linters and SAST tools: Off ({data.disabledBy === 'OPERATOR' ? 'disabled by the operator' : 'disabled in .aipr.yml'})</strong>);
+  if (!tools.length) return section(<strong>Linters and SAST tools: no tool applies to the changed file types</strong>);
+  const count = (status: LinterTool['status']) => tools.filter(tool => tool.status === status).length;
+  const notRun = count('SKIPPED') + count('FAILED');
+  return section(<>
+    <strong>Linters and SAST tools: {notRun ? 'Incomplete' : 'All applicable tools ran'}</strong>
+    <p>{count('RAN')} ran, {count('SKIPPED')} skipped, {count('FAILED')} failed. Only results on changed lines are reported.{notRun ? ' A skipped or failed tool is not a clean result.' : ''}</p>
+    <details>
+      <summary>Tool details ({tools.length})</summary>
+      <ul style={{ maxHeight: 280, overflowY: 'auto', overflowWrap: 'anywhere' }}>
+        {tools.map(tool => <li key={tool.id}>
+          <code>{tool.name}</code> ({tool.kind === 'SECURITY' ? 'security' : 'quality'}) — {LINTER_LABELS[tool.status]}
+          {tool.status === 'RAN' ? `: ${tool.findings} finding${tool.findings === 1 ? '' : 's'} on changed lines in ${tool.files} file${tool.files === 1 ? '' : 's'}${tool.truncated ? `, ${tool.truncated} more over the result cap` : ''}`
+            : `: ${LINTER_REASONS[tool.reason ?? ''] ?? 'Did not run'}`}
+        </li>)}
+      </ul>
+    </details>
+  </>);
+}
+
+/** AI review coverage, followed by linter coverage when the review recorded it. */
+export function ReviewCoverageCard({ report, jobStatus, linters }: { report: unknown; jobStatus?: string; linters?: unknown }) {
+  return <><AiReviewCoverage report={report} jobStatus={jobStatus} /><LinterCoverage report={linters} /></>;
+}
+
 /** Missing legacy coverage is never inferred from findings or included files. */
-export function ReviewCoverageCard({ report, jobStatus }: { report: unknown; jobStatus?: string }) {
+function AiReviewCoverage({ report, jobStatus }: { report: unknown; jobStatus?: string }) {
   if (!report || typeof report !== 'object') return null;
   const data = report as Record<string, unknown>;
   if (data.version !== 1 || !['IN_PROGRESS', 'COMPLETE', 'PARTIAL'].includes(String(data.status))

@@ -45,7 +45,7 @@ export type AgentType =
  * probes. `corroborated` is true when the risk engine found a deterministic
  * probe in the same file within its corroboration window.
  */
-export type FindingSource = 'LLM' | 'RULES' | 'SAST' | 'SECRETS' | 'DEPENDENCIES';
+export type FindingSource = 'LLM' | 'RULES' | 'SAST' | 'SECRETS' | 'DEPENDENCIES' | 'LINTER';
 
 export interface AiSuggestion {
   findingId?: string;
@@ -223,6 +223,7 @@ export const SOURCE_LABELS: Record<FindingSource, string> = {
   SAST: 'SAST',
   SECRETS: 'Secrets',
   DEPENDENCIES: 'Deps',
+  LINTER: 'Linter',
 };
 
 /**
@@ -236,6 +237,7 @@ export const SOURCE_COLORS: Record<FindingSource, string> = {
   SAST: 'var(--accent)',
   SECRETS: '#dc2626',
   DEPENDENCIES: '#d97706',
+  LINTER: 'var(--accent)',
 };
 
 /**

@@ -88,7 +88,7 @@ interface JobDetail extends JobSummary {
   /** Per-probe PASS/FAIL/SKIPPED records written by the security layer. */
   securityChecks?: SecurityCheck[];
   /** Risk engine output, rehydrated from the results blob by the controller. */
-  metadata?: { error?: string; reason?: string; details?: string; risk?: RiskReport; riskV2?: unknown; testGaps?: TestGapReport | null; possibleFindings?: unknown; behavioral?: unknown; contextDiscovery?: unknown; reviewCoverage?: unknown; reviewRules?: unknown; commentDelivery?: unknown;
+  metadata?: { error?: string; reason?: string; details?: string; risk?: RiskReport; riskV2?: unknown; testGaps?: TestGapReport | null; possibleFindings?: unknown; behavioral?: unknown; contextDiscovery?: unknown; reviewCoverage?: unknown; linterCoverage?: unknown; reviewRules?: unknown; commentDelivery?: unknown;
     historicalFeedbackEligible?: boolean;
     historicalMemory?: { version?: number; algorithmVersion?: string; suppliedPatternIds: string[]; patternCount: number; truncated: boolean } };
 }
@@ -668,7 +668,7 @@ function JobDetailView({ job }: { job: JobDetail }) {
       <WorthALookCard findings={job.metadata?.possibleFindings} />
       <ExplainableRiskCard report={liveRisk} />
       <ContextDiscoveryCard report={job.metadata?.contextDiscovery} />
-      <ReviewCoverageCard report={job.metadata?.reviewCoverage} jobStatus={job.status} />
+      <ReviewCoverageCard report={job.metadata?.reviewCoverage} jobStatus={job.status} linters={job.metadata?.linterCoverage} />
       <RuleSelectionCard report={job.metadata?.reviewRules} />
       {job.eventType === 'PULL_REQUEST' && <CommentDeliveryCard jobId={job.id} report={job.metadata?.commentDelivery} />}
       {Boolean(job.metadata?.historicalMemory?.patternCount) && (
