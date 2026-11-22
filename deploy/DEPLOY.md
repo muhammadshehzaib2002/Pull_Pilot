@@ -37,9 +37,10 @@ Topology (same pattern as the other apps on this VPS): Docker containers bound t
 
 ```bash
 ssh root@109.123.244.167
-git clone https://gitlab.com/muhammadshehzaib/pull_pilot.git /opt/ai-pr-reviewer
-cd /opt/ai-pr-reviewer
+git clone https://gitlab.com/muhammadshehzaib/pull_pilot.git /var/www/ai-pr-reviewer
+cd /var/www/ai-pr-reviewer
 cp .env.prod.example .env.prod
+chmod 600 .env.prod   # holds secrets; must not be world-readable
 # fill in: POSTGRES_PASSWORD + ENCRYPTION_KEY + JWT_SECRET (openssl rand -hex 32 each),
 # prod OAuth app client id/secret, GITHUB_APP_ID/GITHUB_APP_SLUG, random GITHUB_WEBHOOK_SECRET,
 # and the Polar token/secret/product ids (see step 1c); leave GITHUB_ACCESS_TOKEN blank in App mode
@@ -171,9 +172,11 @@ and backend together to expose discovery coverage in History. New optional
 [context discovery](../docs/context-discovery.md) for limits and validation.
 
 ```bash
-cd /opt/ai-pr-reviewer && git pull
+cd /var/www/ai-pr-reviewer && git pull
 docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 ```
+
+Check that `stat -c '%a' .env.prod` prints `600`.
 
 ## Notes
 
