@@ -26,7 +26,7 @@ function useEval(dir) {
   PP_STATE = path.join(STATE, 'pullpilot-claude-run.json'); OCR_STATE = path.join(STATE, 'ocr-claude-run.json');
 }
 const OCR_BIN = path.join(root, '.benchmark-runs/alibaba-tools/bin');
-// Adapter settings for the Pull Pilot runs (--context product, --missing-code true); fixed for a whole state folder.
+// Adapter settings for the Pull Pilot runs (--context product, --missing-code true, --investigate true); fixed for a whole state folder.
 let ADAPTER = [];
 const log = m => console.log(`[${new Date().toLocaleTimeString()}] ${m}`);
 const node = (args, opts = {}) => spawnSync(process.execPath, args, { cwd: root, stdio: 'inherit', ...opts });
@@ -111,7 +111,7 @@ async function runAll(o) {
   if (!claude) throw Error(`Claude Code ${CLAUDE_VERSION} not found; run npm run benchmark:ocr-compare -- setup`);
   const order = caseOrder(read(SET), o.split ?? 'tuning', o.controls === 'true'), size = Number(o.batch ?? 3), stopAt = Number(o['stop-at'] ?? 0.9);
   const tools = (o.tools ?? 'pullpilot,ocr').split(',');
-  ADAPTER = [...(o.context ? ['--context', o.context] : []), ...(o['missing-code'] ? ['--missing-code', o['missing-code']] : [])];
+  ADAPTER = [...(o.context ? ['--context', o.context] : []), ...(o['missing-code'] ? ['--missing-code', o['missing-code']] : []), ...(o.investigate ? ['--investigate', o.investigate] : [])];
   fs.mkdirSync(STATE, { recursive: true }); writeJson(path.join(STATE, 'cases.json'), order);
   const done = { pullpilot: !tools.includes('pullpilot'), ocr: !tools.includes('ocr') };
   while (!done.pullpilot || !done.ocr) {
@@ -150,7 +150,7 @@ function score(o) {
 }
 
 async function main() {
-  const [command, ...rest] = process.argv.slice(2), o = cliArgs(rest, ['split', 'batch', 'stop-at', 'tools', 'claude', 'eval', 'against', 'controls', 'with-dropped', 'exclude', 'label-mode', 'context', 'missing-code']);
+  const [command, ...rest] = process.argv.slice(2), o = cliArgs(rest, ['split', 'batch', 'stop-at', 'tools', 'claude', 'eval', 'against', 'controls', 'with-dropped', 'exclude', 'label-mode', 'context', 'missing-code', 'investigate']);
   useEval(o.eval);
   if (command === 'run') return runAll(o);
   if (command === 'score') return score(o);

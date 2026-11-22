@@ -11,8 +11,9 @@ const CLAUDE={id:'claude',prefix:'CLAUDE_CODE',provider:'CLAUDE',workflow:'CLAUD
 function runClaude(options){return runCodex({...options,agent:CLAUDE,binary:options.binary??client.findBinary()});}
 function claudeSummary(dataset,manifest,run){return summary(dataset,manifest,run,CLAUDE);}
 async function main(){
- const opts=cliArgs(process.argv.slice(2),['store','out','mode','model','max-cases','max-sessions','claude','continue-from','verify-findings','cases','context','missing-code']);
+ const opts=cliArgs(process.argv.slice(2),['store','out','mode','model','max-cases','max-sessions','claude','continue-from','verify-findings','cases','context','missing-code','investigate']);
  if(opts['missing-code']!==undefined&&!['true','false'].includes(opts['missing-code']))throw Error('Use --missing-code true or false');
+ if(opts.investigate!==undefined&&!['true','false'].includes(opts.investigate))throw Error('Use --investigate true or false');
  if(opts['verify-findings']!==undefined&&!['true','false'].includes(opts['verify-findings']))throw Error('Use --verify-findings true or false');
  if(!opts.out||!opts.model)throw Error('Require --out directory --model Claude-model');
  const {ensureBuilt}=require('../run.cjs');ensureBuilt();
@@ -24,7 +25,9 @@ async function main(){
   // --cases <file>: a JSON array of case IDs to review instead of the first --max-cases.
   ...(opts.cases?{caseIds:read(opts.cases)}:{}),
   // --context product: product context selection instead of the frozen four files; --missing-code true: the verifier's second check.
-  contextMode:opts.context??'prepared',missingCode:opts['missing-code']==='true'});
+  contextMode:opts.context??'prepared',missingCode:opts['missing-code']==='true',
+  // --investigate true: the product's read-only find/search/read loop (on by default in hosted reviews); needs --context product.
+  investigate:opts.investigate==='true'});
  writeJson(path.join(out,'claude-summary.json'),value);writeJson(path.join(out,'claude-coverage.json'),value.coverage);
  if(value.status!=='PLANNED_ONLY'){
   const run=read(path.join(out,'claude-run.json')),dataset=read(path.join(store,'dataset.json'));

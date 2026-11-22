@@ -160,4 +160,39 @@ test('rejects an unknown context mode and a missing-code check without verificat
  const {runCodex}=require('./codex.cjs');
  await assert.rejects(runCodex({store:'.',out:'.',model:'m',contextMode:'everything'}),/context or missing-code/);
  await assert.rejects(runCodex({store:'.',out:'.',model:'m',missingCode:true}),/context or missing-code/);
+ await assert.rejects(runCodex({store:'.',out:'.',model:'m',investigate:true}),/requires --context product/);
+});
+
+test('--investigate drives the product read-only tool loop through controller JSON and records each session', async t=>{
+ const {store,backend,auth}=fixture(t);const limits=async()=>({primary:{usedPercent:10},secondary:{usedPercent:5},exhausted:false});
+ const schemas=[];let calls=0;
+ const execute=async(_binary,args,{input})=>{calls++;schemas.push(path.basename(args[args.indexOf('--output-schema')+1]));
+  assert.equal(input.includes('HIDDEN_BENCHMARK_ANSWER'),false);assert.match(input,/Use only the controller JSON/);assert.match(input,/READ-ONLY INVESTIGATION/);
+  if(calls===1){assert.match(input,/"toolsAllowed":true/);return answer({action:'tools',review:null,calls:[{name:'read_file',arguments:JSON.stringify({path:'app.ts'})}]});}
+  // The second turn carries the real tool result read from the pinned snapshot.
+  assert.match(input,/tool_result/);assert.match(input,/export const value = 2;/);
+  return answer({action:'review',review:JSON.stringify({schemaVersion:2,findings:[]}),calls:[]});};
+ const value=await runCodex({store,out:path.join(store,'run'),model:'gpt-6.1-sol',mode:'live',backend,auth,limits,execute,contextMode:'product',investigate:true});
+ assert.equal(calls,2);assert.deepEqual(schemas,['turn-schema.json','turn-schema.json']);
+ assert.equal(value.completedPRs,1);assert.equal(value.sessionsStarted,2);assert.equal(value.meteredSessions,2);assert.match(value.note,/investigation loop through controller JSON/);
+ const run=read(path.join(store,'run','codex-run.json'));
+ assert.equal(run.cohort.investigate,true);assert.equal(run.cohort.investigationDeadlineMs,900000);
+ assert.equal(run.results[0].groups[0].sessions,2);
+ assert.deepEqual(run.results[0].groups[0].investigation,{version:1,status:'COMPLETE',requests:2,toolCalls:1,reasons:[]});
+ // A continuation cannot switch investigation on or off.
+ const {investigate,...without}=run.cohort;assert.equal(investigate,true);
+ assert.throws(()=>inheritRun({...run,cohortHash:sha(run.cohort)},without,run.planned),/review inputs/);
+});
+
+test('--investigate fails a group on malformed controller output instead of treating it as a clean review', async t=>{
+ const {controllerTurn}=require('./codex.cjs');
+ assert.deepEqual(controllerTurn({action:'review',review:'{}',calls:[]},true,'CLAUDE_CODE'),{stop_reason:'end_turn',content:[{type:'text',text:'{}'}]});
+ for(const [raw,allowed] of [[{action:'tools',review:null,calls:[{name:'read_file',arguments:'{}'}]},false],[{action:'tools',review:null,calls:[{name:'run_shell',arguments:'{}'}]},true],
+  [{action:'tools',review:null,calls:[{name:'read_file',arguments:'not json'}]},true],[{action:'tools',review:null,calls:[]},true],[{action:'review',review:null,calls:[]},true],[null,true]])
+  assert.throws(()=>controllerTurn(raw,allowed,'CLAUDE_CODE'),e=>e.reason==='CLAUDE_CODE_INVALID_CONTROLLER_OUTPUT');
+ const {store,backend,auth}=fixture(t);const limits=async()=>({primary:{usedPercent:10},secondary:{usedPercent:5},exhausted:false});
+ const value=await runCodex({store,out:path.join(store,'bad'),model:'gpt-6.1-sol',mode:'live',backend,auth,limits,contextMode:'product',investigate:true,
+  execute:async()=>answer({action:'tools',review:null,calls:[{name:'write_file',arguments:'{}'}]})});
+ assert.equal(value.completedPRs,0);assert.equal(value.stopReason,null,'one malformed answer fails its case, not the whole run');
+ const run=read(path.join(store,'bad','codex-run.json'));assert.equal(run.results[0].status,'ERROR');assert.equal(run.results[0].reason,'CODEX_INVALID_CONTROLLER_OUTPUT');assert.equal(run.results[0].groups[0].status,'FAILED');
 });
