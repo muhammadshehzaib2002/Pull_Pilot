@@ -25,7 +25,9 @@ Topology (same pattern as the other apps on this VPS): Docker containers bound t
    and subscribe to Pull request and Push events. For PR chat, also subscribe to
    **Issue comment** and **Pull request review comment** events (if GitHub does
    not offer Issue comment, also grant **Issues: Read-only**); see
-   [PR chat](../docs/pr-chat.md). See the
+   [PR chat](../docs/pr-chat.md). For PR feedback learning, also subscribe to
+   **Pull request review thread** (and the same review comment event); see
+   [PR feedback learning](../docs/pr-feedback-learning.md). See the
    [root setup guide](../README.md#4-configure-github-login-and-the-github-app)
    and step 1b.
 4. If ports 8090/8091 are taken on the VPS (`ss -tlnp | grep -E '8090|8091'`),
@@ -223,6 +225,19 @@ only accepted values. Daily caps are `REVIEW_CHAT_MAX_REPLIES_PER_PR` (20) and
 owner's saved AI key: at most three model requests while file reading is on
 (the default), or one with `REVIEW_INVESTIGATION_ENABLED=false`. See
 [PR chat](../docs/pr-chat.md).
+
+### PR feedback learning update
+Apply migration `20261122010000_pr_feedback_learning` (additive: two new tables;
+the production image runs `prisma migrate deploy` on start) and deploy backend,
+worker and web together. `REVIEW_PR_FEEDBACK_ENABLED` defaults to `true`; set it
+to `false` in `.env.prod` to stop collection (invalid values fail reviews, like the
+other `REVIEW_*_ENABLED` settings). In the GitHub App settings, also subscribe to
+**Pull request review thread** and **Pull request review comment** events and
+approve the change for existing installations; no new repository permission is
+needed (Pull requests read and Metadata read already cover reactions, review
+threads, compares and permission lookups). Reactions have no webhook, so the worker
+polls each PR a bounded number of times. See
+[PR feedback learning](../docs/pr-feedback-learning.md).
 
 ### DeepSeek / Ollama provider update
 Apply migration 20261028000000_deepseek_ollama and deploy the backend, worker and web together. See [configuration and rollout](../docs/provider-expansion-and-landing-plan.md) for DEEPSEEK_* and OLLAMA_* settings, keyless local setup and host/container reachability. The update does not install Ollama or download any model.

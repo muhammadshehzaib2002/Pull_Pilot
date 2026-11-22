@@ -40,6 +40,10 @@ guidelines:
 # RULE_DISCOVERY_MODE=on. Set false to stop learning for this repository.
 discovered_rules: true
 
+# Learn from reactions, replies, resolved threads and later commits on this
+# repository's PRs. Set false to stop and forget it for new syncs.
+pr_feedback: true
+
 # Codebase context engine: how much related code to fetch around the diff.
 context:
   enabled: true
@@ -110,6 +114,15 @@ instruction files (`CLAUDE.md`, `AGENTS.md`, `.cursorrules`, Copilot instruction
 `CONTRIBUTING.md`), from patterns most of the code already follows, and from the
 kinds of bug past `fix:` commits repaired. They are advisory, not binding like
 `guidelines`. `false` switches learning off. See [rule discovery](rule-discovery.md).
+
+## `pr_feedback`
+
+Default `true`. Pull Pilot reads reactions, plain replies and resolved threads on
+its own PR comments, and whether a later commit changed the flagged lines, to show
+per-rule feedback on the History page and (if you opted in to feedback adaptation)
+to calibrate later reviews. `false` stops collecting for this repository and deletes
+what was stored for a PR on its next sync. Security findings are never hidden or
+downgraded because of this feedback. See [PR feedback learning](pr-feedback-learning.md).
 
 ## `context`
 

@@ -306,7 +306,10 @@ Subscribe to **Pull request** and **Push** events. GitHub App installation and
 installation-repository events are also handled by the backend. For
 [PR chat](docs/pr-chat.md) (`@pullpilot` questions in PR comments), also
 subscribe to **Issue comment** and **Pull request review comment** events; if
-GitHub does not offer Issue comment, also grant **Issues: Read-only**. Generate a
+GitHub does not offer Issue comment, also grant **Issues: Read-only**. For
+[PR feedback learning](docs/pr-feedback-learning.md), also subscribe to **Pull
+request review thread** and **Pull request review comment** (optional; without
+them only pushes, merges and polls refresh feedback). Generate a
 private key and set `GITHUB_APP_ID`, `GITHUB_APP_SLUG`, and
 `GITHUB_APP_PRIVATE_KEY_PATH` in the backend environment. The API and worker both
 need access to that PEM file. Standard App reviews do not require a PAT or a
