@@ -5,6 +5,7 @@ import { AiRequestError, assertAiCompletion, MAX_AI_OUTPUT_TOKENS, parseAiJson, 
 import { observeUsage, tokenCount } from '../usage';
 import { assertProviderPromptBudget } from '../prompt-budget';
 import { runOpenAiInvestigation, completeOpenAiResponse } from '../openai-investigation';
+import type { InvestigationOptions } from '../investigation-types';
 
 export class OpenAiProvider extends BaseAiProvider {
   private aiClient: OpenAI;
@@ -18,11 +19,15 @@ export class OpenAiProvider extends BaseAiProvider {
   async analyzeCode(diff: string, customRules: string[] = [], context?: ReviewContext, options?: AnalyzeOptions): Promise<AiSuggestion[]> {
     const request = this.prepareReview('OPENAI', diff, customRules, context, options, options?.investigation ? 32 * 1024 : 0);
     if (options?.investigation) {
-      const result = await runOpenAiInvestigation({ client: this.aiClient, model: process.env.OPENAI_MODEL || 'gpt-4o', request, options: options.investigation });
+      const result = await this.investigate(request, options.investigation);
       return this.verifiedReviewResponse('OPENAI', result.raw, diff, context, { ...request, maxContextChars: result.maxContextChars }, options, result.verificationSources);
     }
     const parsed = await this.reviewDraft(request, options);
     return this.verifiedReviewResponse('OPENAI', parsed, diff, context, request, options);
+  }
+
+  protected investigate(request: JsonCompletionRequest & { maxContextChars: number }, options: InvestigationOptions) {
+    return runOpenAiInvestigation({ client: this.aiClient, model: process.env.OPENAI_MODEL || 'gpt-4o', request, options });
   }
 
   protected async completeJson(request: JsonCompletionRequest): Promise<unknown> {

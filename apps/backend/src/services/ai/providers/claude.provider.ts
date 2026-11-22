@@ -6,6 +6,7 @@ import { assertAiCompletion, MAX_AI_OUTPUT_TOKENS, parseAiJson, throwAiError } f
 import { observeUsage, tokenCount } from '../usage';
 import { assertProviderPromptBudget } from '../prompt-budget';
 import { runClaudeInvestigation, INVESTIGATION_TOOLS } from '../claude-investigation';
+import type { InvestigationOptions } from '../investigation-types';
 
 export class ClaudeProvider extends BaseAiProvider {
   private aiClient: Anthropic;
@@ -21,20 +22,25 @@ export class ClaudeProvider extends BaseAiProvider {
     const request = this.prepareReview('CLAUDE', diff, customRules, context, options, options?.investigation ? 32 * 1024 : 0);
     if (options?.investigation) {
       try {
-        const result = await runClaudeInvestigation({ request, options: options.investigation,
-          complete: async (messages, system, tools, signal) => {
-            const response = await this.aiClient.messages.create({ model: CLAUDE_MODEL, max_tokens: MAX_AI_OUTPUT_TOKENS,
-              system, messages, tools: INVESTIGATION_TOOLS,
-              // This installed SDK predates the documented `none` choice.
-              tool_choice: { type: tools ? 'auto' : 'none' } as Anthropic.MessageCreateParamsNonStreaming['tool_choice'] }, { signal });
-            this.recordUsage(response, request);
-            return response;
-          } });
+        const result = await this.investigate(request, options.investigation);
         return await this.verifiedReviewResponse('CLAUDE', result.raw, diff, context, { ...request, maxContextChars: result.maxContextChars }, options, result.verificationSources);
       } catch (error) { throwAiError('Claude', error); }
     }
     const parsed = await this.reviewDraft(request, options);
     return this.verifiedReviewResponse('CLAUDE', parsed, diff, context, request, options);
+  }
+
+  /** Raw SDK errors propagate; callers normalize them (the review path through throwAiError). */
+  protected investigate(request: JsonCompletionRequest & { maxContextChars: number }, options: InvestigationOptions) {
+    return runClaudeInvestigation({ request, options,
+      complete: async (messages, system, tools, signal) => {
+        const response = await this.aiClient.messages.create({ model: CLAUDE_MODEL, max_tokens: MAX_AI_OUTPUT_TOKENS,
+          system, messages, tools: INVESTIGATION_TOOLS,
+          // This installed SDK predates the documented `none` choice.
+          tool_choice: { type: tools ? 'auto' : 'none' } as Anthropic.MessageCreateParamsNonStreaming['tool_choice'] }, { signal });
+        this.recordUsage(response, request);
+        return response;
+      } });
   }
 
   protected async completeJson(request: JsonCompletionRequest): Promise<unknown> {

@@ -72,6 +72,21 @@ export interface AiPrConfig {
   review_rules?: ReviewRulesConfig;
   /** Set false to stop learning conventions from the repository's docs, code and history. */
   discovered_rules?: boolean;
+  /** PR chat (`@pullpilot` questions). Absent means enabled; `chat: false` opts the repository out. */
+  chat?: ChatConfig;
+}
+
+export interface ChatConfig {
+  enabled: boolean;
+}
+
+/** Accepts `chat: false` or `chat: { enabled: false }`; anything else keeps the default. */
+function parseChatConfig(raw: unknown): ChatConfig | undefined {
+  if (typeof raw === 'boolean') return { enabled: raw };
+  if (raw && typeof raw === 'object' && !Array.isArray(raw) && typeof (raw as { enabled?: unknown }).enabled === 'boolean') {
+    return { enabled: (raw as { enabled: boolean }).enabled };
+  }
+  return undefined;
 }
 
 export const DEFAULT_AIPR_CONFIG: AiPrConfig = {
@@ -223,6 +238,7 @@ export class ConfigService {
       const security = parseSecurityConfig(parsed.security);
       const review_rules = parseReviewRules(parsed.review_rules);
       const discovered_rules = typeof parsed.discovered_rules === 'boolean' ? parsed.discovered_rules : undefined;
+      const chat = parseChatConfig(parsed.chat);
 
       return {
         version,
@@ -235,6 +251,7 @@ export class ConfigService {
         security,
         ...(review_rules ? { review_rules } : {}),
         ...(discovered_rules !== undefined ? { discovered_rules } : {}),
+        ...(chat ? { chat } : {}),
       };
     } catch (err) {
       if (err instanceof ReviewRulesConfigError) throw err;

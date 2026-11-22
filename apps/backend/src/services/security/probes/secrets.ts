@@ -231,3 +231,23 @@ export function scanSecrets(diff: string): SecurityProbeResult {
       : checkForProbe('SECRETS', 'secrets', 'Hardcoded credentials scan', findings.length)],
   };
 }
+
+/**
+ * Masks every recognised credential in free text that is about to be published
+ * (for example a PR chat reply that quotes repository source). Whole private-key
+ * blocks are removed; other matches lose only the captured secret value.
+ */
+export function redactSecretsInText(text: string): string {
+  let output = text.replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g, redact(''));
+  for (const rule of SECRETS_RULES) {
+    if (rule.key === 'secrets-private-key') continue;
+    const global = new RegExp(rule.pattern.source, rule.pattern.flags.includes('g') ? rule.pattern.flags : rule.pattern.flags + 'g');
+    output = output.replace(global, (match, ...groups: unknown[]) => {
+      const candidate = rule.capture === 0 ? match : groups[rule.capture - 1];
+      if (typeof candidate !== 'string' || !candidate) return match;
+      if (rule.validate && !rule.validate(candidate)) return match;
+      return match.split(candidate).join(redact(candidate));
+    });
+  }
+  return output;
+}

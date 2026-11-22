@@ -5,6 +5,7 @@ import { AiRequestError, assertAiCompletion, MAX_AI_OUTPUT_TOKENS, parseAiJson, 
 import { observeUsage, tokenCount } from '../usage';
 import { assertProviderPromptBudget } from '../prompt-budget';
 import { runGeminiInvestigation } from '../gemini-investigation';
+import type { InvestigationOptions } from '../investigation-types';
 
 export class GeminiProvider extends BaseAiProvider {
   private aiClient: GoogleGenerativeAI;
@@ -17,11 +18,15 @@ export class GeminiProvider extends BaseAiProvider {
   async analyzeCode(diff: string, customRules: string[] = [], context?: ReviewContext, options?: AnalyzeOptions): Promise<AiSuggestion[]> {
     const request = this.prepareReview('GEMINI', diff, customRules, context, options, options?.investigation ? 32 * 1024 : 0);
     if (options?.investigation) {
-      const result = await runGeminiInvestigation({ client: this.aiClient, model: process.env.GEMINI_MODEL || 'gemini-2.5-flash', request, options: options.investigation });
+      const result = await this.investigate(request, options.investigation);
       return this.verifiedReviewResponse('GEMINI', result.raw, diff, context, { ...request, maxContextChars: result.maxContextChars }, options, result.verificationSources);
     }
     const parsed = await this.reviewDraft(request, options);
     return this.verifiedReviewResponse('GEMINI', parsed, diff, context, request, options);
+  }
+
+  protected investigate(request: JsonCompletionRequest & { maxContextChars: number }, options: InvestigationOptions) {
+    return runGeminiInvestigation({ client: this.aiClient, model: process.env.GEMINI_MODEL || 'gemini-2.5-flash', request, options });
   }
 
   protected async completeJson(request: JsonCompletionRequest): Promise<unknown> {

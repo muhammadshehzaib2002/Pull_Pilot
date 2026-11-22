@@ -23,6 +23,40 @@ export interface DeliveredGitHubComment {
   originalCommitId?: string;
 }
 
+/** A PR conversation or review comment, as GitHub currently reports it (used by PR chat). */
+export interface PrChatComment {
+  id: string;
+  body: string;
+  authorId: string;
+  authorLogin: string;
+  authorType: string;
+  /** Set when a GitHub App, rather than a person, created the comment. */
+  viaApp: boolean;
+  createdAt: string;
+  /** PR number the comment belongs to, parsed from GitHub's own URL. */
+  pullNumber: number | null;
+  inReplyToId?: string;
+  path?: string;
+  line?: number | null;
+  originalLine?: number | null;
+  diffHunk?: string;
+}
+
+function prChatComment(c: any, kind: 'ISSUE' | 'REVIEW'): PrChatComment {
+  const url: string = kind === 'ISSUE' ? c.issue_url ?? '' : c.pull_request_url ?? '';
+  const match = /\/(?:issues|pulls)\/(\d+)$/.exec(url);
+  return {
+    id: String(c.id), body: typeof c.body === 'string' ? c.body : '',
+    authorId: String(c.user?.id ?? ''), authorLogin: String(c.user?.login ?? ''), authorType: String(c.user?.type ?? ''),
+    viaApp: Boolean(c.performed_via_github_app), createdAt: String(c.created_at ?? ''),
+    pullNumber: match ? Number(match[1]) : null,
+    ...(kind === 'REVIEW' ? {
+      inReplyToId: c.in_reply_to_id ? String(c.in_reply_to_id) : undefined, path: c.path, line: c.line ?? null,
+      originalLine: c.original_line ?? null, diffHunk: typeof c.diff_hunk === 'string' ? c.diff_hunk : undefined,
+    } : {}),
+  };
+}
+
 /** HTTP errors without a definite rejection must never trigger a second POST. */
 export function classifyCommentError(error: unknown): CommentPostResult {
   const err = error as { status?: number; response?: { status?: number; headers?: Record<string, string>; data?: { message?: string } }; message?: string };
@@ -524,6 +558,61 @@ export class GitHubService {
         ...(signal ? { request: { signal, timeout: 10_000 } } : {}),
       });
       console.log(`💬 Posted issue comment successfully to PR #${issueNumber}`);
+      return { ok: true, id: String(data.id), url: data.html_url };
+    } catch (err) {
+      return classifyCommentError(err);
+    }
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* PR chat plumbing: read one comment, its thread and a user's role, and   */
+  /* reply in place. Reads report a confirmed 404 as null; posts never throw. */
+  /* ---------------------------------------------------------------------- */
+
+  async getPrChatComment(owner: string, repo: string, kind: 'ISSUE' | 'REVIEW', commentId: number, signal?: AbortSignal): Promise<PrChatComment | null> {
+    const request = { timeout: 10_000, ...(signal ? { signal } : {}) };
+    try {
+      const { data } = kind === 'ISSUE'
+        ? await this.octokit.issues.getComment({ owner, repo, comment_id: commentId, request })
+        : await this.octokit.pulls.getReviewComment({ owner, repo, comment_id: commentId, request });
+      return prChatComment(data, kind);
+    } catch (error) {
+      const retryAt = githubRateLimitRetryAt(error);
+      if (retryAt !== undefined) throw new GitHubRateLimitError(retryAt);
+      const status = (error as { status?: number; response?: { status?: number } })?.status ?? (error as { response?: { status?: number } })?.response?.status;
+      if (status === 404) return null;
+      throw new Error('Failed to retrieve comment from GitHub API');
+    }
+  }
+
+  /** The root review comment and its replies, oldest first, at most `max` (newest kept). */
+  async listReviewThread(owner: string, repo: string, pullNumber: number, rootId: string, max: number, signal?: AbortSignal): Promise<PrChatComment[]> {
+    const thread: PrChatComment[] = [];
+    for (let page = 1; page <= 5; page++) {
+      const { data } = await this.octokit.pulls.listReviewComments({ owner, repo, pull_number: pullNumber, per_page: 100, page,
+        request: { timeout: 10_000, ...(signal ? { signal } : {}) } });
+      for (const c of data) {
+        if (String(c.id) === rootId || String((c as { in_reply_to_id?: number }).in_reply_to_id ?? '') === rootId) thread.push(prChatComment(c, 'REVIEW'));
+      }
+      if (data.length < 100) break;
+    }
+    thread.sort((a, b) => a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0);
+    return thread.slice(-max);
+  }
+
+  /** The user's effective role on the repository, including team and organization grants. */
+  async getUserRepositoryPermission(owner: string, repo: string, username: string, signal?: AbortSignal): Promise<{ userId: string; permission: string; roleName: string }> {
+    const { data } = await this.octokit.repos.getCollaboratorPermissionLevel({ owner, repo, username,
+      request: { timeout: 10_000, ...(signal ? { signal } : {}) } });
+    return { userId: String(data.user?.id ?? ''), permission: String(data.permission ?? 'none'),
+      roleName: String((data as { role_name?: string }).role_name ?? '') };
+  }
+
+  /** Replies inside an existing review-comment thread. `rootCommentId` must be the thread's first comment. */
+  async replyToReviewComment(owner: string, repo: string, pullNumber: number, rootCommentId: number, body: string, signal?: AbortSignal): Promise<CommentPostResult> {
+    try {
+      const { data } = await this.octokit.pulls.createReplyForReviewComment({ owner, repo, pull_number: pullNumber,
+        comment_id: rootCommentId, body, ...(signal ? { request: { signal, timeout: 10_000 } } : {}) });
       return { ok: true, id: String(data.id), url: data.html_url };
     } catch (err) {
       return classifyCommentError(err);

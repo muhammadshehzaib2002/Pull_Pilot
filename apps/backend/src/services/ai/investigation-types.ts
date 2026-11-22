@@ -31,7 +31,24 @@ export interface InvestigationToolResult {
   reasons?: InvestigationReason[];
 }
 export interface InvestigationToolBudget { maxOutputBytes: number }
+/**
+ * Overrides for a non-review loop (PR chat). Review callers omit this and keep the
+ * review instructions, schemaVersion 2 final answer and 5-request / 12-tool budget.
+ * Overrides can only lower the budgets; they never add tools or permissions.
+ */
+export interface InvestigationLoopProfile {
+  instructions: string;
+  finalTurnPrompt: string;
+  /** Total model requests including the final answer, at most 5. */
+  maxRequests: number;
+  /** Total tool calls, at most 12. */
+  maxToolCalls: number;
+  /** Total tool output bytes, at most 24000. */
+  maxResultBytes: number;
+  acceptFinal(raw: unknown): boolean;
+}
 export interface InvestigationOptions {
+  profile?: InvestigationLoopProfile;
   execute(name: string, input: unknown, signal: AbortSignal, budget?: InvestigationToolBudget): Promise<InvestigationToolResult>;
   /** Encrypted per-group receipts, supplied by the hosted worker only. */
   checkpoint<T>(step: string, run: () => Promise<T>): Promise<T>;

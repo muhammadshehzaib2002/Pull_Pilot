@@ -42,6 +42,12 @@ export async function runInvestigation(input: {
   // Time kept back for the final answer: when less remains, the next turn must answer from what was read.
   const finalReserveMs = Math.min(Math.max(deadlineMs * 0.3, 30000), 200000);
   const startedAt = Date.now();
+  const profile = options.profile;
+  // A profile can only shrink the review budgets.
+  const maxRequests = Math.max(1, Math.min(5, profile?.maxRequests ?? 5));
+  const maxToolCalls = Math.max(0, Math.min(12, profile?.maxToolCalls ?? 12));
+  const maxResultBytes = Math.max(0, Math.min(24000, profile?.maxResultBytes ?? 24000));
+  const acceptFinal = profile?.acceptFinal ?? ((raw: unknown) => (raw as { schemaVersion?: unknown }).schemaVersion === 2);
   const signal = input.request.signal
     ? AbortSignal.any([input.request.signal, AbortSignal.timeout(deadlineMs)]) : AbortSignal.timeout(deadlineMs);
   const report: InvestigationReport = { version: 1, status: 'PARTIAL', requests: 0, toolCalls: 0, reasons: [] };
@@ -50,20 +56,21 @@ export async function runInvestigation(input: {
   const verificationSources: SuppliedSource[] = [];
   try {
     const initial = await options.checkpoint('INIT', async () => ({
-      system: input.request.systemPrompt + INVESTIGATION_INSTRUCTIONS,
+      system: input.request.systemPrompt + (profile?.instructions ?? INVESTIGATION_INSTRUCTIONS),
       user: input.request.userPrompt, maxContextChars: input.request.maxContextChars,
     }));
     const messages: InvestigationMessage[] = [{ role: 'user', content: initial.user }];
-    for (let turn = 0; turn < 5; turn++) {
+    for (let turn = 0; turn < maxRequests; turn++) {
       signal.throwIfAborted();
       await withContextSignal(options.beforeTurn(), signal);
       const late = turn > 0 && deadlineMs - (Date.now() - startedAt) < finalReserveMs;
-      const final = turn === 4 || report.toolCalls >= 12 || resultBytes >= 24000 || late;
-      if (turn === 4) note('TURN_LIMIT');
+      const lastTurn = turn === maxRequests - 1;
+      const final = lastTurn || report.toolCalls >= maxToolCalls || resultBytes >= maxResultBytes || late;
+      if (lastTurn) note('TURN_LIMIT');
       if (late) note('TIME_LIMIT');
-      if (report.toolCalls >= 12) note('TOOL_LIMIT');
-      if (resultBytes >= 24000) note('OUTPUT_LIMIT');
-      if (final) messages.push({ role: 'user', content: 'Investigation budget reached. Return final schemaVersion 2 findings JSON now, using only shown evidence. Discard unsupported suspicions. Do not request more tools.' });
+      if (report.toolCalls >= maxToolCalls) note('TOOL_LIMIT');
+      if (resultBytes >= maxResultBytes) note('OUTPUT_LIMIT');
+      if (final) messages.push({ role: 'user', content: profile?.finalTurnPrompt ?? 'Investigation budget reached. Return final schemaVersion 2 findings JSON now, using only shown evidence. Discard unsupported suspicions. Do not request more tools.' });
       const serialized = JSON.stringify({ messages, tools: INVESTIGATION_TOOLS, tool_choice: { type: final ? 'none' : 'auto' } });
       assertProviderPromptBudget(input.provider, initial.system, serialized);
       const response = await options.checkpoint(`TURN:${turn}`, () =>
@@ -76,25 +83,25 @@ export async function runInvestigation(input: {
         if (response.content.some(block => block.type === 'tool_use')) throw new AiRequestError('ai-invalid-response');
         const text = response.content.filter(block => block.type === 'text').map(block => block.text).join('\n');
         const raw = parseAiJson(text.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim());
-        if (!raw || typeof raw !== 'object' || (raw as { schemaVersion?: unknown }).schemaVersion !== 2) throw new AiRequestError('ai-invalid-response');
+        if (!raw || typeof raw !== 'object' || !acceptFinal(raw)) throw new AiRequestError('ai-invalid-response');
         completed = true;
         return { raw, maxContextChars: initial.maxContextChars, verificationSources };
       }
       const calls = response.content.filter(block => block.type === 'tool_use');
-      if (final || !calls.length || calls.length > 12 - report.toolCalls || new Set(calls.map(call => call.id)).size !== calls.length) throw new AiRequestError('ai-investigation-incomplete');
+      if (final || !calls.length || calls.length > maxToolCalls - report.toolCalls || new Set(calls.map(call => call.id)).size !== calls.length) throw new AiRequestError('ai-investigation-incomplete');
       messages.push({ role: 'assistant', content: response.content, ...(response.providerData ? { providerData: response.providerData } : {}) });
       const outputs = await options.checkpoint(`TOOLS:${turn}`, async () => {
         const results: InvestigationToolResult[] = [];
         let bytes = resultBytes;
         for (const call of calls) {
           signal.throwIfAborted();
-          if (report.toolCalls + results.length >= 12 || 24000 - bytes < 512) {
-            results.push({ content: '', isError: true, partial: true, reason: report.toolCalls + results.length >= 12 ? 'TOOL_LIMIT' : 'OUTPUT_LIMIT' });
+          if (report.toolCalls + results.length >= maxToolCalls || maxResultBytes - bytes < 512) {
+            results.push({ content: '', isError: true, partial: true, reason: report.toolCalls + results.length >= maxToolCalls ? 'TOOL_LIMIT' : 'OUTPUT_LIMIT' });
           } else if (Buffer.byteLength(JSON.stringify(call.input), 'utf8') > 4096) {
             results.push({ content: 'Invalid tool arguments', isError: true, partial: true, reason: 'TOOL_UNAVAILABLE' });
           } else {
             await withContextSignal(options.beforeTurn(), signal);
-            const maxOutputBytes = Math.min(8192, 24000 - bytes);
+            const maxOutputBytes = Math.min(8192, maxResultBytes - bytes);
             const value = await withContextSignal(options.execute(call.name, call.input, signal, { maxOutputBytes }), signal);
             if (Buffer.byteLength(value.content, 'utf8') > maxOutputBytes) {
               results.push({ content: 'Tool output budget reached.', isError: true, partial: true, reason: 'OUTPUT_LIMIT' });

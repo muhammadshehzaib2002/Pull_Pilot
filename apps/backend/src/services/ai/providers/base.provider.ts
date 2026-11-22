@@ -256,6 +256,28 @@ export abstract class BaseAiProvider {
    */
   protected abstract completeJson(request: JsonCompletionRequest): Promise<unknown>;
 
+  /**
+   * Provider-specific read-only investigation loop (the same tools and transport the review uses).
+   * Every bundled provider implements it; a provider without tool support leaves it undefined.
+   */
+  protected investigate?(request: JsonCompletionRequest & { maxContextChars: number }, options: InvestigationOptions):
+    Promise<{ raw: unknown; maxContextChars: number; verificationSources: SuppliedSource[] }>;
+
+  /** Whether `answerPrChat` can use read-only tools with this provider. */
+  supportsInvestigation(): boolean { return typeof this.investigate === 'function'; }
+
+  /**
+   * One PR chat answer as parsed JSON; the caller validates its shape. With `investigation`
+   * (which must carry a chat loop profile) the model may first use the read-only tools.
+   */
+  async answerPrChat(request: JsonCompletionRequest, investigation?: InvestigationOptions): Promise<unknown> {
+    if (investigation && this.investigate) {
+      if (!investigation.profile) throw new AiRequestError('ai-invalid-configuration');
+      return (await this.investigate({ ...request, maxContextChars: 0 }, investigation)).raw;
+    }
+    return this.completeJson(request);
+  }
+
   /** Sorts learned doc lines into code rules and process notes; the caller validates the raw answer. */
   async classifyConventionLines(lines: { id: string; text: string }[], options?: Pick<AnalyzeOptions, 'signal' | 'onUsage'>): Promise<unknown> {
     return this.completeJson({ systemPrompt: CONVENTION_CLASSIFIER_PROMPT, userPrompt: buildClassificationPrompt(lines),
