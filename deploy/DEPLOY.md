@@ -220,8 +220,9 @@ changed event list (and any added permission) before chat works for them.
 recreate the API and worker containers to turn chat off. `true`/`false` are the
 only accepted values. Daily caps are `REVIEW_CHAT_MAX_REPLIES_PER_PR` (20) and
 `REVIEW_CHAT_MAX_REPLIES_PER_REPO` (100). Each answer uses the repository
-owner's saved AI key: one model request, or at most three when
-`REVIEW_INVESTIGATION_ENABLED=true`. See [PR chat](../docs/pr-chat.md).
+owner's saved AI key: at most three model requests while file reading is on
+(the default), or one with `REVIEW_INVESTIGATION_ENABLED=false`. See
+[PR chat](../docs/pr-chat.md).
 
 ### DeepSeek / Ollama provider update
 Apply migration 20261028000000_deepseek_ollama and deploy the backend, worker and web together. See [configuration and rollout](../docs/provider-expansion-and-landing-plan.md) for DEEPSEEK_* and OLLAMA_* settings, keyless local setup and host/container reachability. The update does not install Ollama or download any model.

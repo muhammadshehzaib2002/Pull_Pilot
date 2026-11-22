@@ -104,8 +104,9 @@ the system prompt.
 
 ### Re-check with read-only tools
 
-When the deployment enables `REVIEW_INVESTIGATION_ENABLED=true`, the repository
-has `context.enabled`, and the provider supports tools, the model may call
+Unless the deployment sets `REVIEW_INVESTIGATION_ENABLED=false` (file reading is
+on by default, as for reviews), the repository has `context.enabled`, and the
+provider supports tools, the model may call
 `find_files`, `search_code` and `read_file`. These are the review's investigation
 tools, pinned to the PR's head commit in this repository. There is no shell, no
 writing, no URL fetching and no other repository or ref, and tool output is
@@ -161,7 +162,7 @@ points to the History page.
 | `REVIEW_CHAT_ENABLED` | API and worker env | Default `true`. `false` turns chat off. Any other value fails closed, like the other `REVIEW_*_ENABLED` settings: the webhook returns 500 and the worker job fails. |
 | `REVIEW_CHAT_MAX_REPLIES_PER_PR`, `REVIEW_CHAT_MAX_REPLIES_PER_REPO` | API env | Daily caps described above. Invalid values fail closed. |
 | `GITHUB_APP_SLUG` | API and worker env | Adds `@<slug>` as a second handle. |
-| `REVIEW_INVESTIGATION_ENABLED` | worker env | Enables read-only tools for re-checks, as for reviews. |
+| `REVIEW_INVESTIGATION_ENABLED` | worker env | Read-only tools for answers and re-checks, as for reviews (default on; `false` turns them off; an invalid value leaves chat without tools). |
 | `chat: false` in `.aipr.yml` | repository, read at the PR's base commit | Opts one repository out. A PR cannot change this for itself. |
 
 The provider and model are the repository owner's vault settings, exactly as for

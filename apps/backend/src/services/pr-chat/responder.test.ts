@@ -60,7 +60,8 @@ const postedBody = () => ((gh.createIssueComment.mock.calls[0]?.[3] ?? gh.replyT
 
 beforeEach(() => {
   vi.clearAllMocks();
-  delete process.env.REVIEW_CHAT_ENABLED; delete process.env.REVIEW_INVESTIGATION_ENABLED;
+  // Investigation is on by default for the deployment; most tests exercise the plain one-request path.
+  delete process.env.REVIEW_CHAT_ENABLED; process.env.REVIEW_INVESTIGATION_ENABLED = 'false';
   db.repository.findUnique.mockResolvedValue(repoRow());
   db.repository.findFirst.mockResolvedValue({ id: 'repo-1' });
   db.commentDelivery.findFirst.mockResolvedValue({ findingKey, plan: { analysisJobId: 'job-1', headSha: REVIEWED, prNumber: 9 } });
@@ -309,6 +310,15 @@ describe('PR chat responder: feedback', () => {
 });
 
 describe('PR chat responder: re-check with read-only tools', () => {
+  it('offers tools by default, like reviews', async () => {
+    delete process.env.REVIEW_INVESTIGATION_ENABLED;
+    await processPrChatJob(issueJob(), deps);
+    expect(model.answerPrChat.mock.calls[0][1]?.profile).toBe(CHAT_LOOP_PROFILE);
+    process.env.REVIEW_INVESTIGATION_ENABLED = 'invalid';
+    await processPrChatJob(issueJob({ commentId: '1002' }), deps);
+    expect(model.answerPrChat.mock.calls[1][1]).toBeUndefined();
+  });
+
   it('offers the read-only tools at the PR head with the chat budget only when investigation is enabled', async () => {
     gh.getPrChatComment.mockResolvedValue(comment({ id: '2002', inReplyToId: '3003', body: '@pullpilot please re-check this with the callers' }));
     model.answerPrChat.mockResolvedValue(answer({ intent: 'recheck', verdict: 'STANDS' }));
