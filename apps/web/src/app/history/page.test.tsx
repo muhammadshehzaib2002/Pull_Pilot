@@ -38,6 +38,8 @@ beforeEach(() => {
     if (path === '/api/jobs/job-1') return { job };
     if (path.endsWith('/feedback-insights')) return { enabled: false, revision: 0, partial: false, scannedJobs: 0,
       policy: { version: 'feedback_v1', minReviewedPrs: 5, rejectionRatio: 0.8 }, recommendations: [] };
+    if (path.endsWith('/pr-feedback')) return { enabled: true, partial: false, groups: [], summary: { comments: 0, thumbsUp: 0, thumbsDown: 0 },
+      policy: { version: 'pr_feedback_v1', minDecided: 5, rejectRate: 0.6, minAddressedKnown: 10, lowAddressedRate: 0.1, windowDays: 90 } };
     if (path.endsWith('/historical-insights')) return { historicalIntelligenceEnabled: false, insufficientHistory: true, patterns: [], summary: {
       totalOccurrences: 0, distinctPatternsCount: 0, recurringPatternsCount: 0, acceptedTotal: 0, rejectedTotal: 0, falsePositiveTotal: 0, unreviewedTotal: 0 }, recurringPrThreshold: 3, freshness: new Date().toISOString() };
     if (path.endsWith('/historical-intelligence/settings')) return {};

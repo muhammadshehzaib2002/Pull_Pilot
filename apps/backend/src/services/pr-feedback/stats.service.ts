@@ -68,7 +68,7 @@ export function summarizePrFeedback(rows: SignalRow[], ruleNames = new Map<strin
     if (signals.some(s => s.signalType === 'THREAD' && s.value === 'RESOLVED')) group.resolved++;
     // Verdict: the latest decisive reply wins; otherwise each person's net reaction.
     const replies = signals.filter(s => s.signalType === 'REPLY' && s.value !== 'UNCLEAR').sort((a, b) => time(b.observedAt) - time(a.observedAt));
-    let verdict = replies[0]?.value ?? null;
+    let verdict: string | null = replies[0]?.value ?? null;
     if (!verdict) {
       const perActor = new Map<string, number>();
       for (const r of reactions) if (r.actorKey) perActor.set(r.actorKey, (perActor.get(r.actorKey) ?? 0) + (r.polarity === 'POSITIVE' ? 1 : r.polarity === 'NEGATIVE' ? -1 : 0));

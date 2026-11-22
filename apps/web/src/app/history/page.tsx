@@ -66,6 +66,7 @@ import { FindingFeedbackControl } from '../../components/FindingFeedbackControl'
 import { RepositoryInsightsPanel } from '../../components/RepositoryInsightsPanel';
 import { FindingWorkflowActions } from '../../components/FindingWorkflowActions';
 import { FeedbackAdaptationPanel } from '../../components/FeedbackAdaptationPanel';
+import { PrFeedbackPanel } from '../../components/PrFeedbackPanel';
 
 export interface JobSummary {
   id: string;
@@ -822,6 +823,7 @@ function JobDetailView({ job }: { job: JobDetail }) {
         </>
       )}
       <FeedbackAdaptationPanel key={job.repository.id} repositoryId={job.repository.id} />
+      <PrFeedbackPanel key={`pr-feedback:${job.repository.id}`} repositoryId={job.repository.id} />
     </div>
   );
 }
