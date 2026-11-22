@@ -239,5 +239,30 @@ threads, compares and permission lookups). Reactions have no webhook, so the wor
 polls each PR a bounded number of times. See
 [PR feedback learning](../docs/pr-feedback-learning.md).
 
+### Linters and SAST tools update
+No migration. This adds a second image, `aipr-linter-runner:local`, built from
+the `linter-runner` target of `apps/backend/Dockerfile`, and a `linter-runner`
+service on an internal-only `linters` network that the worker joins. The image
+holds about 40 pinned tools (expect roughly 3 GB; the first build downloads them
+and takes several minutes). The API/worker image does not change.
+
+1. Add `LINTER_RUNNER_TOKEN=$(openssl rand -hex 32)` to `.env.prod`. Optional:
+   `REVIEW_LINTERS_ENABLED` (default `true`; only `true`/`false`, invalid values
+   fail reviews), `LINTERS_TOTAL_TIMEOUT_MS` (default 240000) and
+   `LINTER_RUNNER_CONCURRENCY` (default 2).
+2. Build and start: `docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build linter-runner worker`.
+3. Check: `docker compose -f docker-compose.prod.yml ps linter-runner` shows healthy, and
+   `docker exec aipr-linter-runner sh -c 'for t in gitleaks ruff eslint hadolint trivy kics; do command -v $t; done'`
+   lists every tool. From the runner, `docker exec aipr-linter-runner node -e "fetch('https://example.com').then(()=>console.log('NETWORK OPEN')).catch(()=>console.log('no network'))"`
+   must print `no network`.
+4. Review a test PR that changes a Python or JavaScript file: the PR summary
+   gains a **Linters & SAST tools** line and the review page lists each tool as
+   ran, skipped or failed.
+
+To roll back, set `REVIEW_LINTERS_ENABLED=false` (reviews already planned keep
+their frozen results) or stop the `linter-runner` service; the worker then
+records every tool as failed with "runner unavailable", never as clean. See
+[Linters and SAST tools](../docs/linters.md).
+
 ### DeepSeek / Ollama provider update
 Apply migration 20261028000000_deepseek_ollama and deploy the backend, worker and web together. See [configuration and rollout](../docs/provider-expansion-and-landing-plan.md) for DEEPSEEK_* and OLLAMA_* settings, keyless local setup and host/container reachability. The update does not install Ollama or download any model.

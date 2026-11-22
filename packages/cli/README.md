@@ -99,6 +99,13 @@ tools fail clearly, without silently retrying as an ordinary review; use
 add cost and latency. Source/exclusion limits and incomplete investigation appear
 in text output and JSON coverage.
 
+`pullpilot review` also runs whichever supported linters and SAST tools are
+installed on your machine (Ruff, Bandit, ShellCheck, Gitleaks, Hadolint and about
+35 more) on the changed files, with fixed arguments and bundled configs; your
+repository's own tool configs are not used. Tools that are not installed are
+listed as "not installed", never as clean. `--no-linters` skips them. See
+[Linters and SAST tools](../../docs/linters.md).
+
 For a tool-capable model already available on your Ollama server:
 
 ```sh

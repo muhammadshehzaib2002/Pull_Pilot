@@ -67,6 +67,12 @@ summarize: true
 # PR chat: answer "@pullpilot ..." comments. Set false to opt this repository out.
 chat:
   enabled: true
+
+# Linters and SAST tools (docs/linters.md): on by default. Turn all off, or
+# name tool ids to skip. Repository tool configs are never used.
+linters:
+  enabled: true
+  disabled: [pylint, typos]
 ```
 
 ## `chat`
@@ -238,6 +244,35 @@ A `BLOCK` verdict still posts the review (findings and summary) but marks the
 PR merge-blocked in the dashboard. Deterministic findings always bypass
 `min_severity` — the security layer is not quietly optional behind a repo-wide
 threshold.
+
+## `linters`
+
+Pull Pilot runs about 40 linters and SAST tools on the files a PR changes (see
+[Linters and SAST tools](linters.md) for the list). Only tools whose file types
+appear in the change run, and only results on changed lines are reported.
+
+```yaml
+linters:
+  enabled: true          # false (or `linters: false`) turns every tool off
+  disabled: [mypy, sqlfluff, typos]   # tool ids to skip
+```
+
+| Key | Type | Default | Effect |
+| --- | --- | --- | --- |
+| `enabled` | bool | `true` | `false` skips the whole pass; the PR summary says so. |
+| `disabled` | list of tool ids | `[]` | Those tools are listed as skipped ("disabled in .aipr.yml"). Unknown ids are ignored. |
+
+A repository can only switch tools off. It cannot add tools, change their
+arguments or point them at its own config files: every tool runs with a fixed,
+bundled configuration, and files such as `.eslintrc.js`, `.pylintrc`,
+`.rubocop.yml`, `phpstan.neon`, `.checkov.yaml` or `prisma.config.ts` are never
+given to any tool. Like the rest of `.aipr.yml`, a PR is reviewed with the
+settings on its base branch, so a PR cannot switch off the tools that review it.
+The operator can turn the pass off everywhere with `REVIEW_LINTERS_ENABLED=false`.
+
+Security-category tool results bypass `min_severity`, like the security probes.
+Quality results honour it; style-only results are `info` and appear only with
+`min_severity: info`.
 
 ## Test-gap analysis
 
