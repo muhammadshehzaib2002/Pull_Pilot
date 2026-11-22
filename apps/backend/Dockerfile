@@ -44,7 +44,7 @@ COPY apps/backend/linters/package.json ./package.json
 RUN npm install --omit=dev --ignore-scripts --no-audit --no-fund
 
 FROM node:22-bookworm-slim AS linter-runner
-ARG TRIVY_VERSION=0.60.0
+ARG TRIVY_VERSION=0.76.0
 ARG TRUFFLEHOG_VERSION=3.88.0
 ARG SHELLCHECK_VERSION=0.10.0
 ARG HADOLINT_VERSION=2.12.0

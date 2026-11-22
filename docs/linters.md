@@ -34,7 +34,7 @@ credential/permission checks, PMD security rules).
 | `gosec` | gosec | Go | security | 2.22.2 | Apache-2.0 |
 | `njsscan` | njsscan | JavaScript, TypeScript (Node.js) | security | 0.4.3 | LGPL-3.0 |
 | `checkov` | Checkov | Terraform, CloudFormation, Kubernetes, Dockerfile, GitHub Actions, Helm, Bicep | security | 3.2.382 | Apache-2.0 |
-| `trivy-config` | Trivy (misconfiguration scan only) | Terraform, CloudFormation, Kubernetes, Dockerfile, Helm | security | 0.60.0 | Apache-2.0 |
+| `trivy-config` | Trivy (misconfiguration scan only) | Terraform, CloudFormation, Kubernetes, Dockerfile, Helm | security | 0.76.0 | Apache-2.0 |
 | `kics` | KICS | Terraform, CloudFormation, Kubernetes, Dockerfile, Docker Compose, Ansible, OpenAPI | security | 2.1.5 | Apache-2.0 |
 | `zizmor` | zizmor (offline) | GitHub Actions | security | 1.5.1 | MIT |
 | `flawfinder` | Flawfinder | C, C++ | security | 2.0.19 | GPL-2.0-or-later |
