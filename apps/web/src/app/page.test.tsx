@@ -67,6 +67,22 @@ describe('public product claims', () => {
     expect(screen.getAllByRole('link', { name: 'Set up local review' }).length).toBeGreaterThan(0);
     expect(screen.getByText(/^Local reviews do not include hosted repository context discovery/)).toBeVisible();
   });
+  it('explains what runs on every pull request, with an opt-out for each and illustrations labelled as such', () => {
+    const { container } = render(<HomePage />);
+    const section = container.querySelector<HTMLElement>('#review-tools')!;
+    expect(within(section).getByRole('heading', { name: 'What Pull Pilot does on every pull request' })).toBeInTheDocument();
+    for (const name of ['Reads your code, not just the diff', 'Ask Pull Pilot in the pull request', 'Learns what your team finds useful', '42 linters and security scanners'])
+      expect(within(section).getByRole('heading', { name })).toBeInTheDocument();
+    for (const optOut of ['context:\n  enabled: false', 'chat: false', 'pr_feedback: false', 'linters:\n  disabled: ["pylint", "typos"]'])
+      expect(Array.from(section.querySelectorAll('pre')).some(pre => pre.textContent === optOut)).toBe(true);
+    expect(within(section).getAllByText('Illustration · not a real pull request')).toHaveLength(3);
+    expect(within(within(section).getByRole('list', { name: 'Security tools' })).getAllByRole('listitem')).toHaveLength(13);
+    expect(within(within(section).getByRole('list', { name: 'Code quality tools' })).getAllByRole('listitem')).toHaveLength(29);
+    expect(section.textContent).toMatch(/never hides a security finding/);
+    expect(section.textContent).not.toMatch(/GitLab|guarantee|100%|\d+x (faster|better)/i);
+    expect(screen.getAllByRole('link', { name: 'What it does' })[0]).toHaveAttribute('href', '/#review-tools');
+    expect(screen.getByRole('region', { name: 'Highlights' }).textContent).toContain('42Linters & scanners');
+  });
   it('explains the cloud-key versus local-server requirement in the FAQ', async () => {
     const user = userEvent.setup(); render(<HomePage />);
     await user.click(screen.getByRole('button', { name: /Do I need my own AI API key/ }));

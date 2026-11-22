@@ -139,6 +139,42 @@
 .cardRow, .miniGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .sweepCard, .panel { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; padding: 26px; background: #fff; border: 1px solid var(--border); border-radius: 10px; }
 .cardIcon { color: var(--accent); }
+/* What Pull Pilot does on every pull request */
+.toolGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.toolCard { min-width: 0; display: flex; flex-direction: column; gap: 18px; padding: 28px; border: 1px solid var(--border); border-radius: 12px; background: #fff; scroll-margin-top: 88px; }
+.toolHead { display: flex; align-items: flex-start; gap: 12px; }
+.toolTitle { margin: 0; font-size: 18px; line-height: 1.4; font-weight: 600; letter-spacing: -.4px; }
+.toolBenefit { margin: 4px 0 0; color: var(--accent); font-size: 13px; line-height: 1.6; font-weight: 500; }
+.toolCard code, .sectionHead code { font: 12px var(--mono); padding: 1px 5px; border-radius: 4px; background: #f1f4f8; color: #33445a; overflow-wrap: anywhere; }
+.toolDemo { min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid #e3e9ef; border-radius: 9px; background: #f8fafc; }
+.demoNote { color: var(--text-muted); font-size: 11px; line-height: 1.5; }
+.toolOff { margin-top: auto; display: flex; flex-direction: column; gap: 6px; }
+.toolOff .codeBlock { padding: 10px 14px; }
+.trail { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.trailStep { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; font: 12px/1.6 var(--mono); }
+.trailTool { color: var(--accent); }
+.trailTarget { min-width: 0; color: #253246; overflow-wrap: anywhere; }
+.trailResult { color: var(--text-muted); white-space: nowrap; }
+.trailOutcome { margin: 2px 0 0; padding-top: 10px; border-top: 1px dashed #d8e0e8; color: #1f6f43; font-size: 12px; line-height: 1.6; font-weight: 500; }
+.toolDemo .trailOutcome code, .toolDemo .chatBubble code { background: #fff; }
+.chatThread { display: flex; flex-direction: column; gap: 10px; }
+.chatMessage { display: flex; align-items: flex-start; gap: 10px; }
+.chatAvatar { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #e2e8ef; color: #415166; font-size: 10px; font-weight: 600; }
+.chatAvatarBot { background: var(--accent); color: #fff; }
+.chatBubble { min-width: 0; margin: 0; padding: 9px 12px; border: 1px solid #e0e6ed; border-radius: 8px; background: #fff; color: #253246; font-size: 12px; line-height: 1.7; }
+.chatBubbleBot { border-color: #ecd3c9; background: #fffaf7; }
+.feedbackTable { width: 100%; border-collapse: collapse; font-size: 12px; }
+.feedbackTable th { padding: 0 8px 8px; color: #4e5d6e; font-weight: 600; text-align: right; white-space: nowrap; }
+.feedbackTable th:first-child, .feedbackTable td:first-child { padding-left: 0; text-align: left; }
+.feedbackTable td { padding: 8px; border-top: 1px solid #e3e9ef; color: #253246; text-align: right; font-variant-numeric: tabular-nums; }
+.tagSecurity, .tagNoisy { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 500; line-height: 1.6; white-space: nowrap; }
+.tagSecurity { background: #fdecec; color: #a3292b; }
+.tagNoisy { background: #fff4d6; color: #7a5300; }
+.chipHeading { margin: 0; color: #4e5d6e; font-size: 11px; font-weight: 600; letter-spacing: .3px; text-transform: uppercase; }
+.chips { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chip, .chipSecurity { display: inline-flex; padding: 3px 8px; border-radius: 5px; border: 1px solid #e0e6ed; background: #fff; color: #415166; font-size: 11px; line-height: 1.6; }
+.chipSecurity { border-color: #f1cfcf; background: #fdf3f3; color: #8f2a2c; }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 /* Footer */
 .footer { display: flex; justify-content: center; padding: 36px 40px; border-top: 1px solid var(--border); background: #fff; }
 .footerInner { width: 100%; max-width: 1200px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
@@ -159,7 +195,7 @@
   .navLinks, .hideOnSmall { display: none; }
   .navToggle { display: inline-flex; }
   .heroInner { padding-top: 108px; }
-  .downloadPanel, .featureGrid { grid-template-columns: minmax(0, 1fr); }
+  .downloadPanel, .featureGrid, .toolGrid { grid-template-columns: minmax(0, 1fr); }
   .downloadCopy .title { max-width: none; }
   .featureDetails { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stats { gap: 16px; }
@@ -182,7 +218,10 @@
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; }
   .statValue { font-size: 16px; }
   .downloadPanel { gap: 26px; }
-  .downloadInstall, .providerFeature, .workflowCard { padding: 22px; }
+  .downloadInstall, .providerFeature, .workflowCard, .toolCard { padding: 22px; }
+  .toolDemo { padding: 12px; }
+  .trailStep { grid-template-columns: minmax(0, 1fr) auto; }
+  .trailTool { grid-column: 1 / -1; }
   .workflowGrid { grid-template-columns: minmax(0, 1fr); }
   .workflowTitle { font-size: 20px; }
   .featureDetails { grid-template-columns: minmax(0, 1fr); }

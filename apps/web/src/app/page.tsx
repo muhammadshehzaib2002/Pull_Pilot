@@ -6,6 +6,7 @@ import { LandingHero } from '../components/LandingHero';
 import { LandingHighlights } from '../components/LandingHighlights';
 import { LocalReviewDownload } from '../components/LocalReviewDownload';
 import { BentoFeatures } from '../components/BentoFeatures';
+import { ReviewToolsSection } from '../components/ReviewToolsSection';
 import { ComparisonSection } from '../components/ComparisonSection';
 import { UseCasesSection } from '../components/UseCasesSection';
 import { FaqAccordion } from '../components/FaqAccordion';
@@ -23,6 +24,7 @@ export default function HomePage() {
         <LandingHero />
         <LandingHighlights />
         <LocalReviewDownload />
+        <ReviewToolsSection />
         <BentoFeatures />
         <UseCasesSection />
         <ComparisonSection />
