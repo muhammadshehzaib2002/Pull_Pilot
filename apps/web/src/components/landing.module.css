@@ -129,7 +129,7 @@
 .faqQuestion { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 19px 22px; color: var(--text-primary); font-size: 14px; line-height: 1.6; font-weight: 500; text-align: left; }
 .faqQuestion:hover { background: #f9fafc; }
 .faqAnswer { padding: 0 22px 22px; color: var(--text-secondary); font-size: 13px; line-height: 1.85; white-space: pre-line; }
-.faqItem > div > .inlineLink { display: inline-block; margin: 0 22px 22px; }
+.faqPanelInner > .inlineLink { display: inline-block; margin: 0 22px 22px; }
 /* Inner guide and retained showcase components */
 .guideSection { padding-top: 116px; }
 .guideBody { width: 100%; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
@@ -175,6 +175,73 @@
 .chip, .chipSecurity { display: inline-flex; padding: 3px 8px; border-radius: 5px; border: 1px solid #e0e6ed; background: #fff; color: #415166; font-size: 11px; line-height: 1.6; }
 .chipSecurity { border-color: #f1cfcf; background: #fdf3f3; color: #8f2a2c; }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Motion. Everything here is switched off by the prefers-reduced-motion rule at the end of the file. */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes popIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+@keyframes glowDrift { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(-3%, 2%, 0); } }
+@keyframes caret { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+/* Hero: staggered entrance and a soft drifting glow behind it */
+.hero { position: relative; overflow: hidden; isolation: isolate; }
+.hero::before { content: ''; position: absolute; inset: -20% -10% auto 35%; height: 720px; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, #f9ddd2aa, #fbeee900 70%), radial-gradient(closest-side at 30% 60%, #dfe9f7aa, #dfe9f700 70%);
+  animation: glowDrift 18s ease-in-out infinite; }
+.heroCopy > * { animation: fadeUp .7s cubic-bezier(.2,.7,.2,1) both; }
+.heroCopy > :nth-child(2) { animation-delay: .08s; }
+.heroCopy > :nth-child(3) { animation-delay: .16s; }
+.heroCopy > :nth-child(4) { animation-delay: .24s; }
+.heroCopy > :nth-child(n+5) { animation-delay: .32s; }
+.heroPreview { animation: fadeUp .9s .3s cubic-bezier(.2,.7,.2,1) both; }
+/* Scroll reveal (useScrollReveal marks elements that start below the fold) */
+.page [data-reveal-pending] { opacity: 0; transform: translateY(22px); }
+.page [data-reveal-pending][data-revealed] { opacity: 1; transform: none;
+  transition: opacity .65s ease, transform .65s cubic-bezier(.2,.7,.2,1), box-shadow .2s, border-color .2s;
+  transition-delay: var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), 0s, 0s; }
+/* Hover depth on cards and buttons */
+.toolCard, .workflowCard, .providerFeature, .downloadInstall, .faqItem, .tableWrap {
+  transition: transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s, border-color .25s; }
+.toolCard:hover, .workflowCard:hover, .providerFeature:hover, .downloadInstall:hover {
+  transform: translateY(-4px); border-color: #d3dbe4; box-shadow: 0 16px 36px #17212f12, 0 2px 6px #17212f08; }
+.toolCard { position: relative; }
+.toolCard::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; border-radius: 12px 12px 0 0;
+  background: linear-gradient(90deg, var(--accent), #e8a27f); transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.2,.7,.2,1); }
+.toolCard:hover::before { transform: scaleX(1); }
+.toolCard:hover .stepNum { background: var(--accent); border-color: var(--accent); color: #fff; }
+.stepNum { transition: background .25s, border-color .25s, color .25s, transform .25s; }
+.btnPrimary, .btnGhost, .navCta { transition: background .15s, border-color .15s, box-shadow .2s, transform .2s cubic-bezier(.2,.7,.2,1); }
+.btnPrimary:hover, .btnGhost:hover, .navCta:hover { transform: translateY(-1px); }
+.btnPrimary:active, .btnGhost:active, .navCta:active { transform: translateY(0); }
+.navLink { position: relative; transition: color .15s, background .15s; }
+.navLink::after { content: ''; position: absolute; left: 11px; right: 11px; bottom: 4px; height: 1.5px; border-radius: 1px; background: var(--accent);
+  transform: scaleX(0); transform-origin: left; transition: transform .25s cubic-bezier(.2,.7,.2,1); }
+.navLink:hover::after { transform: scaleX(1); }
+.stat { transition: border-color .3s; }
+.stat:hover { border-left-color: var(--accent); }
+.featureList li, .chip, .chipSecurity { transition: transform .2s, border-color .2s, background .2s; }
+.featureList li:hover, .chip:hover, .chipSecurity:hover { transform: translateY(-2px); border-color: #c9d3de; }
+.featureCell { transition: border-color .3s; }
+.featureCell:hover { border-bottom-color: var(--accent); }
+/* FAQ: animated open and close */
+.faqItem:hover { border-color: #d3dbe4; }
+.faqItemOpen { border-color: #e7c4b6; box-shadow: 0 10px 28px #17212f0d; }
+.faqQuestion { transition: background .2s, color .2s; }
+.faqItemOpen .faqQuestion { color: var(--accent); }
+.faqChevron { flex-shrink: 0; margin-left: 1rem; color: var(--text-muted); transition: transform .3s cubic-bezier(.2,.7,.2,1), color .2s; }
+.faqItemOpen .faqChevron { transform: rotate(180deg); color: var(--accent); }
+.faqPanel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s cubic-bezier(.2,.7,.2,1); }
+.faqItemOpen .faqPanel { grid-template-rows: 1fr; }
+.faqPanelInner { min-height: 0; overflow: hidden; opacity: 0; transform: translateY(-4px); transition: opacity .3s ease, transform .35s cubic-bezier(.2,.7,.2,1); }
+.faqItemOpen .faqPanelInner { opacity: 1; transform: none; transition-delay: .05s; }
+/* The illustrations play step by step when their card scrolls in */
+.toolCard[data-revealed] .trailStep, .toolCard[data-revealed] .chatMessage, .toolCard[data-revealed] .feedbackTable tbody tr { animation: slideIn .5s cubic-bezier(.2,.7,.2,1) both; }
+.toolCard[data-revealed] :is(.trailStep, .chatMessage, tbody tr):nth-child(1) { animation-delay: .35s; }
+.toolCard[data-revealed] :is(.trailStep, .chatMessage, tbody tr):nth-child(2) { animation-delay: .75s; }
+.toolCard[data-revealed] :is(.trailStep, .chatMessage, tbody tr):nth-child(3) { animation-delay: 1.15s; }
+.toolCard[data-revealed] .trailOutcome { animation: fadeUp .5s 1.6s both; }
+.toolCard[data-revealed] .chips li { animation: popIn .4s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(.3s + var(--i, 0) * 28ms); }
+.trailOutcome::before { content: '✓'; display: inline-block; margin-right: 6px; }
+.chatAvatarBot { position: relative; }
+.chatBubbleBot::after { content: ''; display: inline-block; width: 6px; height: 12px; margin-left: 3px; vertical-align: -1px; background: #c9876d; border-radius: 1px; animation: caret 1.1s steps(1) infinite; }
 /* Footer */
 .footer { display: flex; justify-content: center; padding: 36px 40px; border-top: 1px solid var(--border); background: #fff; }
 .footerInner { width: 100%; max-width: 1200px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }

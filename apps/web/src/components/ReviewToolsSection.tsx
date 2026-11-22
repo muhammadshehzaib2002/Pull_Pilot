@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { BRAND_NAME } from '../config/brand';
 import { LINTER_COUNT, QUALITY_LINTERS, SECURITY_LINTERS } from '../config/review-tools';
 import styles from './landing.module.css';
@@ -90,11 +91,11 @@ function Linters() {
     <div className={styles.toolDemo}>
       <p className={styles.chipHeading}>Security · {SECURITY_LINTERS.length}</p>
       <ul className={styles.chips} aria-label="Security tools">
-        {SECURITY_LINTERS.map(name => <li key={name} className={styles.chipSecurity}>{name}</li>)}
+        {SECURITY_LINTERS.map((name, i) => <li key={name} className={styles.chipSecurity} style={{ '--i': i } as CSSProperties}>{name}</li>)}
       </ul>
       <p className={styles.chipHeading}>Code quality · {QUALITY_LINTERS.length}</p>
       <ul className={styles.chips} aria-label="Code quality tools">
-        {QUALITY_LINTERS.map(name => <li key={name} className={styles.chip}>{name}</li>)}
+        {QUALITY_LINTERS.map((name, i) => <li key={name} className={styles.chip} style={{ '--i': SECURITY_LINTERS.length + i } as CSSProperties}>{name}</li>)}
       </ul>
     </div>
   );
