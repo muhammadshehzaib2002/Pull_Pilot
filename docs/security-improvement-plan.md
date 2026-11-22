@@ -125,11 +125,16 @@ Ask before starting it, because it uses the Claude Pro allowance.
 
 1. Commit and push all changes, and run the backend and benchmark tests.
 2. In one session, run Pull Pilot on the 54 tuning bugs with their fixed versions, then on the 18 **holdout**
-   bugs with their fixed versions (144 cases, about 12-15% of the week, about an hour). Use product context and
-   the missing-code check, so the run measures changes 2 and 3 as a hosted review would. Use two state folders,
-   because a folder holds one split:
-   `node benchmarks/security-fixes/compare.cjs run --eval benchmarks/evaluations/security-fixes-final-tuning-<date> --tools pullpilot --split tuning --controls true --context product --missing-code true --stop-at 1.0`,
-   then the same with `--split holdout` and a `...-final-holdout-<date>` folder. Score with
+   bugs with their fixed versions (144 cases). Use product context, the missing-code check and **file reading
+   (`--investigate true`)**, because reading files is now on by default for every review, so the run measures what
+   users get. Use two state folders, because a folder holds one split:
+   `node benchmarks/security-fixes/compare.cjs run --eval benchmarks/evaluations/security-fixes-final-tuning-<date> --tools pullpilot --split tuning --controls true --context product --missing-code true --investigate true --stop-at 1.0`,
+   then the same with `--split holdout` and a `...-final-holdout-<date>` folder.
+   **Cost is an estimate, not measured:** each tool turn is its own Claude Code session (up to 5 turns, then the
+   verifier), against 2 sessions per case without tools, so expect about 2-3 times the earlier 12-15% of a week,
+   roughly 25-40%, and a longer run. `--stop-at` and the usage check still stop it safely, and a stopped run resumes.
+   The bundled run (`security-fixes-bundled-20261121`, no file reading) is the comparison on tuning. For a paired
+   comparison on holdout, optionally run the holdout once more without `--investigate` (about 4-5% more). Score with
    `compare.cjs score --eval <folder> --split <split>` (Kedro excluded and label mode `category` by default;
    `--label-mode text` reproduces older scores).
 3. Optionally, run OCR on the 18 holdout bugs too, for the final comparison (about 3-4% more).
@@ -147,4 +152,6 @@ Ask before starting it, because it uses the Claude Pro allowance.
   benchmark sends each prompt to Claude Code as one block, so the saving cannot be measured there.
 - [x] 5. Benchmark scorer fixes (`7fbb020`)
 - [x] Benchmark adapter: `--context product`, `--missing-code true` (`c1ede03`)
+- [x] File reading on by default for hosted and CLI reviews, one-pass fallback, time limit; benchmark
+  `--investigate true` (branch `feature/investigation-default`)
 - [ ] Final run: tuning with fixed versions, then holdout once

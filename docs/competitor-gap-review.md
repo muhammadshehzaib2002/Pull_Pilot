@@ -7,7 +7,7 @@ usage numbers in them are vendor claims or conflict between sources; they are co
 
 | Feature | CodeRabbit | Alibaba OCR | Greptile | Cursor Bugbot | Qodo | Copilot review | **Pull Pilot** |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Reviewer reads files itself (agent with tools) | yes | yes (core design) | graph hops | yes (main design since 2026) | yes | yes (since Mar 2026) | **exists, off by default, never measured on security** |
+| Reviewer reads files itself (agent with tools) | yes | yes (core design) | graph hops | yes (main design since 2026) | yes | yes (since Mar 2026) | **on by default since 22 Nov 2026; not yet measured on security** |
 | Several passes, keep findings they agree on | – | – | – | yes (8 shuffled passes + vote, early design) | – | – | no (one draft + one verifier) |
 | Second check of findings | – | precision-first by design | – | validator model | – | – | **yes** |
 | Chat with the bot in PR comments | yes | – | yes | – | yes | yes | **no** |
@@ -30,7 +30,10 @@ plans with paid-step receipts, and its own benchmark.
 
 ### A. For the final run (measuring only, no new features)
 
-1. **Test the agent mode on the holdout as a second configuration.** Bugbot and Copilot moved to a reviewer that
+1. **Done differently (22 November 2026):** file reading is now on by default for every review, and the benchmark
+   runs it with `--investigate true`, so the final run measures it directly
+   ([plan](security-improvement-plan.md#the-one-final-run-after-all-changes)). The original recommendation was:
+   **Test the agent mode on the holdout as a second configuration.** Bugbot and Copilot moved to a reviewer that
    reads files itself, and Pull Pilot's only real miss (AVideo) needed a second file. Pull Pilot's Claude Code
    delegation mode (`benchmarks/aacr/pullpilot-delegate-claude.cjs`) has never been run on the security set.
    Running it on the 18 holdout bugs and their fixed versions costs about 4-5% of a week. Without it, the final
