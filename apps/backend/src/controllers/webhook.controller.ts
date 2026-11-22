@@ -28,6 +28,12 @@ export class WebhookController {
       return await WebhookController.handleInstallationRepositoriesEvent(payload, res);
     }
 
+    // PR chat: comments that ask Pull Pilot something. Filtered and queued only.
+    if (githubEventHeader === 'issue_comment' || githubEventHeader === 'pull_request_review_comment') {
+      const { handlePrChatWebhook } = await import('../services/pr-chat/intake');
+      return await handlePrChatWebhook(githubEventHeader, payload, res);
+    }
+
     // Ref lifecycle events have no pair of branch commits to review. Ignore
     // them before repository registration, job creation, or quota reservation.
     if (githubEventHeader === 'push') {

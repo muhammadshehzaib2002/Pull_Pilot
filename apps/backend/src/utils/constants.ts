@@ -65,6 +65,8 @@ export const REDIS_PORT = parseInt(process.env.REDIS_PORT || '6379', 10);
 /* -------------------------------------------------------------------------- */
 
 export const ANALYSIS_QUEUE_NAME = 'code-analysis-queue';
+/** PR chat answers (`@pullpilot` comments). Separate so chat never delays reviews. */
+export const PR_CHAT_QUEUE_NAME = 'pr-chat-queue';
 
 /**
  * How long failed jobs are kept, in days, before both BullMQ drops the payload

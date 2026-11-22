@@ -9,6 +9,7 @@ async function startWorker() {
   const { default: prisma } = await import('./config/prisma');
   await prisma.$connect();
   await import('./workers/analysis.worker');
+  await import('./workers/pr-chat.worker');
   const tasks = await Promise.all([
     import('./workers/repo-poller'), import('./workers/job-retention'),
     import('./workers/context-retention'), import('./workers/behavioral-retention'),
