@@ -5,6 +5,7 @@ import { QuotaService, type QuotaCheckResult } from '../services/quota.service';
 import { GitHubAppService } from '../services/github-app.service';
 import { RepositoryContextCache } from '../services/repository-context-cache.service';
 import { createCommitReview } from '../services/commit-review.service';
+import { schedulePrFeedbackFromWebhook } from '../services/pr-feedback/scheduler';
 
 export class WebhookController {
   static async handleGitHubEvent(req: Request, res: Response) {
@@ -115,6 +116,13 @@ export class WebhookController {
       if (!dbRepo) {
         console.log(`⚠️ Skipping: Repo ${repoFullName} not active in system database.`);
         return res.status(200).json({ status: 'SKIPPED', reason: 'inactive-repository' });
+      }
+
+      // PR feedback learning: schedule one bounded, debounced read of reactions,
+      // threads, replies and later commits. Never throws or blocks the review.
+      const feedbackScheduled = await schedulePrFeedbackFromWebhook(githubEventHeader, payload, dbRepo);
+      if (githubEventHeader === 'pull_request_review_thread') {
+        return res.status(200).json({ status: feedbackScheduled ? 'FEEDBACK_SCHEDULED' : 'SKIPPED', reason: 'review-thread' });
       }
 
       let jobType: 'PULL_REQUEST' | 'PUSH' | null = null;
