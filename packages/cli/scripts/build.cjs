@@ -25,6 +25,8 @@ const entries = [
   'services/security/risk-engine.ts',
   'services/review-rules/planner.ts', 'services/rule-discovery/index.ts',
   'services/review-investigation-tools.ts',
+  // Local linter runs: registry, parsers, executor and the review merge rules.
+  'services/linters/run-linters.ts', 'services/linters/settings.ts', 'services/linters/merge.ts',
   // These are reached through runIsolatedProbe's deliberately bounded dispatch.
   'services/security/probes/sast.ts', 'services/security/probes/secrets.ts',
 ];
@@ -94,6 +96,9 @@ const agentAssets = path.join(packageRoot, 'dist/agent-assets');
 fs.mkdirSync(agentAssets, { recursive: true });
 fs.cpSync(path.join(root, 'plugins/pull-pilot/skills'), path.join(agentAssets, 'skills'), { recursive: true });
 fs.cpSync(path.join(root, 'plugins/pull-pilot/rules'), path.join(agentAssets, 'rules'), { recursive: true });
+// Bundled linter configs, found by services/linters/settings.js at dist/linters/configs.
+fs.rmSync(path.join(packageRoot, 'dist/linters'), { recursive: true, force: true });
+fs.cpSync(path.join(root, 'apps/backend/linters/configs'), path.join(packageRoot, 'dist/linters/configs'), { recursive: true });
 fs.writeFileSync(path.join(outputRoot, 'build.json'), JSON.stringify({
   version: manifest.version, compilerVersion: ts.version,
   modules: [...emitted].sort().map(file => file.split(path.sep).join('/')),

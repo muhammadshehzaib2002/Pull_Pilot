@@ -18,13 +18,15 @@ function fakeProvider(answer = () => [finding()]) {
 
 // Fake providers here do not run the tool protocol; review investigation is covered in investigation.test.cjs.
 const singlePass = argv => argv[0] === 'review' && !argv.some(a => /^--(no-)?investigate$/.test(a)) ? [...argv, '--no-investigate'] : argv;
-async function cli(t, dir, argv, provider = fakeProvider(), env = {}) {
+async function cli(t, dir, argv, provider = fakeProvider(), env = {}, extra = {}) {
   argv = singlePass(argv);
   const stdout = sink();
   const stderr = sink();
   const code = await main(argv, {
-    env: { PULLPILOT_CONFIG_DIR: tempConfigDir(t), PULLPILOT_PROVIDER: 'CLAUDE', PULLPILOT_API_KEY: 'test-key-not-real', ...env },
-    cwd: dir, stdout, stderr, createProvider: () => provider,
+    // Real linters on the test machine would make output depend on what is installed.
+    env: { PULLPILOT_CONFIG_DIR: tempConfigDir(t), PULLPILOT_PROVIDER: 'CLAUDE', PULLPILOT_API_KEY: 'test-key-not-real',
+      ...(extra.linterExecutor ? {} : { REVIEW_LINTERS_ENABLED: 'false' }), ...env },
+    cwd: dir, stdout, stderr, createProvider: () => provider, ...extra,
   });
   return { code, out: stdout.text(), err: stderr.text(), provider };
 }
@@ -45,6 +47,52 @@ test('review prints model findings with location and severity', async t => {
   assert.match(out, /app\.js:2 · BUG · not double-checked$/m);
   assert.match(out, /^Double-check: off\. The model findings above were not checked a second time\.$/m);
   assert.equal(provider.calls.length, 1);
+});
+
+/** Test double for installed tools: Biome reports one result on app.js line 2, every other tool is missing. */
+function fakeLinters() {
+  const calls = [];
+  const executor = async request => {
+    calls.push({ id: request.tool.id, files: request.files });
+    return request.tool.id === 'biome'
+      ? [{ status: 'OK', exitCode: 1, root: '/tmp/aipr-lint-cli/src', report: '::error title=lint/suspicious/noDebugger,file=app.js,line=2,endLine=2,col=3,endColumn=12::This is an unexpected use of the debugger statement.\n' }]
+      : [{ status: 'MISSING', exitCode: -1, report: '', root: '' }];
+  };
+  return { calls, executor };
+}
+
+test('review runs the installed linters on changed files and reports missing ones as not run', async t => {
+  const lint = fakeLinters();
+  const { code, out } = await cli(t, repoWithChange(t), ['review'], fakeProvider(() => []), {}, { linterExecutor: lint.executor });
+  assert.equal(code, 0);
+  assert.deepEqual(lint.calls.map(c => c.id).sort(), ['biome', 'detect-secrets', 'gitleaks', 'njsscan', 'oxlint', 'trufflehog', 'typos']);
+  assert.deepEqual(lint.calls.find(c => c.id === 'biome').files, [['app.js', 'const avg = (sum, count) =>\n  sum / count;\nmodule.exports = avg;\n']]);
+  assert.match(out, /\[MEDIUM\] app\.js:2 · BUG · found by a linter, not double-checked$/m);
+  assert.match(out, /\[Biome\] lint\/suspicious\/noDebugger/);
+  assert.match(out, /^Linters: 1 of 8 applicable tools ran \(biome\)\. Not run: .*A tool that did not run is not a clean result\.$/m);
+  assert.match(out, /^Linters: .*eslint \(hosted review only\)/m);
+  assert.match(out, /^Linters: .*gitleaks \(not installed\)/m);
+  const json = JSON.parse((await cli(t, repoWithChange(t), ['review', '--json'], fakeProvider(() => []), {}, { linterExecutor: fakeLinters().executor })).out);
+  assert.equal(json.linters.tools.find(tool => tool.id === 'biome').status, 'RAN');
+});
+
+test('review reads linter input at the reviewed commit and can be told to skip linters', async t => {
+  const dir = makeRepo(t, { 'app.js': 'module.exports = 1;\n' });
+  write(dir, { 'app.js': 'module.exports = 2;\n' });
+  require('node:child_process').execFileSync('git', ['commit', '-qam', 'two'], { cwd: dir });
+  write(dir, { 'app.js': 'working tree only\n' });
+  const lint = fakeLinters();
+  await cli(t, dir, ['review', '--commit', 'HEAD'], fakeProvider(() => []), {}, { linterExecutor: lint.executor });
+  assert.deepEqual(lint.calls.find(c => c.id === 'biome').files, [['app.js', 'module.exports = 2;\n']]);
+  const skipped = fakeLinters();
+  const { out } = await cli(t, repoWithChange(t), ['review', '--no-linters'], fakeProvider(() => []), {}, { linterExecutor: skipped.executor });
+  assert.equal(skipped.calls.length, 0);
+  assert.doesNotMatch(out, /^Linters:/m);
+  const off = await cli(t, repoWithChange(t), ['review'], fakeProvider(() => []), { REVIEW_LINTERS_ENABLED: 'false' }, { linterExecutor: skipped.executor });
+  assert.match(off.out, /^Linters: off \(REVIEW_LINTERS_ENABLED=false\)\.$/m);
+  const repoOff = await cli(t, repoWithChange(t, { '.aipr.yml': 'linters:\n  disabled: [biome]\n' }), ['review'], fakeProvider(() => []), {}, { linterExecutor: skipped.executor });
+  assert.match(repoOff.out, /biome \(disabled in \.aipr\.yml\)/);
+  assert.ok(!skipped.calls.some(c => c.id === 'biome'));
 });
 
 test('review marks double-checked model findings apart from scanner hits and explains unreviewed files', async t => {

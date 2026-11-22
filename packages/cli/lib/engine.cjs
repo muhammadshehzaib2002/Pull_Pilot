@@ -63,7 +63,32 @@ function severityRank(backend) {
  * repository context discovery: filter, security probes, grouped AI review, merge.
  * Learned conventions come from the working tree, so pass `discovery` from discovery.cjs.
  */
-async function reviewDiff({ backend, provider, diff, aiprConfig, signal, env = process.env, onProgress = () => {}, investigationForGroup, discovery = null }) {
+/**
+ * Runs whichever registered linters are installed on this machine over the
+ * changed files (read at the reviewed revision by `linters.readFile`).
+ * Missing tools are reported as skipped; tools whose bundled config needs the
+ * hosted runner image are reported as hosted-only. Unlike the hosted runner,
+ * local runs have no network sandbox: they rely on each tool's offline flags.
+ */
+async function runLocalLinters({ backend, linters, aiprConfig, includedFiles, filteredDiff, env, signal, onProgress }) {
+  const { runLinters, disabledCoverage } = backend('services/linters/run-linters.js');
+  const settings = backend('services/linters/settings.js');
+  if (!settings.lintersEnabled(env)) return disabledCoverage('OPERATOR');
+  const config = backend('services/config.service.js').resolveLintersConfig(aiprConfig);
+  if (!config.enabled) return disabledCoverage('REPOSITORY');
+  const { LINTER_TOOLS } = backend('services/linters/registry.js');
+  const { isLinterCandidatePath, LINTER_LIMITS } = backend('services/linters/select.js');
+  const files = new Map();
+  for (const path of includedFiles.filter(p => isLinterCandidatePath(LINTER_TOOLS, p)).slice(0, LINTER_LIMITS.maxFiles)) {
+    const content = await linters.readFile(path);
+    if (typeof content === 'string') files.set(path, content);
+  }
+  onProgress('Running installed linters');
+  const executor = linters.executor ?? backend('services/linters/executor.js').createLocalExecutor({ configDir: settings.linterConfigDir(env), baseEnv: env });
+  return runLinters({ files, diff: filteredDiff, config, executor, mode: 'local', budgetMs: settings.linterBudgetMs(env), signal });
+}
+
+async function reviewDiff({ backend, provider, diff, aiprConfig, signal, env = process.env, onProgress = () => {}, investigationForGroup, discovery = null, linters }) {
   const { DiffFilterService } = backend('services/diff-filter.service.js');
   const { runSecurityProbes } = backend('services/security/run-probes.js');
   const { deduplicate } = backend('services/ai/finding-dedup.service.js');
@@ -79,6 +104,7 @@ async function reviewDiff({ backend, provider, diff, aiprConfig, signal, env = p
   onProgress('Running security checks');
   // Semgrep needs whole files from a checkout service; local runs keep the diff-only probes.
   const scan = await runSecurityProbes({ ...aiprConfig.security, semgrep: false }, filteredDiff);
+  const linterScan = linters ? await runLocalLinters({ backend, linters, aiprConfig, includedFiles, filteredDiff, env, signal, onProgress }) : null;
 
   const plan = grouping.planReviewGroups(filteredDiff, ignoredFiles);
   const resolvedRules = backend('services/review-rules/planner.js').resolveGroupRules(plan, aiprConfig, [], undefined, env);
@@ -122,10 +148,13 @@ async function reviewDiff({ backend, provider, diff, aiprConfig, signal, env = p
   }
   coverage = grouping.finishCoverage(coverage);
 
-  const merged = deduplicate(bindFindingAnchors([
+  const lintMerge = linterScan ? backend('services/linters/merge.js') : null;
+  const base = [
     ...modelFindings.filter(finding => DiffFilterService.isSeverityMet(finding.priority, aiprConfig.min_severity)),
     ...scan.findings,
-  ], filteredDiff));
+  ];
+  const merged = deduplicate(bindFindingAnchors(lintMerge
+    ? lintMerge.foldLinterFindings(base, lintMerge.applyLinterSeverityPolicy(linterScan.findings, aiprConfig.min_severity)) : base, filteredDiff));
   const { findings, report } = assessRisk(merged, { blockOnCriticalSecret: aiprConfig.security.block_on_critical_secret });
   const rank = severityRank(backend);
   // Undecided findings are listed apart: never merged, scored for risk, or counted as findings.
@@ -134,7 +163,7 @@ async function reviewDiff({ backend, provider, diff, aiprConfig, signal, env = p
     && !places.has(`${finding.filePath}:${finding.lineNumber}`))
     .sort((a, b) => (rank[b.priority] ?? 0) - (rank[a.priority] ?? 0) || a.filePath.localeCompare(b.filePath) || a.lineNumber - b.lineNumber);
   findings.sort((a, b) => (rank[b.priority] ?? 0) - (rank[a.priority] ?? 0) || a.filePath.localeCompare(b.filePath) || a.lineNumber - b.lineNumber);
-  return { findings, possible, risk: report, coverage, checks: scan.checks, ignoredFiles, includedFiles, failures,
+  return { findings, possible, risk: report, coverage, checks: scan.checks, ...(linterScan ? { linters: linterScan.coverage } : {}), ignoredFiles, includedFiles, failures,
     reviewRules: Object.values(resolvedRules).map(ruleReceipt), ...(discovery ? { ruleDiscovery: discovery.receipt } : {}) };
 }
 

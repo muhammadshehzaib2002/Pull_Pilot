@@ -18,7 +18,8 @@ Usage:
   pullpilot delegate review [target] [--group <id>] [--json|--markdown]  review with your agent, no provider key
   pullpilot scan [path] [--group <id>] [--format text|json]  full-project audit with your coding agent
                                           (reads the checked-out branch; ask the user which branch first)
-  pullpilot review [target] [--no-investigate] [--format text|json] [--audience human|agent] [--timeout <minutes>]
+  pullpilot review [target] [--no-investigate] [--no-linters] [--format text|json] [--audience human|agent] [--timeout <minutes>]
+                                          (runs the installed linters/SAST tools Pull Pilot supports; missing ones are skipped)
   pullpilot llm test
   pullpilot rules check <path> [--json]   inspect selection without calling a model
   pullpilot rules discover [--check] [--json]  conventions learned from docs, code and history
@@ -65,6 +66,7 @@ function parseArgs(argv) {
     if (arg === '--help' || arg === '-h') { options.help = true; continue; }
     if (arg === '--version' || arg === '-v') { options.version = true; continue; }
     if (arg === '--investigate' || arg === '--no-investigate') { options.investigate = arg === '--investigate'; continue; }
+    if (arg === '--no-linters') { options.linters = false; continue; }
     if (arg === '--check') { options.check = true; continue; }
     if (['--json', '--markdown', '--dry-run', '--force'].includes(arg)) { options[{ '--json': 'json', '--markdown': 'markdown', '--dry-run': 'dryRun', '--force': 'force' }[arg]] = true; continue; }
     if (arg === '--progress' || arg === '--no-progress') { options.progress = arg === '--progress'; continue; }
@@ -156,6 +158,15 @@ function progressFor(options, format, io) {
   return event => io.stderr.write(`• ${typeof event === 'string' ? event : event.phase + (event.total !== undefined ? `: ${event.processed}/${event.total}` : '')}\n`);
 }
 
+/** Reads a changed file as the reviewed revision has it: the working tree, the commit, or the range's end. */
+function revisionReader(root, collected) {
+  const revision = collected.mode === 'commit' ? collected.commit : collected.mode === 'range' ? collected.to : null;
+  return async relative => {
+    if (!revision) return scan.readSource(root, relative).content ?? null;
+    try { return git.git(['show', `${revision}:${relative}`], root); } catch { return null; }
+  };
+}
+
 async function runReview(options, io) {
   const { format, output } = reportSetup(options, io);
   const audience = options.audience || 'human';
@@ -177,7 +188,8 @@ async function runReview(options, io) {
   const investigation = investigate ? require('./investigation.cjs').createLocalInvestigation({ backend, root, collected, aiprConfig, signal }) : undefined;
   progress('Learning project conventions');
   const learned = await discovery.classify({ backend, provider, signal, discovery: discovery.discover({ backend, root, aiprConfig, env: io.env }) });
-  const result = await engine.reviewDiff({ backend, provider, diff: collected.diff, aiprConfig, discovery: learned,
+  const linters = options.linters === false ? undefined : { readFile: revisionReader(root, collected), executor: io.linterExecutor };
+  const result = await engine.reviewDiff({ backend, provider, diff: collected.diff, aiprConfig, discovery: learned, linters,
     signal, env: io.env, onProgress: progress, investigationForGroup: investigation ? () => investigation.forGroup() : undefined });
   const payload = { collected, result, provider: settings.provider, model, rulesFile };
   reports.emit({ payload, json: formatJson(payload), text: formatText(payload), format, output, io });
@@ -308,6 +320,7 @@ async function main(argv, io) {
       return result.status === 'CONFLICT' ? 1 : 0;
     }
     if (options.investigate !== undefined && command !== 'review') throw new UsageError('--investigate and --no-investigate apply only to review.');
+    if (options.linters === false && command !== 'review') throw new UsageError('--no-linters applies only to review.');
     if (options.check && !(command === 'rules' && rest[0] === 'discover')) throw new UsageError('--check applies only to rules discover.');
     if ((options.startLine !== undefined || options.endLine !== undefined) && !(command === 'context' && rest[0] === 'read')) throw new UsageError('Line ranges apply only to context read.');
     if (command === 'scan') return runScan(rest, options, paths, io);
