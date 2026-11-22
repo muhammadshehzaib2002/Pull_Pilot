@@ -98,8 +98,13 @@ RUN set -eux; cd /tmp; \
   printf '#!/bin/sh\nexec php -d memory_limit=1G %s/psalm.phar "$@"\n' $LINTERS > $LINTERS/bin/psalm; \
   printf '#!/bin/sh\nexec php %s/phpcs.phar "$@"\n' $LINTERS > $LINTERS/bin/phpcs; \
   printf '#!/bin/sh\nexec java -Xmx512m -jar %s/checkstyle.jar "$@"\n' $LINTERS > $LINTERS/bin/checkstyle; \
-  chmod 0755 $LINTERS/bin/*; rm -f /tmp/*.zip; \
-  gem install rubocop -v "${RUBOCOP_VERSION}" --no-document
+  chmod 0755 $LINTERS/bin/*; rm -f /tmp/*.zip
+# RuboCop's parser (prism) builds a native extension: the compiler and Ruby headers are
+# installed for this step only and removed in the same layer; the version check proves it still loads.
+RUN set -eux; apt-get update; apt-get install -y --no-install-recommends ruby-dev build-essential; \
+  gem install rubocop -v "${RUBOCOP_VERSION}" --no-document; \
+  apt-get purge -y --auto-remove ruby-dev build-essential; rm -rf /var/lib/apt/lists/*; \
+  rubocop --version
 COPY --from=linter-go /usr/local/go /usr/local/go
 COPY --from=linter-go /out/ $LINTERS/bin/
 COPY --from=linter-kics /app/bin/kics $LINTERS/bin/kics
