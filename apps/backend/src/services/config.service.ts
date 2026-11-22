@@ -74,6 +74,8 @@ export interface AiPrConfig {
   discovered_rules?: boolean;
   /** PR chat (`@pullpilot` questions). Absent means enabled; `chat: false` opts the repository out. */
   chat?: ChatConfig;
+  /** Set false to stop learning from reactions, replies, resolved threads and later commits on PRs. */
+  pr_feedback?: boolean;
 }
 
 export interface ChatConfig {
@@ -239,6 +241,7 @@ export class ConfigService {
       const review_rules = parseReviewRules(parsed.review_rules);
       const discovered_rules = typeof parsed.discovered_rules === 'boolean' ? parsed.discovered_rules : undefined;
       const chat = parseChatConfig(parsed.chat);
+      const pr_feedback = typeof parsed.pr_feedback === 'boolean' ? parsed.pr_feedback : undefined;
 
       return {
         version,
@@ -252,6 +255,7 @@ export class ConfigService {
         ...(review_rules ? { review_rules } : {}),
         ...(discovered_rules !== undefined ? { discovered_rules } : {}),
         ...(chat ? { chat } : {}),
+        ...(pr_feedback !== undefined ? { pr_feedback } : {}),
       };
     } catch (err) {
       if (err instanceof ReviewRulesConfigError) throw err;

@@ -172,6 +172,8 @@ model Repository {
   ruleAuditEvents                RuleAuditEvent[]
   analyticsStartedAt             DateTime @default(now())
   reviewAnalyticsFacts           ReviewAnalyticsFact[]
+  prFeedbackSignals              PrFeedbackSignal[]
+  prFeedbackSyncs                PrFeedbackSync[]
 
   @@map("repositories")
   @@unique([installationId, githubRepoId])
@@ -439,6 +441,7 @@ model AnalysisJob {
   testDrafts         TestDraft[]
   behavioralRuns     BehavioralRun[]
   findingOccurrences FindingOccurrence[]
+  prFeedbackSignals  PrFeedbackSignal[]
 
   @@unique([repositoryId, eventType, referenceId, commitSha])
   @@index([commitSha])
@@ -523,6 +526,7 @@ model CommentDelivery {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@unique([planId, deliveryKey])
+  prFeedbackSignals PrFeedbackSignal[]
   @@unique([repositoryId, kind, githubCommentId])
   @@index([state, claimExpiresAt])
   @@map("comment_deliveries")
@@ -739,6 +743,7 @@ model FindingOccurrence {
   feedback       FindingFeedback?
   workflow       FindingWorkflow?
   createdRules   RepositoryRule[]
+  prFeedbackSignals PrFeedbackSignal[]
 
   @@index([repositoryId, fingerprint])
   @@index([analysisJobId])
@@ -870,4 +875,89 @@ model HistoricalPattern {
   @@unique([repositoryId, fingerprint, algorithmVersion])
   @@index([repositoryId, distinctPrCount])
   @@map("historical_patterns")
+}
+
+// ─────────────────────────────────────────────
+// PR feedback learning (reactions, threads, replies, later commits)
+// ─────────────────────────────────────────────
+
+/// Which kind of pull-request signal a row records.
+enum PrFeedbackSignalType {
+  REACTION
+  THREAD
+  REPLY
+  ADDRESSED
+}
+
+/// One signal observed on a comment Pull Pilot posted (an inline finding, a
+/// "Please check" finding or the summary). Rows are synced to GitHub's current
+/// state, keyed by (deliveryId, signalKey), so a re-delivered webhook or a
+/// repeated poll updates a row instead of adding another.
+///
+/// Reply text is never stored, only its classification. People are stored as
+/// `actorKey`, a hash of repository id + GitHub user id, never a login.
+model PrFeedbackSignal {
+  id            String               @id @default(uuid())
+  repositoryId  String
+  repository    Repository           @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  analysisJobId String
+  analysisJob   AnalysisJob          @relation(fields: [analysisJobId], references: [id], onDelete: Cascade)
+  deliveryId    String
+  delivery      CommentDelivery      @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  /// Set for confirmed findings; "Please check" and summary comments have no occurrence.
+  occurrenceId  String?
+  occurrence    FindingOccurrence?   @relation(fields: [occurrenceId], references: [id], onDelete: SetNull)
+  findingKey    String?
+  /// INLINE | PLEASE_CHECK | SUMMARY
+  commentKind   String
+  prNumber      Int
+  signalType    PrFeedbackSignalType
+  /// Idempotency key within one comment: reaction:<actorKey>:<content>,
+  /// reply:<github comment id>, thread, addressed.
+  signalKey     String
+  /// REACTION: THUMBS_UP, THUMBS_DOWN, HEART, ...; THREAD: RESOLVED | UNRESOLVED;
+  /// REPLY: ACCEPTED | REJECTED | WILL_FIX_LATER | UNCLEAR;
+  /// ADDRESSED: ADDRESSED | NOT_ADDRESSED | OUTDATED | UNKNOWN.
+  value         String
+  /// POSITIVE | NEGATIVE | NEUTRAL
+  polarity      String
+  actorKey      String?
+  category      FindingCategory?
+  severity      FindingSeverity?
+  source        String?
+  ruleKey       String?
+  fingerprint   String?
+  /// Head commit the ADDRESSED value was computed against.
+  evaluatedSha  String?
+  observedAt    DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@unique([deliveryId, signalKey])
+  @@index([repositoryId, observedAt])
+  @@index([analysisJobId])
+  @@map("pr_feedback_signals")
+}
+
+/// A durable, debounced request to read a pull request's feedback from GitHub.
+/// Webhooks only move `dueAt`; the worker does the bounded GitHub reads.
+model PrFeedbackSync {
+  id             String     @id @default(uuid())
+  repositoryId   String
+  repository     Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  prNumber       Int
+  reason         String
+  dueAt          DateTime
+  attempts       Int        @default(0)
+  /// Follow-up polls already scheduled for this PR without a new webhook.
+  refreshes      Int        @default(0)
+  claimToken     String?
+  claimExpiresAt DateTime?
+  lastSyncedAt   DateTime?
+  lastResult     String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@unique([repositoryId, prNumber])
+  @@index([dueAt])
+  @@map("pr_feedback_syncs")
 }
