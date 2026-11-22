@@ -5,7 +5,7 @@ import { QuotaService, type QuotaCheckResult } from '../services/quota.service';
 import { GitHubAppService } from '../services/github-app.service';
 import { RepositoryContextCache } from '../services/repository-context-cache.service';
 import { createCommitReview } from '../services/commit-review.service';
-import { schedulePrFeedbackFromWebhook } from '../services/pr-feedback/scheduler';
+import { schedulePrFeedbackFromWebhook, schedulePrFeedbackForCommentEvent } from '../services/pr-feedback/scheduler';
 
 export class WebhookController {
   static async handleGitHubEvent(req: Request, res: Response) {
@@ -31,6 +31,8 @@ export class WebhookController {
 
     // PR chat: comments that ask Pull Pilot something. Filtered and queued only.
     if (githubEventHeader === 'issue_comment' || githubEventHeader === 'pull_request_review_comment') {
+      // A plain reply under a Pull Pilot comment is also PR feedback; scheduling never blocks chat.
+      if (githubEventHeader === 'pull_request_review_comment') await schedulePrFeedbackForCommentEvent(githubEventHeader, payload);
       const { handlePrChatWebhook } = await import('../services/pr-chat/intake');
       return await handlePrChatWebhook(githubEventHeader, payload, res);
     }

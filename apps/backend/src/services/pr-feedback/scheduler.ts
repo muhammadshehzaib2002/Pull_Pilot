@@ -89,6 +89,30 @@ export async function schedulePrFeedbackFromWebhook(event: string, payload: unkn
   }
 }
 
+/**
+ * For events the PR chat handler answers first (review comment replies): find the
+ * connected repository with the same tenancy rules as the webhook controller and
+ * schedule a sync. Never throws and never changes the chat response.
+ */
+export async function schedulePrFeedbackForCommentEvent(event: string, payload: any): Promise<boolean> {
+  try {
+    if (!prFeedbackEnabledSafe() || !feedbackTrigger(event, payload)) return false;
+    const githubRepoId = payload?.repository?.id;
+    if (!githubRepoId) return false;
+    const installationId = payload?.installation?.id ? BigInt(payload.installation.id) : null;
+    const repos = await prisma.repository.findMany({
+      where: { githubRepoId: BigInt(githubRepoId), isActive: true,
+        ...(installationId ? { installation: { githubInstallationId: installationId } } : { installationId: null }) },
+      select: { id: true }, take: 2,
+    });
+    if (repos.length !== 1) return false;
+    return await schedulePrFeedbackFromWebhook(event, payload, repos[0]);
+  } catch {
+    console.warn('[PR feedback] Could not schedule a feedback sync; the next PR event will retry.');
+    return false;
+  }
+}
+
 export type SourceFactory = (repository: { id: string; installation: { githubInstallationId: bigint } | null }) => Promise<PrFeedbackGitHub>;
 export type SyncRunner = (repositoryId: string, prNumber: number, github: PrFeedbackGitHub) => Promise<SyncOutcome>;
 

@@ -3,11 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const { db } = vi.hoisted(() => ({ db: {
   prFeedbackSync: { findUnique: vi.fn(), updateMany: vi.fn(), create: vi.fn(), findMany: vi.fn(), deleteMany: vi.fn() },
   prFeedbackSignal: { findMany: vi.fn(), deleteMany: vi.fn() },
-  repository: { findFirst: vi.fn() },
+  repository: { findFirst: vi.fn(), findMany: vi.fn() },
 } as any }));
 vi.mock('../../config/prisma', () => ({ default: db }));
 
-import { feedbackTrigger, purgeExpiredPrFeedback, runDuePrFeedbackSyncs, schedulePrFeedbackFromWebhook, schedulePrFeedbackSync, SCHEDULE } from './scheduler';
+import { feedbackTrigger, purgeExpiredPrFeedback, runDuePrFeedbackSyncs, schedulePrFeedbackForCommentEvent, schedulePrFeedbackFromWebhook, schedulePrFeedbackSync, SCHEDULE } from './scheduler';
 
 const now = new Date('2026-11-22T10:00:00Z');
 const pr = (action: string, extra: any = {}) => ({ action, pull_request: { number: 7 }, sender: { type: 'User', login: 'alice' }, ...extra });
@@ -68,6 +68,32 @@ describe('scheduling', () => {
     vi.stubEnv('REVIEW_PR_FEEDBACK_ENABLED', 'maybe');
     expect(await schedulePrFeedbackFromWebhook('pull_request', pr('synchronize'), { id: 'repo' })).toBe(false);
     expect(db.prFeedbackSync.findUnique).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('review comment replies handled by PR chat first', () => {
+  const reply = (extra: any = {}) => ({ ...pr('created'), comment: { in_reply_to_id: 5 }, repository: { id: 42 }, installation: { id: 3 }, ...extra });
+  it('resolves the connected repository with installation scoping and schedules a sync', async () => {
+    db.repository.findMany.mockResolvedValueOnce([{ id: 'repo' }]);
+    db.prFeedbackSync.findUnique.mockResolvedValueOnce(null);
+    expect(await schedulePrFeedbackForCommentEvent('pull_request_review_comment', reply())).toBe(true);
+    expect(db.repository.findMany).toHaveBeenCalledWith({ where: { githubRepoId: 42n, isActive: true, installation: { githubInstallationId: 3n } },
+      select: { id: true }, take: 2 });
+    expect(db.prFeedbackSync.create).toHaveBeenCalledWith({ data: expect.objectContaining({ repositoryId: 'repo', prNumber: 7 }) });
+  });
+  it('does nothing for ambiguous or unknown repositories, non-replies and bots', async () => {
+    db.repository.findMany.mockResolvedValueOnce([{ id: 'a' }, { id: 'b' }]);
+    expect(await schedulePrFeedbackForCommentEvent('pull_request_review_comment', reply())).toBe(false);
+    db.repository.findMany.mockResolvedValueOnce([]);
+    expect(await schedulePrFeedbackForCommentEvent('pull_request_review_comment', reply())).toBe(false);
+    expect(await schedulePrFeedbackForCommentEvent('pull_request_review_comment', reply({ comment: {} }))).toBe(false);
+    expect(await schedulePrFeedbackForCommentEvent('pull_request_review_comment', reply({ sender: { type: 'Bot', login: 'x' } }))).toBe(false);
+    expect(db.repository.findMany).toHaveBeenCalledTimes(2);
+    expect(db.prFeedbackSync.create).not.toHaveBeenCalled();
+  });
+  it('never throws', async () => {
+    db.repository.findMany.mockRejectedValueOnce(new Error('db down'));
+    expect(await schedulePrFeedbackForCommentEvent('pull_request_review_comment', reply())).toBe(false);
   });
 });
 
