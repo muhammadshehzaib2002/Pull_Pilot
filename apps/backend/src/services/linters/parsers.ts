@@ -73,9 +73,13 @@ export const parseFlawfinderSarif = (text: string) => parseSarif(text, {
   // Flawfinder levels 0-5 arrive as SARIF levels; level 1 ("note") is mostly advisory.
   severity: (_rule, level) => level === 'error' ? 'HIGH' : level === 'warning' ? 'MEDIUM' : 'LOW',
 });
+/** Psalm uses numeric issue codes as SARIF rule ids; the rule name (TaintedSql...) is the useful label. */
+const psalmName = (ruleId: string, rule: Record<string, unknown> | undefined) => str(rule?.name) ?? ruleId;
 export const parsePsalmSarif = (text: string) => parseSarif(text, {
   kind: 'SECURITY',
-  category: ruleId => /^Tainted|^\d+$/.test(ruleId) ? 'SECURITY' : 'BUG',
+  displayRule: psalmName,
+  category: (ruleId, _level, rule) => psalmName(ruleId, rule).startsWith('Tainted') ? 'SECURITY' : 'BUG',
+  severity: (ruleId, level, rule) => psalmName(ruleId, rule).startsWith('Tainted') ? securityLevel(level) : 'MEDIUM',
 });
 export const parseZizmorSarif = (text: string) => parseSarif(text, { kind: 'SECURITY' });
 export const parseKubeLinterSarif = (text: string) => parseSarif(text, { kind: 'SECURITY' });
@@ -436,6 +440,7 @@ export const parseTflintSarif = (text: string) => parseSarif(text, {
 });
 
 export function parseCfnLint(text: string): RawLinterResult[] {
+  if (!text.trim()) return [];
   return compact(asArray(parseJson(text)).map(item => {
     if (!isObject(item)) return null;
     const rule = isObject(item.Rule) ? item.Rule : undefined;

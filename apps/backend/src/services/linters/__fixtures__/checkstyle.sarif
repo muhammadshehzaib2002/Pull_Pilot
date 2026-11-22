@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "downloadUri": "https://github.com/checkstyle/checkstyle/releases/",
+          "fullName": "Checkstyle",
+          "informationUri": "https://checkstyle.org/",
+          "language": "en",
+          "name": "Checkstyle",
+          "organization": "Checkstyle",
+          "rules": [
+            { "id": "equalshashcode", "shortDescription": { "text": "Definition of ''equals()'' without corresponding definition of ''hashCode()''." } }
+          ],
+          "semanticVersion": "10.21.4",
+          "version": "10.21.4"
+        }
+      },
+      "results": [
+        {
+          "level": "warning",
+          "locations": [ { "physicalLocation": { "artifactLocation": { "uri": "file:/tmp/aipr-lint-T/src/src/main/java/com/acme/Money.java" }, "region": { "startColumn": 5, "startLine": 18 } } } ],
+          "message": { "text": "Definition of 'equals()' without corresponding definition of 'hashCode()'." },
+          "ruleId": "equalshashcode"
+        }
+      ]
+    }
+  ]
+}

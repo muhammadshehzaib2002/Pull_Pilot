@@ -176,6 +176,8 @@ export function mapPath(reported: string, root: string, known: Set<string>): str
   if (normalizedRoot && path.toLowerCase().startsWith(normalizedRoot.toLowerCase() + '/')) path = path.slice(normalizedRoot.length + 1);
   path = path.replace(/^(\.\/)+/, '');
   if (known.has(path)) return path;
+  // Checkov prints scan-root-relative paths with a leading slash ("/infra/s3.tf").
+  if (path.startsWith('/') && known.has(path.slice(1))) return path.slice(1);
   // Some tools print paths relative to a parent of the scan dir (e.g. ".../src/a.py").
   for (const candidate of known) if (path.endsWith('/' + candidate) && path.includes('aipr-lint-')) return candidate;
   return null;

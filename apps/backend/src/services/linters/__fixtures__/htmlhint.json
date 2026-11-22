@@ -1,0 +1,10 @@
+[
+  {
+    "file": "public/index.html",
+    "messages": [
+      { "type": "error", "message": "The value of attribute [ id ] must be unique.", "raw": " id=\"nav\"", "evidence": "    <div id=\"nav\"></div>", "line": 14, "col": 9, "rule": { "id": "id-unique", "description": "The value of id attributes must be unique.", "link": "https://htmlhint.com/docs/user-guide/rules/id-unique" } },
+      { "type": "warning", "message": "An alt attribute must be present on <img> elements.", "raw": "<img src=\"logo.png\">", "evidence": "  <img src=\"logo.png\">", "line": 9, "col": 3, "rule": { "id": "alt-require", "description": "The alt attribute of an <img> element must be present.", "link": "https://htmlhint.com/docs/user-guide/rules/alt-require" } }
+    ],
+    "time": 3
+  }
+]

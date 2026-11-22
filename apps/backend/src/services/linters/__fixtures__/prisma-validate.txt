@@ -1,0 +1,21 @@
+Prisma schema loaded from prisma/schema.prisma
+Error: Prisma schema validation - (validate wasm)
+Error code: P1012
+error: Error validating field `author` in model `Post`: The relation field `author` on model `Post` is missing an opposite relation field on the model `User`. Either run `prisma format` or add it manually.
+  -->  prisma/schema.prisma:24
+   |
+23 |   authorId Int
+24 |   author   User @relation(fields: [authorId], references: [id])
+25 | }
+   |
+error: Environment variable not found: DATABASE_URL.
+  -->  prisma/schema.prisma:7
+   |
+ 6 |   provider = "postgresql"
+ 7 |   url      = env("DATABASE_URL")
+   |
+
+Validation Error Count: 2
+[Context: validate]
+
+Prisma CLI Version : 6.19.3

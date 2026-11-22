@@ -1,0 +1,44 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "zizmor",
+          "version": "1.5.1",
+          "informationUri": "https://docs.zizmor.sh",
+          "rules": [
+            { "id": "zizmor/template-injection", "name": "template-injection", "shortDescription": { "text": "code injection via template expansion" }, "properties": { "tags": ["security"] } },
+            { "id": "zizmor/artipacked", "name": "artipacked", "shortDescription": { "text": "credential persistence through GitHub Actions artifacts" } }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "zizmor/template-injection",
+          "level": "error",
+          "message": { "text": "code injection via template expansion" },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": ".github/workflows/ci.yml" },
+                "region": { "startLine": 21, "startColumn": 9, "endLine": 22, "endColumn": 51, "snippet": { "text": "run: echo \"${{ github.event.pull_request.title }}\"" } }
+              },
+              "logicalLocations": [ { "properties": { "symbolic": { "key": { "Local": { "prefix": ".", "given_path": ".github/workflows/ci.yml" } } } } } ]
+            }
+          ],
+          "properties": { "zizmor/confidence": "High", "zizmor/severity": "High" }
+        },
+        {
+          "ruleId": "zizmor/artipacked",
+          "level": "warning",
+          "message": { "text": "does not set persist-credentials: false" },
+          "locations": [
+            { "physicalLocation": { "artifactLocation": { "uri": ".github/workflows/ci.yml" }, "region": { "startLine": 14, "startColumn": 9 } } }
+          ]
+        }
+      ]
+    }
+  ]
+}

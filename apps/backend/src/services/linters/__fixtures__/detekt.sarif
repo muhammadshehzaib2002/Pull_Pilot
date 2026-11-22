@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "originalUriBaseIds": { "%SRCROOT%": { "uri": "file:///tmp/aipr-lint-T/src/" } },
+      "results": [
+        {
+          "level": "warning",
+          "locations": [ { "physicalLocation": { "artifactLocation": { "uri": "app/src/main/kotlin/Repo.kt", "uriBaseId": "%SRCROOT%" }, "region": { "startColumn": 9, "startLine": 27 } } } ],
+          "message": { "text": "The caught exception is swallowed. The original exception could be lost." },
+          "ruleId": "detekt.exceptions.SwallowedException"
+        },
+        {
+          "level": "warning",
+          "locations": [ { "physicalLocation": { "artifactLocation": { "uri": "app/src/main/kotlin/Repo.kt", "uriBaseId": "%SRCROOT%" }, "region": { "startColumn": 5, "startLine": 40 } } } ],
+          "message": { "text": "Function fetch is nested too deeply." },
+          "ruleId": "detekt.complexity.NestedBlockDepth"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "downloadUri": "https://github.com/detekt/detekt/releases/download/v1.23.8/detekt",
+          "fullName": "detekt",
+          "guid": "022ca8c2-f6a2-4c95-b107-bb72c43263f3",
+          "informationUri": "https://detekt.dev",
+          "language": "en",
+          "name": "detekt",
+          "rules": [
+            { "helpUri": "https://detekt.dev/exceptions.html#swallowedexception", "id": "detekt.exceptions.SwallowedException", "name": "SwallowedException", "shortDescription": { "text": "The caught exception is swallowed. The original exception could be lost." } }
+          ],
+          "semanticVersion": "1.23.8",
+          "version": "1.23.8"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "PMD",
+          "version": "7.11.0",
+          "informationUri": "https://docs.pmd-code.org/latest/",
+          "rules": [
+            { "id": "EmptyCatchBlock", "shortDescription": { "text": "Avoid empty catch blocks" }, "helpUri": "https://docs.pmd-code.org/pmd-doc-7.11.0/pmd_rules_java_errorprone.html#emptycatchblock", "properties": { "ruleset": "Error Prone", "priority": 3, "tags": ["Error Prone"] } },
+            { "id": "CompareObjectsWithEquals", "shortDescription": { "text": "Use equals() to compare object references." }, "properties": { "ruleset": "Error Prone", "priority": 1 } }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "EmptyCatchBlock",
+          "ruleIndex": 0,
+          "message": { "text": "Avoid empty catch blocks" },
+          "level": "warning",
+          "locations": [ { "physicalLocation": { "artifactLocation": { "uri": "file:///tmp/aipr-lint-T/src/src/main/java/com/acme/Billing.java" }, "region": { "startLine": 44, "startColumn": 11, "endLine": 45, "endColumn": 5 } } } ]
+        },
+        {
+          "ruleId": "CompareObjectsWithEquals",
+          "ruleIndex": 1,
+          "message": { "text": "Use equals() to compare object references." },
+          "level": "error",
+          "locations": [ { "physicalLocation": { "artifactLocation": { "uri": "file:///tmp/aipr-lint-T/src/src/main/java/com/acme/Billing.java" }, "region": { "startLine": 30, "startColumn": 13 } } } ]
+        }
+      ],
+      "invocations": [ { "executionSuccessful": true, "toolConfigurationNotifications": [], "toolExecutionNotifications": [] } ]
+    }
+  ]
+}

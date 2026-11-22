@@ -1,0 +1,39 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/stackrox/kube-linter",
+          "name": "kube-linter",
+          "rules": [
+            { "id": "run-as-non-root", "shortDescription": { "text": "Indicates when containers are not set to runAsNonRoot." }, "fullDescription": { "text": "Set runAsUser to a non-zero number and runAsNonRoot to true in your pod or container securityContext." }, "help": { "text": "Check: run-as-non-root" } },
+            { "id": "privileged-container", "shortDescription": { "text": "Indicates when deployments have containers running in privileged mode." } }
+          ],
+          "version": "0.7.2"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "privileged-container",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": { "text": "container \"api\" is privileged (object: <no namespace>/api apps/v1, Kind=Deployment)" },
+          "locations": [
+            { "physicalLocation": { "artifactLocation": { "uri": "k8s/api-deployment.yaml" }, "region": { "startLine": 1 } }, "logicalLocations": [ { "name": "api", "kind": "Object Name" } ] }
+          ]
+        },
+        {
+          "ruleId": "run-as-non-root",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": { "text": "container \"api\" is not set to runAsNonRoot (object: <no namespace>/api apps/v1, Kind=Deployment)" },
+          "locations": [
+            { "physicalLocation": { "artifactLocation": { "uri": "k8s/api-deployment.yaml" }, "region": { "startLine": 1 } } }
+          ]
+        }
+      ]
+    }
+  ]
+}

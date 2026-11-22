@@ -1,0 +1,2 @@
+{"path":"api/user.proto","start_line":3,"start_column":1,"end_line":3,"end_column":13,"type":"PACKAGE_VERSION_SUFFIX","message":"Package name \"api\" should be suffixed with a correctly formed version, such as \"api.v1\"."}
+{"path":"api/user.proto","start_line":11,"start_column":3,"end_line":11,"end_column":20,"type":"FIELD_LOWER_SNAKE_CASE","message":"Field name \"userId\" should be lower_snake_case, such as \"user_id\"."}

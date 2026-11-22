@@ -93,9 +93,11 @@ export function compact(items: Array<RawLinterResult | null>): RawLinterResult[]
 export interface SarifOptions {
   kind: LinterKind;
   /** Category for a result; defaults to SECURITY for security tools and BUG otherwise. */
-  category?: (ruleId: string, level: string) => FindingCategory;
+  category?: (ruleId: string, level: string, rule: Record<string, unknown> | undefined) => FindingCategory;
   /** Severity override, e.g. from rule properties. */
   severity?: (ruleId: string, level: string, rule: Record<string, unknown> | undefined) => FindingSeverity;
+  /** Rule label shown to users, e.g. a rule name instead of a numeric id. */
+  displayRule?: (ruleId: string, rule: Record<string, unknown> | undefined) => string;
 }
 
 /** SARIF 2.1.0: results[].ruleId/level/message.text/locations[0].physicalLocation. */
@@ -130,8 +132,8 @@ export function parseSarif(text: string, options: SarifOptions): RawLinterResult
       if (!uri) continue;
       const shortDescription = isObject(rule?.shortDescription) ? str(rule!.shortDescription.text) : undefined;
       const severity = options.severity?.(ruleId, level, rule) ?? mapLevel(level, options.kind);
-      const category = options.category?.(ruleId, level) ?? (options.kind === 'SECURITY' ? 'SECURITY' : 'BUG');
-      out.push(result(uri, region?.startLine, ruleId, severity, category, message || shortDescription || ruleId));
+      const category = options.category?.(ruleId, level, rule) ?? (options.kind === 'SECURITY' ? 'SECURITY' : 'BUG');
+      out.push(result(uri, region?.startLine, options.displayRule?.(ruleId, rule) ?? ruleId, severity, category, message || shortDescription || ruleId));
     }
   }
   return compact(out);

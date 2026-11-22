@@ -1,0 +1,24 @@
+[
+  {
+    "cell": null,
+    "code": "F821",
+    "end_location": { "column": 17, "row": 8 },
+    "filename": "/tmp/aipr-lint-T/src/app/service.py",
+    "fix": null,
+    "location": { "column": 12, "row": 8 },
+    "message": "Undefined name `totl`",
+    "noqa_row": 8,
+    "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+  },
+  {
+    "cell": null,
+    "code": "B006",
+    "end_location": { "column": 33, "row": 3 },
+    "filename": "/tmp/aipr-lint-T/src/app/service.py",
+    "fix": { "applicability": "unsafe", "edits": [], "message": "Replace with `None`; initialize within function" },
+    "location": { "column": 31, "row": 3 },
+    "message": "Do not use mutable data structures for argument defaults",
+    "noqa_row": 3,
+    "url": "https://docs.astral.sh/ruff/rules/mutable-argument-default"
+  }
+]

@@ -1,0 +1,24 @@
+[
+  {
+    "fileName": "docs/setup.md",
+    "lineNumber": 12,
+    "ruleNames": ["MD022", "blanks-around-headings"],
+    "ruleDescription": "Headings should be surrounded by blank lines",
+    "ruleInformation": "https://github.com/DavidAnson/markdownlint/blob/v0.37.4/doc/md022.md",
+    "errorDetail": "Expected: 1; Actual: 0; Below",
+    "errorContext": "## Install",
+    "errorRange": null,
+    "fixInfo": { "lineNumber": 13, "insertText": "\n" }
+  },
+  {
+    "fileName": "docs/setup.md",
+    "lineNumber": 20,
+    "ruleNames": ["MD040", "fenced-code-language"],
+    "ruleDescription": "Fenced code blocks should have a language specified",
+    "ruleInformation": "https://github.com/DavidAnson/markdownlint/blob/v0.37.4/doc/md040.md",
+    "errorDetail": null,
+    "errorContext": "```",
+    "errorRange": null,
+    "fixInfo": null
+  }
+]

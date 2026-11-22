@@ -1,0 +1,36 @@
+{
+  "metadata": { "rubocop_version": "1.74.0", "ruby_engine": "ruby", "ruby_version": "3.3.6", "ruby_patchlevel": "108", "ruby_platform": "x86_64-linux" },
+  "files": [
+    {
+      "path": "app/controllers/reports_controller.rb",
+      "offenses": [
+        {
+          "severity": "warning",
+          "message": "Security/Eval: The use of `eval` is a serious security risk.",
+          "cop_name": "Security/Eval",
+          "corrected": false,
+          "correctable": false,
+          "location": { "start_line": 11, "start_column": 5, "last_line": 11, "last_column": 8, "length": 4, "line": 11, "column": 5 }
+        },
+        {
+          "severity": "warning",
+          "message": "Lint/UselessAssignment: Useless assignment to variable - `result`.",
+          "cop_name": "Lint/UselessAssignment",
+          "corrected": false,
+          "correctable": true,
+          "location": { "start_line": 18, "start_column": 5, "last_line": 18, "last_column": 10, "length": 6, "line": 18, "column": 5 }
+        },
+        {
+          "severity": "convention",
+          "message": "Style/StringLiterals: Prefer single-quoted strings when you don't need string interpolation or special symbols.",
+          "cop_name": "Style/StringLiterals",
+          "corrected": false,
+          "correctable": true,
+          "location": { "start_line": 3, "start_column": 9, "last_line": 3, "last_column": 15, "length": 7, "line": 3, "column": 9 }
+        }
+      ]
+    },
+    { "path": "app/models/report.rb", "offenses": [] }
+  ],
+  "summary": { "offense_count": 3, "target_file_count": 2, "inspected_file_count": 2 }
+}

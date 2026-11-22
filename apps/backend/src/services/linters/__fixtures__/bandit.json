@@ -1,0 +1,55 @@
+{
+  "errors": [],
+  "generated_at": "2026-11-22T10:00:00Z",
+  "metrics": {
+    "./app/views.py": { "CONFIDENCE.HIGH": 2, "SEVERITY.HIGH": 1, "SEVERITY.MEDIUM": 1, "loc": 48, "nosec": 0, "skipped_tests": 0 },
+    "_totals": { "CONFIDENCE.HIGH": 2, "SEVERITY.HIGH": 1, "loc": 48, "nosec": 0 }
+  },
+  "results": [
+    {
+      "code": "14     cmd = f\"convert {name} out.png\"\n15     subprocess.call(cmd, shell=True)\n",
+      "col_offset": 4,
+      "end_col_offset": 36,
+      "filename": "./app/views.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": { "id": 78, "link": "https://cwe.mitre.org/data/definitions/78.html" },
+      "issue_severity": "HIGH",
+      "issue_text": "subprocess call with shell=True identified, security issue.",
+      "line_number": 15,
+      "line_range": [15],
+      "more_info": "https://bandit.readthedocs.io/en/1.8.3/plugins/b602_subprocess_popen_with_shell_equals_true.html",
+      "test_id": "B602",
+      "test_name": "subprocess_popen_with_shell_equals_true"
+    },
+    {
+      "code": "21     return pickle.loads(blob)\n",
+      "col_offset": 11,
+      "end_col_offset": 29,
+      "filename": "./app/views.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": { "id": 502, "link": "https://cwe.mitre.org/data/definitions/502.html" },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue.",
+      "line_number": 21,
+      "line_range": [21],
+      "more_info": "https://bandit.readthedocs.io/en/1.8.3/blacklists/blacklist_calls.html#b301-pickle",
+      "test_id": "B301",
+      "test_name": "blacklist"
+    },
+    {
+      "code": "30 password = \"\"\n",
+      "col_offset": 0,
+      "end_col_offset": 13,
+      "filename": "./app/views.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": { "id": 259, "link": "https://cwe.mitre.org/data/definitions/259.html" },
+      "issue_severity": "LOW",
+      "issue_text": "Possible hardcoded password: ''",
+      "line_number": 30,
+      "line_range": [30],
+      "more_info": "https://bandit.readthedocs.io/en/1.8.3/plugins/b105_hardcoded_password_string.html",
+      "test_id": "B105",
+      "test_name": "hardcoded_password_string"
+    }
+  ]
+}

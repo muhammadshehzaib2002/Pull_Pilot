@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "KICS",
+          "version": "2.1.5",
+          "fullName": "Keeping Infrastructure as Code Secure",
+          "informationUri": "https://docs.kics.io/",
+          "rules": [
+            {
+              "id": "610e266e-6c12-4bca-9925-1ed0cd29742b",
+              "name": "Privileged Containers Enabled",
+              "shortDescription": { "text": "Privileged Containers Enabled" },
+              "fullDescription": { "text": "Docker compose services must not run with privileged: true" },
+              "defaultConfiguration": { "level": "error" },
+              "properties": { "CWE": "250", "category": "Resource Management" }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "610e266e-6c12-4bca-9925-1ed0cd29742b",
+          "ruleIndex": 0,
+          "kind": "fail",
+          "level": "error",
+          "message": { "text": "Docker compose file has 'privileged' attribute set to true" },
+          "locations": [
+            { "physicalLocation": { "artifactLocation": { "uri": "../../tmp/aipr-lint-T/src/docker-compose.yml" }, "region": { "startLine": 8 } } }
+          ]
+        }
+      ]
+    }
+  ]
+}

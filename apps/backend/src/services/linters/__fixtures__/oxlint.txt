@@ -1,0 +1,2 @@
+::warning file=src/app.js,line=4,endLine=4,col=3,endColumn=12,title=oxlint::eslint(no-debugger): `debugger` statement is not allowed
+::error file=src/util.ts,line=11,endLine=11,col=10,endColumn=18,title=oxlint::eslint(no-self-compare): Both sides of this comparison are the same

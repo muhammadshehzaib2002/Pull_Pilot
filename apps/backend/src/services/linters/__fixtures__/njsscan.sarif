@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "nodejsscan",
+          "fullName": "nodejsscan 0.4.3",
+          "version": "0.4.3",
+          "semanticVersion": "0.4.3",
+          "informationUri": "https://github.com/ajinabraham/njsscan",
+          "rules": [
+            {
+              "id": "node_sqli_injection",
+              "name": "node_sqli_injection",
+              "shortDescription": { "text": "Untrusted input concatinated with raw SQL query can result in SQL Injection." },
+              "defaultConfiguration": { "level": "error" },
+              "properties": { "tags": ["security", "CWE-89"], "precision": "medium" }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "node_sqli_injection",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": { "text": "Untrusted input concatinated with raw SQL query can result in SQL Injection." },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "file:///tmp/aipr-lint-T/src/routes/users.js" },
+                "region": { "startLine": 9, "startColumn": 5, "endLine": 9, "endColumn": 70, "snippet": { "text": "connection.query('SELECT * FROM users WHERE id = ' + req.params.id)" } }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<results version="2">
+    <cppcheck version="2.10"/>
+    <errors>
+        <error id="nullPointerRedundantCheck" severity="warning" msg="Either the condition &apos;!p&apos; is redundant or there is possible null pointer dereference: p." verbose="Either the condition &apos;!p&apos; is redundant or there is possible null pointer dereference: p." cwe="476" file0="native/parse.c">
+            <location file="native/parse.c" line="33" column="5" info="Null pointer dereference"/>
+            <location file="native/parse.c" line="30" column="9" info="Assuming that condition &apos;!p&apos; is not redundant"/>
+        </error>
+        <error id="memleak" severity="error" msg="Memory leak: buf" verbose="Memory leak: buf" cwe="401" file0="native/parse.c">
+            <location file="native/parse.c" line="41" column="1"/>
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;stdio.h&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;stdio.h&gt; not found."/>
+        <error id="passedByValue" severity="performance" msg="Function parameter &apos;cfg&apos; should be passed by const reference." verbose="Parameter &apos;cfg&apos; is passed by value." cwe="398" file0="native/config.cpp">
+            <location file="native/config.cpp" line="12" column="31"/>
+        </error>
+    </errors>
+</results>

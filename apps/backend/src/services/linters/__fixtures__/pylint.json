@@ -1,0 +1,41 @@
+[
+    {
+        "type": "error",
+        "module": "app.service",
+        "obj": "total_price",
+        "line": 8,
+        "column": 11,
+        "endLine": 8,
+        "endColumn": 15,
+        "path": "app/service.py",
+        "symbol": "undefined-variable",
+        "message": "Undefined variable 'totl'",
+        "message-id": "E0602"
+    },
+    {
+        "type": "warning",
+        "module": "app.service",
+        "obj": "total_price",
+        "line": 3,
+        "column": 0,
+        "endLine": 3,
+        "endColumn": 15,
+        "path": "app/service.py",
+        "symbol": "dangerous-default-value",
+        "message": "Dangerous default value [] as argument",
+        "message-id": "W0102"
+    },
+    {
+        "type": "convention",
+        "module": "app.service",
+        "obj": "",
+        "line": 12,
+        "column": 0,
+        "endLine": null,
+        "endColumn": null,
+        "path": "app/service.py",
+        "symbol": "invalid-name",
+        "message": "Constant name \"rate\" doesn't conform to UPPER_CASE naming style",
+        "message-id": "C0103"
+    }
+]

@@ -1,0 +1,52 @@
+{
+  "runs": [
+    {
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "internal/db/query.go" },
+                "region": { "endColumn": 52, "endLine": 18, "snippet": { "text": "rows, err := db.Query(\"SELECT * FROM users WHERE id = \" + id)" }, "sourceLanguage": "go", "startColumn": 15, "startLine": 18 }
+              }
+            }
+          ],
+          "message": { "text": "SQL string concatenation" },
+          "ruleId": "G202",
+          "ruleIndex": 1
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "cmd/server/main.go" },
+                "region": { "endColumn": 40, "endLine": 31, "sourceLanguage": "go", "startColumn": 2, "startLine": 31 }
+              }
+            }
+          ],
+          "message": { "text": "Potential Slowloris Attack because ReadHeaderTimeout is not configured in the http.Server" },
+          "ruleId": "G112",
+          "ruleIndex": 0
+        }
+      ],
+      "taxonomies": [ { "name": "CWE", "version": "4.4" } ],
+      "tool": {
+        "driver": {
+          "guid": "8b518d5f-906d-39f9-894b-d327b1a421c5",
+          "informationUri": "https://github.com/securego/gosec/",
+          "name": "gosec",
+          "rules": [
+            { "id": "G112", "name": "Potential slowloris attack", "defaultConfiguration": { "level": "warning" }, "shortDescription": { "text": "Potential Slowloris Attack" } },
+            { "id": "G202", "name": "SQL query construction using string concatenation", "defaultConfiguration": { "level": "error" }, "shortDescription": { "text": "SQL string concatenation" } }
+          ],
+          "semanticVersion": "2.22.2",
+          "version": "2.22.2"
+        }
+      }
+    }
+  ],
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "version": "2.1.0"
+}

@@ -1,0 +1,3 @@
+{"type":"typo","path":"./README.md","line_num":7,"byte_offset":14,"typo":"recieve","corrections":["receive"]}
+{"type":"typo","path":"./src/billing.ts","line_num":31,"byte_offset":9,"typo":"seperate","corrections":["separate"]}
+{"type":"binary_file","path":"./assets/logo.png"}
