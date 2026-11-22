@@ -1,0 +1,3 @@
+# Pull Pilot bundled KubeLinter config: the default checks.
+checks:
+  addAllBuiltIn: false

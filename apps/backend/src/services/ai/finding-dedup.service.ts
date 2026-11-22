@@ -177,7 +177,7 @@ export function deduplicate(findings: AiSuggestion[]): AiSuggestion[] {
  * about what they saw than a model paraphrase, so SEALED sources (a secret is a
  * fact, not a guess) rank above pattern matches, which rank above the model.
  */
-const SOURCE_RANK = { SECRETS: 5, DEPENDENCIES: 4, SAST: 3, RULES: 2, LLM: 1 } as const;
+const SOURCE_RANK = { SECRETS: 6, DEPENDENCIES: 5, SAST: 4, LINTER: 3, RULES: 2, LLM: 1 } as const;
 
 function strongerSource(a?: string, b?: string): AiSuggestion['source'] {
   const rankA = a ? (SOURCE_RANK[a as keyof typeof SOURCE_RANK] ?? 0) : 0;

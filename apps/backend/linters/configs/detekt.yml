@@ -1,0 +1,16 @@
+# Pull Pilot bundled detekt config (applied on top of the default config).
+build:
+  maxIssues: -1
+config:
+  validation: true
+complexity:
+  active: false
+style:
+  MagicNumber:
+    active: false
+  WildcardImport:
+    active: false
+  MaxLineLength:
+    active: false
+comments:
+  active: false

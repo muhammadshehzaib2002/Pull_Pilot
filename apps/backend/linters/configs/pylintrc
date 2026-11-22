@@ -1,0 +1,20 @@
+# Pull Pilot bundled Pylint config. Passed with --rcfile, which disables
+# discovery of a repository .pylintrc / pyproject.toml (their init-hook and
+# load-plugins options would run code). No plugins are loaded.
+[MAIN]
+load-plugins=
+unsafe-load-any-extension=no
+persistent=no
+jobs=1
+
+[MESSAGES CONTROL]
+# Only the changed files are present, so import resolution and docstring
+# conventions would flood every review.
+disable=import-error,no-name-in-module,missing-module-docstring,missing-class-docstring,
+        missing-function-docstring,too-few-public-methods,line-too-long,
+        wrong-import-order,ungrouped-imports,cyclic-import,duplicate-code,
+        fixme,relative-beyond-top-level
+
+[REPORTS]
+reports=no
+score=no

@@ -1,0 +1,6 @@
+# Pull Pilot bundled Gitleaks config: the upstream default rules, nothing else.
+# Repository .gitleaks.toml / .gitleaksignore files are never copied into the scan.
+title = "pull-pilot"
+
+[extend]
+useDefault = true

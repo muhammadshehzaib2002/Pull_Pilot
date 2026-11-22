@@ -86,7 +86,7 @@ export function bindFindingAnchors(findings: AiSuggestion[], diff: string): AiSu
   return findings.map(finding => {
     const { verifiedAnchor: _old, ...rest } = finding;
     const anchor = byLocation.get(locationKey(finding.filePath, finding.lineNumber));
-    const deterministic = ['SAST', 'SECRETS', 'DEPENDENCIES', 'RULES'].includes(finding.source ?? 'LLM');
+    const deterministic = ['SAST', 'SECRETS', 'DEPENDENCIES', 'RULES', 'LINTER'].includes(finding.source ?? 'LLM');
     return anchor && (deterministic || (ANCHOR.test(finding.verifiedAnchor ?? '') && finding.verifiedAnchor === anchor.id))
       ? { ...rest, verifiedAnchor: anchor.id } : rest;
   });

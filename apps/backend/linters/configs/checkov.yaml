@@ -1,0 +1,7 @@
+# Pull Pilot bundled Checkov config. Passed with --config-file so a repository
+# .checkov.yaml (which can name external Python checks) is never read.
+compact: true
+download-external-modules: false
+quiet: true
+soft-fail: true
+skip-download: true

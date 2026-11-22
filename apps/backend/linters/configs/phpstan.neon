@@ -1,0 +1,13 @@
+# Pull Pilot bundled PHPStan config. No includes, bootstrap files or
+# extensions: a repository phpstan.neon could include PHP bootstrap code.
+parameters:
+    level: 5
+    tmpDir: %env.PHPSTAN_TMP%
+    treatPhpDocTypesAsCertain: false
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        - identifier: class.notFound
+        - identifier: function.notFound
+        - identifier: constant.notFound
+        - identifier: interface.notFound
+        - identifier: trait.notFound

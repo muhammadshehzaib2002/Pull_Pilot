@@ -30,7 +30,7 @@ export type FindingCategory = (typeof FINDING_CATEGORIES)[number];
  * the deterministic engines (repository rules, security probes) always stamp
  * theirs so the risk engine and the UI can explain, not guess, the source.
  */
-export type FindingSource = 'LLM' | 'SAST' | 'SECRETS' | 'DEPENDENCIES' | 'RULES';
+export type FindingSource = 'LLM' | 'SAST' | 'SECRETS' | 'DEPENDENCIES' | 'RULES' | 'LINTER';
 
 export interface FindingEvidence {
   version: 2;
@@ -198,7 +198,7 @@ export function normalizeSuggestions(raw: unknown): AiSuggestion[] {
 /** Only for trusted persisted results; providers still use normalizeSuggestions. */
 export function normalizeStoredSuggestions(raw: unknown): AiSuggestion[] {
   if (!Array.isArray(raw)) return [];
-  const allowed: FindingSource[] = ['LLM', 'RULES', 'SAST', 'SECRETS', 'DEPENDENCIES'];
+  const allowed: FindingSource[] = ['LLM', 'RULES', 'SAST', 'SECRETS', 'DEPENDENCIES', 'LINTER'];
   return raw.flatMap(value => {
     const normalized = normalizeSuggestions([value])[0];
     if (!normalized) return [];

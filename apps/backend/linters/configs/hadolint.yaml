@@ -1,0 +1,4 @@
+# Pull Pilot bundled Hadolint config.
+failure-threshold: none
+no-fail: true
+ignored: []

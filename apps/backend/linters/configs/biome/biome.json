@@ -1,0 +1,15 @@
+{
+  "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
+  "vcs": { "enabled": false },
+  "files": { "ignoreUnknown": true, "maxSize": 300000 },
+  "formatter": { "enabled": false },
+  "organizeImports": { "enabled": false },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "style": { "recommended": false },
+      "complexity": { "recommended": false }
+    }
+  }
+}

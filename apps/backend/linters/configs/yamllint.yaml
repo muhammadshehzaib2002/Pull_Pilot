@@ -1,0 +1,11 @@
+# Pull Pilot bundled yamllint config: syntax and real mistakes, relaxed style.
+extends: default
+rules:
+  document-start: disable
+  line-length: disable
+  comments: disable
+  comments-indentation: disable
+  truthy:
+    check-keys: false
+  indentation:
+    indent-sequences: whatever

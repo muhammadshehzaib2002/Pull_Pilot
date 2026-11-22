@@ -23,7 +23,7 @@ import type { AiSuggestion, FindingSource } from '../ai/finding-taxonomy';
 export const FINGERPRINT_VERSION = 'fp_v2' as const;
 
 /** Sources that are deterministic and have stable rule keys. */
-const DETERMINISTIC_SOURCES = new Set<FindingSource>(['SAST', 'SECRETS', 'DEPENDENCIES', 'RULES']);
+const DETERMINISTIC_SOURCES = new Set<FindingSource>(['SAST', 'SECRETS', 'DEPENDENCIES', 'RULES', 'LINTER']);
 
 /**
  * Normalise a file path to its module scope:

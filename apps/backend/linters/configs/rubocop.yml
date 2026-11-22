@@ -1,0 +1,16 @@
+# Pull Pilot bundled RuboCop config, forced with -c. No `require:` / plugins:
+# a repository .rubocop.yml could load Ruby code and is never read.
+AllCops:
+  NewCops: enable
+  TargetRubyVersion: 3.3
+  SuggestExtensions: false
+  UseCache: false
+
+Style/Documentation:
+  Enabled: false
+Style/FrozenStringLiteralComment:
+  Enabled: false
+Layout/LineLength:
+  Enabled: false
+Metrics:
+  Enabled: false
