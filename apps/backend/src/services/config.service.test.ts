@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { ConfigService, CONFIG_CANDIDATE_PATHS, DEFAULT_AIPR_CONFIG, SEVERITY_LEVELS } from './config.service';
+import { ConfigService, CONFIG_CANDIDATE_PATHS, DEFAULT_AIPR_CONFIG, DEFAULT_LINTERS_CONFIG, SEVERITY_LEVELS, resolveLintersConfig } from './config.service';
 import type { GitHubService } from './github.service';
 
 describe('ConfigService', () => {
@@ -236,5 +236,31 @@ describe('ConfigService security block', () => {
 
     const asScalar = ConfigService.parseConfigYaml('security: "on"');
     expect(asScalar.security).toEqual(DEFAULT_AIPR_CONFIG.security);
+  });
+});
+
+describe('ConfigService linters block', () => {
+  it('leaves linters absent (all tools on) when the block is missing', () => {
+    const config = ConfigService.parseConfigYaml('min_severity: high');
+    expect(config.linters).toBeUndefined();
+    expect(resolveLintersConfig(config)).toEqual({ enabled: true, disabled: [] });
+    expect(resolveLintersConfig(DEFAULT_AIPR_CONFIG)).toEqual(DEFAULT_LINTERS_CONFIG);
+  });
+
+  it('turns every tool off or individual tools off', () => {
+    expect(ConfigService.parseConfigYaml('linters:\n  enabled: false').linters).toEqual({ enabled: false, disabled: [] });
+    expect(ConfigService.parseConfigYaml('linters: false').linters).toEqual({ enabled: false, disabled: [] });
+    expect(ConfigService.parseConfigYaml('linters:\n  disabled: [pylint, " MyPy ", pylint]').linters).toEqual({ enabled: true, disabled: ['pylint', 'mypy'] });
+  });
+
+  it('drops values that are not plausible tool ids instead of trusting them', () => {
+    const config = ConfigService.parseConfigYaml('linters:\n  enabled: "no"\n  disabled: [1, "--rcfile=x", "../bin", "ok-id", {a: 1}]\n  args: ["--evil"]');
+    expect(config.linters).toEqual({ enabled: true, disabled: ['ok-id'] });
+    expect(config.linters).not.toHaveProperty('args');
+  });
+
+  it('ignores a malformed block', () => {
+    expect(ConfigService.parseConfigYaml('linters:\n  - eslint').linters).toBeUndefined();
+    expect(ConfigService.parseConfigYaml('linters: "off"').linters).toBeUndefined();
   });
 });

@@ -60,6 +60,18 @@ export interface SecurityConfig {
   block_on_critical_secret: boolean;
 }
 
+/**
+ * Per-repository linter / SAST tool switches (docs/linters.md). A repository
+ * can turn every tool off or name tools to skip; it can never add tools,
+ * change their arguments or point them at its own config files. Absent means
+ * every installed, applicable tool runs (subject to REVIEW_LINTERS_ENABLED).
+ */
+export interface LintersConfig {
+  enabled: boolean;
+  /** Tool ids from the registry, e.g. ["pylint", "mypy"]. Unknown ids are ignored. */
+  disabled: string[];
+}
+
 export interface AiPrConfig {
   version: number;
   ignore: string[];
@@ -76,6 +88,8 @@ export interface AiPrConfig {
   chat?: ChatConfig;
   /** Set false to stop learning from reactions, replies, resolved threads and later commits on PRs. */
   pr_feedback?: boolean;
+  /** Present only when .aipr.yml has a valid `linters:` block; absent means all tools on. */
+  linters?: LintersConfig;
 }
 
 export interface ChatConfig {
@@ -89,6 +103,33 @@ function parseChatConfig(raw: unknown): ChatConfig | undefined {
     return { enabled: (raw as { enabled: boolean }).enabled };
   }
   return undefined;
+}
+
+/** Defaults applied when a repository has no `linters:` block. */
+export const DEFAULT_LINTERS_CONFIG: LintersConfig = { enabled: true, disabled: [] };
+
+export function resolveLintersConfig(config: Pick<AiPrConfig, 'linters'>): LintersConfig {
+  return config.linters ?? DEFAULT_LINTERS_CONFIG;
+}
+
+/**
+ * Parses the optional `linters:` block. Like `security:`, a mistyped value
+ * falls back to the default instead of breaking the review; ids are
+ * lower-cased and bounded (the registry decides which ones exist).
+ */
+function parseLintersConfig(raw: unknown): LintersConfig | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw === 'boolean') return { enabled: raw, disabled: [] };
+  if (typeof raw !== 'object' || Array.isArray(raw)) {
+    console.warn('⚠️ Ignoring invalid `linters` block in .aipr.yml (expected a mapping).');
+    return undefined;
+  }
+  const input = raw as Record<string, unknown>;
+  const disabled = Array.isArray(input.disabled)
+    ? [...new Set(input.disabled.filter((id): id is string => typeof id === 'string')
+      .map(id => id.trim().toLowerCase()).filter(id => /^[a-z0-9][a-z0-9-]{0,39}$/.test(id)))].slice(0, 100)
+    : [];
+  return { enabled: typeof input.enabled === 'boolean' ? input.enabled : true, disabled };
 }
 
 export const DEFAULT_AIPR_CONFIG: AiPrConfig = {
@@ -242,6 +283,7 @@ export class ConfigService {
       const discovered_rules = typeof parsed.discovered_rules === 'boolean' ? parsed.discovered_rules : undefined;
       const chat = parseChatConfig(parsed.chat);
       const pr_feedback = typeof parsed.pr_feedback === 'boolean' ? parsed.pr_feedback : undefined;
+      const linters = parseLintersConfig(parsed.linters);
 
       return {
         version,
@@ -256,6 +298,7 @@ export class ConfigService {
         ...(discovered_rules !== undefined ? { discovered_rules } : {}),
         ...(chat ? { chat } : {}),
         ...(pr_feedback !== undefined ? { pr_feedback } : {}),
+        ...(linters ? { linters } : {}),
       };
     } catch (err) {
       if (err instanceof ReviewRulesConfigError) throw err;

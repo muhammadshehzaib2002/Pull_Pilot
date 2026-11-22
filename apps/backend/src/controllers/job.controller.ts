@@ -191,6 +191,8 @@ export class JobController {
             ? { possibleFindings: normalizeStoredSuggestions(rawObj.possibleSuggestions) } : {}),
           contextDiscovery: rawObj.contextDiscovery,
           reviewCoverage: rawObj.reviewCoverage,
+          // Which linters / SAST tools ran, were skipped or failed (absent for older reviews).
+          linterCoverage: rawObj.linterCoverage,
           reviewRules: rawObj.reviewRules,
           commentDelivery: deliveryPlan ? commentDeliveryReport(deliveryPlan.deliveries) : undefined,
           behavioral,

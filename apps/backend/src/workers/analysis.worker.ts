@@ -60,6 +60,14 @@ import { applyClassification, classifyConventions, ruleDiscoveryEnabled, type Di
 import { discoverRepositoryRules } from '../services/rule-discovery/github-source';
 import { RepositoryContextCache } from '../services/repository-context-cache.service';
 import { ruleReceipt, type ResolvedRules, type RuleReceipt } from '../services/review-rules/resolver';
+import { resolveLintersConfig } from '../services/config.service';
+import { runLinters, disabledCoverage } from '../services/linters/run-linters';
+import { LINTER_TOOLS } from '../services/linters/registry';
+import { isLinterCandidatePath } from '../services/linters/select';
+import { lintersEnabled, linterBudgetMs, createLinterExecutor } from '../services/linters/settings';
+import { applyLinterSeverityPolicy, foldLinterFindings } from '../services/linters/merge';
+import { linterSummaryLine } from '../services/linters/summary';
+import type { LinterScanOutcome } from '../services/linters/types';
 
 type AnalysisSnapshot = {
   rawSuggestions: AiSuggestion[];
@@ -70,6 +78,8 @@ type AnalysisSnapshot = {
   repoConfig: Awaited<ReturnType<typeof ConfigService.fetchRepoConfig>>;
   ruleEvaluation: ReturnType<typeof RulesService.evaluateRules>;
   securityScan: Awaited<ReturnType<typeof runSecurityProbes>>;
+  /** Absent in plans saved before linters existed: those reviews keep running without them. */
+  linterScan?: LinterScanOutcome;
   context?: Pick<ReviewContext, 'discovery' | 'incomplete' | 'treeTruncated' | 'droppedPaths'>;
   feedbackAdaptation: Awaited<ReturnType<typeof retrieveFeedbackAdaptation>>;
   /** Opt-in PR feedback statistics; absent on plans saved before this existed. */
@@ -88,6 +98,7 @@ type GroupedReviewPlan = Omit<AnalysisSnapshot, 'rawSuggestions' | 'reviewCovera
   possibleFindingsEnabled?: boolean;
   additionalReviewEnabled?: boolean;
   missingCodeCheckEnabled?: boolean;
+  lintersEnabled?: boolean;
   groupPlan: ReviewGroupPlan;
   reviewContext?: ReviewContext;
   promptGuidelines: string[];
@@ -452,6 +463,29 @@ export const analysisWorker = new Worker(
             );
           }
 
+          // 6c'. LINTERS AND SAST TOOLS (docs/linters.md). Only tools whose file
+          //      types appear in the change run, over the changed files read at the
+          //      head commit, in the isolated runner when LINTER_RUNNER_URL is set.
+          //      Results are frozen into the plan below, so a retry never reruns them
+          //      and plans saved before this existed keep their original behaviour.
+          const lintersOn = lintersEnabled();
+          let linterScan: LinterScanOutcome;
+          const lintersConfig = resolveLintersConfig(repoConfig);
+          if (!lintersOn) linterScan = disabledCoverage('OPERATOR');
+          else if (!lintersConfig.enabled) linterScan = disabledCoverage('REPOSITORY');
+          else {
+            const candidates = includedFiles.filter(path => isLinterCandidatePath(LINTER_TOOLS, path));
+            SocketService.emitStatus(userId, jobId, `🧹 Running linters and SAST tools`, 'ANALYZING');
+            const lintFiles = candidates.length
+              ? await guard(fetchChangedFileContents(ghService, owner, repo, headSha, candidates, () => true))
+              : new Map<string, string>();
+            linterScan = await guard(runLinters({ files: lintFiles, diff: filteredDiff, config: lintersConfig,
+              executor: createLinterExecutor(), budgetMs: linterBudgetMs(), signal: abort.signal }));
+            const ranTools = linterScan.coverage.tools.filter(tool => tool.status === 'RAN').length;
+            console.log(`🧹 Linters: ${ranTools}/${linterScan.coverage.tools.length} applicable tool(s) ran, ${linterScan.findings.length} finding(s) on changed lines.`);
+          }
+          await assertNotSuperseded();
+
           // 7. ENGAGE AI ENGINE VIA FACTORY
           console.log(`🧠 Contacting ${vault.provider} for Analysis Strategy...`);
 
@@ -529,7 +563,7 @@ export const analysisWorker = new Worker(
             groupPlan, resolvedRules, reviewRules: Object.values(resolvedRules).map(ruleReceipt),
             ...(discovery ? { discoveredRules: discovery.rules, ruleDiscovery: discovery.receipt } : {}),
             reviewContext: context, promptGuidelines,
-            repoConfig, ruleEvaluation, securityScan, feedbackAdaptation, prFeedback, historicalMemory,
+            repoConfig, ruleEvaluation, securityScan, linterScan, lintersEnabled: lintersOn, feedbackAdaptation, prFeedback, historicalMemory,
             context: context ? { discovery: context.discovery, incomplete: context.incomplete,
               treeTruncated: context.treeTruncated, droppedPaths: context.droppedPaths } : undefined,
             filteredDiff, ignoredFiles, includedFiles, provider: vault.provider,
@@ -619,12 +653,12 @@ export const analysisWorker = new Worker(
               `AI review: ${coverage.completedGroups}/${coverage.totalGroups} groups completed`, 'ANALYZING');
           },
         }));
-        const { groupPlan: _groupPlan, reviewContext: _reviewContext, promptGuidelines: _guidelines, resolvedRules: _resolvedRules, discoveredRules: _discoveredRules, investigationEnabled: _investigationEnabled, findingVerificationEnabled: _findingVerificationEnabled, possibleFindingsEnabled: _possibleFindingsEnabled, additionalReviewEnabled: _additionalReviewEnabled, missingCodeCheckEnabled: _missingCodeCheckEnabled, ...snapshot } = frozenPlan;
+        const { groupPlan: _groupPlan, reviewContext: _reviewContext, promptGuidelines: _guidelines, resolvedRules: _resolvedRules, discoveredRules: _discoveredRules, investigationEnabled: _investigationEnabled, findingVerificationEnabled: _findingVerificationEnabled, possibleFindingsEnabled: _possibleFindingsEnabled, additionalReviewEnabled: _additionalReviewEnabled, missingCodeCheckEnabled: _missingCodeCheckEnabled, lintersEnabled: _lintersEnabled, ...snapshot } = frozenPlan;
         analysis = { ...snapshot, rawSuggestions: grouped.findings, possibleSuggestions: grouped.possible, reviewCoverage: grouped.coverage };
         await guard(saveReviewCheckpoint(jobId, 'REVIEW', analysis));
       }
       const { rawSuggestions, repoConfig, ruleEvaluation, securityScan, context, feedbackAdaptation, prFeedback,
-        historicalMemory, filteredDiff, ignoredFiles, includedFiles, provider, models, dbRules, reviewCoverage, reviewRules, possibleSuggestions = [] } = analysis;
+        historicalMemory, filteredDiff, ignoredFiles, includedFiles, provider, models, dbRules, reviewCoverage, reviewRules, possibleSuggestions = [], linterScan } = analysis;
       const probeTallies = countByProbe(securityScan.findings);
 
       // The provider call is the step most likely to overrun, so this is the
@@ -639,12 +673,17 @@ export const analysisWorker = new Worker(
       // hard control, so each engine's own severity decides — burying either
       // behind a repo-wide threshold would make a DETERMINISTIC control silently
       // optional.
+      //
+      // Linter results follow the same rule for SECURITY-category results; quality
+      // results honour min_severity. A linter result on the same line as another
+      // finding of the same family is folded into it as corroboration.
+      const linterFindings = applyLinterSeverityPolicy(linterScan?.findings ?? [], repoConfig.min_severity);
       const mergedFindings = sortBySeverity(
-        deduplicate(bindFindingAnchors([
+        deduplicate(bindFindingAnchors(foldLinterFindings([
           ...rawSuggestions.filter((s) => DiffFilterService.isSeverityMet(s.priority, repoConfig.min_severity)),
           ...ruleEvaluation.violations,
           ...securityScan.findings,
-        ], filteredDiff)),
+        ], linterFindings), filteredDiff)),
       );
 
       // The risk engine turns the merged list into one number and verdict, and
@@ -736,6 +775,7 @@ export const analysisWorker = new Worker(
             config: repoConfig,
             ruleChecks: ruleEvaluation.checks,
             securityChecks: securityScan.checks,
+            ...(linterScan ? { linterCoverage: linterScan.coverage } : {}),
             risk,
             riskV2,
             contextDiscovery: context?.discovery,
@@ -797,6 +837,8 @@ export const analysisWorker = new Worker(
                   } probe(s) flagged findings`,
                 ]
               : []),
+            ...((line => line ? [line] : [])(linterSummaryLine(linterScan?.coverage,
+              suggestions.filter(f => f.source === 'LINTER' || f.sources?.includes('LINTER')).length))),
             `- **Security Risk**: ${risk.score}/100 — ${risk.verdict}${risk.blockingCount > 0 ? ` (${risk.blockingCount} blocking)` : ''}`,
             `- **PR Risk v2 (advisory)**: ${riskV2.score}/100 — ${riskV2.verdict}; 0 = lower indicated risk, 100 = higher. Evidence confidence: ${riskV2.coverage.confidence}.`,
             ...(testGaps && testGaps.scenarios.length > 0

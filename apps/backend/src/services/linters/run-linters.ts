@@ -83,6 +83,7 @@ export async function runLinters(options: RunLintersOptions): Promise<LinterScan
       } catch {
         results = [{ status: 'SPAWN_ERROR', exitCode: -1, report: '', root: '' }];
       }
+      if (!Array.isArray(results)) results = [];
       row.durationMs = Math.max(0, now() - toolStart);
       const outcome = interpret(selection.tool, results);
       if ('reason' in outcome) { Object.assign(row, outcome); continue; }

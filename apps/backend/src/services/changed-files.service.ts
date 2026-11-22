@@ -23,8 +23,10 @@ export async function fetchChangedFileContents(
   repo: string,
   ref: string,
   paths: string[],
+  /** Which paths are worth fetching; defaults to recognisable source extensions (Semgrep). */
+  accept: (path: string) => boolean = isScannablePath,
 ): Promise<Map<string, string>> {
-  const targets = paths.filter(isScannablePath).slice(0, MAX_SCANNER_FILES);
+  const targets = paths.filter(accept).slice(0, MAX_SCANNER_FILES);
   const contents = new Map<string, string>();
 
   for (let i = 0; i < targets.length; i += FETCH_CONCURRENCY) {

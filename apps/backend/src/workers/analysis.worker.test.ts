@@ -49,6 +49,11 @@ vi.mock('../services/feedback-loop/adaptation.service', async importOriginal => 
 vi.mock('../services/pr-feedback/context', async importOriginal => ({
   ...await importOriginal<typeof import('../services/pr-feedback/context')>(), retrievePrFeedbackContext: vi.fn(async () => null),
 }));
+// Linter tools never really run here: the executor is a test double.
+const { mockLinterExecutor } = vi.hoisted(() => ({ mockLinterExecutor: vi.fn() }));
+vi.mock('../services/linters/settings', async importOriginal => ({
+  ...await importOriginal<typeof import('../services/linters/settings')>(), createLinterExecutor: () => mockLinterExecutor,
+}));
 
 /**
  * The worker module does `new Worker(QUEUE_NAME, handler, opts)` at import time.
@@ -1869,5 +1874,121 @@ describe('analysis worker — worth-a-look findings', () => {
     process.env.REVIEW_POSSIBLE_FINDINGS_ENABLED = 'false';
     try { await runWith([]); } finally { delete process.env.REVIEW_POSSIBLE_FINDINGS_ENABLED; }
     expect(mockAnalyzeCode.mock.calls[0][3]).toMatchObject({ keepPossibleFindings: false });
+  });
+});
+
+describe('analysis worker — linters and SAST tools', () => {
+  const ROOT = '/tmp/aipr-lint-w/src';
+  const diff = 'diff --git a/app.py b/app.py\n--- a/app.py\n+++ b/app.py\n@@ -0,0 +1,3 @@\n+x = totl\n+y = 1\n+z = 2';
+  const ruffReport = JSON.stringify([
+    { code: 'F821', filename: `${ROOT}/app.py`, location: { row: 1 }, message: 'Undefined name `totl`' },
+  ]);
+  const runReview = async (aipr: string | null = null) => {
+    mockRepoFindUnique.mockResolvedValue(fullRepoWithVault);
+    mockFetchDiff.mockResolvedValueOnce(diff);
+    mockAnalyzeCode.mockResolvedValueOnce([]);
+    mockGetFileContent.mockImplementation(async (_o: string, _r: string, path: string) =>
+      path === 'app.py' ? 'x = totl\ny = 1\nz = 2\n' : path === '.aipr.yml' ? aipr : null);
+    return capturedHandler.fn!(makeJobPayload());
+  };
+  const savedPlan = () => {
+    const call = mockCheckpoints.upsert.mock.calls.find(([args]: any) => args.where.analysisJobId_stage.stage === 'REVIEW_PLAN') as any;
+    return JSON.parse(String(call[0].create.encryptedData).slice('checkpoint:'.length)).value;
+  };
+  beforeEach(() => {
+    mockLinterExecutor.mockImplementation(async ({ tool }: any) => tool.id === 'ruff'
+      ? [{ status: 'OK', exitCode: 0, report: ruffReport, root: ROOT }]
+      : [{ status: 'MISSING', exitCode: -1, report: '', root: '' }]);
+  });
+  afterEach(() => { vi.unstubAllEnvs(); });
+
+  it('runs the tools for the changed file types, posts results on changed lines and discloses skipped tools', async () => {
+    await runReview();
+    const toolIds = mockLinterExecutor.mock.calls.map(([request]: any) => request.tool.id).sort();
+    expect(toolIds).toEqual(['bandit', 'detect-secrets', 'gitleaks', 'mypy', 'pylint', 'ruff', 'trufflehog', 'typos']);
+    // Files are read at the reviewed head commit.
+    expect(mockGetFileContent).toHaveBeenCalledWith('octo', 'cat', 'app.py', 'head-sha');
+    const delivery = vi.mocked(prepareReviewDelivery).mock.calls[0][0];
+    const lint = delivery.artifact.suggestions.find((f: any) => f.source === 'LINTER');
+    expect(lint).toMatchObject({ filePath: 'app.py', lineNumber: 1, priority: 'MEDIUM', issue: expect.stringContaining('[Ruff] F821') });
+    expect(lint.verifiedAnchor).toMatch(/^a1_/);
+    expect(delivery.artifact.linterCoverage.tools).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: 'ruff', status: 'RAN', findings: 1 }),
+      expect.objectContaining({ id: 'bandit', status: 'SKIPPED', reason: 'NOT_INSTALLED' }),
+    ]));
+    expect(delivery.summaryBase).toContain('**Linters & SAST tools**: 1 of 8 applicable tools ran (0 security, 1 quality); 1 finding(s) on changed lines; 7 skipped, 0 failed');
+    expect(delivery.summaryBase).toContain('A skipped or failed tool is not a clean result.');
+  });
+
+  it('freezes the setting and the results into the review plan', async () => {
+    await runReview();
+    const plan = savedPlan();
+    expect(plan.lintersEnabled).toBe(true);
+    expect(plan.linterScan.findings).toEqual([expect.objectContaining({ ruleKey: 'linter:ruff:F821' })]);
+  });
+
+  it('keeps a plan saved before linters existed free of linter results, without running any tool', async () => {
+    await runReview();
+    const legacy = savedPlan();
+    delete legacy.linterScan;
+    delete legacy.lintersEnabled;
+    vi.mocked(prepareReviewDelivery).mockClear();
+    mockLinterExecutor.mockClear();
+    mockCheckpoints.findUnique.mockImplementation(async ({ where }: any) => where.analysisJobId_stage.stage === 'REVIEW_PLAN'
+      ? { state: 'READY', encryptedData: `checkpoint:${JSON.stringify({ version: 1, jobId: 'job-1', stage: 'REVIEW_PLAN', value: legacy })}`, iv: 'iv', authTag: 'tag', salt: 'salt' }
+      : null);
+    mockCheckpoints.create.mockResolvedValue({});
+    mockAnalyzeCode.mockResolvedValueOnce([]);
+    await capturedHandler.fn!(makeJobPayload());
+    expect(mockLinterExecutor).not.toHaveBeenCalled();
+    const delivery = vi.mocked(prepareReviewDelivery).mock.calls[0][0];
+    expect(delivery.artifact.suggestions.some((f: any) => f.source === 'LINTER')).toBe(false);
+    expect(delivery.artifact).not.toHaveProperty('linterCoverage');
+    expect(delivery.summaryBase).not.toContain('Linters & SAST tools');
+  });
+
+  it('runs nothing when the operator switches linters off', async () => {
+    vi.stubEnv('REVIEW_LINTERS_ENABLED', 'false');
+    await runReview();
+    expect(mockLinterExecutor).not.toHaveBeenCalled();
+    const delivery = vi.mocked(prepareReviewDelivery).mock.calls[0][0];
+    expect(delivery.artifact.linterCoverage).toMatchObject({ status: 'DISABLED', disabledBy: 'OPERATOR' });
+    expect(delivery.summaryBase).toContain('**Linters & SAST tools**: off (disabled by the operator)');
+    expect(savedPlan().lintersEnabled).toBe(false);
+  });
+
+  it('fails the review on an invalid REVIEW_LINTERS_ENABLED value instead of guessing', async () => {
+    vi.stubEnv('REVIEW_LINTERS_ENABLED', 'yes');
+    await expect(runReview()).rejects.toThrow();
+    expect(mockLinterExecutor).not.toHaveBeenCalled();
+    expect(mockAnalyzeCode).not.toHaveBeenCalled();
+  });
+
+  it('honours .aipr.yml opt-outs read at the base commit', async () => {
+    await runReview('linters:\n  disabled: [ruff, typos]\n');
+    expect(mockLinterExecutor.mock.calls.map(([request]: any) => request.tool.id)).not.toContain('ruff');
+    const delivery = vi.mocked(prepareReviewDelivery).mock.calls[0][0];
+    expect(delivery.artifact.linterCoverage.tools).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'ruff', status: 'SKIPPED', reason: 'DISABLED_BY_CONFIG' })]));
+    expect(delivery.artifact.suggestions.some((f: any) => f.source === 'LINTER')).toBe(false);
+    vi.mocked(prepareReviewDelivery).mockClear();
+    mockLinterExecutor.mockClear();
+  });
+
+  it('turns every tool off from .aipr.yml', async () => {
+    await runReview('linters:\n  enabled: false\n');
+    expect(mockLinterExecutor).not.toHaveBeenCalled();
+    expect(vi.mocked(prepareReviewDelivery).mock.calls[0][0].artifact.linterCoverage).toMatchObject({ status: 'DISABLED', disabledBy: 'REPOSITORY' });
+  });
+
+  it('folds a linter result into an AI finding on the same line instead of posting it twice', async () => {
+    mockRepoFindUnique.mockResolvedValue(fullRepoWithVault);
+    mockFetchDiff.mockResolvedValueOnce(diff);
+    mockAnalyzeCode.mockResolvedValueOnce([{ filePath: 'app.py', lineNumber: 1, agentType: 'BUG', issue: 'totl is a typo for total and raises NameError.', suggestion: 'Use total.', priority: 'HIGH' }]);
+    mockGetFileContent.mockImplementation(async (_o: string, _r: string, path: string) => path === 'app.py' ? 'x = totl\ny = 1\nz = 2\n' : null);
+    await capturedHandler.fn!(makeJobPayload());
+    const suggestions = vi.mocked(prepareReviewDelivery).mock.calls[0][0].artifact.suggestions;
+    const atLine = suggestions.filter((f: any) => f.filePath === 'app.py' && f.lineNumber === 1);
+    expect(atLine).toHaveLength(1);
+    expect(atLine[0]).toMatchObject({ issue: expect.stringContaining('NameError'), sources: expect.arrayContaining(['LINTER']), ruleKeys: expect.arrayContaining(['linter:ruff:F821']) });
   });
 });
