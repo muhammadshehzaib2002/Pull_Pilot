@@ -14,9 +14,8 @@ interface NavbarProps {
 
 const LINKS = [
   { href: '/#review-tools', label: 'What it does' },
-  { href: '/#why-pullpilot', label: 'Features' },
   { href: '/#demo', label: 'Example' },
-  { href: '/#use-cases', label: 'Setup' },
+  { href: '/#use-cases', label: 'Get started' },
   { href: '/local-review', label: 'Local review' },
   { href: '/#faq', label: 'FAQ' },
 ];

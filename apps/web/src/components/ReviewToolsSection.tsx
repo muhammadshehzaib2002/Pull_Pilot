@@ -39,8 +39,7 @@ function Chat() {
         <div className={styles.chatMessage}>
           <span className={`${styles.chatAvatar} ${styles.chatAvatarBot}`} aria-hidden="true">PP</span>
           <p className={`${styles.chatBubble} ${styles.chatBubbleBot}`}>
-            I read <code>src/routes/admin.ts</code>. The role check on line 31 only runs for GET requests, and this handler also
-            accepts POST, so writes skip it. The finding stands.
+            I read <code>src/routes/admin.ts</code>. The role check only runs for GET, so POST skips it. The finding stands.
           </p>
         </div>
       </div>
@@ -86,54 +85,28 @@ function Feedback() {
   );
 }
 
+/** The best-known names; the rest are counted. */
+const FEATURED_SECURITY = ['Gitleaks', 'TruffleHog', 'Bandit', 'Gosec', 'Checkov', 'Trivy (config)'] as const;
+const FEATURED_QUALITY = ['ESLint', 'Ruff', 'ShellCheck', 'Hadolint', 'RuboCop', 'PHPStan'] as const;
+
 function Linters() {
+  const more = LINTER_COUNT - FEATURED_SECURITY.length - FEATURED_QUALITY.length;
   return (
     <div className={styles.toolDemo}>
-      <p className={styles.chipHeading}>Security · {SECURITY_LINTERS.length}</p>
-      <ul className={styles.chips} aria-label="Security tools">
-        {SECURITY_LINTERS.map((name, i) => <li key={name} className={styles.chipSecurity} style={{ '--i': i } as CSSProperties}>{name}</li>)}
-      </ul>
-      <p className={styles.chipHeading}>Code quality · {QUALITY_LINTERS.length}</p>
-      <ul className={styles.chips} aria-label="Code quality tools">
-        {QUALITY_LINTERS.map((name, i) => <li key={name} className={styles.chip} style={{ '--i': SECURITY_LINTERS.length + i } as CSSProperties}>{name}</li>)}
+      <ul className={styles.chips} aria-label={`${SECURITY_LINTERS.length} security and ${QUALITY_LINTERS.length} code quality tools, including`}>
+        {FEATURED_SECURITY.map((name, i) => <li key={name} className={styles.chipSecurity} style={{ '--i': i } as CSSProperties}>{name}</li>)}
+        {FEATURED_QUALITY.map((name, i) => <li key={name} className={styles.chip} style={{ '--i': FEATURED_SECURITY.length + i } as CSSProperties}>{name}</li>)}
+        <li className={styles.chipMore} style={{ '--i': FEATURED_SECURITY.length + FEATURED_QUALITY.length } as CSSProperties}>+{more} more</li>
       </ul>
     </div>
   );
 }
 
 const TOOLS = [
-  {
-    id: 'reads-code',
-    title: 'Reads your code, not just the diff',
-    benefit: 'Fewer guesses about code it could not see.',
-    text: `Before it decides, ${BRAND_NAME} finds, searches and reads the files a change depends on: callers, base classes, configuration. It reads at the exact commit under review, read-only and within fixed limits, and each review says when it could not read everything.`,
-    off: 'context:\n  enabled: false',
-    demo: <FileReading />,
-  },
-  {
-    id: 'chat',
-    title: `Ask ${BRAND_NAME} in the pull request`,
-    benefit: 'Get an answer where the discussion already is.',
-    text: `Mention @pullpilot in a pull request comment, or reply with a question under one of its findings. It can explain a finding, re-check it against more of your code, answer a question about the change, or record that a finding was wrong. It answers the PR author and people with write access, within daily limits.`,
-    off: 'chat: false',
-    demo: <Chat />,
-  },
-  {
-    id: 'learns',
-    title: 'Learns what your team finds useful',
-    benefit: 'See which rules help and which are noise.',
-    text: `${BRAND_NAME} notes 👍 and 👎 on its comments, resolved threads, replies like “fixed” or “not a bug”, and whether a later commit changed the flagged lines. Your History page shows this for each rule and suggests switching off noisy ones; nothing is switched off without you. Negative feedback never hides a security finding.`,
-    off: 'pr_feedback: false',
-    demo: <Feedback />,
-  },
-  {
-    id: 'linters',
-    title: `${LINTER_COUNT} linters and security scanners`,
-    benefit: 'Proven tools alongside the AI review.',
-    text: `${BRAND_NAME} runs the tools that match the files you changed and reports what they find on changed lines. They run in an isolated container with no network access, and your repository’s own tool configs are never executed. A tool that could not run is reported as skipped, never as a clean pass.`,
-    off: 'linters:\n  disabled: ["pylint", "typos"]',
-    demo: <Linters />,
-  },
+  { id: 'reads-code', title: 'Reads your code, not just the diff', text: 'Searches and reads the files a change depends on before it decides.', demo: <FileReading /> },
+  { id: 'chat', title: 'Answers questions in the pull request', text: 'Mention @pullpilot to explain a finding, re-check it, or mark it wrong.', demo: <Chat /> },
+  { id: 'learns', title: 'Learns what your team finds useful', text: 'Your 👍, 👎 and fixes show which rules help. Security findings are never hidden.', demo: <Feedback /> },
+  { id: 'linters', title: `${LINTER_COUNT} linters and security scanners`, text: 'Runs the tools that match your files, isolated and offline, next to the AI review.', demo: <Linters /> },
 ];
 
 export function ReviewToolsSection() {
@@ -141,10 +114,8 @@ export function ReviewToolsSection() {
     <section id="review-tools" className={styles.section}>
       <div className={styles.sectionInner}>
         <div className={styles.sectionHead}>
-          <h2 className={styles.title}>What {BRAND_NAME} does on every pull request</h2>
-          <p className={styles.subtitle}>
-            Once the GitHub App is installed, these run on each pull request. All four are on by default, and each can be switched off for a repository in <code>.aipr.yml</code>.
-          </p>
+          <h2 className={styles.title}>What {BRAND_NAME} does</h2>
+          <p className={styles.subtitle}>On every pull request. Switch any of it off in <code>.aipr.yml</code>.</p>
         </div>
         <div className={styles.toolGrid}>
           {TOOLS.map((tool, index) => (
@@ -153,15 +124,10 @@ export function ReviewToolsSection() {
                 <span className={styles.stepNum}>{String(index + 1).padStart(2, '0')}</span>
                 <div>
                   <h3 className={styles.toolTitle}>{tool.title}</h3>
-                  <p className={styles.toolBenefit}>{tool.benefit}</p>
+                  <p className={styles.cardText}>{tool.text}</p>
                 </div>
               </div>
-              <p className={styles.cardText}>{tool.text}</p>
               {tool.demo}
-              <div className={styles.toolOff}>
-                <p className={styles.codeLabel}>Turn off in .aipr.yml</p>
-                <pre className={styles.codeBlock}>{tool.off}</pre>
-              </div>
             </article>
           ))}
         </div>

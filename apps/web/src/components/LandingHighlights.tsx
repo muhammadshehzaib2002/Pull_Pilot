@@ -6,8 +6,7 @@ import styles from './landing.module.css';
 const STATS = [
   { value: String(AI_PROVIDERS.length), label: 'AI providers', caption: 'Cloud APIs or local Ollama' },
   { value: String(LINTER_COUNT), label: 'Linters & scanners', caption: 'Run on the files you change' },
-  { value: 'AES-256', label: 'Key encryption', caption: 'GCM, encrypted at rest' },
-  { value: '.aipr.yml', label: 'Repository rules', caption: 'Guidelines and ignored files' },
+  { value: 'AES-256', label: 'Key encryption', caption: 'Encrypted at rest' },
   { value: 'AGPL', label: 'Open source', caption: 'Inspect it or self-host' },
 ];
 
