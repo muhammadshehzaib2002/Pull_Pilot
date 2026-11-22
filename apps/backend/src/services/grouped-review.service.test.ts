@@ -101,6 +101,32 @@ describe('grouped paid reviews', () => {
     expect(request.provider.analyzeCode).toHaveBeenCalledTimes(3);
     expect(factory).toHaveBeenCalledTimes(3);
   });
+  it('reviews a group in one pass when only tool mode is too large, but never after a paid tool request', async () => {
+    const request = input();
+    const factory = vi.fn(() => ({ execute: vi.fn(), checkpoint: async <T>(_key: string, run: () => Promise<T>) => run(), beforeTurn: vi.fn() }));
+    const finding = { filePath: 'a/pay.ts', lineNumber: 1, agentType: 'BUG', priority: 'HIGH', issue: 'x', suggestion: 'y' };
+    request.provider.analyzeCode.mockImplementation(async (...args: unknown[]) => {
+      if ((args[3] as AnalyzeOptions).investigation) throw new AiRequestError('ai-prompt-too-large', 'Claude');
+      return [finding];
+    });
+    const result = await runGroupedReview({ ...request, investigationForGroup: factory });
+    expect(request.provider.analyzeCode).toHaveBeenCalledTimes(6);
+    expect(result.findings).toHaveLength(3);
+    expect(result.coverage.files.every(file => file.status === 'REVIEWED')).toBe(true);
+    expect(result.coverage.investigations).toEqual(expect.arrayContaining([expect.objectContaining({ status: 'PARTIAL', requests: 0, reasons: ['PROMPT_LIMIT'] })]));
+    expect(result.coverage.investigations).toHaveLength(3);
+    // Once a tool-mode request was made, a size failure is a failure, not a second paid review.
+    const paid = input();
+    paid.provider.analyzeCode.mockImplementation(async (...args: unknown[]) => {
+      const options = args[3] as AnalyzeOptions;
+      if (!options.investigation) throw new Error('must not fall back');
+      options.investigation.onComplete?.({ version: 1, status: 'PARTIAL', requests: 1, toolCalls: 1, reasons: ['INTERRUPTED'] });
+      throw new AiRequestError('ai-prompt-too-large', 'Claude');
+    });
+    rows.clear();
+    await expect(runGroupedReview({ ...paid, investigationForGroup: factory })).rejects.toMatchObject({ reason: 'ai-prompt-too-large' });
+    expect(paid.provider.analyzeCode.mock.calls.every(call => Boolean((call[3] as AnalyzeOptions).investigation))).toBe(true);
+  });
   it('dispatches frozen scoped rules and guidance, reusing paid answers on replay', async () => {
     const request = input();
     const config = { ...DEFAULT_AIPR_CONFIG, review_rules: { version: 1 as const, builtin_packs: true,

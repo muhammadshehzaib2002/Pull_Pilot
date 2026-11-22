@@ -106,8 +106,20 @@ export async function runGroupedReview(input: GroupedReviewInput): Promise<{ fin
             coverage.investigations = [...(coverage.investigations ?? []).filter(item => item.groupId !== group.id), { ...value, groupId: group.id }];
             investigation.onComplete?.(value);
           } } } : {}) };
-        const findings = await input.provider.analyzeCode(group.diff, resolved?.ownerRules ?? input.rules,
-          contextForReviewGroup(input.context, group), options);
+        let findings: AiSuggestion[];
+        try {
+          findings = await input.provider.analyzeCode(group.diff, resolved?.ownerRules ?? input.rules,
+            contextForReviewGroup(input.context, group), options);
+        } catch (error) {
+          // Tool mode keeps room for the tool conversation. A group that fits only without it is reviewed in one
+          // pass, and only when no tool-mode request was sent, so nothing already paid for is repeated.
+          if (!investigation || !(error instanceof AiRequestError) || error.reason !== 'ai-prompt-too-large' || (report?.requests ?? 0) > 0) throw error;
+          const { investigation: _tools, ...singlePass } = options;
+          findings = await input.provider.analyzeCode(group.diff, resolved?.ownerRules ?? input.rules,
+            contextForReviewGroup(input.context, group), singlePass);
+          report = { version: 1, status: 'PARTIAL', requests: 0, toolCalls: 0, reasons: ['PROMPT_LIMIT'] };
+          coverage.investigations = [...(coverage.investigations ?? []).filter(item => item.groupId !== group.id), { ...report, groupId: group.id }];
+        }
         if (investigation && !report) throw new AiRequestError('ai-investigation-incomplete');
         return investigation || verification || additionalReview || possible.length ? { findings, ...(possible.length ? { possible } : {}), ...(report ? { investigation: report } : {}),
           ...(verification ? { verification } : {}), ...(additionalReview ? { additionalReview } : {}) } : findings;

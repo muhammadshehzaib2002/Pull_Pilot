@@ -91,7 +91,10 @@ the JS/TS import graph (including Python, Java, Go, Prisma and schema files).
   continuation is not evidence of exhaustive source coverage.
 - Existing provider prompt-byte limits include the tool schemas and conversation.
   Initial context selection reserves 32 KiB for schemas and later messages.
-  Mandatory diff/rules are never truncated to make the investigation fit.
+  Mandatory diff/rules are never truncated to make the investigation fit. A group that fits only without
+  that reserve is reviewed in one pass instead, recorded as `PROMPT_LIMIT` (partial investigation, no
+  requests), but only if no tool-mode request was sent; after a paid tool request a size failure stays a
+  failure, so nothing is paid for twice.
 - Existing 8,192 output-token cap applies to every request; this first rollout
   bounds cost by requests and prompt/output ceilings, not an exact dollar budget.
 

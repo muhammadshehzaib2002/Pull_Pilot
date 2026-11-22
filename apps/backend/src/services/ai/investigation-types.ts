@@ -13,7 +13,9 @@ export const investigationEnabled = (provider: string, env = process.env) => {
 };
 
 export type InvestigationReason = 'TURN_LIMIT' | 'TOOL_LIMIT' | 'SOURCE_LIMIT' | 'OUTPUT_LIMIT' |
-  'TREE_PARTIAL' | 'TOOL_UNAVAILABLE' | 'SEARCH_PARTIAL' | 'INTERRUPTED' | 'TIME_LIMIT';
+  'TREE_PARTIAL' | 'TOOL_UNAVAILABLE' | 'SEARCH_PARTIAL' | 'INTERRUPTED' | 'TIME_LIMIT' |
+  /** Too large to leave room for tools; the group was reviewed in one pass without file reading. */
+  'PROMPT_LIMIT';
 export interface InvestigationReport {
   version: 1;
   status: 'COMPLETE' | 'PARTIAL';
