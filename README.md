@@ -24,7 +24,7 @@ Pull Pilot**. In Windows PowerShell, use `npm.cmd` and `pullpilot.cmd` if script
 execution is blocked.
 
 Agent installation requires CLI **1.2.0+** (`pullpilot --version`).
-**1.2.0 is available from npm** with `agents install` and `delegate review`.
+**1.3.0 is available from npm**, with `agents install`, `delegate review`, file reading by default and local linters.
 The [local setup guide](https://reviewer.shehzaib.com/local-review) also offers
 the checked archive, a pinned source build and a manual prompt fallback for older CLIs.
 Delegated review uses your agent's model with no separate Pull Pilot provider API
