@@ -69,7 +69,7 @@ export default function LocalReviewPage() {
               <h2 id="install-cli">1. Install the local CLI</h2>
               <p>With Git and Node.js 20.19+ on the Node 20 line, or Node.js 22.12+ installed, copy the command below and paste it into your terminal.</p>
             </div>
-            {!CLI_NPM_RELEASE.agentSkillsAvailable && <p><strong>The best agent experience currently requires the CLI {CLI_ARCHIVE_RELEASE.version} archive or a source build.</strong> npm currently provides {CLI_NPM_RELEASE.version}, which does not include <code>agents install</code> or <code>delegate review</code>. Use the <a href="#install-archive" className={styles.inlineLink}>1.2.0 archive</a> or <a href="#build-from-source" className={styles.inlineLink}>build from source</a> for the steps below.</p>}
+            {!CLI_NPM_RELEASE.agentSkillsAvailable && <p><strong>The best agent experience currently requires the CLI {CLI_ARCHIVE_RELEASE.version} archive or a source build.</strong> npm currently provides {CLI_NPM_RELEASE.version}, which does not include <code>agents install</code> or <code>delegate review</code>. Use the <a href="#install-archive" className={styles.inlineLink}>{CLI_ARCHIVE_RELEASE.version} archive</a> or <a href="#build-from-source" className={styles.inlineLink}>build from source</a> for the steps below.</p>}
             <details open={CLI_NPM_RELEASE.agentSkillsAvailable}>
               <summary>Install npm release {CLI_NPM_RELEASE.version}</summary>
               <CopyCodeBlock label="Install Pull Pilot" text={CLI_NPM_RELEASE.installCommand} />
@@ -78,7 +78,7 @@ export default function LocalReviewPage() {
             <p>Agent skills require CLI {LOCAL_REVIEW.minimumAgentVersion} or newer. Check with <code>pullpilot --version</code>. The <a href="#manual-review" className={styles.inlineLink}>manual prompt fallback</a> is available for older CLIs.</p>
             <p>Use <code>npm.cmd</code> and <code>pullpilot.cmd</code> in PowerShell to avoid blocked <code>.ps1</code> scripts. Local reviews run without PostgreSQL, Redis, or a running Pull Pilot backend.</p>
             <div id="install-archive">
-              <h3>{CLI_NPM_RELEASE.agentSkillsAvailable ? 'Or install the release archive' : 'Recommended now: install the 1.2.0 archive'}</h3>
+              <h3>{CLI_NPM_RELEASE.agentSkillsAvailable ? 'Or install the release archive' : `Recommended now: install the ${CLI_ARCHIVE_RELEASE.version} archive`}</h3>
               <p>Download the archive and its checksum, then run the installation command from your download folder. This includes agent skills and the engine; no source checkout or build is needed.</p>
               <div className={styles.heroButtons}>
                 <a href={CLI_ARCHIVE_RELEASE.archiveUrl} download className={styles.btnPrimary}>Download CLI {CLI_ARCHIVE_RELEASE.version} archive</a>

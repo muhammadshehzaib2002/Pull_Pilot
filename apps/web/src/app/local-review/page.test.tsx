@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import LocalReviewPage from './page';
-import { CLI_NPM_RELEASE } from '../../config/cli-release';
+import { CLI_ARCHIVE_RELEASE, CLI_NPM_RELEASE } from '../../config/cli-release';
 
 describe('local review installation', () => {
   it('copies registry commands and offers the compatible archive and source build', async () => {
@@ -14,9 +14,9 @@ describe('local review installation', () => {
     expect(await navigator.clipboard.readText()).toBe('npm install -g pullpilot');
     await user.click(within(section).getByRole('button', { name: 'Copy Windows PowerShell installation commands' }));
     expect(await navigator.clipboard.readText()).toBe('npm.cmd install -g pullpilot\npullpilot.cmd --version');
-    expect(within(section).getByRole('link', { name: 'Download CLI 1.2.0 archive' })).toHaveAttribute('href', '/downloads/pullpilot/pullpilot-1.2.0.tgz');
+    expect(within(section).getByRole('link', { name: `Download CLI ${CLI_ARCHIVE_RELEASE.version} archive` })).toHaveAttribute('href', CLI_ARCHIVE_RELEASE.archiveUrl);
     await user.click(within(section).getByRole('button', { name: 'Copy Install downloaded archive' }));
-    expect(await navigator.clipboard.readText()).toBe('npm install -g ./pullpilot-1.2.0.tgz\npullpilot --version');
+    expect(await navigator.clipboard.readText()).toBe(`${CLI_ARCHIVE_RELEASE.installCommand}\npullpilot --version`);
     expect(container.querySelector('#build-from-source')).toBeInTheDocument();
     if (!CLI_NPM_RELEASE.agentSkillsAvailable) expect(section.textContent).toContain('npm currently provides');
     expect(screen.queryByRole('link', { name: /Back to Pull Pilot/ })).not.toBeInTheDocument();
