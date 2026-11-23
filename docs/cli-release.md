@@ -28,7 +28,17 @@ The website leads with `npm install -g pullpilot`, agent skills installation and
 a short review request. The checked archive and pinned source build remain
 available as alternative installation methods.
 
-The current **published 1.2.0 release** adds `agents install`,
+**1.3.0 (prepared 2026-11-24, not yet on npm).** `pullpilot review` reads related files by default
+(`--no-investigate` turns it off), runs the linters and scanners installed on the machine on changed files
+(`--no-linters` turns them off), and carries the newer review engine (security labels from the second
+check, disputed security findings kept as "worth a look", removed security checks reviewed). Checked on
+Windows: CLI build, 120 CLI tests, 5 release-publisher tests, the external-install package test and
+`npm publish --dry-run` all passed. `pullpilot-1.3.0.tgz` has 194 files, 394,461 bytes, SHA-256
+`9e4a0bb3f2dc788b796a7c313fc0e4e789686d1d04fb3c2ccb7aa974f91c5c47`. To publish, follow the steps below
+with `1.3.0` in place of `1.2.0`; after npm serves it, update `CLI_NPM_RELEASE` and the archive entry in
+`apps/web/src/config/cli-release.ts` and the root README, then redeploy the web app.
+
+The **published 1.2.0 release** adds `agents install`,
 `delegate review`, packaged agent skills, all-provider investigation,
 `review --investigate`, keyless agent `context` commands and selectable OpenAI
 Responses/Codex API models. It was published on 2026-10-30 and verified as npm's
@@ -143,7 +153,7 @@ repository context discovery or dashboard rules from this packaging change.
 ## npm publication process
 
 The package is named `pullpilot`, and the executable is `pullpilot`.
-The public registry currently serves 1.2.0. Publishing requires an npm account
+The public registry currently serves 1.2.0 (1.3.0 is prepared). Publishing requires an npm account
 with write access to this package and a valid publishing login.
 
 ### Publish a checked archive (PowerShell)

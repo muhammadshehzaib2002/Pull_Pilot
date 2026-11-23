@@ -12,12 +12,23 @@ npm install -g pullpilot
 pullpilot agents install all
 ```
 
+## What's new in 1.3.0
+
+- `pullpilot review` now reads related files while reviewing, by default. `--no-investigate` gives the
+  single-pass review (use it with models that have no tool support).
+- Linters and security scanners that are installed on your machine (for example Gitleaks, Bandit,
+  ShellCheck, Ruff) run on the changed files. Missing tools are listed as not installed. `--no-linters`
+  turns them off.
+- Review engine updates: the second check can label a finding as security (including denial of service
+  from outside input), a disputed security finding is kept as "worth a look" instead of dropped, and
+  removed security checks are reviewed.
+
 Run the agent setup from your Git project's root, then open the project in your
 coding agent and start a new session. You can replace `all` with `claude`, `codex`,
 `copilot`, `gemini`, `windsurf`, `cursor` or `cline`.
 
 Agent skills require CLI **1.2.0+** (check `pullpilot --version`). If you have an
-older version, upgrade or install the 1.2.0 archive described below. The
+older version, upgrade with `npm install -g pullpilot` or install the archive below. The
 [local setup guide](https://reviewer.shehzaib.com/local-review) lists the current
 npm release, archive options and a manual prompt fallback.
 
@@ -31,10 +42,10 @@ Download the `.tgz` archive and `SHA256SUMS` from the
 [local setup guide](https://reviewer.shehzaib.com/local-review#install-archive),
 then install the exact downloaded filename. Older archives are also available in
 [GitLab CLI releases](https://gitlab.com/muhammadshehzaib/pull_pilot/-/releases).
-For CLI 1.2.0:
+For CLI 1.3.0:
 
 ```sh
-npm install -g ./pullpilot-1.2.0.tgz
+npm install -g ./pullpilot-1.3.0.tgz
 pullpilot --version
 ```
 
@@ -67,7 +78,7 @@ for the Claude Code and Codex plugins.
 
 ## Review with a configured provider
 
-CLI 1.2.0 includes these investigation and context commands:
+CLI 1.2.0 and newer include these investigation and context commands:
 
 ```sh
 pullpilot config set provider CLAUDE
