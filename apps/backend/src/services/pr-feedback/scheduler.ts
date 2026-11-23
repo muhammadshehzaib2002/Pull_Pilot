@@ -159,7 +159,8 @@ export async function runDuePrFeedbackSyncs(source: SourceFactory, run: SyncRunn
         await settle({ delete: true, lastResult: outcome.status === 'synced' ? 'synced' : outcome.reason, synced: true });
       }
     } catch (error) {
-      const retryAt = githubRateLimitRetryAt(error);
+      // The scheduler's own clock, so retries line up with every other time it records.
+      const retryAt = githubRateLimitRetryAt(error, now().getTime());
       if (retryAt !== undefined) {
         await settle({ dueAt: new Date(retryAt), lastResult: 'github-rate-limited' });
       } else if (row.attempts + 1 >= SCHEDULE.maxAttempts) {
