@@ -28,7 +28,14 @@ The website leads with `npm install -g pullpilot`, agent skills installation and
 a short review request. The checked archive and pinned source build remain
 available as alternative installation methods.
 
-**1.3.0 (prepared 2026-11-24, not yet on npm).** `pullpilot review` reads related files by default
+**1.3.0 is the current npm release (published 2026-11-23 20:27 UTC).** npm served it a few minutes after
+`+ pullpilot@1.3.0`; its SHA-512 and SHA-1 match the checked archive below, a fresh install from npm with
+an empty cache printed `1.3.0` and the new options, and the website archive at
+`/downloads/pullpilot/pullpilot-1.3.0.tgz` (with a `SHA256SUMS` line, 1.2.0 kept) matches the same
+SHA-256. The GitLab release job for tag `cli-v1.3.0` did not run: the account's CI minutes were used up
+(`ci_quota_exceeded`).
+
+**1.3.0 (prepared 2026-11-24).** `pullpilot review` reads related files by default
 (`--no-investigate` turns it off), runs the linters and scanners installed on the machine on changed files
 (`--no-linters` turns them off), and carries the newer review engine (security labels from the second
 check, disputed security findings kept as "worth a look", removed security checks reviewed). Checked on
@@ -153,7 +160,7 @@ repository context discovery or dashboard rules from this packaging change.
 ## npm publication process
 
 The package is named `pullpilot`, and the executable is `pullpilot`.
-The public registry currently serves 1.2.0 (1.3.0 is prepared). Publishing requires an npm account
+The public registry currently serves 1.3.0. Publishing requires an npm account
 with write access to this package and a valid publishing login.
 
 ### Publish a checked archive (PowerShell)
