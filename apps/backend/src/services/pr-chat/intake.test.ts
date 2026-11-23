@@ -21,13 +21,13 @@ const repo = { id: 'repo-1', userId: 'owner-1', fullName: 'acme/api', installati
 function issueComment(overrides: Record<string, any> = {}, comment: Record<string, any> = {}) {
   return { action: 'created', installation: { id: 77 }, repository: { id: 555, full_name: 'acme/api' },
     issue: { number: 9, pull_request: { url: 'x' } }, sender: { type: 'User' },
-    comment: { id: 1001, body: '@pullpilot what does this PR change?', user: { id: 42, login: 'alice', type: 'User' }, ...comment },
+    comment: { id: 1001, body: '@pullpilot what does this PR change?', user: { id: 42, login: 'alice', type: 'User' }, author_association: 'COLLABORATOR', ...comment },
     ...overrides };
 }
 function reviewComment(comment: Record<string, any> = {}) {
   return { action: 'created', installation: { id: 77 }, repository: { id: 555, full_name: 'acme/api' },
     pull_request: { number: 9 }, sender: { type: 'User' },
-    comment: { id: 2002, in_reply_to_id: 3003, body: '@pullpilot why is this a problem?', user: { id: 42, login: 'alice', type: 'User' }, ...comment } };
+    comment: { id: 2002, in_reply_to_id: 3003, body: '@pullpilot why is this a problem?', user: { id: 42, login: 'alice', type: 'User' }, author_association: 'COLLABORATOR', ...comment } };
 }
 
 let store: ReturnType<typeof memoryChatStore>;
@@ -138,6 +138,31 @@ describe('PR chat webhook intake', () => {
     for (let id = 1; id <= 5; id++) results.push((await deliver('issue_comment', issueComment({}, { id }))).status.mock.calls[0][0]);
     expect(results).toEqual([202, 202, 202, 200, 200]);
     expect(enqueued.map(e => e.data.mode)).toEqual(['ANSWER', 'ANSWER', 'LIMIT_NOTICE']);
+  });
+
+  it('ignores strangers before counting, so they cannot use up the daily limits', async () => {
+    process.env.REVIEW_CHAT_MAX_REPLIES_PER_PR = '2'; process.env.REVIEW_CHAT_MAX_REPLIES_PER_REPO = '3';
+    // 50 comments from people outside the repository who did not open the PR.
+    for (let id = 1; id <= 50; id++) {
+      const association = id % 2 ? 'NONE' : 'CONTRIBUTOR';
+      const res = await deliver('issue_comment', issueComment({ issue: { number: 9, pull_request: {}, user: { id: 7 } } },
+        { id, user: { id: 100 + id, login: `stranger${id}`, type: 'User' }, author_association: association }));
+      expect(res.json).toHaveBeenCalledWith({ status: 'SKIPPED', reason: 'requester-not-allowed' });
+    }
+    expect(enqueued).toHaveLength(0);
+    expect([...store.keys.keys()].some(key => key.includes(':rate:'))).toBe(false);
+    // The team and the PR author are still answered; the first over-limit request still gets the notice.
+    const member = await deliver('issue_comment', issueComment({}, { id: 501, author_association: 'MEMBER' }));
+    const author = await deliver('issue_comment', issueComment({ issue: { number: 9, pull_request: {}, user: { id: 7 } } },
+      { id: 502, user: { id: 7, login: 'author', type: 'User' }, author_association: 'NONE' }));
+    const third = await deliver('issue_comment', issueComment({}, { id: 503, author_association: 'OWNER' }));
+    expect([member, author, third].map(res => res.status.mock.calls[0][0])).toEqual([202, 202, 202]);
+    expect(enqueued.map(e => e.data.mode)).toEqual(['ANSWER', 'ANSWER', 'LIMIT_NOTICE']);
+    // Review-comment replies use the pull request's author the same way.
+    expect(parseChatEvent('pull_request_review_comment', reviewComment({ author_association: 'NONE' })))
+      .toEqual({ skip: 'requester-not-allowed' });
+    expect(parseChatEvent('pull_request_review_comment', { ...reviewComment({ author_association: 'NONE' }), pull_request: { number: 9, user: { id: 42 } } }))
+      .toMatchObject({ kind: 'REVIEW', authorId: '42' });
   });
 
   it('caps replies per repository across pull requests', async () => {

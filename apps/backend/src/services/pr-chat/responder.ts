@@ -176,7 +176,8 @@ export async function processPrChatJob(data: PrChatJobData, deps: ResponderDeps)
     try {
       const entries = await gh.listReviewThread(owner, name, data.prNumber, rootId, 8, signal);
       thread = entries.filter((entry: PrChatComment) => entry.id !== comment.id && entry.id !== rootId).slice(-6).map(entry => ({
-        author: entry.authorId === postingId || entry.body.includes(CHAT_REPLY_MARKER) ? 'PULL_PILOT' as const : 'PERSON' as const,
+        // Only Pull Pilot's own account counts as Pull Pilot; anyone can paste the hidden reply marker.
+        author: entry.authorId === postingId ? 'PULL_PILOT' as const : 'PERSON' as const,
         body: entry.body.replace(CHAT_REPLY_MARKER, '').trim(),
       }));
     } catch { thread = []; }

@@ -35,6 +35,16 @@ const positiveId = (value: unknown): string | null => {
   return /^[1-9]\d{0,18}$/.test(text) && Number.isSafeInteger(Number(text)) ? text : null;
 };
 
+/** GitHub's own label for people inside the repository; anyone else must be the pull request's author. */
+const MEMBER_ASSOCIATIONS = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
+
+function mayBeAnswered(kind: ChatCommentKind, payload: any, comment: any, authorId: string): boolean {
+  const association = typeof comment?.author_association === 'string' ? comment.author_association.toUpperCase() : '';
+  if (MEMBER_ASSOCIATIONS.has(association)) return true;
+  const prAuthorId = positiveId(kind === 'ISSUE' ? payload?.issue?.user?.id : payload?.pull_request?.user?.id);
+  return prAuthorId !== null && prAuthorId === authorId;
+}
+
 /** Cheap, synchronous filtering. Nothing here reads the network or the database. */
 export function parseChatEvent(event: string, payload: any, handles = chatHandles()): ParsedEvent {
   if (payload?.action !== 'created') {
@@ -59,6 +69,9 @@ export function parseChatEvent(event: string, payload: any, handles = chatHandle
   const inReplyToId = kind === 'REVIEW' ? positiveId(comment.in_reply_to_id) ?? undefined : undefined;
   const trigger = chatTrigger(comment.body, handles, inReplyToId);
   if (!trigger) return { skip: 'not-addressed-to-pullpilot' };
+  // Only people who could be answered may use the daily limits. The worker still checks write access with
+  // GitHub before answering; this early filter just stops strangers on public repositories using up the quota.
+  if (!mayBeAnswered(kind, payload, comment, authorId)) return { skip: 'requester-not-allowed' };
   const installationId = positiveId(payload?.installation?.id);
   return { kind, prNumber, commentId, authorId, inReplyToId, trigger, githubRepoId, fullName,
     installationId: installationId ? Number(installationId) : null };

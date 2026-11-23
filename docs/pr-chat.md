@@ -74,6 +74,11 @@ right before posting.
 | Time per answer | 150 s | fixed |
 | Question length sent to the model | 2,000 characters | fixed |
 
+Only comments from people who could be answered count towards these limits: GitHub must mark the
+commenter as the repository's owner, a member or a collaborator, or they must be the pull request's author.
+Anyone else is ignored before counting, so strangers on a public repository cannot use up the limits and
+lock the team out. (Write access is still checked with GitHub before each answer.)
+
 When a pull request first goes over its daily limit, Pull Pilot posts one notice
 and then stays silent until the window resets. Prompts are fitted to the same
 provider prompt-byte budget as reviews (`AI_MAX_PROMPT_BYTES` /
