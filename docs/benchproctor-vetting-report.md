@@ -9,6 +9,8 @@ This record does not change [the benchmark summary](benchmark-results.md) or
 [current case status](../benchmarks/current-status.json). Those files record
 Pull Pilot's scores. Nothing here has scored Pull Pilot.
 
+Pilot results (240 cases, single-pass) are in [the pilot results report](benchproctor-pilot-results.md).
+
 ## 1. Why this exists
 
 An unsolicited email from the benchmark's maintainer asked two questions:

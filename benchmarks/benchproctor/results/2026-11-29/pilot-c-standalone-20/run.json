@@ -1,0 +1,31 @@
+{
+  "provider": "CLAUDE_CODE",
+  "model": "claude-sonnet-5-5",
+  "mode": "single-pass",
+  "csv": "expectedresults-2026.11.22.csv",
+  "limit": 20,
+  "seed": "benchproctor-pilot-1",
+  "planned": [
+    "BenchmarkTest00298",
+    "BenchmarkTest00207",
+    "BenchmarkTest00178",
+    "BenchmarkTest00121",
+    "BenchmarkTest00082",
+    "BenchmarkTest00297",
+    "BenchmarkTest00014",
+    "BenchmarkTest00311",
+    "BenchmarkTest00462",
+    "BenchmarkTest00105",
+    "BenchmarkTest00228",
+    "BenchmarkTest00113",
+    "BenchmarkTest00149",
+    "BenchmarkTest00156",
+    "BenchmarkTest00093",
+    "BenchmarkTest00329",
+    "BenchmarkTest00422",
+    "BenchmarkTest00020",
+    "BenchmarkTest00489",
+    "BenchmarkTest00117"
+  ],
+  "startedAt": "2026-11-29T15:23:13.260Z"
+}
