@@ -107,6 +107,21 @@ function coverageLine(result) {
     + (reasons.size ? ` Not reviewed: ${[...reasons].map(([why, n]) => `${n} ${why}`).join('; ')}.` : '');
 }
 
+const PROOF_LABEL = { VERIFIED: 'proven by a failing test', REFUTED: 'refuted: the test passed', UNVERIFIABLE: 'could not be tested' };
+/** Proof label, reason and (for verified findings) the failing test output; empty when --prove was not used. */
+function proofLines(finding) {
+  const p = finding.proof;
+  if (!p) return [];
+  const lines = [`  Proof: ${PROOF_LABEL[p.verdict] ?? oneLine(p.verdict)} — ${oneLine(p.reason)}`];
+  if (p.verdict === 'VERIFIED' && p.output) lines.push(...String(p.output).split('\n').slice(0, 12).map(l => `    | ${oneLine(l)}`).filter(l => l.trim() !== '|'));
+  return lines;
+}
+function proofSummary(result) {
+  const p = result.proof;
+  if (!p) return null;
+  return `Proof: ${p.VERIFIED} proven, ${p.REFUTED} refuted, ${p.UNVERIFIABLE} could not be tested (policy ${p.policy}${p.hidden ? `; ${p.hidden} hidden` : ''}). Tests ran model-written code in a temporary copy.`;
+}
+
 function formatText({ collected, result, provider, model, rulesFile }) {
   const lines = [];
   const checked = (result.coverage?.findingVerifications ?? []).length > 0;
@@ -123,6 +138,7 @@ function formatText({ collected, result, provider, model, rulesFile }) {
   for (const finding of result.findings) {
     lines.push(`[${finding.priority}] ${finding.filePath}:${finding.lineNumber} · ${finding.agentType}${finding.corroborated ? ' · corroborated' : ''} · ${checkLabel(finding, checked)}`);
     lines.push(`  ${oneLine(finding.issue)}`);
+    lines.push(...proofLines(finding));
     if (finding.suggestion) lines.push(`  Suggestion: ${oneLine(finding.suggestion)}`);
     lines.push('');
   }
@@ -140,6 +156,8 @@ function formatText({ collected, result, provider, model, rulesFile }) {
   if (check) lines.push(check);
   const lint = linterLine(result);
   if (lint) lines.push(lint);
+  const proof = proofSummary(result);
+  if (proof) lines.push(proof);
   for (const report of result.coverage?.investigations ?? []) lines.push(`Investigation: ${report.status} · ${report.requests} model requests, ${report.toolCalls} tool requests${report.reasons.length ? ' · ' + report.reasons.join(', ') : ''}. Background files are not counted as reviewed.`);
   for (const report of result.coverage?.additionalReviews ?? []) lines.push(`Additional search: ${report.status} · ${report.addedCandidates} extra candidates before verification. This is not exhaustive coverage.`);
   for (const failure of result.failures) lines.push(`  Failed: ${failure.paths.join(', ')} — ${oneLine(failure.message)}`);
@@ -155,18 +173,20 @@ function formatJson({ collected, result, provider, model, rulesFile }) {
 }
 
 function formatMarkdown(payload) {
-  const { cell, code } = require('./reports.cjs');
+  const reports = require('./reports.cjs');
+  const { cell, code } = reports;
   const { collected, result, provider, model } = payload;
   return ['# Pull Pilot review', '', `${cell(describeTarget(collected))} · ${cell(provider)} (${cell(model)})`, '',
     '## Findings', '', ...(result.findings.length ? result.findings.flatMap(f => [
       `- **${cell(f.priority)}** ${code(f.filePath + ':' + f.lineNumber)} — ${cell(f.agentType)} (${cell(checkLabel(f, (result.coverage?.findingVerifications ?? []).length > 0))}): ${cell(f.issue)}`,
+      ...(f.proof ? [`  Proof: ${cell(PROOF_LABEL[f.proof.verdict] ?? f.proof.verdict)} — ${cell(f.proof.reason)}`, ...(f.proof.verdict === 'VERIFIED' && f.proof.test ? ['', '  Test:', '', reports.fence(f.proof.test).replace(/^/gm, '  '), '', '  Output:', '', reports.fence(String(f.proof.output ?? '').slice(0, 2000)).replace(/^/gm, '  ')] : [])] : []),
       ...(f.suggestion ? [`  Suggestion: ${cell(f.suggestion)}`] : []),
     ]) : [result.failures.length || result.coverage?.status === 'PARTIAL' ? 'No confirmed findings; review is incomplete.' : 'No confirmed findings.']), '',
     '## Worth a look', '', ...(result.possible?.length ? result.possible.map(f => `- ${code(f.filePath + ':' + f.lineNumber)}: ${cell(f.issue)} — missing evidence: ${cell(f.uncertainty || 'not established')}`) : ['None.']), '',
     '## Coverage', '', '| File | Status | Reason |', '| --- | --- | --- |',
     ...(result.coverage?.files ?? []).map(f => `| ${code(f.path)} | ${cell(f.status)} | ${cell(f.reason || '')} |`), '',
     ...result.failures.map(f => `- Failed ${f.paths.map(code).join(', ')}: ${cell(f.message)}`), '',
-    ...formatText(payload).split('\n').filter(line => /^(Coverage:|Investigation:|Double-check:|Additional search:|Risk:|Linters:)/.test(line)).map(cell), ''].join('\n');
+    ...formatText(payload).split('\n').filter(line => /^(Coverage:|Investigation:|Double-check:|Additional search:|Risk:|Linters:|Proof:)/.test(line)).map(cell), ''].join('\n');
 }
 
 module.exports = { describeTarget, oneLine, skipLabel, whyGrouped, planLines, formatText, formatJson, formatMarkdown };
