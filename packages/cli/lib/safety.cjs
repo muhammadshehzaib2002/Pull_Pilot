@@ -69,6 +69,11 @@ function guardProvider(provider) {
   return new Proxy(provider, {
     get(target, name) {
       const value = Reflect.get(target, name, target);
+      if (name === 'answerPrChat' && typeof value === 'function') {
+        // The skeptic pass sends code excerpts through this method; redact them like a diff.
+        return request => value.call(target, request && typeof request === 'object'
+          ? { ...request, ...(typeof request.userPrompt === 'string' ? { userPrompt: redact(request.userPrompt).diff } : {}), ...(typeof request.systemPrompt === 'string' ? { systemPrompt: redact(request.systemPrompt).diff } : {}) } : request);
+      }
       if (name !== 'analyzeCode' || typeof value !== 'function') return typeof value === 'function' ? value.bind(target) : value;
       return (diff, rules, context, options) => value.call(target, redact(diff).diff, rules, typeof context === 'string' ? redact(context).diff : context,
         options && typeof options.otherChanges === 'string' ? { ...options, otherChanges: redact(options.otherChanges).diff } : options);

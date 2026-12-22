@@ -152,6 +152,13 @@ Codex API models your API account can access. This uses your API credentials;
 it does not use Codex subscription sign-in tokens. Delegated Codex reviews use
 the coding agent's own access and need no separate provider key.
 
+### Skeptic pass and confidence scores
+
+`pullpilot review --skeptic` sends each model finding to a second, hostile prompt that tries to
+disprove it, scores it 0-1, and hides findings under `--min-confidence` (default 0.4) while
+counting them; `--show-hidden` lists them. `delegate review` output ends with the same checklist
+for your coding agent. See [docs/hostile-reviewer.md](../../docs/hostile-reviewer.md).
+
 ### Keyless investigation for Claude Code and Codex
 
 Your coding agent can investigate through these bounded commands:

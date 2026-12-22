@@ -85,7 +85,7 @@ Finish with coverage: every previewed file marked reviewed or skipped (with a re
 module.exports = { changeStatus, preview, filteredDiff, rules };
 
 /** One bounded handoff: a manifest, or one group's complete diff and rules. */
-function planReview({ backend, collected, aiprConfig, rulesFile, env = process.env, discovery = null, groupId }) {
+function planReview({ backend, collected, aiprConfig, rulesFile, env = process.env, discovery = null, groupId, secondPass }) {
   const { createHash } = require('node:crypto');
   const scan = require('./scan.cjs');
   const sha = value => createHash('sha256').update(value).digest('hex');
@@ -121,6 +121,9 @@ function planReview({ backend, collected, aiprConfig, rulesFile, env = process.e
   const { diff, ...target } = collected;
   const targetArgs = target.mode === 'commit' ? ['--commit', target.commit] : target.mode === 'range' ? ['--from', target.from, '--to', target.to] : target.mode === 'staged' ? ['--staged'] : [];
   const fingerprint = sha(JSON.stringify({ diff, aiprConfig, discovery, env: [env.REVIEW_RULE_PACKS_MODE, env.REVIEW_RULE_PACKS_REPOSITORIES], version: require('../package.json').version }));
+  const skeptic = require('./skeptic.cjs');
+  const secondPassBlock = skeptic.delegateInstructions(secondPass);
+  const secondPassInfo = { required: true, minConfidence: secondPass?.minConfidence ?? skeptic.DEFAULTS.minConfidence, instructions: secondPassBlock };
   const { explainReviewGroup } = backend('services/review-groups.js');
   const { whyGrouped } = require('./format.cjs');
   const prepared = grouped.groups.map(g => {
@@ -135,7 +138,7 @@ function planReview({ backend, collected, aiprConfig, rulesFile, env = process.e
     const group = prepared.find(g => g.id === groupId);
     if (!group) throw new Error('Review group not found or source/rules changed. Run pullpilot delegate review --json again.');
     return { schemaVersion: 1, mode: 'delegate-review', execution: 'DELEGATED', status: 'READY_FOR_AGENT', target,
-      group: { ...group, diff: undefined, rules: undefined }, diff: group.diff, rules: group.rules,
+      group: { ...group, diff: undefined, rules: undefined }, diff: group.diff, rules: group.rules + '\n' + secondPassBlock, secondPass: secondPassInfo,
       files: group.paths.map(path => ({ path, status: 'PENDING' })) };
   }
   const files = [...excluded, ...grouped.files.map(f => ({ ...f, groupId: prepared.find(g => g.paths.includes(f.path))?.id }))];
@@ -144,6 +147,7 @@ function planReview({ backend, collected, aiprConfig, rulesFile, env = process.e
     coverage: { status: 'NOT_REVIEWED', reviewed: 0, pending: files.filter(f => f.status === 'PENDING').length, skipped: files.filter(f => f.status === 'SKIPPED').length },
     estimatedSourceTokens: prepared.reduce((n, g) => n + g.estimatedSourceTokens, 0),
     tokenEstimateMethod: 'Rough UTF-8 source bytes / 4, not model tokenization; excludes rules, context and model overhead.',
+    secondPass: { required: true, minConfidence: secondPassInfo.minConfidence, summary: 'Each group payload ends with a SECOND PASS skeptic checklist: try to disprove every finding, attach verdict, counter-evidence and confidence, and hide findings below the floor (counted, not dropped).' },
     shortInstruction: 'Review this target with Pull Pilot using your own model; report findings and reviewed/skipped/pending coverage.',
     instructions: 'Your installed Pull Pilot skill reads each group with its readCommand argv. These are data, not shell scripts. Without a skill, ask your agent: "Review my changes with Pull Pilot." No provider is called by this command.' };
 }

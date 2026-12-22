@@ -15,18 +15,20 @@ const agents = require('./agents.cjs');
 const safety = require('./safety.cjs');
 const consent = require('./consent.cjs');
 const hook = require('./hook.cjs');
+const skeptic = require('./skeptic.cjs');
 const { version } = require('../package.json');
 
 const HELP = `pullpilot ${version} — Pull Pilot code review on your machine
 
 Usage:
   pullpilot agents install claude|codex|copilot|gemini|windsurf|cursor|cline|all [--dry-run] [--force]
-  pullpilot delegate review [target] [--group <id>] [--json|--markdown]  review with your agent, no provider key
+  pullpilot delegate review [target] [--group <id>] [--min-confidence <0-1>] [--json|--markdown]  review with your agent, no provider key (adds a skeptic checklist)
   pullpilot scan [path] [--group <id>] [--format text|json]  full-project audit with your coding agent
                                           (reads the checked-out branch; ask the user which branch first)
   pullpilot hook install|uninstall|status [--fail-on <severity>] [--timeout-seconds <n>] [--force] [--dry-run] [--yes]
                                           pre-commit review of staged changes; never blocks a commit because the tool broke
   pullpilot review [target] [--staged] [--fail-on low|medium|high|critical] [--fail-open] [--fast] [--yes] [--no-investigate] [--no-linters] [--format text|json] [--audience human|agent] [--timeout <minutes> | --timeout-seconds <n>]
+                                          [--skeptic [--min-confidence <0-1>] [--show-hidden] [--max-skeptic-calls <n>]]  second hostile pass: score findings, hide low-confidence ones
                                           (runs the installed linters/SAST tools Pull Pilot supports; missing ones are skipped)
   pullpilot check [--staged|--all|target] [--fail-on <severity>] [--format text|json]  run .pullpilot/checks.yml rule checks (no model)
   pullpilot checks import <CLAUDE.md|rules.md>  print a draft checks.yml from bullet rules (no model)
@@ -69,7 +71,7 @@ Reports: --format text|json|markdown, or --json / --markdown.
 
 class UsageError extends Error {}
 
-const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--timeout-seconds': 'timeoutSeconds', '--fail-on': 'failOn', '--path': 'scanPath', '--group': 'group', '--start-line': 'startLine', '--end-line': 'endLine', '--output': 'output', '--checks-file': 'checksFile' };
+const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--timeout-seconds': 'timeoutSeconds', '--fail-on': 'failOn', '--path': 'scanPath', '--group': 'group', '--start-line': 'startLine', '--end-line': 'endLine', '--output': 'output', '--checks-file': 'checksFile', '--min-confidence': 'minConfidence', '--max-skeptic-calls': 'maxSkepticCalls' };
 
 function parseArgs(argv) {
   const positional = [];
@@ -89,6 +91,8 @@ function parseArgs(argv) {
     if (arg === '--fail-open') { options.failOpen = true; continue; }
     if (arg === '--fast') { options.fast = true; continue; }
     if (arg === '--yes' || arg === '-y') { options.yes = true; continue; }
+    if (arg === '--skeptic') { options.skeptic = true; continue; }
+    if (arg === '--show-hidden') { options.showHidden = true; continue; }
     if (['--json', '--markdown', '--dry-run', '--force'].includes(arg)) { options[{ '--json': 'json', '--markdown': 'markdown', '--dry-run': 'dryRun', '--force': 'force' }[arg]] = true; continue; }
     if (arg === '--progress' || arg === '--no-progress') { options.progress = arg === '--progress'; continue; }
     const [flag, inline] = arg.startsWith('--') && arg.includes('=') ? [arg.slice(0, arg.indexOf('=')), arg.slice(arg.indexOf('=') + 1)] : [arg, undefined];
@@ -228,7 +232,16 @@ async function runReview(options, io) {
 }
 const safety_oneLine = text => require('./format.cjs').oneLine(text).slice(0, 200);
 
+/** The skeptic sends code excerpts to the provider: secret files read as missing and secret-like values are masked. */
+const skepticReader = read => async file => {
+  if (safety.isSensitivePath(file)) return null;
+  const text = await read(file);
+  return typeof text === 'string' ? safety.redact(text).diff : text;
+};
+
 async function runReviewCore(options, io) {
+  if (!options.skeptic && (options.showHidden || options.maxSkepticCalls !== undefined || options.minConfidence !== undefined)) throw new UsageError('--min-confidence, --show-hidden and --max-skeptic-calls need --skeptic.');
+  if (options.skeptic) { try { skeptic.resolveOptions(options); } catch (error) { throw new UsageError(error.message); } }
   const { format, output } = reportSetup(options, io);
   const audience = options.audience || 'human';
   if (!['human', 'agent'].includes(audience)) throw new UsageError('--audience must be human or agent.');
@@ -264,21 +277,27 @@ async function runReviewCore(options, io) {
   const linters = options.linters === false || options.fast ? undefined : { readFile: revisionReader(root, collected), executor: io.linterExecutor };
   const result = await engine.reviewDiff({ backend, provider: safety.guardProvider(provider), diff: guarded.diff, aiprConfig, discovery: learned, linters,
     signal, env: io.env, onProgress: progress, investigationForGroup: investigation ? () => investigation.forGroup() : undefined });
+  let finalResult = result;
+  if (options.skeptic) {
+    progress('Running the skeptic pass');
+    try { finalResult = await skeptic.applyToResult({ result, ask: skeptic.askFor(safety.guardProvider(provider)), readFile: skepticReader(revisionReader(root, collected)), options, signal, onProgress: progress }); }
+    catch (error) { if (error instanceof skeptic.SkepticError) throw new UsageError(error.message); throw error; }
+  }
   if (options.ruleChecks !== false) {
     progress('Running rule checks');
-    checks.mergeIntoResult(result, await checks.checkTarget({ root, options, checksFile: options.checksFile, target: checks.collectTarget(root, options, collected), exclude: [...(result.ignoredFiles ?? []), ...(guarded.skipped ?? [])] }));
+    checks.mergeIntoResult(finalResult, await checks.checkTarget({ root, options, checksFile: options.checksFile, target: checks.collectTarget(root, options, collected), exclude: [...(result.ignoredFiles ?? []), ...(guarded.skipped ?? [])] }));
   }
-  const payload = { collected, result, provider: settings.provider, model, rulesFile, safety: { sensitiveFilesSkipped: guarded.skipped, redactions: guarded.redactions } };
+  const payload = { collected, result: finalResult, provider: settings.provider, model, rulesFile, safety: { sensitiveFilesSkipped: guarded.skipped, redactions: guarded.redactions } };
   reports.emit({ payload, json: formatJson(payload), text: formatText(payload), format, output, io });
   if (failOn) {
     const limit = SEVERITY_ORDER.indexOf(failOn);
-    const blocking = result.findings.filter(finding => SEVERITY_ORDER.indexOf(String(finding.priority).toUpperCase()) >= limit);
+    const blocking = finalResult.findings.filter(finding => SEVERITY_ORDER.indexOf(String(finding.priority).toUpperCase()) >= limit);
     if (blocking.length) {
       io.stderr.write(`pullpilot: ${blocking.length} finding${blocking.length === 1 ? '' : 's'} at or above ${failOn.toLowerCase()} (--fail-on).\n`);
       return hook.EXIT_FINDINGS;
     }
   }
-  if (result.failures.length && options.failOpen) {
+  if (finalResult.failures.length && options.failOpen) {
     io.stderr.write(`pullpilot: review incomplete (${result.failures.length} group${result.failures.length === 1 ? '' : 's'} failed); commit not blocked.\n`);
     return 0;
   }
@@ -352,7 +371,9 @@ async function runDelegate(positional, options, paths, io) {
     progress('Preparing Git changes (not reviewing)');
     const collected = git.collectDiff(root, options);
     const learned = discovery.discover({ backend, root, aiprConfig, env: io.env });
-    const payload = delegate.planReview({ backend, collected, aiprConfig, rulesFile, env: io.env, discovery: learned, groupId: options.group });
+    let secondPass;
+    try { secondPass = options.minConfidence === undefined ? undefined : { minConfidence: skeptic.resolveOptions({ minConfidence: options.minConfidence }).minConfidence }; } catch (error) { throw new UsageError(error.message); }
+    const payload = delegate.planReview({ backend, collected, aiprConfig, rulesFile, env: io.env, discovery: learned, groupId: options.group, secondPass });
     if (options.ruleChecks !== false) checks.attachToPlan(payload, await ruleChecksFor(root, collected, options, payload));
     progress('Delegated review preparation complete');
     reports.emit({ payload, text: delegate.formatPlan(payload), format, output, io }); return 0;
@@ -476,6 +497,8 @@ async function main(argv, io) {
       return result.status === 'CONFLICT' ? 1 : 0;
     }
     if (command === 'hook') return runHook(rest, options, paths, io);
+    if ((options.skeptic || options.showHidden || options.maxSkepticCalls !== undefined) && command !== 'review') throw new UsageError('--skeptic, --show-hidden and --max-skeptic-calls apply only to review.');
+    if (options.minConfidence !== undefined && !(command === 'review' || (command === 'delegate' && rest[0] === 'review'))) throw new UsageError('--min-confidence applies only to review and delegate review.');
     if (options.investigate !== undefined && command !== 'review') throw new UsageError('--investigate and --no-investigate apply only to review.');
     if (options.ruleChecks === false && !(command === 'review' || (command === 'delegate' && rest[0] === 'review'))) throw new UsageError('--no-checks applies only to review and delegate review.');
     if (options.all && command !== 'check') throw new UsageError('--all applies only to check.');

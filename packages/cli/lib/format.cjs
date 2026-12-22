@@ -123,7 +123,8 @@ function formatText({ collected, result, provider, model, rulesFile }) {
   if (!result.findings.length) lines.push(result.failures.length || result.coverage?.status === 'PARTIAL'
     ? 'No confirmed findings; review is incomplete.' : 'No findings.');
   for (const finding of result.findings) {
-    lines.push(`[${finding.priority}] ${finding.filePath}:${finding.lineNumber} · ${finding.agentType}${finding.corroborated ? ' · corroborated' : ''} · ${checkLabel(finding, checked)}`);
+    const confidence = require('./skeptic.cjs').label(finding);
+    lines.push(`[${finding.priority}] ${finding.filePath}:${finding.lineNumber} · ${finding.agentType}${finding.corroborated ? ' · corroborated' : ''} · ${checkLabel(finding, checked)}${confidence ? ' · ' + confidence : ''}`);
     lines.push(`  ${oneLine(finding.issue)}`);
     if (finding.suggestion) lines.push(`  Suggestion: ${oneLine(finding.suggestion)}`);
     lines.push('');
@@ -136,6 +137,7 @@ function formatText({ collected, result, provider, model, rulesFile }) {
     }
     lines.push('');
   }
+  lines.push(...require('./skeptic.cjs').textLines(result, oneLine));
   if (result.risk) lines.push(`Risk: ${result.risk.verdict} (score ${result.risk.score})`);
   lines.push(coverageLine(result));
   const check = checkLine(result);
@@ -162,14 +164,14 @@ function formatMarkdown(payload) {
   const { collected, result, provider, model } = payload;
   return ['# Pull Pilot review', '', `${cell(describeTarget(collected))} · ${cell(provider)} (${cell(model)})`, '',
     '## Findings', '', ...(result.findings.length ? result.findings.flatMap(f => [
-      `- **${cell(f.priority)}** ${code(f.filePath + ':' + f.lineNumber)} — ${cell(f.agentType)} (${cell(checkLabel(f, (result.coverage?.findingVerifications ?? []).length > 0))}): ${cell(f.issue)}`,
+      `- **${cell(f.priority)}** ${code(f.filePath + ':' + f.lineNumber)} — ${cell(f.agentType)} (${cell(checkLabel(f, (result.coverage?.findingVerifications ?? []).length > 0))}${f.confidenceScore === undefined ? '' : '; ' + cell(require('./skeptic.cjs').label(f))}): ${cell(f.issue)}`,
       ...(f.suggestion ? [`  Suggestion: ${cell(f.suggestion)}`] : []),
     ]) : [result.failures.length || result.coverage?.status === 'PARTIAL' ? 'No confirmed findings; review is incomplete.' : 'No confirmed findings.']), '',
     '## Worth a look', '', ...(result.possible?.length ? result.possible.map(f => `- ${code(f.filePath + ':' + f.lineNumber)}: ${cell(f.issue)} — missing evidence: ${cell(f.uncertainty || 'not established')}`) : ['None.']), '',
     '## Coverage', '', '| File | Status | Reason |', '| --- | --- | --- |',
     ...(result.coverage?.files ?? []).map(f => `| ${code(f.path)} | ${cell(f.status)} | ${cell(f.reason || '')} |`), '',
     ...result.failures.map(f => `- Failed ${f.paths.map(code).join(', ')}: ${cell(f.message)}`), '',
-    ...formatText(payload).split('\n').filter(line => /^(Coverage:|Investigation:|Double-check:|Additional search:|Risk:|Linters:|Rule checks:)/.test(line)).map(cell), ''].join('\n');
+    ...formatText(payload).split('\n').filter(line => /^(Coverage:|Investigation:|Double-check:|Additional search:|Risk:|Linters:|Rule checks:|Skeptic:|\d+ low-confidence)/.test(line)).map(cell), ''].join('\n');
 }
 
 module.exports = { describeTarget, oneLine, skipLabel, whyGrouped, planLines, formatText, formatJson, formatMarkdown };
