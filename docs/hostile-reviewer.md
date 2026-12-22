@@ -7,7 +7,7 @@ not proof. Implementation: `packages/cli/lib/skeptic.cjs`.
 
 ## Using it
 
-    pullpilot review --skeptic                       # score findings, hide those under 0.4
+    pullpilot review --skeptic                       # score findings, hide those under 0.35
     pullpilot review --skeptic --min-confidence 0.6  # stricter floor (0-1)
     pullpilot review --skeptic --show-hidden         # list the hidden ones in their own section
     pullpilot review --skeptic --max-skeptic-calls 5 # cost ceiling (default 10, max 100)
@@ -32,7 +32,7 @@ Off by default: without `--skeptic` nothing changes and no extra model call is m
 4. **Score.** `claim x verdict`, plus 0.1 if two passes found it, plus 0.1 if it was upheld with
    checked source. Claim: CRITICAL 0.85, HIGH 0.75, MEDIUM 0.65, LOW 0.55. Verdict: upheld 1,
    weakened 0.5, refuted 0.15, unchecked 0.9. Weights are a heuristic, not a measured rate.
-5. **Floor.** Under `--min-confidence` (default 0.4) a finding is hidden but counted:
+5. **Floor.** Under `--min-confidence` (default 0.35) a finding is hidden but counted:
    "N low-confidence findings hidden".
 
 A failed or over-budget call leaves findings visible with verdict `unchecked`; a provider that

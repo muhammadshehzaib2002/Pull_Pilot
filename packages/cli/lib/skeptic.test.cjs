@@ -32,10 +32,43 @@ test('evidence must exist in the file: bad line, unreadable file, fabricated quo
   assert.match((await check(finding({ lineNumber: 99 }))).reason, /line 99 does not exist/);
   assert.match((await check(finding({ filePath: 'ghost.js' }))).reason, /cannot be read/);
   assert.equal((await check(finding({ issue: 'Bad: `sum / count` divides' }))).valid, true);
-  assert.match((await check(finding({ issue: 'Bad: `return total / 0;` divides' }))).reason, /quoted code/);
+  assert.match((await check(finding({ issue: 'Bad: `const avg = (sum, count) => sum / 0;` divides' }))).reason, /quoted code/);
   // Quoted text that is the proposed fix is not evidence and is not checked.
   assert.equal((await check(finding({ issue: 'Use `if (!count) return 0;`', suggestion: 'Add `if (!count) return 0;`' }))).valid, true);
   assert.match((await check(finding({ evidence: { references: [{ path: 'app.js', lineNumber: 40, side: 'head' }] } }))).reason, /referenced line/);
+});
+
+test('example attack text in backticks does not zero a real finding', async () => {
+  const check = f => skeptic.checkFinderEvidence(f, readFile, new Map());
+  for (const payload of ["1' OR '1'='1", '<img src=x onerror=alert(1)>', '../../etc/passwd; cat x', "x'; DROP TABLE users;--"]) {
+    assert.deepEqual(await check(finding({ issue: `Input like \`${payload}\` is accepted unchecked` })), { valid: true }, payload);
+  }
+  // Unrelated code-shaped text that shares no names with the file is ignored too.
+  assert.deepEqual(await check(finding({ issue: 'A caller could do `foo(bar, baz) = qux;` here' })), { valid: true });
+});
+
+test('a quote that reuses names from the file but is altered is still penalised', async () => {
+  const check = f => skeptic.checkFinderEvidence(f, readFile, new Map());
+  assert.equal((await check(finding({ issue: 'Line is `const avg = (sum, count) => sum / 0;`' }))).valid, false);
+  // Borderline: one shared name among other unknown names is demoted by a fixed amount, not zeroed.
+  assert.deepEqual(await check(finding({ issue: 'Line is `compute(zzz, count);`' })), { valid: true, penalty: 0.15 });
+  assert.equal(skeptic.scoreFinding({ finding: finding(), verdict: 'upheld', evidencePenalty: 0.15 }).confidence, 0.6);
+});
+
+test('a nonexistent cited line still scores 0 even beside an attack-text quote', async () => {
+  const bad = finding({ lineNumber: 99, issue: "Payload `1' OR '1'='1` reaches the query" });
+  const { findings } = await skeptic.assess({ findings: [bad], ask: async () => ({ verdicts: [] }), readFile, options: {} });
+  assert.equal(findings[0].confidenceScore, 0);
+  assert.equal(findings[0].skeptic.verdict, 'invalid_evidence');
+});
+
+test('at the default floor a weakened HIGH finding is shown; weakened MEDIUM and LOW stay hidden', () => {
+  const { minConfidence } = skeptic.resolveOptions({});
+  const conf = priority => skeptic.scoreFinding({ finding: finding({ priority }), verdict: 'weakened' }).confidence;
+  const scored = ['HIGH', 'MEDIUM', 'LOW'].map(priority => ({ priority, confidenceScore: conf(priority) }));
+  const split = skeptic.applyFloor(scored, { hidden: 0 }, { minConfidence, showHidden: true });
+  assert.deepEqual(split.visible.map(f => f.priority), ['HIGH']);
+  assert.deepEqual(split.hidden.map(f => f.priority), ['MEDIUM', 'LOW']);
 });
 
 test('a citation counts only when its quote is inside the named lines', async () => {
@@ -116,7 +149,7 @@ test('option validation is plain', () => {
   assert.throws(() => skeptic.resolveOptions({ minConfidence: '2' }), /--min-confidence/);
   assert.throws(() => skeptic.resolveOptions({ minConfidence: 'abc' }), /--min-confidence/);
   assert.throws(() => skeptic.resolveOptions({ maxSkepticCalls: '0' }), /--max-skeptic-calls/);
-  assert.deepEqual(skeptic.resolveOptions({}), { minConfidence: 0.4, maxCalls: 10, batchSize: 4, showHidden: false });
+  assert.deepEqual(skeptic.resolveOptions({}), { minConfidence: 0.35, maxCalls: 10, batchSize: 4, showHidden: false });
 });
 
 test('the delegation block carries the checklist, rubric and the floor', () => {
@@ -152,11 +185,11 @@ test('review --skeptic hides low-confidence findings, counts them, and --show-hi
   assert.equal(plain.code, 0);
   assert.match(plain.out, /\[HIGH\] app\.js:2 .*confidence 0\.75 \(skeptic upheld\)/);
   assert.doesNotMatch(plain.out, /Name shadowing/);
-  assert.match(plain.out, /1 low-confidence finding hidden \(confidence below 0\.4\); show them with --show-hidden/);
+  assert.match(plain.out, /1 low-confidence finding hidden \(confidence below 0\.35\); show them with --show-hidden/);
   assert.match(plain.out, /^Skeptic: 2 checked in 1\/10 calls: 1 upheld, 0 weakened, 1 refuted/m);
 
   const shown = await cli(t, dir, ['review', '--no-investigate', '--skeptic', '--show-hidden'], fakeProvider(twoFindings, verdicts));
-  assert.match(shown.out, /Low-confidence findings \(below 0\.4, hidden by default\)/);
+  assert.match(shown.out, /Low-confidence findings \(below 0\.35, hidden by default\)/);
   assert.match(shown.out, /Name shadowing/);
   assert.match(shown.out, /Counter-evidence app\.js:1-2: sum \/ count/);
 });
@@ -170,7 +203,7 @@ test('review --skeptic --json carries confidence, verdict, counter-evidence and 
   assert.equal(report.findings[0].skeptic.verdict, 'upheld');
   assert.equal(report.hiddenFindings[0].skeptic.counterEvidence[0].quote, 'sum / count');
   assert.equal(report.skeptic.hidden, 1);
-  assert.equal(report.skeptic.minConfidence, 0.4);
+  assert.equal(report.skeptic.minConfidence, 0.35);
   const noFlag = JSON.parse((await cli(t, dir, ['review', '--no-investigate', '--skeptic', '--format', 'json'], fakeProvider(twoFindings, verdicts))).out);
   assert.equal(noFlag.hiddenFindings, undefined);
   assert.equal(noFlag.skeptic.hidden, 1);
@@ -220,7 +253,7 @@ test('delegate review group output ends with the skeptic checklist; the manifest
   const dir = repo(t);
   const manifest = JSON.parse((await cli(t, dir, ['delegate', 'review', '--json'], fakeProvider([], verdicts))).out);
   assert.equal(manifest.secondPass.required, true);
-  assert.equal(manifest.secondPass.minConfidence, 0.4);
+  assert.equal(manifest.secondPass.minConfidence, 0.35);
   const group = JSON.parse((await cli(t, dir, ['delegate', 'review', '--group', manifest.groups[0].id, '--json', '--min-confidence', '0.55'], fakeProvider([], verdicts))).out);
   assert.match(group.rules, /SECOND PASS — SKEPTIC CHECKLIST/);
   assert.match(group.rules, /below 0\.55/);

@@ -183,7 +183,7 @@ the coding agent's own access and need no separate provider key.
 ### Skeptic pass and confidence scores
 
 `pullpilot review --skeptic` sends each model finding to a second, hostile prompt that tries to
-disprove it, scores it 0-1, and hides findings under `--min-confidence` (default 0.4) while
+disprove it, scores it 0-1, and hides findings under `--min-confidence` (default 0.35) while
 counting them; `--show-hidden` lists them. `delegate review` output ends with the same checklist
 for your coding agent. See [docs/hostile-reviewer.md](../../docs/hostile-reviewer.md).
 

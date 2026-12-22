@@ -5,11 +5,12 @@
 // confidence score; findings under the floor are hidden by default but always counted.
 // Everything here is deterministic apart from the one injected `ask` call.
 
-const DEFAULTS = Object.freeze({ minConfidence: 0.4, maxCalls: 10, batchSize: 4, contextLines: 12 });
+const DEFAULTS = Object.freeze({ minConfidence: 0.35, maxCalls: 10, batchSize: 4, contextLines: 12 });
 const VERDICTS = ['upheld', 'weakened', 'refuted'];
 // How strongly the finder's own claim is trusted, by severity. A heuristic, not a measured rate.
 const CLAIM = { CRITICAL: 0.85, HIGH: 0.75, MEDIUM: 0.65, LOW: 0.55, INFO: 0.45 };
 const VERDICT_FACTOR = { upheld: 1, weakened: 0.5, refuted: 0.15, unchecked: 0.9 };
+const QUOTE_PENALTY = 0.15; // borderline unmatched quote: demote, do not zero
 const BONUS = { corroborated: 0.1, citedUpheld: 0.1 };
 const SEVERITY_ORDER = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFO'];
 
@@ -60,12 +61,28 @@ async function checkFinderEvidence(finding, readFile, cache) {
   const texts = [content];
   for (const ref of finding.evidence?.references ?? []) if (ref.side !== 'before') texts.push(await read(ref.path));
   const haystack = texts.filter(t => typeof t === 'string').map(squash);
+  let penalty = 0;
   for (const [, snippet] of String(finding.issue ?? '').matchAll(/`([^`\n]{8,200})`/g)) {
     const wanted = squash(snippet);
     if (!/[;{}()=]/.test(wanted) || squash(finding.suggestion).includes(wanted)) continue;
-    if (!haystack.some(text => text.includes(wanted))) return { valid: false, reason: `quoted code "${wanted.slice(0, 60)}" is not in ${finding.filePath}` };
+    if (haystack.some(text => text.includes(wanted))) continue;
+    const kind = classifyUnmatchedQuote(wanted, haystack);
+    if (kind === 'altered') return { valid: false, reason: `quoted code "${wanted.slice(0, 60)}" is not in ${finding.filePath}` };
+    if (kind === 'borderline') penalty = QUOTE_PENALTY;
   }
-  return { valid: true };
+  return penalty ? { valid: true, penalty } : { valid: true };
+}
+
+const PAYLOAD_MARKERS = /'\s*(or|and)\s+['"\d]|\bunion\s+select\b|;\s*drop\s|<\s*(script|img|svg|iframe|body)\b|\bon(error|load|click|mouseover)\s*=|javascript:|\.\.[\\/]|%2e%2e|\|\|\s*(sleep|ping|curl|wget)|[;&|]\s*(cat|ls|rm|id|whoami|curl|wget|nc)\b|\$\{jndi|\{\{.*\}\}|--\s*$|\/etc\/passwd/i;
+const KEYWORDS = new Set(['return', 'const', 'let', 'var', 'function', 'func', 'public', 'private', 'static', 'void', 'class', 'new', 'if', 'else', 'for', 'while', 'int', 'char', 'string', 'null', 'nil', 'true', 'false', 'this', 'self', 'def', 'import', 'from', 'try', 'catch', 'throw', 'the', 'and', 'not']);
+
+/** An unmatched backticked snippet: an example payload is ignored; code that reuses the file's names is an altered quote. */
+function classifyUnmatchedQuote(snippet, haystack) {
+  if (PAYLOAD_MARKERS.test(snippet)) return 'ignore';
+  const ids = [...new Set(snippet.match(/[A-Za-z_]\w{2,}/g) ?? [])].filter(id => !KEYWORDS.has(id.toLowerCase()));
+  const shared = ids.filter(id => haystack.some(text => text.includes(id)));
+  if (shared.length >= 2 || (shared.length === 1 && ids.length === 1)) return 'altered';
+  return shared.length === 1 ? 'borderline' : 'ignore';
 }
 
 /** A skeptic citation is valid only when its quote really sits inside the named line range. */
@@ -81,7 +98,7 @@ async function validCitation(citation, read) {
 }
 
 /** Calibrated 0-1 score from claim strength, skeptic verdict, evidence validity and corroboration. */
-function scoreFinding({ finding, verdict = 'unchecked', evidenceValid = true, citedCounterEvidence = false, proven = false }) {
+function scoreFinding({ finding, verdict = 'unchecked', evidenceValid = true, evidencePenalty = 0, citedCounterEvidence = false, proven = false }) {
   if (proven) return { confidence: 1, basis: ['proven by a scanner, linter or rule check'] };
   if (!evidenceValid) return { confidence: 0, basis: ['its quoted evidence does not match the file'] };
   const claim = CLAIM[finding.priority] ?? CLAIM.MEDIUM;
@@ -89,6 +106,7 @@ function scoreFinding({ finding, verdict = 'unchecked', evidenceValid = true, ci
   const basis = [`claim ${claim} (${finding.priority})`, `skeptic ${verdict} x${VERDICT_FACTOR[verdict]}`];
   if (finding.corroborated || (finding.sources?.length ?? 0) > 1) { score += BONUS.corroborated; basis.push(`+${BONUS.corroborated} found by two passes`); }
   if (verdict === 'upheld' && citedCounterEvidence) { score += BONUS.citedUpheld; basis.push(`+${BONUS.citedUpheld} skeptic checked cited source`); }
+  if (evidencePenalty) { score -= evidencePenalty; basis.push(`-${evidencePenalty} a quoted snippet is not in the file`); }
   return { confidence: round(clamp(score)), basis };
 }
 
@@ -188,7 +206,7 @@ async function assess({ findings, ask, readFile, options, signal, onProgress = (
   const out = annotated.map(item => {
     const { finding, skeptic, proven, evidence } = item;
     const verdict = proven ? 'skipped_proven' : !evidence.valid ? 'invalid_evidence' : skeptic?.verdict ?? 'unchecked';
-    const { confidence, basis } = scoreFinding({ finding, proven, evidenceValid: evidence.valid, verdict: skeptic?.verdict ?? 'unchecked',
+    const { confidence, basis } = scoreFinding({ finding, proven, evidenceValid: evidence.valid, evidencePenalty: evidence.penalty ?? 0, verdict: skeptic?.verdict ?? 'unchecked',
       citedCounterEvidence: Boolean(skeptic?.counterEvidence.length) });
     if (!proven && evidence.valid) { if (skeptic) { summary.checked++; summary[skeptic.verdict]++; } else summary.unchecked++; }
     return { ...finding, confidenceScore: confidence,
