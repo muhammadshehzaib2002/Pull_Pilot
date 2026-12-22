@@ -58,7 +58,8 @@ coding agent's model.
 - `0` success, nothing blocking.
 - `1` the tool failed (provider error, timeout, unreadable repository). **`pullpilot check` also exits `1` when a rule check finds a violation at or above `--fail-on` (default `high`).**
 - `2` bad usage (unknown flag, flags that cannot be combined).
-- `3` `review --fail-on <level>` found a finding at or above the level (model, linter, security or rule check). The pre-commit hook blocks only on `3`.
+- `3` `review --fail-on <level>` or `delegate finish --fail-on <level>` found a finding at or above the level (model, linter, security or rule check). The pre-commit hook blocks only on `3`.
+- `4` `delegate finish` refused: a planned group is unread, unmarked or stale, or a submitted finding has no skeptic verdict. `--allow-incomplete` prints the partial report with a loud banner and still exits `4`, never `0`.
 
 ### How the features combine in `review`
 
@@ -179,6 +180,22 @@ model <available-model-id>` selects a Responses-compatible model, including
 Codex API models your API account can access. This uses your API credentials;
 it does not use Codex subscription sign-in tokens. Delegated Codex reviews use
 the coding agent's own access and need no separate provider key.
+
+### Enforced completion for delegated reviews
+
+In delegate mode your coding agent does the review, so Pull Pilot makes the end of the run checkable:
+
+```sh
+pullpilot delegate review --json                      # plan; records the groups handed out
+pullpilot delegate review --group <id> --json         # read one group (repeat for each)
+pullpilot ledger mark <id> --reviewed                 # or --skipped "<reason>" / --failed "<reason>"
+pullpilot delegate submit --file findings.json        # or --file - for stdin; every finding needs a skeptic verdict
+pullpilot delegate finish [--fail-on high] [--json]   # exit 0 complete, 3 --fail-on matched, 4 incomplete
+```
+
+`finish` refuses (exit 4, with a plain list) while any planned group is unread, unmarked or stale, or any
+finding lacks a verdict. It proves coverage was marked and verdicts attached; it cannot prove the agent read
+carefully. Schema, rules and limits: [docs/delegate-enforcement.md](../../docs/delegate-enforcement.md).
 
 ### Skeptic pass and confidence scores
 

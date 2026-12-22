@@ -299,5 +299,5 @@ Report format addition for every finding: "Verdict: ... · Confidence: ... · Co
 `;
 }
 
-module.exports = { DEFAULTS, VERDICTS, SkepticError, resolveOptions, isProven, checkFinderEvidence, validCitation, scoreFinding,
+module.exports = { squash, classifyUnmatchedQuote, SEVERITY_ORDER, DEFAULTS, VERDICTS, SkepticError, resolveOptions, isProven, checkFinderEvidence, validCitation, scoreFinding,
   interpretVerdict, assess, applyFloor, applyToResult, askFor, label, textLines, delegateInstructions, SYSTEM_PROMPT };

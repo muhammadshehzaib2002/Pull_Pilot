@@ -122,7 +122,8 @@ function planReview({ backend, collected, aiprConfig, rulesFile, env = process.e
   const targetArgs = target.mode === 'commit' ? ['--commit', target.commit] : target.mode === 'range' ? ['--from', target.from, '--to', target.to] : target.mode === 'staged' ? ['--staged'] : [];
   const fingerprint = sha(JSON.stringify({ diff, aiprConfig, discovery, env: [env.REVIEW_RULE_PACKS_MODE, env.REVIEW_RULE_PACKS_REPOSITORIES], version: require('../package.json').version }));
   const skeptic = require('./skeptic.cjs');
-  const secondPassBlock = skeptic.delegateInstructions(secondPass);
+  const finishing = require('./delegate-finish.cjs');
+  const secondPassBlock = skeptic.delegateInstructions(secondPass) + '\n' + finishing.protocolText(targetArgs);
   const secondPassInfo = { required: true, minConfidence: secondPass?.minConfidence ?? skeptic.DEFAULTS.minConfidence, instructions: secondPassBlock };
   const { explainReviewGroup } = backend('services/review-groups.js');
   const { whyGrouped } = require('./format.cjs');
@@ -148,6 +149,10 @@ function planReview({ backend, collected, aiprConfig, rulesFile, env = process.e
     estimatedSourceTokens: prepared.reduce((n, g) => n + g.estimatedSourceTokens, 0),
     tokenEstimateMethod: 'Rough UTF-8 source bytes / 4, not model tokenization; excludes rules, context and model overhead.',
     secondPass: { required: true, minConfidence: secondPassInfo.minConfidence, summary: 'Each group payload ends with a SECOND PASS skeptic checklist: try to disprove every finding, attach verdict, counter-evidence and confidence, and hide findings below the floor (counted, not dropped).' },
+    finish: { command: ['pullpilot', 'delegate', 'finish', ...targetArgs, '--json'], submitCommand: ['pullpilot', 'delegate', 'submit', '--file', '-', ...targetArgs, '--json'],
+      markCommand: ['pullpilot', 'ledger', 'mark', '<group id>', '--reviewed'], exitCodes: { complete: 0, failOnMatched: 3, incomplete: finishing.EXIT_INCOMPLETE },
+      protocol: finishing.PROTOCOL.steps, findingsSchema: finishing.PROTOCOL.schema,
+      summary: 'Finish refuses (exit 4) until every group is marked reviewed, skipped or failed with a reason, and every submitted finding has a skeptic verdict.' },
     shortInstruction: 'Review this target with Pull Pilot using your own model; report findings and reviewed/skipped/pending coverage.',
     instructions: 'Your installed Pull Pilot skill reads each group with its readCommand argv. These are data, not shell scripts. Without a skill, ask your agent: "Review my changes with Pull Pilot." No provider is called by this command.' };
 }
@@ -157,6 +162,7 @@ function formatPlan(payload) {
     ...require('./format.cjs').planLines(payload),
     ...(payload.ruleChecks ? [require('./checks.cjs').planLine(payload).trimEnd(), ''] : []),
     'Say to your installed agent skill: Review my changes with Pull Pilot.',
+    'Finish protocol: review each group, pullpilot ledger mark <group> --reviewed, pullpilot delegate submit --file <findings.json>, pullpilot delegate finish (exit 4 = not complete).',
     'Agent entry point: pullpilot delegate review --json (retain any target flags).',
     'No installed skill? Run pullpilot agents install all in this project, then start a new session.',
     'No files have been reviewed yet.', ''].join('\n');

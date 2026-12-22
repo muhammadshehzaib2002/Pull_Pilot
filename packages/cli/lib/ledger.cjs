@@ -48,13 +48,18 @@ function acquire(lockDir) {
   }
 }
 
+/** Creates the ledger folder and its self-ignoring .gitignore up front, so a later write cannot change what a diff sees mid-run. */
+function ensureDir(root, env = process.env) {
+  const dir = path.dirname(ledgerPath(root, env));
+  fs.mkdirSync(dir, { recursive: true });
+  if (!env.PULLPILOT_LEDGER) { try { fs.writeFileSync(path.join(dir, '.gitignore'), '*\n', { flag: 'wx' }); } catch { /* exists */ } }
+}
+
 /** Locked read-modify-write; the file is replaced by an atomic rename, so a crash never leaves half a ledger. */
 function update(root, mutate, env = process.env) {
   const file = ledgerPath(root, env);
-  const dir = path.dirname(file);
-  fs.mkdirSync(dir, { recursive: true });
   // The default folder ignores itself, so the ledger never shows up in git status or in a scan.
-  if (!env.PULLPILOT_LEDGER) { try { fs.writeFileSync(path.join(dir, '.gitignore'), '*\n', { flag: 'wx' }); } catch { /* exists */ } }
+  ensureDir(root, env);
   const lockDir = file + '.lock';
   acquire(lockDir);
   try {
@@ -71,12 +76,13 @@ function update(root, mutate, env = process.env) {
 const newRunId = () => 'r_' + new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14) + '_' + randomBytes(3).toString('hex');
 
 /** Remembers exactly which files and hashes a group handed to the agent; mark refuses anything else. */
-function recordHandout(root, { groupId, files, scope, runId = newRunId() }, env = process.env) {
+function recordHandout(root, { groupId, files, scope, runId = newRunId(), delegate = false }, env = process.env) {
   const at = new Date().toISOString();
   return update(root, data => {
+    // A delegate group's hashes are diff hashes, so they stay out of the per-file entries that scan --resume reads.
     data.groups[groupId] = { runId, scope, handedOutAt: at, status: 'pending', paths: files.map(f => f.path),
-      shas: Object.fromEntries(files.map(f => [f.path, f.sha256])) };
-    for (const file of files) {
+      shas: Object.fromEntries(files.map(f => [f.path, f.sha256])), ...(delegate ? { delegate: true } : {}) };
+    for (const file of delegate ? [] : files) {
       const entry = data.files[file.path] ??= {};
       // A newer hash invalidates an older review; keep reviewedSha256 so the file reads as stale, not unseen.
       Object.assign(entry, { sha256: file.sha256, status: entry.status === 'reviewed' && entry.reviewedSha256 === file.sha256 ? 'reviewed' : 'pending',
@@ -130,13 +136,14 @@ function markGroup(root, { id, status, reason, findings, runId }, env = process.
     for (const key of Object.keys(counts.perFile)) if (!group.paths.includes(key)) throw new LedgerError(`${key} is not in group ${groupId}.`);
     const files = [];
     for (const relative of group.paths) {
+      files.push(relative);
+      if (group.delegate) continue;
       const entry = data.files[relative] ??= {};
       // The hash is the one the agent was handed, not whatever the file holds now.
       const sha = group.shas[relative];
       Object.assign(entry, { sha256: sha, status, groupId, runId: runId ?? group.runId, at,
         findings: counts.perFile[relative] ?? (group.paths.length === 1 ? counts.total : null) });
       if (status === 'reviewed') { entry.reviewedSha256 = sha; delete entry.reason; } else entry.reason = String(reason).trim();
-      files.push(relative);
     }
     Object.assign(group, { status, markedAt: at, findings: counts.total, ...(status === 'reviewed' ? {} : { reason: String(reason).trim() }) });
     return { groupId, status, files, findings: counts.total };
@@ -158,4 +165,4 @@ function resolveImports(file, specifiers, known) {
   return found;
 }
 
-module.exports = { SCHEMA_VERSION, DEFERRED_REASONS, LedgerError, ledgerPath, load, update, recordHandout, recordPlan, plannedGroup, markGroup, newRunId, importSpecifiers, resolveImports, parseFindings, compare };
+module.exports = { ensureDir, SCHEMA_VERSION, DEFERRED_REASONS, LedgerError, ledgerPath, load, update, recordHandout, recordPlan, plannedGroup, markGroup, newRunId, importSpecifiers, resolveImports, parseFindings, compare };

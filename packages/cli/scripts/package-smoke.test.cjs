@@ -16,7 +16,7 @@ test('packed CLI installs outside the checkout and reviews with its own engine a
   const files = receipt.files.map(file => file.path);
   assert.ok(files.includes('LICENSE'));
   assert.ok(files.includes('lib/scan.cjs'));
-  assert.ok(files.includes('lib/ledger.cjs') && files.includes('lib/coverage.cjs'));
+  assert.ok(files.includes('lib/ledger.cjs') && files.includes('lib/coverage.cjs') && files.includes('lib/delegate-finish.cjs'));
   assert.ok(files.includes('lib/investigation.cjs'));
   assert.ok(files.includes('lib/callgraph.cjs'));
   assert.ok(files.includes('dist/engine/services/call-graph/query.js'));
@@ -75,6 +75,8 @@ test('packed CLI installs outside the checkout and reviews with its own engine a
   assert.ok(delegated.groups.length > 0);
   const read = JSON.parse(run(delegated.groups[0].readCommand.slice(1)));
   assert.ok(read.diff); assert.ok(read.rules);
+  assert.match(delegated.finish.protocol.join(' '), /delegate finish/);
+  assert.throws(() => run(['delegate', 'finish', '--json']), error => error.status === 4, 'finish must refuse an unmarked group with exit 4');
   const reportDirectory = path.join(scratch, 'reports');
   const exported = JSON.parse(run(['scan', '.', '--json', '--markdown', '--output', reportDirectory]));
   assert.equal(exported.coverage.reviewed, 0);
