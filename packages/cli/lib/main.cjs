@@ -9,6 +9,9 @@ const discovery = require('./discovery.cjs');
 const { formatText, formatJson } = require('./format.cjs');
 const reports = require('./reports.cjs');
 const agents = require('./agents.cjs');
+const safety = require('./safety.cjs');
+const consent = require('./consent.cjs');
+const hook = require('./hook.cjs');
 const { version } = require('../package.json');
 
 const HELP = `pullpilot ${version} — Pull Pilot code review on your machine
@@ -18,7 +21,9 @@ Usage:
   pullpilot delegate review [target] [--group <id>] [--json|--markdown]  review with your agent, no provider key
   pullpilot scan [path] [--group <id>] [--format text|json]  full-project audit with your coding agent
                                           (reads the checked-out branch; ask the user which branch first)
-  pullpilot review [target] [--no-investigate] [--no-linters] [--format text|json] [--audience human|agent] [--timeout <minutes>]
+  pullpilot hook install|uninstall|status [--fail-on <severity>] [--timeout-seconds <n>] [--force] [--dry-run] [--yes]
+                                          pre-commit review of staged changes; never blocks a commit because the tool broke
+  pullpilot review [target] [--staged] [--fail-on low|medium|high|critical] [--fail-open] [--fast] [--yes] [--no-investigate] [--no-linters] [--format text|json] [--audience human|agent] [--timeout <minutes> | --timeout-seconds <n>]
                                           (runs the installed linters/SAST tools Pull Pilot supports; missing ones are skipped)
   pullpilot llm test
   pullpilot rules check <path> [--json]   inspect selection without calling a model
@@ -38,6 +43,11 @@ Usage:
 Target (default: staged, unstaged and untracked changes):
   --commit, -c <ref>                      one commit against its parent
   --from <ref> --to <ref>                 changes on <to> since it branched from <from>
+  --staged                                only what is in the Git index (git diff --cached); no unstaged or untracked files
+
+Exit codes: 0 ok, 1 the tool failed, 2 bad usage, ${hook.EXIT_FINDINGS} --fail-on found a finding at or above that severity.
+Secret files (.env*, *.pem, *.key, id_rsa*, credentials*, ...) are never sent, and secret-like values are redacted
+from the diff before review. The first provider review asks once before sending code (--yes allows it without a prompt).
 
 Environment: PULLPILOT_PROVIDER, PULLPILOT_API_KEY, PULLPILOT_MODEL, PULLPILOT_OLLAMA_URL,
 or the provider's own key variable (ANTHROPIC_API_KEY, OPENAI_API_KEY, ...).
@@ -54,7 +64,7 @@ Reports: --format text|json|markdown, or --json / --markdown.
 
 class UsageError extends Error {}
 
-const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--path': 'scanPath', '--group': 'group', '--start-line': 'startLine', '--end-line': 'endLine', '--output': 'output' };
+const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--timeout-seconds': 'timeoutSeconds', '--fail-on': 'failOn', '--path': 'scanPath', '--group': 'group', '--start-line': 'startLine', '--end-line': 'endLine', '--output': 'output' };
 
 function parseArgs(argv) {
   const positional = [];
@@ -68,6 +78,10 @@ function parseArgs(argv) {
     if (arg === '--investigate' || arg === '--no-investigate') { options.investigate = arg === '--investigate'; continue; }
     if (arg === '--no-linters') { options.linters = false; continue; }
     if (arg === '--check') { options.check = true; continue; }
+    if (arg === '--staged') { options.staged = true; continue; }
+    if (arg === '--fail-open') { options.failOpen = true; continue; }
+    if (arg === '--fast') { options.fast = true; continue; }
+    if (arg === '--yes' || arg === '-y') { options.yes = true; continue; }
     if (['--json', '--markdown', '--dry-run', '--force'].includes(arg)) { options[{ '--json': 'json', '--markdown': 'markdown', '--dry-run': 'dryRun', '--force': 'force' }[arg]] = true; continue; }
     if (arg === '--progress' || arg === '--no-progress') { options.progress = arg === '--progress'; continue; }
     const [flag, inline] = arg.startsWith('--') && arg.includes('=') ? [arg.slice(0, arg.indexOf('=')), arg.slice(arg.indexOf('=') + 1)] : [arg, undefined];
@@ -162,38 +176,130 @@ function progressFor(options, format, io) {
 function revisionReader(root, collected) {
   const revision = collected.mode === 'commit' ? collected.commit : collected.mode === 'range' ? collected.to : null;
   return async relative => {
+    if (collected.mode === 'staged') { try { return git.git(['show', `:${relative}`], root); } catch { return null; } }
     if (!revision) return scan.readSource(root, relative).content ?? null;
     try { return git.git(['show', `${revision}:${relative}`], root); } catch { return null; }
   };
 }
 
+const SEVERITY_ORDER = ['INFO', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
+
+/** Thrown to stop a review that must not run (no consent) so --fail-open can skip it with a one-line message. */
+class SkipReview extends Error {}
+
+function askYesNo(io, question) {
+  return new Promise(resolve => {
+    const rl = require('node:readline').createInterface({ input: io.stdin, output: io.stderr, terminal: false });
+    rl.question(question, answer => { rl.close(); resolve(/^y(es)?$/i.test(answer.trim())); });
+    rl.on('close', () => resolve(false));
+  });
+}
+
+/** One-time notice that the diff leaves the machine. Unattended runs (--fail-open) never send without a recorded yes. */
+async function ensureConsent(options, io, settings) {
+  if (consent.granted(settings, io.env)) return;
+  if (options.yes) { consent.grant(settings, io.env); return; }
+  if (options.failOpen) throw new SkipReview(`no permission recorded to send code to ${consent.destination(settings)}; run "pullpilot review --yes" once to allow it`);
+  if (io.stdin?.isTTY && io.stderr?.isTTY) {
+    io.stderr.write(consent.notice(settings).replace(/ Run with --yes.*$/, '') + '\n');
+    if (!(await askYesNo(io, 'Send code for review? [y/N] '))) throw new SkipReview('not sent; nothing was reviewed');
+    consent.grant(settings, io.env);
+    return;
+  }
+  // Non-interactive runs keep working as before; they get the notice once.
+  if (options.audience !== 'agent' && !consent.noticed(settings, io.env)) { io.stderr.write(`pullpilot: ${consent.notice(settings)}\n`); consent.markNoticed(settings, io.env); }
+}
+
 async function runReview(options, io) {
+  if (!options.failOpen) return runReviewCore(options, io);
+  try { return await runReviewCore(options, io); } catch (error) {
+    if (error instanceof UsageError) throw error;
+    const reason = error?.name === 'TimeoutError' || error?.name === 'AbortError' ? 'timed out' : safety_oneLine(error?.message || String(error));
+    io.stderr.write(`pullpilot: review skipped (${reason}); commit not blocked.\n`);
+    return 0;
+  }
+}
+const safety_oneLine = text => require('./format.cjs').oneLine(text).slice(0, 200);
+
+async function runReviewCore(options, io) {
   const { format, output } = reportSetup(options, io);
   const audience = options.audience || 'human';
   if (!['human', 'agent'].includes(audience)) throw new UsageError('--audience must be human or agent.');
-  const minutes = options.timeout === undefined ? 10 : Number(options.timeout);
-  if (!Number.isFinite(minutes) || minutes <= 0 || minutes > 120) throw new UsageError('--timeout must be between 1 and 120 minutes.');
+  if (options.timeout !== undefined && options.timeoutSeconds !== undefined) throw new UsageError('Use either --timeout or --timeout-seconds, not both.');
+  const failOn = options.failOn === undefined ? null : String(options.failOn).toUpperCase();
+  if (failOn !== null && !hook.SEVERITIES.includes(failOn.toLowerCase())) throw new UsageError(`--fail-on must be one of ${hook.SEVERITIES.join(', ')}.`);
+  if (options.staged && options.investigate === true) throw new UsageError('--staged cannot be combined with --investigate: investigation reads the working tree, not the index.');
+  const timeoutMs = options.timeoutSeconds !== undefined ? Number(options.timeoutSeconds) * 1000
+    : options.timeout !== undefined ? Number(options.timeout) * 60_000 : (options.fast ? 60 : 10 * 60) * 1000;
+  if (options.timeoutSeconds !== undefined && !(Number.isFinite(timeoutMs) && timeoutMs >= 1000 && timeoutMs <= 3_600_000)) throw new UsageError('--timeout-seconds must be between 1 and 3600.');
+  if (options.timeoutSeconds === undefined && !(Number.isFinite(timeoutMs) && timeoutMs > 0 && timeoutMs <= 120 * 60_000)) throw new UsageError('--timeout must be between 1 and 120 minutes.');
 
   const { backend, root, aiprConfig, rulesFile } = prepare(io);
   const collected = git.collectDiff(root, options);
   const { settings, provider, model } = buildProvider(io, backend);
+  // Secret files never leave the machine, and secret-like values are masked, for every target.
+  const guarded = safety.protect(collected.diff);
+  const safetyLine = safety.describe(guarded);
+  if (safetyLine) io.stderr.write(`${safetyLine}\n`);
+  if (guarded.diff.trim()) await ensureConsent(options, io, settings);
   // Preserve the existing provider-review progress contract; scan/delegation
   // preparation is TTY-aware because those can enumerate many files.
   const progress = audience === 'human' && options.progress !== false && (format === 'text' || options.progress === true)
     ? message => io.stderr.write(`• ${message}\n`) : () => {};
-  const signal = AbortSignal.timeout(minutes * 60_000);
+  const signal = AbortSignal.timeout(timeoutMs);
   // On by default; --no-investigate or a repository context opt-out gives the single-pass review. An explicit
   // --investigate with context disabled still fails, so the request is never silently dropped.
-  const investigate = options.investigate ?? aiprConfig.context?.enabled !== false;
+  // --staged and --fast review the diff alone: investigation reads the working tree and is slow.
+  const investigate = options.investigate ?? (!options.staged && !options.fast && aiprConfig.context?.enabled !== false);
   const investigation = investigate ? require('./investigation.cjs').createLocalInvestigation({ backend, root, collected, aiprConfig, signal }) : undefined;
   progress('Learning project conventions');
-  const learned = await discovery.classify({ backend, provider, signal, discovery: discovery.discover({ backend, root, aiprConfig, env: io.env }) });
-  const linters = options.linters === false ? undefined : { readFile: revisionReader(root, collected), executor: io.linterExecutor };
-  const result = await engine.reviewDiff({ backend, provider, diff: collected.diff, aiprConfig, discovery: learned, linters,
+  const learned = await discovery.classify({ backend, provider: safety.guardProvider(provider), signal, discovery: discovery.discover({ backend, root, aiprConfig, env: io.env }) });
+  const linters = options.linters === false || options.fast ? undefined : { readFile: revisionReader(root, collected), executor: io.linterExecutor };
+  const result = await engine.reviewDiff({ backend, provider: safety.guardProvider(provider), diff: guarded.diff, aiprConfig, discovery: learned, linters,
     signal, env: io.env, onProgress: progress, investigationForGroup: investigation ? () => investigation.forGroup() : undefined });
-  const payload = { collected, result, provider: settings.provider, model, rulesFile };
+  const payload = { collected, result, provider: settings.provider, model, rulesFile, safety: { sensitiveFilesSkipped: guarded.skipped, redactions: guarded.redactions } };
   reports.emit({ payload, json: formatJson(payload), text: formatText(payload), format, output, io });
+  if (failOn) {
+    const limit = SEVERITY_ORDER.indexOf(failOn);
+    const blocking = result.findings.filter(finding => SEVERITY_ORDER.indexOf(String(finding.priority).toUpperCase()) >= limit);
+    if (blocking.length) {
+      io.stderr.write(`pullpilot: ${blocking.length} finding${blocking.length === 1 ? '' : 's'} at or above ${failOn.toLowerCase()} (--fail-on).\n`);
+      return hook.EXIT_FINDINGS;
+    }
+  }
+  if (result.failures.length && options.failOpen) {
+    io.stderr.write(`pullpilot: review incomplete (${result.failures.length} group${result.failures.length === 1 ? '' : 's'} failed); commit not blocked.\n`);
+    return 0;
+  }
   return result.failures.length ? 1 : 0;
+}
+
+function runHook(positional, options, paths, io) {
+  const usage = 'Usage: pullpilot hook install|uninstall|status [--fail-on low|medium|high|critical] [--timeout-seconds <n>] [--force] [--dry-run] [--yes]';
+  const [action] = positional;
+  if (positional.length !== 1 || paths.length || !['install', 'uninstall', 'status'].includes(action)) throw new UsageError(usage);
+  const root = git.repoRoot(io.cwd);
+  const env = io.env;
+  let result;
+  if (action === 'install') {
+    const failOn = (options.failOn || 'high').toLowerCase();
+    const seconds = options.timeoutSeconds === undefined ? 60 : Number(options.timeoutSeconds);
+    try { result = hook.install({ root, env, failOn, seconds, force: options.force, dryRun: options.dryRun, cliPath: require('node:path').resolve(__dirname, '../bin/pullpilot.cjs') }); }
+    catch (error) { if (error instanceof hook.HookError) throw new UsageError(error.message); throw error; }
+    const lines = [result.message];
+    if (['INSTALLED', 'UPDATED', 'MANAGER'].includes(result.status)) {
+      const settings = config.resolveSettings(env);
+      if (!settings.provider) lines.push('No provider is set, so the hook will skip reviews until you run: pullpilot config set provider <provider>');
+      else if (options.yes && result.status !== 'DRY_RUN') { consent.grant(settings, env); lines.push(`Recorded permission to send staged code to ${consent.destination(settings)}.`); }
+      else if (!consent.granted(settings, env)) lines.push(`The hook sends staged code to ${consent.destination(settings)} and will skip reviews until you allow it: pullpilot hook install --yes (or pullpilot review --yes).`);
+    }
+    if (result.status === 'INSTALLED' || result.status === 'UPDATED') lines.push('Skip once with: git commit --no-verify. The hook never blocks a commit because Pull Pilot itself failed.');
+    io.stdout.write(lines.join('\n') + '\n');
+    return result.status === 'CONFLICT' ? 1 : 0;
+  }
+  result = action === 'uninstall' ? hook.uninstall({ root, env, dryRun: options.dryRun }) : hook.status({ root, env });
+  io.stdout.write(result.message + '\n');
+  return 0;
 }
 
 async function runLlmTest(io) {
@@ -304,7 +410,13 @@ async function main(argv, io) {
     if (options.version) { io.stdout.write(`${version}\n`); return 0; }
     const [command, ...rest] = positional;
     if (options.help || !command || command === 'help') { io.stdout.write(HELP); return 0; }
-    if ((options.dryRun || options.force) && command !== 'agents') throw new UsageError('--dry-run and --force apply only to agents install.');
+    if ((options.dryRun || options.force) && command !== 'agents' && command !== 'hook') throw new UsageError('--dry-run and --force apply only to agents install and hook install.');
+    if (options.staged && !['review', 'delegate', 'context'].includes(command)) throw new UsageError('--staged applies only to review, delegate and context.');
+    if (options.staged && command === 'delegate' && rest[0] === 'scan') throw new UsageError('scan reviews current full files; --staged does not apply.');
+    if ((options.failOpen || options.fast) && command !== 'review') throw new UsageError('--fail-open and --fast apply only to review.');
+    if (options.failOn !== undefined && command !== 'review' && command !== 'hook') throw new UsageError('--fail-on applies only to review and hook install.');
+    if (options.timeoutSeconds !== undefined && command !== 'review' && command !== 'hook') throw new UsageError('--timeout-seconds applies only to review and hook install.');
+    if (options.yes && command !== 'review' && command !== 'hook') throw new UsageError('--yes applies only to review and hook install.');
     const reportCommand = command === 'review' || command === 'scan' || command === 'agents'
       || (command === 'delegate' && ['review', 'preview', 'scan'].includes(rest[0]));
     // rules and context print JSON too, so they take --json but not Markdown, --output or progress.
@@ -319,6 +431,7 @@ async function main(argv, io) {
       io.stdout.write(format === 'json' ? JSON.stringify(result, null, 2) + '\n' : format === 'markdown' ? '# Pull Pilot integrations\n\n' + reports.fence(agents.formatText(result)) + '\n' : agents.formatText(result));
       return result.status === 'CONFLICT' ? 1 : 0;
     }
+    if (command === 'hook') return runHook(rest, options, paths, io);
     if (options.investigate !== undefined && command !== 'review') throw new UsageError('--investigate and --no-investigate apply only to review.');
     if (options.linters === false && command !== 'review') throw new UsageError('--no-linters applies only to review.');
     if (options.check && !(command === 'rules' && rest[0] === 'discover')) throw new UsageError('--check applies only to rules discover.');

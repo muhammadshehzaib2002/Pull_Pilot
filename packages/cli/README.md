@@ -117,6 +117,22 @@ repository's own tool configs are not used. Tools that are not installed are
 listed as "not installed", never as clean. `--no-linters` skips them. See
 [Linters and SAST tools](../../docs/linters.md).
 
+### Commit-time review, exit codes and secret protection
+
+```sh
+pullpilot review --staged --fail-on high     # only what is in the Git index
+pullpilot hook install                       # pre-commit hook: staged review, fast and fail-open
+pullpilot hook install --yes                 # also records permission to send code to your provider
+pullpilot hook status | uninstall
+```
+
+- `--staged` reviews `git diff --cached` only (no unstaged or untracked files). It works with `review`, `delegate review|preview|diff|rules` and `context`, and cannot be combined with `--commit` or `--from/--to`. Review with `--staged` skips repository investigation, which reads the working tree.
+- `--fail-on low|medium|high|critical` makes `review` exit `3` when a finding (model, linter or security check) is at or above that severity. Exit codes: `0` ok, `1` the tool failed, `2` bad usage, `3` blocking findings. Without the flag, findings never change the exit code.
+- `--fail-open` turns a timeout, provider error, missing key, missing consent or incomplete review into a one-line message and exit `0`. `--fast` skips investigation and linters and defaults to a 60 second timeout; `--timeout-seconds <n>` sets any limit.
+- `hook install` writes `pre-commit` where Git looks for hooks (plain `.git/hooks`, `core.hooksPath`, linked worktrees). It never overwrites a hook it did not write unless you pass `--force`, which keeps `pre-commit.pullpilot-backup`; `hook uninstall` restores that backup. For Husky or Lefthook it prints the line to add and edits nothing. It is a no-op when `CI` is set. The hook blocks a commit only on exit `3`; `git commit --no-verify` or `PULLPILOT_SKIP=1` skips it.
+- Secret files (`.env*`, `*.pem`, `*.key`, `*.p12`, `id_rsa*`, `credentials*`, `.npmrc` and similar) are never sent, for every target, and a line such as `Safety: 2 sensitive files skipped (...)` is printed to stderr. Secret-like values (cloud keys, tokens, private-key blocks, `password = "..."`) are masked in the diff before it reaches the provider. Local security checks still see the unmasked diff.
+- The first provider review prints a notice that your diff goes to the provider. At a terminal it asks once; `--yes` allows it without asking. Non-interactive runs keep working and see the notice once. Hooks and any `--fail-open` run never send code until permission is recorded (`--yes`, `hook install --yes`, or answering yes once).
+
 For a tool-capable model already available on your Ollama server:
 
 ```sh
