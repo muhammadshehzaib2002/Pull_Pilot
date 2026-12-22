@@ -20,6 +20,7 @@ const consent = require('./consent.cjs');
 const hook = require('./hook.cjs');
 const skeptic = require('./skeptic.cjs');
 const history = require('./history.cjs');
+const delegateRun = require('./delegate-finish.cjs');
 const callgraph = require('./callgraph.cjs');
 const { version } = require('../package.json');
 
@@ -28,6 +29,8 @@ const HELP = `pullpilot ${version} — Pull Pilot code review on your machine
 Usage:
   pullpilot agents install claude|codex|copilot|gemini|windsurf|cursor|cline|all [--dry-run] [--force]
   pullpilot delegate review [target] [--group <id>] [--min-confidence <0-1>] [--json|--markdown]  review with your agent, no provider key (adds a skeptic checklist)
+  pullpilot delegate submit --file <findings.json|-> [--json]  hand your agent's findings (each with a skeptic verdict) to the CLI
+  pullpilot delegate finish [--fail-on <severity>] [--fail-on-second-look] [--hide-second-look] [--allow-incomplete] [--json]  close the run; refuses (exit 4) while a group is unmarked/stale or a finding lacks a verdict
   pullpilot scan [path] [--group <id>] [--format text|json]  full-project audit with your coding agent
                                           (reads the checked-out branch; ask the user which branch first)
   pullpilot hook install|uninstall|status [--fail-on <severity>] [--timeout-seconds <n>] [--force] [--dry-run] [--yes]
@@ -69,7 +72,7 @@ Target (default: staged, unstaged and untracked changes):
   --from <ref> --to <ref>                 changes on <to> since it branched from <from>
   --staged                                only what is in the Git index (git diff --cached); no unstaged or untracked files
 
-Exit codes: 0 ok, 1 the tool failed, 2 bad usage, ${hook.EXIT_FINDINGS} --fail-on found a finding at or above that severity.
+Exit codes: 0 ok, 1 the tool failed, 2 bad usage, ${hook.EXIT_FINDINGS} --fail-on found a finding at or above that severity, ${delegateRun.EXIT_INCOMPLETE} delegate finish: review not complete.
 Secret files (.env*, *.pem, *.key, id_rsa*, credentials*, ...) are never sent, and secret-like values are redacted
 from the diff before review. The first provider review asks once before sending code (--yes allows it without a prompt).
 
@@ -88,7 +91,7 @@ Reports: --format text|json|markdown, or --json / --markdown.
 
 class UsageError extends Error {}
 
-const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--timeout-seconds': 'timeoutSeconds', '--fail-on': 'failOn', '--path': 'scanPath', '--group': 'group', '--start-line': 'startLine', '--end-line': 'endLine', '--output': 'output', '--checks-file': 'checksFile', '--reason': 'reason', '--category': 'category', '--area': 'area', '--min-confidence': 'minConfidence', '--max-skeptic-calls': 'maxSkepticCalls', '--skipped': 'skipped', '--failed': 'failed', '--findings': 'findings', '--run': 'run', '--prove-policy': 'provePolicy', '--prove-timeout': 'proveTimeout', '--prove-max': 'proveMax' };
+const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--timeout-seconds': 'timeoutSeconds', '--fail-on': 'failOn', '--path': 'scanPath', '--group': 'group', '--start-line': 'startLine', '--end-line': 'endLine', '--output': 'output', '--checks-file': 'checksFile', '--reason': 'reason', '--category': 'category', '--area': 'area', '--min-confidence': 'minConfidence', '--max-skeptic-calls': 'maxSkepticCalls', '--skipped': 'skipped', '--failed': 'failed', '--findings': 'findings', '--run': 'run', '--prove-policy': 'provePolicy', '--prove-timeout': 'proveTimeout', '--prove-max': 'proveMax', '--file': 'file' };
 
 function parseArgs(argv) {
   const positional = [];
@@ -107,6 +110,7 @@ function parseArgs(argv) {
     if (arg === '--staged') { options.staged = true; continue; }
     if (arg === '--fail-open') { options.failOpen = true; continue; }
     if (arg === '--fast') { options.fast = true; continue; }
+    if (arg === '--allow-incomplete') { options.allowIncomplete = true; continue; }
     if (arg === '--yes' || arg === '-y') { options.yes = true; continue; }
     if (arg === '--skeptic') { options.skeptic = true; continue; }
     if (arg === '--show-hidden') { options.showHidden = true; continue; }
@@ -432,17 +436,21 @@ async function runDelegate(positional, options, paths, io) {
   if (action === 'preview' && options.format && !['text', 'json', 'markdown'].includes(options.format)) throw new UsageError('--format must be text, json or markdown.');
   if (action === 'scan') return runScan(positional.slice(1), options, paths, io);
   const { backend, root, aiprConfig, rulesFile } = prepare(io);
+  if (action === 'submit' || action === 'finish') return await runDelegateEnd(action, positional, options, paths, io, { backend, root, aiprConfig });
   if (action === 'review' || (action === 'preview' && (options.format === 'text' || options.format === 'markdown' || options.markdown || options.output))) {
     if (positional.length !== 1 || paths.length || options.investigate !== undefined || options.timeout) throw new UsageError('Usage: pullpilot delegate review [target] [--group <id>] [--json|--markdown]');
     const { format, output } = reportSetup(options, io);
     const progress = progressFor(options, format, io);
     progress('Preparing Git changes (not reviewing)');
+    // Before reading the diff, so the run's own bookkeeping files never change what the plan sees.
+    try { ledger.ensureDir(root, io.env); } catch { /* recording is best effort; the plan still works */ }
     const collected = git.collectDiff(root, options);
     const learned = discovery.discover({ backend, root, aiprConfig, env: io.env });
     let secondPass;
     try { secondPass = options.minConfidence === undefined ? undefined : { minConfidence: skeptic.resolveOptions({ minConfidence: options.minConfidence }).minConfidence }; } catch (error) { throw new UsageError(error.message); }
     const payload = delegate.planReview({ backend, collected, aiprConfig, rulesFile, env: io.env, discovery: learned, groupId: options.group, secondPass, learning: learningFor(root, io) });
     if (options.ruleChecks !== false) checks.attachToPlan(payload, await ruleChecksFor(root, collected, options, payload));
+    recordDelegateState(root, { backend, collected, aiprConfig, payload, io });
     progress('Delegated review preparation complete');
     reports.emit({ payload, text: delegate.formatPlan(payload), format, output, io }); return 0;
   }
@@ -459,7 +467,66 @@ async function runDelegate(positional, options, paths, io) {
     return 0;
   }
   if (action === 'diff') { io.stdout.write(delegate.filteredDiff({ backend, collected, aiprConfig, paths })); return 0; }
-  throw new UsageError('Usage: pullpilot delegate review|preview|diff|rules|scan');
+  throw new UsageError('Usage: pullpilot delegate review|preview|diff|rules|scan|submit|finish');
+}
+
+/** Remembers the plan (manifest) or the group an agent just read, so submit and finish can hold the run to it. Best effort. */
+function recordDelegateState(root, { backend, collected, aiprConfig, payload, io }) {
+  try {
+    const shas = delegateRun.chunkShas({ backend, collected, aiprConfig });
+    if (payload.group) delegateRun.recordRead(root, { groupId: payload.group.id, paths: payload.group.paths, shas }, io.env);
+    else delegateRun.recordPlan(root, { payload, shas }, io.env);
+  } catch (error) { io.stderr.write(`pullpilot: could not record this delegate step, so finish cannot hold the run to it: ${error.message}\n`); }
+}
+
+async function readStdin(io, cap) {
+  const chunks = []; let size = 0;
+  for await (const chunk of io.stdin) { size += chunk.length; if (size > cap) throw new UsageError(`The findings are over ${cap} bytes.`); chunks.push(Buffer.from(chunk)); }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+/** delegate submit and delegate finish. Both rebuild the planned target unless the caller passes target flags. */
+async function runDelegateEnd(action, positional, options, paths, io, { backend, root, aiprConfig }) {
+  const usage = action === 'submit' ? 'Usage: pullpilot delegate submit --file <findings.json|-> [--json]'
+    : 'Usage: pullpilot delegate finish [--fail-on critical|high|medium|low|info] [--min-confidence <0-1>] [--fail-on-second-look] [--hide-second-look] [--allow-incomplete] [--no-checks] [--json]';
+  if (positional.length !== 1 || paths.length || options.scanPath || options.group || options.timeout || options.investigate !== undefined) throw new UsageError(usage);
+  if (action === 'submit' && !options.file) throw new UsageError(usage);
+  const { format } = reportSetup(options, io);
+  const plan = ledger.load(root, io.env).delegate?.plan;
+  if (!plan) throw new UsageError('No delegate plan is recorded. Run pullpilot delegate review --json first (with your target flags), review the groups, then submit and finish.');
+  const explicit = Boolean(options.commit || options.from || options.to || options.staged);
+  const targetOptions = explicit ? options : delegateRun.targetOptions(plan.target);
+  const collected = git.collectDiff(root, targetOptions);
+  try {
+    if (action === 'submit') {
+      let text;
+      if (options.file === '-') text = await readStdin(io, delegateRun.LIMITS.maxInputBytes);
+      else {
+        const file = path.resolve(io.cwd, options.file);
+        let stat; try { stat = fs.statSync(file); } catch (error) { throw new UsageError(`Cannot read ${options.file}: ${error.code === 'ENOENT' ? 'no such file' : error.message}`); }
+        if (!stat.isFile() || stat.size > delegateRun.LIMITS.maxInputBytes) throw new UsageError(`${options.file} must be a regular file of at most ${delegateRun.LIMITS.maxInputBytes} bytes.`);
+        text = fs.readFileSync(file, 'utf8');
+      }
+      const { FINDING_CATEGORIES, FINDING_SEVERITIES } = backend('services/ai/finding-taxonomy.js');
+      const result = await delegateRun.submit({ root, text, readFile: revisionReader(root, collected), env: io.env,
+        taxonomy: { categories: [...FINDING_CATEGORIES], severities: [...FINDING_SEVERITIES] } });
+      io.stdout.write(format === 'json' ? JSON.stringify(result, null, 2) + '\n' : delegateRun.formatSubmit(result));
+      return 0;
+    }
+    const failOn = options.failOn === undefined ? null : String(options.failOn).toUpperCase();
+    if (failOn && !checks.SEVERITIES.includes(failOn)) throw new UsageError('--fail-on must be critical, high, medium, low or info.');
+    let minConfidence;
+    try { minConfidence = options.minConfidence === undefined ? undefined : skeptic.resolveOptions({ minConfidence: options.minConfidence }).minConfidence; } catch (error) { throw new UsageError(error.message); }
+    const outcome = options.ruleChecks === false ? null : await checks.checkTarget({ root, options: targetOptions, checksFile: options.checksFile, exclude: plan.excluded ?? [],
+      target: checks.collectTarget(root, targetOptions, collected) });
+    const report = await delegateRun.evaluate({ root, env: io.env, currentShas: delegateRun.chunkShas({ backend, collected, aiprConfig }), minConfidence, failOn,
+      ruleFindings: outcome?.findings ?? [], dismissed: delegateRun.loadDismissed(root), hideSecondLook: options.hideSecondLook, failOnSecondLook: options.failOnSecondLook });
+    io.stdout.write(format === 'json' ? JSON.stringify(report, null, 2) + '\n' : delegateRun.formatFinish(report, { allowIncomplete: options.allowIncomplete }));
+    return delegateRun.exitCode(report);
+  } catch (error) {
+    if (error instanceof delegateRun.DelegateUsageError) throw new UsageError(error.message);
+    throw error;
+  }
 }
 
 /** Rule checks over the same target a delegated review reads; files the plan skipped are not checked. */
@@ -619,11 +686,15 @@ async function main(argv, io) {
     if (options.staged && !['review', 'delegate', 'context', 'check'].includes(command)) throw new UsageError('--staged applies only to review, delegate, context and check.');
     if (options.staged && command === 'delegate' && rest[0] === 'scan') throw new UsageError('scan reviews current full files; --staged does not apply.');
     if ((options.failOpen || options.fast) && command !== 'review') throw new UsageError('--fail-open and --fast apply only to review.');
-    if (options.failOn !== undefined && command !== 'review' && command !== 'hook' && command !== 'check') throw new UsageError('--fail-on applies only to review, check and hook install.');
+    const delegateEnd = command === 'delegate' && ['submit', 'finish'].includes(rest[0]);
+    if (options.failOn !== undefined && command !== 'review' && command !== 'hook' && command !== 'check' && !(command === 'delegate' && rest[0] === 'finish')) throw new UsageError('--fail-on applies only to review, check, hook install and delegate finish.');
+    if (options.allowIncomplete && !(command === 'delegate' && rest[0] === 'finish')) throw new UsageError('--allow-incomplete applies only to delegate finish.');
+    if (options.file !== undefined && !(command === 'delegate' && rest[0] === 'submit')) throw new UsageError('--file applies only to delegate submit.');
+    if (delegateEnd && (options.markdown || options.output || options.progress !== undefined)) throw new UsageError(`delegate ${rest[0]} accepts --json, but not --markdown, --output or progress flags.`);
     if (options.timeoutSeconds !== undefined && command !== 'review' && command !== 'hook') throw new UsageError('--timeout-seconds applies only to review and hook install.');
     if (options.yes && command !== 'review' && command !== 'hook') throw new UsageError('--yes applies only to review and hook install.');
     const reportCommand = command === 'review' || command === 'scan' || command === 'agents' || command === 'ledger'
-      || (command === 'delegate' && ['review', 'preview', 'scan'].includes(rest[0]));
+      || (command === 'delegate' && ['review', 'preview', 'scan', 'submit', 'finish'].includes(rest[0]));
     // rules and context print JSON too, so they take --json but not Markdown, --output or progress.
     const jsonCommand = command === 'rules' || command === 'context' || command === 'check' || command === 'findings';
     if (((options.json && !jsonCommand) || options.markdown || options.output || options.progress !== undefined) && !reportCommand) {
@@ -637,10 +708,13 @@ async function main(argv, io) {
       return result.status === 'CONFLICT' ? 1 : 0;
     }
     if (command === 'hook') return runHook(rest, options, paths, io);
-    if ((options.skeptic || options.showHidden || options.hideSecondLook || options.failOnSecondLook || options.maxSkepticCalls !== undefined) && command !== 'review') throw new UsageError('--skeptic, --show-hidden, --hide-second-look, --fail-on-second-look and --max-skeptic-calls apply only to review.');
-    if (options.minConfidence !== undefined && !(command === 'review' || (command === 'delegate' && rest[0] === 'review'))) throw new UsageError('--min-confidence applies only to review and delegate review.');
+    const onFinish = command === 'delegate' && rest[0] === 'finish';
+    if ((options.skeptic || options.showHidden || options.maxSkepticCalls !== undefined) && command !== 'review') throw new UsageError('--skeptic, --show-hidden and --max-skeptic-calls apply only to review.');
+    if ((options.hideSecondLook || options.failOnSecondLook) && command !== 'review' && !onFinish) throw new UsageError('--hide-second-look and --fail-on-second-look apply only to review and delegate finish.');
+    if (options.hideSecondLook && options.failOnSecondLook) throw new UsageError('--hide-second-look and --fail-on-second-look cannot be combined.');
+    if (options.minConfidence !== undefined && !(command === 'review' || (command === 'delegate' && ['review', 'finish'].includes(rest[0])))) throw new UsageError('--min-confidence applies only to review, delegate review and delegate finish.');
     if (options.investigate !== undefined && command !== 'review') throw new UsageError('--investigate and --no-investigate apply only to review.');
-    if (options.ruleChecks === false && !(command === 'review' || (command === 'delegate' && rest[0] === 'review'))) throw new UsageError('--no-checks applies only to review and delegate review.');
+    if (options.ruleChecks === false && !(command === 'review' || (command === 'delegate' && ['review', 'finish'].includes(rest[0])))) throw new UsageError('--no-checks applies only to review, delegate review and delegate finish.');
     if (options.all && command !== 'check') throw new UsageError('--all applies only to check.');
     if (options.checksFile !== undefined && !['check', 'review', 'delegate'].includes(command)) throw new UsageError('--checks-file applies only to check, review and delegate review.');
     if (options.linters === false && command !== 'review') throw new UsageError('--no-linters applies only to review.');
