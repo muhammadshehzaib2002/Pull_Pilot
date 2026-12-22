@@ -7,14 +7,15 @@ not proof. Implementation: `packages/cli/lib/skeptic.cjs`.
 
 ## Using it
 
-    pullpilot review --skeptic                       # score findings, hide those under 0.35
+    pullpilot review --skeptic                       # score findings; those under 0.35 go in "Worth a second look"
     pullpilot review --skeptic --min-confidence 0.6  # stricter floor (0-1)
-    pullpilot review --skeptic --show-hidden         # list the hidden ones in their own section
+    pullpilot review --skeptic --hide-second-look    # old quiet output: only a count of the doubtful ones
+    pullpilot review --skeptic --fail-on high --fail-on-second-look   # let doubtful findings count for the exit code
     pullpilot review --skeptic --max-skeptic-calls 5 # cost ceiling (default 10, max 100)
     pullpilot delegate review --group <id> --json    # keyless: ends with the skeptic checklist
 
 Off by default: without `--skeptic` nothing changes and no extra model call is made.
-`--min-confidence`, `--show-hidden` and `--max-skeptic-calls` need `--skeptic`; on
+`--min-confidence`, `--hide-second-look`, `--fail-on-second-look`, `--show-hidden` (a no-op kept for old scripts) and `--max-skeptic-calls` need `--skeptic`; on
 `delegate review` only `--min-confidence` is accepted (it sets the floor named in the checklist).
 
 ## How a finding is scored
@@ -32,8 +33,13 @@ Off by default: without `--skeptic` nothing changes and no extra model call is m
 4. **Score.** `claim x verdict`, plus 0.1 if two passes found it, plus 0.1 if it was upheld with
    checked source. Claim: CRITICAL 0.85, HIGH 0.75, MEDIUM 0.65, LOW 0.55. Verdict: upheld 1,
    weakened 0.5, refuted 0.15, unchecked 0.9. Weights are a heuristic, not a measured rate.
-5. **Floor.** Under `--min-confidence` (default 0.35) a finding is hidden but counted:
-   "N low-confidence findings hidden".
+5. **Floor.** Under `--min-confidence` (default 0.35) a finding is demoted, not hidden: it goes
+   under "Worth a second look (N)" with its confidence, verdict and counter-evidence, sorted by
+   score then severity. A benchmark showed hiding lost real bugs, so nothing is hidden by default.
+   Findings that fail the hard evidence check in step 1 are in neither list; they are counted as
+   "N dropped as unsupported" with the reason.
+6. **Exit codes.** `--fail-on` and `--fail-open` look at the main list only, so a commit hook is not
+   blocked by doubtful findings. `--fail-on-second-look` includes the second-look list.
 
 A failed or over-budget call leaves findings visible with verdict `unchecked`; a provider that
 cannot run the pass reports "Skeptic: not run" and hides nothing.
@@ -43,8 +49,10 @@ cannot run the pass reports "Skeptic: not run" and hides nothing.
 Text and Markdown add `confidence 0.75 (skeptic upheld)` to each finding and a `Skeptic:` summary.
 JSON adds per finding `confidenceScore` and `skeptic { verdict, counterEvidence[], reasoning, basis[] }`,
 plus top-level `skeptic { status, calls, maxCalls, checked, upheld, weakened, refuted,
-provenSkipped, invalidEvidence, unchecked, hidden, minConfidence, errors }`.
-`hiddenFindings` is present only with `--show-hidden`.
+provenSkipped, invalidEvidence, unchecked, secondLook, dropped, hidden, hideSecondLook, minConfidence, errors }`
+and the arrays `findings` (main list), `secondLook` and `droppedUnsupported` (`[{ filePath, lineNumber, reason, ... }]`).
+`hidden` is now 0 unless `--hide-second-look` was used. `hiddenFindings` is a deprecated alias of
+`secondLook`, present only with `--show-hidden`.
 
 ## Delegated (keyless) mode
 
@@ -52,7 +60,7 @@ provenSkipped, invalidEvidence, unchecked, hidden, minConfidence, errors }`.
 `rules`, and adds `secondPass { required, minConfidence, instructions }`. The coding agent tries
 to disprove each drafted finding (guards, callers, tests, config, fix check), attaches verdict,
 quoted counter-evidence and a confidence from the same rubric, and lists findings under the floor
-separately with a count. The CLI cannot enforce this; it is an instruction.
+under "Worth a second look (N)" (never dropped; only findings whose cited line or quote does not exist are dropped, with a count). The CLI cannot enforce this; it is an instruction.
 
 ## Limits
 

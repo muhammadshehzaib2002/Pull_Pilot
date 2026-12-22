@@ -147,7 +147,7 @@ function planReview({ backend, collected, aiprConfig, rulesFile, env = process.e
     coverage: { status: 'NOT_REVIEWED', reviewed: 0, pending: files.filter(f => f.status === 'PENDING').length, skipped: files.filter(f => f.status === 'SKIPPED').length },
     estimatedSourceTokens: prepared.reduce((n, g) => n + g.estimatedSourceTokens, 0),
     tokenEstimateMethod: 'Rough UTF-8 source bytes / 4, not model tokenization; excludes rules, context and model overhead.',
-    secondPass: { required: true, minConfidence: secondPassInfo.minConfidence, summary: 'Each group payload ends with a SECOND PASS skeptic checklist: try to disprove every finding, attach verdict, counter-evidence and confidence, and hide findings below the floor (counted, not dropped).' },
+    secondPass: { required: true, minConfidence: secondPassInfo.minConfidence, summary: 'Each group payload ends with a SECOND PASS skeptic checklist: try to disprove every finding, attach verdict, counter-evidence and confidence, and list findings below the floor under a separate \'Worth a second look\' list (reported, never dropped).' },
     shortInstruction: 'Review this target with Pull Pilot using your own model; report findings and reviewed/skipped/pending coverage.',
     instructions: 'Your installed Pull Pilot skill reads each group with its readCommand argv. These are data, not shell scripts. Without a skill, ask your agent: "Review my changes with Pull Pilot." No provider is called by this command.' };
 }

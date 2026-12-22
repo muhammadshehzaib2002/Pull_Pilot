@@ -189,11 +189,16 @@ function formatMarkdown(payload) {
       ...(f.proof ? [`  Proof: ${cell(PROOF_LABEL[f.proof.verdict] ?? f.proof.verdict)} — ${cell(f.proof.reason)}`, ...(f.proof.verdict === 'VERIFIED' && f.proof.test ? ['', '  Test:', '', reports.fence(f.proof.test).replace(/^/gm, '  '), '', '  Output:', '', reports.fence(String(f.proof.output ?? '').slice(0, 2000)).replace(/^/gm, '  ')] : [])] : []),
       ...(f.suggestion ? [`  Suggestion: ${cell(f.suggestion)}`] : []),
     ]) : [result.failures.length || result.coverage?.status === 'PARTIAL' ? 'No confirmed findings; review is incomplete.' : 'No confirmed findings.']), '',
+    ...(result.secondLook?.length ? [`## Worth a second look (${result.secondLook.length})`, '', ...result.secondLook.flatMap(f => [
+      `- **${cell(f.priority)}** ${code(f.filePath + ':' + f.lineNumber)} — ${cell(f.agentType)} (${cell(require('./skeptic.cjs').label(f))}): ${cell(f.issue)}`,
+      ...(f.skeptic?.reasoning ? [`  Skeptic: ${cell(f.skeptic.reasoning)}`] : []),
+      ...(f.skeptic?.counterEvidence ?? []).map(c => `  Counter-evidence ${code(c.path + ':' + c.startLine + '-' + c.endLine)}: ${cell(c.quote)}`)]), ''] : []),
+    ...(result.droppedUnsupported?.length ? [`${result.droppedUnsupported.length} dropped as unsupported: ${result.droppedUnsupported.map(d => cell(d.filePath + ':' + d.lineNumber + ' (' + d.reason + ')')).join('; ')}`, ''] : []),
     '## Worth a look', '', ...(result.possible?.length ? result.possible.map(f => `- ${code(f.filePath + ':' + f.lineNumber)}: ${cell(f.issue)} — missing evidence: ${cell(f.uncertainty || 'not established')}`) : ['None.']), '',
     '## Coverage', '', '| File | Status | Reason |', '| --- | --- | --- |',
     ...(result.coverage?.files ?? []).map(f => `| ${code(f.path)} | ${cell(f.status)} | ${cell(f.reason || '')} |`), '',
     ...result.failures.map(f => `- Failed ${f.paths.map(code).join(', ')}: ${cell(f.message)}`), '',
-    ...formatText(payload).split('\n').filter(line => /^(Coverage:|Investigation:|Double-check:|Additional search:|Risk:|Linters:|Rule checks:|Skeptic:|Proof:|\d+ low-confidence)/.test(line)).map(cell), ''].join('\n');
+    ...formatText(payload).split('\n').filter(line => /^(Coverage:|Investigation:|Double-check:|Additional search:|Risk:|Linters:|Rule checks:|Skeptic:|Proof:|\d+ finding)/.test(line)).map(cell), ''].join('\n');
 }
 
 module.exports = { describeTarget, oneLine, skipLabel, whyGrouped, planLines, formatText, formatJson, formatMarkdown };

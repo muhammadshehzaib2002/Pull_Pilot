@@ -2,7 +2,7 @@
 
 // Second, hostile reviewer. After the finder pass each model finding goes to an independent
 // skeptic prompt that tries to DISPROVE it from cited source. The result is a calibrated
-// confidence score; findings under the floor are hidden by default but always counted.
+// confidence score; findings under the floor go to a separate "worth a second look" list, never hidden.
 // Everything here is deterministic apart from the one injected `ask` call.
 
 const DEFAULTS = Object.freeze({ minConfidence: 0.35, maxCalls: 10, batchSize: 4, contextLines: 12 });
@@ -225,19 +225,39 @@ function applyFloor(findings, summary, { minConfidence, showHidden }) {
   return { visible, hidden: showHidden ? hidden : [], summary };
 }
 
+/**
+ * Splits assessed findings three ways: `main` (at or above the floor), `secondLook` (below it, sorted by score then
+ * severity) and `dropped` (evidence failed the hard check: missing line or file, near-copy fake quote).
+ */
+function partition(findings, { minConfidence }) {
+  const main = [], secondLook = [], dropped = [];
+  for (const finding of findings) {
+    if (finding.skeptic?.verdict === 'invalid_evidence') dropped.push({ priority: finding.priority, filePath: finding.filePath, lineNumber: finding.lineNumber,
+      agentType: finding.agentType, issue: squash(finding.issue).slice(0, 200), reason: finding.skeptic.reasoning || 'its evidence does not match the file' });
+    else (finding.confidenceScore >= minConfidence ? main : secondLook).push(finding);
+  }
+  const rank = f => SEVERITY_ORDER.indexOf(String(f.priority).toUpperCase());
+  secondLook.sort((a, b) => b.confidenceScore - a.confidenceScore || rank(a) - rank(b));
+  return { main, secondLook, dropped };
+}
+
 /** Applies the skeptic to a reviewDiff result and returns the updated result. */
 async function applyToResult({ result, ask, readFile, options, signal, onProgress }) {
   const settings = resolveOptions(options);
   if (!result.findings.length) return { ...result, skeptic: { enabled: true, status: 'COMPLETE', minConfidence: settings.minConfidence, maxCalls: settings.maxCalls, calls: 0,
-    checked: 0, upheld: 0, weakened: 0, refuted: 0, provenSkipped: 0, invalidEvidence: 0, unchecked: 0, hidden: 0, errors: [] } };
+    checked: 0, upheld: 0, weakened: 0, refuted: 0, provenSkipped: 0, invalidEvidence: 0, unchecked: 0, hidden: 0, secondLook: 0, dropped: 0, errors: [] }, secondLook: [], droppedUnsupported: [] };
   if (typeof ask !== 'function') {
     const summary = { enabled: true, status: 'UNAVAILABLE', minConfidence: settings.minConfidence, maxCalls: settings.maxCalls, calls: 0, checked: 0, upheld: 0, weakened: 0,
-      refuted: 0, provenSkipped: 0, invalidEvidence: 0, unchecked: result.findings.length, hidden: 0, errors: ['the selected provider cannot run the skeptic pass'] };
-    return { ...result, skeptic: summary };
+      refuted: 0, provenSkipped: 0, invalidEvidence: 0, unchecked: result.findings.length, hidden: 0, secondLook: 0, dropped: 0, errors: ['the selected provider cannot run the skeptic pass'] };
+    return { ...result, skeptic: summary, secondLook: [], droppedUnsupported: [] };
   }
   const assessed = await assess({ findings: result.findings, ask, readFile, options, signal, onProgress });
-  const split = applyFloor(assessed.findings, assessed.summary, settings);
-  return { ...result, findings: split.visible, ...(settings.showHidden ? { hiddenFindings: split.hidden } : {}), skeptic: split.summary };
+  const split = partition(assessed.findings, settings);
+  const hide = Boolean(options?.hideSecondLook);
+  const summary = { ...assessed.summary, secondLook: split.secondLook.length, dropped: split.dropped.length, hidden: hide ? split.secondLook.length : 0, hideSecondLook: hide };
+  // `hiddenFindings` is a deprecated alias of `secondLook`, emitted only when the old --show-hidden flag is passed.
+  return { ...result, findings: split.main, secondLook: hide ? [] : split.secondLook, droppedUnsupported: split.dropped,
+    ...(settings.showHidden && !hide ? { hiddenFindings: split.secondLook } : {}), skeptic: summary };
 }
 
 /** Binds a provider's JSON completion to the `ask` shape; undefined when the provider cannot do it. */
@@ -259,19 +279,24 @@ function textLines(result, oneLine) {
   const s = result.skeptic;
   if (!s) return [];
   const lines = [];
-  if (result.hiddenFindings?.length) {
-    lines.push(`Low-confidence findings (below ${s.minConfidence}, hidden by default):`);
-    for (const f of result.hiddenFindings) {
+  if (result.secondLook?.length) {
+    lines.push(`Worth a second look (${result.secondLook.length}): below the ${s.minConfidence} confidence floor, so not in the main list. Doubtful, not dismissed.`);
+    for (const f of result.secondLook) {
       lines.push(`  [${f.priority}] ${f.filePath}:${f.lineNumber} · ${f.agentType} · ${label(f)}`, `    ${oneLine(f.issue)}`);
       if (f.skeptic?.reasoning) lines.push(`    Skeptic: ${oneLine(f.skeptic.reasoning)}`);
       for (const c of f.skeptic?.counterEvidence ?? []) lines.push(`    Counter-evidence ${c.path}:${c.startLine}-${c.endLine}: ${oneLine(c.quote)}`);
     }
     lines.push('');
   }
-  if (s.status === 'UNAVAILABLE') lines.push(`Skeptic: not run (${s.errors[0]}). Nothing was hidden.`);
+  if (result.droppedUnsupported?.length) {
+    lines.push(`${result.droppedUnsupported.length} dropped as unsupported (the evidence does not check out against the file):`);
+    for (const d of result.droppedUnsupported) lines.push(`  ${d.filePath}:${d.lineNumber} · ${d.reason}`);
+    lines.push('');
+  }
+  if (s.status === 'UNAVAILABLE') lines.push(`Skeptic: not run (${s.errors[0]}). Nothing was moved or dropped.`);
   else {
     lines.push(`Skeptic: ${s.checked} checked in ${s.calls}/${s.maxCalls} calls: ${s.upheld} upheld, ${s.weakened} weakened, ${s.refuted} refuted; ${s.provenSkipped} proven by tools (skipped), ${s.invalidEvidence} dropped for invalid evidence, ${s.unchecked} not checked. A second model pass, not proof.`);
-    if (s.hidden) lines.push(`${s.hidden} low-confidence finding${s.hidden === 1 ? '' : 's'} hidden (confidence below ${s.minConfidence})${result.hiddenFindings ? '' : '; show them with --show-hidden'}.`);
+    if (s.hideSecondLook && s.secondLook) lines.push(`${s.secondLook} finding${s.secondLook === 1 ? '' : 's'} worth a second look not shown (--hide-second-look; confidence below ${s.minConfidence}). Remove the flag to list them.`);
     if (s.errors.length) lines.push(`Skeptic errors: ${s.errors.join('; ')}`);
   }
   return lines;
@@ -294,10 +319,10 @@ Then attach to the finding:
     x verdict (upheld 1, weakened 0.5, refuted 0.15), +0.1 if two independent passes or a scanner agree,
     +0.1 if you upheld it after reading cited source. Use 0 if a line you quoted does not exist in the file.
 Rules: refuted needs cited source lines; without them use weakened. Absence of a search hit is not proof. Findings a scanner, linter or rule check already proved need no skeptic check (mark them "proven").
-Report findings with confidence below ${minConfidence} under LOW-CONFIDENCE (hidden by default): list them by path:line with their verdict, but keep them out of the main findings. State the count ("N low-confidence findings hidden").
+Do NOT drop doubtful findings. Report findings with confidence below ${minConfidence} in a separate list titled "Worth a second look (N)": each with path:line, confidence, verdict and its counter-evidence, sorted by confidence then severity, and kept out of the main findings. Only a finding whose cited line or quote does not exist in the file is dropped; say so ("N dropped as unsupported").
 Report format addition for every finding: "Verdict: ... · Confidence: ... · Counter-evidence: ...".
 `;
 }
 
 module.exports = { DEFAULTS, VERDICTS, SkepticError, resolveOptions, isProven, checkFinderEvidence, validCitation, scoreFinding,
-  interpretVerdict, assess, applyFloor, applyToResult, askFor, label, textLines, delegateInstructions, SYSTEM_PROMPT };
+  interpretVerdict, assess, applyFloor, partition, applyToResult, askFor, label, textLines, delegateInstructions, SYSTEM_PROMPT };

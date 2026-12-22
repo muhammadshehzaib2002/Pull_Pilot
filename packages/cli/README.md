@@ -47,7 +47,7 @@ coding agent's model.
 | `check [--staged\|--all\|target] [--fail-on <level>] [--checks-file <path>]` | Run `.pullpilot/checks.yml` rule checks with no model. |
 | `checks import <CLAUDE.md>` | Print draft rule checks from bullet rules. |
 | `review --no-checks` | Skip the rule checks that `review` and `delegate review` add by default. |
-| `review --skeptic [--min-confidence <0-1>] [--show-hidden] [--max-skeptic-calls <n>]` | Second hostile pass that scores findings and hides low-confidence ones. |
+| `review --skeptic [--min-confidence <0-1>] [--hide-second-look] [--fail-on-second-look] [--max-skeptic-calls <n>]` | Second hostile pass that scores findings; low-confidence ones go in a separate "Worth a second look" list instead of being hidden. `--show-hidden` is accepted and does nothing. |
 | `findings dismiss\|list\|restore\|accept\|unaccept\|history` | Permanent per-repo dismissals and accepted decisions, plus lessons from fix commits. |
 | `scan --resume\|--changed-only`, `ledger status\|mark` | Only re-read files changed since the last run; honest coverage report. |
 | `review --prove [--only-proven\|--prove-policy <p>] [--prove-timeout <s>] [--prove-max <n>]` | Run model-written tests in a no-network temp copy to prove findings. |
@@ -155,7 +155,7 @@ pullpilot hook status | uninstall
 ```
 
 - `--staged` reviews `git diff --cached` only (no unstaged or untracked files). It works with `review`, `delegate review|preview|diff|rules` and `context`, and cannot be combined with `--commit` or `--from/--to`. Review with `--staged` skips repository investigation, which reads the working tree.
-- `--fail-on low|medium|high|critical` makes `review` exit `3` when a finding (model, linter or security check) is at or above that severity. Exit codes: `0` ok, `1` the tool failed, `2` bad usage, `3` blocking findings. Without the flag, findings never change the exit code.
+- `--fail-on low|medium|high|critical` makes `review` exit `3` when a finding (model, linter or security check) is at or above that severity. Exit codes: `0` ok, `1` the tool failed, `2` bad usage, `3` blocking findings. Without the flag, findings never change the exit code. With `--skeptic`, only the main list counts (so the pre-commit hook is not blocked by doubtful findings); add `--fail-on-second-look` to count the "Worth a second look" list too.
 - `--fail-open` turns a timeout, provider error, missing key, missing consent or incomplete review into a one-line message and exit `0`. `--fast` skips investigation and linters and defaults to a 60 second timeout; `--timeout-seconds <n>` sets any limit.
 - `hook install` writes `pre-commit` where Git looks for hooks (plain `.git/hooks`, `core.hooksPath`, linked worktrees). It never overwrites a hook it did not write unless you pass `--force`, which keeps `pre-commit.pullpilot-backup`; `hook uninstall` restores that backup. For Husky or Lefthook it prints the line to add and edits nothing. It is a no-op when `CI` is set. The hook blocks a commit only on exit `3`; `git commit --no-verify` or `PULLPILOT_SKIP=1` skips it.
 - Secret files (`.env*`, `*.pem`, `*.key`, `*.p12`, `id_rsa*`, `credentials*`, `.npmrc` and similar) are never sent, for every target, and a line such as `Safety: 2 sensitive files skipped (...)` is printed to stderr. Secret-like values (cloud keys, tokens, private-key blocks, `password = "..."`) are masked in the diff before it reaches the provider. Local security checks still see the unmasked diff.
@@ -183,8 +183,12 @@ the coding agent's own access and need no separate provider key.
 ### Skeptic pass and confidence scores
 
 `pullpilot review --skeptic` sends each model finding to a second, hostile prompt that tries to
-disprove it, scores it 0-1, and hides findings under `--min-confidence` (default 0.35) while
-counting them; `--show-hidden` lists them. `delegate review` output ends with the same checklist
+disprove it, scores it 0-1, and moves findings under `--min-confidence` (default 0.35) to a separate
+**Worth a second look (N)** list (confidence, verdict and counter-evidence each; JSON key `secondLook`).
+Nothing is hidden. `--hide-second-look` shows only a count; `--show-hidden` is now a no-op (JSON
+`hiddenFindings` is a deprecated alias of `secondLook`, emitted only with that flag). A finding whose
+cited line or quote does not exist in the file is counted as "N dropped as unsupported" (JSON
+`droppedUnsupported`), with the reason. `delegate review` output ends with the same checklist
 for your coding agent. See [docs/hostile-reviewer.md](../../docs/hostile-reviewer.md).
 
 ### Keyless investigation for Claude Code and Codex

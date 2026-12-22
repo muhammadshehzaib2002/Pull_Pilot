@@ -37,7 +37,7 @@ Usage:
   pullpilot ledger mark <group> --reviewed|--skipped <reason>|--failed <reason> [--findings <n|path=n,...>]
                                           record a group your agent read (only groups scan --group handed out)
   pullpilot review [target] [--staged] [--fail-on low|medium|high|critical] [--fail-open] [--fast] [--yes] [--no-investigate] [--no-linters] [--format text|json] [--audience human|agent] [--timeout <minutes> | --timeout-seconds <n>]
-                                          [--skeptic [--min-confidence <0-1>] [--show-hidden] [--max-skeptic-calls <n>]]  second hostile pass: score findings, hide low-confidence ones
+                                          [--skeptic [--min-confidence <0-1>] [--hide-second-look] [--fail-on-second-look] [--max-skeptic-calls <n>]]  second hostile pass: score findings; doubtful ones go in a 'Worth a second look' list
                                           (runs the installed linters/SAST tools Pull Pilot supports; missing ones are skipped)
   pullpilot check [--staged|--all|target] [--fail-on <severity>] [--format text|json]  run .pullpilot/checks.yml rule checks (no model)
   pullpilot checks import <CLAUDE.md|rules.md>  print a draft checks.yml from bullet rules (no model)
@@ -110,6 +110,8 @@ function parseArgs(argv) {
     if (arg === '--yes' || arg === '-y') { options.yes = true; continue; }
     if (arg === '--skeptic') { options.skeptic = true; continue; }
     if (arg === '--show-hidden') { options.showHidden = true; continue; }
+    if (arg === '--hide-second-look') { options.hideSecondLook = true; continue; }
+    if (arg === '--fail-on-second-look') { options.failOnSecondLook = true; continue; }
     if (arg === '--resume' || arg === '--changed-only' || arg === '--reviewed') { options[{ '--resume': 'resume', '--changed-only': 'changedOnly', '--reviewed': 'reviewed' }[arg]] = true; continue; }
     if (arg === '--prove' || arg === '--only-proven' || arg === '--prove-allow-no-isolation') { options[{ '--prove': 'prove', '--only-proven': 'onlyProven', '--prove-allow-no-isolation': 'proveNoIsolation' }[arg]] = true; continue; }
     if (['--json', '--markdown', '--dry-run', '--force'].includes(arg)) { options[{ '--json': 'json', '--markdown': 'markdown', '--dry-run': 'dryRun', '--force': 'force' }[arg]] = true; continue; }
@@ -283,7 +285,8 @@ const skepticReader = read => async file => {
 };
 
 async function runReviewCore(options, io) {
-  if (!options.skeptic && (options.showHidden || options.maxSkepticCalls !== undefined || options.minConfidence !== undefined)) throw new UsageError('--min-confidence, --show-hidden and --max-skeptic-calls need --skeptic.');
+  if (!options.skeptic && (options.showHidden || options.hideSecondLook || options.failOnSecondLook || options.maxSkepticCalls !== undefined || options.minConfidence !== undefined)) throw new UsageError('--min-confidence, --show-hidden, --hide-second-look, --fail-on-second-look and --max-skeptic-calls need --skeptic.');
+  if (options.hideSecondLook && options.failOnSecondLook) throw new UsageError('--hide-second-look and --fail-on-second-look cannot be combined.');
   if (options.skeptic) { try { skeptic.resolveOptions(options); } catch (error) { throw new UsageError(error.message); } }
   const { format, output } = reportSetup(options, io);
   const audience = options.audience || 'human';
@@ -342,7 +345,9 @@ async function runReviewCore(options, io) {
   reports.emit({ payload, json: formatJson(payload), text: formatText(payload), format, output, io });
   if (failOn) {
     const limit = SEVERITY_ORDER.indexOf(failOn);
-    const blocking = finalResult.findings.filter(finding => SEVERITY_ORDER.indexOf(String(finding.priority).toUpperCase()) >= limit);
+    // Main list only, so doubtful findings never block a commit; --fail-on-second-look adds them.
+    const counted = options.failOnSecondLook ? [...finalResult.findings, ...(finalResult.secondLook ?? [])] : finalResult.findings;
+    const blocking = counted.filter(finding => SEVERITY_ORDER.indexOf(String(finding.priority).toUpperCase()) >= limit);
     if (blocking.length) {
       io.stderr.write(`pullpilot: ${blocking.length} finding${blocking.length === 1 ? '' : 's'} at or above ${failOn.toLowerCase()} (--fail-on).\n`);
       return hook.EXIT_FINDINGS;
@@ -632,7 +637,7 @@ async function main(argv, io) {
       return result.status === 'CONFLICT' ? 1 : 0;
     }
     if (command === 'hook') return runHook(rest, options, paths, io);
-    if ((options.skeptic || options.showHidden || options.maxSkepticCalls !== undefined) && command !== 'review') throw new UsageError('--skeptic, --show-hidden and --max-skeptic-calls apply only to review.');
+    if ((options.skeptic || options.showHidden || options.hideSecondLook || options.failOnSecondLook || options.maxSkepticCalls !== undefined) && command !== 'review') throw new UsageError('--skeptic, --show-hidden, --hide-second-look, --fail-on-second-look and --max-skeptic-calls apply only to review.');
     if (options.minConfidence !== undefined && !(command === 'review' || (command === 'delegate' && rest[0] === 'review'))) throw new UsageError('--min-confidence applies only to review and delegate review.');
     if (options.investigate !== undefined && command !== 'review') throw new UsageError('--investigate and --no-investigate apply only to review.');
     if (options.ruleChecks === false && !(command === 'review' || (command === 'delegate' && rest[0] === 'review'))) throw new UsageError('--no-checks applies only to review and delegate review.');
