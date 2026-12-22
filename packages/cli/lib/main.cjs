@@ -16,6 +16,7 @@ const safety = require('./safety.cjs');
 const consent = require('./consent.cjs');
 const hook = require('./hook.cjs');
 const skeptic = require('./skeptic.cjs');
+const history = require('./history.cjs');
 const { version } = require('../package.json');
 
 const HELP = `pullpilot ${version} — Pull Pilot code review on your machine
@@ -36,6 +37,9 @@ Usage:
   pullpilot rules check <path> [--json]   inspect selection without calling a model
   pullpilot rules discover [--check] [--json]  conventions learned from docs, code and history
                                           (--check asks your provider to drop notes about how people work)
+  pullpilot findings dismiss <id|path:line> --reason <why> [--category <c>]  never raise this finding again
+  pullpilot findings list|restore <id>|history     dismissed findings, owner decisions, bug areas
+  pullpilot findings accept "<decision>" [--area <glob>] | unaccept <id>   owner decisions the reviewer must not re-raise
   pullpilot context find <keyword>              find eligible context files (no model call)
   pullpilot context search <text> [--path <dir>] search source for your coding agent
   pullpilot context read <path> [--start-line N --end-line N]  read numbered source
@@ -71,7 +75,7 @@ Reports: --format text|json|markdown, or --json / --markdown.
 
 class UsageError extends Error {}
 
-const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--timeout-seconds': 'timeoutSeconds', '--fail-on': 'failOn', '--path': 'scanPath', '--group': 'group', '--start-line': 'startLine', '--end-line': 'endLine', '--output': 'output', '--checks-file': 'checksFile', '--min-confidence': 'minConfidence', '--max-skeptic-calls': 'maxSkepticCalls' };
+const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--timeout-seconds': 'timeoutSeconds', '--fail-on': 'failOn', '--path': 'scanPath', '--group': 'group', '--start-line': 'startLine', '--end-line': 'endLine', '--output': 'output', '--checks-file': 'checksFile', '--reason': 'reason', '--category': 'category', '--area': 'area', '--min-confidence': 'minConfidence', '--max-skeptic-calls': 'maxSkepticCalls' };
 
 function parseArgs(argv) {
   const positional = [];
@@ -273,10 +277,12 @@ async function runReviewCore(options, io) {
   const investigate = options.investigate ?? (!options.staged && !options.fast && aiprConfig.context?.enabled !== false);
   const investigation = investigate ? require('./investigation.cjs').createLocalInvestigation({ backend, root, collected, aiprConfig, signal }) : undefined;
   progress('Learning project conventions');
+  const learning = history.enabled(io.env) ? paths => safety.redact(String(history.learningText({ root, paths, env: io.env }) ?? '')).diff : undefined;
   const learned = await discovery.classify({ backend, provider: safety.guardProvider(provider), signal, discovery: discovery.discover({ backend, root, aiprConfig, env: io.env }) });
   const linters = options.linters === false || options.fast ? undefined : { readFile: revisionReader(root, collected), executor: io.linterExecutor };
-  const result = await engine.reviewDiff({ backend, provider: safety.guardProvider(provider), diff: guarded.diff, aiprConfig, discovery: learned, linters,
+  let result = await engine.reviewDiff({ backend, provider: safety.guardProvider(provider), diff: guarded.diff, aiprConfig, discovery: learned, linters, learning,
     signal, env: io.env, onProgress: progress, investigationForGroup: investigation ? () => investigation.forGroup() : undefined });
+  if (history.enabled(io.env)) result = await history.filterFindings({ root, result, readFile: revisionReader(root, collected) });
   let finalResult = result;
   if (options.skeptic) {
     progress('Running the skeptic pass');
@@ -359,6 +365,11 @@ async function runContext(positional, options, io) {
   return result.isError ? 1 : 0;
 }
 
+/** Prompt text from this repo's own history and owner decisions, or undefined when learning is off. */
+function learningFor(root, io) {
+  return history.enabled(io.env) ? paths => history.learningText({ root, paths, env: io.env }) : undefined;
+}
+
 async function runDelegate(positional, options, paths, io) {
   const [action] = positional;
   if (action === 'preview' && options.format && !['text', 'json', 'markdown'].includes(options.format)) throw new UsageError('--format must be text, json or markdown.');
@@ -373,7 +384,7 @@ async function runDelegate(positional, options, paths, io) {
     const learned = discovery.discover({ backend, root, aiprConfig, env: io.env });
     let secondPass;
     try { secondPass = options.minConfidence === undefined ? undefined : { minConfidence: skeptic.resolveOptions({ minConfidence: options.minConfidence }).minConfidence }; } catch (error) { throw new UsageError(error.message); }
-    const payload = delegate.planReview({ backend, collected, aiprConfig, rulesFile, env: io.env, discovery: learned, groupId: options.group, secondPass });
+    const payload = delegate.planReview({ backend, collected, aiprConfig, rulesFile, env: io.env, discovery: learned, groupId: options.group, secondPass, learning: learningFor(root, io) });
     if (options.ruleChecks !== false) checks.attachToPlan(payload, await ruleChecksFor(root, collected, options, payload));
     progress('Delegated review preparation complete');
     reports.emit({ payload, text: delegate.formatPlan(payload), format, output, io }); return 0;
@@ -383,7 +394,7 @@ async function runDelegate(positional, options, paths, io) {
     const collected = targets.length ? undefined : git.collectDiff(root, options);
     const selected = targets.length ? targets : delegate.preview({ backend, collected, aiprConfig, rulesFile, env: io.env }).files.map(file => file.path);
     const learned = discovery.discover({ backend, root, aiprConfig, env: io.env });
-    io.stdout.write(delegate.rules({ backend, aiprConfig, paths: selected, env: io.env, discovery: learned })); return 0;
+    io.stdout.write(delegate.rules({ backend, aiprConfig, paths: selected, env: io.env, discovery: learned, learning: learningFor(root, io) })); return 0;
   }
   const collected = git.collectDiff(root, options);
   if (action === 'preview') {
@@ -437,6 +448,36 @@ function runScan(positional, options, paths, io) {
   return 0;
 }
 
+async function runFindings(positional, options, io) {
+  const usage = 'Usage: pullpilot findings dismiss <id|path:line> --reason <why> [--category <c>] | list | restore <id> | accept "<decision>" [--area <glob>] | unaccept <id> | history  (add --json)';
+  const [action, value] = positional;
+  const root = git.repoRoot(io.cwd);
+  const out = data => io.stdout.write(options.json ? JSON.stringify(data, null, 2) + '\n' : data.text);
+  const wantsValue = ['dismiss', 'restore', 'accept', 'unaccept'].includes(action);
+  if (!['list', 'history'].includes(action) && !wantsValue) throw new UsageError(usage);
+  if (positional.length !== (wantsValue ? 2 : 1)) throw new UsageError(usage);
+  if ((options.reason || options.category) && action !== 'dismiss') throw new UsageError('--reason and --category apply only to findings dismiss.');
+  if (options.area && action !== 'accept') throw new UsageError('--area applies only to findings accept.');
+  try {
+    if (action === 'dismiss') {
+      const readFile = async relative => scan.readSource(root, relative).content ?? null;
+      const { fp, issue } = await history.resolveReference({ root, ref: value, category: options.category, readFile });
+      const entry = history.addDismissal(root, { fp, reason: options.reason, issue });
+      return out({ dismissed: entry, text: `Dismissed ${entry.id} (${entry.path}, ${entry.category}). Commit .pullpilot/dismissed.json to share it.\n` }), 0;
+    }
+    if (action === 'restore') { const e = history.restoreDismissal(root, value); return out({ restored: e, text: `Restored ${e.id}; it can be raised again.\n` }), 0; }
+    if (action === 'accept') { const e = history.addAccepted(root, { text: value, area: options.area }); return out({ accepted: e, text: `Recorded ${e.id}. Reviewers will be told not to re-raise it. Commit .pullpilot/accepted.json to share it.\n` }), 0; }
+    if (action === 'unaccept') { const e = history.removeAccepted(root, value); return out({ removed: e, text: `Removed ${e.id}.\n` }), 0; }
+    if (action === 'history') { const m = history.mineBugHistory(root, io.env); return out({ ...m, text: history.formatHistory(m) }), 0; }
+    const dismissed = history.loadDismissed(root), accepted = history.loadAccepted(root);
+    return out({ dismissed, accepted, text: [`Dismissed findings (${dismissed.length}):`, ...dismissed.map(e => `  ${e.id}  ${e.path} [${e.category}] ${e.reason}`),
+      `Known-accepted decisions (${accepted.length}):`, ...accepted.map(e => `  ${e.id}  ${e.text}${e.area ? ` (${e.area})` : ''}`), ''].join('\n') }), 0;
+  } catch (error) {
+    if (error instanceof history.HistoryError) throw new UsageError(error.message);
+    throw error;
+  }
+}
+
 async function runRules(positional, options, io) {
   const usage = 'Usage: pullpilot rules check <path> | rules discover [--check] [--json | --format text|json]';
   if (!((positional[0] === 'check' && positional.length === 2) || (positional[0] === 'discover' && positional.length === 1))) throw new UsageError(usage);
@@ -485,7 +526,7 @@ async function main(argv, io) {
     const reportCommand = command === 'review' || command === 'scan' || command === 'agents'
       || (command === 'delegate' && ['review', 'preview', 'scan'].includes(rest[0]));
     // rules and context print JSON too, so they take --json but not Markdown, --output or progress.
-    const jsonCommand = command === 'rules' || command === 'context' || command === 'check';
+    const jsonCommand = command === 'rules' || command === 'context' || command === 'check' || command === 'findings';
     if (((options.json && !jsonCommand) || options.markdown || options.output || options.progress !== undefined) && !reportCommand) {
       throw new UsageError(jsonCommand ? `${command} accepts --json, but not --markdown, --output or progress flags.` : 'Report/progress flags apply to review, scan or delegated review/preview.');
     }
@@ -509,6 +550,7 @@ async function main(argv, io) {
     if (command === 'scan') return runScan(rest, options, paths, io);
     if ((options.scanPath || options.group) && !(command === 'delegate' && (rest[0] === 'scan' || (rest[0] === 'review' && !options.scanPath)))
       && !(command === 'context' && rest[0] === 'search' && !options.group)) throw new UsageError('--path and --group apply only to scan; context search also accepts --path.');
+    if (command === 'findings') return await runFindings(rest, options, io);
     if (command === 'review') return await runReview(options, io);
     if (command === 'context') return await runContext(positional.slice(1), options, io);
     if (command === 'config') return await runConfig(rest, io);
