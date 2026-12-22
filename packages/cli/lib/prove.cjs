@@ -174,7 +174,7 @@ function buildCopy({ tmpRoot, file, source, related, manifests, runner, testCont
  * Proves one finding. `generate({systemPrompt,userPrompt})` returns the model's raw JSON.
  * `readFile(path)` reads at the reviewed revision. Never throws: any problem becomes UNVERIFIABLE.
  */
-async function proveFinding({ finding, generate, readFile, root, allowNoIsolation = false, timeoutMs = LIMITS.timeoutMs, tmpRoot, isolate = isolateCommand, exec = execLimited, env = process.env, signal }) {
+async function proveFinding({ finding, generate, readFile, root, allowNoIsolation = false, timeoutMs = LIMITS.timeoutMs, tmpRoot, isolate = isolateCommand, exec = execLimited, env = process.env, signal, sandbox }) {
   const file = finding.filePath;
   try {
     if (signal?.aborted) return unverifiable('Stopped before this finding was tested.');
@@ -188,15 +188,31 @@ async function proveFinding({ finding, generate, readFile, root, allowNoIsolatio
     const related = await collectRelated({ file, source, readFile });
     const draft = parseDraft(await generate(renderPrompt({ finding, file, source, runner, related })));
     if (draft.insufficient) return unverifiable(`Could not write a test: ${draft.reason}`, { framework: runner.framework });
-    const dir = buildCopy({ tmpRoot, file, source, related, manifests, runner, testContent: draft.content, modulesFrom: root && path.join(root, 'node_modules') });
+    // Sandbox policy (--prove-sandbox): absent means the original process-level behaviour.
+    const choice = sandbox ? sandbox.decide(runner) : { kind: 'process' };
+    const base = { framework: runner.framework, testPath: runner.testPath, test: draft.content };
+    if (choice.kind === 'refuse') return unverifiable(choice.reason, { ...base, sandbox: 'none' });
+    if (choice.kind === 'none' && !allowNoIsolation) return unverifiable('--prove-sandbox none runs the test with no isolation at all; add --prove-allow-no-isolation to confirm.', { ...base, sandbox: 'none' });
+    const inContainer = choice.kind === 'container';
+    const dir = buildCopy({ tmpRoot, file, source, related, manifests, runner, testContent: draft.content, modulesFrom: !inContainer && root && path.join(root, 'node_modules') });
+    let scratch;
     try {
-      const wrapped = isolate(runner.command, dir);
-      if (!wrapped && !allowNoIsolation) return unverifiable('No network isolation is available on this system (needs macOS sandbox-exec or Linux unshare). Re-run with --prove-allow-no-isolation to run anyway.', { framework: runner.framework, testPath: runner.testPath, test: draft.content });
+      if (inContainer) {
+        // No symlink into the host tree: the project's node_modules is bind-mounted read-only over an empty folder instead.
+        const pc = require('./prove-container.cjs');
+        if (runner.needsModules) fs.mkdirSync(path.join(dir, 'node_modules'), { recursive: true });
+        if (!pc.containerUser().mapped) fs.chmodSync(dir, 0o755);
+        scratch = pc.makeScratch(tmpRoot ?? os.tmpdir());
+        const modulesDir = runner.needsModules && root && fs.existsSync(path.join(root, 'node_modules')) ? fs.realpathSync(path.join(root, 'node_modules')) : null;
+        const run = await sandbox.run({ image: choice.image, runner, copyDir: fs.realpathSync(dir), scratchDir: fs.realpathSync(scratch), modulesDir, timeoutMs, outputBytes: LIMITS.outputBytes, env, exec });
+        return { ...judge(run), ...base, notes: draft.notes, output: run.output.slice(0, LIMITS.outputBytes), outputTruncated: run.truncated, exitCode: run.exitCode, isolation: 'docker', sandbox: 'container', image: choice.image };
+      }
+      const wrapped = choice.kind === 'none' ? null : isolate(runner.command, dir);
+      if (!wrapped && !allowNoIsolation) return unverifiable('No network isolation is available on this system (needs macOS sandbox-exec or Linux unshare). Re-run with --prove-allow-no-isolation to run anyway.', { ...base, sandbox: 'none' });
       const run = await exec({ command: (wrapped ?? { command: runner.command }).command, cwd: dir, env: scrubbedEnv(path.join(dir, '.home'), env), timeoutMs, outputBytes: LIMITS.outputBytes });
-      const result = judge(run);
-      return { ...result, framework: runner.framework, testPath: runner.testPath, test: draft.content, notes: draft.notes, output: run.output.slice(0, LIMITS.outputBytes), outputTruncated: run.truncated, exitCode: run.exitCode,
-        isolation: wrapped ? wrapped.kind : 'none' };
-    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+      return { ...judge(run), ...base, notes: draft.notes, output: run.output.slice(0, LIMITS.outputBytes), outputTruncated: run.truncated, exitCode: run.exitCode,
+        isolation: wrapped ? wrapped.kind : 'none', sandbox: wrapped ? 'process' : 'none' };
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); if (scratch) fs.rmSync(scratch, { recursive: true, force: true }); }
   } catch (error) {
     return unverifiable(`Proof failed unexpectedly: ${String(error?.message ?? error).slice(0, 200)}`);
   }
@@ -220,10 +236,11 @@ async function proveFindings({ result, policy = 'flag', max = LIMITS.maxFindings
     finding.proof = await proveFinding({ finding, ...rest });
   }
   const counts = { VERIFIED: 0, REFUTED: 0, UNVERIFIABLE: 0 };
-  for (const f of result.findings) counts[f.proof.verdict]++;
+  const sandboxes = { container: 0, process: 0, none: 0 };
+  for (const f of result.findings) { counts[f.proof.verdict]++; if (f.proof.exitCode !== undefined && f.proof.sandbox) sandboxes[f.proof.sandbox]++; }
   const visible = result.findings.filter(f => keepFinding(f.proof, mode) || (hidden.push(f), false));
   result.findings = visible;
-  result.proof = { policy: mode, enabled: true, ...counts, hidden: hidden.length,
+  result.proof = { policy: mode, enabled: true, ...counts, sandboxes, hidden: hidden.length,
     hiddenFindings: hidden.map(f => ({ filePath: f.filePath, lineNumber: f.lineNumber, issue: f.issue, verdict: f.proof.verdict })) };
   return result;
 }
