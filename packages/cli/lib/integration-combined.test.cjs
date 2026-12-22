@@ -63,7 +63,7 @@ test('staged review combines rule checks, dismissals, skeptic hiding and proof o
   assert.match(ok.out, /\[HIGH\] app\.js:2 .*Division by zero|Division by zero/);
   assert.match(ok.out, /rule check user-soft-delete/);              // deterministic rule check ran on the staged file
   assert.doesNotMatch(ok.out, /Name shadowing/);                     // dismissed finding is suppressed
-  assert.doesNotMatch(ok.out, /Export may be wrong/);                // skeptic hid the weak finding
+  assert.match(ok.out, /Worth a second look \(\d+\)[\s\S]*Export may be wrong/);  // skeptic demoted the weak finding to the second-look list
   assert.match(ok.out, /^Skeptic: /m);
   assert.match(ok.out, /Proof:/);                                    // proof output is formatted (could not be tested here)
   assert.match(ok.err, /Safety: .*sensitive file/);

@@ -28,6 +28,7 @@ else
   echo "pullpilot: not installed, skipping review (commit not blocked)" >&2
   exit 0
 fi
+# Blocks on the main findings list only; "Worth a second look" findings never block a commit.
 "$@" review --staged --fast --fail-open --fail-on ${failOn} --timeout-seconds ${seconds}
 status=$?
 if [ "$status" -eq ${EXIT_FINDINGS} ]; then

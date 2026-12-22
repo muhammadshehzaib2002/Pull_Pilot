@@ -154,7 +154,7 @@ test('option validation is plain', () => {
 
 test('the delegation block carries the checklist, rubric and the floor', () => {
   const text = skeptic.delegateInstructions({ minConfidence: 0.6 });
-  for (const part of [/SKEPTIC CHECKLIST/, /upheld \| weakened \| refuted/, /Counter-evidence/, /below 0\.6/, /low-confidence findings hidden/, /CRITICAL 0\.85/]) assert.match(text, part);
+  for (const part of [/SKEPTIC CHECKLIST/, /upheld \| weakened \| refuted/, /Counter-evidence/, /below 0\.6/, /Worth a second look \(N\)/, /Do NOT drop doubtful findings/, /CRITICAL 0\.85/]) assert.match(text, part);
 });
 
 // ---- through the real CLI with a fake provider ----
@@ -179,47 +179,99 @@ const verdicts = request => ({ verdicts: [
   { id: 'f1', verdict: 'upheld', counterEvidence: [], reasoning: 'no guard' },
   { id: 'f2', verdict: 'refuted', counterEvidence: [cite()], reasoning: 'intended' }] });
 
-test('review --skeptic hides low-confidence findings, counts them, and --show-hidden lists them', async t => {
+test('review --skeptic puts low-confidence findings in a second-look list instead of hiding them', async t => {
   const dir = repo(t);
   const plain = await cli(t, dir, ['review', '--no-investigate', '--skeptic'], fakeProvider(twoFindings, verdicts));
   assert.equal(plain.code, 0);
   assert.match(plain.out, /\[HIGH\] app\.js:2 .*confidence 0\.75 \(skeptic upheld\)/);
-  assert.doesNotMatch(plain.out, /Name shadowing/);
-  assert.match(plain.out, /1 low-confidence finding hidden \(confidence below 0\.35\); show them with --show-hidden/);
+  assert.match(plain.out, /Worth a second look \(1\)/);
+  assert.match(plain.out, /Name shadowing/);
+  assert.ok(plain.out.indexOf('Worth a second look') < plain.out.indexOf('Name shadowing'), 'the finding sits under the second-look heading');
+  assert.match(plain.out, /Counter-evidence app\.js:1-2: sum \/ count/);
   assert.match(plain.out, /^Skeptic: 2 checked in 1\/10 calls: 1 upheld, 0 weakened, 1 refuted/m);
 
-  const shown = await cli(t, dir, ['review', '--no-investigate', '--skeptic', '--show-hidden'], fakeProvider(twoFindings, verdicts));
-  assert.match(shown.out, /Low-confidence findings \(below 0\.35, hidden by default\)/);
-  assert.match(shown.out, /Name shadowing/);
-  assert.match(shown.out, /Counter-evidence app\.js:1-2: sum \/ count/);
+  const old = await cli(t, dir, ['review', '--no-investigate', '--skeptic', '--show-hidden'], fakeProvider(twoFindings, verdicts));
+  assert.equal(old.code, 0, '--show-hidden is still accepted');
+  assert.match(old.out, /Worth a second look \(1\)/);
+
+  const quiet = await cli(t, dir, ['review', '--no-investigate', '--skeptic', '--hide-second-look'], fakeProvider(twoFindings, verdicts));
+  assert.doesNotMatch(quiet.out, /Name shadowing/);
+  assert.doesNotMatch(quiet.out, /Worth a second look \(/);
+  assert.match(quiet.out, /1 finding worth a second look not shown \(--hide-second-look/);
 });
 
-test('review --skeptic --json carries confidence, verdict, counter-evidence and the summary', async t => {
+test('review --skeptic --json carries main findings, secondLook, dropped count and the summary', async t => {
   const dir = repo(t);
-  const { out } = await cli(t, dir, ['review', '--no-investigate', '--skeptic', '--show-hidden', '--format', 'json'], fakeProvider(twoFindings, verdicts));
+  const { out } = await cli(t, dir, ['review', '--no-investigate', '--skeptic', '--format', 'json'], fakeProvider(twoFindings, verdicts));
   const report = JSON.parse(out);
   assert.equal(report.findings.length, 1);
   assert.equal(report.findings[0].confidenceScore, 0.75);
   assert.equal(report.findings[0].skeptic.verdict, 'upheld');
-  assert.equal(report.hiddenFindings[0].skeptic.counterEvidence[0].quote, 'sum / count');
-  assert.equal(report.skeptic.hidden, 1);
+  assert.equal(report.secondLook.length, 1);
+  assert.equal(report.secondLook[0].issue, 'Name shadowing of avg');
+  assert.equal(report.secondLook[0].skeptic.counterEvidence[0].quote, 'sum / count');
+  assert.deepEqual(report.droppedUnsupported, []);
+  assert.equal(report.hiddenFindings, undefined, 'the deprecated alias is only emitted with --show-hidden');
+  assert.equal(report.skeptic.secondLook, 1);
+  assert.equal(report.skeptic.hidden, 0);
   assert.equal(report.skeptic.minConfidence, 0.35);
-  const noFlag = JSON.parse((await cli(t, dir, ['review', '--no-investigate', '--skeptic', '--format', 'json'], fakeProvider(twoFindings, verdicts))).out);
-  assert.equal(noFlag.hiddenFindings, undefined);
-  assert.equal(noFlag.skeptic.hidden, 1);
+  const alias = JSON.parse((await cli(t, dir, ['review', '--no-investigate', '--skeptic', '--show-hidden', '--format', 'json'], fakeProvider(twoFindings, verdicts))).out);
+  assert.equal(alias.hiddenFindings.length, 1);
+  assert.deepEqual(alias.hiddenFindings, alias.secondLook);
+  const quiet = JSON.parse((await cli(t, dir, ['review', '--no-investigate', '--skeptic', '--hide-second-look', '--format', 'json'], fakeProvider(twoFindings, verdicts))).out);
+  assert.deepEqual(quiet.secondLook, []);
+  assert.equal(quiet.skeptic.secondLook, 1);
+  assert.equal(quiet.skeptic.hidden, 1);
+});
+
+test('a finding with a nonexistent cited line is dropped as unsupported, counted with its reason, and in neither list', async t => {
+  const dir = repo(t);
+  const fake = reviewFinding({ lineNumber: 99, issue: 'Phantom problem' });
+  const { out } = await cli(t, dir, ['review', '--no-investigate', '--skeptic'], fakeProvider([...twoFindings, fake], request => ({ verdicts: [
+    { id: 'f1', verdict: 'upheld', counterEvidence: [], reasoning: 'no guard' }, { id: 'f2', verdict: 'refuted', counterEvidence: [cite()], reasoning: 'intended' }] })));
+  assert.match(out, /1 dropped as unsupported/);
+  assert.match(out, /app\.js:99 · line 99 does not exist/);
+  assert.doesNotMatch(out, /Phantom problem/);
+  const json = JSON.parse((await cli(t, dir, ['review', '--no-investigate', '--skeptic', '--format', 'json'], fakeProvider([...twoFindings, fake], verdicts))).out);
+  assert.equal(json.droppedUnsupported.length, 1);
+  assert.equal(json.skeptic.dropped, 1);
+  assert.ok(![...json.findings, ...json.secondLook].some(f => f.lineNumber === 99));
+});
+
+test('partition splits main, second-look (by score then severity) and dropped', () => {
+  const mk = (priority, confidenceScore, verdict = 'weakened') => ({ priority, confidenceScore, filePath: 'a.js', lineNumber: 1, issue: 'x', skeptic: { verdict, reasoning: 'r' } });
+  const split = skeptic.partition([mk('LOW', 0.2), mk('HIGH', 0.75, 'upheld'), mk('HIGH', 0.2), mk('MEDIUM', 0.3), mk('LOW', 0, 'invalid_evidence')], { minConfidence: 0.35 });
+  assert.deepEqual(split.main.map(f => f.priority), ['HIGH']);
+  assert.deepEqual(split.secondLook.map(f => [f.confidenceScore, f.priority]), [[0.3, 'MEDIUM'], [0.2, 'HIGH'], [0.2, 'LOW']]);
+  assert.equal(split.dropped.length, 1);
+});
+
+test('--fail-on looks at the main list only; --fail-on-second-look includes doubtful findings', async t => {
+  const dir = repo(t);
+  const highRefuted = reviewFinding({ lineNumber: 1, issue: 'Doubtful high', priority: 'CRITICAL' });
+  const ask = () => ({ verdicts: [{ id: 'f1', verdict: 'refuted', counterEvidence: [cite()], reasoning: 'guarded' }, { id: 'f2', verdict: 'upheld', counterEvidence: [], reasoning: 'x' }] });
+  const only = [highRefuted, reviewFinding({ lineNumber: 2, issue: 'Low real', priority: 'LOW' })];
+  const main = await cli(t, dir, ['review', '--no-investigate', '--skeptic', '--fail-on', 'critical'], fakeProvider(only, ask));
+  assert.equal(main.code, 0, 'a doubtful CRITICAL does not block');
+  assert.match(main.out, /Worth a second look \(1\)/);
+  const withSecond = await cli(t, dir, ['review', '--no-investigate', '--skeptic', '--fail-on', 'critical', '--fail-on-second-look'], fakeProvider(only, ask));
+  assert.equal(withSecond.code, 3);
+  assert.equal((await cli(t, dir, ['review', '--fail-on-second-look'], fakeProvider(only, ask))).code, 2);
+  assert.equal((await cli(t, dir, ['review', '--skeptic', '--hide-second-look', '--fail-on-second-look'], fakeProvider(only, ask))).code, 2);
 });
 
 test('review --skeptic markdown includes the skeptic summary and confidence', async t => {
   const { out } = await cli(t, repo(t), ['review', '--no-investigate', '--skeptic', '--markdown'], fakeProvider(twoFindings, verdicts));
   assert.match(out, /confidence 0\\\.75 \\\(skeptic upheld\\\)/);
   assert.match(out, /Skeptic: 2 checked/);
-  assert.match(out, /1 low-confidence finding hidden/);
+  assert.match(out, /## Worth a second look \(1\)/);
+  assert.match(out, /Name shadowing/);
 });
 
 test('--min-confidence moves the floor', async t => {
   const { out } = await cli(t, repo(t), ['review', '--no-investigate', '--skeptic', '--min-confidence', '0.05'], fakeProvider(twoFindings, verdicts));
   assert.match(out, /Name shadowing/);
-  assert.doesNotMatch(out, /hidden/);
+  assert.doesNotMatch(out, /Worth a second look/);
 });
 
 test('without --skeptic nothing changes and the skeptic is never called', async t => {
@@ -230,12 +282,12 @@ test('without --skeptic nothing changes and the skeptic is never called', async 
   assert.doesNotMatch(out, /Skeptic|confidence/);
 });
 
-test('a provider that cannot run the skeptic hides nothing and says so', async t => {
+test('a provider that cannot run the skeptic moves nothing and says so', async t => {
   const provider = { analyzeCode: async () => twoFindings };
   const { code, out } = await cli(t, repo(t), ['review', '--no-investigate', '--skeptic'], provider);
   assert.equal(code, 0);
   assert.match(out, /Name shadowing/);
-  assert.match(out, /Skeptic: not run \(the selected provider cannot run the skeptic pass\)\. Nothing was hidden\./);
+  assert.match(out, /Skeptic: not run \(the selected provider cannot run the skeptic pass\)\. Nothing was moved or dropped\./);
 });
 
 test('skeptic flags are validated', async t => {
