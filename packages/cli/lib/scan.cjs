@@ -8,7 +8,7 @@ const git = require('./git.cjs');
 
 const LIMITS = Object.freeze({ maxFiles: 2000, maxFileBytes: 256 * 1024, maxTotalBytes: 16 * 1024 * 1024,
   maxGroupFiles: 6, maxGroupBytes: 64 * 1024 });
-const GENERATED = new Set(['.git', 'node_modules', '.next', '.nuxt', 'dist', 'build', 'coverage', '.venv', 'venv', '__pycache__', '.turbo']);
+const GENERATED = new Set(['.git', '.pullpilot', 'node_modules', '.next', '.nuxt', 'dist', 'build', 'coverage', '.venv', 'venv', '__pycache__', '.turbo']);
 /** Scans read the checked-out branch, so the agent must confirm it with the user before auditing. */
 const BRANCH_INSTRUCTION = 'Before auditing, tell the user which branch this scan read (see branch) and how far it is behind the main branch, and ask whether to audit it. If they want another branch, never switch their checkout: run git worktree add --detach <temp dir> <branch>, scan from there, and remove the worktree afterwards.';
 const hash = value => createHash('sha256').update(value).digest('hex');
@@ -65,7 +65,7 @@ function readSource(root, relative, limits = LIMITS) {
 }
 
 /** Enumerate the current tree, not its diff: unchanged files are included. */
-function collect({ root, cwd, target = '.', aiprConfig, limits = LIMITS, onProgress = () => {} }) {
+function collect({ root, cwd, target = '.', aiprConfig, limits = LIMITS, onProgress = () => {}, resume = null }) {
   const absolute = path.resolve(cwd, target);
   if (!inside(root, absolute)) throw new Error('Scan path must stay inside the Git repository.');
   if (!fs.existsSync(absolute)) throw new Error('Scan path does not exist.');
@@ -84,12 +84,15 @@ function collect({ root, cwd, target = '.', aiprConfig, limits = LIMITS, onProgr
     else if (segments.some(part => GENERATED.has(part))) reason = 'GENERATED_OR_DEPENDENCY';
     else if (segments.some(sensitive)) reason = 'SENSITIVE_FILE';
     else if (ignored(relative)) reason = 'IGNORE_RULE';
-    else if (selected.size >= limits.maxFiles) reason = 'FILE_LIMIT';
+    else if (!resume && selected.size >= limits.maxFiles) reason = 'FILE_LIMIT';
     let file;
     if (!reason) {
       file = readSource(root, relative, limits);
       reason = file.reason;
       if (!reason && Buffer.byteLength(file.source, 'utf8') > limits.maxGroupBytes) reason = 'GROUP_BYTE_LIMIT';
+      // Resume: files already reviewed at this exact hash take no slot, so each run pages on to the next files.
+      if (!reason && resume && resume.skipFile(relative, file)) { files.push(resume.unchanged(relative, file)); continue; }
+      if (!reason && resume && selected.size >= limits.maxFiles) reason = 'FILE_LIMIT';
       if (!reason && totalBytes + file.bytes > limits.maxTotalBytes) reason = 'TOTAL_BYTE_LIMIT';
     }
     if (reason) { files.push({ path: relative, status: 'SKIPPED', reason }); continue; }
@@ -97,12 +100,13 @@ function collect({ root, cwd, target = '.', aiprConfig, limits = LIMITS, onProgr
     selected.set(relative, file);
     files.push({ path: relative, status: 'PENDING', sha256: file.sha256, bytes: file.bytes, lineCount: file.lineCount });
   }
+  if (resume) { totalBytes = resume.finish({ files, selected, totalBytes, limits, root }); files.sort((a, b) => compare(a.path, b.path)); }
   onProgress({ phase: 'Source selection complete', processed: files.length, total: candidates.length });
   return { scope, files, selected, totalBytes };
 }
 
-function plan({ backend, root, cwd, target = '.', aiprConfig, rulesFile, env = process.env, limits = LIMITS, onProgress = () => {} }) {
-  const collected = collect({ root, cwd, target, aiprConfig, limits, onProgress });
+function plan({ backend, root, cwd, target = '.', aiprConfig, rulesFile, env = process.env, limits = LIMITS, onProgress = () => {}, resume = null }) {
+  const collected = collect({ root, cwd, target, aiprConfig, limits, onProgress, resume });
   const { resolveRules, rolloutMode } = backend('services/review-rules/resolver.js');
   // Required here, not at the top: discovery.cjs reuses this module's file reader.
   onProgress({ phase: 'Resolving project conventions and groups' });
@@ -121,17 +125,22 @@ function plan({ backend, root, cwd, target = '.', aiprConfig, rulesFile, env = p
     const resolved = resolveRules(paths, aiprConfig.guidelines, aiprConfig.review_rules, [], rolloutMode(env));
     for (const relative of paths) pendingFiles.get(relative).groupId = id;
     return { id, paths, sourceBytes: bytes, estimatedSourceTokens: Math.ceil(bytes / 4), reason: whyGrouped(links, paths),
-      readCommand: ['pullpilot', 'scan', collected.scope, '--group', id, '--json'],
+      readCommand: ['pullpilot', 'scan', collected.scope, '--group', id, ...(resume ? ['--' + resume.mode] : []), '--json'],
       packIds: [...new Set(resolved.files.flatMap(file => file.packIds))] };
   });
-  const pending = collected.selected.size, skipped = collected.files.length - pending;
+  const pending = collected.selected.size, skipped = collected.files.filter(file => file.status === 'SKIPPED').length;
+  const unchanged = collected.files.filter(file => file.status === 'UNCHANGED').length;
+  const coverageLedger = require('./coverage.cjs');
+  const paging = coverageLedger.pagingNotice(collected.files, limits);
   onProgress({ phase: 'Audit preparation complete (not reviewed)', processed: pending, total: collected.files.length, groups: groups.length });
   return { manifest: { schemaVersion: 1, mode: 'scan', execution: 'DELEGATED', status: 'READY_FOR_AGENT', scope: collected.scope,
     branch: git.branchInfo(root), rulesFile, minSeverity: aiprConfig.min_severity,
     conventions: discovery ? { learned: discovery.rules.length, ...discovery.receipt } : { learned: 0, disabled: true }, selection: 'Current tracked and non-ignored untracked files; Git-ignored untracked files are not enumerated.',
     limits, groups, estimatedSourceTokens: groups.reduce((n, g) => n + g.estimatedSourceTokens, 0),
     tokenEstimateMethod: 'Rough numbered UTF-8 source bytes / 4; excludes rules, context and model overhead.',
-    files: collected.files, coverage: { status: 'NOT_REVIEWED', reviewed: 0, pending, skipped },
+    files: collected.files, coverage: { status: 'NOT_REVIEWED', reviewed: 0, pending, skipped, ...(resume ? { unchanged } : {}) },
+    ...(paging ? { paging } : {}),
+    ...(resume ? { resume: { mode: resume.mode, alreadyReviewedAtSameContent: unchanged, requeuedDependents: resume.requeued } } : {}),
     instructions: 'The CLI prepares source and rules; Claude Code or Codex performs the review. ' + BRANCH_INSTRUCTION + ' Read each group with scan <scope> --group <id>. Report reviewed/skipped coverage and do not edit files.' },
     selected: collected.selected, discovery };
 }
@@ -184,6 +193,9 @@ function formatText(payload) {
     payload.conventions?.disabled ? 'Project conventions: discovery is off.'
       : `Project conventions: ${payload.conventions?.learned ?? 0} learned from docs, code and history${payload.conventions?.incomplete ? ' (partial)' : ''}; see pullpilot rules discover.`,
     ...require('./format.cjs').planLines(payload),
+    ...(payload.resume ? [`Resume (${payload.resume.mode}): ${payload.resume.alreadyReviewedAtSameContent} files already reviewed at their current content were left out${payload.resume.requeuedDependents.length ? `; ${payload.resume.requeuedDependents.length} re-queued because a file they import changed` : ''}.`, ''] : []),
+    ...(payload.paging ? ['NOT SELECTED THIS RUN: ' + payload.paging.message, ''] : []),
+    'After reading a group, record the result: pullpilot ledger mark <group id> --reviewed (or --skipped <reason>). Check pullpilot ledger status before claiming coverage.',
     'Agents: ' + BRANCH_INSTRUCTION,
     'Say to your installed agent skill: Audit this project with Pull Pilot.',
     'Agent entry point: pullpilot scan <same path> --json, then --group <id> for each group (full IDs are in the JSON).',

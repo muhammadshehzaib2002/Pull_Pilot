@@ -217,6 +217,24 @@ Exit 0 means preparation succeeded; it does not mean the project was reviewed or
 found clean. The coding agent performs the audit. Default diff-review commands
 retain their existing meaning and do not inspect unchanged files.
 
+### Coverage ledger: resume, re-review only what changed, and honest coverage
+
+Scans record what was read and marked in `.pullpilot/ledger.json` (a self-ignoring
+folder; set `PULLPILOT_LEDGER` to use another file). After reading a group, the agent
+records the result, then anyone can ask what was really covered:
+
+```sh
+pullpilot ledger mark <group id> --reviewed --findings 2
+pullpilot ledger mark <group id> --skipped "generated parser"
+pullpilot ledger status [--json]        # X of Y fully reviewed; never-reviewed, stale, skipped, excluded
+pullpilot scan . --resume               # only files not yet reviewed at their current content
+pullpilot scan . --changed-only         # same, plus files that import a changed file
+```
+
+`mark` only accepts groups that `scan --group` handed out. Files beyond the per-run limits
+are listed as not selected, and `--resume` pages on to them. See
+[docs/coverage-ledger.md](../../docs/coverage-ledger.md).
+
 Selection uses current tracked files plus non-ignored untracked files, including
 projects with no commits yet. Git-ignored untracked files are not enumerated.
 Repository ignore rules apply. Generated/dependency directories, environment and

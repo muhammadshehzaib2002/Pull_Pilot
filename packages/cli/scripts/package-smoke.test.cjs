@@ -16,6 +16,7 @@ test('packed CLI installs outside the checkout and reviews with its own engine a
   const files = receipt.files.map(file => file.path);
   assert.ok(files.includes('LICENSE'));
   assert.ok(files.includes('lib/scan.cjs'));
+  assert.ok(files.includes('lib/ledger.cjs') && files.includes('lib/coverage.cjs'));
   assert.ok(files.includes('lib/investigation.cjs'));
   assert.ok(files.includes('lib/discovery.cjs'));
   assert.ok(files.includes('lib/agents.cjs'));
