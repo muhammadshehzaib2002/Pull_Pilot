@@ -119,7 +119,7 @@ function planReview({ backend, collected, aiprConfig, rulesFile, env = process.e
   }
   finish();
   const { diff, ...target } = collected;
-  const targetArgs = target.mode === 'commit' ? ['--commit', target.commit] : target.mode === 'range' ? ['--from', target.from, '--to', target.to] : [];
+  const targetArgs = target.mode === 'commit' ? ['--commit', target.commit] : target.mode === 'range' ? ['--from', target.from, '--to', target.to] : target.mode === 'staged' ? ['--staged'] : [];
   const fingerprint = sha(JSON.stringify({ diff, aiprConfig, discovery, env: [env.REVIEW_RULE_PACKS_MODE, env.REVIEW_RULE_PACKS_REPOSITORIES], version: require('../package.json').version }));
   const { explainReviewGroup } = backend('services/review-groups.js');
   const { whyGrouped } = require('./format.cjs');

@@ -3,6 +3,7 @@
 function describeTarget(collected) {
   if (collected.mode === 'commit') return `commit ${collected.commit.slice(0, 7)}`;
   if (collected.mode === 'range') return `${collected.mergeBase.slice(0, 7)}..${collected.to.slice(0, 7)}`;
+  if (collected.mode === 'staged') return 'staged changes';
   return 'uncommitted changes';
 }
 

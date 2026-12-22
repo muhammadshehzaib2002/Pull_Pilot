@@ -45,6 +45,12 @@ function workspaceDiff(root) {
   return { mode: 'workspace', base, diff };
 }
 
+/** Only what is in the index (`git diff --cached`): never unstaged edits or untracked files. */
+function stagedDiff(root) {
+  const base = hasHead(root) ? 'HEAD' : EMPTY_TREE;
+  return { mode: 'staged', base, diff: git(['diff', '--cached', ...DIFF_FLAGS, base], root) };
+}
+
 function commitDiff(root, ref) {
   const commit = resolveCommit(root, ref);
   const diff = git(['show', ...DIFF_FLAGS, '--format=', '--diff-merges=first-parent', commit], root);
@@ -65,6 +71,8 @@ function rangeDiff(root, fromRef, toRef) {
 /** Picks the diff mode from parsed options: --commit, --from/--to, or the workspace. */
 function collectDiff(root, options) {
   if (options.commit && (options.from || options.to)) throw new GitError('Use either --commit or --from/--to, not both.');
+  if (options.staged && (options.commit || options.from || options.to)) throw new GitError('--staged cannot be combined with --commit or --from/--to.');
+  if (options.staged) return stagedDiff(root);
   if (options.commit) return commitDiff(root, options.commit);
   if (options.from || options.to) {
     if (!options.from || !options.to) throw new GitError('--from and --to must be given together.');
@@ -107,4 +115,4 @@ function describeBranch(info) {
     + 'Check this is the branch you meant to audit.';
 }
 
-module.exports = { EMPTY_TREE, GitError, git, repoRoot, resolveCommit, workspaceDiff, commitDiff, rangeDiff, collectDiff, defaultBranch, branchInfo, describeBranch };
+module.exports = { EMPTY_TREE, GitError, git, repoRoot, resolveCommit, workspaceDiff, stagedDiff, commitDiff, rangeDiff, collectDiff, defaultBranch, branchInfo, describeBranch };
