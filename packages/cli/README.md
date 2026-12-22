@@ -36,6 +36,34 @@ In Windows PowerShell, use `npm.cmd` and `pullpilot.cmd` when script execution
 is disabled. Installation needs no provider API key. Delegated reviews use your
 coding agent's model.
 
+## New commands and flags at a glance
+
+| Command or flag | What it does |
+| --- | --- |
+| `review --staged` | Review only the Git index (works with `check`, `delegate review` and `context` too). |
+| `review --fail-on <level>` | Exit `3` when a finding is at or above the level. |
+| `review --fail-open`, `--fast`, `--yes`, `--timeout-seconds <n>` | Never block on tool trouble; skip investigation and linters; record consent to send code; set a limit in seconds. |
+| `hook install\|uninstall\|status` | Pre-commit hook that runs a fast, fail-open staged review. |
+| `check [--staged\|--all\|target] [--fail-on <level>] [--checks-file <path>]` | Run `.pullpilot/checks.yml` rule checks with no model. |
+| `checks import <CLAUDE.md>` | Print draft rule checks from bullet rules. |
+| `review --no-checks` | Skip the rule checks that `review` and `delegate review` add by default. |
+| `review --skeptic [--min-confidence <0-1>] [--show-hidden] [--max-skeptic-calls <n>]` | Second hostile pass that scores findings and hides low-confidence ones. |
+| `findings dismiss\|list\|restore\|accept\|unaccept\|history` | Permanent per-repo dismissals and accepted decisions, plus lessons from fix commits. |
+| `scan --resume\|--changed-only`, `ledger status\|mark` | Only re-read files changed since the last run; honest coverage report. |
+| `review --prove [--only-proven\|--prove-policy <p>] [--prove-timeout <s>] [--prove-max <n>]` | Run model-written tests in a no-network temp copy to prove findings. |
+| `context callers\|tests\|siblings <symbol>`, `context graph` | Function-level call graph facts (TypeScript and JavaScript, no model). |
+
+### Exit codes
+
+- `0` success, nothing blocking.
+- `1` the tool failed (provider error, timeout, unreadable repository). **`pullpilot check` also exits `1` when a rule check finds a violation at or above `--fail-on` (default `high`).**
+- `2` bad usage (unknown flag, flags that cannot be combined).
+- `3` `review --fail-on <level>` found a finding at or above the level (model, linter, security or rule check). The pre-commit hook blocks only on `3`.
+
+### How the features combine in `review`
+
+Order: secret files are dropped and secret-like values are masked, then the model review runs, then dismissed findings are removed, then `--skeptic`, then `--prove`, then rule checks are added. Every call that sends code to the provider (review, skeptic, proof) goes through the same redaction. `--staged` works with all of them; `--prove` runs the proof against the staged content. Rule checks never see files that were skipped as secrets.
+
 ## Install a release archive instead
 
 Download the `.tgz` archive and `SHA256SUMS` from the

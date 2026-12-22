@@ -25,7 +25,7 @@
   "scripts": {
     "build": "node scripts/build.cjs",
     "prepack": "npm run build",
-    "test": "node --test lib/config.test.cjs lib/engine.test.cjs lib/git.test.cjs lib/main.test.cjs lib/scan.test.cjs lib/investigation.test.cjs lib/discovery.test.cjs lib/local-experience.test.cjs lib/commit-time.test.cjs lib/checks.test.cjs lib/skeptic.test.cjs lib/history.test.cjs lib/ledger.test.cjs lib/prove.test.cjs lib/callgraph.test.cjs"
+    "test": "node --test lib/config.test.cjs lib/engine.test.cjs lib/git.test.cjs lib/main.test.cjs lib/scan.test.cjs lib/investigation.test.cjs lib/discovery.test.cjs lib/local-experience.test.cjs lib/commit-time.test.cjs lib/checks.test.cjs lib/skeptic.test.cjs lib/history.test.cjs lib/ledger.test.cjs lib/prove.test.cjs lib/callgraph.test.cjs lib/integration-combined.test.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.30.1",
