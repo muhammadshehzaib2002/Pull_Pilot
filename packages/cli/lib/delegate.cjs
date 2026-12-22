@@ -36,7 +36,7 @@ function filteredDiff({ backend, collected, aiprConfig, paths = [] }) {
 }
 
 /** Pull Pilot's review policy for a host agent that performs the review with its own model. */
-function rules({ backend, aiprConfig, paths = [], env = process.env, discovery = null }) {
+function rules({ backend, aiprConfig, paths = [], env = process.env, discovery = null, learning }) {
   // Older packaged engines predate the recall checks.
   const { REVIEW_EVIDENCE_RULES, REVIEW_RECALL_CHECKS = '' } = backend('services/ai/review-evidence.js');
   const { REVIEW_REASONING_CHECKS, REVIEW_SECURITY_CHECKS } = backend('services/ai/review-reasoning.js');
@@ -44,7 +44,7 @@ function rules({ backend, aiprConfig, paths = [], env = process.env, discovery =
   const { FINDING_CATEGORIES, FINDING_SEVERITIES } = backend('services/ai/finding-taxonomy.js');
   const { resolveRules, rolloutMode } = backend('services/review-rules/resolver.js');
   const resolved = resolveRules(paths, aiprConfig.guidelines, aiprConfig.review_rules, [], rolloutMode(env));
-  const conventions = require('./discovery.cjs').conventionsFor(backend, discovery, paths);
+  const conventions = [require('./discovery.cjs').conventionsFor(backend, discovery, paths), learning ? learning(paths) : ''].filter(Boolean).join('\n\n');
   const guidelines = resolved.ownerRules.length
     ? `REPOSITORY RULES (from .aipr.yml, binding):\nWhen a changed line demonstrably breaks one, report it and quote the rule. Do not invent a violation when the code complies.\n${resolved.ownerRules.map(rule => `- ${rule}`).join('\n')}`
     : 'REPOSITORY RULES: none configured in .aipr.yml.';
@@ -85,7 +85,7 @@ Finish with coverage: every previewed file marked reviewed or skipped (with a re
 module.exports = { changeStatus, preview, filteredDiff, rules };
 
 /** One bounded handoff: a manifest, or one group's complete diff and rules. */
-function planReview({ backend, collected, aiprConfig, rulesFile, env = process.env, discovery = null, groupId }) {
+function planReview({ backend, collected, aiprConfig, rulesFile, env = process.env, discovery = null, groupId, learning }) {
   const { createHash } = require('node:crypto');
   const scan = require('./scan.cjs');
   const sha = value => createHash('sha256').update(value).digest('hex');
@@ -124,7 +124,7 @@ function planReview({ backend, collected, aiprConfig, rulesFile, env = process.e
   const { explainReviewGroup } = backend('services/review-groups.js');
   const { whyGrouped } = require('./format.cjs');
   const prepared = grouped.groups.map(g => {
-    const policy = rules({ backend, aiprConfig, paths: g.paths, env, discovery });
+    const policy = rules({ backend, aiprConfig, paths: g.paths, env, discovery, learning });
     const id = 'g_' + sha(fingerprint + g.diff + policy);
     return { id, paths: g.paths, diff: g.diff, rules: policy, diffBytes: Buffer.byteLength(g.diff),
       estimatedSourceTokens: Math.ceil(Buffer.byteLength(g.diff) / 4),

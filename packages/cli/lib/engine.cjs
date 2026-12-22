@@ -88,7 +88,7 @@ async function runLocalLinters({ backend, linters, aiprConfig, includedFiles, fi
   return runLinters({ files, diff: filteredDiff, config, executor, mode: 'local', budgetMs: settings.linterBudgetMs(env), signal });
 }
 
-async function reviewDiff({ backend, provider, diff, aiprConfig, signal, env = process.env, onProgress = () => {}, investigationForGroup, discovery = null, linters }) {
+async function reviewDiff({ backend, provider, diff, aiprConfig, signal, env = process.env, onProgress = () => {}, investigationForGroup, discovery = null, linters, learning }) {
   const { DiffFilterService } = backend('services/diff-filter.service.js');
   const { runSecurityProbes } = backend('services/security/run-probes.js');
   const { deduplicate } = backend('services/ai/finding-dedup.service.js');
@@ -121,8 +121,9 @@ async function reviewDiff({ backend, provider, diff, aiprConfig, signal, env = p
       let report;
       const projectConventions = discovery?.rules.length
         ? backend('services/rule-discovery/index.js').formatConventions(discovery.rules, group.paths) : '';
+      const learned = learning ? learning(group.paths) : '';
       const found = await provider.analyzeCode(group.diff, resolved.ownerRules,
-        grouping.contextForReviewGroup(undefined, group), { signal, reviewGuidance: resolved.guidance,
+        grouping.contextForReviewGroup(undefined, group), { signal, reviewGuidance: [resolved.guidance, learned].filter(Boolean).join('\n\n'),
           ...(projectConventions ? { projectConventions } : {}),
           otherChanges: grouping.otherChangesForGroup(plan, group) || undefined,
           onFindingVerification: value => {

@@ -123,6 +123,7 @@ function formatText({ collected, result, provider, model, rulesFile }) {
   for (const finding of result.findings) {
     lines.push(`[${finding.priority}] ${finding.filePath}:${finding.lineNumber} · ${finding.agentType}${finding.corroborated ? ' · corroborated' : ''} · ${checkLabel(finding, checked)}`);
     lines.push(`  ${oneLine(finding.issue)}`);
+    if (finding.fingerprint) lines.push(`  id: ${finding.fingerprint} (not a problem? pullpilot findings dismiss ${finding.fingerprint} --reason "...")`);
     if (finding.suggestion) lines.push(`  Suggestion: ${oneLine(finding.suggestion)}`);
     lines.push('');
   }
@@ -134,6 +135,7 @@ function formatText({ collected, result, provider, model, rulesFile }) {
     }
     lines.push('');
   }
+  if (result.suppressed) lines.push(require('./history.cjs').formatSuppressed(result.suppressed));
   if (result.risk) lines.push(`Risk: ${result.risk.verdict} (score ${result.risk.score})`);
   lines.push(coverageLine(result));
   const check = checkLine(result);
