@@ -1,5 +1,7 @@
 'use strict';
 
+const fs = require('node:fs');
+const path = require('node:path');
 const config = require('./config.cjs');
 const git = require('./git.cjs');
 const engine = require('./engine.cjs');
@@ -8,6 +10,7 @@ const scan = require('./scan.cjs');
 const discovery = require('./discovery.cjs');
 const { formatText, formatJson } = require('./format.cjs');
 const reports = require('./reports.cjs');
+const checks = require('./checks.cjs');
 const agents = require('./agents.cjs');
 const safety = require('./safety.cjs');
 const consent = require('./consent.cjs');
@@ -25,6 +28,8 @@ Usage:
                                           pre-commit review of staged changes; never blocks a commit because the tool broke
   pullpilot review [target] [--staged] [--fail-on low|medium|high|critical] [--fail-open] [--fast] [--yes] [--no-investigate] [--no-linters] [--format text|json] [--audience human|agent] [--timeout <minutes> | --timeout-seconds <n>]
                                           (runs the installed linters/SAST tools Pull Pilot supports; missing ones are skipped)
+  pullpilot check [--staged|--all|target] [--fail-on <severity>] [--format text|json]  run .pullpilot/checks.yml rule checks (no model)
+  pullpilot checks import <CLAUDE.md|rules.md>  print a draft checks.yml from bullet rules (no model)
   pullpilot llm test
   pullpilot rules check <path> [--json]   inspect selection without calling a model
   pullpilot rules discover [--check] [--json]  conventions learned from docs, code and history
@@ -64,7 +69,7 @@ Reports: --format text|json|markdown, or --json / --markdown.
 
 class UsageError extends Error {}
 
-const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--timeout-seconds': 'timeoutSeconds', '--fail-on': 'failOn', '--path': 'scanPath', '--group': 'group', '--start-line': 'startLine', '--end-line': 'endLine', '--output': 'output' };
+const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--timeout-seconds': 'timeoutSeconds', '--fail-on': 'failOn', '--path': 'scanPath', '--group': 'group', '--start-line': 'startLine', '--end-line': 'endLine', '--output': 'output', '--checks-file': 'checksFile' };
 
 function parseArgs(argv) {
   const positional = [];
@@ -77,6 +82,8 @@ function parseArgs(argv) {
     if (arg === '--version' || arg === '-v') { options.version = true; continue; }
     if (arg === '--investigate' || arg === '--no-investigate') { options.investigate = arg === '--investigate'; continue; }
     if (arg === '--no-linters') { options.linters = false; continue; }
+    if (arg === '--no-checks') { options.ruleChecks = false; continue; }
+    if (arg === '--all') { options.all = true; continue; }
     if (arg === '--check') { options.check = true; continue; }
     if (arg === '--staged') { options.staged = true; continue; }
     if (arg === '--fail-open') { options.failOpen = true; continue; }
@@ -257,6 +264,10 @@ async function runReviewCore(options, io) {
   const linters = options.linters === false || options.fast ? undefined : { readFile: revisionReader(root, collected), executor: io.linterExecutor };
   const result = await engine.reviewDiff({ backend, provider: safety.guardProvider(provider), diff: guarded.diff, aiprConfig, discovery: learned, linters,
     signal, env: io.env, onProgress: progress, investigationForGroup: investigation ? () => investigation.forGroup() : undefined });
+  if (options.ruleChecks !== false) {
+    progress('Running rule checks');
+    checks.mergeIntoResult(result, await checks.checkTarget({ root, options, checksFile: options.checksFile, target: checks.collectTarget(root, options, collected), exclude: [...(result.ignoredFiles ?? []), ...(guarded.skipped ?? [])] }));
+  }
   const payload = { collected, result, provider: settings.provider, model, rulesFile, safety: { sensitiveFilesSkipped: guarded.skipped, redactions: guarded.redactions } };
   reports.emit({ payload, json: formatJson(payload), text: formatText(payload), format, output, io });
   if (failOn) {
@@ -329,7 +340,7 @@ async function runContext(positional, options, io) {
   return result.isError ? 1 : 0;
 }
 
-function runDelegate(positional, options, paths, io) {
+async function runDelegate(positional, options, paths, io) {
   const [action] = positional;
   if (action === 'preview' && options.format && !['text', 'json', 'markdown'].includes(options.format)) throw new UsageError('--format must be text, json or markdown.');
   if (action === 'scan') return runScan(positional.slice(1), options, paths, io);
@@ -342,6 +353,7 @@ function runDelegate(positional, options, paths, io) {
     const collected = git.collectDiff(root, options);
     const learned = discovery.discover({ backend, root, aiprConfig, env: io.env });
     const payload = delegate.planReview({ backend, collected, aiprConfig, rulesFile, env: io.env, discovery: learned, groupId: options.group });
+    if (options.ruleChecks !== false) checks.attachToPlan(payload, await ruleChecksFor(root, collected, options, payload));
     progress('Delegated review preparation complete');
     reports.emit({ payload, text: delegate.formatPlan(payload), format, output, io }); return 0;
   }
@@ -359,6 +371,38 @@ function runDelegate(positional, options, paths, io) {
   }
   if (action === 'diff') { io.stdout.write(delegate.filteredDiff({ backend, collected, aiprConfig, paths })); return 0; }
   throw new UsageError('Usage: pullpilot delegate review|preview|diff|rules|scan');
+}
+
+/** Rule checks over the same target a delegated review reads; files the plan skipped are not checked. */
+async function ruleChecksFor(root, collected, options, payload) {
+  const skipped = (payload.files ?? []).filter(file => file.status === 'SKIPPED').map(file => file.path);
+  return checks.checkTarget({ root, options, checksFile: options.checksFile, exclude: skipped,
+    target: checks.collectTarget(root, options, collected) });
+}
+
+async function runCheck(rest, options, io) {
+  if (rest.length) throw new UsageError('Usage: pullpilot check [--staged|--all|--commit <ref>|--from <ref> --to <ref>] [--fail-on critical|high|medium|low|info] [--format text|json] [--checks-file <path>]');
+  const failOn = String(options.failOn ?? 'high').toUpperCase();
+  if (!checks.SEVERITIES.includes(failOn)) throw new UsageError('--fail-on must be critical, high, medium, low or info.');
+  if (options.staged && options.all) throw new UsageError('Use either --staged or --all, not both.');
+  if (options.staged && (options.commit || options.from || options.to)) throw new UsageError('--staged cannot be combined with --commit or --from/--to.');
+  const format = options.json ? 'json' : options.format || 'text';
+  if (!['text', 'json'].includes(format)) throw new UsageError('--format must be text or json.');
+  const root = git.repoRoot(io.cwd);
+  const outcome = await checks.checkTarget({ root, options, checksFile: options.checksFile });
+  io.stdout.write(format === 'json' ? checks.formatJson(outcome, failOn) : checks.formatText(outcome, failOn));
+  return outcome && checks.atLeast(outcome.findings, failOn).length ? 1 : 0;
+}
+
+function runChecksImport(rest, options, io) {
+  if (rest[0] !== 'import' || rest.length !== 2) throw new UsageError('Usage: pullpilot checks import <CLAUDE.md|rules.md>');
+  const file = path.resolve(io.cwd, rest[1]);
+  let text;
+  try { text = fs.readFileSync(file, 'utf8'); } catch (e) { throw new UsageError(`Cannot read ${rest[1]}: ${e.code === 'ENOENT' ? 'no such file' : e.message}`); }
+  const result = checks.importRules(text, path.basename(file));
+  io.stdout.write(result.text);
+  io.stderr.write(`${result.drafted} draft check(s) from ${result.bullets} bullet(s); ${result.unmatched} not pattern-matchable. All drafts are disabled until you finish them.\n`);
+  return 0;
 }
 
 function runScan(positional, options, paths, io) {
@@ -411,16 +455,16 @@ async function main(argv, io) {
     const [command, ...rest] = positional;
     if (options.help || !command || command === 'help') { io.stdout.write(HELP); return 0; }
     if ((options.dryRun || options.force) && command !== 'agents' && command !== 'hook') throw new UsageError('--dry-run and --force apply only to agents install and hook install.');
-    if (options.staged && !['review', 'delegate', 'context'].includes(command)) throw new UsageError('--staged applies only to review, delegate and context.');
+    if (options.staged && !['review', 'delegate', 'context', 'check'].includes(command)) throw new UsageError('--staged applies only to review, delegate, context and check.');
     if (options.staged && command === 'delegate' && rest[0] === 'scan') throw new UsageError('scan reviews current full files; --staged does not apply.');
     if ((options.failOpen || options.fast) && command !== 'review') throw new UsageError('--fail-open and --fast apply only to review.');
-    if (options.failOn !== undefined && command !== 'review' && command !== 'hook') throw new UsageError('--fail-on applies only to review and hook install.');
+    if (options.failOn !== undefined && command !== 'review' && command !== 'hook' && command !== 'check') throw new UsageError('--fail-on applies only to review, check and hook install.');
     if (options.timeoutSeconds !== undefined && command !== 'review' && command !== 'hook') throw new UsageError('--timeout-seconds applies only to review and hook install.');
     if (options.yes && command !== 'review' && command !== 'hook') throw new UsageError('--yes applies only to review and hook install.');
     const reportCommand = command === 'review' || command === 'scan' || command === 'agents'
       || (command === 'delegate' && ['review', 'preview', 'scan'].includes(rest[0]));
     // rules and context print JSON too, so they take --json but not Markdown, --output or progress.
-    const jsonCommand = command === 'rules' || command === 'context';
+    const jsonCommand = command === 'rules' || command === 'context' || command === 'check';
     if (((options.json && !jsonCommand) || options.markdown || options.output || options.progress !== undefined) && !reportCommand) {
       throw new UsageError(jsonCommand ? `${command} accepts --json, but not --markdown, --output or progress flags.` : 'Report/progress flags apply to review, scan or delegated review/preview.');
     }
@@ -433,6 +477,9 @@ async function main(argv, io) {
     }
     if (command === 'hook') return runHook(rest, options, paths, io);
     if (options.investigate !== undefined && command !== 'review') throw new UsageError('--investigate and --no-investigate apply only to review.');
+    if (options.ruleChecks === false && !(command === 'review' || (command === 'delegate' && rest[0] === 'review'))) throw new UsageError('--no-checks applies only to review and delegate review.');
+    if (options.all && command !== 'check') throw new UsageError('--all applies only to check.');
+    if (options.checksFile !== undefined && !['check', 'review', 'delegate'].includes(command)) throw new UsageError('--checks-file applies only to check, review and delegate review.');
     if (options.linters === false && command !== 'review') throw new UsageError('--no-linters applies only to review.');
     if (options.check && !(command === 'rules' && rest[0] === 'discover')) throw new UsageError('--check applies only to rules discover.');
     if ((options.startLine !== undefined || options.endLine !== undefined) && !(command === 'context' && rest[0] === 'read')) throw new UsageError('Line ranges apply only to context read.');
@@ -443,8 +490,10 @@ async function main(argv, io) {
     if (command === 'context') return await runContext(positional.slice(1), options, io);
     if (command === 'config') return await runConfig(rest, io);
     if (command === 'rules') return await runRules(rest, options, io);
+    if (command === 'check') return await runCheck(rest, options, io);
+    if (command === 'checks') return runChecksImport(rest, options, io);
     if (command === 'llm' && rest[0] === 'test') return await runLlmTest(io);
-    if (command === 'delegate') return runDelegate(rest, options, paths, io);
+    if (command === 'delegate') return await runDelegate(rest, options, paths, io);
     throw new UsageError(`Unknown command: ${command}. Run pullpilot --help.`);
   } catch (error) {
     if (error instanceof UsageError) { io.stderr.write(`${error.message}\n`); return 2; }

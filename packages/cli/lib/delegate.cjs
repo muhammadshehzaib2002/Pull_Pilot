@@ -151,6 +151,7 @@ function formatPlan(payload) {
   if (payload.group) return payload.rules + '\n\n' + payload.diff + '\n';
   return ['Pull Pilot delegated review · no separate provider key', 'Preparation only: your coding agent performs the review.',
     ...require('./format.cjs').planLines(payload),
+    ...(payload.ruleChecks ? [require('./checks.cjs').planLine(payload).trimEnd(), ''] : []),
     'Say to your installed agent skill: Review my changes with Pull Pilot.',
     'Agent entry point: pullpilot delegate review --json (retain any target flags).',
     'No installed skill? Run pullpilot agents install all in this project, then start a new session.',
