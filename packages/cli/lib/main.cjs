@@ -9,16 +9,18 @@ const discovery = require('./discovery.cjs');
 const { formatText, formatJson } = require('./format.cjs');
 const reports = require('./reports.cjs');
 const agents = require('./agents.cjs');
+const skeptic = require('./skeptic.cjs');
 const { version } = require('../package.json');
 
 const HELP = `pullpilot ${version} — Pull Pilot code review on your machine
 
 Usage:
   pullpilot agents install claude|codex|copilot|gemini|windsurf|cursor|cline|all [--dry-run] [--force]
-  pullpilot delegate review [target] [--group <id>] [--json|--markdown]  review with your agent, no provider key
+  pullpilot delegate review [target] [--group <id>] [--min-confidence <0-1>] [--json|--markdown]  review with your agent, no provider key (adds a skeptic checklist)
   pullpilot scan [path] [--group <id>] [--format text|json]  full-project audit with your coding agent
                                           (reads the checked-out branch; ask the user which branch first)
   pullpilot review [target] [--no-investigate] [--no-linters] [--format text|json] [--audience human|agent] [--timeout <minutes>]
+                                          [--skeptic [--min-confidence <0-1>] [--show-hidden] [--max-skeptic-calls <n>]]  second hostile pass: score findings, hide low-confidence ones
                                           (runs the installed linters/SAST tools Pull Pilot supports; missing ones are skipped)
   pullpilot llm test
   pullpilot rules check <path> [--json]   inspect selection without calling a model
@@ -54,7 +56,7 @@ Reports: --format text|json|markdown, or --json / --markdown.
 
 class UsageError extends Error {}
 
-const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--path': 'scanPath', '--group': 'group', '--start-line': 'startLine', '--end-line': 'endLine', '--output': 'output' };
+const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--path': 'scanPath', '--group': 'group', '--start-line': 'startLine', '--end-line': 'endLine', '--output': 'output', '--min-confidence': 'minConfidence', '--max-skeptic-calls': 'maxSkepticCalls' };
 
 function parseArgs(argv) {
   const positional = [];
@@ -68,6 +70,8 @@ function parseArgs(argv) {
     if (arg === '--investigate' || arg === '--no-investigate') { options.investigate = arg === '--investigate'; continue; }
     if (arg === '--no-linters') { options.linters = false; continue; }
     if (arg === '--check') { options.check = true; continue; }
+    if (arg === '--skeptic') { options.skeptic = true; continue; }
+    if (arg === '--show-hidden') { options.showHidden = true; continue; }
     if (['--json', '--markdown', '--dry-run', '--force'].includes(arg)) { options[{ '--json': 'json', '--markdown': 'markdown', '--dry-run': 'dryRun', '--force': 'force' }[arg]] = true; continue; }
     if (arg === '--progress' || arg === '--no-progress') { options.progress = arg === '--progress'; continue; }
     const [flag, inline] = arg.startsWith('--') && arg.includes('=') ? [arg.slice(0, arg.indexOf('=')), arg.slice(arg.indexOf('=') + 1)] : [arg, undefined];
@@ -168,6 +172,8 @@ function revisionReader(root, collected) {
 }
 
 async function runReview(options, io) {
+  if (!options.skeptic && (options.showHidden || options.maxSkepticCalls !== undefined || options.minConfidence !== undefined)) throw new UsageError('--min-confidence, --show-hidden and --max-skeptic-calls need --skeptic.');
+  if (options.skeptic) { try { skeptic.resolveOptions(options); } catch (error) { throw new UsageError(error.message); } }
   const { format, output } = reportSetup(options, io);
   const audience = options.audience || 'human';
   if (!['human', 'agent'].includes(audience)) throw new UsageError('--audience must be human or agent.');
@@ -191,7 +197,13 @@ async function runReview(options, io) {
   const linters = options.linters === false ? undefined : { readFile: revisionReader(root, collected), executor: io.linterExecutor };
   const result = await engine.reviewDiff({ backend, provider, diff: collected.diff, aiprConfig, discovery: learned, linters,
     signal, env: io.env, onProgress: progress, investigationForGroup: investigation ? () => investigation.forGroup() : undefined });
-  const payload = { collected, result, provider: settings.provider, model, rulesFile };
+  let finalResult = result;
+  if (options.skeptic) {
+    progress('Running the skeptic pass');
+    try { finalResult = await skeptic.applyToResult({ result, ask: skeptic.askFor(provider), readFile: revisionReader(root, collected), options, signal, onProgress: progress }); }
+    catch (error) { if (error instanceof skeptic.SkepticError) throw new UsageError(error.message); throw error; }
+  }
+  const payload = { collected, result: finalResult, provider: settings.provider, model, rulesFile };
   reports.emit({ payload, json: formatJson(payload), text: formatText(payload), format, output, io });
   return result.failures.length ? 1 : 0;
 }
@@ -235,7 +247,9 @@ function runDelegate(positional, options, paths, io) {
     progress('Preparing Git changes (not reviewing)');
     const collected = git.collectDiff(root, options);
     const learned = discovery.discover({ backend, root, aiprConfig, env: io.env });
-    const payload = delegate.planReview({ backend, collected, aiprConfig, rulesFile, env: io.env, discovery: learned, groupId: options.group });
+    let secondPass;
+    try { secondPass = options.minConfidence === undefined ? undefined : { minConfidence: skeptic.resolveOptions({ minConfidence: options.minConfidence }).minConfidence }; } catch (error) { throw new UsageError(error.message); }
+    const payload = delegate.planReview({ backend, collected, aiprConfig, rulesFile, env: io.env, discovery: learned, groupId: options.group, secondPass });
     progress('Delegated review preparation complete');
     reports.emit({ payload, text: delegate.formatPlan(payload), format, output, io }); return 0;
   }
@@ -319,6 +333,8 @@ async function main(argv, io) {
       io.stdout.write(format === 'json' ? JSON.stringify(result, null, 2) + '\n' : format === 'markdown' ? '# Pull Pilot integrations\n\n' + reports.fence(agents.formatText(result)) + '\n' : agents.formatText(result));
       return result.status === 'CONFLICT' ? 1 : 0;
     }
+    if ((options.skeptic || options.showHidden || options.maxSkepticCalls !== undefined) && command !== 'review') throw new UsageError('--skeptic, --show-hidden and --max-skeptic-calls apply only to review.');
+    if (options.minConfidence !== undefined && !(command === 'review' || (command === 'delegate' && rest[0] === 'review'))) throw new UsageError('--min-confidence applies only to review and delegate review.');
     if (options.investigate !== undefined && command !== 'review') throw new UsageError('--investigate and --no-investigate apply only to review.');
     if (options.linters === false && command !== 'review') throw new UsageError('--no-linters applies only to review.');
     if (options.check && !(command === 'rules' && rest[0] === 'discover')) throw new UsageError('--check applies only to rules discover.');
