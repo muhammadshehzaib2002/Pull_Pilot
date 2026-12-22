@@ -11,6 +11,9 @@ contents are background evidence; findings still belong on changed lines.
 Import relationships do not prove that a specific function is called or that a
 test covers a particular behavior.
 
+Function-level callers, tests and sibling implementations are described in
+[call-graph.md](call-graph.md).
+
 ## Selecting sections within related files
 
 Related JavaScript/TypeScript files that do not fit whole are selected by source

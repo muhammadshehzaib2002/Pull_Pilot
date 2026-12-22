@@ -18,6 +18,8 @@ test('packed CLI installs outside the checkout and reviews with its own engine a
   assert.ok(files.includes('lib/scan.cjs'));
   assert.ok(files.includes('lib/ledger.cjs') && files.includes('lib/coverage.cjs'));
   assert.ok(files.includes('lib/investigation.cjs'));
+  assert.ok(files.includes('lib/callgraph.cjs'));
+  assert.ok(files.includes('dist/engine/services/call-graph/query.js'));
   assert.ok(files.includes('lib/discovery.cjs'));
   assert.ok(files.includes('lib/agents.cjs'));
   assert.ok(files.includes('lib/reports.cjs'));

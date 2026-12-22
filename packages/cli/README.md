@@ -167,7 +167,11 @@ Your coding agent can investigate through these bounded commands:
 pullpilot context find payment
 pullpilot context search processPayment --path src
 pullpilot context read src/payment.ts --start-line 10 --end-line 80
+pullpilot context callers processPayment      # also: tests, siblings (TypeScript/JavaScript)
+pullpilot context graph                       # callers/tests/siblings of every changed symbol
 ```
+
+The call-graph commands are described in [docs/call-graph.md](../../docs/call-graph.md).
 
 Use the same `--commit` or `--from/--to` flags as the review. Context commands
 return JSON and never call a model or require a provider key. Repository ignores,

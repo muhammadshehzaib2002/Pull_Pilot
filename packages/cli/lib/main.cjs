@@ -20,6 +20,7 @@ const consent = require('./consent.cjs');
 const hook = require('./hook.cjs');
 const skeptic = require('./skeptic.cjs');
 const history = require('./history.cjs');
+const callgraph = require('./callgraph.cjs');
 const { version } = require('../package.json');
 
 const HELP = `pullpilot ${version} — Pull Pilot code review on your machine
@@ -52,6 +53,9 @@ Usage:
   pullpilot context find <keyword>              find eligible context files (no model call)
   pullpilot context search <text> [--path <dir>] search source for your coding agent
   pullpilot context read <path> [--start-line N --end-line N]  read numbered source
+  pullpilot context callers|tests|siblings <symbol>  JSON: who calls it, which tests use it, parallel copies
+                                          (<symbol> is name, Class.method or path:name; TS/JS; no model call)
+  pullpilot context graph [target]              the same facts for every symbol the diff changes
   pullpilot config set <key> <value>      keys: ${config.KEYS.join(', ')}  (use "-" to paste a secret)
   pullpilot config get|unset <key>
   pullpilot config show | path
@@ -391,8 +395,15 @@ async function runLlmTest(io) {
 
 async function runContext(positional, options, io) {
   const [action, value] = positional;
+  if (Object.hasOwn(callgraph.ACTIONS, action)) {
+    if (action === 'graph' ? positional.length !== 1 : !value || positional.length !== 2) throw new UsageError('Usage: pullpilot context callers|tests|siblings <symbol> | context graph [target]');
+    const { backend, root, aiprConfig } = prepare(io);
+    const collected = action === 'graph' ? git.collectDiff(root, options) : undefined;
+    io.stdout.write(JSON.stringify(callgraph.run({ backend, root, aiprConfig, action, symbol: value, collected }), null, 2) + '\n');
+    return 0;
+  }
   const names = { find: 'find_files', search: 'search_code', read: 'read_file' };
-  if (!Object.hasOwn(names, action) || !value || positional.length !== 2) throw new UsageError('Usage: pullpilot context find|search|read <value>');
+  if (!Object.hasOwn(names, action) || !value || positional.length !== 2) throw new UsageError('Usage: pullpilot context find|search|read <value> | callers|tests|siblings <symbol> | graph');
   const { backend, root, aiprConfig } = prepare(io);
   const collected = git.collectDiff(root, options), signal = AbortSignal.timeout(30000);
   const tools = require('./investigation.cjs').createLocalInvestigation({ backend, root, aiprConfig, collected, signal }).forGroup();

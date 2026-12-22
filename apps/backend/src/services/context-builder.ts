@@ -10,6 +10,7 @@ import type { ContextConfig } from './config.service';
 import type { ReviewContext } from './ai/context-prompt';
 import { CONTEXT_MAX_FILE_BYTES, CONTEXT_SOURCE_EXTENSIONS } from '../utils/constants';
 import { changedSourceContext } from './changed-source-context';
+import { buildCallGraphSection } from './call-graph/section';
 import { definitionContextFiles, isDefinitionCandidate } from './definition-context';
 
 const TSCONFIG_PATHS = ['tsconfig.json', 'packages/tsconfig.json'];
@@ -46,6 +47,7 @@ export async function buildReviewContext(input: BuildReviewContextInput): Promis
   let treeTruncated = false;
   let changedSource: ReviewContext['changedSource'];
   let changedSourceIncomplete = false;
+  let callGraph = '';
   const ioSignal = () => input.signal
     ? AbortSignal.any([input.signal, AbortSignal.timeout(10_000)]) : AbortSignal.timeout(10_000);
   const finish = (files: ReviewContext['files'], droppedPaths: string[] = []): ReviewContext => {
@@ -54,7 +56,7 @@ export async function buildReviewContext(input: BuildReviewContextInput): Promis
     discovery.reasons = [...new Set([...discovery.reasons, ...reasons])];
     if (discovery.status !== 'UNAVAILABLE' && discovery.reasons.length) discovery.status = 'PARTIAL';
     return { files, droppedPaths, treeTruncated, incomplete: discovery.status !== 'COMPLETE', discovery,
-      ...(changedSource ? { changedSource, changedSourceIncomplete } : {}) };
+      ...(changedSource ? { changedSource, changedSourceIncomplete } : {}), ...(callGraph ? { callGraph } : {}) };
   };
   try {
     const treeSignal = ioSignal();
@@ -158,6 +160,9 @@ export async function buildReviewContext(input: BuildReviewContextInput): Promis
       maxFiles: relatedBudget - walk.candidates.length }) : { files: [], dropped: [] };
     input.signal?.throwIfAborted();
     if (lookupSignal.aborted) reasons.add('DEADLINE');
+    // Facts come only from files this review already read (changed, imported and selected), so no extra downloads.
+    if (input.diff) callGraph = buildCallGraphSection([...index.contents, ...lookupContents,
+      ...selected.map(file => [file.path, file.content] as [string, string])].map(([path, source]) => ({ path, source })), input.diff);
     return finish([...selected, ...definitions.files], [...walk.dropped.map(file => file.path), ...definitions.dropped]);
   } catch {
     input.signal?.throwIfAborted();

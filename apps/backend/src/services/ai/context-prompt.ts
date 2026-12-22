@@ -47,6 +47,8 @@ export interface ReviewContext {
   /** Exact-head source, separately labeled from unchanged related files. */
   changedSource?: ChangedSourceExcerpt[];
   changedSourceIncomplete?: boolean;
+  /** Pre-rendered, size-capped callers/tests/siblings facts for the changed symbols (see call-graph/render.ts). */
+  callGraph?: string;
   /** Related files listed by path only, for a reviewer that reads files with tools. Never supplied source. */
   onRequest?: Array<{ path: string; reasons: string[] }>;
 }
@@ -157,7 +159,8 @@ export function contextPromptBundle(context: ReviewContext | undefined, maxChars
   const changed = buildChangedSource(context, Math.min(20000, budget - reservedRelated.text.length));
   const related = buildBody(shown, budget - changed.text.length, focus);
   const listed = buildOnRequest(context, budget - changed.text.length - related.text.length);
-  const body = changed.text + related.text + listed;
+  const graph = context.callGraph && context.callGraph.length <= budget - changed.text.length - related.text.length - listed.length ? context.callGraph : '';
+  const body = changed.text + related.text + listed + (graph ? `\n${graph}` : '');
 
   return { text: `${header}${body}${FOOTER}`, sources: [...changed.sources, ...related.sources] };
 }
