@@ -66,7 +66,7 @@ coding agent's model.
 
 ### How the features combine in `review`
 
-Order: secret files are dropped and secret-like values are masked, then the model review runs, then dismissed findings are removed, then `--skeptic`, then `--prove`, then rule checks are added. Every call that sends code to the provider (review, skeptic, proof) goes through the same redaction. `--staged` works with all of them; `--prove` runs the proof against the staged content. Rule checks never see files that were skipped as secrets.
+Order: secret files are dropped and secret-like values are masked, then the model review runs, then dismissed findings are removed, then `--skeptic`, then `--prove`, then rule checks are added. Every call that sends code to the provider (review, skeptic, proof) goes through the same redaction. `--staged` works with all of them; `--prove` runs the proof against the staged content. Rule checks never see files that were skipped as secrets. `--prove` tests only the main list: findings under "Worth a second look" are listed as-is, with no proof line, and `--prove-sandbox` (auto, container, process, none) only changes where the proof tests run.
 
 ## Install a release archive instead
 
