@@ -6,6 +6,8 @@ const engine = require('./engine.cjs');
 const delegate = require('./delegate.cjs');
 const scan = require('./scan.cjs');
 const discovery = require('./discovery.cjs');
+const ledger = require('./ledger.cjs');
+const coverage = require('./coverage.cjs');
 const { formatText, formatJson } = require('./format.cjs');
 const reports = require('./reports.cjs');
 const agents = require('./agents.cjs');
@@ -18,6 +20,10 @@ Usage:
   pullpilot delegate review [target] [--group <id>] [--json|--markdown]  review with your agent, no provider key
   pullpilot scan [path] [--group <id>] [--format text|json]  full-project audit with your coding agent
                                           (reads the checked-out branch; ask the user which branch first)
+  pullpilot scan [path] --resume|--changed-only   only files not yet reviewed at their current content (pages past the file limit)
+  pullpilot ledger status [path] [--json]  honest coverage: reviewed, stale, never-reviewed, skipped and excluded files
+  pullpilot ledger mark <group> --reviewed|--skipped <reason>|--failed <reason> [--findings <n|path=n,...>]
+                                          record a group your agent read (only groups scan --group handed out)
   pullpilot review [target] [--no-investigate] [--no-linters] [--format text|json] [--audience human|agent] [--timeout <minutes>]
                                           (runs the installed linters/SAST tools Pull Pilot supports; missing ones are skipped)
   pullpilot llm test
@@ -54,7 +60,8 @@ Reports: --format text|json|markdown, or --json / --markdown.
 
 class UsageError extends Error {}
 
-const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--path': 'scanPath', '--group': 'group', '--start-line': 'startLine', '--end-line': 'endLine', '--output': 'output' };
+const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--path': 'scanPath', '--group': 'group', '--start-line': 'startLine', '--end-line': 'endLine', '--output': 'output',
+  '--skipped': 'skipped', '--failed': 'failed', '--findings': 'findings', '--run': 'run' };
 
 function parseArgs(argv) {
   const positional = [];
@@ -68,6 +75,7 @@ function parseArgs(argv) {
     if (arg === '--investigate' || arg === '--no-investigate') { options.investigate = arg === '--investigate'; continue; }
     if (arg === '--no-linters') { options.linters = false; continue; }
     if (arg === '--check') { options.check = true; continue; }
+    if (arg === '--resume' || arg === '--changed-only' || arg === '--reviewed') { options[{ '--resume': 'resume', '--changed-only': 'changedOnly', '--reviewed': 'reviewed' }[arg]] = true; continue; }
     if (['--json', '--markdown', '--dry-run', '--force'].includes(arg)) { options[{ '--json': 'json', '--markdown': 'markdown', '--dry-run': 'dryRun', '--force': 'force' }[arg]] = true; continue; }
     if (arg === '--progress' || arg === '--no-progress') { options.progress = arg === '--progress'; continue; }
     const [flag, inline] = arg.startsWith('--') && arg.includes('=') ? [arg.slice(0, arg.indexOf('=')), arg.slice(arg.indexOf('=') + 1)] : [arg, undefined];
@@ -256,14 +264,56 @@ function runDelegate(positional, options, paths, io) {
 }
 
 function runScan(positional, options, paths, io) {
-  if (positional.length > 1 || paths.length || (positional.length && options.scanPath)) throw new UsageError('Usage: pullpilot scan [path] [--group <id>] [--format text|json]');
+  if (positional.length > 1 || paths.length || (positional.length && options.scanPath)) throw new UsageError('Usage: pullpilot scan [path] [--group <id>] [--resume|--changed-only] [--format text|json]');
   if (options.commit || options.from || options.to || options.timeout || options.audience) throw new UsageError('scan reviews current full files; Git diff targets, --timeout and --audience do not apply.');
+  if (options.resume && options.changedOnly) throw new UsageError('Use --resume or --changed-only, not both.');
   const { format, output } = reportSetup(options, io);
   const prepared = prepare(io);
-  const result = scan.plan({ ...prepared, cwd: io.cwd, target: options.scanPath || positional[0] || '.', env: io.env, onProgress: progressFor(options, format, io) });
-  const payload = options.group ? scan.group({ ...prepared, ...result, env: io.env, id: options.group }) : result.manifest;
+  const resume = options.resume || options.changedOnly
+    ? coverage.createResume({ root: prepared.root, env: io.env, changedOnly: !!options.changedOnly, readSource: scan.readSource }) : null;
+  const result = scan.plan({ ...prepared, cwd: io.cwd, target: options.scanPath || positional[0] || '.', env: io.env, onProgress: progressFor(options, format, io), resume });
+  let payload;
+  if (options.group) {
+    let source = result;
+    if (resume && !result.manifest.groups.some(group => group.id === options.group)) source = coverage.plannedResult({ root: prepared.root, env: io.env, id: options.group, result, readSource: scan.readSource }) ?? result;
+    payload = scan.group({ ...prepared, ...source, env: io.env, id: options.group });
+    try { ledger.recordHandout(prepared.root, { groupId: options.group, scope: payload.scope, runId: options.run, files: payload.files.map(file => ({ path: file.path, sha256: file.sha256 })) }, io.env); }
+    catch (error) { io.stderr.write(`pullpilot: could not record this group in the coverage ledger, so it cannot be marked reviewed: ${error.message}\n`); }
+  } else {
+    payload = result.manifest;
+    if (resume) {
+      const shas = new Map(result.manifest.files.filter(file => file.sha256).map(file => [file.path, file.sha256]));
+      ledger.recordPlan(prepared.root, result.manifest.groups.map(group => ({ ...group, scope: result.manifest.scope, shas: Object.fromEntries(group.paths.map(p => [p, shas.get(p)])) })), io.env);
+    }
+  }
   reports.emit({ payload, text: scan.formatText(payload), format, output, io });
   return 0;
+}
+
+function runLedger(positional, options, paths, io) {
+  const [action, ...args] = positional;
+  const usage = 'Usage: pullpilot ledger status [path] [--json] | pullpilot ledger mark <group> --reviewed|--skipped <reason>|--failed <reason> [--findings <n|path=n,...>] [--run <id>]';
+  if (paths.length || options.markdown || options.output || options.commit || options.from || options.to || options.timeout || options.audience) throw new UsageError(usage);
+  const { format } = reportSetup(options, io);
+  const write = (payload, text) => io.stdout.write(format === 'json' ? JSON.stringify(payload, null, 2) + '\n' : text);
+  if (action === 'status') {
+    if (args.length > 1 || (args.length && options.scanPath) || options.group || options.reviewed || options.skipped || options.failed || options.findings) throw new UsageError(usage);
+    const prepared = prepare(io);
+    const collected = scan.collect({ ...prepared, cwd: io.cwd, target: options.scanPath || args[0] || '.',
+      limits: { ...scan.LIMITS, maxFiles: Infinity, maxTotalBytes: Infinity } });
+    const result = coverage.status({ collected, root: prepared.root, env: io.env });
+    write(result, coverage.formatStatus(result));
+    return 0;
+  }
+  if (action === 'mark') {
+    const chosen = [options.reviewed ? 'reviewed' : null, options.skipped !== undefined ? 'skipped' : null, options.failed !== undefined ? 'failed' : null].filter(Boolean);
+    if (args.length !== 1 || chosen.length !== 1 || options.scanPath || options.group) throw new UsageError(usage);
+    const status = chosen[0];
+    const result = ledger.markGroup(git.repoRoot(io.cwd), { id: args[0], status, reason: options[status], findings: options.findings, runId: options.run }, io.env);
+    write(result, `Marked ${result.files.length} file${result.files.length === 1 ? '' : 's'} ${status} (group ${result.groupId.slice(0, 14)}…)${result.findings !== null ? `, ${result.findings} finding${result.findings === 1 ? '' : 's'}` : ''}. Run pullpilot ledger status for coverage.\n`);
+    return 0;
+  }
+  throw new UsageError(usage);
 }
 
 async function runRules(positional, options, io) {
@@ -305,7 +355,7 @@ async function main(argv, io) {
     const [command, ...rest] = positional;
     if (options.help || !command || command === 'help') { io.stdout.write(HELP); return 0; }
     if ((options.dryRun || options.force) && command !== 'agents') throw new UsageError('--dry-run and --force apply only to agents install.');
-    const reportCommand = command === 'review' || command === 'scan' || command === 'agents'
+    const reportCommand = command === 'review' || command === 'scan' || command === 'agents' || command === 'ledger'
       || (command === 'delegate' && ['review', 'preview', 'scan'].includes(rest[0]));
     // rules and context print JSON too, so they take --json but not Markdown, --output or progress.
     const jsonCommand = command === 'rules' || command === 'context';
@@ -323,6 +373,11 @@ async function main(argv, io) {
     if (options.linters === false && command !== 'review') throw new UsageError('--no-linters applies only to review.');
     if (options.check && !(command === 'rules' && rest[0] === 'discover')) throw new UsageError('--check applies only to rules discover.');
     if ((options.startLine !== undefined || options.endLine !== undefined) && !(command === 'context' && rest[0] === 'read')) throw new UsageError('Line ranges apply only to context read.');
+    const scanLike = command === 'scan' || (command === 'delegate' && rest[0] === 'scan');
+    if ((options.resume || options.changedOnly) && !scanLike) throw new UsageError('--resume and --changed-only apply only to scan.');
+    if ((options.reviewed || options.skipped !== undefined || options.failed !== undefined || options.findings !== undefined) && command !== 'ledger') throw new UsageError('--reviewed, --skipped, --failed and --findings apply only to ledger mark.');
+    if (options.run && !(command === 'ledger' || scanLike)) throw new UsageError('--run applies only to scan --group and ledger mark.');
+    if (command === 'ledger') return runLedger(rest, options, paths, io);
     if (command === 'scan') return runScan(rest, options, paths, io);
     if ((options.scanPath || options.group) && !(command === 'delegate' && (rest[0] === 'scan' || (rest[0] === 'review' && !options.scanPath)))
       && !(command === 'context' && rest[0] === 'search' && !options.group)) throw new UsageError('--path and --group apply only to scan; context search also accepts --path.');
