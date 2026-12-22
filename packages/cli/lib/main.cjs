@@ -14,6 +14,7 @@ const { formatText, formatJson } = require('./format.cjs');
 const reports = require('./reports.cjs');
 const checks = require('./checks.cjs');
 const prove = require('./prove.cjs');
+const proveContainer = require('./prove-container.cjs');
 const agents = require('./agents.cjs');
 const safety = require('./safety.cjs');
 const consent = require('./consent.cjs');
@@ -46,6 +47,8 @@ Usage:
   pullpilot checks import <CLAUDE.md|rules.md>  print a draft checks.yml from bullet rules (no model)
   pullpilot review ... --prove [--only-proven | --prove-policy flag|hide-refuted|only-proven] [--prove-timeout <s>] [--prove-max <n>]
                                           (opt-in: runs model-written tests in a no-network temp copy; see docs/prove-findings.md)
+                                          [--prove-sandbox auto|container|process|none] [--prove-pull]  run tests in a Docker container (default auto)
+  pullpilot prove doctor [--json]         is Docker usable, which images exist, the exact docker pull commands
   pullpilot llm test
   pullpilot rules check <path> [--json]   inspect selection without calling a model
   pullpilot rules discover [--check] [--json]  conventions learned from docs, code and history
@@ -91,7 +94,7 @@ Reports: --format text|json|markdown, or --json / --markdown.
 
 class UsageError extends Error {}
 
-const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--timeout-seconds': 'timeoutSeconds', '--fail-on': 'failOn', '--path': 'scanPath', '--group': 'group', '--start-line': 'startLine', '--end-line': 'endLine', '--output': 'output', '--checks-file': 'checksFile', '--reason': 'reason', '--category': 'category', '--area': 'area', '--min-confidence': 'minConfidence', '--max-skeptic-calls': 'maxSkepticCalls', '--skipped': 'skipped', '--failed': 'failed', '--findings': 'findings', '--run': 'run', '--prove-policy': 'provePolicy', '--prove-timeout': 'proveTimeout', '--prove-max': 'proveMax', '--file': 'file' };
+const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--timeout-seconds': 'timeoutSeconds', '--fail-on': 'failOn', '--path': 'scanPath', '--group': 'group', '--start-line': 'startLine', '--end-line': 'endLine', '--output': 'output', '--checks-file': 'checksFile', '--reason': 'reason', '--category': 'category', '--area': 'area', '--min-confidence': 'minConfidence', '--max-skeptic-calls': 'maxSkepticCalls', '--skipped': 'skipped', '--failed': 'failed', '--findings': 'findings', '--run': 'run', '--prove-policy': 'provePolicy', '--prove-timeout': 'proveTimeout', '--prove-max': 'proveMax', '--file': 'file', '--prove-sandbox': 'proveSandbox' };
 
 function parseArgs(argv) {
   const positional = [];
@@ -117,7 +120,7 @@ function parseArgs(argv) {
     if (arg === '--hide-second-look') { options.hideSecondLook = true; continue; }
     if (arg === '--fail-on-second-look') { options.failOnSecondLook = true; continue; }
     if (arg === '--resume' || arg === '--changed-only' || arg === '--reviewed') { options[{ '--resume': 'resume', '--changed-only': 'changedOnly', '--reviewed': 'reviewed' }[arg]] = true; continue; }
-    if (arg === '--prove' || arg === '--only-proven' || arg === '--prove-allow-no-isolation') { options[{ '--prove': 'prove', '--only-proven': 'onlyProven', '--prove-allow-no-isolation': 'proveNoIsolation' }[arg]] = true; continue; }
+    if (arg === '--prove' || arg === '--only-proven' || arg === '--prove-allow-no-isolation' || arg === '--prove-pull') { options[{ '--prove': 'prove', '--only-proven': 'onlyProven', '--prove-allow-no-isolation': 'proveNoIsolation', '--prove-pull': 'provePull' }[arg]] = true; continue; }
     if (['--json', '--markdown', '--dry-run', '--force'].includes(arg)) { options[{ '--json': 'json', '--markdown': 'markdown', '--dry-run': 'dryRun', '--force': 'force' }[arg]] = true; continue; }
     if (arg === '--progress' || arg === '--no-progress') { options.progress = arg === '--progress'; continue; }
     const [flag, inline] = arg.startsWith('--') && arg.includes('=') ? [arg.slice(0, arg.indexOf('=')), arg.slice(arg.indexOf('=') + 1)] : [arg, undefined];
@@ -225,7 +228,10 @@ function revisionReader(root, collected, withList = false) {
 
 /** Validates the --prove family up front; null when proving was not requested. */
 function proveSetup(options) {
-  if (!options.prove && !options.onlyProven) return null;
+  if (!options.prove && !options.onlyProven) {
+    if (options.proveSandbox !== undefined || options.provePull) throw new UsageError('--prove-sandbox and --prove-pull need --prove.');
+    return null;
+  }
   let policy;
   try { policy = prove.normalizePolicy(options.onlyProven ? 'only-proven' : options.provePolicy); } catch (e) { throw new UsageError(e.message); }
   if (options.onlyProven && options.provePolicy && options.provePolicy !== 'only-proven') throw new UsageError('--only-proven conflicts with --prove-policy.');
@@ -235,7 +241,9 @@ function proveSetup(options) {
     if (!Number.isInteger(n) || n < min || n > max) throw new UsageError(`${name} must be a whole number from ${min} to ${max}.`);
     return n;
   };
-  return { policy, allowNoIsolation: Boolean(options.proveNoIsolation), timeoutMs: number(options.proveTimeout, '--prove-timeout', 1, 300, prove.LIMITS.timeoutMs / 1000) * 1000,
+  let sandboxMode;
+  try { sandboxMode = proveContainer.normalizeSandbox(options.proveSandbox); } catch (e) { throw new UsageError(e.message); }
+  return { policy, sandboxMode, pull: Boolean(options.provePull), allowNoIsolation: Boolean(options.proveNoIsolation), timeoutMs: number(options.proveTimeout, '--prove-timeout', 1, 300, prove.LIMITS.timeoutMs / 1000) * 1000,
     max: number(options.proveMax, '--prove-max', 1, 50, prove.LIMITS.maxFindings) };
 }
 
@@ -337,8 +345,10 @@ async function runReviewCore(options, io) {
     catch (error) { if (error instanceof skeptic.SkepticError) throw new UsageError(error.message); throw error; }
   }
   if (proveOptions) {
-    io.stderr.write('• --prove: running model-written tests from a temporary copy (no network, scrubbed environment). This executes generated code.\n');
-    await prove.proveFindings({ result: finalResult, ...proveOptions, readFile: proveReader(revisionReader(root, collected, true)), root, signal, env: io.env, onProgress: progress,
+    io.stderr.write(`• --prove: running model-written tests from a temporary copy (no network, scrubbed environment; sandbox: ${proveOptions.sandboxMode}). This executes generated code.\n`);
+    const { sandboxMode, pull, ...proveRest } = proveOptions;
+    const sandbox = proveContainer.createSandbox({ mode: sandboxMode, pull, env: io.env, onWarn: message => io.stderr.write(message) });
+    await prove.proveFindings({ result: finalResult, ...proveRest, sandbox, readFile: proveReader(revisionReader(root, collected, true)), root, signal, env: io.env, onProgress: progress,
       generate: request => safety.guardProvider(provider).completeJson({ ...request, signal }) });
   }
   if (options.ruleChecks !== false) {
@@ -675,6 +685,14 @@ async function runRules(positional, options, io) {
   return 0;
 }
 
+/** `pullpilot prove doctor`: exit 0 when containers are ready, 1 when Docker or an image is missing. */
+function runProveDoctor(rest, options, io) {
+  if (rest.length !== 1 || rest[0] !== 'doctor') throw new UsageError('Usage: pullpilot prove doctor [--json]');
+  const report = proveContainer.doctor({ env: io.env ?? process.env });
+  io.stdout.write(options.json ? JSON.stringify(report, null, 2) + '\n' : proveContainer.formatDoctor(report));
+  return report.ready ? 0 : 1;
+}
+
 /** Returns the process exit code: 0 ok, 1 failed, 2 bad usage. */
 async function main(argv, io) {
   try {
@@ -696,7 +714,7 @@ async function main(argv, io) {
     const reportCommand = command === 'review' || command === 'scan' || command === 'agents' || command === 'ledger'
       || (command === 'delegate' && ['review', 'preview', 'scan', 'submit', 'finish'].includes(rest[0]));
     // rules and context print JSON too, so they take --json but not Markdown, --output or progress.
-    const jsonCommand = command === 'rules' || command === 'context' || command === 'check' || command === 'findings';
+    const jsonCommand = command === 'rules' || command === 'context' || command === 'check' || command === 'findings' || command === 'prove';
     if (((options.json && !jsonCommand) || options.markdown || options.output || options.progress !== undefined) && !reportCommand) {
       throw new UsageError(jsonCommand ? `${command} accepts --json, but not --markdown, --output or progress flags.` : 'Report/progress flags apply to review, scan or delegated review/preview.');
     }
@@ -718,7 +736,7 @@ async function main(argv, io) {
     if (options.all && command !== 'check') throw new UsageError('--all applies only to check.');
     if (options.checksFile !== undefined && !['check', 'review', 'delegate'].includes(command)) throw new UsageError('--checks-file applies only to check, review and delegate review.');
     if (options.linters === false && command !== 'review') throw new UsageError('--no-linters applies only to review.');
-    if ((options.prove || options.onlyProven || options.proveNoIsolation || options.proveTimeout || options.proveMax || options.provePolicy) && command !== 'review') throw new UsageError('--prove and its options apply only to review.');
+    if ((options.prove || options.onlyProven || options.proveNoIsolation || options.proveTimeout || options.proveMax || options.provePolicy || options.proveSandbox !== undefined || options.provePull) && command !== 'review') throw new UsageError('--prove and its options apply only to review.');
     if (options.check && !(command === 'rules' && rest[0] === 'discover')) throw new UsageError('--check applies only to rules discover.');
     if ((options.startLine !== undefined || options.endLine !== undefined) && !(command === 'context' && rest[0] === 'read')) throw new UsageError('Line ranges apply only to context read.');
     const scanLike = command === 'scan' || (command === 'delegate' && rest[0] === 'scan');
@@ -736,6 +754,7 @@ async function main(argv, io) {
     if (command === 'rules') return await runRules(rest, options, io);
     if (command === 'check') return await runCheck(rest, options, io);
     if (command === 'checks') return runChecksImport(rest, options, io);
+    if (command === 'prove') return runProveDoctor(rest, options, io);
     if (command === 'llm' && rest[0] === 'test') return await runLlmTest(io);
     if (command === 'delegate') return await runDelegate(rest, options, paths, io);
     throw new UsageError(`Unknown command: ${command}. Run pullpilot --help.`);

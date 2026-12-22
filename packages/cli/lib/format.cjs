@@ -114,14 +114,18 @@ const PROOF_LABEL = { VERIFIED: 'proven by a failing test', REFUTED: 'refuted: t
 function proofLines(finding) {
   const p = finding.proof;
   if (!p) return [];
-  const lines = [`  Proof: ${PROOF_LABEL[p.verdict] ?? oneLine(p.verdict)} — ${oneLine(p.reason)}`];
+  const lines = [`  Proof: ${PROOF_LABEL[p.verdict] ?? oneLine(p.verdict)} — ${oneLine(p.reason)}${p.sandbox ? ` [sandbox: ${oneLine(p.sandbox)}]` : ''}`];
   if (p.verdict === 'VERIFIED' && p.output) lines.push(...String(p.output).split('\n').slice(0, 12).map(l => `    | ${oneLine(l)}`).filter(l => l.trim() !== '|'));
   return lines;
+}
+function sandboxSummary(p) {
+  const parts = Object.entries(p.sandboxes ?? {}).filter(([, n]) => n > 0).map(([k, n]) => `${k} ${n}`);
+  return parts.length ? ` Sandbox: ${parts.join(', ')}${p.sandboxes.container === 0 && (p.sandboxes.process || p.sandboxes.none) ? ' (no container: tests could read your files)' : ''}.` : '';
 }
 function proofSummary(result) {
   const p = result.proof;
   if (!p) return null;
-  return `Proof: ${p.VERIFIED} proven, ${p.REFUTED} refuted, ${p.UNVERIFIABLE} could not be tested (policy ${p.policy}${p.hidden ? `; ${p.hidden} hidden` : ''}). Tests ran model-written code in a temporary copy.`;
+  return `Proof: ${p.VERIFIED} proven, ${p.REFUTED} refuted, ${p.UNVERIFIABLE} could not be tested (policy ${p.policy}${p.hidden ? `; ${p.hidden} hidden` : ''}). Tests ran model-written code in a temporary copy.${sandboxSummary(p)}`;
 }
 
 function formatText({ collected, result, provider, model, rulesFile }) {
@@ -186,7 +190,7 @@ function formatMarkdown(payload) {
   return ['# Pull Pilot review', '', `${cell(describeTarget(collected))} · ${cell(provider)} (${cell(model)})`, '',
     '## Findings', '', ...(result.findings.length ? result.findings.flatMap(f => [
       `- **${cell(f.priority)}** ${code(f.filePath + ':' + f.lineNumber)} — ${cell(f.agentType)} (${cell(checkLabel(f, (result.coverage?.findingVerifications ?? []).length > 0))}${f.confidenceScore === undefined ? '' : '; ' + cell(require('./skeptic.cjs').label(f))}): ${cell(f.issue)}`,
-      ...(f.proof ? [`  Proof: ${cell(PROOF_LABEL[f.proof.verdict] ?? f.proof.verdict)} — ${cell(f.proof.reason)}`, ...(f.proof.verdict === 'VERIFIED' && f.proof.test ? ['', '  Test:', '', reports.fence(f.proof.test).replace(/^/gm, '  '), '', '  Output:', '', reports.fence(String(f.proof.output ?? '').slice(0, 2000)).replace(/^/gm, '  ')] : [])] : []),
+      ...(f.proof ? [`  Proof: ${cell(PROOF_LABEL[f.proof.verdict] ?? f.proof.verdict)} — ${cell(f.proof.reason)}${f.proof.sandbox ? ` [sandbox: ${cell(f.proof.sandbox)}]` : ''}`, ...(f.proof.verdict === 'VERIFIED' && f.proof.test ? ['', '  Test:', '', reports.fence(f.proof.test).replace(/^/gm, '  '), '', '  Output:', '', reports.fence(String(f.proof.output ?? '').slice(0, 2000)).replace(/^/gm, '  ')] : [])] : []),
       ...(f.suggestion ? [`  Suggestion: ${cell(f.suggestion)}`] : []),
     ]) : [result.failures.length || result.coverage?.status === 'PARTIAL' ? 'No confirmed findings; review is incomplete.' : 'No confirmed findings.']), '',
     ...(result.secondLook?.length ? [`## Worth a second look (${result.secondLook.length})`, '', ...result.secondLook.flatMap(f => [

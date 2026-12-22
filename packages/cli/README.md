@@ -50,8 +50,11 @@ coding agent's model.
 | `review --skeptic [--min-confidence <0-1>] [--hide-second-look] [--fail-on-second-look] [--max-skeptic-calls <n>]` | Second hostile pass that scores findings; low-confidence ones go in a separate "Worth a second look" list instead of being hidden. `--show-hidden` is accepted and does nothing. |
 | `findings dismiss\|list\|restore\|accept\|unaccept\|history` | Permanent per-repo dismissals and accepted decisions, plus lessons from fix commits. |
 | `scan --resume\|--changed-only`, `ledger status\|mark` | Only re-read files changed since the last run; honest coverage report. |
-| `review --prove [--only-proven\|--prove-policy <p>] [--prove-timeout <s>] [--prove-max <n>]` | Run model-written tests in a no-network temp copy to prove findings. |
+| `review --prove [--only-proven\|--prove-policy <p>] [--prove-timeout <s>] [--prove-max <n>] [--prove-sandbox auto\|container\|process\|none] [--prove-pull]` | Run model-written tests in a Docker container (or, without Docker, a no-network temp copy that can still read your files) to prove findings. |
+| `prove doctor [--json]` | Is Docker usable, which sandbox images exist, and the exact `docker pull` commands. Exit `1` if not ready. |
 | `context callers\|tests\|siblings <symbol>`, `context graph` | Function-level call graph facts (TypeScript and JavaScript, no model). |
+
+`--prove-sandbox auto` (default) uses a Docker container when Docker and the image are available and otherwise falls back to process-level isolation with a warning; `container` refuses instead. Pull Pilot never pulls images on its own (`--prove-pull` opts in). A container limits what the test can see, but is not a security boundary against a determined attacker. Details: `docs/prove-findings.md`.
 
 ### Exit codes
 
