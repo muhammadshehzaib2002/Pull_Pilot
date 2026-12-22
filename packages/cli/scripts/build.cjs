@@ -25,6 +25,7 @@ const entries = [
   'services/security/risk-engine.ts',
   'services/review-rules/planner.ts', 'services/rule-discovery/index.ts',
   'services/review-investigation-tools.ts',
+  'services/call-graph/query.ts',
   // Local linter runs: registry, parsers, executor and the review merge rules.
   'services/linters/run-linters.ts', 'services/linters/settings.ts', 'services/linters/merge.ts',
   // These are reached through runIsolatedProbe's deliberately bounded dispatch.
