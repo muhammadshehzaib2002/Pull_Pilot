@@ -226,6 +226,12 @@ path without calling a model. `pullpilot delegate rules -- src/Main.java`
 supplies the same scoped rules to your coding agent. Without explicit paths,
 delegated rules use the selected changed files and accept the usual target flags.
 
+Project rules a program can verify live in `.pullpilot/checks.yml` and run with no
+model: `pullpilot check [--staged|--all] [--fail-on high]` exits non-zero on violations,
+`review` and `delegate review` include them as `source: rule-check` findings, and
+`pullpilot checks import CLAUDE.md` drafts a file from bullet rules. See
+[docs/rule-checks.md](../../docs/rule-checks.md).
+
 Built-in packs require both `REVIEW_RULE_PACKS_MODE=on` and the repository's
 `review_rules: {version: 1, builtin_packs: true}` configuration. Mode `shadow`
 records candidate selection without changing pack guidance sent to the model;

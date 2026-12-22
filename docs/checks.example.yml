@@ -1,0 +1,48 @@
+# Example .pullpilot/checks.yml. Copy to your repository and adjust the globs.
+# Every check runs with no AI call. See docs/rule-checks.md.
+version: 1
+checks:
+  # require-near: every matching call must have the property in the same call (TS/JS, via the TypeScript AST).
+  - id: user-soft-delete
+    severity: high
+    message: User queries must filter deletedAt null so deleted users never appear.
+    suggestion: Add deletedAt null to the where clause.
+    files: ["src/**/*.ts"]
+    exclude: ["**/__tests__/**", "**/*.test.ts"]
+    match:
+      kind: require-near
+      call: ["prisma.user.findMany", "prisma.user.findFirst", "prisma.user.findUnique", "*.user.findMany", "*.user.findFirst", "*.user.findUnique"]
+      within: where
+      require: { property: deletedAt, value: "null" }
+
+  # forbid (AST): a call or constructor shape is not allowed.
+  - id: date-only-helper
+    severity: medium
+    message: Do not use new Date() for date-only columns. Use todayDateOnly().
+    files: ["src/**/*.ts"]
+    exclude: ["**/__tests__/**", "src/utils/dates.ts"]
+    match: { kind: forbid, new: Date, args: 0 }
+
+  # forbid (regex): works in any language. Comment-only lines are skipped.
+  - id: no-console-log
+    severity: low
+    message: Use the logger, not console.log.
+    files: ["src/**/*.ts"]
+    exclude: ["**/__tests__/**"]
+    match: { kind: forbid, pattern: 'console\.log\(' }
+
+  # require-in-file: every matching file must contain the pattern (reported on line 1).
+  - id: route-authenticate
+    severity: high
+    message: Route files must apply the authenticate middleware.
+    files: ["src/routes/**/*.ts"]
+    exclude: ["src/routes/public/**", "**/*.test.ts"]
+    match: { kind: require-in-file, pattern: '\bauthenticate\b' }
+
+  # pair-with-test: a changed source file must have a test file (existing, or changed in the same change with need: changed).
+  - id: service-has-test
+    severity: medium
+    message: Changed services need a unit test.
+    files: ["src/services/**/*.ts"]
+    exclude: ["**/*.test.ts", "**/__tests__/**"]
+    match: { kind: pair-with-test, need: exists }

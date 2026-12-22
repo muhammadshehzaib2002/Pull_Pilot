@@ -62,7 +62,7 @@ function planLines(payload) {
     ]), ...(skipped.length ? [`Skipped ${count(skipped.length)}:`, ...skipped.map(f => `  - ${show(f.path)} — ${skipLabel(f.reason)}`), ''] : [])];
 }
 
-const SCANNERS = { SAST: 'the SAST scanner', SECRETS: 'the secrets scanner', DEPENDENCIES: 'the dependency scanner', RULES: 'a repository rule', LINTER: 'a linter' };
+const SCANNERS = { SAST: 'the SAST scanner', SECRETS: 'the secrets scanner', DEPENDENCIES: 'the dependency scanner', RULES: 'a repository rule', 'rule-check': 'a project rule check', LINTER: 'a linter' };
 const LINTER_REASONS = {
   DISABLED_BY_CONFIG: 'disabled in .aipr.yml', NOT_INSTALLED: 'not installed', HOSTED_ONLY: 'hosted review only',
   TIME_BUDGET: 'time budget used up', TIMEOUT: 'timed out', OUTPUT_LIMIT: 'output limit exceeded', EXIT_CODE: 'crashed',
@@ -82,6 +82,7 @@ function linterLine(result) {
 const fromModel = f => !f.source || f.source === 'LLM' || (f.sources ?? []).includes('LLM');
 /** Model findings only reach the list after the second check confirms them; scanner hits are rule matches. */
 function checkLabel(finding, checked) {
+  if (finding.source === 'rule-check') return `rule check ${finding.ruleKeys?.[0] ?? ''}, deterministic`;
   if (fromModel(finding)) return checked ? 'double-checked' : 'not double-checked';
   return `found by ${SCANNERS[finding.source] ?? 'a scanner'}, not double-checked`;
 }
@@ -140,6 +141,7 @@ function formatText({ collected, result, provider, model, rulesFile }) {
   if (check) lines.push(check);
   const lint = linterLine(result);
   if (lint) lines.push(lint);
+  if (result.ruleChecks) lines.push(`Rule checks: ${result.ruleChecks.violations} violation${result.ruleChecks.violations === 1 ? '' : 's'} from ${result.ruleChecks.checksRun} deterministic check${result.ruleChecks.checksRun === 1 ? '' : 's'} (${result.ruleChecks.file}), no model used.`);
   for (const report of result.coverage?.investigations ?? []) lines.push(`Investigation: ${report.status} · ${report.requests} model requests, ${report.toolCalls} tool requests${report.reasons.length ? ' · ' + report.reasons.join(', ') : ''}. Background files are not counted as reviewed.`);
   for (const report of result.coverage?.additionalReviews ?? []) lines.push(`Additional search: ${report.status} · ${report.addedCandidates} extra candidates before verification. This is not exhaustive coverage.`);
   for (const failure of result.failures) lines.push(`  Failed: ${failure.paths.join(', ')} — ${oneLine(failure.message)}`);
@@ -166,7 +168,7 @@ function formatMarkdown(payload) {
     '## Coverage', '', '| File | Status | Reason |', '| --- | --- | --- |',
     ...(result.coverage?.files ?? []).map(f => `| ${code(f.path)} | ${cell(f.status)} | ${cell(f.reason || '')} |`), '',
     ...result.failures.map(f => `- Failed ${f.paths.map(code).join(', ')}: ${cell(f.message)}`), '',
-    ...formatText(payload).split('\n').filter(line => /^(Coverage:|Investigation:|Double-check:|Additional search:|Risk:|Linters:)/.test(line)).map(cell), ''].join('\n');
+    ...formatText(payload).split('\n').filter(line => /^(Coverage:|Investigation:|Double-check:|Additional search:|Risk:|Linters:|Rule checks:)/.test(line)).map(cell), ''].join('\n');
 }
 
 module.exports = { describeTarget, oneLine, skipLabel, whyGrouped, planLines, formatText, formatJson, formatMarkdown };
