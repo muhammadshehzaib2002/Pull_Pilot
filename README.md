@@ -54,6 +54,8 @@ databases, and faulty tests; each has an executable reproduction and fixed contr
 
 AI-generated tests are available as editable, downloadable drafts. Automatic test
 PR creation is disabled because customer CI isolation has not been established.
+Local reviews can optionally run a generated test per finding in a no-network temporary copy
+(`pullpilot review --prove`); this executes model-written code, see [prove findings](docs/prove-findings.md).
 See the [customer safety and capacity verification](docs/customer-safety-capacity-verification.md)
 for checked isolation boundaries, test results, and outstanding launch requirements.
 

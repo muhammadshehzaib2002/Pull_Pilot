@@ -13,6 +13,7 @@ const coverage = require('./coverage.cjs');
 const { formatText, formatJson } = require('./format.cjs');
 const reports = require('./reports.cjs');
 const checks = require('./checks.cjs');
+const prove = require('./prove.cjs');
 const agents = require('./agents.cjs');
 const safety = require('./safety.cjs');
 const consent = require('./consent.cjs');
@@ -39,6 +40,8 @@ Usage:
                                           (runs the installed linters/SAST tools Pull Pilot supports; missing ones are skipped)
   pullpilot check [--staged|--all|target] [--fail-on <severity>] [--format text|json]  run .pullpilot/checks.yml rule checks (no model)
   pullpilot checks import <CLAUDE.md|rules.md>  print a draft checks.yml from bullet rules (no model)
+  pullpilot review ... --prove [--only-proven | --prove-policy flag|hide-refuted|only-proven] [--prove-timeout <s>] [--prove-max <n>]
+                                          (opt-in: runs model-written tests in a no-network temp copy; see docs/prove-findings.md)
   pullpilot llm test
   pullpilot rules check <path> [--json]   inspect selection without calling a model
   pullpilot rules discover [--check] [--json]  conventions learned from docs, code and history
@@ -81,7 +84,7 @@ Reports: --format text|json|markdown, or --json / --markdown.
 
 class UsageError extends Error {}
 
-const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--timeout-seconds': 'timeoutSeconds', '--fail-on': 'failOn', '--path': 'scanPath', '--group': 'group', '--start-line': 'startLine', '--end-line': 'endLine', '--output': 'output', '--checks-file': 'checksFile', '--reason': 'reason', '--category': 'category', '--area': 'area', '--min-confidence': 'minConfidence', '--max-skeptic-calls': 'maxSkepticCalls', '--skipped': 'skipped', '--failed': 'failed', '--findings': 'findings', '--run': 'run' };
+const FLAGS = { '--commit': 'commit', '-c': 'commit', '--from': 'from', '--to': 'to', '--format': 'format', '--audience': 'audience', '--timeout': 'timeout', '--timeout-seconds': 'timeoutSeconds', '--fail-on': 'failOn', '--path': 'scanPath', '--group': 'group', '--start-line': 'startLine', '--end-line': 'endLine', '--output': 'output', '--checks-file': 'checksFile', '--reason': 'reason', '--category': 'category', '--area': 'area', '--min-confidence': 'minConfidence', '--max-skeptic-calls': 'maxSkepticCalls', '--skipped': 'skipped', '--failed': 'failed', '--findings': 'findings', '--run': 'run', '--prove-policy': 'provePolicy', '--prove-timeout': 'proveTimeout', '--prove-max': 'proveMax' };
 
 function parseArgs(argv) {
   const positional = [];
@@ -104,6 +107,7 @@ function parseArgs(argv) {
     if (arg === '--skeptic') { options.skeptic = true; continue; }
     if (arg === '--show-hidden') { options.showHidden = true; continue; }
     if (arg === '--resume' || arg === '--changed-only' || arg === '--reviewed') { options[{ '--resume': 'resume', '--changed-only': 'changedOnly', '--reviewed': 'reviewed' }[arg]] = true; continue; }
+    if (arg === '--prove' || arg === '--only-proven' || arg === '--prove-allow-no-isolation') { options[{ '--prove': 'prove', '--only-proven': 'onlyProven', '--prove-allow-no-isolation': 'proveNoIsolation' }[arg]] = true; continue; }
     if (['--json', '--markdown', '--dry-run', '--force'].includes(arg)) { options[{ '--json': 'json', '--markdown': 'markdown', '--dry-run': 'dryRun', '--force': 'force' }[arg]] = true; continue; }
     if (arg === '--progress' || arg === '--no-progress') { options.progress = arg === '--progress'; continue; }
     const [flag, inline] = arg.startsWith('--') && arg.includes('=') ? [arg.slice(0, arg.indexOf('=')), arg.slice(arg.indexOf('=') + 1)] : [arg, undefined];
@@ -195,13 +199,34 @@ function progressFor(options, format, io) {
 }
 
 /** Reads a changed file as the reviewed revision has it: the working tree, the commit, or the range's end. */
-function revisionReader(root, collected) {
+function revisionReader(root, collected, withList = false) {
   const revision = collected.mode === 'commit' ? collected.commit : collected.mode === 'range' ? collected.to : null;
-  return async relative => {
+  const read = async relative => {
     if (collected.mode === 'staged') { try { return git.git(['show', `:${relative}`], root); } catch { return null; } }
     if (!revision) return scan.readSource(root, relative).content ?? null;
     try { return git.git(['show', `${revision}:${relative}`], root); } catch { return null; }
   };
+  // Optional sibling listing (used by --prove for Python/Go, which have no import to follow).
+  if (withList) read.list = async dir => {
+    try { return git.git(revision ? ['ls-tree', '--name-only', revision, ...(dir === '.' ? [] : [dir + '/'])] : ['ls-files', '--', dir === '.' ? '.' : dir + '/'], root).split('\n').filter(Boolean); } catch { return []; }
+  };
+  return read;
+}
+
+/** Validates the --prove family up front; null when proving was not requested. */
+function proveSetup(options) {
+  if (!options.prove && !options.onlyProven) return null;
+  let policy;
+  try { policy = prove.normalizePolicy(options.onlyProven ? 'only-proven' : options.provePolicy); } catch (e) { throw new UsageError(e.message); }
+  if (options.onlyProven && options.provePolicy && options.provePolicy !== 'only-proven') throw new UsageError('--only-proven conflicts with --prove-policy.');
+  const number = (value, name, min, max, fallback) => {
+    if (value === undefined) return fallback;
+    const n = Number(value);
+    if (!Number.isInteger(n) || n < min || n > max) throw new UsageError(`${name} must be a whole number from ${min} to ${max}.`);
+    return n;
+  };
+  return { policy, allowNoIsolation: Boolean(options.proveNoIsolation), timeoutMs: number(options.proveTimeout, '--prove-timeout', 1, 300, prove.LIMITS.timeoutMs / 1000) * 1000,
+    max: number(options.proveMax, '--prove-max', 1, 50, prove.LIMITS.maxFindings) };
 }
 
 const SEVERITY_ORDER = ['INFO', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
@@ -243,6 +268,9 @@ async function runReview(options, io) {
 }
 const safety_oneLine = text => require('./format.cjs').oneLine(text).slice(0, 200);
 
+/** Proof tests are built from files read here: secret files read as missing so they never reach the model or the temp copy. */
+const proveReader = read => { const guarded = async file => (safety.isSensitivePath(file) ? null : read(file)); if (read.list) guarded.list = async dir => (await read.list(dir)).filter(name => !safety.isSensitivePath(name)); return guarded; };
+
 /** The skeptic sends code excerpts to the provider: secret files read as missing and secret-like values are masked. */
 const skepticReader = read => async file => {
   if (safety.isSensitivePath(file)) return null;
@@ -264,6 +292,7 @@ async function runReviewCore(options, io) {
     : options.timeout !== undefined ? Number(options.timeout) * 60_000 : (options.fast ? 60 : 10 * 60) * 1000;
   if (options.timeoutSeconds !== undefined && !(Number.isFinite(timeoutMs) && timeoutMs >= 1000 && timeoutMs <= 3_600_000)) throw new UsageError('--timeout-seconds must be between 1 and 3600.');
   if (options.timeoutSeconds === undefined && !(Number.isFinite(timeoutMs) && timeoutMs > 0 && timeoutMs <= 120 * 60_000)) throw new UsageError('--timeout must be between 1 and 120 minutes.');
+  const proveOptions = proveSetup(options);
 
   const { backend, root, aiprConfig, rulesFile } = prepare(io);
   const collected = git.collectDiff(root, options);
@@ -295,6 +324,11 @@ async function runReviewCore(options, io) {
     progress('Running the skeptic pass');
     try { finalResult = await skeptic.applyToResult({ result, ask: skeptic.askFor(safety.guardProvider(provider)), readFile: skepticReader(revisionReader(root, collected)), options, signal, onProgress: progress }); }
     catch (error) { if (error instanceof skeptic.SkepticError) throw new UsageError(error.message); throw error; }
+  }
+  if (proveOptions) {
+    io.stderr.write('• --prove: running model-written tests from a temporary copy (no network, scrubbed environment). This executes generated code.\n');
+    await prove.proveFindings({ result: finalResult, ...proveOptions, readFile: proveReader(revisionReader(root, collected, true)), root, signal, env: io.env, onProgress: progress,
+      generate: request => safety.guardProvider(provider).completeJson({ ...request, signal }) });
   }
   if (options.ruleChecks !== false) {
     progress('Running rule checks');
@@ -594,6 +628,7 @@ async function main(argv, io) {
     if (options.all && command !== 'check') throw new UsageError('--all applies only to check.');
     if (options.checksFile !== undefined && !['check', 'review', 'delegate'].includes(command)) throw new UsageError('--checks-file applies only to check, review and delegate review.');
     if (options.linters === false && command !== 'review') throw new UsageError('--no-linters applies only to review.');
+    if ((options.prove || options.onlyProven || options.proveNoIsolation || options.proveTimeout || options.proveMax || options.provePolicy) && command !== 'review') throw new UsageError('--prove and its options apply only to review.');
     if (options.check && !(command === 'rules' && rest[0] === 'discover')) throw new UsageError('--check applies only to rules discover.');
     if ((options.startLine !== undefined || options.endLine !== undefined) && !(command === 'context' && rest[0] === 'read')) throw new UsageError('Line ranges apply only to context read.');
     const scanLike = command === 'scan' || (command === 'delegate' && rest[0] === 'scan');
