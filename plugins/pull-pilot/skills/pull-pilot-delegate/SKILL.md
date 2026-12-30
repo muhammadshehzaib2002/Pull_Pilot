@@ -6,8 +6,8 @@ description: Review a Git diff with the coding agent's own model using Pull Pilo
 # Pull Pilot delegated review
 
 Follow the [Pull Pilot workflow](../pull-pilot/SKILL.md), using
-`pullpilot delegate review --json`, then the plan's `rulesCommand` once, then
-each group's `readCommand`. Keep the requested commit/branch target throughout.
+`pullpilot delegate review --brief`, then the plan's rules command once, then
+its read command for each group ID. Keep the requested commit/branch target throughout.
 Group pages carry the diff with new-file line numbers. Finish with the rules'
 second pass before reporting. On PowerShell use `pullpilot.cmd`.
 

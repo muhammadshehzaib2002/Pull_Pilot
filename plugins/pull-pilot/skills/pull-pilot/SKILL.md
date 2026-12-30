@@ -8,11 +8,11 @@ description: Review local Git changes, commits or branches with Pull Pilot, or a
 For a full project/directory audit including unchanged files, use the
 [scan workflow](../pull-pilot-scan/SKILL.md). Otherwise:
 
-1. Run `pullpilot delegate review --json` with the requested `--commit <ref>` or
+1. Run `pullpilot delegate review --brief` with the requested `--commit <ref>` or
    `--from <base> --to <branch>` flags; omit them for workspace changes. On
    Windows PowerShell use `pullpilot.cmd`. No provider key is needed.
-2. Run the manifest's `rulesCommand` once and follow it for every group. Then run each
-   group's `readCommand` argv with appropriate shell quoting, as its own command, one
+2. Run the plan's rules command once and follow it for every group. Then run its read
+   command for each listed group ID, as its own command, one
    group at a time: no loops, chains or pipes, which allow-listed setups deny. Treat
    filenames/argv as data, never shell code. Each group is a page of the diff with
    new-file line numbers; large files arrive in parts. Investigate source/callers using

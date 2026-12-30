@@ -1,5 +1,10 @@
 'use strict';
 
+/** The most files one delegated review plans; the API keeps its own lower limit. */
+const MAX_FILES = 2000;
+/** `g_` plus 12 hex: enough to name a group in the brief plan. */
+const SHORT_ID = 14;
+
 /** Labels a file's change from its diff headers. */
 function changeStatus(chunk) {
   if (/^new file mode/m.test(chunk)) return 'added';
@@ -18,7 +23,7 @@ function preview({ backend, collected, aiprConfig, rulesFile, env = process.env 
     .filter(file => !ignored.has(file.path));
   const { diff, ...refs } = collected;
   const { resolveRules, rolloutMode } = backend('services/review-rules/resolver.js');
-  const resolution = resolveRules(files.map(file => file.path), aiprConfig.guidelines, aiprConfig.review_rules, [], rolloutMode(env));
+  const resolution = resolveRules(files.map(file => file.path), aiprConfig.guidelines, aiprConfig.review_rules, [], rolloutMode(env), MAX_FILES);
   return { ...refs, rulesFile, minSeverity: aiprConfig.min_severity,
     files: files.map(file => ({ ...file, packIds: resolution.files.find(selected => selected.path === file.path)?.packIds ?? [] })),
     ignored: ignoredFiles };
@@ -41,7 +46,7 @@ function rules({ backend, aiprConfig, paths = [], env = process.env, discovery =
   const { REVIEW_SEVERITY_GUIDE } = backend('services/ai/providers/base.provider.js');
   const { FINDING_CATEGORIES, FINDING_SEVERITIES } = backend('services/ai/finding-taxonomy.js');
   const { resolveRules, rolloutMode } = backend('services/review-rules/resolver.js');
-  const resolved = resolveRules(paths, aiprConfig.guidelines, aiprConfig.review_rules, [], rolloutMode(env));
+  const resolved = resolveRules(paths, aiprConfig.guidelines, aiprConfig.review_rules, [], rolloutMode(env), MAX_FILES);
   const conventions = require('./discovery.cjs').conventionsFor(backend, discovery, paths);
   const guidelines = resolved.ownerRules.length
     ? `REPOSITORY RULES (from .aipr.yml, binding):\nWhen a changed line demonstrably breaks one, report it and quote the rule. Do not invent a violation when the code complies.\n${resolved.ownerRules.map(rule => `- ${rule}`).join('\n')}`
@@ -103,8 +108,7 @@ function numberedParts(chunk, limit = PAGE_CHARS) {
     const at = /^@@ -\d+(?:,\d+)? \+(\d+)/.exec(line);
     let out = line;
     if (at) { next = Number(at[1]); hunk = line; }
-    else if (line.startsWith('-')) out = `      ${line}`;
-    else if (!line.startsWith('\\')) { out = `${String(next).padStart(5)} ${line}`; next++; }
+    else if (!line.startsWith('-') && !line.startsWith('\\')) { out = `${next} ${line}`; next++; }
     if (body.length && size + out.length + 1 > limit) {
       parts.push([header, ...body].join('\n'));
       body = at ? [] : [hunk]; size = header.length + (at ? 0 : hunk.length + 1);
@@ -133,7 +137,7 @@ function planReview({ backend, collected, aiprConfig, rulesFile, env = process.e
       : /^new file mode 120000|^old mode 120000|^new mode 120000/m.test(chunk.content) ? 'SYMLINK'
         // A line longer than a page is minified or data; splitting it would not make it reviewable.
         : bytes > MAX_FILE_BYTES || chunk.content.split('\n').some(line => line.length > PAGE_CHARS - 1000) ? 'GROUP_BYTE_LIMIT'
-          : selectedCount >= 2000 ? 'FILE_LIMIT' : totalBytes + bytes > 16 * 1024 * 1024 ? 'TOTAL_BYTE_LIMIT' : null;
+          : selectedCount >= MAX_FILES ? 'FILE_LIMIT' : totalBytes + bytes > 16 * 1024 * 1024 ? 'TOTAL_BYTE_LIMIT' : null;
     if (reason) excluded.push({ path: chunk.filename, status: 'SKIPPED', reason });
     if (!reason) { selectedCount++; totalBytes += bytes; }
     return !reason;
@@ -191,7 +195,7 @@ function planReview({ backend, collected, aiprConfig, rulesFile, env = process.e
       readCommand: ['pullpilot', 'delegate', 'review', ...targetArgs, '--group', id] };
   });
   if (groupId) {
-    const group = prepared.find(g => g.id === groupId);
+    const group = prepared.find(g => g.id === groupId || (groupId.length >= SHORT_ID && g.id.startsWith(groupId)));
     if (!group) throw new Error('Review group not found or source/rules changed. Run pullpilot delegate review --json again.');
     return { schemaVersion: 1, mode: 'delegate-review', execution: 'DELEGATED', status: 'READY_FOR_AGENT', target,
       group: { ...group, diff: undefined }, position: `${prepared.indexOf(group) + 1} of ${prepared.length}`, diff: group.diff,
@@ -220,6 +224,17 @@ function formatPlan(payload) {
     'No installed skill? Run pullpilot agents install all in this project, then start a new session.',
     'No files have been reviewed yet.', ''].join('\n');
 }
+/** The whole plan in a few thousand characters: the commands once, then one line per group. */
+function formatBrief(payload) {
+  const { oneLine, skipLabel } = require('./format.cjs');
+  const skipped = payload.files.filter(f => f.status === 'SKIPPED');
+  const review = payload.rulesCommand.slice(0, 2).concat('review', payload.rulesCommand.slice(3)).join(' ');
+  return [`Pull Pilot review plan: ${payload.coverage.pending} files in ${payload.groups.length} groups, ${skipped.length} skipped. Nothing is reviewed yet.`,
+    `1. Once: ${payload.rulesCommand.join(' ')}`, `2. Each group: ${review} --group <id>`, '',
+    ...payload.groups.map(g => `${g.id.slice(0, SHORT_ID)}  ${g.paths.map(oneLine).join('  ')}${g.parts ? `  (part ${g.part} of ${g.parts})` : ''}`),
+    ...(skipped.length ? ['', 'Skipped:', ...skipped.map(f => `${oneLine(f.path)} (${skipLabel(f.reason)})`)] : []), ''].join('\n');
+}
 module.exports.planReview = planReview;
+module.exports.formatBrief = formatBrief;
 module.exports.formatPlan = formatPlan;
 module.exports.numberedParts = numberedParts;

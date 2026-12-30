@@ -22,7 +22,7 @@ test('one keyless command groups changes and supplies the exact group rules/diff
   const p = JSON.parse(plan.out); assert.equal(p.coverage.reviewed, 0); assert.ok(p.coverage.pending >= 2);
   assert.ok(p.groups.every(g => g.reason && g.estimatedSourceTokens > 0 && Array.isArray(g.readCommand)));
   const group = await cli(t, root, p.groups[0].readCommand.slice(1)); assert.equal(group.code, 0, group.err);
-  assert.match(group.out, /^Group 1 of \d+:/); assert.match(group.out, /^ +\d+ \+module\.exports = 2/m); assert.match(group.out, /^ {6}-module\.exports/m);
+  assert.match(group.out, /^Group 1 of \d+:/); assert.match(group.out, /^1 \+module\.exports = 2/m); assert.match(group.out, /^-module\.exports/m);
   assert.doesNotMatch(group.out, /PULL PILOT REVIEW RULES/);
   assert.match((await cli(t, root, p.rulesCommand.slice(1))).out, /Preserve input ordering/);
   const source = JSON.parse((await cli(t, root, [...p.groups[0].readCommand.slice(1), '--json'])).out);
@@ -195,4 +195,16 @@ test('a long context read returns one page and says where to continue', async t 
   assert.ok(first.lines.length > 0); assert.equal(first.lines[0].line, 1);
   assert.equal(first.nextStartLine, first.lines.at(-1).line + 1);
   const rest = await read(['--start-line', '300', '--end-line', '380']); assert.equal(rest.lines[0].line, 300);
+});
+
+test('the brief plan stays small for a change over 100 files, and its short IDs and rules work', async t => {
+  const names = Array.from({ length: 130 }, (_, i) => `src/module-${i}.js`);
+  const root = changed(t); write(root, Object.fromEntries(names.map(name => [name, 'module.exports = 2;\n'])));
+  const brief = (await cli(t, root, ['delegate', 'review', '--brief'])).out;
+  assert.ok(brief.length < 130 * 40 + 3000, `brief plan is ${brief.length} characters`);
+  for (const name of names) assert.ok(brief.includes(name), name);
+  const id = /^g_[0-9a-f]{12}(?=  )/m.exec(brief)[0];
+  assert.match((await cli(t, root, ['delegate', 'review', '--group', id])).out, /^Group 1 of /);
+  const rules = await cli(t, root, ['delegate', 'rules']);
+  assert.match(rules.out, /PULL PILOT REVIEW RULES/);
 });

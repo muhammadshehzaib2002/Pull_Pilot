@@ -101,8 +101,8 @@ export function rolloutMode(env: NodeJS.ProcessEnv = process.env, repositoryId?:
   return mode as ResolvedRules['mode'];
 }
 export function resolveRules(paths: string[], globalRules: string[] = [], config?: ReviewRulesConfig,
-  dashboard: ScopedRule[] = [], mode: ResolvedRules['mode'] = 'off'): ResolvedRules {
-  if (paths.length > 100) throw new ReviewRulesConfigError('at most 100 files may be resolved');
+  dashboard: ScopedRule[] = [], mode: ResolvedRules['mode'] = 'off', maxPaths = 100): ResolvedRules {
+  if (paths.length > maxPaths) throw new ReviewRulesConfigError(`at most ${maxPaths} files may be resolved`);
   if (dashboard.length > 500) throw new ReviewRulesConfigError('at most 500 dashboard rules may be resolved');
   const owners = [...(config?.scoped ?? []).map(rule => ({ ...rule, id: `config:${rule.id}` })), ...dashboard];
   const ownerMatchers = owners.map(rule => ({ rule, matches: scopeMatcher(rule) }));

@@ -3,9 +3,9 @@ description: Review local changes or audit a project with Pull Pilot using the c
 alwaysApply: false
 ---
 
-For a Pull Pilot diff review, run `pullpilot delegate review --json` and retain
-any requested `--commit` or `--from/--to` target. Run the plan's `rulesCommand` once,
-then every group's `readCommand` argv as its own command, one group at a time (no loops
+For a Pull Pilot diff review, run `pullpilot delegate review --brief` and retain
+any requested `--commit` or `--from/--to` target. Run the plan's rules command once,
+then its read command for every group ID as its own command, one group at a time (no loops
 or chaining); each is a page of the diff with new-file line numbers. Finish with the
 rules' second pass. For a full audit including
 unchanged files, first ask the user which branch to audit (show the checked-out

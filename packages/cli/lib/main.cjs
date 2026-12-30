@@ -15,7 +15,7 @@ const HELP = `pullpilot ${version} — Pull Pilot code review on your machine
 
 Usage:
   pullpilot agents install claude|codex|copilot|gemini|windsurf|cursor|cline|all [--dry-run] [--force]
-  pullpilot delegate review [target] [--group <id>] [--json|--markdown]  review with your agent, no provider key
+  pullpilot delegate review [target] [--brief] [--group <id>] [--json|--markdown]  review with your agent, no provider key
   pullpilot scan [path] [--group <id>] [--format text|json]  full-project audit with your coding agent
                                           (reads the checked-out branch; ask the user which branch first)
   pullpilot review [target] [--no-investigate] [--no-linters] [--format text|json] [--audience human|agent] [--timeout <minutes>]
@@ -68,7 +68,7 @@ function parseArgs(argv) {
     if (arg === '--investigate' || arg === '--no-investigate') { options.investigate = arg === '--investigate'; continue; }
     if (arg === '--no-linters') { options.linters = false; continue; }
     if (arg === '--check') { options.check = true; continue; }
-    if (['--json', '--markdown', '--dry-run', '--force'].includes(arg)) { options[{ '--json': 'json', '--markdown': 'markdown', '--dry-run': 'dryRun', '--force': 'force' }[arg]] = true; continue; }
+    if (['--json', '--markdown', '--dry-run', '--force', '--brief'].includes(arg)) { options[{ '--json': 'json', '--markdown': 'markdown', '--dry-run': 'dryRun', '--force': 'force', '--brief': 'brief' }[arg]] = true; continue; }
     if (arg === '--progress' || arg === '--no-progress') { options.progress = arg === '--progress'; continue; }
     const [flag, inline] = arg.startsWith('--') && arg.includes('=') ? [arg.slice(0, arg.indexOf('=')), arg.slice(arg.indexOf('=') + 1)] : [arg, undefined];
     if (FLAGS[flag]) {
@@ -245,7 +245,8 @@ function runDelegate(positional, options, paths, io) {
     const learned = discovery.discover({ backend, root, aiprConfig, env: io.env });
     const payload = delegate.planReview({ backend, collected, aiprConfig, rulesFile, env: io.env, discovery: learned, groupId: options.group });
     progress('Delegated review preparation complete');
-    reports.emit({ payload, text: delegate.formatPlan(payload), format, output, io }); return 0;
+    const text = options.brief && !payload.group ? delegate.formatBrief(payload) : delegate.formatPlan(payload);
+    reports.emit({ payload, text, format, output, io }); return 0;
   }
   if (action === 'rules') {
     const targets = [...positional.slice(1), ...paths];
@@ -329,6 +330,7 @@ async function main(argv, io) {
     }
     if (options.investigate !== undefined && command !== 'review') throw new UsageError('--investigate and --no-investigate apply only to review.');
     if (options.linters === false && command !== 'review') throw new UsageError('--no-linters applies only to review.');
+    if (options.brief && !(command === 'delegate' && rest[0] === 'review')) throw new UsageError('--brief applies only to delegate review.');
     if (options.check && !(command === 'rules' && rest[0] === 'discover')) throw new UsageError('--check applies only to rules discover.');
     if ((options.startLine !== undefined || options.endLine !== undefined) && !(command === 'context' && rest[0] === 'read')) throw new UsageError('Line ranges apply only to context read.');
     if (command === 'scan') return runScan(rest, options, paths, io);
