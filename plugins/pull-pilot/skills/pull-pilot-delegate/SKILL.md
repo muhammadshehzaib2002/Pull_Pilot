@@ -15,3 +15,5 @@ You perform the review with your own model. Preparation is not review coverage.
 Report findings and uncertain leads separately, retain exclusions and pending
 groups, and make edits only when the user requests fixes. For an entire project
 including unchanged lines use the [scan workflow](../pull-pilot-scan/SKILL.md).
+
+Older CLI without `--brief`: use `--json` instead and run its `rulesCommand` once, then each `readCommand`.

@@ -35,3 +35,5 @@ JSON and Markdown reports; a delegated report is a plan, not agent findings.
 
 If the CLI or new commands are missing, report `pullpilot --version` and point
 to https://gitlab.com/muhammadshehzaib/pull_pilot/-/blob/master/plugins/pull-pilot/README.md.
+
+Older CLI without `--brief`: use `--json` instead and run its `rulesCommand` once, then each `readCommand`.
