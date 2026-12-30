@@ -56,7 +56,7 @@ pullpilot-review:
       export PULLPILOT_CONFIG_DIR
       trap 'rm -rf -- "$PULLPILOT_CONFIG_DIR"' EXIT
       # The pinned npm package already contains its engine; run no install hooks.
-      npm install --global --ignore-scripts --no-audit --no-fund pullpilot@1.2.0
+      npm install --global --ignore-scripts --no-audit --no-fund pullpilot@1.3.0
       # Do not print the JSON report into the job log. Both report files are saved
       # by --output even when some review groups fail and the CLI exits nonzero.
       pullpilot review --from "$base" --to "$head" --timeout 10 \

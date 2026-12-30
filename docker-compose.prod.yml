@@ -79,7 +79,7 @@ services:
       POLAR_PRODUCT_TEAM_MONTHLY: ${POLAR_PRODUCT_TEAM_MONTHLY}
       POLAR_PRODUCT_TEAM_YEARLY: ${POLAR_PRODUCT_TEAM_YEARLY}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
-      CLAUDE_MODEL: claude-sonnet-4-6
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-sonnet-4-6}
       GROK_MODEL: ${GROK_MODEL:-grok-4.7}
       GROK_BASE_URL: ${GROK_BASE_URL:-https://api.x.ai/v1}
       GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}

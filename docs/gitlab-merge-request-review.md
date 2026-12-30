@@ -74,9 +74,11 @@ that every file was reviewed or that the change is bug-free.
 - Fork MRs are skipped, whether their pipeline runs in the fork or the parent.
   There are no GitLab API writes, MR comments, customer test runs or application builds.
 
-The job uses Node.js 22 with Git, installs the published `pullpilot@1.2.0` package
+The job uses Node.js 22 with Git, installs the published `pullpilot@1.3.0` package
 without install hooks, and limits a review to 10 minutes within a 15-minute job.
-It does not install your project's dependencies. A compatible runner, npm network
+CLI 1.3.0 also reads related
+files during a review, which can add model calls; an Ollama model must support
+tools. It does not install your project's dependencies. A compatible runner, npm network
 access and access to your AI provider/Ollama server are needed. Missing commit
 history fails clearly instead of reviewing the wrong range. Existing reports are
 not overwritten. Edit this reviewed copy to upgrade the CLI intentionally.

@@ -43,7 +43,8 @@ const { main } = require(${JSON.stringify(path.join(root, 'packages/cli/lib/main
 const calls = [];
 main(process.argv.slice(2), { cwd: process.cwd(), stdout: process.stdout, stderr: process.stderr,
   env: { ...process.env, PULLPILOT_BACKEND_DIST: ${JSON.stringify(path.join(root, 'apps/backend/dist'))} },
-  createProvider: () => ({ analyzeCode: async (diff, rules) => {
+  createProvider: () => ({ analyzeCode: async (diff, rules, _context, options) => {
+    options?.investigation?.onComplete({ version: 1, status: 'COMPLETE', requests: 1, toolCalls: 0, reasons: [] });
     calls.push({ diff, rules }); fs.writeFileSync(${JSON.stringify(trace)}, JSON.stringify(calls));
     if (process.env.CI_STUB_FAILURE === 'true') throw Error('Fixture provider failure');
     return [{ filePath: 'app.js', lineNumber: 1, agentType: 'BUG', priority: 'HIGH',
@@ -79,7 +80,7 @@ test('detached MR saves real CLI reports and succeeds with findings', t => {
   assert.match(fs.readFileSync(path.join(f.repo, '.pullpilot-review/report.md'), 'utf8'), /Fixture finding/);
   assert.doesNotMatch(result.stdout, /Fixture finding|fixture-not-a-real-key|module.exports/);
   assert.ok(JSON.parse(fs.readFileSync(f.trace, 'utf8')).some(c => c.rules.includes('Preserve the source-branch contract')));
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(f.scratch, 'install.json'), 'utf8')), ['install', '--global', '--ignore-scripts', '--no-audit', '--no-fund', 'pullpilot@1.2.0']);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(f.scratch, 'install.json'), 'utf8')), ['install', '--global', '--ignore-scripts', '--no-audit', '--no-fund', 'pullpilot@1.3.0']);
 });
 for (const event of ['merged_result', 'merge_train']) test(event + ' reviews source head and excludes target-only changes', t => {
   const f = fixture(t, true); assert.notEqual(f.pipelineHead, f.head);

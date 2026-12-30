@@ -30,6 +30,8 @@ You have at most 4 investigation requests, 12 tool calls, and one final response
 export type InvestigationMessage = Anthropic.MessageParam & { providerData?: unknown };
 export type InvestigationTurn = Pick<Anthropic.Message, 'content' | 'stop_reason'> & { providerData?: unknown };
 
+const TURN_BLOCKS = new Set<string>(['text', 'tool_use', 'thinking', 'redacted_thinking']);
+
 export async function runInvestigation(input: {
   provider: string;
   request: JsonCompletionRequest & { maxContextChars: number };
@@ -77,7 +79,8 @@ export async function runInvestigation(input: {
         withContextSignal(input.complete(messages, initial.system, !final, signal), signal));
       report.requests++;
       if (!Array.isArray(response.content) || Buffer.byteLength(JSON.stringify(response), 'utf8') > 64000) throw new AiRequestError('ai-invalid-response');
-      if (response.content.some(block => block.type !== 'text' && block.type !== 'tool_use')) throw new AiRequestError('ai-invalid-response');
+      // Newer Claude models return thinking blocks; they stay in the turn and are sent back unchanged.
+      if (response.content.some(block => !TURN_BLOCKS.has(block.type))) throw new AiRequestError('ai-invalid-response');
       if (response.stop_reason !== 'tool_use') {
         assertAiCompletion('Claude', response.stop_reason);
         if (response.content.some(block => block.type === 'tool_use')) throw new AiRequestError('ai-invalid-response');
