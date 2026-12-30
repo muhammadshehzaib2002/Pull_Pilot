@@ -187,3 +187,12 @@ test('a large file is read in numbered parts that each fit one page, and nothing
   }
   assert.deepEqual(numbers, Array.from({ length: 2000 }, (_, i) => i));
 });
+
+test('a long context read returns one page and says where to continue', async t => {
+  const root = changed(t); write(root, { 'src/long.js': Array.from({ length: 400 }, (_, i) => `const item${i} = ${i};\n`).join('') });
+  const read = async args => JSON.parse((await cli(t, root, ['context', 'read', 'src/long.js', ...args])).out).data;
+  const first = await read(['--start-line', '1', '--end-line', '400']);
+  assert.ok(first.lines.length > 0); assert.equal(first.lines[0].line, 1);
+  assert.equal(first.nextStartLine, first.lines.at(-1).line + 1);
+  const rest = await read(['--start-line', '300', '--end-line', '380']); assert.equal(rest.lines[0].line, 300);
+});

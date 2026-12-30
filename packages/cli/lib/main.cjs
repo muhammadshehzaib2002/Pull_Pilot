@@ -213,13 +213,21 @@ async function runContext(positional, options, io) {
   const { backend, root, aiprConfig } = prepare(io);
   const collected = git.collectDiff(root, options), signal = AbortSignal.timeout(30000);
   const tools = require('./investigation.cjs').createLocalInvestigation({ backend, root, aiprConfig, collected, signal }).forGroup();
+  // One response holds 160 lines. A longer request returns the first page and says where to continue.
+  const requestedEnd = Number(options.endLine ?? NaN), pageEnd = Number(options.startLine ?? 1) + 159;
+  if (requestedEnd > pageEnd) options.endLine = pageEnd;
   const input = action === 'read' ? { path: value,
     ...(options.startLine !== undefined ? { startLine: Number(options.startLine) } : {}),
     ...(options.endLine !== undefined ? { endLine: Number(options.endLine) } : {}) }
     : { query: value, ...(options.scanPath ? { pathPrefix: options.scanPath } : {}) };
   const result = await tools.execute(names[action], input, signal);
   // JSON includes partial/error status; this command never claims files reviewed.
-  io.stdout.write(result.isError ? JSON.stringify({ error: result.content, partial: true, reason: result.reason }) + '\n' : result.content + '\n');
+  let content = result.content;
+  if (!result.isError && requestedEnd > pageEnd) {
+    const page = JSON.parse(content);
+    if (page.data.nextStartLine === null && page.data.totalLines > pageEnd) { page.data.nextStartLine = pageEnd + 1; content = JSON.stringify(page); }
+  }
+  io.stdout.write(result.isError ? JSON.stringify({ error: result.content, partial: true, reason: result.reason }) + '\n' : content + '\n');
   return result.isError ? 1 : 0;
 }
 
