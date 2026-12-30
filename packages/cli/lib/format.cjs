@@ -169,4 +169,4 @@ function formatMarkdown(payload) {
     ...formatText(payload).split('\n').filter(line => /^(Coverage:|Investigation:|Double-check:|Additional search:|Risk:|Linters:)/.test(line)).map(cell), ''].join('\n');
 }
 
-module.exports = { describeTarget, oneLine, skipLabel, whyGrouped, planLines, formatText, formatJson, formatMarkdown };
+module.exports = { describeTarget, oneLine, skipLabel, whyGrouped, planLines, linterLine, formatText, formatJson, formatMarkdown };

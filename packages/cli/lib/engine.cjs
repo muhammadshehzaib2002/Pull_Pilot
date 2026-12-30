@@ -70,7 +70,7 @@ function severityRank(backend) {
  * hosted runner image are reported as hosted-only. Unlike the hosted runner,
  * local runs have no network sandbox: they rely on each tool's offline flags.
  */
-async function runLocalLinters({ backend, linters, aiprConfig, includedFiles, filteredDiff, env, signal, onProgress }) {
+async function runLocalLinters({ backend, linters, aiprConfig, includedFiles, filteredDiff, env, signal, onProgress = () => {} }) {
   const { runLinters, disabledCoverage } = backend('services/linters/run-linters.js');
   const settings = backend('services/linters/settings.js');
   if (!settings.lintersEnabled(env)) return disabledCoverage('OPERATOR');
@@ -181,4 +181,4 @@ function loadRepoConfig(root, backend) {
   return { config: { ...DEFAULT_AIPR_CONFIG }, source: null };
 }
 
-module.exports = { PROVIDER_MODULES, EngineError, backendDist, loadBackend, applyProviderEnv, createProvider, modelLabel, reviewDiff, loadRepoConfig };
+module.exports = { PROVIDER_MODULES, EngineError, backendDist, loadBackend, applyProviderEnv, createProvider, modelLabel, reviewDiff, runLocalLinters, loadRepoConfig };

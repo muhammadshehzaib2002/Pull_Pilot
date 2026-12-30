@@ -337,3 +337,13 @@ test('delegated and full-project prompts carry the security checks and ask for a
   assert.match(group, /OFTEN-MISSED SECURITY DEFECTS/);
   assert.match(group, /Then list WORTH A LOOK/);
 });
+
+test('delegate rules --linters hands the agent linter results as leads and names tools that did not run', async t => {
+  const lint = fakeLinters();
+  const { code, out } = await cli(t, repoWithChange(t), ['delegate', 'rules', '--linters'], null, {}, { linterExecutor: lint.executor });
+  assert.equal(code, 0, out);
+  assert.match(out, /CHECKER RESULTS/); assert.match(out, /app\.js:2 .*debugger/); assert.match(out, /Not run:/);
+  const off = fakeLinters();
+  const plain = (await cli(t, repoWithChange(t), ['delegate', 'rules'], null, {}, { linterExecutor: off.executor })).out;
+  assert.doesNotMatch(plain, /CHECKER RESULTS/); assert.equal(off.calls.length, 0);
+});

@@ -32,7 +32,7 @@ Usage:
   pullpilot config show | path
   pullpilot delegate preview [target] [--format text|json|markdown]  legacy default: JSON
   pullpilot delegate diff [target] [-- <path>...]
-  pullpilot delegate rules                review instructions for Claude Code / Codex / Cursor
+  pullpilot delegate rules [--linters]    review instructions for Claude Code / Codex / Cursor; --linters adds installed linter results
   pullpilot delegate scan [path]          alias for full-project scan (no provider key)
 
 Target (default: staged, unstaged and untracked changes):
@@ -67,6 +67,7 @@ function parseArgs(argv) {
     if (arg === '--version' || arg === '-v') { options.version = true; continue; }
     if (arg === '--investigate' || arg === '--no-investigate') { options.investigate = arg === '--investigate'; continue; }
     if (arg === '--no-linters') { options.linters = false; continue; }
+    if (arg === '--linters') { options.linters = true; continue; }
     if (arg === '--check') { options.check = true; continue; }
     if (['--json', '--markdown', '--dry-run', '--force', '--brief'].includes(arg)) { options[{ '--json': 'json', '--markdown': 'markdown', '--dry-run': 'dryRun', '--force': 'force', '--brief': 'brief' }[arg]] = true; continue; }
     if (arg === '--progress' || arg === '--no-progress') { options.progress = arg === '--progress'; continue; }
@@ -231,7 +232,7 @@ async function runContext(positional, options, io) {
   return result.isError ? 1 : 0;
 }
 
-function runDelegate(positional, options, paths, io) {
+async function runDelegate(positional, options, paths, io) {
   const [action] = positional;
   if (action === 'preview' && options.format && !['text', 'json', 'markdown'].includes(options.format)) throw new UsageError('--format must be text, json or markdown.');
   if (action === 'scan') return runScan(positional.slice(1), options, paths, io);
@@ -253,7 +254,14 @@ function runDelegate(positional, options, paths, io) {
     const collected = targets.length ? undefined : git.collectDiff(root, options);
     const selected = targets.length ? targets : delegate.preview({ backend, collected, aiprConfig, rulesFile, env: io.env }).files.map(file => file.path);
     const learned = discovery.discover({ backend, root, aiprConfig, env: io.env });
-    io.stdout.write(delegate.rules({ backend, aiprConfig, paths: selected, env: io.env, discovery: learned })); return 0;
+    io.stdout.write(delegate.rules({ backend, aiprConfig, paths: selected, env: io.env, discovery: learned }));
+    if (collected && options.linters) {
+      const checks = await require('./engine.cjs').runLocalLinters({ backend, aiprConfig, env: io.env, includedFiles: selected,
+        linters: { readFile: revisionReader(root, collected), executor: io.linterExecutor },
+        filteredDiff: delegate.filteredDiff({ backend, collected, aiprConfig }) });
+      io.stdout.write(delegate.checkerResults(checks));
+    }
+    return 0;
   }
   const collected = git.collectDiff(root, options);
   if (action === 'preview') {
@@ -330,6 +338,7 @@ async function main(argv, io) {
     }
     if (options.investigate !== undefined && command !== 'review') throw new UsageError('--investigate and --no-investigate apply only to review.');
     if (options.linters === false && command !== 'review') throw new UsageError('--no-linters applies only to review.');
+    if (options.linters === true && !(command === 'delegate' && rest[0] === 'rules')) throw new UsageError('--linters applies only to delegate rules.');
     if (options.brief && !(command === 'delegate' && rest[0] === 'review')) throw new UsageError('--brief applies only to delegate review.');
     if (options.check && !(command === 'rules' && rest[0] === 'discover')) throw new UsageError('--check applies only to rules discover.');
     if ((options.startLine !== undefined || options.endLine !== undefined) && !(command === 'context' && rest[0] === 'read')) throw new UsageError('Line ranges apply only to context read.');
@@ -341,7 +350,7 @@ async function main(argv, io) {
     if (command === 'config') return await runConfig(rest, io);
     if (command === 'rules') return await runRules(rest, options, io);
     if (command === 'llm' && rest[0] === 'test') return await runLlmTest(io);
-    if (command === 'delegate') return runDelegate(rest, options, paths, io);
+    if (command === 'delegate') return await runDelegate(rest, options, paths, io);
     throw new UsageError(`Unknown command: ${command}. Run pullpilot --help.`);
   } catch (error) {
     if (error instanceof UsageError) { io.stderr.write(`${error.message}\n`); return 2; }
