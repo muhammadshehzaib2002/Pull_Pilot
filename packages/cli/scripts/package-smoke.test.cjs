@@ -70,8 +70,8 @@ test('packed CLI installs outside the checkout and reviews with its own engine a
   const delegated = JSON.parse(run(['delegate', 'review', '--json']));
   assert.equal(delegated.coverage.reviewed, 0);
   assert.ok(delegated.groups.length > 0);
-  const read = JSON.parse(run(delegated.groups[0].readCommand.slice(1)));
-  assert.ok(read.diff); assert.ok(read.rules);
+  const read = run(delegated.groups[0].readCommand.slice(1));
+  assert.match(read, /^Group 1 of /); assert.match(run(delegated.rulesCommand.slice(1)), /PULL PILOT REVIEW RULES/);
   const reportDirectory = path.join(scratch, 'reports');
   const exported = JSON.parse(run(['scan', '.', '--json', '--markdown', '--output', reportDirectory]));
   assert.equal(exported.coverage.reviewed, 0);

@@ -22,7 +22,10 @@ test('one keyless command groups changes and supplies the exact group rules/diff
   const p = JSON.parse(plan.out); assert.equal(p.coverage.reviewed, 0); assert.ok(p.coverage.pending >= 2);
   assert.ok(p.groups.every(g => g.reason && g.estimatedSourceTokens > 0 && Array.isArray(g.readCommand)));
   const group = await cli(t, root, p.groups[0].readCommand.slice(1)); assert.equal(group.code, 0, group.err);
-  const source = JSON.parse(group.out); assert.match(source.rules, /Preserve input ordering/); assert.match(source.diff, /module\.exports = 2/);
+  assert.match(group.out, /^Group 1 of \d+:/); assert.match(group.out, /^ +\d+ \+module\.exports = 2/m); assert.match(group.out, /^ {6}-module\.exports/m);
+  assert.doesNotMatch(group.out, /PULL PILOT REVIEW RULES/);
+  assert.match((await cli(t, root, p.rulesCommand.slice(1))).out, /Preserve input ordering/);
+  const source = JSON.parse((await cli(t, root, [...p.groups[0].readCommand.slice(1), '--json'])).out);
   assert.ok(source.files.every(f => f.status === 'PENDING'));
   const human = await cli(t, root, ['delegate', 'review']); assert.match(human.out, /Say to your installed agent skill/); assert.match(human.out, /Why:/);
 });
@@ -167,4 +170,20 @@ test('installer refuses symlinked integration directories even with --force', as
   fs.symlinkSync(outside, path.join(root, '.agents'), process.platform === 'win32' ? 'junction' : 'dir');
   const result = await cli(t, root, ['agents', 'install', 'codex', '--force']); assert.equal(result.code, 1); assert.match(result.err, /symlink/);
   assert.deepEqual(fs.readdirSync(outside), []);
+});
+
+test('a large file is read in numbered parts that each fit one page, and nothing is lost', async t => {
+  const root = changed(t); write(root, { 'src/big.js': Array.from({ length: 2000 }, (_, i) => `const item${i} = ${i};\n`).join('') });
+  const p = JSON.parse((await cli(t, root, ['delegate', 'review', '--json'])).out);
+  const parts = p.groups.filter(g => g.paths.includes('src/big.js'));
+  assert.ok(parts.length > 1); assert.deepEqual(parts.map(g => g.part), parts.map((_, i) => i + 1));
+  assert.equal(p.files.filter(f => f.path === 'src/big.js').length, 1);
+  assert.equal(p.files.find(f => f.path === 'src/big.js').groupIds.length, parts.length);
+  const numbers = [];
+  for (const g of parts) {
+    const { out } = await cli(t, root, g.readCommand.slice(1));
+    assert.ok(out.length < 26_000, `part is ${out.length} characters`);
+    for (const m of out.matchAll(/^ *(\d+) \+const item(\d+) /gm)) { assert.equal(Number(m[1]), Number(m[2]) + 1); numbers.push(Number(m[2])); }
+  }
+  assert.deepEqual(numbers, Array.from({ length: 2000 }, (_, i) => i));
 });

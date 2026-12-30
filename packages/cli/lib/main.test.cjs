@@ -296,7 +296,7 @@ test('delegate rules carry the repository guidelines and severity threshold', as
   const { out } = await cli(t, dir, ['delegate', 'rules']);
   assert.match(out, /- No console\.log in src/);
   assert.match(out, /Drop findings below MEDIUM/);
-  assert.match(out, /EVIDENCE REQUIRED BEFORE REPORTING/);
+  assert.match(out, /PASS 2 - before answering/);
 });
 
 test('bad usage exits 2 with a message', async t => {
