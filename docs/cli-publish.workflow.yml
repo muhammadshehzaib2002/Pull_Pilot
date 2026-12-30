@@ -1,0 +1,31 @@
+name: Publish CLI to npm
+
+# Push a tag such as cli-v1.4.0. npm trusts this workflow directly, so no token is stored.
+on:
+  push:
+    tags: ['cli-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+      - name: Check the tag matches the package version
+        run: test "$GITHUB_REF_NAME" = "cli-v$(node -p "require('./packages/cli/package.json').version")"
+      - run: npm ci --ignore-scripts
+      - run: npm run cli:build
+      - run: npm run cli:test
+      - run: npm run cli:release:test
+      - run: npm run cli:package:test
+      - run: npm publish --workspace pullpilot --access public

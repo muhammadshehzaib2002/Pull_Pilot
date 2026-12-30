@@ -1,4 +1,8 @@
-import ts from 'typescript';
+import type ts from 'typescript';
+
+// Loaded on first use: the CLI's keyless commands import this module without TypeScript installed.
+let compiler: typeof ts | undefined;
+const typescript = (): typeof ts => (compiler ??= require('typescript') as typeof ts);
 
 interface SourceFile { path: string; content: string }
 interface Section { start: number; end: number; names: Set<string>; identifiers: Set<string> }
@@ -12,6 +16,7 @@ const UNRELATED_HEAD_CHARS = 2000;
 /** Lexical relevance only. Comments/strings cannot nominate symbols, and a
  * matching identifier does not establish a call relationship or correctness. */
 export function contextIdentifiers(source: string): Set<string> {
+  const ts = typescript();
   const result = new Set<string>();
   const scanner = ts.createScanner(ts.ScriptTarget.Latest, true, ts.LanguageVariant.Standard, source);
   for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFileToken; token = scanner.scan()) {
@@ -31,6 +36,7 @@ const distinctive = (name: string) => /[a-z][A-Z]/.test(name) || /[A-Za-z0-9]_[A
 
 /** The changed lines' code-shaped identifiers, lowercased. Comments and strings cannot nominate them. */
 export function distinctiveIdentifiers(source: string): Set<string> {
+  const ts = typescript();
   const result = new Set<string>();
   const scanner = ts.createScanner(ts.ScriptTarget.Latest, true, ts.LanguageVariant.Standard, source);
   for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFileToken; token = scanner.scan()) {
@@ -46,6 +52,7 @@ const fileNames = new WeakMap<SourceFile, { content: string; names: Set<string> 
 /** True when one of `names` appears as an identifier in the file. Lexical only: it shows a
  * possible relationship to the change, not a call, and it never executes repository code. */
 export function sharesName(file: SourceFile, names: ReadonlySet<string>): boolean {
+  const ts = typescript();
   let cached = fileNames.get(file);
   if (cached?.content !== file.content) {
     const found = new Set<string>();
@@ -61,6 +68,7 @@ export function sharesName(file: SourceFile, names: ReadonlySet<string>): boolea
 }
 
 function parse(file: SourceFile): Parsed {
+  const ts = typescript();
   const previous = cache.get(file);
   if (previous?.content === file.content && previous.path === file.path) return previous;
   const lines = file.content.split(/\r?\n/);

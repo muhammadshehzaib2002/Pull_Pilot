@@ -1,84 +1,66 @@
 # Pull Pilot CLI
 
-Review local Git changes with your coding agent: install the CLI and agent skills,
-then say **Review my changes with Pull Pilot**. The release
-package includes the review engine and scanner workers; users need Node.js
-20.19+ or 22.12+ and Git, with no backend checkout, database or build step.
-
-## Install from npm
+**AI code review with the coding agent you already use.** Pull Pilot picks the changed files,
+keeps secret files out, applies your project's rules and tracks what was actually reviewed.
+Claude Code, Codex, Cursor or Copilot does the review with its own model, so no extra API key is needed.
 
 ```sh
 npm install -g pullpilot
-pullpilot agents install all
 ```
 
-## What's new in 1.3.0
-
-- `pullpilot review` now reads related files while reviewing, by default. `--no-investigate` gives the
-  single-pass review (use it with models that have no tool support).
-- Linters and security scanners that are installed on your machine (for example Gitleaks, Bandit,
-  ShellCheck, Ruff) run on the changed files. Missing tools are listed as not installed. `--no-linters`
-  turns them off.
-- Review engine updates: the second check can label a finding as security (including denial of service
-  from outside input), a disputed security finding is kept as "worth a look" instead of dropped, and
-  removed security checks are reviewed.
-
-Run the agent setup from your Git project's root, then open the project in your
-coding agent and start a new session. You can replace `all` with `claude`, `codex`,
-`copilot`, `gemini`, `windsurf`, `cursor` or `cline`.
-
-Agent skills require CLI **1.2.0+** (check `pullpilot --version`). If you have an
-older version, upgrade with `npm install -g pullpilot` or install the archive below. The
-[local setup guide](https://reviewer.shehzaib.com/local-review) lists the current
-npm release, archive options and a manual prompt fallback.
-
-In Windows PowerShell, use `npm.cmd` and `pullpilot.cmd` when script execution
-is disabled. Installation needs no provider API key. Delegated reviews use your
-coding agent's model.
-
-## Install a release archive instead
-
-Download the `.tgz` archive and `SHA256SUMS` from the
-[local setup guide](https://reviewer.shehzaib.com/local-review#install-archive),
-then install the exact downloaded filename. Older archives are also available in
-[GitLab CLI releases](https://gitlab.com/muhammadshehzaib/pull_pilot/-/releases).
-For CLI 1.3.0:
+Then, in your project:
 
 ```sh
-npm install -g ./pullpilot-1.3.0.tgz
-pullpilot --version
+pullpilot agents install all    # or one of: claude, codex, copilot, gemini, windsurf, cursor, cline
 ```
 
-This repository can produce that archive with `npm ci` and `npm run cli:pack`.
-It is written to `dist/releases/` together with its SHA-256 checksum file.
-The release archive does not require publication to npm or a plugin directory.
-Use the [local setup guide](https://reviewer.shehzaib.com/local-review) for the
-agent setup, short review request and manual prompt fallback.
+Start a new agent session and say **Review my changes with Pull Pilot**.
+Needs Node.js 20.19+ or 22.12+ and Git. In Windows PowerShell use `npm.cmd` and `pullpilot.cmd`.
+
+## What you see
+
+`pullpilot delegate review` shows what will be reviewed before any model reads it:
+
+```text
+2 files to review in 1 group (~104 tokens), 1 skipped.
+
+Group 1 · 2 files · ~104 tokens
+  Why: All in src/.
+  - src/cart.js
+  - src/pay.js
+
+Skipped 1 file:
+  - .env — may hold passwords or keys, so it is never sent
+
+No files have been reviewed yet.
+```
 
 ## Review with your coding agent
 
-The delegated mode supplies Pull Pilot's file selection and review rules while
-Claude Code or Codex performs the review with its own model. It needs no
-separate Pull Pilot provider key.
-
-Install the skills into your project once, start a new agent session, then ask
-"Review my changes with Pull Pilot" — no long prompt to paste:
+The installed skill runs these for you:
 
 ```sh
-pullpilot agents install all     # or one of: claude, codex, copilot, gemini, windsurf, cursor, cline
-pullpilot delegate review        # what the skill runs; also readable by hand
+pullpilot delegate review --brief        # the plan: one line per group of files
+pullpilot delegate rules [--linters]     # what to look for; --linters adds results from installed linters
+pullpilot delegate review --group <id>   # one page of the diff, with line numbers
 ```
 
-`agents install` writes only Pull Pilot's own skill and rule files, refuses to
-overwrite changed ones without `--force`, and supports `--dry-run`. The older
-`delegate preview`, `delegate rules` and `delegate diff` commands still work.
-
-See the repository's [plugin installation guide](https://gitlab.com/muhammadshehzaib/pull_pilot/-/blob/master/plugins/pull-pilot/README.md)
-for the Claude Code and Codex plugins.
+Use `--commit <ref>` or `--from <base> --to <branch>` to choose what is reviewed.
+`agents install` writes only Pull Pilot's own files and will not overwrite changed ones without `--force`.
+Claude Code and Codex plugins: [plugin guide](https://github.com/muhammadshehzaib2002/Pull_Pilot/blob/master/plugins/pull-pilot/README.md).
+Other ways to install: [local setup guide](https://reviewer.shehzaib.com/local-review).
 
 ## Review with a configured provider
 
-CLI 1.2.0 and newer include these investigation and context commands:
+This mode calls a model with your own API key. It needs a few libraries that the default install leaves out:
+
+```sh
+npm install -g openai typescript                        # OPENAI, GROK, GROQ, DEEPSEEK, OLLAMA
+npm install -g @anthropic-ai/sdk typescript             # CLAUDE
+npm install -g @google/generative-ai typescript         # GEMINI
+```
+
+Then:
 
 ```sh
 pullpilot config set provider CLAUDE
@@ -115,7 +97,7 @@ installed on your machine (Ruff, Bandit, ShellCheck, Gitleaks, Hadolint and abou
 35 more) on the changed files, with fixed arguments and bundled configs; your
 repository's own tool configs are not used. Tools that are not installed are
 listed as "not installed", never as clean. `--no-linters` skips them. See
-[Linters and SAST tools](../../docs/linters.md).
+[Linters and SAST tools](https://github.com/muhammadshehzaib2002/Pull_Pilot/blob/master/docs/linters.md).
 
 For a tool-capable model already available on your Ollama server:
 
@@ -160,17 +142,9 @@ also depends on the host agent following the supplied rules and reading context.
 Exit codes: 0 means completion, including reviews with findings; 1 means a
 review or setup failure; 2 means invalid command usage.
 
-## GitLab merge-request reports
-
-The [GitLab CI template](https://gitlab.com/muhammadshehzaib/pull_pilot/-/blob/master/docs/gitlab-merge-request-review.md)
-uses the published CLI to review same-project merge requests and save downloadable
-Markdown/JSON reports. Configure a provider key or a reachable Ollama server in
-CI. This first version produces artifacts rather than MR comments or hosted
-dashboard integration. It is separate from the pipeline that tests Pull Pilot.
-
 ## Audit the full project with your coding agent
 
-CLI 1.1.0 adds full-file scan preparation, including unchanged files:
+`scan` covers whole files, including unchanged ones:
 
 ```sh
 pullpilot scan . --format json
@@ -213,24 +187,8 @@ the CLI does not store source or a durable review-completion checkpoint.
 
 ## Language and path rules
 
-The current source candidate contains 21 built-in packs, including PHP, Kotlin,
-C/C++, C#, Ruby, Swift, SQL, GraphQL, Prisma, Protocol Buffers and shell guidance.
-Rebuild/reinstall this candidate to use new pack data; existing npm installations
-are unchanged until a new release is published. Local grouping recognizes supported
-Python/Go/Java/Kotlin import syntax when the necessary changed source is present;
-it does not build the hosted unchanged-file index or infer missing build metadata.
-Delegated Claude Code/Codex agents can read related code themselves.
-
-`pullpilot rules check src/Main.java --format json` inspects the rules for a
-path without calling a model. `pullpilot delegate rules -- src/Main.java`
-supplies the same scoped rules to your coding agent. Without explicit paths,
-delegated rules use the selected changed files and accept the usual target flags.
-
-Built-in packs require both `REVIEW_RULE_PACKS_MODE=on` and the repository's
-`review_rules: {version: 1, builtin_packs: true}` configuration. Mode `shadow`
-records candidate selection without changing pack guidance sent to the model;
-default mode is `off`. Scoped owner rules still apply in every mode. See
-[supported packs, examples and rollout](https://gitlab.com/muhammadshehzaib/pull_pilot/-/blob/master/docs/language-specific-review-rules.md).
+`pullpilot rules check src/Main.java --format json` shows the rules for a path without calling a model.
+[Supported packs, examples and rollout](https://github.com/muhammadshehzaib2002/Pull_Pilot/blob/master/docs/language-specific-review-rules.md).
 
 ## Learned project conventions
 
@@ -248,21 +206,10 @@ Switch it off with `PULLPILOT_RULE_DISCOVERY=off` or `discovered_rules: false`.
 Nothing is uploaded or written; files the scan would skip (ignored, generated or
 sensitive such as `.env`) are never read.
 
-## Maintainer checks
+## More
 
-```sh
-npm run cli:build
-npm run cli:test
-npm run cli:package:test
-npm run cli:pack
-```
+- [Changelog](https://github.com/muhammadshehzaib2002/Pull_Pilot/blob/master/packages/cli/CHANGELOG.md)
+- [GitLab merge-request reports](https://github.com/muhammadshehzaib2002/Pull_Pilot/blob/master/docs/gitlab-merge-request-review.md)
+- [Building and releasing](https://github.com/muhammadshehzaib2002/Pull_Pilot/blob/master/docs/cli-release.md)
 
-The package smoke test installs a real archive outside the checkout, checks
-delegation and scanner workers, loads every provider module, and runs a review
-with a fake provider. It makes no model requests. Dependency installation may
-contact the npm registry. `prepack` always rebuilds the shipped engine directly
-from backend source; no install-time build or Prisma generation is required.
-
-Publishing to npm requires access to the existing `@aipr` scope and a separate
-publication step. This package is licensed AGPL-3.0-only; its LICENSE and the
-engine's corresponding TypeScript modules are included in the archive.
+Licensed AGPL-3.0-only. The package includes the LICENSE and the engine's TypeScript source.

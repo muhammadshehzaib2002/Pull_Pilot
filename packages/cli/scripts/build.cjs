@@ -84,8 +84,10 @@ for (const entry of entries) emit(entry);
 // TypeScript is also resolved dynamically by development scanner code.
 external.add('typescript');
 for (const name of external) {
-  if (!manifest.dependencies?.[name]) throw new Error(`Declare CLI runtime dependency: ${name}`);
-  if (manifest.dependencies[name] !== backendManifest.dependencies[name]) {
+  // Provider SDKs and TypeScript are optional peers: only `pullpilot review` needs them.
+  const range = manifest.dependencies?.[name] ?? manifest.peerDependencies?.[name];
+  if (!range) throw new Error(`Declare CLI runtime dependency: ${name}`);
+  if (range !== backendManifest.dependencies[name]) {
     throw new Error(`CLI dependency ${name} must match the backend version range`);
   }
   createRequire(path.join(packageRoot, 'package.json')).resolve(name);

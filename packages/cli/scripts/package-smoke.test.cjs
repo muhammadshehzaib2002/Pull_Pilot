@@ -15,6 +15,7 @@ test('packed CLI installs outside the checkout and reviews with its own engine a
   const receipt = pack(path.join(scratch, 'archives'));
   const files = receipt.files.map(file => file.path);
   assert.ok(files.includes('LICENSE'));
+  assert.ok(files.includes('CHANGELOG.md'));
   assert.ok(files.includes('lib/scan.cjs'));
   assert.ok(files.includes('lib/investigation.cjs'));
   assert.ok(files.includes('lib/discovery.cjs'));
@@ -95,6 +96,16 @@ test('packed CLI installs outside the checkout and reviews with its own engine a
   assert.equal(context.data.lines[0].text, 'const value = 2;');
   const found = JSON.parse(run(['context', 'find', 'skip.js']));
   assert.deepEqual(found.data.paths, []);
+
+  // Everything above ran without the provider libraries: a default install must not pull them in.
+  const manifest = require('../package.json');
+  const libraries = Object.keys(manifest.peerDependencies);
+  const present = name => [path.join(installed, 'node_modules', name), path.join(installed, '..', name)].some(dir => fs.existsSync(dir));
+  for (const name of libraries) assert.ok(!present(name), `${name} must not be installed by default`);
+  assert.throws(() => execFileSync(process.execPath, [bin, 'review'], { cwd: repo, env, encoding: 'utf8', timeout: 30_000, stdio: 'pipe' }),
+    error => /npm install -g @anthropic-ai\/sdk typescript/.test(error.stderr));
+  execFileSync(process.execPath, [npmCli(), 'install', '--global', '--prefix', installRoot, '--ignore-scripts', '--no-audit', '--no-fund',
+    ...libraries.map(name => `${name}@${manifest.peerDependencies[name]}`)], { cwd: installRoot, encoding: 'utf8', timeout: 120_000, maxBuffer: 4 * 1024 * 1024 });
 
   // Exercise the real pipeline with an injected provider, never a remote API.
   const script = `

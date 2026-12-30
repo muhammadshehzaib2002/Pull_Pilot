@@ -27,5 +27,5 @@ Investigate callers, types and tests as needed to establish a supported trigger 
 Report actionable findings with severity, original `path:line`, explanation and compatible suggested fix. Maintain a checklist of every manifest file: reviewed, skipped with a reason, or still pending. Retain manifest exclusions and report incomplete coverage if time or context limits prevent finishing. `PENDING` means selected, not reviewed; a successful CLI exit does not establish a clean audit.
 
 If the CLI or new flags are missing, report its version and use the installation
-guide at https://gitlab.com/muhammadshehzaib/pull_pilot/-/blob/master/plugins/pull-pilot/README.md.
+guide at https://github.com/muhammadshehzaib2002/Pull_Pilot/blob/master/plugins/pull-pilot/README.md.
 This workflow uses the host agent's model and needs no separate provider key.

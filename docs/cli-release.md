@@ -6,6 +6,15 @@ Runtime dependencies are ordinary registry packages. No backend checkout,
 database, Redis or install-time compilation is needed by the person installing
 the archive. The existing backend remains the engine's source of truth.
 
+## Publish from GitHub
+
+The workflow is ready in `docs/cli-publish.workflow.yml` but not switched on yet: copy it to
+`.github/workflows/cli-publish.yml` (GitHub's "Add file" page works). After that, pushing a tag
+`cli-vX.Y.Z` that matches `packages/cli/package.json` tests and publishes to npm with provenance.
+No token is stored. Set this up once on npmjs.com: package `pullpilot`, Settings, Trusted publishing,
+GitHub Actions, user `muhammadshehzaib2002`, repository `Pull_Pilot`, workflow `cli-publish.yml`,
+and allow `npm publish`. A new setup expires unless a publish succeeds within 2 days.
+
 ## Prepare an archive
 
 From the repository root:

@@ -1,20 +1,20 @@
 {
   "name": "pullpilot",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "license": "AGPL-3.0-only",
   "description": "Run Pull Pilot reviews locally and from Claude Code, Codex and Cursor",
   "repository": {
     "type": "git",
-    "url": "git+https://gitlab.com/muhammadshehzaib/pull_pilot.git",
+    "url": "git+https://github.com/muhammadshehzaib2002/Pull_Pilot.git",
     "directory": "packages/cli"
   },
   "homepage": "https://reviewer.shehzaib.com/local-review",
-  "bugs": "https://gitlab.com/muhammadshehzaib/pull_pilot/-/issues",
+  "bugs": "https://github.com/muhammadshehzaib2002/Pull_Pilot/issues",
   "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" },
-  "keywords": ["code-review", "pull-request", "claude-code", "codex", "git", "ai"],
+  "keywords": ["ai-code-review", "code-review", "pull-request", "claude", "claude-code", "codex", "cursor", "copilot", "agent-skills", "cli", "git", "ai", "linter", "security"],
   "files": [
     "bin/", "lib/main.cjs", "lib/config.cjs", "lib/delegate.cjs",
-    "lib/engine.cjs", "lib/discovery.cjs", "lib/format.cjs", "lib/reports.cjs", "lib/agents.cjs", "lib/git.cjs", "lib/scan.cjs", "lib/investigation.cjs", "dist/engine/", "dist/agent-assets/", "dist/linters/", "LICENSE", "README.md"
+    "lib/engine.cjs", "lib/discovery.cjs", "lib/format.cjs", "lib/reports.cjs", "lib/agents.cjs", "lib/git.cjs", "lib/scan.cjs", "lib/investigation.cjs", "dist/engine/", "dist/agent-assets/", "dist/linters/", "CHANGELOG.md", "LICENSE", "README.md"
   ],
   "bin": {
     "pullpilot": "bin/pullpilot.cjs"
@@ -28,11 +28,25 @@
     "test": "node --test lib/config.test.cjs lib/engine.test.cjs lib/git.test.cjs lib/main.test.cjs lib/scan.test.cjs lib/investigation.test.cjs lib/discovery.test.cjs lib/local-experience.test.cjs"
   },
   "dependencies": {
+    "picomatch": "^4.0.7",
+    "yaml": "^2.9.0"
+  },
+  "devDependencies": {
     "@anthropic-ai/sdk": "^0.30.1",
     "@google/generative-ai": "^0.24.1",
     "openai": "^6.37.0",
-    "picomatch": "^4.0.7",
-    "typescript": "^6.0.3",
-    "yaml": "^2.9.0"
+    "typescript": "^6.0.3"
+  },
+  "peerDependencies": {
+    "@anthropic-ai/sdk": "^0.30.1",
+    "@google/generative-ai": "^0.24.1",
+    "openai": "^6.37.0",
+    "typescript": "^6.0.3"
+  },
+  "peerDependenciesMeta": {
+    "@anthropic-ai/sdk": { "optional": true },
+    "@google/generative-ai": { "optional": true },
+    "openai": { "optional": true },
+    "typescript": { "optional": true }
   }
 }

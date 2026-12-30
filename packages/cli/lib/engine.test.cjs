@@ -71,3 +71,11 @@ test('keyless Ollama receives no cloud credential at provider construction', t =
 test('a missing build explains how to build it', () => {
   assert.throws(() => engine.loadBackend({ PULLPILOT_BACKEND_DIST: '/nonexistent/dist' }), /Reinstall the CLI package.*npm run cli:build/);
 });
+
+test('a missing provider library names the exact install command and the keyless alternative', () => {
+  const { requireProviderPackages } = require('./engine.cjs');
+  const missing = () => { throw new Error('not found'); };
+  assert.throws(() => requireProviderPackages('CLAUDE', missing), /npm install -g @anthropic-ai\/sdk typescript[\s\S]*delegate review/);
+  assert.throws(() => requireProviderPackages('GROQ', missing), /npm install -g openai typescript/);
+  assert.doesNotThrow(() => requireProviderPackages('GEMINI', () => ''));
+});

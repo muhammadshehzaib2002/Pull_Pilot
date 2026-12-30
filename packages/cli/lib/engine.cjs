@@ -13,6 +13,16 @@ const PROVIDER_MODULES = {
 
 class EngineError extends Error {}
 
+const SDKS = { CLAUDE: '@anthropic-ai/sdk', GEMINI: '@google/generative-ai' };
+
+/** Provider review needs libraries the keyless commands do not, so they are installed separately. */
+function requireProviderPackages(provider, resolve = require.resolve) {
+  const missing = [SDKS[provider] ?? 'openai', 'typescript'].filter(name => {
+    try { resolve(name); return false; } catch { return true; }
+  });
+  if (missing.length) throw new EngineError(`Reviewing with ${provider} needs one more install: npm install -g ${missing.join(' ')}\nReviewing with your coding agent needs nothing extra: pullpilot delegate review`);
+}
+
 function backendDist(env = process.env) {
   if (env.PULLPILOT_BACKEND_DIST) return env.PULLPILOT_BACKEND_DIST;
   const packaged = path.resolve(__dirname, '../dist/engine');
@@ -41,6 +51,7 @@ function createProvider(settings, backend, env = process.env) {
   if (settings.provider !== 'OLLAMA' && !settings.apiKey) {
     throw new EngineError(`No API key for ${settings.provider}. Run: pullpilot config set api_key - (then paste the key), or set PULLPILOT_API_KEY.`);
   }
+  requireProviderPackages(settings.provider);
   applyProviderEnv(settings, env);
   const [file, className] = PROVIDER_MODULES[settings.provider];
   const Provider = backend(`services/ai/providers/${file}.provider.js`)[className];
@@ -181,4 +192,4 @@ function loadRepoConfig(root, backend) {
   return { config: { ...DEFAULT_AIPR_CONFIG }, source: null };
 }
 
-module.exports = { PROVIDER_MODULES, EngineError, backendDist, loadBackend, applyProviderEnv, createProvider, modelLabel, reviewDiff, runLocalLinters, loadRepoConfig };
+module.exports = { PROVIDER_MODULES, EngineError, backendDist, loadBackend, applyProviderEnv, createProvider, modelLabel, reviewDiff, runLocalLinters, loadRepoConfig, requireProviderPackages };
